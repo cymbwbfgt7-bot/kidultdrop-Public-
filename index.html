@@ -2163,6 +2163,45 @@ function countLocal(prefix) {
 
 // ---- 잡다한 부속품 필터 ----
 const ACCESSORY_WORDS = ["보호필름", "필름", "케이스", "스티커", "거치대", "케이블", "파우치", "스트랩", "키캡", "커버", "클리너", "마우스패드", "장패드", "젠더", "브라켓", "홀더", "먼지필터", "나사", "교체용", "호환품", "리필", "소모품", "니퍼", "커터칼", "먹선펜", "서페이서", "사포", "접착제", "도색", "에어브러시", "데칼"];
+// 남자 키덜트 구매 전환이 높은 키워드에 상단 가산점
+const HOT_KEYWORDS = [
+  { re: /스타워즈|스타\s*워즈/i, w: 30 },
+  { re: /테크닉/i, w: 24 },
+  { re: /rtx\s*50\d0|rtx\s*40\d0|rtx\s*5080|rtx\s*5070|rtx\s*4070|지포스|그래픽카드/i, w: 26 },
+  { re: /스위치\s*2|switch\s*2/i, w: 26 },
+  { re: /ps5|플레이스테이션\s*5|플스\s*5/i, w: 20 },
+  { re: /핫토이/i, w: 24 },
+  { re: /건프라|건담|프라모델|반다이|\brg\b|\bmg\b/i, w: 22 },
+  { re: /원피스|드래곤볼|루피|귀멸|나루토|마블|아이언맨/i, w: 16 },
+  { re: /y700|게이밍\s*태블릿|리전\s*탭|legion\s*y/i, w: 18 },
+  { re: /올레드|oled/i, w: 14 },
+  { re: /레고/i, w: 12 },
+  { re: /듀얼센스|아이패드\s*프로|울트라기어|스탠바이미/i, w: 9 }
+];
+const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이블|파우치|스트랩|키캡|니퍼|도색|사포|접착제|먼지|리필|커버|클리너|마우스패드|장패드|소모품|교체용/i;
+
+function popRank(it) {
+  const now = Number(it.now) || 0;
+  const orig = Number(it.orig) || now;
+  const disc = orig > now ? (1 - now / orig) * 100 : 0;
+  const title = String(it.title || "");
+  let boost = 0;
+  for (const rule of HOT_KEYWORDS) if (rule.re.test(title)) boost += rule.w;
+  const mallN = it.cat === "live"
+    ? (Number((String(it.tag || "").match(/(\d+)/) || [])[1]) || 1)
+    : (Array.isArray(it.malls) ? it.malls.length : 1);
+  let score = 0;
+  score += Math.min(boost, 46) * 2.6;
+  score += Math.min(mallN, 250) * 0.16;
+  score += disc * 0.9;
+  if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 14;
+  if (LOW_VALUE_RE.test(title)) score -= 90;
+  if (now > 0 && now < 8000) score -= 40;
+  if (it._jitter === undefined) it._jitter = Math.random() * 12;
+  score += it._jitter;
+  return score;
+}
+
 function isJunkAccessory(it) {
   if (!it) return true;
   const now = Number(it.now) || 0;
@@ -2735,15 +2774,7 @@ function render() {
     return matchCat && matchSub && matchQ && matchMin && matchMax;
   });
 
-  const popScore = (it) => {
-    if (!it._jitter) it._jitter = Math.random() * 14;
-    const now = Number(it.now) || 0;
-    const orig = Number(it.orig) || now;
-  const disc = orig > now ? (1 - now / orig) * 100 : 0;
-    const malls = Array.isArray(it.malls) ? it.malls.length : 1;
-    const hotBonus = it.hot ? 12 : 0;
-    return disc * 1.6 + malls * 2.5 + hotBonus + it._jitter;
-  };
+  const popScore = popRank;
   const hotCnt = filtered.filter(x => x.hot).length;
   let combined = [...filtered];
   if (activeCat !== "fav") {
@@ -3286,7 +3317,7 @@ function normalizeLiveItem(x) {
 async function loadHomeMix() {
   const myToken = ++activeReqToken;
   const moreWrap = document.getElementById("liveMoreWrap");
-  liveQuery = "레고";
+  liveQuery = "";
   livePage = 1;
   const cached = getLiveCache("__home__");
   if (cached && cached.length) {
@@ -3298,34 +3329,31 @@ async function loadHomeMix() {
   LIVE_ITEMS = [];
   moreWrap.style.display = "none";
   const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
-  const seeds = [
-    "레고", "레고 스타워즈", "레고 테크닉",
-    "그래픽카드", "게이밍 모니터", "기계식 키보드",
-    "닌텐도 스위치", "PS5", "피규어",
-    "건프라", "게이밍 태블릿", "올레드 TV"
-  ];
   const seen = new Set();
-  await Promise.all(
-    seeds.map(async (k) => {
-      try {
-        const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`);
-        if (!r.ok) return;
-        const data = await r.json();
-        if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
-        let changed = false;
-        for (const x of data.items) {
-          if (!normalizeLiveItem(x)) continue;
-          const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
-          if (seen.has(x.id) || seen.has(tkey)) continue;
-          seen.add(x.id); seen.add(tkey); LIVE_ITEMS.push(x); changed = true;
-        }
-        if (changed) {
-          moreWrap.style.display = "block";
-          scheduleRender();
-        }
-      } catch {}
-    })
-  );
+  const fetchSeed = async (k) => {
+    try {
+      const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`);
+      if (!r.ok) return;
+      const data = await r.json();
+      if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
+      let changed = false;
+      for (const x of data.items) {
+        if (!normalizeLiveItem(x)) continue;
+        const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
+        if (seen.has(x.id) || seen.has(tkey)) continue;
+        seen.add(x.id); seen.add(tkey); LIVE_ITEMS.push(x); changed = true;
+      }
+      if (changed) {
+        moreWrap.style.display = "block";
+        scheduleRender();
+      }
+    } catch {}
+  };
+  // 1) 남자 키덜트 전환이 높은 핵심 키워드를 먼저 불러 첫 화면부터 채운다.
+  await Promise.all(PRIORITY_SEEDS.map(fetchSeed));
+  if (myToken === activeReqToken && LIVE_ITEMS.length) render();
+  // 2) 나머지 인기 카테고리는 뒤이어 붙인다.
+  await Promise.all(REST_SEEDS.map(fetchSeed));
   if (LIVE_ITEMS.length) setLiveCache("__home__", LIVE_ITEMS);
 }
 
@@ -3409,12 +3437,17 @@ if (location.protocol.startsWith("http")) {
 }
 
 let homeMixPage = 1;
-const homeMixSeeds = [
-  "레고", "레고 스타워즈", "레고 테크닉", "레고 닌자고", "레고 마인크래프트",
-  "그래픽카드", "CPU", "게이밍 모니터", "기계식 키보드", "게이밍 마우스",
-  "닌텐도 스위치", "PS5", "피규어", "건프라", "반다이",
-  "게이밍 태블릿", "아이패드", "올레드 TV", "4K TV", "스탠바이미"
+const PRIORITY_SEEDS = [
+  "레고 스타워즈", "RTX 5070", "닌텐도 스위치 2",
+  "PS5", "레고 테크닉", "건프라 RG"
 ];
+const REST_SEEDS = [
+  "레고", "핫토이", "올레드 TV", "Y700",
+  "그래픽카드", "게이밍 모니터", "기계식 키보드",
+  "닌텐도 스위치", "원피스 피규어", "피규어",
+  "레고 닌자고", "레고 마인크래프트", "아이패드", "4K TV"
+];
+const homeMixSeeds = PRIORITY_SEEDS.concat(REST_SEEDS);
 let loadingMore = false;
 async function loadNextInfinite() {
   if (loadingMore || activeCat === "fav") return;
