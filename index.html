@@ -1008,11 +1008,7 @@
         <input id="q" type="search" placeholder="전 상품 검색 (레고, 그래픽카드, 피규어 등 엔터!)" />
       </div>
       <button id="searchGoBtn" class="search-go" type="button">검색</button>
-      <select id="sort" class="sort-sel">
-        <option value="hot">할인율순</option>
-        <option value="low">낮은가격순</option>
-        <option value="high">높은가격순</option>
-      </select>
+      <input type="hidden" id="sort" value="hot" />
     </div>
     <div class="chips" id="chips">
       <button class="chip active" data-cat="hot">🔥 최저가</button>
@@ -1026,9 +1022,14 @@
     <div class="subchips" id="subchips"></div>
   </div>
 
-  <div class="list-meta">
-    <span id="listMetaText"></span>
-    <div style="display:flex;align-items:center;gap:6px;">
+  <div class="list-meta" style="gap:8px;flex-wrap:wrap;">
+    <div id="sortPills" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+      <button class="budget-btn sort-pill active" data-sort="hot" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:800;">할인율순</button>
+      <button class="budget-btn sort-pill" data-sort="low" type="button">낮은가격순</button>
+      <button class="budget-btn sort-pill" data-sort="high" type="button">높은가격순</button>
+    </div>
+    <span id="listMetaText" style="display:none;"></span>
+    <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
       <button class="budget-btn" id="favFilterBtn" type="button">⭐ 찜</button>
       <button class="budget-btn" id="budgetOpenBtn" type="button">💰 예산 설정 ▾</button>
     </div>
@@ -1566,6 +1567,8 @@ function findItem(id) {
 window.openDetail = function(id) {
   const it = findItem(id);
   if (!it) return;
+  const isLive = String(id).startsWith("live-");
+  const sku = isLive ? String(id).slice(5) : "";
   const pct = it.orig > it.now ? Math.round((1 - it.now / it.orig) * 100) : 0;
   const sig = getBuySignal(it);
   document.getElementById("detailTitle").textContent = it.title;
@@ -1595,8 +1598,8 @@ window.openDetail = function(id) {
       ${makeAreaChart(it.history, "d-" + it.id)}
     </div>
     ${makeTargetBox(it)}
-    <div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;">판매처 가격 비교 (${getMallList(it).length}곳) · 2026-12-06 기준</div>
-    <div class="mall-list">
+    <div id="detailMallHead" style="font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;">${isLive ? "⏳ 쇼핑몰별 실시간 가격 불러오는 중..." : `판매처 가격 비교 (${getMallList(it).length}곳)`}</div>
+    <div id="detailMallList" class="mall-list">
       ${getMallList(it).map((m, idx) => `
         <a class="mall-row ${idx === 0 ? 'best' : ''}" href="${m.url}">
           <span>${idx === 0 ? '🏆 ' : ''}${m.name}</span>
@@ -1610,6 +1613,25 @@ window.openDetail = function(id) {
     </div>
   `;
   document.getElementById("detailModal").classList.add("open");
+  if (isLive && sku && location.protocol.startsWith("http")) {
+    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+    fetch(`${apiBase}/api/detail?sku=${encodeURIComponent(sku)}&title=${encodeURIComponent(it.title)}`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data || !data.ok || !Array.isArray(data.malls) || !data.malls.length) return;
+        const headEl = document.getElementById("detailMallHead");
+        const listEl = document.getElementById("detailMallList");
+        if (!headEl || !listEl) return;
+        headEl.textContent = `🏬 쇼핑몰별 실시간 가격 비교 (${data.malls.length}곳)`;
+        listEl.innerHTML = data.malls.map((m, idx) => `
+          <a class="mall-row ${idx === 0 ? 'best' : ''}" href="${m.url}">
+            <span>${idx === 0 ? '🏆 ' : ''}${m.name}</span>
+            <strong>${m.isSearchOnly ? "최저가 확인 →" : `${fmt(m.price)} →`}</strong>
+          </a>
+        `).join("");
+      })
+      .catch(() => {});
+  }
 };
 
 window.removeCompare = function(id) {
@@ -2197,6 +2219,19 @@ async function runLiveSearch(q, page = 1) {
   }
 }
 
+document.getElementById("sortPills").addEventListener("click", e => {
+  const btn = e.target.closest(".sort-pill");
+  if (!btn) return;
+  const val = btn.dataset.sort;
+  document.getElementById("sort").value = val;
+  document.querySelectorAll(".sort-pill").forEach(b => {
+    const on = b === btn;
+    b.style.borderColor = on ? "var(--accent)" : "";
+    b.style.color = on ? "var(--accent)" : "";
+    b.style.fontWeight = on ? "800" : "";
+  });
+  render();
+});
 document.getElementById("sort").addEventListener("change", () => { render(); if (LIVE_ITEMS.length) renderLiveCards(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (location.protocol.startsWith("http")) {
