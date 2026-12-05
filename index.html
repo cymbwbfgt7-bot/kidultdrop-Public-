@@ -563,6 +563,7 @@
     flex-direction: column;
     gap: 12px;
     min-width: 0;
+    height: 100%;
     content-visibility: auto;
     contain-intrinsic-size: 270px;
     transition: transform 0.18s ease, border-color 0.18s ease;
@@ -804,9 +805,12 @@
   }
   .actions {
     display: grid;
-    grid-template-columns: 0.9fr 0.9fr 0.9fr 1.35fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
+    margin-top: auto;
   }
+  .actions .btn-detail-full { grid-column: span 1; }
+  .actions .btn-buy-wide { grid-column: span 2; }
   .btn {
     padding: 10px 4px;
     border-radius: 9px;
@@ -1008,7 +1012,7 @@
         <input id="q" type="search" placeholder="전 상품 검색 (레고, 그래픽카드, 피규어 등 엔터!)" />
       </div>
       <button id="searchGoBtn" class="search-go" type="button">검색</button>
-      <input type="hidden" id="sort" value="hot" />
+      <input type="hidden" id="sort" value="default" />
     </div>
     <div class="chips" id="chips">
       <button class="chip active" data-cat="hot">🔥 최저가</button>
@@ -1024,7 +1028,7 @@
 
   <div class="list-meta" style="gap:8px;flex-wrap:wrap;">
     <div id="sortPills" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-      <button class="budget-btn sort-pill active" data-sort="hot" type="button" style="border-color:var(--accent);color:var(--accent);font-weight:800;">할인율순</button>
+      <button class="budget-btn sort-pill" data-sort="hot" type="button">할인율순</button>
       <button class="budget-btn sort-pill" data-sort="low" type="button">낮은가격순</button>
       <button class="budget-btn sort-pill" data-sort="high" type="button">높은가격순</button>
     </div>
@@ -1609,7 +1613,7 @@ window.openDetail = function(id) {
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn" style="flex:1;" onclick="toggleCart('${it.id}');openDetail('${it.id}')">${localStorage.getItem("kd_cart_" + it.id) === "1" ? "✓ 장바구니 담김" : "+ 장바구니 담기"}</button>
-      <a class="btn btn-buy" style="flex:1;" href="${it.url}">최저가 구매하기</a>
+      <a class="btn btn-buy" style="flex:1;" href="${it.url}">최저가 바로가기 →</a>
     </div>
   `;
   document.getElementById("detailModal").classList.add("open");
@@ -1743,10 +1747,18 @@ function render() {
     return matchCat && matchSub && matchQ && matchMin && matchMax;
   });
 
+  const popScore = (it) => {
+    if (!it._jitter) it._jitter = Math.random() * 14;
+    const disc = it.orig > it.now ? (1 - it.now / it.orig) * 100 : 0;
+    const malls = Array.isArray(it.malls) ? it.malls.length : 1;
+    const hotBonus = it.hot ? 12 : 0;
+    return disc * 1.6 + malls * 2.5 + hotBonus + it._jitter;
+  };
   filtered.sort((a, b) => {
+    if (sortMode === "hot") return (1 - b.now / b.orig) - (1 - a.now / a.orig);
     if (sortMode === "low") return a.now - b.now;
     if (sortMode === "high") return b.now - a.now;
-    return (1 - b.now / b.orig) - (1 - a.now / a.orig);
+    return popScore(b) - popScore(a);
   });
 
   const cmpAnchor = compareIds.length === 1 ? ITEMS.find(x => x.id === compareIds[0]) : null;
@@ -1760,8 +1772,10 @@ function render() {
       if (qRaw && !`${it.title} ${it.code} ${it.catLabel}`.toLowerCase().includes(qRaw)) return false;
       return true;
     });
-    if (sort === "low") liveList.sort((a, b) => a.now - b.now);
+    if (sort === "hot") liveList.sort((a, b) => (1 - b.now / b.orig) - (1 - a.now / a.orig));
+    else if (sort === "low") liveList.sort((a, b) => a.now - b.now);
     else if (sort === "high") liveList.sort((a, b) => b.now - a.now);
+    else liveList.sort((a, b) => popScore(b) - popScore(a));
     const seenIds = new Set(combined.map(x => x.id));
     for (const x of liveList) if (!seenIds.has(x.id)) combined.push(x);
   }
@@ -1851,7 +1865,8 @@ function render() {
           <button class="btn" onclick="toggleChart('${it.id}')">${isOpen ? '닫기' : '📈 차트'}</button>
           <button class="btn btn-cmp ${inCmp ? 'on' : ''}" ${cmpLocked ? 'disabled title="같은 카테고리끼리만 비교 가능"' : ''} onclick="toggleCompare('${it.id}')">${inCmp ? '✓ 비교' : '⚖️ 비교'}</button>
           <button class="btn btn-cart ${inCart ? 'in' : ''}" onclick="toggleCart('${it.id}')">${inCart ? '✓ 담김' : '+ 담기'}</button>
-          <a class="btn btn-buy" href="${it.url}">최저가</a>
+          <button class="btn btn-detail-full" onclick="openDetail('${it.id}')">🔍 상세정보</button>
+          <a class="btn btn-buy btn-buy-wide" href="${it.url}">최저가 바로가기 →</a>
         </div>
       </div>
     `;
@@ -2222,10 +2237,11 @@ async function runLiveSearch(q, page = 1) {
 document.getElementById("sortPills").addEventListener("click", e => {
   const btn = e.target.closest(".sort-pill");
   if (!btn) return;
-  const val = btn.dataset.sort;
-  document.getElementById("sort").value = val;
+  const cur = document.getElementById("sort").value;
+  const next = cur === btn.dataset.sort ? "default" : btn.dataset.sort;
+  document.getElementById("sort").value = next;
   document.querySelectorAll(".sort-pill").forEach(b => {
-    const on = b === btn;
+    const on = b.dataset.sort === next;
     b.style.borderColor = on ? "var(--accent)" : "";
     b.style.color = on ? "var(--accent)" : "";
     b.style.fontWeight = on ? "800" : "";
