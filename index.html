@@ -1010,6 +1010,9 @@
       <div class="sec-sub" id="liveStatus"></div>
     </div>
     <div class="grid" id="liveList"></div>
+    <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
+      <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;">➕ 상품 40개 더 불러오기</button>
+    </div>
   </section>
   <div class="toast" id="toast"></div>
 
@@ -1837,6 +1840,7 @@ document.getElementById("chips").addEventListener("click", e => {
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   renderSubchips();
   render();
+  triggerCatLive();
 });
 
 document.getElementById("subchips").addEventListener("click", e => {
@@ -1845,6 +1849,7 @@ document.getElementById("subchips").addEventListener("click", e => {
   activeSub = btn.dataset.sub;
   document.querySelectorAll(".subchip").forEach(c => c.classList.toggle("active", c === btn));
   render();
+  triggerCatLive();
 });
 
 const budgetModal = document.getElementById("budgetModal");
@@ -1917,72 +1922,123 @@ document.getElementById("q").addEventListener("input", () => {
   qTimer = setTimeout(render, 80);
 });
 document.getElementById("q").addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); runLiveSearch(); }
+  if (e.key === "Enter") { e.preventDefault(); runLiveSearch(document.getElementById("q").value.trim(), 1); }
 });
-document.getElementById("searchGoBtn").addEventListener("click", runLiveSearch);
+document.getElementById("searchGoBtn").addEventListener("click", () => {
+  runLiveSearch(document.getElementById("q").value.trim(), 1);
+});
+document.getElementById("liveMoreBtn").addEventListener("click", () => {
+  if (liveQuery) runLiveSearch(liveQuery, livePage + 1);
+});
 
-async function runLiveSearch() {
-  const q = document.getElementById("q").value.trim();
+const CAT_QUERY_BASE = {
+  lego: "레고",
+  pc: "컴퓨터 부품 게이밍",
+  tablet: "태블릿PC",
+  tv: "4K 스마트 TV",
+  game: "닌텐도 스위치 PS5",
+  figure: "피규어 프라모델"
+};
+
+function triggerCatLive() {
+  if (activeCat === "all" || activeCat === "fav" || activeCat === "hot") {
+    document.getElementById("liveSec").classList.remove("show");
+    return;
+  }
+  let q = CAT_QUERY_BASE[activeCat] || "";
+  if (activeSub && activeSub !== "전체") {
+    q = activeCat === "lego" ? `레고 ${activeSub}` : activeSub;
+  }
+  if (q) runLiveSearch(q, 1);
+}
+
+let liveQuery = "";
+let livePage = 1;
+
+function renderLiveCards() {
+  const grid = document.getElementById("liveList");
+  const sortMode = document.getElementById("sort").value;
+  let list = [...LIVE_ITEMS];
+  if (activeMinBudget > 0) list = list.filter(it => it.now >= activeMinBudget);
+  if (activeMaxBudget > 0) list = list.filter(it => it.now <= activeMaxBudget);
+  if (sortMode === "low") list.sort((a, b) => a.now - b.now);
+  else if (sortMode === "high") list.sort((a, b) => b.now - a.now);
+  else list.sort((a, b) => (b.orig > b.now ? 1 - b.now / b.orig : 0) - (a.orig > a.now ? 1 - a.now / a.orig : 0));
+
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;">조건에 맞는 상품이 없어요.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(it => {
+    const pct = it.orig > it.now ? Math.round((1 - it.now / it.orig) * 100) : 0;
+    const sig = getBuySignal(it);
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div class="card-top-left">
+            <span class="cat">${it.catLabel}</span>
+            <span class="kidult-tag">${it.tag}</span>
+          </div>
+          <div class="card-top-right">
+            <span class="signal ${sig.cls}">${sig.label}</span>
+          </div>
+        </div>
+        <div class="item-head">
+          ${makeThumb(it)}
+          <div class="item-head-meta">
+            <button class="title-btn" type="button" onclick="openDetail('${it.id}')">${it.title}</button>
+            <div class="spec-mini">${it.summary}</div>
+            <div class="price-row">
+              ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ''}
+              <span class="now-price">${fmt(it.now)}</span>
+              ${it.orig > it.now ? `<span class="orig-price">${fmt(it.orig)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" style="grid-column:span 2;" onclick="openDetail('${it.id}')">🏬 전 쇼핑몰 비교</button>
+          <a class="btn btn-buy" style="grid-column:span 2;" href="${it.url}">쿠팡 최저가 찾기</a>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function runLiveSearch(q, page = 1) {
   const sec = document.getElementById("liveSec");
   const titleEl = document.getElementById("liveTitle");
   const statusEl = document.getElementById("liveStatus");
   const grid = document.getElementById("liveList");
+  const moreWrap = document.getElementById("liveMoreWrap");
   if (!q) { sec.classList.remove("show"); return; }
+  liveQuery = q;
+  livePage = page;
   sec.classList.add("show");
-  titleEl.textContent = `🌐 "${q}" 실시간 전체 검색`;
-  statusEl.textContent = "불러오는 중...";
-  grid.innerHTML = "";
+  titleEl.textContent = `🌐 "${q}" 실시간 전체 상품`;
+  statusEl.textContent = page === 1 ? "불러오는 중..." : `${LIVE_ITEMS.length}개 + 더 불러오는 중...`;
+  if (page === 1) {
+    LIVE_ITEMS = [];
+    grid.innerHTML = "";
+    moreWrap.style.display = "none";
+  }
   try {
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
-    const res = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}`);
+    const res = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${page}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    LIVE_ITEMS = Array.isArray(data.items) ? data.items : [];
-    statusEl.textContent = `${LIVE_ITEMS.length}개 검색됨`;
-    if (!LIVE_ITEMS.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:24px 0;">검색 결과가 없어요.</div>`;
-      return;
-    }
-    grid.innerHTML = LIVE_ITEMS.map(it => {
-      const pct = it.orig > it.now ? Math.round((1 - it.now / it.orig) * 100) : 0;
-      const sig = getBuySignal(it);
-      return `
-        <div class="card">
-          <div class="card-top">
-            <div class="card-top-left">
-              <span class="cat">${it.catLabel}</span>
-              <span class="kidult-tag">${it.tag}</span>
-            </div>
-            <div class="card-top-right">
-              <span class="signal ${sig.cls}">${sig.label}</span>
-            </div>
-          </div>
-          <div class="item-head">
-            ${makeThumb(it)}
-            <div class="item-head-meta">
-              <button class="title-btn" type="button" onclick="openDetail('${it.id}')">${it.title}</button>
-              <div class="spec-mini">${it.summary}</div>
-              <div class="price-row">
-                ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ''}
-                <span class="now-price">${fmt(it.now)}</span>
-                ${it.orig > it.now ? `<span class="orig-price">${fmt(it.orig)}</span>` : ''}
-              </div>
-            </div>
-          </div>
-          <div class="actions">
-            <button class="btn" style="grid-column:span 2;" onclick="openDetail('${it.id}')">🏬 전 쇼핑몰 비교</button>
-            <a class="btn btn-buy" style="grid-column:span 2;" href="${it.url}">쿠팡 최저가 찾기</a>
-          </div>
-        </div>
-      `;
-    }).join("");
+    const newItems = Array.isArray(data.items) ? data.items : [];
+    const seen = new Set(LIVE_ITEMS.map(x => x.id));
+    for (const x of newItems) if (!seen.has(x.id)) LIVE_ITEMS.push(x);
+    statusEl.textContent = `${LIVE_ITEMS.length}개 실시간 조회됨`;
+    moreWrap.style.display = newItems.length >= 20 ? "block" : "none";
+    renderLiveCards();
   } catch (err) {
     statusEl.textContent = "서버 연결 필요";
-    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 0;font-size:12.5px;">실시간 전체 검색은 Vercel 서버 연결 후 작동해요.</div>`;
+    if (page === 1) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 0;font-size:12.5px;">실시간 전체 검색은 Vercel 웹 주소에서 작동해요.</div>`;
   }
 }
 
-document.getElementById("sort").addEventListener("change", render);
+document.getElementById("sort").addEventListener("change", () => { render(); if (LIVE_ITEMS.length) renderLiveCards(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 renderTop3();
 render();

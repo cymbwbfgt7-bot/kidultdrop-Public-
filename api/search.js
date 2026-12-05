@@ -5,10 +5,11 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   const q = String(req.query?.q || "").trim();
+  const page = Math.max(1, parseInt(req.query?.page || "1", 10) || 1);
   if (!q) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
 
   try {
-    const target = `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}`;
+    const target = `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}&page=${page}`;
     const resp = await fetch(target, {
       headers: {
         "User-Agent":
