@@ -4057,6 +4057,11 @@ window.openLegalModal = function(kind) {
         document.getElementById("tabLogin").onclick = () => { authMode = "login"; renderAuthForm(); };
         document.getElementById("tabSignup").onclick = () => { authMode = "signup"; renderAuthForm(); };
         const startOAuth = (provider) => {
+          if (provider === "kakao") {
+            const cb = encodeURIComponent(location.origin + "/api/kakao-callback");
+            location.href = `https://kauth.kakao.com/oauth/authorize?client_id=c0b0a3946980ec7596087f7c6ca7b7bb&redirect_uri=${cb}&response_type=code&scope=profile_nickname`;
+            return;
+          }
           const redir = encodeURIComponent(location.origin + location.pathname);
           location.href = `${SB_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${redir}`;
         };
