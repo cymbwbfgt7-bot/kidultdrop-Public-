@@ -1,11 +1,15 @@
 {
   "name": "KIDULT DROP · 키덜트 최저가 트래커",
   "short_name": "KIDULT DROP",
-  "description": "레고·컴퓨터·태블릿·TV·게임·피규어 8개 몰 최저가 비교 & 가격 변동 트래커",
-  "start_url": "./index.html",
+  "description": "레고·게임·PC·태블릿·TV·피규어 실시간 최저가 비교와 목표가 알림",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": ".",
+  "scope": ".",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0b0c10",
-  "theme_color": "#ff4d00",
+  "theme_color": "#0b0c10",
   "icons": [
     {
       "src": "icon.svg",

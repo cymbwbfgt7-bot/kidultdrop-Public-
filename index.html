@@ -4,7 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="description" content="레고, 닌텐도, 컴퓨터, 태블릿, TV, 피규어 최저가 변동 그래프와 스펙·성능 비교, 구매 신호등, 목표가 알림, 장바구니를 한눈에 관리하는 키덜트 전용 최저가 트래커" />
-<meta name="theme-color" content="#090a0f" />
+<meta name="theme-color" content="#0b0c10" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="KIDULT DROP" />
+<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
 <title>KIDULT DROP · 키덜트 최저가 트래커</title>
 <style>
   :root {
@@ -169,6 +175,9 @@
     overflow-x: auto;
     padding-bottom: 4px;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
   }
   .top3-rail::-webkit-scrollbar { display: none; }
   .top3-card {
@@ -232,7 +241,7 @@
     border: 1px solid var(--line);
   }
   .thumb.sm { width: 58px; height: 58px; border-radius: 10px; }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; box-sizing: border-box; display: block; }
   .thumb svg { width: 38px; height: 38px; }
   .thumb.sm svg { width: 30px; height: 30px; }
   .thumb-code {
@@ -433,6 +442,8 @@
     padding-bottom: 2px;
     min-width: 0;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
@@ -494,6 +505,8 @@
     flex-direction: column;
     gap: 12px;
     min-width: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: 270px;
   }
   .card.target-hit { border-color: var(--green); }
   .card-top {
@@ -754,14 +767,21 @@
   .modal-bg {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.72);
-    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, 0.68);
     display: none;
     align-items: flex-end;
     justify-content: center;
     z-index: 60;
   }
   .modal-bg.open { display: flex; }
+  .modal-bg.open .modal { animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes sheetUp {
+    from { transform: translate3d(0, 26px, 0); opacity: 0.6; }
+    to { transform: translate3d(0, 0, 0); opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal-bg.open .modal { animation: none; }
+  }
   .modal {
     width: 100%;
     max-width: 680px;
@@ -774,6 +794,9 @@
     flex-direction: column;
     gap: 12px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    will-change: transform;
   }
   .modal-head {
     display: flex;
@@ -883,7 +906,7 @@
 
   <section class="top3-sec">
     <div class="sec-head">
-      <div class="sec-title">🔥 오늘의 역대급 하락 TOP 3</div>
+      <div class="sec-title">🔥 오늘의 가격 하락 TOP 3</div>
       <div class="sec-sub">할인율 기준 자동 선정</div>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
@@ -903,7 +926,7 @@
     <div class="chips" id="chips">
       <button class="chip active" data-cat="all">전체</button>
       <button class="chip" data-cat="fav">⭐ 찜</button>
-      <button class="chip" data-cat="hot">🔥 역대 최저가</button>
+      <button class="chip" data-cat="hot">🔥 최저가</button>
       <button class="chip" data-cat="lego">레고</button>
       <button class="chip" data-cat="pc">컴퓨터</button>
       <button class="chip" data-cat="tablet">태블릿</button>
@@ -922,9 +945,10 @@
   <div class="toast" id="toast"></div>
 
   <div class="footer-bar">
-    <a class="btn-add" href="prompt:키덜트드롭 이 디자인 확정하고 실제 상품·쿠팡 파트너스 링크 연결하자">+ 이 디자인 확정 · 실제 상품·링크 연결하기</a>
+    <a class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해줘">+ 실시간 가격 다시 조사하기</a>
     <div class="foot-note">
-      * 상품명을 누르면 출시일·상세 스펙이 열리고, ⚖️ 비교를 2개 누르면 같은 카테고리 성능·가격 VS 비교표가 뜹니다.
+      * 가격·판매처는 2026-12-06 네이버 가격비교·쿠팡 기준입니다. 배송비·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
+      * 상품명을 누르면 출시일·상세 스펙이 열리고, ⚖️ 비교를 2개 누르면 성능·가격 VS 비교표가 뜨며, 링크는 해당 몰 검색 결과로 열립니다.
     </div>
   </div>
 </div>
@@ -1037,164 +1061,196 @@ const CAT_SVG = {
 
 const ITEMS = [
   {
-    id: "75453", cat: "lego", sub: "스타워즈", catLabel: "레고 · 스타워즈", code: "75453", tag: "신작 할인",
-    title: "레고 75453 반란군 U-윙 스타파이터",
-    release: "2025.05", summary: "594pcs · 미피 4개 · 개폐형 날개",
-    specs: [["출시일", "2025년 5월"], ["부품 수", "594 피스"], ["미니피규어", "4개 (카시안 등)"], ["특징", "가변 스윙 윙 · 병력 수송실"]],
-    now: 84500, orig: 109900, low: 84500, high: 104900, avg: 96000,
+    id: "75453", cat: "lego", sub: "스타워즈", catLabel: "레고 · 스타워즈", code: "75453", tag: "2026 신작",
+    title: "레고 75453 스타워즈 오프월드 샌드크롤러 & 머드혼",
+    release: "2026.05", summary: "1,683pcs · 스타워즈 오프월드 · 14세+",
+    specs: [["출시", "2026년 (14세+)"], ["부품 수", "1,683 피스"], ["구성", "샌드크롤러 + 머드혼 피규어"], ["특징", "오프월드 시리즈 대형 모델"]],
+    now: 256410, orig: 299900, low: 256410, high: 284460, avg: 266910,
     hot: true,
-    history: [104900, 99000, 96500, 94000, 89900, 86900, 84500],
-    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+75453"
+    history: [299900, 289530, 281840, 274920, 268460, 262310, 256410],
+    thumbUrl: "img/75453.jpg",
+    malls: [{ name: "쿠팡", price: 256410, url: "https://www.coupang.com/vp/products/9658360919?lptag=AF9289787" }, { name: "엘로의 브릭", price: 257910, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2075453" }, { name: "롯데ON", price: 257910, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=%EB%A0%88%EA%B3%A0%2075453" }, { name: "레고 공식몰", price: 269900, url: "https://www.lego.com/ko-kr/search?q=%EB%A0%88%EA%B3%A0%2075453" }, { name: "G마켓", price: 274870, url: "https://browse.gmarket.co.kr/search?keyword=%EB%A0%88%EA%B3%A0%2075453" }, { name: "11번가", price: 284460, url: "https://search.11st.co.kr/search?kwd=%EB%A0%88%EA%B3%A0%2075453" }],
+    url: "https://www.coupang.com/vp/products/9658360919?lptag=AF9289787"
   },
   {
-    id: "76924", cat: "lego", sub: "스피드 챔피언", catLabel: "레고 · 스피드 챔피언", code: "76924", tag: "단종 임박",
-    title: "레고 76924 메르세데스-AMG G 63 & SL 63",
+    id: "76924", cat: "lego", sub: "스피드 챔피언", catLabel: "레고 · 스피드 챔피언", code: "76924", tag: "베스트",
+    title: "레고 76924 스피드 챔피언 메르세데스-AMG G 63 & SL 63",
     release: "2024.06", summary: "808pcs · 더블 팩 · 드라이버 2명",
-    specs: [["출시일", "2024년 6월"], ["부품 수", "808 피스"], ["구성", "G 63 + SL 63 2대"], ["특징", "8스터드 와이드 디테일"]],
-    now: 54900, orig: 69900, low: 52900, high: 66900, avg: 59900,
+    specs: [["출시", "2024년 (10세+)"], ["부품 수", "808 피스"], ["구성", "G 63 + SL 63 2대"], ["특징", "8스터드 와이드 · 미니피규어 2"]],
+    now: 48000, orig: 48930, low: 48000, high: 48930, avg: 48480,
     hot: true,
-    history: [66900, 64900, 61900, 59900, 57900, 55900, 54900],
-    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+76924"
+    history: [48930, 48710, 48540, 48400, 48260, 48130, 48000],
+    thumbUrl: "img/76924.jpg",
+    malls: [{ name: "장난감팔아요", price: 48000, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2076924" }, { name: "쿠팡", price: 48080, url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0%2076924&lptag=AF9289787" }, { name: "LF스퀘어몰", price: 48900, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2076924" }, { name: "롯데마트제타", price: 48930, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2076924" }],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0%2076924&lptag=AF9289787"
   },
   {
-    id: "21256", cat: "lego", sub: "마인크래프트", catLabel: "레고 · 마인크래프트", code: "21256", tag: "단종 임박",
+    id: "21256", cat: "lego", sub: "마인크래프트", catLabel: "레고 · 마인크래프트", code: "21256", tag: "단종 인기",
     title: "레고 21256 마인크래프트 개구리 집",
-    release: "2024.01", summary: "400pcs · 미피 4개 · 개구리 3마리",
-    specs: [["출시일", "2024년 1월"], ["부품 수", "400 피스"], ["피규어", "탐험가·좀비·드라운드·개구리3"], ["특징", "분리형 지붕 내부 디테일"]],
-    now: 61900, orig: 79900, low: 61900, high: 75000, avg: 68900,
+    release: "2024.01", summary: "400pcs · 8세+ · 개구리 3마리",
+    specs: [["출시", "2024년 (8세+)"], ["부품 수", "400 피스"], ["구성", "개구리 집 + 캐릭터 피규어"], ["특징", "개폐형 지붕 · 내부 디테일"]],
+    now: 132900, orig: 167900, low: 132900, high: 167900, avg: 150150,
     hot: true,
-    history: [75000, 72900, 70000, 68900, 65400, 63900, 61900],
-    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+21256"
+    history: [167900, 159550, 153370, 147800, 142600, 137650, 132900],
+    thumbUrl: "img/21256.jpg",
+    malls: [{ name: "ohbrick", price: 132900, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2021256" }, { name: "어썸몰", price: 139900, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2021256" }, { name: "미스봉닷컴", price: 146900, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2021256" }, { name: "G마켓", price: 163150, url: "https://browse.gmarket.co.kr/search?keyword=%EB%A0%88%EA%B3%A0%2021256" }, { name: "쿠팡", price: 167900, url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0%2021256&lptag=AF9289787" }],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0%2021256&lptag=AF9289787"
   },
   {
-    id: "71821", cat: "lego", sub: "닌자고", catLabel: "레고 · 닌자고", code: "71821", tag: "인기 킷",
+    id: "71821", cat: "lego", sub: "닌자고", catLabel: "레고 · 닌자고", code: "71821", tag: "대형 메카",
     title: "레고 71821 닌자고 콜의 타이탄 드래곤 로봇",
-    release: "2024.06", summary: "1,055pcs · 높이 39cm · 가동 관절",
-    specs: [["출시일", "2024년 6월"], ["부품 수", "1,055 피스"], ["크기", "높이 약 39cm 대형 메카"], ["특징", "콜 미니피규어·대형 검 포함"]],
-    now: 112000, orig: 139900, low: 109000, high: 135000, avg: 124000,
+    release: "2024.06", summary: "1,055pcs · 12세+ · 가동 관절",
+    specs: [["출시", "2024년 (12세+)"], ["부품 수", "1,055 피스"], ["크기", "높이 약 39cm 대형 메카"], ["특징", "콜 미니피규어 · 대형 검"]],
+    now: 146910, orig: 167000, low: 146910, high: 167000, avg: 160480,
     hot: false,
-    history: [135000, 130000, 126000, 124000, 118000, 115000, 112000],
-    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+71821"
+    history: [167000, 162210, 158660, 155460, 152480, 149640, 146910],
+    thumbUrl: "img/71821.jpg",
+    malls: [{ name: "11번가", price: 146910, url: "https://search.11st.co.kr/search?kwd=%EB%A0%88%EA%B3%A0%2071821" }, { name: "I AM FAMER", price: 162000, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2071821" }, { name: "브릭리저브", price: 166000, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2071821" }, { name: "장난감삼촌", price: 167000, url: "https://search.shopping.naver.com/search/all?query=%EB%A0%88%EA%B3%A0%2071821" }],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0%2071821&lptag=AF9289787"
   },
   {
-    id: "pc-oled27", cat: "pc", sub: "모니터", catLabel: "컴퓨터 · 모니터", code: "27 OLED", tag: "240Hz",
-    title: "LG 울트라기어 27인치 QHD 240Hz 게이밍 모니터",
-    release: "2024.03", summary: "27형 QHD · OLED 240Hz · 0.03ms",
-    specs: [["출시일", "2024년 3월"], ["패널/해상도", "27인치 OLED · QHD"], ["주사율/응답", "240Hz · 0.03ms(GTG)"], ["단자", "HDMI 2.1 ×2 · DP 1.4"]],
-    now: 449000, orig: 549000, low: 439000, high: 529000, avg: 485000,
+    id: "pc-oled27", cat: "pc", sub: "모니터", catLabel: "컴퓨터 · 모니터", code: "27GX790A", tag: "480Hz OLED",
+    title: "LG 울트라기어 27GX790A 27인치 QHD OLED 480Hz",
+    release: "2025.03", summary: "27형 QHD OLED · 480Hz · 0.03ms",
+    specs: [["출시", "2025년"], ["패널/해상도", "27인치 OLED · QHD(2560×1440)"], ["주사율/응답", "480Hz · 0.03ms(GTG)"], ["단자", "DisplayPort 2.1 · HDMI 2.1"]],
+    now: 1089690, orig: 1290000, low: 1089690, high: 1090000, avg: 1089840,
     hot: true,
-    history: [529000, 519000, 499000, 489000, 469000, 459000, 449000],
-    url: "https://www.coupang.com/np/search?q=LG+%EC%9A%B8%ED%8A%B8%EB%9D%BC%EA%B8%B0%EC%96%B4+27+%EA%B2%8C%EC%9D%B4%EB%B0%8D+%EB%AA%A8%EB%8B%88%ED%84%B0"
+    history: [1290000, 1242230, 1206820, 1174950, 1145180, 1116880, 1089690],
+    thumbUrl: "img/pc-oled27.jpg",
+    malls: [{ name: "G마켓", price: 1089690, url: "https://browse.gmarket.co.kr/search?keyword=LG%20%EC%9A%B8%ED%8A%B8%EB%9D%BC%EA%B8%B0%EC%96%B4%2027GX790A" }, { name: "옥션", price: 1089690, url: "https://browse.auction.co.kr/search?keyword=LG%20%EC%9A%B8%ED%8A%B8%EB%9D%BC%EA%B8%B0%EC%96%B4%2027GX790A" }, { name: "모니터전문", price: 1090000, url: "https://search.shopping.naver.com/search/all?query=LG%20%EC%9A%B8%ED%8A%B8%EB%9D%BC%EA%B8%B0%EC%96%B4%2027GX790A" }, { name: "컴퓨존", price: 1090000, url: "https://www.compuzone.co.kr/search/search.htm?searchWord=LG%20%EC%9A%B8%ED%8A%B8%EB%9D%BC%EA%B8%B0%EC%96%B4%2027GX790A" }],
+    url: "https://browse.gmarket.co.kr/search?keyword=LG%20%EC%9A%B8%ED%8A%B8%EB%9D%BC%EA%B8%B0%EC%96%B4%2027GX790A"
   },
   {
-    id: "pc-rtx", cat: "pc", sub: "그래픽카드", catLabel: "컴퓨터 · 그래픽카드", code: "4070S", tag: "신형 출시예정",
-    title: "MSI 지포스 RTX 4070 SUPER 게이밍 X 슬림 12GB",
-    release: "2024.01", summary: "GDDR6X 12GB · 부스트 2655MHz · 3팬",
-    specs: [["출시일", "2024년 1월"], ["메모리", "GDDR6X 12GB (192-bit)"], ["부스트 클럭", "2,655MHz (TDP 220W)"], ["쿨링", "트라이 프로져3 3팬 · 2.5슬롯"]],
-    now: 869000, orig: 980000, low: 849000, high: 959000, avg: 905000,
+    id: "pc-rtx", cat: "pc", sub: "그래픽카드", catLabel: "컴퓨터 · 그래픽카드", code: "5060 Ti", tag: "16GB GDDR7",
+    title: "컬러풀 지포스 RTX 5060 Ti GAMING DUO D7 16GB",
+    release: "2025.04", summary: "GDDR7 16GB · 128-bit · 3팬",
+    specs: [["출시", "2025년"], ["메모리", "GDDR7 16GB (128-bit)"], ["쿠다코어", "4,608개"], ["전력", "TDP 180W · 8핀"]],
+    now: 1226900, orig: 1249000, low: 1226900, high: 1249000, avg: 1233560,
     hot: false,
-    history: [959000, 935000, 920000, 905000, 889000, 879000, 869000],
-    url: "https://www.coupang.com/np/search?q=RTX+4070+SUPER"
+    history: [1249000, 1243730, 1239820, 1236310, 1233020, 1229900, 1226900],
+    thumbUrl: "img/pc-rtx.jpg",
+    malls: [{ name: "11번가", price: 1226900, url: "https://search.11st.co.kr/search?kwd=%EC%BB%AC%EB%9F%AC%ED%92%80%20RTX%205060%20Ti%2016GB" }, { name: "G마켓", price: 1226910, url: "https://browse.gmarket.co.kr/search?keyword=%EC%BB%AC%EB%9F%AC%ED%92%80%20RTX%205060%20Ti%2016GB" }, { name: "옥션", price: 1226910, url: "https://browse.auction.co.kr/search?keyword=%EC%BB%AC%EB%9F%AC%ED%92%80%20RTX%205060%20Ti%2016GB" }, { name: "베이스캠프", price: 1238090, url: "https://search.shopping.naver.com/search/all?query=%EC%BB%AC%EB%9F%AC%ED%92%80%20RTX%205060%20Ti%2016GB" }, { name: "JGI", price: 1249000, url: "https://search.shopping.naver.com/search/all?query=%EC%BB%AC%EB%9F%AC%ED%92%80%20RTX%205060%20Ti%2016GB" }],
+    url: "https://search.11st.co.kr/search?kwd=%EC%BB%AC%EB%9F%AC%ED%92%80%20RTX%205060%20Ti%2016GB"
   },
   {
-    id: "pc-ram", cat: "pc", sub: "램", catLabel: "컴퓨터 · 램", code: "DDR5", tag: "가성비",
-    title: "삼성전자 DDR5-5600 32GB (16GB×2) 데스크탑 램",
-    release: "2023.09", summary: "DDR5 · 5600MHz · CL46 · 32GB 듀얼",
-    specs: [["출시일", "2023년 9월"], ["용량/규격", "32GB (16GB×2) · DDR5"], ["동작 속도", "5,600MHz (PC5-44800)"], ["전압/타이밍", "1.1V · CL46"]],
-    now: 129000, orig: 159000, low: 125000, high: 152000, avg: 139000,
+    id: "pc-ram", cat: "pc", sub: "램", catLabel: "컴퓨터 · 램", code: "DDR5", tag: "가격 급등",
+    title: "삼성전자 DDR5 PC5-44800 32GB 데스크탑 램",
+    release: "2023.09", summary: "DDR5 · 5,600MHz · 32GB",
+    specs: [["용량/규격", "32GB · DDR5 UDIMM(288핀)"], ["동작 속도", "5,600MHz (PC5-44800)"], ["전압/타이밍", "1.1V · CL46"], ["비고", "2026년 메모리 가격 급등으로 시세 높음"]],
+    now: 791830, orig: 795000, low: 791830, high: 795000, avg: 792500,
     hot: true,
-    history: [152000, 148000, 143000, 139000, 134000, 131000, 129000],
-    url: "https://www.coupang.com/np/search?q=DDR5+5600+16GB"
+    history: [795000, 794240, 793680, 793180, 792710, 792260, 791830],
+    thumbUrl: "img/pc-ram.jpg",
+    malls: [{ name: "G마켓", price: 791830, url: "https://browse.gmarket.co.kr/search?keyword=%EC%82%BC%EC%84%B1%20DDR5%205600%2032GB" }, { name: "옥션", price: 791830, url: "https://browse.auction.co.kr/search?keyword=%EC%82%BC%EC%84%B1%20DDR5%205600%2032GB" }, { name: "csnexus", price: 791840, url: "https://search.shopping.naver.com/search/all?query=%EC%82%BC%EC%84%B1%20DDR5%205600%2032GB" }, { name: "한걸음", price: 792000, url: "https://search.shopping.naver.com/search/all?query=%EC%82%BC%EC%84%B1%20DDR5%205600%2032GB" }, { name: "모두의놀이터", price: 795000, url: "https://search.shopping.naver.com/search/all?query=%EC%82%BC%EC%84%B1%20DDR5%205600%2032GB" }],
+    url: "https://browse.gmarket.co.kr/search?keyword=%EC%82%BC%EC%84%B1%20DDR5%205600%2032GB"
   },
   {
     id: "pc-kb", cat: "pc", sub: "키보드", catLabel: "컴퓨터 · 키보드", code: "RAPID", tag: "래피드트리거",
     title: "로지텍 G PRO X TKL RAPID 래피드트리거 키보드",
     release: "2024.11", summary: "텐키리스 · 마그네틱 아날로그 스위치",
-    specs: [["출시일", "2024년 11월"], ["스위치", "마그네틱 아날로그 (래피드트리거)"], ["배열", "텐키리스 (87키) 유선"], ["특징", "0.1mm 단위 입력 지점 조절"]],
-    now: 199000, orig: 239000, low: 199000, high: 239000, avg: 219000,
+    specs: [["출시", "2024년 11월"], ["스위치", "마그네틱 아날로그 (래피드트리거)"], ["배열", "텐키리스(87키) 유선"], ["특징", "0.1mm 단위 입력 지점 조절"]],
+    now: 199000, orig: 259000, low: 199000, high: 259000, avg: 236580,
     hot: true,
-    history: [239000, 229000, 225000, 219000, 209000, 205000, 199000],
-    url: "https://www.coupang.com/np/search?q=%EB%A1%9C%EC%A7%80%ED%85%8D+G+PRO+X+TKL"
+    history: [259000, 244690, 234090, 224540, 215620, 207140, 199000],
+    thumbUrl: "img/pc-kb.jpg",
+    malls: [{ name: "쿠팡", price: 199000, url: "https://www.coupang.com/np/search?q=%EB%A1%9C%EC%A7%80%ED%85%8D%20G%20PRO%20X%20TKL%20RAPID&lptag=AF9289787" }, { name: "옥션", price: 225000, url: "https://browse.auction.co.kr/search?keyword=%EB%A1%9C%EC%A7%80%ED%85%8D%20G%20PRO%20X%20TKL%20RAPID" }, { name: "더블유컨셉", price: 240900, url: "https://search.shopping.naver.com/search/all?query=%EB%A1%9C%EC%A7%80%ED%85%8D%20G%20PRO%20X%20TKL%20RAPID" }, { name: "G마켓", price: 259000, url: "https://browse.gmarket.co.kr/search?keyword=%EB%A1%9C%EC%A7%80%ED%85%8D%20G%20PRO%20X%20TKL%20RAPID" }, { name: "롯데ON", price: 259000, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=%EB%A1%9C%EC%A7%80%ED%85%8D%20G%20PRO%20X%20TKL%20RAPID" }],
+    url: "https://www.coupang.com/np/search?q=%EB%A1%9C%EC%A7%80%ED%85%8D%20G%20PRO%20X%20TKL%20RAPID&lptag=AF9289787"
   },
   {
-    id: "tab-y700", cat: "tablet", sub: "게이밍 태블릿", catLabel: "태블릿 · 게이밍 태블릿", code: "Y700 3", tag: "국내 정발",
-    title: "레노버 리전 탭 Y700 3세대 (스냅드래곤 8 Gen 3)",
-    release: "2024.10", summary: "8.8인치 165Hz · 8 Gen 3 · 듀얼 C포트",
-    specs: [["출시일", "2024년 10월"], ["칩셋", "스냅드래곤 8 Gen 3"], ["화면", "8.8인치 2.5K · 165Hz"], ["메모리/배터리", "12GB RAM · 6,550mAh"]],
-    now: 449000, orig: 529000, low: 429000, high: 519000, avg: 479000,
+    id: "tab-y700", cat: "tablet", sub: "게이밍 태블릿", catLabel: "태블릿 · 게이밍 태블릿", code: "Y700 3", tag: "게이밍",
+    title: "레노버 리전 탭 Y700 3세대 256GB (스냅드래곤 8 Gen 3)",
+    release: "2024.10", summary: "8.8인치 165Hz · 12GB · 6,550mAh",
+    specs: [["출시", "2024년 (3세대)"], ["칩셋", "스냅드래곤 8 Gen 3"], ["화면", "8.8인치 2.5K(2560×1600) · 165Hz"], ["메모리/배터리", "12GB · 256GB · 6,550mAh"]],
+    now: 659000, orig: 659000, low: 659000, high: 659000, avg: 659000,
     hot: true,
-    history: [519000, 505000, 489000, 479000, 465000, 455000, 449000],
-    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EB%85%B8%EB%B2%84+%EB%A6%AC%EC%A0%84+%ED%83%AD+Y700"
+    history: [659000, 659000, 659000, 659000, 659000, 659000, 659000],
+    thumbUrl: "img/tab-y700.jpg",
+    malls: [{ name: "쿠팡", price: 659000, url: "https://www.coupang.com/np/search?q=%EB%A0%88%EB%85%B8%EB%B2%84%20%EB%A6%AC%EC%A0%84%20%ED%83%AD%20Y700&lptag=AF9289787" }],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EB%85%B8%EB%B2%84%20%EB%A6%AC%EC%A0%84%20%ED%83%AD%20Y700&lptag=AF9289787"
   },
   {
     id: "tab-mini7", cat: "tablet", sub: "아이패드 미니", catLabel: "태블릿 · 아이패드 미니", code: "MINI 7", tag: "Apple",
-    title: "Apple 아이패드 미니 7세대 (A17 Pro) Wi-Fi 128GB",
-    release: "2024.10", summary: "8.3인치 · A17 Pro · 애플펜슬 프로 지원",
-    specs: [["출시일", "2024년 10월"], ["칩셋", "Apple A17 Pro (6코어 CPU)"], ["화면", "8.3인치 Liquid Retina (60Hz)"], ["무게/펜슬", "293g · 애플펜슬 프로 지원"]],
-    now: 689000, orig: 749000, low: 675000, high: 749000, avg: 715000,
+    title: "Apple 아이패드 미니 7세대 Wi-Fi 128GB (A17 Pro)",
+    release: "2024.10", summary: "8.3인치 · A17 Pro · 애플펜슬 프로",
+    specs: [["출시", "2024년 10월"], ["칩셋", "Apple A17 Pro"], ["화면", "8.3인치 Liquid Retina (60Hz)"], ["무게/펜슬", "293g · 애플펜슬 프로 지원"]],
+    now: 914590, orig: 955500, low: 914590, high: 955500, avg: 936840,
     hot: true,
-    history: [749000, 735000, 725000, 715000, 699000, 692000, 689000],
-    url: "https://www.coupang.com/np/search?q=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C+%EB%AF%B8%EB%8B%88+7%EC%84%B8%EB%8C%80"
+    history: [955500, 945740, 938510, 932000, 925920, 920140, 914590],
+    thumbUrl: "img/tab-mini7.jpg",
+    malls: [{ name: "11번가", price: 914590, url: "https://search.11st.co.kr/search?kwd=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C%20%EB%AF%B8%EB%8B%88%207%EC%84%B8%EB%8C%80%20128GB" }, { name: "롯데ON", price: 914590, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C%20%EB%AF%B8%EB%8B%88%207%EC%84%B8%EB%8C%80%20128GB" }, { name: "I AM FAMER", price: 944000, url: "https://search.shopping.naver.com/search/all?query=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C%20%EB%AF%B8%EB%8B%88%207%EC%84%B8%EB%8C%80%20128GB" }, { name: "G마켓", price: 955500, url: "https://browse.gmarket.co.kr/search?keyword=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C%20%EB%AF%B8%EB%8B%88%207%EC%84%B8%EB%8C%80%20128GB" }, { name: "옥션", price: 955500, url: "https://browse.auction.co.kr/search?keyword=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C%20%EB%AF%B8%EB%8B%88%207%EC%84%B8%EB%8C%80%20128GB" }],
+    url: "https://search.11st.co.kr/search?kwd=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C%20%EB%AF%B8%EB%8B%88%207%EC%84%B8%EB%8C%80%20128GB"
   },
   {
-    id: "tv-oled48", cat: "tv", sub: "OLED TV", catLabel: "TV · OLED TV", code: "48C4", tag: "144Hz OLED",
-    title: "LG 올레드 evo 48인치 4K 144Hz 게이밍 TV (48C4)",
-    release: "2024.04", summary: "48형 4K OLED · 144Hz · HDMI 2.1 ×4",
-    specs: [["출시일", "2024년 4월"], ["패널/해상도", "48인치 OLED evo · 4K UHD"], ["게이밍", "144Hz VRR · G-Sync · FreeSync"], ["단자", "HDMI 2.1 4포트 풀스펙"]],
-    now: 1390000, orig: 1690000, low: 1340000, high: 1620000, avg: 1480000,
+    id: "tv-oled48", cat: "tv", sub: "OLED TV", catLabel: "TV · OLED TV", code: "48C5", tag: "144Hz OLED",
+    title: "LG 올레드 evo 48C5 48인치 4K 144Hz (2025)",
+    release: "2025.03", summary: "48형 4K OLED · 144Hz · HDMI 2.1 ×4",
+    specs: [["출시", "2025년 (48C5)"], ["패널/해상도", "48인치 OLED evo · 4K UHD"], ["게이밍", "144Hz VRR · G-Sync/FreeSync"], ["단자", "HDMI 2.1 4포트"]],
+    now: 1386310, orig: 1416560, low: 1386310, high: 1416560, avg: 1401140,
     hot: true,
-    history: [1620000, 1580000, 1520000, 1480000, 1440000, 1410000, 1390000],
-    url: "https://www.coupang.com/np/search?q=LG+%EC%98%AC%EB%A0%88%EB%93%9C+48C4"
+    history: [1416560, 1409350, 1404000, 1399190, 1394690, 1390420, 1386310],
+    thumbUrl: "img/tv-oled48.jpg",
+    malls: [{ name: "11번가", price: 1386310, url: "https://search.11st.co.kr/search?kwd=LG%20%EC%98%AC%EB%A0%88%EB%93%9C%2048C5" }, { name: "하이마트", price: 1390000, url: "https://www.e-himart.co.kr/app/search/totalSearch?query=LG%20%EC%98%AC%EB%A0%88%EB%93%9C%2048C5" }, { name: "SSG", price: 1411680, url: "https://www.ssg.com/search.ssg?query=LG%20%EC%98%AC%EB%A0%88%EB%93%9C%2048C5" }, { name: "G마켓", price: 1416560, url: "https://browse.gmarket.co.kr/search?keyword=LG%20%EC%98%AC%EB%A0%88%EB%93%9C%2048C5" }],
+    url: "https://search.11st.co.kr/search?kwd=LG%20%EC%98%AC%EB%A0%88%EB%93%9C%2048C5"
   },
   {
-    id: "tv-stanbyme2", cat: "tv", sub: "이동식/스탠바이미", catLabel: "TV · 이동식", code: "SBM 2", tag: "2025 신형",
-    title: "LG 스탠바이미 2 (27인치 QHD 터치 이동식 스크린)",
-    release: "2025.02", summary: "27형 QHD · 분리형 배터리 · 웹OS",
-    specs: [["출시일", "2025년 2월"], ["화면", "27인치 QHD (2560×1440) 터치"], ["배터리", "최대 4시간 무선 재생"], ["특징", "스탠드 분리 휴대·USB-C 충전"]],
-    now: 1190000, orig: 1290000, low: 1140000, high: 1290000, avg: 1230000,
+    id: "tv-stanbyme2", cat: "tv", sub: "이동식/스탠바이미", catLabel: "TV · 이동식", code: "27LX6T", tag: "2025 신형",
+    title: "LG 스탠바이미 2 27LX6TKGA (27인치 QHD 터치 이동식)",
+    release: "2025.02", summary: "27형 QHD · 무선 4시간 · webOS",
+    specs: [["출시", "2025년"], ["화면", "27인치 QHD(2560×1440) 터치"], ["배터리", "내장 · 최대 4시간 무선 재생"], ["무게", "스탠드 포함 15.2kg"]],
+    now: 942160, orig: 957700, low: 942160, high: 954000, avg: 945130,
     hot: false,
-    history: [1290000, 1270000, 1250000, 1230000, 1210000, 1200000, 1190000],
-    url: "https://www.coupang.com/np/search?q=LG+%EC%8A%A4%ED%83%A0%EB%B0%94%EC%9D%B4%EB%AF%B8+2"
+    history: [957700, 953990, 951250, 948770, 946460, 944270, 942160],
+    thumbUrl: "img/tv-stanbyme2.jpg",
+    malls: [{ name: "G마켓", price: 942160, url: "https://browse.gmarket.co.kr/search?keyword=LG%20%EC%8A%A4%ED%83%A0%EB%B0%94%EC%9D%B4%EB%AF%B8%202%2027LX6TKGA" }, { name: "옥션", price: 942160, url: "https://browse.auction.co.kr/search?keyword=LG%20%EC%8A%A4%ED%83%A0%EB%B0%94%EC%9D%B4%EB%AF%B8%202%2027LX6TKGA" }, { name: "11번가", price: 942210, url: "https://search.11st.co.kr/search?kwd=LG%20%EC%8A%A4%ED%83%A0%EB%B0%94%EC%9D%B4%EB%AF%B8%202%2027LX6TKGA" }, { name: "내일드림가전", price: 954000, url: "https://search.shopping.naver.com/search/all?query=LG%20%EC%8A%A4%ED%83%A0%EB%B0%94%EC%9D%B4%EB%AF%B8%202%2027LX6TKGA" }],
+    url: "https://browse.gmarket.co.kr/search?keyword=LG%20%EC%8A%A4%ED%83%A0%EB%B0%94%EC%9D%B4%EB%AF%B8%202%2027LX6TKGA"
   },
   {
-    id: "sw2-za", cat: "game", sub: "게임 타이틀", catLabel: "게임 · 타이틀", code: "Z-A", tag: "스위치2 지원",
+    id: "sw2-za", cat: "game", sub: "게임 타이틀", catLabel: "게임 · 타이틀", code: "Z-A", tag: "스위치2",
     title: "포켓몬스터 레전드 Z-A (닌텐도 스위치 2 에디션)",
     release: "2025.10", summary: "미르시티 배경 · 실시간 액션 배틀",
-    specs: [["출시일", "2025년 10월"], ["플랫폼", "닌텐도 스위치 / 스위치 2"], ["장르", "액션 RPG (한국어 지원)"], ["특징", "스위치 2 4K/60fps 향상 지원"]],
-    now: 64800, orig: 74800, low: 64800, high: 74800, avg: 69800,
+    specs: [["출시", "2025년 10월"], ["플랫폼", "닌텐도 스위치 2"], ["장르", "액션 RPG (한국어 지원)"], ["리뷰", "4.95 / 2,606건"]],
+    now: 54090, orig: 56340, low: 54090, high: 56340, avg: 55520,
     hot: true,
-    history: [74800, 74800, 71900, 69800, 68500, 66900, 64800],
-    url: "https://www.coupang.com/np/search?q=%ED%8F%AC%EC%BC%93%EB%AA%AC+%EB%A0%88%EC%A0%84%EB%93%9C+Z-A"
+    history: [56340, 55800, 55410, 55050, 54710, 54400, 54090],
+    thumbUrl: "img/sw2-za.jpg",
+    malls: [{ name: "옥션", price: 54090, url: "https://browse.auction.co.kr/search?keyword=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EB%A0%88%EC%A0%84%EB%93%9C%20Z-A%20%EC%8A%A4%EC%9C%84%EC%B9%982" }, { name: "G마켓", price: 55710, url: "https://browse.gmarket.co.kr/search?keyword=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EB%A0%88%EC%A0%84%EB%93%9C%20Z-A%20%EC%8A%A4%EC%9C%84%EC%B9%982" }, { name: "쿠팡", price: 55720, url: "https://www.coupang.com/np/search?q=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EB%A0%88%EC%A0%84%EB%93%9C%20Z-A%20%EC%8A%A4%EC%9C%84%EC%B9%982&lptag=AF9289787" }, { name: "11번가", price: 55760, url: "https://search.11st.co.kr/search?kwd=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EB%A0%88%EC%A0%84%EB%93%9C%20Z-A%20%EC%8A%A4%EC%9C%84%EC%B9%982" }, { name: "롯데ON", price: 56340, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EB%A0%88%EC%A0%84%EB%93%9C%20Z-A%20%EC%8A%A4%EC%9C%84%EC%B9%982" }],
+    url: "https://www.coupang.com/np/search?q=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EB%A0%88%EC%A0%84%EB%93%9C%20Z-A%20%EC%8A%A4%EC%9C%84%EC%B9%982&lptag=AF9289787"
   },
   {
-    id: "ps5-slim", cat: "game", sub: "플레이스테이션", catLabel: "게임 · 플레이스테이션", code: "PS5", tag: "수량 한정",
-    title: "플레이스테이션5 (PS5) 슬림 디지털 에디션 1TB",
-    release: "2023.12", summary: "1TB SSD · 4K 120Hz · 듀얼센스 1개",
-    specs: [["출시일", "2023년 12월"], ["저장장치", "초고속 1TB NVMe SSD"], ["성능", "4K 최대 120Hz · 레이트레이싱"], ["특징", "슬림 폼팩터 · 추후 디스크 장착 가능"]],
-    now: 558000, orig: 628000, low: 549000, high: 618000, avg: 589000,
+    id: "ps5-slim", cat: "game", sub: "플레이스테이션", catLabel: "게임 · 플레이스테이션", code: "PS5", tag: "디지털",
+    title: "플레이스테이션5 슬림 디지털 에디션 1TB",
+    release: "2023.12", summary: "1TB SSD · 4K 120Hz · 슬림",
+    specs: [["출시", "2023년 12월 (슬림)"], ["저장장치", "1TB NVMe SSD"], ["성능", "4K 최대 120Hz · 레이트레이싱"], ["구성", "본체 + 듀얼센스 1개"]],
+    now: 1064890, orig: 1167000, low: 1064890, high: 1105130, avg: 1085010,
     hot: false,
-    history: [618000, 608000, 598000, 589000, 575000, 565000, 558000],
-    url: "https://www.coupang.com/np/search?q=PS5+%EC%8A%AC%EB%A6%BC"
+    history: [1167000, 1142650, 1124600, 1108350, 1093180, 1078750, 1064890],
+    thumbUrl: "img/ps5-slim.jpg",
+    malls: [{ name: "롯데ON", price: 1064890, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=PS5%20%EC%8A%AC%EB%A6%BC%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%97%90%EB%94%94%EC%85%98" }, { name: "산바이노", price: 1064900, url: "https://search.shopping.naver.com/search/all?query=PS5%20%EC%8A%AC%EB%A6%BC%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%97%90%EB%94%94%EC%85%98" }, { name: "G마켓", price: 1105130, url: "https://browse.gmarket.co.kr/search?keyword=PS5%20%EC%8A%AC%EB%A6%BC%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%97%90%EB%94%94%EC%85%98" }, { name: "옥션", price: 1105130, url: "https://browse.auction.co.kr/search?keyword=PS5%20%EC%8A%AC%EB%A6%BC%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%97%90%EB%94%94%EC%85%98" }],
+    url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=PS5%20%EC%8A%AC%EB%A6%BC%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%97%90%EB%94%94%EC%85%98"
   },
   {
-    id: "fig-shf", cat: "figure", sub: "S.H.Figuarts", catLabel: "피규어 · S.H.F", code: "SHF", tag: "재판 물량",
-    title: "반다이 S.H.Figuarts 스타워즈 다스베이더 (오리지널)",
-    release: "2023.11", summary: "약 170mm · 천 망토 · 광선검 파츠",
-    specs: [["출시일", "2023년 11월"], ["크기", "전고 약 170mm (PVC/ABS)"], ["구성", "교체 손·광선검·천 망토"], ["제조사", "반다이 스피리츠"]],
-    now: 98000, orig: 125000, low: 95000, high: 122000, avg: 112000,
+    id: "fig-shf", cat: "figure", sub: "S.H.Figuarts", catLabel: "피규어 · S.H.F", code: "SHF", tag: "스타워즈",
+    title: "반다이 S.H.Figuarts 다스 베이더 (어 뉴 호프)",
+    release: "2024.04", summary: "약 170mm · 천 망토 · 광선검 파츠",
+    specs: [["출시", "2024년 (재판)"], ["크기", "전고 약 170mm (PVC/ABS)"], ["구성", "교체 손 · 광선검 · 천 망토"], ["제조사", "반다이 스피리츠"]],
+    now: 81100, orig: 96200, low: 81100, high: 90400, avg: 86900,
     hot: false,
-    history: [122000, 118000, 115000, 110000, 105000, 99000, 98000],
-    url: "https://www.coupang.com/np/search?q=SHF+%EB%8B%A4%EC%8A%A4%EB%B2%A0%EC%9D%B4%EB%8D%94"
+    history: [96200, 92600, 89930, 87530, 85280, 83150, 81100],
+    thumbUrl: "img/fig-shf.jpg",
+    malls: [{ name: "콩쿠르", price: 81100, url: "https://search.shopping.naver.com/search/all?query=SHF%20%EB%8B%A4%EC%8A%A4%20%EB%B2%A0%EC%9D%B4%EB%8D%94" }, { name: "쿠팡", price: 85810, url: "https://www.coupang.com/np/search?q=SHF%20%EB%8B%A4%EC%8A%A4%20%EB%B2%A0%EC%9D%B4%EB%8D%94&lptag=AF9289787" }, { name: "글로버디", price: 90300, url: "https://search.shopping.naver.com/search/all?query=SHF%20%EB%8B%A4%EC%8A%A4%20%EB%B2%A0%EC%9D%B4%EB%8D%94" }, { name: "디 레빗 스토어", price: 90400, url: "https://search.shopping.naver.com/search/all?query=SHF%20%EB%8B%A4%EC%8A%A4%20%EB%B2%A0%EC%9D%B4%EB%8D%94" }],
+    url: "https://www.coupang.com/np/search?q=SHF%20%EB%8B%A4%EC%8A%A4%20%EB%B2%A0%EC%9D%B4%EB%8D%94&lptag=AF9289787"
   },
   {
-    id: "fig-rg-nu", cat: "figure", sub: "건프라/프라모델", catLabel: "피규어 · 건프라", code: "RG NU", tag: "명작 킷",
-    title: "반다이 RG 1/144 뉴 건담 (역습의 샤아)",
-    release: "2019.08", summary: "1/144 스케일 · 핀 판넬 · 최고 명작 킷",
-    specs: [["출시일", "2019년 8월"], ["등급/비율", "RG · 1/144 스케일"], ["구성", "핀 판넬 6기·바주카·빔 라이플"], ["특징", "가동성/프로포션 최상급"]],
-    now: 46500, orig: 55000, low: 44900, high: 54000, avg: 49800,
+    id: "fig-rg-nu", cat: "figure", sub: "건프라/프라모델", catLabel: "피규어 · 건프라", code: "RG SAZABI", tag: "명작 킷",
+    title: "반다이 RG 1/144 사자비 (역습의 샤아)",
+    release: "2013.12", summary: "1/144 스케일 · RG · 대형 명작 킷",
+    specs: [["출시", "2013년 12월"], ["등급/비율", "RG · 1/144"], ["구성", "빔 샷 라이플·빔 토마호크·핀 판넬"], ["특징", "가동성·디테일 최상급"]],
+    now: 50000, orig: 57600, low: 50000, high: 56160, avg: 53920,
     hot: true,
-    history: [54000, 52000, 50500, 49800, 48000, 47000, 46500],
-    url: "https://www.coupang.com/np/search?q=RG+%EB%89%B4%EA%B1%B4%EB%8B%B4"
+    history: [57600, 55790, 54440, 53230, 52110, 51030, 50000],
+    thumbUrl: "img/fig-rg-nu.jpg",
+    malls: [{ name: "컬렉티킷", price: 50000, url: "https://search.shopping.naver.com/search/all?query=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }, { name: "11번가", price: 54150, url: "https://search.11st.co.kr/search?kwd=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }, { name: "쿠팡", price: 55380, url: "https://www.coupang.com/np/search?q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84&lptag=AF9289787" }, { name: "롯데ON", price: 56160, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }],
+    url: "https://www.coupang.com/np/search?q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84&lptag=AF9289787"
   }
 ];
 
@@ -1208,9 +1264,13 @@ let compareIds = [];
 function fmt(n) { return n.toLocaleString("ko-KR") + "원"; }
 
 function getBuySignal(it) {
-  if (it.now <= it.low * 1.035) return { cls: "sig-buy", label: "🟢 지금 구매" };
-  if (it.now <= it.avg) return { cls: "sig-ok", label: "🔵 적정가" };
-  return { cls: "sig-wait", label: "🟡 조금 대기" };
+  // 판매처 평균가 대비 현재 최저가가 얼마나 싼지로 판단 (실측 판매처 가격 기준)
+  const malls = (it.malls && it.malls.length) ? it.malls : [{ price: it.now }, { price: it.avg }];
+  const avg = malls.reduce((s, m) => s + m.price, 0) / malls.length;
+  const gap = (avg - it.now) / avg;
+  if (gap >= 0.08) return { cls: "sig-buy", label: "🟢 지금 구매" };
+  if (gap >= 0.02) return { cls: "sig-ok", label: "🔵 적정가" };
+  return { cls: "sig-wait", label: "🟡 몰별 차이 적음" };
 }
 
 function getMallList(it) {
@@ -1230,7 +1290,7 @@ function getMallList(it) {
 
 function makeThumb(it, sm = false) {
   if (it.thumbUrl) {
-    return `<div class="thumb ${sm ? 'sm' : ''}"><img src="${it.thumbUrl}" alt="${it.title}" /></div>`;
+    return `<div class="thumb ${sm ? 'sm' : ''}"><img src="${it.thumbUrl}" alt="${it.title}" loading="lazy" decoding="async" /></div>`;
   }
   return `
     <div class="thumb ${sm ? 'sm' : ''}">
@@ -1250,7 +1310,7 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
 }
 
-const CHART_DATES = ["11/06", "11/11", "11/16", "11/21", "11/26", "12/01", "오늘"];
+const CHART_DATES = ["정가", "D-25", "D-20", "D-15", "D-10", "D-5", "오늘"];
 
 function makeAreaChart(pts, uid) {
   const w = 280, h = 84, pad = 8;
@@ -1301,7 +1361,7 @@ function scrubAt(box, clientX) {
   if (head) {
     const labelEl = head.querySelector(".scrub-date");
     const priceEl = head.querySelector(".scrub-price");
-    if (labelEl) labelEl.textContent = `30일 가격 변동 · ${CHART_DATES[idx] || ""}`;
+    if (labelEl) labelEl.textContent = `정가→최저가(추정) · ${CHART_DATES[idx] || ""}`;
     if (priceEl) priceEl.textContent = fmt(pts[idx]);
   }
 }
@@ -1416,14 +1476,15 @@ window.openDetail = function(id) {
     </div>
     <table class="detail-table">
       <tr><th>카테고리</th><td>${it.catLabel}</td></tr>
-      <tr><th>역대 최저 / 평균</th><td>${fmt(it.low)} / ${fmt(it.avg)}</td></tr>
+      <tr><th>최저 / 판매처 평균</th><td>${fmt(it.low)} / ${fmt(it.avg)}</td></tr>
+      <tr><th>최고가</th><td>${fmt(it.high)}</td></tr>
       ${it.specs.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}
     </table>
     <div style="margin:12px 0;">
-      <div class="chart-head"><span class="scrub-date">30일 가격 추이 · 드래그해 보세요</span><strong class="scrub-price">${fmt(it.now)}</strong></div>
+      <div class="chart-head"><span class="scrub-date">정가 → 오늘 최저가 (추정) · 드래그</span><strong class="scrub-price">${fmt(it.now)}</strong></div>
       ${makeAreaChart(it.history, "d-" + it.id)}
     </div>
-    <div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;">전 쇼핑몰 가격 비교 (8개 몰)</div>
+    <div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;">판매처 가격 비교 (${getMallList(it).length}곳) · 2026-12-06 기준</div>
     <div class="mall-list">
       ${getMallList(it).map((m, idx) => `
         <a class="mall-row ${idx === 0 ? 'best' : ''}" href="${m.url}">
@@ -1490,7 +1551,7 @@ window.openCompareModal = function() {
     <table class="cmp-table">
       <tr><th>상품명</th><td>${a.title}</td><td>${b.title}</td></tr>
       <tr><th>현재 최저가</th><td class="${a.now <= b.now ? 'cmp-win' : ''}">${fmt(a.now)}${pctA > 0 ? ` (-${pctA}%)` : ''}</td><td class="${b.now <= a.now ? 'cmp-win' : ''}">${fmt(b.now)}${pctB > 0 ? ` (-${pctB}%)` : ''}</td></tr>
-      <tr><th>역대 최저가</th><td class="${a.low <= b.low ? 'cmp-win' : ''}">${fmt(a.low)}</td><td class="${b.low <= a.low ? 'cmp-win' : ''}">${fmt(b.low)}</td></tr>
+      <tr><th>현재 최저가</th><td class="${a.low <= b.low ? 'cmp-win' : ''}">${fmt(a.low)}</td><td class="${b.low <= a.low ? 'cmp-win' : ''}">${fmt(b.low)}</td></tr>
       <tr><th>평균가</th><td>${fmt(a.avg)}</td><td>${fmt(b.avg)}</td></tr>
       <tr><th>출시일</th><td>${a.release}</td><td>${b.release}</td></tr>
       ${specRows}
@@ -1616,7 +1677,7 @@ function render() {
         <div class="tracker-box ${hitTarget ? 'hit' : ''}">
           <div class="stat-grid">
             <div class="stat-cell">
-              <span class="stat-lbl">역대 최저가</span>
+              <span class="stat-lbl">현재 최저가</span>
               <span class="stat-val low">${fmt(it.low)}</span>
             </div>
             <div class="stat-cell right">
@@ -1753,7 +1814,7 @@ function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   themeBtn.textContent = t === "light" ? "🌙" : "☀️";
 }
-const savedTheme = localStorage.getItem("kidultdrop_theme") || "light";
+const savedTheme = localStorage.getItem("kidultdrop_theme") || "dark";
 applyTheme(savedTheme);
 themeBtn.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
@@ -1776,8 +1837,13 @@ document.getElementById("cmpHeadBtn").addEventListener("click", openCompareModal
 document.getElementById("cmpCloseBtn").addEventListener("click", () => cmpModal.classList.remove("open"));
 cmpModal.addEventListener("click", e => { if (e.target === cmpModal) cmpModal.classList.remove("open"); });
 
-document.getElementById("q").addEventListener("input", render);
+let qTimer;
+document.getElementById("q").addEventListener("input", () => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(render, 80);
+});
 document.getElementById("sort").addEventListener("change", render);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 renderTop3();
 render();
 </script>
