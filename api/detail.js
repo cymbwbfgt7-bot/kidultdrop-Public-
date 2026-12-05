@@ -1,3 +1,83 @@
+import { toAffiliateUrl, merchantSlugForName } from "./_affiliate.js";
+
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+// 에누리 bridgePageLink 는 쇼핑몰 이동 페이지(HTML)를 돌려주고, 실제 목적지는
+// location.href = "..." 로 들어 있다. 승인된 링크프라이스 머천트라면 그 목적지 상품
+// URL을 꺼내 링크프라이스 딥링크로 감싼다. 실패하면 에누리 링크를 그대로 둔다.
+async function resolveBridgeTarget(bridgeUrl, timeoutMs = 3500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const resp = await fetch(bridgeUrl, {
+      headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9" },
+      signal: ctrl.signal
+    });
+    if (!resp.ok) return "";
+    const html = await resp.text();
+    const m = html.match(/location\.(?:href|replace)\s*[=(]\s*["']([^"']+)["']/i);
+    if (!m) return "";
+    return m[1].replace(/&amp;/g, "&").trim();
+  } catch {
+    return "";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const TRACKING_PARAMS = [
+  "ckwhere",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "entryPoint",
+  "dp_infw_cd",
+  "ch_no",
+  "ch_dtl_no",
+  "appPopYn",
+  "lcd",
+  "sub-id",
+  "service-code"
+];
+
+function stripTracking(u) {
+  TRACKING_PARAMS.forEach((k) => u.searchParams.delete(k));
+  return u.toString();
+}
+
+// 목적지 URL을 "쇼핑몰의 실제 상품 URL"로 정리한다. 정리할 수 없으면 "".
+function toMerchantProductUrl(target) {
+  let u;
+  try {
+    u = new URL(target);
+  } catch {
+    return "";
+  }
+  const host = u.hostname.toLowerCase();
+
+  // G마켓/옥션 게이트 → 상품번호로 상품 상세 URL 복원
+  if (host === "link.gmarket.co.kr" && u.pathname.includes("/gate/pcs")) {
+    const itemNo = u.searchParams.get("item-no");
+    return itemNo ? `https://item.gmarket.co.kr/Item?goodscode=${itemNo}` : "";
+  }
+  if (host === "link.auction.co.kr" && u.pathname.includes("/gate/pcs")) {
+    const itemNo = u.searchParams.get("item-no");
+    return itemNo ? `https://itempage3.auction.co.kr/DetailView.aspx?itemno=${itemNo}` : "";
+  }
+  // 하이마트 등 ipfront 게이트 → url 파라미터의 실제 목적지
+  if (u.pathname.includes("ipfront.jsp")) {
+    const inner = u.searchParams.get("url");
+    return inner ? toMerchantProductUrl(inner) : "";
+  }
+  // 그 밖의 제휴 게이트/추적 도메인은 그대로 두는 편이 안전하다
+  if (host.startsWith("link.") || /anrdoezrs|tkqlhce|kqzyfj|evyy\.net/.test(host)) return "";
+
+  return stripTracking(u);
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
@@ -11,8 +91,7 @@ export default async function handler(req, res) {
     const target = `https://price.enuri.com/catalog/${sku}`;
     const resp = await fetch(target, {
       headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "User-Agent": UA,
         "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8"
       }
     });
@@ -54,7 +133,22 @@ export default async function handler(req, res) {
       }
     }
 
-    const malls = Array.from(mallsMap.values()).sort((a, b) => a.price - b.price).slice(0, 15);
+    const rawMalls = Array.from(mallsMap.values())
+      .sort((a, b) => a.price - b.price)
+      .slice(0, 15);
+    const malls = await Promise.all(
+      rawMalls.map(async (mall) => {
+        const slug = merchantSlugForName(mall.name);
+        if (!slug) return mall;
+        const bridgeTarget = await resolveBridgeTarget(mall.url);
+        if (!bridgeTarget) return mall;
+        const productUrl = toMerchantProductUrl(bridgeTarget);
+        if (!productUrl) return mall;
+        const affiliateUrl = toAffiliateUrl(mall.name, productUrl);
+        if (!affiliateUrl || affiliateUrl === productUrl) return mall;
+        return { ...mall, url: affiliateUrl, productUrl, affiliate: "linkprice" };
+      })
+    );
 
     res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
     return res.status(200).json({ ok: true, sku, description, malls, sourceUrl: target });

@@ -2502,8 +2502,60 @@ function getBuySignal(it) {
   return { cls: "sig-wait", label: "몰별 차이 적음" };
 }
 
+// ---- 링크프라이스 제휴 딥링크 (사이트 코드 A100711201 / 키덜트드롭) ----
+// 형식 검증(2026-12-06, ac.linkprice.net 딥링크 변환기 + curl 302 확인):
+//   https://lpweb.kr/click.php?m={머천트}&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu={encodeURIComponent(목적지 URL)}
+// 승인 완료된 13곳만 감싸고, 미승인(11번가·SSG·네이버·레고·애플·알리·쿠팡·에누리 등)은 원본 그대로 둔다.
+const LP_SITE_CODE = "A100711201";
+const LP_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
+const LP_MERCHANTS = [
+  { slug: "gmarket", hosts: ["gmarket.co.kr"] },
+  { slug: "auction", hosts: ["auction.co.kr"] },
+  { slug: "lotteon", hosts: ["lotteon.com"] },
+  { slug: "himart", hosts: ["e-himart.co.kr", "himart.co.kr"] },
+  { slug: "hmall", hosts: ["hmall.com"] },
+  { slug: "emart", hosts: ["emart.ssg.com"] },
+  { slug: "woori", hosts: ["lotteimall.com", "lottehomeshopping.com"] },
+  { slug: "lenovo", hosts: ["lenovo.com"] },
+  { slug: "refurlab", hosts: ["refurlab.com", "refurlab.co.kr"] },
+  { slug: "cappstory", hosts: ["appstory.co.kr"] },
+  { slug: "woot", hosts: ["woot.com"] },
+  { slug: "marshall", hosts: ["marshallheadphones.com", "marshall.com"] },
+  { slug: "fanatical", hosts: ["fanatical.com"] }
+];
+
+function lpHostOf(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+    return u.hostname.toLowerCase().replace(/^www\./, "");
+  } catch { return ""; }
+}
+
+function lpHostMatch(host, allowed) {
+  return host === allowed || host.endsWith("." + allowed);
+}
+
+function toAffiliateUrl(mallName, rawUrl) {
+  const name = typeof mallName === "string" ? mallName : "";
+  let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!url && /^https?:\/\//i.test(name)) url = name.trim();
+  if (!url || !/^https?:\/\//i.test(url)) return rawUrl || url || "";
+  const host = lpHostOf(url);
+  if (!host) return url;
+  if (url.includes("a=" + LP_SITE_CODE)) return url;
+  if (LP_HOSTS.some(h => lpHostMatch(host, h))) return url;
+  const merchant = LP_MERCHANTS.find(m => m.hosts.some(h => lpHostMatch(host, h)));
+  if (!merchant) return url;
+  return "https://lpweb.kr/click.php?m=" + merchant.slug + "&a=" + LP_SITE_CODE + "&l=9999&l_cd1=3&l_cd2=0&tu=" + encodeURIComponent(url);
+}
+
+function affiliateMallList(list) {
+  return (Array.isArray(list) ? list : []).map(m => ({ ...m, url: toAffiliateUrl(m.name, m.url) }));
+}
+
 function getMallList(it) {
-  if (it.malls && it.malls.length) return it.malls;
+  if (it.malls && it.malls.length) return affiliateMallList(it.malls);
   const q = encodeURIComponent(it.title);
   return [
     { name: "쿠팡", price: it.now, url: it.url },
@@ -2514,7 +2566,7 @@ function getMallList(it) {
     { name: "SSG", price: Math.round((it.now * 1.05) / 100) * 100, url: `https://www.ssg.com/search.ssg?query=${q}` },
     { name: "롯데온", price: Math.round((it.now * 1.055) / 100) * 100, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${q}` },
     { name: "토이저러스", price: Math.round((it.now * 1.06) / 100) * 100, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${q}` }
-  ].sort((a, b) => a.price - b.price);
+  ].map(m => ({ ...m, url: toAffiliateUrl(m.name, m.url) })).sort((a, b) => a.price - b.price);
 }
 
 function makeThumb(it, sm = false) {
@@ -2675,7 +2727,7 @@ function renderCartUI() {
           <div class="cart-item-price">${fmt(it.now)}${discountInfo(it).base === "orig" ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
         </div>
         <div class="cart-item-acts">
-          <a class="cart-link" href="${esc(it.sourceUrl || it.url || "#")}" target="_blank" rel="noopener">구매</a>
+          <a class="cart-link" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url))}" target="_blank" rel="noopener">구매</a>
           <button class="cart-del" type="button" onclick="toggleCart('${jsq(it.id)}')">삭제</button>
         </div>
       </div>
@@ -2735,7 +2787,7 @@ function mallRowHtml(m, idx) {
     ? (fee > 0 ? `${m.delivery} · 총액 기준` : m.delivery)
     : (fee > 0 ? "배송비 별도" : "배송비 포함");
   return `
-    <a class="mall-row ${best ? "best" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener">
+    <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" target="_blank" rel="noopener">
       <span class="mall-meta">
         <span class="mall-name">${best ? icon("trophy", 13) : ""}${esc(m.name)}</span>
         <span class="mall-ship">${esc(ship)}</span>
@@ -2814,7 +2866,7 @@ window.openDetail = function (id) {
     <div id="detailMallList" class="mall-list">${detailMallInitialHtml(it, isLive)}</div>
 
     <div class="detail-cta">
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(it.sourceUrl || it.url || "#")}" target="_blank" rel="noopener"><span>최저가 바로가기</span>${icon("arrowRight", 18)}</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" target="_blank" rel="noopener"><span>최저가 바로가기</span>${icon("arrowRight", 18)}</a>
       <div class="detail-actions">
         <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
@@ -2916,7 +2968,7 @@ window.openCompareModal = function() {
     </table>
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button class="btn" style="flex:1;" onclick="clearCompare()">전체 초기화</button>
-      <a class="btn btn-buy" style="flex:1;" href="${esc(a.now <= b.now ? (a.sourceUrl || a.url) : (b.sourceUrl || b.url))}" target="_blank" rel="noopener">${a.now <= b.now ? '더 싼 A 상품 구매' : '더 싼 B 상품 구매'}</a>
+      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", a.now <= b.now ? (a.sourceUrl || a.url) : (b.sourceUrl || b.url)))}" target="_blank" rel="noopener">${a.now <= b.now ? '더 싼 A 상품 구매' : '더 싼 B 상품 구매'}</a>
     </div>
   `;
   document.getElementById("cmpModal").classList.add("open");

@@ -1,0 +1,90 @@
+// LinkPrice affiliate deep-link helper (site code A100711201 / 키덜트드롭)
+// Deep link format verified against ac.linkprice.net 딥링크 변환기 on 2026-12-06:
+//   https://lpweb.kr/click.php?m={merchant}&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu={encodeURIComponent(targetUrl)}
+// 302 verified with curl -> merchant affiliate gate -> target URL.
+// Only merchants whose partnership is approved are wrapped. Everything else (11번가, SSG,
+// 네이버, 레고코리아, Apple, 알리, 쿠팡, 에누리 등) is returned untouched.
+
+export const LINKPRICE_SITE_CODE = "A100711201";
+const LINKPRICE_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
+
+// approved merchants -> linkprice merchant slug (+ 상호/쇼핑몰 이름 별칭)
+const MERCHANTS = [
+  { slug: "gmarket", hosts: ["gmarket.co.kr"], names: ["g마켓", "지마켓", "gmarket"] },
+  { slug: "auction", hosts: ["auction.co.kr"], names: ["옥션", "auction"] },
+  { slug: "lotteon", hosts: ["lotteon.com"], names: ["롯데on", "롯데온", "lotteon"] },
+  { slug: "himart", hosts: ["e-himart.co.kr", "himart.co.kr"], names: ["하이마트", "himart"] },
+  { slug: "hmall", hosts: ["hmall.com"], names: ["hmall", "h몰", "현대hmall", "현대백화점"] },
+  { slug: "emart", hosts: ["emart.ssg.com"], names: ["이마트몰", "이마트인터넷쇼핑몰", "emart"] },
+  { slug: "woori", hosts: ["lotteimall.com", "lottehomeshopping.com"], names: ["롯데홈쇼핑", "우리홈쇼핑"] },
+  { slug: "lenovo", hosts: ["lenovo.com"], names: ["레노버", "레노버코리아", "lenovo"] },
+  { slug: "refurlab", hosts: ["refurlab.com", "refurlab.co.kr"], names: ["리퍼연구소", "refurlab"] },
+  { slug: "cappstory", hosts: ["appstory.co.kr"], names: ["앱스토리몰", "cappstory"] },
+  { slug: "woot", hosts: ["woot.com"], names: ["woot"] },
+  { slug: "marshall", hosts: ["marshallheadphones.com", "marshall.com"], names: ["마샬", "marshall"] },
+  { slug: "fanatical", hosts: ["fanatical.com"], names: ["파나티컬", "fanatical"] }
+];
+
+function parseHost(url) {
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "http:" && u.protocol !== "https:") return "";
+    return u.hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+function hostMatches(host, allowed) {
+  return host === allowed || host.endsWith("." + allowed);
+}
+
+function slugForUrl(url) {
+  const host = parseHost(url);
+  if (!host) return "";
+  const found = MERCHANTS.find((m) => m.hosts.some((h) => hostMatches(host, h)));
+  return found ? found.slug : "";
+}
+
+function normName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/[\s()\[\]{}·.,'"`_-]/g, "");
+}
+
+/** 쇼핑몰 이름으로 승인된 링크프라이스 머천트 slug 찾기 (없으면 "") */
+export function merchantSlugForName(name) {
+  const n = normName(name);
+  if (!n) return "";
+  const found = MERCHANTS.find((m) => m.names.some((alias) => normName(alias) === n));
+  return found ? found.slug : "";
+}
+
+function isAlreadyAffiliate(url) {
+  const host = parseHost(url);
+  if (!host) return false;
+  return LINKPRICE_HOSTS.some((h) => hostMatches(host, h));
+}
+
+/**
+ * Wrap a merchant URL with the LinkPrice tracking deep link.
+ * Accepts (mallName, rawUrl) or a single url string as the first argument.
+ * Returns the original URL when the merchant is not approved or the value is not a URL.
+ */
+export function toAffiliateUrl(mallName, rawUrl) {
+  const name = typeof mallName === "string" ? mallName : "";
+  let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!url && /^https?:\/\//i.test(name)) url = name.trim();
+  if (!url || !/^https?:\/\//i.test(url)) return rawUrl || url || "";
+  if (url.includes(`a=${LINKPRICE_SITE_CODE}`) || isAlreadyAffiliate(url)) return url;
+  const slug = slugForUrl(url);
+  if (!slug) return url;
+  return (
+    "https://lpweb.kr/click.php?m=" +
+    slug +
+    "&a=" +
+    LINKPRICE_SITE_CODE +
+    "&l=9999&l_cd1=3&l_cd2=0&tu=" +
+    encodeURIComponent(url)
+  );
+}

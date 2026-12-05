@@ -1,3 +1,5 @@
+import { toAffiliateUrl } from "./_affiliate.js";
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
@@ -37,6 +39,16 @@ export default async function handler(req, res) {
         const title = String(it.name || "").replace(/\s+/g, " ").trim();
         if (!title || !low) return null;
         const eq = encodeURIComponent(title);
+        const mallList = [
+            { name: "가격비교 원본", price: low, url: it.url || target },
+            { name: "쿠팡 검색", price: low, url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787` },
+            { name: "네이버 검색", price: low, url: `https://search.shopping.naver.com/search/all?query=${eq}` },
+            { name: "G마켓 검색", price: low, url: `https://browse.gmarket.co.kr/search?keyword=${eq}` },
+            { name: "옥션 검색", price: low, url: `https://browse.auction.co.kr/search?keyword=${eq}` },
+            { name: "11번가 검색", price: low, url: `https://search.11st.co.kr/Search.tmall?kwd=${eq}` },
+            { name: "SSG 검색", price: low, url: `https://www.ssg.com/search.ssg?query=${eq}` },
+            { name: "롯데ON 검색", price: low, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${eq}` }
+          ].map((mall) => ({ ...mall, url: toAffiliateUrl(mall.name, mall.url) }));
         return {
           id: `live-${sku || Math.random().toString(36).slice(2, 8)}`,
           cat: "live",
@@ -62,16 +74,7 @@ export default async function handler(req, res) {
           hot: true,
           history: [high, Math.round((low + high) / 2), low],
           url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787`,
-          malls: [
-            { name: "가격비교 원본", price: low, url: it.url || target },
-            { name: "쿠팡 검색", price: low, url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787` },
-            { name: "네이버 검색", price: low, url: `https://search.shopping.naver.com/search/all?query=${eq}` },
-            { name: "G마켓 검색", price: low, url: `https://browse.gmarket.co.kr/search?keyword=${eq}` },
-            { name: "옥션 검색", price: low, url: `https://browse.auction.co.kr/search?keyword=${eq}` },
-            { name: "11번가 검색", price: low, url: `https://search.11st.co.kr/Search.tmall?kwd=${eq}` },
-            { name: "SSG 검색", price: low, url: `https://www.ssg.com/search.ssg?query=${eq}` },
-            { name: "롯데ON 검색", price: low, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${eq}` }
-          ]
+          malls: mallList
         };
       })
       .filter(Boolean);
