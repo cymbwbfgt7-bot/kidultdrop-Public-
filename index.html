@@ -2476,9 +2476,9 @@ window.openLegalModal = function(kind) {
   function updateAuthHead() {
     const btn = document.getElementById("authHeadBtn");
     if (!btn) return;
-    if (window.sbUser && window.sbUser.email) {
-      const nick = window.sbUser.email.split("@")[0].slice(0, 8);
-      btn.textContent = nick;
+    if (window.sbUser) {
+      const uname = window.sbUsername || (window.sbUser.user_metadata && window.sbUser.user_metadata.username) || (window.sbUser.email || "").split("@")[0];
+      btn.textContent = String(uname).slice(0, 10);
       btn.style.borderColor = "var(--accent)";
     } else {
       btn.textContent = "로그인";
@@ -2503,6 +2503,11 @@ window.openLegalModal = function(kind) {
   async function pullUserData() {
     if (!window.sbUser || !sbToken) return;
     try {
+      const profs = await sbFetch(`/rest/v1/user_profiles?user_id=eq.${window.sbUser.id}&select=username`);
+      if (Array.isArray(profs) && profs[0] && profs[0].username) {
+        window.sbUsername = profs[0].username;
+        updateAuthHead();
+      }
       const favs = await sbFetch("/rest/v1/user_favorites?select=item_id");
       if (Array.isArray(favs)) {
         favs.forEach(f => localStorage.setItem("kd_fav_" + f.item_id, "1"));
@@ -2635,13 +2640,14 @@ window.openLegalModal = function(kind) {
           <div style="font-size:13px;color:var(--text-2);line-height:1.5;">
             로그인하면 <strong>찜 목록·목표가 알림</strong>이 다른 기기에서도 그대로 이어지고, 가격 하락 시 이메일 알림을 받을 수 있어요.
           </div>
-          <input id="sbEmail" type="email" autocomplete="email" placeholder="이메일 주소 (예: name@gmail.com)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
+          ${isSignup ? `<input id="sbUser" type="text" autocomplete="username" placeholder="아이디 (영문·숫자 3~20자)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
+          <input id="sbEmail" type="${isSignup ? 'email' : 'text'}" autocomplete="${isSignup ? 'email' : 'username'}" placeholder="${isSignup ? '이메일 주소 (알림·비밀번호 찾기용)' : '아이디 또는 이메일'}" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
           <input id="sbPass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="비밀번호 (6자 이상)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
           ${isSignup ? `<input id="sbPass2" type="password" autocomplete="new-password" placeholder="비밀번호 재확인" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
           <div id="sbMsg" style="font-size:12px;color:var(--accent);min-height:16px;"></div>
           <button type="button" id="sbSubmitBtn" class="btn btn-buy" style="width:100%;justify-content:center;padding:12px;border:none;cursor:pointer;">${isSignup ? '가입하기' : '로그인'}</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="sbMagicBtn" style="flex:1;padding:9px;border-radius:10px;border:1px dashed var(--border);background:transparent;color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;">✉️ 매직링크 로그인</button>
+            <button type="button" id="sbMagicBtn" style="flex:1;padding:9px;border-radius:10px;border:1px dashed var(--border);background:transparent;color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;">✉️ 비번 없이 메일로 로그인</button>
             <button type="button" id="sbResetBtn" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;">🔑 비밀번호 찾기</button>
           </div>
         `;
@@ -2649,67 +2655,93 @@ window.openLegalModal = function(kind) {
         document.getElementById("tabSignup").onclick = () => { authMode = "signup"; renderAuthForm(); };
         const msgEl = document.getElementById("sbMsg");
         const getCreds = () => ({
-          email: document.getElementById("sbEmail").value.trim(),
+          username: (document.getElementById("sbUser")?.value || "").trim().toLowerCase(),
+          identifier: document.getElementById("sbEmail").value.trim(),
           password: document.getElementById("sbPass").value,
           password2: document.getElementById("sbPass2")?.value || ""
         });
+        async function resolveEmail(identifier) {
+          if (identifier.includes("@")) return identifier;
+          const rows = await sbFetch(`/rest/v1/user_profiles?username=eq.${encodeURIComponent(identifier.toLowerCase())}&select=email`);
+          if (Array.isArray(rows) && rows[0] && rows[0].email) return rows[0].email;
+          throw new Error("등록되지 않은 아이디입니다.");
+        }
         document.getElementById("sbSubmitBtn").onclick = async () => {
-          const { email, password, password2 } = getCreds();
-          if (!email || !email.includes("@")) { msgEl.style.color = "var(--accent)"; msgEl.textContent = "올바른 이메일 주소를 입력해 주세요."; return; }
-          if (password.length < 6) { msgEl.style.color = "var(--accent)"; msgEl.textContent = "비밀번호는 6자 이상 입력해 주세요."; return; }
+          const { username, identifier, password, password2 } = getCreds();
+          msgEl.style.color = "var(--accent)";
           if (isSignup) {
-            if (password !== password2) { msgEl.style.color = "var(--accent)"; msgEl.textContent = "비밀번호가 서로 일치하지 않습니다."; return; }
+            if (!/^[a-z0-9_]{3,20}$/.test(username)) { msgEl.textContent = "아이디는 영문 소문자·숫자·밑줄(_) 3~20자로 입력해 주세요."; return; }
+            if (!identifier || !identifier.includes("@")) { msgEl.textContent = "올바른 이메일 주소를 입력해 주세요."; return; }
+            if (password.length < 6) { msgEl.textContent = "비밀번호는 6자 이상 입력해 주세요."; return; }
+            if (password !== password2) { msgEl.textContent = "비밀번호가 서로 일치하지 않습니다."; return; }
             msgEl.textContent = "가입 중...";
             try {
-              const d = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email, password }) });
+              const dup = await sbFetch(`/rest/v1/user_profiles?username=eq.${encodeURIComponent(username)}&select=username`);
+              if (Array.isArray(dup) && dup.length > 0) { msgEl.textContent = "이미 사용 중인 아이디입니다."; return; }
+              const d = await sbFetch("/auth/v1/signup", {
+                method: "POST",
+                body: JSON.stringify({ email: identifier, password, data: { username } })
+              });
               if (d && d.access_token) {
                 localStorage.setItem(SESS_KEY, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token }));
                 sbToken = d.access_token;
                 window.sbUser = d.user;
+                window.sbUsername = username;
+                await sbFetch("/rest/v1/user_profiles", {
+                  method: "POST",
+                  headers: { "Prefer": "resolution=merge-duplicates" },
+                  body: JSON.stringify({ user_id: d.user.id, username, email: identifier })
+                }).catch(() => {});
                 updateAuthHead();
                 bg.classList.remove("open");
-                if (typeof showToast === "function") showToast("🎉 회원가입 및 로그인 완료!");
+                if (typeof showToast === "function") showToast(`🎉 ${username}님, 가입 및 로그인 완료!`);
               } else {
                 msgEl.style.color = "var(--green)";
                 msgEl.textContent = "✅ 인증 메일을 보냈어요! 메일함에서 확인 링크를 눌러 주세요.";
               }
-            } catch (e) { msgEl.style.color = "var(--accent)"; msgEl.textContent = "가입 실패: " + e.message; }
+            } catch (e) { msgEl.textContent = "가입 실패: " + e.message; }
           } else {
+            if (!identifier) { msgEl.textContent = "아이디 또는 이메일을 입력해 주세요."; return; }
+            if (password.length < 6) { msgEl.textContent = "비밀번호는 6자 이상 입력해 주세요."; return; }
             msgEl.textContent = "로그인 중...";
             try {
-              const d = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
+              const loginEmail = await resolveEmail(identifier);
+              const d = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: loginEmail, password }) });
               localStorage.setItem(SESS_KEY, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token }));
               sbToken = d.access_token;
               window.sbUser = d.user;
+              if (!identifier.includes("@")) window.sbUsername = identifier.toLowerCase();
               updateAuthHead();
               await pullUserData();
               bg.classList.remove("open");
               if (typeof showToast === "function") showToast("🎉 로그인 완료! 찜·알림이 동기화돼요.");
-            } catch (e) { msgEl.style.color = "var(--accent)"; msgEl.textContent = "이메일 또는 비밀번호를 확인해 주세요."; }
+            } catch (e) { msgEl.textContent = e.message.includes("아이디") ? e.message : "아이디/이메일 또는 비밀번호를 확인해 주세요."; }
           }
         };
         document.getElementById("sbMagicBtn").onclick = async () => {
-          const { email } = getCreds();
-          if (!email || !email.includes("@")) { msgEl.textContent = "이메일을 먼저 입력해 주세요."; return; }
+          const { identifier } = getCreds();
+          if (!identifier) { msgEl.textContent = "아이디 또는 이메일을 먼저 입력해 주세요."; return; }
           msgEl.textContent = "메일 보내는 중...";
           try {
-            await sbFetch("/auth/v1/otp", { method: "POST", body: JSON.stringify({ email, create_user: true }) });
+            const loginEmail = await resolveEmail(identifier);
+            await sbFetch("/auth/v1/otp", { method: "POST", body: JSON.stringify({ email: loginEmail, create_user: true }) });
             msgEl.style.color = "var(--green)";
-            msgEl.textContent = "✅ 로그인 링크를 보냈어요! 메일함에서 누르면 바로 로그인돼요.";
+            msgEl.textContent = "✅ 메일로 로그인 링크를 보냈어요! 메일함에서 누르면 바로 로그인돼요.";
           } catch (e) { msgEl.textContent = "전송 실패: " + e.message; }
         };
         document.getElementById("sbResetBtn").onclick = async () => {
-          const { email } = getCreds();
-          if (!email || !email.includes("@")) { msgEl.textContent = "비밀번호를 찾을 이메일을 입력해 주세요."; return; }
+          const { identifier } = getCreds();
+          if (!identifier) { msgEl.textContent = "비밀번호를 찾을 아이디 또는 이메일을 입력해 주세요."; return; }
           msgEl.textContent = "재설정 메일 보내는 중...";
           try {
-            await sbFetch("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email }) });
+            const loginEmail = await resolveEmail(identifier);
+            await sbFetch("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email: loginEmail }) });
             msgEl.style.color = "var(--green)";
             msgEl.textContent = "✅ 비밀번호 재설정 메일을 보냈어요! 메일함을 확인해 주세요.";
           } catch (e) { msgEl.textContent = "전송 실패: " + e.message; }
         };
       };
-      renderAuthForm();
+            renderAuthForm();
     }
     bg.classList.add("open");
   };
