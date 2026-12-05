@@ -1746,7 +1746,7 @@ function render() {
   filtered = combined;
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
-  document.getElementById("listMetaText").innerHTML = `총 <strong>${filtered.length}</strong>개 · 주목 <strong>${hotCnt}</strong>개`;
+  document.getElementById("listMetaText").innerHTML = `총 <strong>${filtered.length}</strong>개`;
 
   const bBtn = document.getElementById("budgetOpenBtn");
   if (activeMinBudget || activeMaxBudget) {
