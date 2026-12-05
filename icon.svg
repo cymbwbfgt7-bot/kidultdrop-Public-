@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b0c10"/>
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="#ff4d00"/>
+  <text x="256" y="318" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="220" fill="#ffffff" letter-spacing="-10">KD</text>
+</svg>

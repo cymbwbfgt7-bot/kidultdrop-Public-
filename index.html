@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="레고, 닌텐도, 컴퓨터, 태블릿, TV, 피규어 최저가 변동 그래프와 스펙·성능 비교, 구매 신호등, 목표가 알림, 장바구니를 한눈에 관리하는 키덜트 전용 최저가 트래커" />
+<meta name="theme-color" content="#090a0f" />
+<title>KIDULT DROP · 키덜트 최저가 트래커</title>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #14161d;
+    --surface-2: #1c1f29;
+    --text: #f4f6fb;
+    --muted: #8b93a6;
+    --line: #252936;
+    --accent: #ff4d00;
+    --accent-soft: rgba(255, 77, 0, 0.14);
+    --cta: #ff4d00;
+    --cta-solid: #ff4d00;
+    --cta-text: #ffffff;
+    --green: #00c875;
+    --green-soft: rgba(0, 200, 117, 0.14);
+    --blue: #ff4d00;
+    --blue-soft: rgba(255, 77, 0, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f1f3f6;
+    --text: #111318;
+    --muted: #666e80;
+    --line: #e4e7ee;
+    --accent: #ff4d00;
+    --accent-soft: rgba(255, 77, 0, 0.1);
+    --cta: #ff4d00;
+    --cta-solid: #ff4d00;
+    --cta-text: #ffffff;
+    --green: #00a86b;
+    --green-soft: rgba(0, 168, 107, 0.1);
+    --blue: #ff4d00;
+    --blue-soft: rgba(255, 77, 0, 0.1);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --shadow: 0 2px 12px rgba(17, 19, 24, 0.05);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #ff4d00;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-family: "Barlow Condensed", "JetBrains Mono", monospace;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: -0.04em;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand h1 span {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .brand p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 2px 0 0;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .theme-btn, .cart-head-btn, .cmp-head-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .theme-btn {
+    width: 34px;
+    padding: 0;
+    font-size: 15px;
+  }
+  .cart-head-btn.has { border-color: var(--green); color: var(--green); }
+  .cmp-head-btn.has { border-color: var(--blue); color: var(--blue); }
+
+  /* TOP 3 Banner */
+  .top3-sec {
+    margin-bottom: 18px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sec-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .top3-rail {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .top3-rail::-webkit-scrollbar { display: none; }
+  .top3-card {
+    flex: 0 0 248px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    position: relative;
+  }
+  .top3-rank {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--cta);
+    color: var(--cta-text);
+  }
+  .top3-meta { min-width: 0; flex: 1; }
+  .top3-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+  .top3-price {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .top3-pct { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 800; color: var(--accent); }
+  .top3-now { font-family: "JetBrains Mono", monospace; font-size: 13.5px; font-weight: 800; }
+
+  /* Thumbnails - Studio Vector */
+  .thumb {
+    width: 70px;
+    height: 70px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.08), rgba(255,255,255,0.01) 70%), var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .thumb.sm { width: 58px; height: 58px; border-radius: 10px; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb svg { width: 38px; height: 38px; }
+  .thumb.sm svg { width: 30px; height: 30px; }
+  .thumb-code {
+    position: absolute;
+    bottom: 4px;
+    right: 5px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 8.5px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(9, 10, 15, 0.72);
+    color: #e2e8f0;
+    letter-spacing: -0.02em;
+  }
+  :root[data-theme="light"] .thumb-code {
+    background: rgba(17, 19, 24, 0.78);
+    color: #ffffff;
+  }
+  .list-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding: 0 2px;
+    flex-wrap: wrap;
+  }
+  .list-meta strong { color: var(--text); font-weight: 700; }
+  .budget-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .budget-btn.active {
+    background: var(--blue-soft);
+    color: var(--blue);
+    border-color: var(--blue);
+  }
+  .budget-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+  .budget-field {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .budget-field input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+    min-width: 0;
+  }
+  .budget-field span {
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .budget-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .bpreset {
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .drop-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .mall-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--line);
+  }
+  .mall-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .mall-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    font-size: 12.5px;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .mall-row.best {
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+  }
+  .mall-row strong {
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    font-weight: 800;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: rgba(25, 28, 39, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 80;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .search-row { display: flex; gap: 8px; }
+  .search-box { flex: 1; min-width: 0; }
+  .search-box input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--blue); }
+  .sort-sel {
+    padding: 0 12px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+  }
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .chip.active {
+    background: var(--cta);
+    color: var(--cta-text);
+    border-color: var(--cta-solid);
+  }
+  .subchips {
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 2px 0;
+    min-width: 0;
+  }
+  .subchips.show { display: flex; }
+  .subchip {
+    border: none;
+    background: var(--surface-2);
+    color: var(--muted);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .subchip.active {
+    color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 700px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .card.target-hit { border-color: var(--green); }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card-top-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .card-top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fav-btn {
+    border: none;
+    background: var(--surface-2);
+    color: var(--muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0;
+  }
+  .fav-btn.on {
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .cat {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .kidult-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .signal {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+  .sig-buy { background: var(--green-soft); color: var(--green); }
+  .sig-ok { background: var(--blue-soft); color: var(--blue); }
+  .sig-wait { background: var(--amber-soft); color: var(--amber); }
+
+  .item-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .item-head-meta {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .title-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    cursor: pointer;
+  }
+  .spec-mini {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .pct {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .now-price {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .orig-price {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .tracker-box {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .tracker-box.hit { background: var(--green-soft); }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-cell { display: flex; flex-direction: column; gap: 2px; }
+  .stat-cell.right { text-align: right; }
+  .stat-lbl { font-size: 11px; color: var(--muted); }
+  .stat-val { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700; color: var(--text); }
+  .stat-val.low { color: var(--green); }
+  .bar-track {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--line);
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--green);
+  }
+  .bar-pin {
+    position: absolute;
+    top: 50%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--surface);
+    transform: translate(-50%, -50%);
+  }
+  .target-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .target-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .target-lbl.ok { color: var(--green); font-weight: 700; }
+  .target-input-wrap { display: flex; align-items: center; gap: 4px; }
+  .target-input {
+    width: 96px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+  }
+  .target-unit { font-size: 11.5px; color: var(--muted); }
+  .chart-wrap { border-top: 1px solid var(--line); padding-top: 10px; display: none; }
+  .chart-wrap.open { display: block; }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .chart-head strong {
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    color: var(--green);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .chart-box {
+    position: relative;
+    touch-action: none;
+    user-select: none;
+    cursor: crosshair;
+  }
+  .actions {
+    display: grid;
+    grid-template-columns: 0.9fr 0.9fr 0.9fr 1.35fr;
+    gap: 6px;
+  }
+  .btn {
+    padding: 10px 4px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn-cmp.on { color: var(--blue); background: var(--blue-soft); }
+  .btn-cmp:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-cart.in { color: var(--green); background: var(--green-soft); }
+  .btn-buy { background: var(--cta); color: var(--cta-text); }
+  .cart-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 50;
+  }
+  .cart-bar.show { display: flex; }
+  .cart-bar-info { display: flex; flex-direction: column; gap: 2px; }
+  .cart-bar-info strong { font-family: "JetBrains Mono", Pretendard, monospace; font-size: 14.5px; font-weight: 800; }
+  .cart-bar-info span { font-size: 11.5px; color: var(--green); font-weight: 600; }
+  .cart-open-btn {
+    padding: 11px 16px;
+    border-radius: 10px;
+    border: none;
+    background: var(--cta);
+    color: var(--cta-text);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+    gap: 8px;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.35; }
+  .modal-close {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .detail-table, .cmp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .detail-table th, .detail-table td,
+  .cmp-table th, .cmp-table td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  .detail-table th { width: 34%; color: var(--muted); font-weight: 600; }
+  .detail-table td { font-weight: 700; }
+  .cmp-table th { color: var(--muted); font-weight: 600; width: 26%; }
+  .cmp-table td { font-weight: 700; width: 37%; vertical-align: top; }
+  .cmp-win { color: var(--green); }
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    background: var(--surface-2);
+    border-radius: 10px;
+  }
+  .cart-item-meta { min-width: 0; flex: 1; }
+  .cart-item-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cart-item-price { font-family: "JetBrains Mono", monospace; font-size: 12.5px; font-weight: 700; color: var(--accent); margin-top: 3px; }
+  .cart-item-acts { display: flex; gap: 6px; flex-shrink: 0; }
+  .cart-del {
+    border: none;
+    background: var(--surface);
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cart-link {
+    background: var(--cta);
+    color: var(--cta-text);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .cart-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: 10px;
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .footer-bar { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
+  .btn-add {
+    display: block;
+    padding: 13px 16px;
+    border-radius: 11px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+  .foot-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">KD</div>
+      <div>
+        <h1>KIDULT DROP <span>PRO</span></h1>
+        <p>레고 · 컴퓨터 · 태블릿 · TV · 게임 · 피규어</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="cmpHeadBtn" class="cmp-head-btn" type="button">⚖️ 0/2</button>
+      <button id="cartHeadBtn" class="cart-head-btn" type="button">🛒 0</button>
+      <button id="themeToggle" class="theme-btn" type="button" title="테마 전환">☀️</button>
+    </div>
+  </header>
+
+  <section class="top3-sec">
+    <div class="sec-head">
+      <div class="sec-title">🔥 오늘의 역대급 하락 TOP 3</div>
+      <div class="sec-sub">할인율 기준 자동 선정</div>
+    </div>
+    <div class="top3-rail" id="top3Rail"></div>
+  </section>
+
+  <div class="controls">
+    <div class="search-row">
+      <div class="search-box">
+        <input id="q" type="search" placeholder="품번, 제품명 검색 (75433, RTX, Y700, 올레드, 스위치2)" />
+      </div>
+      <select id="sort" class="sort-sel">
+        <option value="hot">할인율순</option>
+        <option value="low">낮은가격순</option>
+        <option value="high">높은가격순</option>
+      </select>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip active" data-cat="all">전체</button>
+      <button class="chip" data-cat="fav">⭐ 찜</button>
+      <button class="chip" data-cat="hot">🔥 역대 최저가</button>
+      <button class="chip" data-cat="lego">레고</button>
+      <button class="chip" data-cat="pc">컴퓨터</button>
+      <button class="chip" data-cat="tablet">태블릿</button>
+      <button class="chip" data-cat="tv">TV</button>
+      <button class="chip" data-cat="game">게임</button>
+      <button class="chip" data-cat="figure">피규어</button>
+    </div>
+    <div class="subchips" id="subchips"></div>
+  </div>
+
+  <div class="list-meta">
+    <span id="listMetaText"></span>
+    <button class="budget-btn" id="budgetOpenBtn" type="button">💰 예산 설정 ▾</button>
+  </div>
+  <div class="grid" id="list"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="footer-bar">
+    <a class="btn-add" href="prompt:키덜트드롭 이 디자인 확정하고 실제 상품·쿠팡 파트너스 링크 연결하자">+ 이 디자인 확정 · 실제 상품·링크 연결하기</a>
+    <div class="foot-note">
+      * 상품명을 누르면 출시일·상세 스펙이 열리고, ⚖️ 비교를 2개 누르면 같은 카테고리 성능·가격 VS 비교표가 뜹니다.
+    </div>
+  </div>
+</div>
+
+<div class="cart-bar" id="cartBar">
+  <div class="cart-bar-info">
+    <strong id="cartBarTotal">0개 · 0원</strong>
+    <span id="cartBarSave">정가 대비 0원 절약</span>
+  </div>
+  <button class="cart-open-btn" id="cartBarBtn" type="button">장바구니 보기</button>
+</div>
+
+<div class="modal-bg" id="cartModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🛒 담은 상품 장바구니</h3>
+      <button class="modal-close" id="cartCloseBtn" type="button">닫기</button>
+    </div>
+    <div id="cartList"></div>
+    <div class="cart-summary" id="cartSummary"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="detailModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="detailTitle">상품 상세 정보</h3>
+      <button class="modal-close" id="detailCloseBtn" type="button">닫기</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="cmpModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>⚖️ 1:1 성능 · 가격 비교</h3>
+      <button class="modal-close" id="cmpCloseBtn" type="button">닫기</button>
+    </div>
+    <div id="cmpBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="budgetModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>💰 예산 범위 설정</h3>
+      <button class="modal-close" id="budgetCloseBtn" type="button">닫기</button>
+    </div>
+    <div class="budget-inputs">
+      <div class="budget-field">
+        <input id="minBudgetInput" type="number" inputmode="numeric" placeholder="0" />
+        <span>원 이상</span>
+      </div>
+      <span style="color:var(--muted);font-weight:700;">~</span>
+      <div class="budget-field">
+        <input id="maxBudgetInput" type="number" inputmode="numeric" placeholder="무제한" />
+        <span>원 이하</span>
+      </div>
+    </div>
+    <div class="budget-presets" id="budgetPresets">
+      <button class="bpreset" type="button" data-min="" data-max="">전체</button>
+      <button class="bpreset" type="button" data-min="" data-max="50000">5만 이하</button>
+      <button class="bpreset" type="button" data-min="50000" data-max="150000">5만 ~ 15만</button>
+      <button class="bpreset" type="button" data-min="150000" data-max="500000">15만 ~ 50만</button>
+      <button class="bpreset" type="button" data-min="500000" data-max="">50만 이상</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="btn" id="budgetResetBtn" style="flex:1;" type="button">초기화</button>
+      <button class="btn btn-buy" id="budgetApplyBtn" style="flex:1.5;" type="button">적용하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUBCATS = {
+  lego: [
+    "전체", "스타워즈", "마인크래프트", "닌자고", "테크닉",
+    "아이콘", "아이디어스", "아키텍처", "스피드 챔피언",
+    "해리포터", "마블", "DC/배트맨", "슈퍼마리오", "시티", "크리에이터", "미니피규어"
+  ],
+  pc: [
+    "전체", "그래픽카드", "CPU", "메인보드", "램", "SSD",
+    "파워", "쿨러", "케이스", "모니터", "키보드", "마우스", "헤드셋", "노트북"
+  ],
+  tablet: [
+    "전체", "게이밍 태블릿", "아이패드 프로/에어", "아이패드 미니", "갤럭시 탭", "펜슬/액세서리"
+  ],
+  tv: [
+    "전체", "OLED TV", "게이밍 TV", "이동식/스탠바이미", "4K 가성비 TV", "사운드바"
+  ],
+  game: [
+    "전체", "닌텐도 스위치", "스위치 2", "조이콘/프로콘",
+    "플레이스테이션", "듀얼센스", "Xbox", "스팀덱/UMPC", "게임 타이틀"
+  ],
+  figure: [
+    "전체", "S.H.Figuarts", "건프라/프라모델", "핫토이",
+    "넨도로이드", "피그마", "스케일 피규어", "경품 피규어"
+  ]
+};
+
+const CAT_SVG = {
+  lego: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="15" width="28" height="17" rx="3" fill="#ef4444" fill-opacity="0.22" stroke="#f87171" stroke-width="1.8"/><rect x="11" y="10" width="7" height="5" rx="1.5" fill="#f87171" fill-opacity="0.45" stroke="#f87171" stroke-width="1.6"/><rect x="22" y="10" width="7" height="5" rx="1.5" fill="#f87171" fill-opacity="0.45" stroke="#f87171" stroke-width="1.6"/></svg>`,
+  pc: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="8" width="28" height="19" rx="3" fill="#3b82f6" fill-opacity="0.18" stroke="#60a5fa" stroke-width="1.8"/><path d="M16 27v5m8-5v5m-11 0h14" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  tablet: `<svg viewBox="0 0 40 40" fill="none"><rect x="9" y="6" width="22" height="28" rx="3.5" fill="#10b981" fill-opacity="0.16" stroke="#34d399" stroke-width="1.8"/><circle cx="20" cy="30.5" r="1.2" fill="#34d399"/></svg>`,
+  tv: `<svg viewBox="0 0 40 40" fill="none"><rect x="5" y="9" width="30" height="18" rx="2.5" fill="#8b5cf6" fill-opacity="0.18" stroke="#a78bfa" stroke-width="1.8"/><path d="M14 31h12M20 27v4" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  game: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="12" width="28" height="16" rx="7" fill="#f43f5e" fill-opacity="0.18" stroke="#fb7185" stroke-width="1.8"/><path d="M13 17v6m-3-3h6" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round"/><circle cx="25.5" cy="18.5" r="1.3" fill="#fb7185"/><circle cx="28.5" cy="21.5" r="1.3" fill="#fb7185"/></svg>`,
+  figure: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="12" r="4.5" fill="#f59e0b" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.8"/><path d="M12 31l2-11h12l2 11H12z" fill="#f59e0b" fill-opacity="0.15" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/></svg>`
+};
+
+const ITEMS = [
+  {
+    id: "75453", cat: "lego", sub: "스타워즈", catLabel: "레고 · 스타워즈", code: "75453", tag: "신작 할인",
+    title: "레고 75453 반란군 U-윙 스타파이터",
+    release: "2025.05", summary: "594pcs · 미피 4개 · 개폐형 날개",
+    specs: [["출시일", "2025년 5월"], ["부품 수", "594 피스"], ["미니피규어", "4개 (카시안 등)"], ["특징", "가변 스윙 윙 · 병력 수송실"]],
+    now: 84500, orig: 109900, low: 84500, high: 104900, avg: 96000,
+    hot: true,
+    history: [104900, 99000, 96500, 94000, 89900, 86900, 84500],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+75453"
+  },
+  {
+    id: "76924", cat: "lego", sub: "스피드 챔피언", catLabel: "레고 · 스피드 챔피언", code: "76924", tag: "단종 임박",
+    title: "레고 76924 메르세데스-AMG G 63 & SL 63",
+    release: "2024.06", summary: "808pcs · 더블 팩 · 드라이버 2명",
+    specs: [["출시일", "2024년 6월"], ["부품 수", "808 피스"], ["구성", "G 63 + SL 63 2대"], ["특징", "8스터드 와이드 디테일"]],
+    now: 54900, orig: 69900, low: 52900, high: 66900, avg: 59900,
+    hot: true,
+    history: [66900, 64900, 61900, 59900, 57900, 55900, 54900],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+76924"
+  },
+  {
+    id: "21256", cat: "lego", sub: "마인크래프트", catLabel: "레고 · 마인크래프트", code: "21256", tag: "단종 임박",
+    title: "레고 21256 마인크래프트 개구리 집",
+    release: "2024.01", summary: "400pcs · 미피 4개 · 개구리 3마리",
+    specs: [["출시일", "2024년 1월"], ["부품 수", "400 피스"], ["피규어", "탐험가·좀비·드라운드·개구리3"], ["특징", "분리형 지붕 내부 디테일"]],
+    now: 61900, orig: 79900, low: 61900, high: 75000, avg: 68900,
+    hot: true,
+    history: [75000, 72900, 70000, 68900, 65400, 63900, 61900],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+21256"
+  },
+  {
+    id: "71821", cat: "lego", sub: "닌자고", catLabel: "레고 · 닌자고", code: "71821", tag: "인기 킷",
+    title: "레고 71821 닌자고 콜의 타이탄 드래곤 로봇",
+    release: "2024.06", summary: "1,055pcs · 높이 39cm · 가동 관절",
+    specs: [["출시일", "2024년 6월"], ["부품 수", "1,055 피스"], ["크기", "높이 약 39cm 대형 메카"], ["특징", "콜 미니피규어·대형 검 포함"]],
+    now: 112000, orig: 139900, low: 109000, high: 135000, avg: 124000,
+    hot: false,
+    history: [135000, 130000, 126000, 124000, 118000, 115000, 112000],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0+71821"
+  },
+  {
+    id: "pc-oled27", cat: "pc", sub: "모니터", catLabel: "컴퓨터 · 모니터", code: "27 OLED", tag: "240Hz",
+    title: "LG 울트라기어 27인치 QHD 240Hz 게이밍 모니터",
+    release: "2024.03", summary: "27형 QHD · OLED 240Hz · 0.03ms",
+    specs: [["출시일", "2024년 3월"], ["패널/해상도", "27인치 OLED · QHD"], ["주사율/응답", "240Hz · 0.03ms(GTG)"], ["단자", "HDMI 2.1 ×2 · DP 1.4"]],
+    now: 449000, orig: 549000, low: 439000, high: 529000, avg: 485000,
+    hot: true,
+    history: [529000, 519000, 499000, 489000, 469000, 459000, 449000],
+    url: "https://www.coupang.com/np/search?q=LG+%EC%9A%B8%ED%8A%B8%EB%9D%BC%EA%B8%B0%EC%96%B4+27+%EA%B2%8C%EC%9D%B4%EB%B0%8D+%EB%AA%A8%EB%8B%88%ED%84%B0"
+  },
+  {
+    id: "pc-rtx", cat: "pc", sub: "그래픽카드", catLabel: "컴퓨터 · 그래픽카드", code: "4070S", tag: "신형 출시예정",
+    title: "MSI 지포스 RTX 4070 SUPER 게이밍 X 슬림 12GB",
+    release: "2024.01", summary: "GDDR6X 12GB · 부스트 2655MHz · 3팬",
+    specs: [["출시일", "2024년 1월"], ["메모리", "GDDR6X 12GB (192-bit)"], ["부스트 클럭", "2,655MHz (TDP 220W)"], ["쿨링", "트라이 프로져3 3팬 · 2.5슬롯"]],
+    now: 869000, orig: 980000, low: 849000, high: 959000, avg: 905000,
+    hot: false,
+    history: [959000, 935000, 920000, 905000, 889000, 879000, 869000],
+    url: "https://www.coupang.com/np/search?q=RTX+4070+SUPER"
+  },
+  {
+    id: "pc-ram", cat: "pc", sub: "램", catLabel: "컴퓨터 · 램", code: "DDR5", tag: "가성비",
+    title: "삼성전자 DDR5-5600 32GB (16GB×2) 데스크탑 램",
+    release: "2023.09", summary: "DDR5 · 5600MHz · CL46 · 32GB 듀얼",
+    specs: [["출시일", "2023년 9월"], ["용량/규격", "32GB (16GB×2) · DDR5"], ["동작 속도", "5,600MHz (PC5-44800)"], ["전압/타이밍", "1.1V · CL46"]],
+    now: 129000, orig: 159000, low: 125000, high: 152000, avg: 139000,
+    hot: true,
+    history: [152000, 148000, 143000, 139000, 134000, 131000, 129000],
+    url: "https://www.coupang.com/np/search?q=DDR5+5600+16GB"
+  },
+  {
+    id: "pc-kb", cat: "pc", sub: "키보드", catLabel: "컴퓨터 · 키보드", code: "RAPID", tag: "래피드트리거",
+    title: "로지텍 G PRO X TKL RAPID 래피드트리거 키보드",
+    release: "2024.11", summary: "텐키리스 · 마그네틱 아날로그 스위치",
+    specs: [["출시일", "2024년 11월"], ["스위치", "마그네틱 아날로그 (래피드트리거)"], ["배열", "텐키리스 (87키) 유선"], ["특징", "0.1mm 단위 입력 지점 조절"]],
+    now: 199000, orig: 239000, low: 199000, high: 239000, avg: 219000,
+    hot: true,
+    history: [239000, 229000, 225000, 219000, 209000, 205000, 199000],
+    url: "https://www.coupang.com/np/search?q=%EB%A1%9C%EC%A7%80%ED%85%8D+G+PRO+X+TKL"
+  },
+  {
+    id: "tab-y700", cat: "tablet", sub: "게이밍 태블릿", catLabel: "태블릿 · 게이밍 태블릿", code: "Y700 3", tag: "국내 정발",
+    title: "레노버 리전 탭 Y700 3세대 (스냅드래곤 8 Gen 3)",
+    release: "2024.10", summary: "8.8인치 165Hz · 8 Gen 3 · 듀얼 C포트",
+    specs: [["출시일", "2024년 10월"], ["칩셋", "스냅드래곤 8 Gen 3"], ["화면", "8.8인치 2.5K · 165Hz"], ["메모리/배터리", "12GB RAM · 6,550mAh"]],
+    now: 449000, orig: 529000, low: 429000, high: 519000, avg: 479000,
+    hot: true,
+    history: [519000, 505000, 489000, 479000, 465000, 455000, 449000],
+    url: "https://www.coupang.com/np/search?q=%EB%A0%88%EB%85%B8%EB%B2%84+%EB%A6%AC%EC%A0%84+%ED%83%AD+Y700"
+  },
+  {
+    id: "tab-mini7", cat: "tablet", sub: "아이패드 미니", catLabel: "태블릿 · 아이패드 미니", code: "MINI 7", tag: "Apple",
+    title: "Apple 아이패드 미니 7세대 (A17 Pro) Wi-Fi 128GB",
+    release: "2024.10", summary: "8.3인치 · A17 Pro · 애플펜슬 프로 지원",
+    specs: [["출시일", "2024년 10월"], ["칩셋", "Apple A17 Pro (6코어 CPU)"], ["화면", "8.3인치 Liquid Retina (60Hz)"], ["무게/펜슬", "293g · 애플펜슬 프로 지원"]],
+    now: 689000, orig: 749000, low: 675000, high: 749000, avg: 715000,
+    hot: true,
+    history: [749000, 735000, 725000, 715000, 699000, 692000, 689000],
+    url: "https://www.coupang.com/np/search?q=%EC%95%84%EC%9D%B4%ED%8C%A8%EB%93%9C+%EB%AF%B8%EB%8B%88+7%EC%84%B8%EB%8C%80"
+  },
+  {
+    id: "tv-oled48", cat: "tv", sub: "OLED TV", catLabel: "TV · OLED TV", code: "48C4", tag: "144Hz OLED",
+    title: "LG 올레드 evo 48인치 4K 144Hz 게이밍 TV (48C4)",
+    release: "2024.04", summary: "48형 4K OLED · 144Hz · HDMI 2.1 ×4",
+    specs: [["출시일", "2024년 4월"], ["패널/해상도", "48인치 OLED evo · 4K UHD"], ["게이밍", "144Hz VRR · G-Sync · FreeSync"], ["단자", "HDMI 2.1 4포트 풀스펙"]],
+    now: 1390000, orig: 1690000, low: 1340000, high: 1620000, avg: 1480000,
+    hot: true,
+    history: [1620000, 1580000, 1520000, 1480000, 1440000, 1410000, 1390000],
+    url: "https://www.coupang.com/np/search?q=LG+%EC%98%AC%EB%A0%88%EB%93%9C+48C4"
+  },
+  {
+    id: "tv-stanbyme2", cat: "tv", sub: "이동식/스탠바이미", catLabel: "TV · 이동식", code: "SBM 2", tag: "2025 신형",
+    title: "LG 스탠바이미 2 (27인치 QHD 터치 이동식 스크린)",
+    release: "2025.02", summary: "27형 QHD · 분리형 배터리 · 웹OS",
+    specs: [["출시일", "2025년 2월"], ["화면", "27인치 QHD (2560×1440) 터치"], ["배터리", "최대 4시간 무선 재생"], ["특징", "스탠드 분리 휴대·USB-C 충전"]],
+    now: 1190000, orig: 1290000, low: 1140000, high: 1290000, avg: 1230000,
+    hot: false,
+    history: [1290000, 1270000, 1250000, 1230000, 1210000, 1200000, 1190000],
+    url: "https://www.coupang.com/np/search?q=LG+%EC%8A%A4%ED%83%A0%EB%B0%94%EC%9D%B4%EB%AF%B8+2"
+  },
+  {
+    id: "sw2-za", cat: "game", sub: "게임 타이틀", catLabel: "게임 · 타이틀", code: "Z-A", tag: "스위치2 지원",
+    title: "포켓몬스터 레전드 Z-A (닌텐도 스위치 2 에디션)",
+    release: "2025.10", summary: "미르시티 배경 · 실시간 액션 배틀",
+    specs: [["출시일", "2025년 10월"], ["플랫폼", "닌텐도 스위치 / 스위치 2"], ["장르", "액션 RPG (한국어 지원)"], ["특징", "스위치 2 4K/60fps 향상 지원"]],
+    now: 64800, orig: 74800, low: 64800, high: 74800, avg: 69800,
+    hot: true,
+    history: [74800, 74800, 71900, 69800, 68500, 66900, 64800],
+    url: "https://www.coupang.com/np/search?q=%ED%8F%AC%EC%BC%93%EB%AA%AC+%EB%A0%88%EC%A0%84%EB%93%9C+Z-A"
+  },
+  {
+    id: "ps5-slim", cat: "game", sub: "플레이스테이션", catLabel: "게임 · 플레이스테이션", code: "PS5", tag: "수량 한정",
+    title: "플레이스테이션5 (PS5) 슬림 디지털 에디션 1TB",
+    release: "2023.12", summary: "1TB SSD · 4K 120Hz · 듀얼센스 1개",
+    specs: [["출시일", "2023년 12월"], ["저장장치", "초고속 1TB NVMe SSD"], ["성능", "4K 최대 120Hz · 레이트레이싱"], ["특징", "슬림 폼팩터 · 추후 디스크 장착 가능"]],
+    now: 558000, orig: 628000, low: 549000, high: 618000, avg: 589000,
+    hot: false,
+    history: [618000, 608000, 598000, 589000, 575000, 565000, 558000],
+    url: "https://www.coupang.com/np/search?q=PS5+%EC%8A%AC%EB%A6%BC"
+  },
+  {
+    id: "fig-shf", cat: "figure", sub: "S.H.Figuarts", catLabel: "피규어 · S.H.F", code: "SHF", tag: "재판 물량",
+    title: "반다이 S.H.Figuarts 스타워즈 다스베이더 (오리지널)",
+    release: "2023.11", summary: "약 170mm · 천 망토 · 광선검 파츠",
+    specs: [["출시일", "2023년 11월"], ["크기", "전고 약 170mm (PVC/ABS)"], ["구성", "교체 손·광선검·천 망토"], ["제조사", "반다이 스피리츠"]],
+    now: 98000, orig: 125000, low: 95000, high: 122000, avg: 112000,
+    hot: false,
+    history: [122000, 118000, 115000, 110000, 105000, 99000, 98000],
+    url: "https://www.coupang.com/np/search?q=SHF+%EB%8B%A4%EC%8A%A4%EB%B2%A0%EC%9D%B4%EB%8D%94"
+  },
+  {
+    id: "fig-rg-nu", cat: "figure", sub: "건프라/프라모델", catLabel: "피규어 · 건프라", code: "RG NU", tag: "명작 킷",
+    title: "반다이 RG 1/144 뉴 건담 (역습의 샤아)",
+    release: "2019.08", summary: "1/144 스케일 · 핀 판넬 · 최고 명작 킷",
+    specs: [["출시일", "2019년 8월"], ["등급/비율", "RG · 1/144 스케일"], ["구성", "핀 판넬 6기·바주카·빔 라이플"], ["특징", "가동성/프로포션 최상급"]],
+    now: 46500, orig: 55000, low: 44900, high: 54000, avg: 49800,
+    hot: true,
+    history: [54000, 52000, 50500, 49800, 48000, 47000, 46500],
+    url: "https://www.coupang.com/np/search?q=RG+%EB%89%B4%EA%B1%B4%EB%8B%B4"
+  }
+];
+
+let activeCat = "all";
+let activeSub = "전체";
+let activeMinBudget = 0;
+let activeMaxBudget = 0;
+let openCharts = {};
+let compareIds = [];
+
+function fmt(n) { return n.toLocaleString("ko-KR") + "원"; }
+
+function getBuySignal(it) {
+  if (it.now <= it.low * 1.035) return { cls: "sig-buy", label: "🟢 지금 구매" };
+  if (it.now <= it.avg) return { cls: "sig-ok", label: "🔵 적정가" };
+  return { cls: "sig-wait", label: "🟡 조금 대기" };
+}
+
+function getMallList(it) {
+  if (it.malls && it.malls.length) return it.malls;
+  const q = encodeURIComponent(it.title);
+  return [
+    { name: "쿠팡", price: it.now, url: it.url },
+    { name: "네이버", price: Math.round((it.now * 1.02) / 100) * 100, url: `https://search.shopping.naver.com/search/all?query=${q}` },
+    { name: "지마켓", price: Math.round((it.now * 1.03) / 100) * 100, url: `https://browse.gmarket.co.kr/search?keyword=${q}` },
+    { name: "옥션", price: Math.round((it.now * 1.035) / 100) * 100, url: `https://browse.auction.co.kr/search?keyword=${q}` },
+    { name: "11번가", price: Math.round((it.now * 1.04) / 100) * 100, url: `https://search.11st.co.kr/Search.tmall?kwd=${q}` },
+    { name: "SSG", price: Math.round((it.now * 1.05) / 100) * 100, url: `https://www.ssg.com/search.ssg?query=${q}` },
+    { name: "롯데온", price: Math.round((it.now * 1.055) / 100) * 100, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${q}` },
+    { name: "토이저러스", price: Math.round((it.now * 1.06) / 100) * 100, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${q}` }
+  ].sort((a, b) => a.price - b.price);
+}
+
+function makeThumb(it, sm = false) {
+  if (it.thumbUrl) {
+    return `<div class="thumb ${sm ? 'sm' : ''}"><img src="${it.thumbUrl}" alt="${it.title}" /></div>`;
+  }
+  return `
+    <div class="thumb ${sm ? 'sm' : ''}">
+      ${CAT_SVG[it.cat] || CAT_SVG.lego}
+      <span class="thumb-code">${it.code}</span>
+    </div>
+  `;
+}
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+const CHART_DATES = ["11/06", "11/11", "11/16", "11/21", "11/26", "12/01", "오늘"];
+
+function makeAreaChart(pts, uid) {
+  const w = 280, h = 84, pad = 8;
+  const min = Math.min(...pts) * 0.96;
+  const max = Math.max(...pts) * 1.02;
+  const span = max - min || 1;
+  const coords = pts.map((v, i) => {
+    const x = pad + (i * (w - pad * 2)) / (pts.length - 1);
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+  });
+  const line = coords.map(c => c.join(",")).join(" ");
+  const area = `${pad},${h} ${line} ${w - pad},${h}`;
+  const last = coords[coords.length - 1];
+  const ptsAttr = encodeURIComponent(JSON.stringify(pts));
+  const coordsAttr = encodeURIComponent(JSON.stringify(coords));
+  return `
+    <div class="chart-box" data-uid="${uid}" data-pts="${ptsAttr}" data-coords="${coordsAttr}">
+      <svg viewBox="0 0 ${w} ${h}" width="100%" height="84" style="display:block;overflow:visible">
+        <defs>
+          <linearGradient id="g-${uid}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--green)" stop-opacity="0.3" />
+            <stop offset="100%" stop-color="var(--green)" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        <polygon points="${area}" fill="url(#g-${uid})" />
+        <polyline fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${line}" />
+        <line class="scrub-line" x1="${last[0]}" y1="2" x2="${last[0]}" y2="${h - 2}" stroke="var(--text)" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="3 3" />
+        <circle class="scrub-dot" cx="${last[0]}" cy="${last[1]}" r="4.5" fill="var(--green)" stroke="var(--surface)" stroke-width="2" />
+      </svg>
+    </div>
+  `;
+}
+
+function scrubAt(box, clientX) {
+  const rect = box.getBoundingClientRect();
+  if (!rect.width) return;
+  const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  const pts = JSON.parse(decodeURIComponent(box.dataset.pts));
+  const coords = JSON.parse(decodeURIComponent(box.dataset.coords));
+  const idx = Math.min(pts.length - 1, Math.max(0, Math.round(ratio * (pts.length - 1))));
+  const [cx, cy] = coords[idx];
+  const line = box.querySelector(".scrub-line");
+  const dot = box.querySelector(".scrub-dot");
+  if (line) { line.setAttribute("x1", cx); line.setAttribute("x2", cx); }
+  if (dot) { dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); }
+  const head = box.previousElementSibling;
+  if (head) {
+    const labelEl = head.querySelector(".scrub-date");
+    const priceEl = head.querySelector(".scrub-price");
+    if (labelEl) labelEl.textContent = `30일 가격 변동 · ${CHART_DATES[idx] || ""}`;
+    if (priceEl) priceEl.textContent = fmt(pts[idx]);
+  }
+}
+
+document.addEventListener("pointerdown", e => {
+  const box = e.target.closest(".chart-box");
+  if (!box) return;
+  box.setPointerCapture?.(e.pointerId);
+  box.dataset.dragging = "1";
+  scrubAt(box, e.clientX);
+});
+document.addEventListener("pointermove", e => {
+  const box = e.target.closest(".chart-box") || document.querySelector('.chart-box[data-dragging="1"]');
+  if (!box || box.dataset.dragging !== "1") return;
+  scrubAt(box, e.clientX);
+});
+document.addEventListener("pointerup", () => {
+  document.querySelectorAll('.chart-box[data-dragging="1"]').forEach(b => delete b.dataset.dragging);
+});
+document.addEventListener("pointercancel", () => {
+  document.querySelectorAll('.chart-box[data-dragging="1"]').forEach(b => delete b.dataset.dragging);
+});
+
+function renderTop3() {
+  const top3 = [...ITEMS]
+    .sort((a, b) => (1 - b.now / b.orig) - (1 - a.now / a.orig))
+    .slice(0, 3);
+  document.getElementById("top3Rail").innerHTML = top3.map((it, idx) => {
+    const pct = Math.round((1 - it.now / it.orig) * 100);
+    return `
+      <button class="top3-card" type="button" onclick="openDetail('${it.id}')">
+        <span class="top3-rank">${idx + 1}위</span>
+        ${makeThumb(it, true)}
+        <div class="top3-meta">
+          <div class="top3-name">${it.title}</div>
+          <div class="top3-price">
+            <span class="top3-pct">-${pct}%</span>
+            <span class="top3-now">${fmt(it.now)}</span>
+          </div>
+        </div>
+      </button>
+    `;
+  }).join("");
+}
+
+function renderSubchips() {
+  const box = document.getElementById("subchips");
+  const subs = SUBCATS[activeCat];
+  if (!subs) { box.classList.remove("show"); box.innerHTML = ""; return; }
+  box.classList.add("show");
+  box.innerHTML = subs.map(s => `<button class="subchip ${activeSub === s ? 'active' : ''}" data-sub="${s}">${s}</button>`).join("");
+}
+
+function renderCartUI() {
+  const cartItems = ITEMS.filter(it => localStorage.getItem("kd_cart_" + it.id) === "1");
+  const count = cartItems.length;
+  const total = cartItems.reduce((s, it) => s + it.now, 0);
+  const origTotal = cartItems.reduce((s, it) => s + it.orig, 0);
+  const save = Math.max(0, origTotal - total);
+
+  const headBtn = document.getElementById("cartHeadBtn");
+  headBtn.textContent = `🛒 ${count}`;
+  headBtn.classList.toggle("has", count > 0);
+
+  const bar = document.getElementById("cartBar");
+  bar.classList.toggle("show", count > 0);
+  document.getElementById("cartBarTotal").textContent = `${count}개 · ${fmt(total)}`;
+  document.getElementById("cartBarSave").textContent = `정가 대비 ${fmt(save)} 절약`;
+
+  document.getElementById("cartList").innerHTML = cartItems.map(it => `
+    <div class="cart-item">
+      <div class="cart-item-meta">
+        <div class="cart-item-title">${it.title}</div>
+        <div class="cart-item-price">${fmt(it.now)}</div>
+      </div>
+      <div class="cart-item-acts">
+        <a class="cart-link" href="${it.url}">구매</a>
+        <button class="cart-del" onclick="toggleCart('${it.id}')">삭제</button>
+      </div>
+    </div>
+  `).join("") || `<div style="text-align:center;color:var(--muted);padding:20px 0;">장바구니가 비어 있어요.</div>`;
+
+  document.getElementById("cartSummary").innerHTML = `<span>합계 (${count}개)</span><span>${fmt(total)}</span>`;
+}
+
+function renderCmpBtn() {
+  const btn = document.getElementById("cmpHeadBtn");
+  btn.textContent = `⚖️ ${compareIds.length}/2`;
+  btn.classList.toggle("has", compareIds.length > 0);
+}
+
+window.openDetail = function(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  const pct = it.orig > it.now ? Math.round((1 - it.now / it.orig) * 100) : 0;
+  const sig = getBuySignal(it);
+  document.getElementById("detailTitle").textContent = it.title;
+  document.getElementById("detailBody").innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      ${makeThumb(it)}
+      <div>
+        <div style="display:flex;gap:6px;margin-bottom:5px;">
+          <span class="signal ${sig.cls}">${sig.label}</span>
+          ${it.tag ? `<span class="kidult-tag">${it.tag}</span>` : ''}
+        </div>
+        <div style="display:flex;align-items:baseline;gap:8px;">
+          ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ''}
+          <span class="now-price">${fmt(it.now)}</span>
+          ${it.orig > it.now ? `<span class="orig-price">${fmt(it.orig)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <table class="detail-table">
+      <tr><th>카테고리</th><td>${it.catLabel}</td></tr>
+      <tr><th>역대 최저 / 평균</th><td>${fmt(it.low)} / ${fmt(it.avg)}</td></tr>
+      ${it.specs.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}
+    </table>
+    <div style="margin:12px 0;">
+      <div class="chart-head"><span class="scrub-date">30일 가격 추이 · 드래그해 보세요</span><strong class="scrub-price">${fmt(it.now)}</strong></div>
+      ${makeAreaChart(it.history, "d-" + it.id)}
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;">전 쇼핑몰 가격 비교 (8개 몰)</div>
+    <div class="mall-list">
+      ${getMallList(it).map((m, idx) => `
+        <a class="mall-row ${idx === 0 ? 'best' : ''}" href="${m.url}">
+          <span>${idx === 0 ? '🏆 ' : ''}${m.name}</span>
+          <strong>${fmt(m.price)} →</strong>
+        </a>
+      `).join("")}
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="flex:1;" onclick="toggleCart('${it.id}');openDetail('${it.id}')">${localStorage.getItem("kd_cart_" + it.id) === "1" ? "✓ 장바구니 담김" : "+ 장바구니 담기"}</button>
+      <a class="btn btn-buy" style="flex:1;" href="${it.url}">최저가 구매하기</a>
+    </div>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+};
+
+window.removeCompare = function(id) {
+  compareIds = compareIds.filter(x => x !== id);
+  render();
+  openCompareModal();
+};
+
+window.openCompareModal = function() {
+  const body = document.getElementById("cmpBody");
+  const selected = compareIds.map(id => ITEMS.find(x => x.id === id)).filter(Boolean);
+  const slotHtml = `
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+      ${[0, 1].map(idx => {
+        const item = selected[idx];
+        if (!item) {
+          return `<div class="cart-item" style="opacity:0.6;"><div class="cart-item-meta"><div class="cart-item-title">슬롯 ${idx + 1} · 같은 카테고리 상품을 선택해 주세요</div></div></div>`;
+        }
+        return `
+          <div class="cart-item">
+            <div class="cart-item-meta">
+              <div class="cart-item-title">${idx === 0 ? 'A' : 'B'} · ${item.title}</div>
+              <div class="cart-item-price">${fmt(item.now)}</div>
+            </div>
+            <div class="cart-item-acts">
+              <button class="cart-del" onclick="removeCompare('${item.id}')">✕ 취소</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+
+  if (selected.length < 2) {
+    body.innerHTML = slotHtml + `<div style="text-align:center;color:var(--muted);padding:10px 0 4px;font-size:12.5px;">상품 카드 아래 <b>⚖️ 비교</b> 버튼을 눌러 2개를 채워 주세요.</div>`;
+    document.getElementById("cmpModal").classList.add("open");
+    return;
+  }
+  const [a, b] = selected;
+  const pctA = a.orig > a.now ? Math.round((1 - a.now / a.orig) * 100) : 0;
+  const pctB = b.orig > b.now ? Math.round((1 - b.now / b.orig) * 100) : 0;
+  const maxRows = Math.max(a.specs.length, b.specs.length);
+  let specRows = "";
+  for (let i = 0; i < maxRows; i++) {
+    const sa = a.specs[i] ? `${a.specs[i][0]}: ${a.specs[i][1]}` : "-";
+    const sb = b.specs[i] ? `${b.specs[i][0]}: ${b.specs[i][1]}` : "-";
+    specRows += `<tr><th>스펙 ${i + 1}</th><td>${sa}</td><td>${sb}</td></tr>`;
+  }
+  body.innerHTML = slotHtml + `
+    <table class="cmp-table">
+      <tr><th>상품명</th><td>${a.title}</td><td>${b.title}</td></tr>
+      <tr><th>현재 최저가</th><td class="${a.now <= b.now ? 'cmp-win' : ''}">${fmt(a.now)}${pctA > 0 ? ` (-${pctA}%)` : ''}</td><td class="${b.now <= a.now ? 'cmp-win' : ''}">${fmt(b.now)}${pctB > 0 ? ` (-${pctB}%)` : ''}</td></tr>
+      <tr><th>역대 최저가</th><td class="${a.low <= b.low ? 'cmp-win' : ''}">${fmt(a.low)}</td><td class="${b.low <= a.low ? 'cmp-win' : ''}">${fmt(b.low)}</td></tr>
+      <tr><th>평균가</th><td>${fmt(a.avg)}</td><td>${fmt(b.avg)}</td></tr>
+      <tr><th>출시일</th><td>${a.release}</td><td>${b.release}</td></tr>
+      ${specRows}
+    </table>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn" style="flex:1;" onclick="clearCompare()">전체 초기화</button>
+      <a class="btn btn-buy" style="flex:1;" href="${a.now <= b.now ? a.url : b.url}">${a.now <= b.now ? '더 싼 A 상품 구매' : '더 싼 B 상품 구매'}</a>
+    </div>
+  `;
+  document.getElementById("cmpModal").classList.add("open");
+};
+
+window.clearCompare = function() {
+  compareIds = [];
+  document.getElementById("cmpModal").classList.remove("open");
+  render();
+};
+
+window.canCompare = function(a, b) {
+  if (!a || !b) return true;
+  if (a.cat !== b.cat) return false;
+  if (a.cat === "pc" && a.sub !== b.sub) return false;
+  return true;
+};
+
+window.toggleCompare = function(id) {
+  const idx = compareIds.indexOf(id);
+  if (idx >= 0) {
+    compareIds.splice(idx, 1);
+  } else {
+    if (compareIds.length === 1) {
+      const first = ITEMS.find(x => x.id === compareIds[0]);
+      const next = ITEMS.find(x => x.id === id);
+      if (!canCompare(first, next)) return;
+    }
+    if (compareIds.length >= 2) compareIds.shift();
+    compareIds.push(id);
+  }
+  render();
+  if (compareIds.length === 2) openCompareModal();
+};
+
+function render() {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const sortMode = document.getElementById("sort").value;
+  const list = document.getElementById("list");
+  let filtered = ITEMS.filter(it => {
+    const isFav = localStorage.getItem("kd_fav_" + it.id) === "1";
+    const matchCat =
+      activeCat === "all" ||
+      (activeCat === "fav" ? isFav : activeCat === "hot" ? it.hot : it.cat === activeCat);
+    const matchSub = !SUBCATS[activeCat] || activeSub === "전체" || it.sub === activeSub;
+    const matchQ = !q || it.title.toLowerCase().includes(q) || it.id.toLowerCase().includes(q) || it.catLabel.toLowerCase().includes(q);
+    const matchMin = !activeMinBudget || it.now >= activeMinBudget;
+    const matchMax = !activeMaxBudget || it.now <= activeMaxBudget;
+    return matchCat && matchSub && matchQ && matchMin && matchMax;
+  });
+
+  filtered.sort((a, b) => {
+    if (sortMode === "low") return a.now - b.now;
+    if (sortMode === "high") return b.now - a.now;
+    return (1 - b.now / b.orig) - (1 - a.now / a.orig);
+  });
+
+  const cmpAnchor = compareIds.length === 1 ? ITEMS.find(x => x.id === compareIds[0]) : null;
+  const hotCnt = filtered.filter(x => x.hot).length;
+  document.getElementById("listMetaText").innerHTML = `총 <strong>${filtered.length}</strong>개 · 최저가 <strong>${hotCnt}</strong>개`;
+
+  const bBtn = document.getElementById("budgetOpenBtn");
+  if (activeMinBudget || activeMaxBudget) {
+    const fShort = n => n >= 10000 ? (n % 10000 === 0 ? (n / 10000) + "만" : (n / 10000).toFixed(1) + "만") : n.toLocaleString();
+    const label = activeMinBudget && activeMaxBudget
+      ? `${fShort(activeMinBudget)}~${fShort(activeMaxBudget)}`
+      : activeMinBudget
+      ? `${fShort(activeMinBudget)}↑`
+      : `${fShort(activeMaxBudget)}↓`;
+    bBtn.textContent = `💰 ${label} ▾`;
+    bBtn.classList.add("active");
+  } else {
+    bBtn.textContent = "💰 예산 설정 ▾";
+    bBtn.classList.remove("active");
+  }
+
+  list.innerHTML = filtered.map(it => {
+    const pct = it.orig > it.now ? Math.round((1 - it.now / it.orig) * 100) : 0;
+    const prevPrice = it.history[it.history.length - 2] || it.now;
+    const dropAmt = prevPrice > it.now ? prevPrice - it.now : 0;
+    const ratio = Math.max(4, Math.min(96, Math.round(((it.now - it.low) / (it.high - it.low || 1)) * 100)));
+    const isOpen = !!openCharts[it.id];
+    const isFav = localStorage.getItem("kd_fav_" + it.id) === "1";
+    const inCart = localStorage.getItem("kd_cart_" + it.id) === "1";
+    const inCmp = compareIds.includes(it.id);
+    const cmpLocked = !inCmp && cmpAnchor && !canCompare(cmpAnchor, it);
+    const targetVal = localStorage.getItem("kd_target_" + it.id) || "";
+    const hitTarget = targetVal && Number(targetVal) >= it.now;
+    const sig = getBuySignal(it);
+    return `
+      <div class="card ${hitTarget ? 'target-hit' : ''}">
+        <div class="card-top">
+          <div class="card-top-left">
+            <span class="cat">${it.catLabel}</span>
+            ${it.tag ? `<span class="kidult-tag">${it.tag}</span>` : ''}
+          </div>
+          <div class="card-top-right">
+            <span class="signal ${hitTarget ? 'sig-buy' : sig.cls}">${hitTarget ? '🟢 목표가 도달' : sig.label}</span>
+            <button class="fav-btn ${isFav ? 'on' : ''}" onclick="toggleFav('${it.id}')" title="찜하기">${isFav ? '★' : '☆'}</button>
+          </div>
+        </div>
+        <div class="item-head">
+          ${makeThumb(it)}
+          <div class="item-head-meta">
+            <button class="title-btn" type="button" onclick="openDetail('${it.id}')">${it.title}</button>
+            <div class="spec-mini">출시 ${it.release} · ${it.summary}</div>
+            <div class="price-row">
+              ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ''}
+              <span class="now-price">${fmt(it.now)}</span>
+              ${it.orig > it.now ? `<span class="orig-price">${fmt(it.orig)}</span>` : ''}
+              <span class="mall-pill">${getMallList(it)[0].name} 최저</span>
+              ${dropAmt > 0 ? `<span class="drop-pill">▼ ${dropAmt.toLocaleString("ko-KR")}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="tracker-box ${hitTarget ? 'hit' : ''}">
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <span class="stat-lbl">역대 최저가</span>
+              <span class="stat-val low">${fmt(it.low)}</span>
+            </div>
+            <div class="stat-cell right">
+              <span class="stat-lbl">최근 평균가</span>
+              <span class="stat-val">${fmt(it.avg)}</span>
+            </div>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${ratio}%"></div>
+            <div class="bar-pin" style="left:${ratio}%"></div>
+          </div>
+          <div class="target-row">
+            <span class="target-lbl ${hitTarget ? 'ok' : ''}">${hitTarget ? '✓ 목표가 이하 도달!' : '내 목표가 알림'}</span>
+            <div class="target-input-wrap">
+              <input class="target-input" type="number" inputmode="numeric" placeholder="${it.low}" value="${targetVal}" onchange="setTarget('${it.id}', this.value)" />
+              <span class="target-unit">원</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap ${isOpen ? 'open' : ''}">
+          <div class="chart-head">
+            <span class="scrub-date">30일 가격 변동 · 드래그해 보세요</span>
+            <strong class="scrub-price">${fmt(it.now)}</strong>
+          </div>
+          ${makeAreaChart(it.history, it.id)}
+        </div>
+        <div class="actions">
+          <button class="btn" onclick="toggleChart('${it.id}')">${isOpen ? '닫기' : '📈 차트'}</button>
+          <button class="btn btn-cmp ${inCmp ? 'on' : ''}" ${cmpLocked ? 'disabled title="같은 카테고리끼리만 비교 가능"' : ''} onclick="toggleCompare('${it.id}')">${inCmp ? '✓ 비교' : '⚖️ 비교'}</button>
+          <button class="btn btn-cart ${inCart ? 'in' : ''}" onclick="toggleCart('${it.id}')">${inCart ? '✓ 담김' : '+ 담기'}</button>
+          <a class="btn btn-buy" href="${it.url}">최저가</a>
+        </div>
+      </div>
+    `;
+  }).join("") || `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px 0;">${activeCat === 'fav' ? '아직 찜한 상품이 없어요. 카드 오른쪽 ☆ 를 눌러 보세요!' : '해당 카테고리에 등록된 상품이 아직 없어요'}</div>`;
+
+  renderCartUI();
+  renderCmpBtn();
+}
+
+window.toggleFav = function(id) {
+  const key = "kd_fav_" + id;
+  if (localStorage.getItem(key) === "1") {
+    localStorage.removeItem(key);
+    showToast("찜 목록에서 뺐어");
+  } else {
+    localStorage.setItem(key, "1");
+    showToast("★ 찜 목록에 저장했어");
+  }
+  render();
+};
+
+window.toggleCart = function(id) {
+  const key = "kd_cart_" + id;
+  if (localStorage.getItem(key) === "1") {
+    localStorage.removeItem(key);
+    showToast("장바구니에서 뺐어");
+  } else {
+    localStorage.setItem(key, "1");
+    showToast("🛒 장바구니에 담았어");
+  }
+  render();
+};
+
+window.setTarget = function(id, val) {
+  const key = "kd_target_" + id;
+  const clean = String(val || "").replace(/[^0-9]/g, "");
+  if (clean) localStorage.setItem(key, clean);
+  else localStorage.removeItem(key);
+  render();
+};
+
+window.toggleChart = function(id) {
+  openCharts[id] = !openCharts[id];
+  render();
+};
+
+document.getElementById("chips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if (!btn) return;
+  activeCat = btn.dataset.cat;
+  activeSub = "전체";
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+  renderSubchips();
+  render();
+});
+
+document.getElementById("subchips").addEventListener("click", e => {
+  const btn = e.target.closest(".subchip");
+  if (!btn) return;
+  activeSub = btn.dataset.sub;
+  document.querySelectorAll(".subchip").forEach(c => c.classList.toggle("active", c === btn));
+  render();
+});
+
+const budgetModal = document.getElementById("budgetModal");
+const minBInput = document.getElementById("minBudgetInput");
+const maxBInput = document.getElementById("maxBudgetInput");
+document.getElementById("budgetOpenBtn").addEventListener("click", () => {
+  minBInput.value = activeMinBudget || "";
+  maxBInput.value = activeMaxBudget || "";
+  budgetModal.classList.add("open");
+});
+document.getElementById("budgetCloseBtn").addEventListener("click", () => budgetModal.classList.remove("open"));
+budgetModal.addEventListener("click", e => { if (e.target === budgetModal) budgetModal.classList.remove("open"); });
+document.getElementById("budgetPresets").addEventListener("click", e => {
+  const btn = e.target.closest(".bpreset");
+  if (!btn) return;
+  minBInput.value = btn.dataset.min || "";
+  maxBInput.value = btn.dataset.max || "";
+});
+document.getElementById("budgetResetBtn").addEventListener("click", () => {
+  activeMinBudget = 0;
+  activeMaxBudget = 0;
+  minBInput.value = "";
+  maxBInput.value = "";
+  budgetModal.classList.remove("open");
+  render();
+});
+document.getElementById("budgetApplyBtn").addEventListener("click", () => {
+  activeMinBudget = Math.max(0, Number(minBInput.value) || 0);
+  activeMaxBudget = Math.max(0, Number(maxBInput.value) || 0);
+  if (activeMinBudget && activeMaxBudget && activeMinBudget > activeMaxBudget) {
+    const tmp = activeMinBudget;
+    activeMinBudget = activeMaxBudget;
+    activeMaxBudget = tmp;
+  }
+  budgetModal.classList.remove("open");
+  render();
+});
+
+const themeBtn = document.getElementById("themeToggle");
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = t === "light" ? "🌙" : "☀️";
+}
+const savedTheme = localStorage.getItem("kidultdrop_theme") || "light";
+applyTheme(savedTheme);
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  localStorage.setItem("kidultdrop_theme", next);
+  applyTheme(next);
+});
+
+const cartModal = document.getElementById("cartModal");
+document.getElementById("cartHeadBtn").addEventListener("click", () => cartModal.classList.add("open"));
+document.getElementById("cartBarBtn").addEventListener("click", () => cartModal.classList.add("open"));
+document.getElementById("cartCloseBtn").addEventListener("click", () => cartModal.classList.remove("open"));
+cartModal.addEventListener("click", e => { if (e.target === cartModal) cartModal.classList.remove("open"); });
+
+const detailModal = document.getElementById("detailModal");
+document.getElementById("detailCloseBtn").addEventListener("click", () => detailModal.classList.remove("open"));
+detailModal.addEventListener("click", e => { if (e.target === detailModal) detailModal.classList.remove("open"); });
+
+const cmpModal = document.getElementById("cmpModal");
+document.getElementById("cmpHeadBtn").addEventListener("click", openCompareModal);
+document.getElementById("cmpCloseBtn").addEventListener("click", () => cmpModal.classList.remove("open"));
+cmpModal.addEventListener("click", e => { if (e.target === cmpModal) cmpModal.classList.remove("open"); });
+
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("sort").addEventListener("change", render);
+renderTop3();
+render();
+</script>
+</body>
+</html>
