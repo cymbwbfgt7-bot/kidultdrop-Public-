@@ -4,7 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="description" content="레고, 닌텐도, 컴퓨터, 태블릿, TV, 피규어 최저가 변동 그래프와 스펙·성능 비교, 구매 신호등, 목표가 알림, 장바구니를 한눈에 관리하는 키덜트 전용 최저가 트래커" />
-<meta name="theme-color" content="#0b0c10" />
+<meta name="theme-color" content="#14171f" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,24 +19,24 @@
 <title>KIDULT DROP · 키덜트 최저가 트래커</title>
 <style>
   :root {
-    --bg: #0b0c10;
-    --surface: #14161d;
-    --surface-2: #1c1f29;
-    --text: #f4f6fb;
-    --muted: #8b93a6;
-    --line: #252936;
-    --accent: #ff4d00;
-    --accent-soft: rgba(255, 77, 0, 0.14);
-    --cta: #ff4d00;
-    --cta-solid: #ff4d00;
+    --bg: #14171f;
+    --surface: #1d212d;
+    --surface-2: #262b3a;
+    --text: #f3f5fa;
+    --muted: #9aa4b8;
+    --line: #31384b;
+    --accent: #ff5514;
+    --accent-soft: rgba(255, 85, 20, 0.16);
+    --cta: #ff5514;
+    --cta-solid: #ff5514;
     --cta-text: #ffffff;
-    --green: #00c875;
-    --green-soft: rgba(0, 200, 117, 0.14);
-    --blue: #ff4d00;
-    --blue-soft: rgba(255, 77, 0, 0.14);
-    --amber: #f59e0b;
-    --amber-soft: rgba(245, 158, 11, 0.15);
-    --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+    --green: #00d680;
+    --green-soft: rgba(0, 214, 128, 0.15);
+    --blue: #ff5514;
+    --blue-soft: rgba(255, 85, 20, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   }
   :root[data-theme="light"] {
     --bg: #f6f7f9;
@@ -53,13 +58,15 @@
     --amber-soft: rgba(217, 119, 6, 0.12);
     --shadow: 0 2px 12px rgba(17, 19, 24, 0.05);
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0;
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.015em;
     -webkit-font-smoothing: antialiased;
   }
   .wrap {
@@ -498,7 +505,7 @@
   .card {
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 15px;
     padding: 16px;
     box-shadow: var(--shadow);
     display: flex;
@@ -507,6 +514,10 @@
     min-width: 0;
     content-visibility: auto;
     contain-intrinsic-size: 270px;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  @media (hover: hover) {
+    .card:hover { transform: translateY(-2px); border-color: rgba(255, 85, 20, 0.45); }
   }
   .card.target-hit { border-color: var(--green); }
   .card-top {
