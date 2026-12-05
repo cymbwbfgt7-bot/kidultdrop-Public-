@@ -985,7 +985,7 @@
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="logo">KD</div>
+      <div class="logo" aria-label="KIDULT DROP"><svg viewBox="0 0 40 40" width="28" height="28" style="display:block;position:relative;z-index:2;"><rect x="9" y="6" width="8" height="4.5" rx="2" fill="#fff"/><rect x="23" y="6" width="8" height="4.5" rx="2" fill="#fff"/><rect x="6" y="10.5" width="28" height="10.5" rx="3" fill="#fff"/><path d="M20 23.5 L20 33.5 M13.5 28 L20 34.5 L26.5 28" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
       <div>
         <h1>KIDULT DROP <span>PRO</span></h1>
         <p>레고 · 컴퓨터 · 태블릿 · TV · 게임 · 피규어</p>
@@ -1908,7 +1908,7 @@ function makeTargetBox(it) {
   const p10 = Math.round(it.now * 0.90 / 100) * 100;
   const p15 = Math.round(it.now * 0.85 / 100) * 100;
 
-  let diffHtml = `<div class="target-diff">원하는 가격을 누르거나 직접 입력하세요</div>`;
+  let diffHtml = `<div class="target-diff">가격 입력 또는 할인율 선택 후 <strong>목표가 설정</strong>을 누르세요</div>`;
   if (tNum > 0) {
     if (hitTarget) {
       const under = tNum - it.now;
@@ -1925,20 +1925,34 @@ function makeTargetBox(it) {
       <div class="target-top">
         <span class="target-lbl ${hitTarget ? 'ok' : ''}">${hitTarget ? '🎉 목표가 이하 도달!' : (tNum > 0 ? '🔔 목표가 설정됨' : '🔔 목표가 알림')}</span>
         <div class="target-input-wrap">
-          <input class="target-input" type="number" inputmode="numeric" placeholder="${p10}" value="${targetVal}" onchange="setTarget('${it.id}', this.value)" />
+          <input id="tInput_${it.id}" class="target-input" type="number" inputmode="numeric" placeholder="${p10}" value="${targetVal}" />
           <span class="target-unit">원</span>
+          <button class="target-chip" type="button" style="background:var(--accent);color:#fff;border-color:var(--accent);padding:5px 10px;" onclick="applyTargetInput('${it.id}')">목표가 설정</button>
         </div>
       </div>
       ${diffHtml}
       <div class="target-chips">
-        <button class="target-chip" type="button" onclick="setTarget('${it.id}', ${p5})">-5% (${fmt(p5)})</button>
-        <button class="target-chip" type="button" onclick="setTarget('${it.id}', ${p10})">-10% (${fmt(p10)})</button>
-        <button class="target-chip" type="button" onclick="setTarget('${it.id}', ${p15})">-15%</button>
-        ${tNum > 0 ? `<button class="target-chip clear" type="button" onclick="setTarget('${it.id}', '')">해제</button>` : ''}
+        <button class="target-chip" type="button" onclick="fillTargetInput('${it.id}', ${p5})">-5% (${fmt(p5)})</button>
+        <button class="target-chip" type="button" onclick="fillTargetInput('${it.id}', ${p10})">-10% (${fmt(p10)})</button>
+        <button class="target-chip" type="button" onclick="fillTargetInput('${it.id}', ${p15})">-15%</button>
+        ${tNum > 0 ? `<button class="target-chip clear" type="button" onclick="setTarget('${it.id}', '');openDetail('${it.id}')">해제</button>` : ''}
       </div>
     </div>
   `;
 }
+
+window.fillTargetInput = function(id, val) {
+  const el = document.getElementById("tInput_" + id);
+  if (el) { el.value = val; el.focus(); }
+};
+window.applyTargetInput = function(id) {
+  const el = document.getElementById("tInput_" + id);
+  if (!el) return;
+  const v = String(el.value || el.placeholder || "").replace(/[^0-9]/g, "");
+  if (!v) return;
+  setTarget(id, v);
+  openDetail(id);
+};
 
 function renderAlertUI() {
   const entries = [];
