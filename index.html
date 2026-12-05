@@ -1016,7 +1016,6 @@
     </div>
     <div class="chips" id="chips">
       <button class="chip active" data-cat="hot">🔥 최저가</button>
-      <button class="chip" data-cat="fav">⭐ 찜</button>
       <button class="chip" data-cat="lego">레고</button>
       <button class="chip" data-cat="pc">컴퓨터</button>
       <button class="chip" data-cat="tablet">태블릿</button>
@@ -1029,7 +1028,10 @@
 
   <div class="list-meta">
     <span id="listMetaText"></span>
-    <button class="budget-btn" id="budgetOpenBtn" type="button">💰 예산 설정 ▾</button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button class="budget-btn" id="favFilterBtn" type="button">⭐ 찜</button>
+      <button class="budget-btn" id="budgetOpenBtn" type="button">💰 예산 설정 ▾</button>
+    </div>
   </div>
   <div class="grid" id="list"></div>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
@@ -1960,7 +1962,28 @@ window.toggleChart = function(id) {
   render();
 };
 
+let prevCatBeforeFav = "hot";
+const favFilterBtn = document.getElementById("favFilterBtn");
+favFilterBtn.addEventListener("click", () => {
+  if (activeCat === "fav") {
+    activeCat = prevCatBeforeFav || "hot";
+    favFilterBtn.style.borderColor = "";
+    favFilterBtn.style.color = "";
+  } else {
+    prevCatBeforeFav = activeCat;
+    activeCat = "fav";
+    favFilterBtn.style.borderColor = "var(--accent)";
+    favFilterBtn.style.color = "var(--accent)";
+  }
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === activeCat));
+  renderSubchips();
+  render();
+  triggerCatLive();
+});
+
 document.getElementById("chips").addEventListener("click", e => {
+  favFilterBtn.style.borderColor = "";
+  favFilterBtn.style.color = "";
   const btn = e.target.closest(".chip");
   if (!btn) return;
   activeCat = btn.dataset.cat;
