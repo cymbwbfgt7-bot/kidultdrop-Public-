@@ -2282,7 +2282,7 @@ function renderCartUI() {
       <div class="cart-item">
         <div class="cart-item-meta">
           <div class="cart-item-title">${esc(it.title)}</div>
-          <div class="cart-item-price">${fmt(it.now)}${it.orig > it.now ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
+          <div class="cart-item-price">${fmt(it.now)}${it.orig > it.now && it.orig <= it.now * 1.6 ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
         </div>
         <div class="cart-item-acts">
           <a class="cart-link" href="${esc(it.sourceUrl || it.url || "#")}" target="_blank" rel="noopener">구매</a>
@@ -2496,10 +2496,12 @@ window.openCompareModal = function() {
     return;
   }
   const [a, b] = selected;
-  const pctA = a.orig > a.now ? Math.round((1 - a.now / a.orig) * 100) : 0;
-  const pctB = b.orig > b.now ? Math.round((1 - b.now / b.orig) * 100) : 0;
-  const aSpecs = Array.isArray(a.specs) ? a.specs : [];
-  const bSpecs = Array.isArray(b.specs) ? b.specs : [];
+  const okDiscount = (x) => x.orig > x.now && x.orig <= x.now * 1.6;
+  const pctA = okDiscount(a) ? Math.round((1 - a.now / a.orig) * 100) : 0;
+  const pctB = okDiscount(b) ? Math.round((1 - b.now / b.orig) * 100) : 0;
+  const cleanSpecs = (x) => (Array.isArray(x.specs) ? x.specs : []).filter(row => row && !/https?:/.test(String(row[1] || "")));
+  const aSpecs = cleanSpecs(a);
+  const bSpecs = cleanSpecs(b);
   const maxRows = Math.min(Math.max(aSpecs.length, bSpecs.length), 6);
   let specRows = "";
   for (let i = 0; i < maxRows; i++) {
