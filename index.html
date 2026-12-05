@@ -1554,7 +1554,53 @@
   :root[data-theme="light"] .toast { background: rgba(29, 32, 38, 0.92); }
 
   .footer-bar { margin-top: 22px; padding-bottom: 4px; }
-  .btn-add { background: var(--surface); border-color: var(--line); font-weight: 600; font-size: 13px; border-radius: 12px; }
+  .btn-add {
+    background: var(--surface);
+    border-color: var(--line);
+    font-weight: 600;
+    font-size: 13px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-add .ic { color: var(--muted); }
+  .btn-add span { display: inline-block; }
+
+  /* ---- SVG 아이콘 공통 ---- */
+  .ic { display: block; flex: 0 0 auto; }
+  .nav-btn .nav-ico { display: flex; align-items: center; justify-content: center; }
+  .nav-btn .nav-ico .ic { width: 21px; height: 21px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; }
+  .chip .ic { opacity: 0.85; }
+  .chip.active .ic { opacity: 1; }
+  .budget-btn { display: inline-flex; align-items: center; gap: 4px; }
+  .budget-btn .ic { color: currentColor; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .btn-cta .ic { transition: transform 0.15s ease; }
+  .btn-cta:active .ic { transform: translateX(2px); }
+  .sec-title { display: flex; align-items: center; gap: 6px; }
+  .sec-ico { display: inline-flex; color: var(--accent); }
+  .t-with-ico { display: inline-flex; align-items: center; gap: 6px; }
+  .t-with-ico .ic { color: var(--muted); }
+  .me-row .t-with-ico .ic { color: var(--muted); }
+  .signal { display: inline-flex; align-items: center; gap: 4px; }
+  .disc-badge { display: inline-flex; align-items: center; gap: 3px; }
+  .disc-badge .ic { stroke-width: 2.2; }
+  .mall-name { display: flex; align-items: center; gap: 5px; }
+  .mall-name .ic { color: var(--accent); }
+  .cart-del { display: inline-flex; align-items: center; gap: 3px; }
+  .cart-link { display: inline-flex; align-items: center; gap: 3px; }
+  .target-lbl { display: inline-flex; align-items: center; gap: 5px; }
+  .target-lbl .ic { color: var(--accent); }
+  .target-lbl.ok .ic { color: var(--green); }
+  .detail-sec-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .detail-sec-title .t-with-ico { font-weight: 800; }
+  .search-go { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .icon-btn .ic { display: block; }
+  #cmpHeadBtn { gap: 5px; }
+  .me-stats .me-stat { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 </style>
 </head>
 <body>
@@ -1568,8 +1614,8 @@
       </div>
     </div>
     <div class="head-actions">
-      <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함">⚖️ <span class="cmp-num" id="cmpHeadCount">0/2</span></button>
-      <button id="themeToggle" class="icon-btn" type="button" title="테마 전환">☀️</button>
+      <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
+      <button id="themeToggle" class="icon-btn" type="button" title="테마 전환"><span data-icon="sun" data-size="17"></span></button>
     </div>
   </header>
 
@@ -1577,14 +1623,14 @@
     <div class="search-box">
       <input id="q" type="search" placeholder="레고·그래픽카드·피규어 최저가 검색" />
     </div>
-    <button id="searchGoBtn" class="search-go" type="button">검색</button>
+    <button id="searchGoBtn" class="search-go" type="button" aria-label="검색"><span data-icon="search" data-size="18"></span></button>
     <input type="hidden" id="sort" value="default" />
   </div>
   </div>
 
   <section class="top3-sec">
     <div class="sec-head">
-      <div class="sec-title">🔥 오늘의 가격 하락 TOP 3</div>
+      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘의 가격 하락 TOP 3</div>
       <div class="sec-sub">할인율 기준 자동 선정</div>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
@@ -1592,7 +1638,7 @@
 
   <div class="controls">
     <div class="chips" id="chips">
-      <button class="chip active" data-cat="hot">🔥 최저가</button>
+      <button class="chip active" data-cat="hot"><span data-icon="flame" data-size="14"></span>최저가</button>
       <button class="chip" data-cat="lego">레고</button>
       <button class="chip" data-cat="pc">컴퓨터</button>
       <button class="chip" data-cat="tablet">태블릿</button>
@@ -1611,42 +1657,42 @@
     </div>
     <span id="listMetaText" style="display:none;"></span>
     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-      <button class="budget-btn" id="alertHeadBtn" type="button" style="padding:6px 9px;font-size:11px;" title="내 목표가 알림함">🔔 알림</button>
-      <button class="budget-btn" id="budgetOpenBtn" type="button" style="padding:6px 9px;font-size:11px;">💰 예산 ▾</button>
+      <button class="budget-btn" id="alertHeadBtn" type="button" style="padding:6px 9px;font-size:11px;" title="내 목표가 알림함"><span data-icon="bell" data-size="13"></span><span id="alertCount">0</span></button>
+      <button class="budget-btn" id="budgetOpenBtn" type="button" style="padding:6px 9px;font-size:11px;"><span data-icon="wallet" data-size="13"></span><span id="budgetBtnLabel">예산</span><span data-icon="chevron" data-size="12"></span></button>
     </div>
   </div>
   <div class="grid" id="list"></div>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
-    <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;">➕ 상품 더 보기</button>
+    <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;"><span data-icon="plus" data-size="15"></span><span>상품 더 보기</span></button>
   </div>
   <div class="toast" id="toast"></div>
 
   <div class="footer-bar">
-    <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해줘">+ 실시간 가격 다시 조사하기</a>
+    <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해줘"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
     <div class="foot-note">
       * 가격·판매처는 실시간 가격비교 정보 기준이며, 배송비·카드·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
       * 상품명을 누르면 상세 스펙과 몰별 최저가가 열리며, 링크를 누르면 해당 판매처의 실제 상품 페이지로 이동합니다.<br />
       * 본 서비스(KIDULT DROP)는 쿠팡 파트너스 및 링크프라이스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.
       <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--sub);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
-        <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--sub);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
-        <span style="font-size:11px;color:var(--sub);">문의: cookiewars051024@gmail.com</span>
+        <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
+        <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
+        <span style="font-size:11px;color:var(--muted);">문의: cookiewars051024@gmail.com</span>
       </div>
     </div>
   </div>
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
-  <button class="nav-btn active" data-nav="home" type="button"><span class="nav-ico">🏠</span><span>최저가</span></button>
-  <button class="nav-btn" data-nav="fav" type="button"><span class="nav-ico">❤️</span><span>찜</span><i class="nav-badge" id="navFavBadge" hidden>0</i></button>
-  <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico">🛒</span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
-  <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico">👤</span><span id="navMeLabel">로그인</span></button>
+  <button class="nav-btn active" data-nav="home" type="button"><span class="nav-ico" data-icon="home" data-size="21"></span><span>최저가</span></button>
+  <button class="nav-btn" data-nav="fav" type="button"><span class="nav-ico" data-icon="heart" data-size="21"></span><span>찜</span><i class="nav-badge" id="navFavBadge" hidden>0</i></button>
+  <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico" data-icon="cart" data-size="21"></span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
+  <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico" data-icon="user" data-size="21"></span><span id="navMeLabel">로그인</span></button>
 </nav>
 
 <div class="modal-bg" id="meModal">
   <div class="modal">
     <div class="modal-head">
-      <h3>👤 내 정보</h3>
+      <h3>내 정보</h3>
       <button class="modal-close" id="meCloseBtn" type="button">닫기</button>
     </div>
     <div id="meBody"></div>
@@ -1656,7 +1702,7 @@
 <div class="modal-bg" id="alertModal">
   <div class="modal">
     <div class="modal-head">
-      <h2>🔔 내 목표가 알림함</h2>
+      <h2>내 목표가 알림함</h2>
       <button class="modal-close" id="alertCloseBtn" type="button">닫기</button>
     </div>
     <div id="alertList"></div>
@@ -1666,7 +1712,7 @@
 <div class="modal-bg" id="cartModal">
   <div class="modal">
     <div class="modal-head">
-      <h3>🛒 담은 상품 장바구니</h3>
+      <h3>장바구니</h3>
       <button class="modal-close" id="cartCloseBtn" type="button">닫기</button>
     </div>
     <div id="cartList"></div>
@@ -1687,7 +1733,7 @@
 <div class="modal-bg" id="cmpModal">
   <div class="modal">
     <div class="modal-head">
-      <h3>⚖️ 1:1 성능 · 가격 비교</h3>
+      <h3>1:1 성능 · 가격 비교</h3>
       <button class="modal-close" id="cmpCloseBtn" type="button">닫기</button>
     </div>
     <div id="cmpBody"></div>
@@ -1697,7 +1743,7 @@
 <div class="modal-bg" id="budgetModal">
   <div class="modal">
     <div class="modal-head">
-      <h3>💰 예산 범위 설정</h3>
+      <h3>예산 범위 설정</h3>
       <button class="modal-close" id="budgetCloseBtn" type="button">닫기</button>
     </div>
     <div class="budget-inputs">
@@ -1747,8 +1793,8 @@ const SUBCATS = {
     "플레이스테이션", "듀얼센스", "Xbox", "스팀덱/UMPC", "게임 타이틀"
   ],
   figure: [
-    "전체", "S.H.Figuarts", "건프라/프라모델", "핫토이",
-    "넨도로이드", "피그마", "스케일 피규어", "경품 피규어"
+    "전체", "건프라/프라모델", "반다이/액션", "핫토이/마블·DC",
+    "애니/미소녀", "넨도로이드", "포켓몬/닌텐도", "아트토이/베어브릭"
   ]
 };
 
@@ -1931,7 +1977,7 @@ const ITEMS = [
     url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=PS5%20%EC%8A%AC%EB%A6%BC%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%97%90%EB%94%94%EC%85%98"
   },
   {
-    id: "fig-shf", cat: "figure", sub: "S.H.Figuarts", catLabel: "피규어 · S.H.F", code: "SHF", tag: "스타워즈",
+    id: "fig-shf", cat: "figure", sub: "반다이/액션", catLabel: "피규어 · 반다이", code: "SHF", tag: "스타워즈",
     title: "반다이 S.H.Figuarts 다스 베이더 (어 뉴 호프)",
     release: "2024.04", summary: "약 170mm · 천 망토 · 광선검 파츠",
     specs: [["출시", "2024년 (재판)"], ["크기", "전고 약 170mm (PVC/ABS)"], ["구성", "교체 손 · 광선검 · 천 망토"], ["제조사", "반다이 스피리츠"]],
@@ -1964,6 +2010,54 @@ let openCharts = {};
 let compareIds = [];
 
 function fmt(n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; }
+
+// ---- 인라인 SVG 아이콘 세트 (이모지 대신 사용) ----
+const ICONS = {
+  home: '<path d="M3.6 10.4 12 3.6l8.4 6.8V19a1.4 1.4 0 0 1-1.4 1.4h-4.3v-6.2H9.3v6.2H5A1.4 1.4 0 0 1 3.6 19z"/>',
+  heart: '<path d="M12 20.2C10 18.7 4.4 14.9 4.4 10.5A4.1 4.1 0 0 1 12 7.9a4.1 4.1 0 0 1 7.6 2.6c0 4.4-5.6 8.2-7.6 9.7z"/>',
+  cart: '<path d="M3 4.5h2.2l2 9.6a1.8 1.8 0 0 0 1.8 1.4h7.6a1.8 1.8 0 0 0 1.8-1.4l1.4-6.3H6"/><circle cx="9.6" cy="19.4" r="1.3"/><circle cx="17" cy="19.4" r="1.3"/>',
+  user: '<circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c1.1-3.4 3.9-5.2 7.2-5.2s6.1 1.8 7.2 5.2"/>',
+  swap: '<path d="M4 8.2h13.2"/><path d="M14 4.6l3.6 3.6-3.6 3.6"/><path d="M20 15.8H6.8"/><path d="M10 12.2l-3.6 3.6L10 19.4"/>',
+  flame: '<path d="M12 3.4c2.9 3.7 5.9 5.4 5.9 9.2a5.9 5.9 0 0 1-11.8 0c0-2.2 1-3.7 2.4-5.1"/><path d="M12 20.3c-1.6-1.1-2.6-2.3-2.6-3.9 0-1.2.7-2.1 1.6-3 .4 1.3 1 1.8 1.6 2.6.5-1 .8-1.6.9-2.6.9.9 1.7 1.9 1.7 3.1 0 1.6-1 2.7-2.6 3.8z"/>',
+  star: '<path d="M12 3.8l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.9l5.8-.8z"/>',
+  wallet: '<path d="M3.5 8.2A2.2 2.2 0 0 1 5.7 6h12.1a2 2 0 0 1 2 2v1.2"/><path d="M3.5 8.2V18a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2.4"/><path d="M20.5 11.6h-3.9a2.2 2.2 0 0 0 0 4.4h3.9z"/>',
+  bell: '<path d="M6.4 9.4a5.6 5.6 0 0 1 11.2 0c0 4.4 1.8 5.6 1.8 5.6H4.6s1.8-1.2 1.8-5.6z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
+  trend: '<path d="M3.5 16.8l4.9-4.9 3.4 3.4 7.7-7.7"/><path d="M14.4 7.2h5.1v5.1"/>',
+  sun: '<circle cx="12" cy="12" r="3.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  moon: '<path d="M20 14.6A8.6 8.6 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z"/>',
+  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  check: '<path d="M5 12.6l4.4 4.4L19 7.4"/>',
+  plus: '<path d="M12 5.2v13.6M5.2 12h13.6"/>',
+  arrowRight: '<path d="M4.8 12h13"/><path d="M12.6 6.6 18 12l-5.4 5.4"/>',
+  arrowUpRight: '<path d="M7 17 17 7"/><path d="M9.2 7H17v7.8"/>',
+  target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/>',
+  trash: '<path d="M4.8 7.2h14.4"/><path d="M9.4 7.2V5.4h5.2v1.8"/><path d="M6.9 7.2l.9 12h8.4l.9-12"/>',
+  search: '<circle cx="11" cy="11" r="6.4"/><path d="M15.7 15.7 20 20"/>',
+  chevron: '<path d="M6.4 9.6 12 15.2l5.6-5.6"/>',
+  trophy: '<path d="M8.2 4.4h7.6v3.9a3.8 3.8 0 0 1-7.6 0z"/><path d="M8.2 5.6H5.4v1.6a2.8 2.8 0 0 0 2.9 2.8"/><path d="M15.8 5.6h2.8v1.6a2.8 2.8 0 0 1-2.9 2.8"/><path d="M12 12.1v4.3"/><path d="M8.9 19.6h6.2"/>',
+  store: '<path d="M4.4 9.2h15.2l-1-4.4H5.4z"/><path d="M5.6 9.2V19a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1V9.2"/><path d="M9.6 20v-5.6h4.8V20"/>',
+  refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.4V9h-4.6"/>',
+  mail: '<rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2"/><path d="m4.2 7 7.8 5.6L19.8 7"/>',
+  doc: '<path d="M6.4 3.6h7l4.2 4.2v12.6H6.4z"/><path d="M13 3.8v4.4h4.4"/><path d="M9.2 12.4h5.6M9.2 15.8h5.6"/>',
+  tag: '<path d="M4.4 12.6 12.6 4.4H20v7.4l-8.2 8.2z"/><circle cx="16.4" cy="7.6" r="1.2"/>',
+  box: '<path d="M12 3.2 20 7.7v8.6L12 20.8 4 16.3V7.7z"/><path d="M4 7.7 12 12l8-4.3"/><path d="M12 12v8.8"/>'
+};
+function icon(name, size, opts) {
+  const filled = String(opts || "").indexOf("fill") >= 0;
+  const s = size || 20;
+  return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + (filled ? "currentColor" : "none") +
+    '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + '</svg>';
+}
+function hydrateIcons(root) {
+  const scope = root || document;
+  scope.querySelectorAll("[data-icon]").forEach(el => {
+    const name = el.getAttribute("data-icon");
+    const size = Number(el.getAttribute("data-size")) || 20;
+    el.innerHTML = icon(name, size, el.getAttribute("data-fill") || "");
+    el.removeAttribute("data-icon");
+  });
+}
+
 
 function esc(s) {
   return String(s == null ? "" : s)
@@ -2102,16 +2196,16 @@ function getBuySignal(it) {
   // 판매처 최저~최고 범위에서 지금 가격이 어디쯤인지로 판단 (실측 판매처 가격 기준)
   if (high > low) {
     const pos = (now - low) / (high - low);
-    if (pos <= 0.08) return { cls: "sig-buy", label: "🟢 최저가" };
-    if (pos <= 0.4) return { cls: "sig-ok", label: "🔵 최저가 근접" };
-    return { cls: "sig-wait", label: "🟡 고가 수준" };
+    if (pos <= 0.08) return { cls: "sig-buy", label: "최저가" };
+    if (pos <= 0.4) return { cls: "sig-ok", label: "최저가 근접" };
+    return { cls: "sig-wait", label: "고가 수준" };
   }
   const malls = (it.malls && it.malls.length) ? it.malls : [{ price: now }, { price: Number(it.avg) || now }];
   const avg = malls.reduce((s, m) => s + m.price, 0) / malls.length;
   const gap = avg > 0 ? (avg - now) / avg : 0;
-  if (gap >= 0.08) return { cls: "sig-buy", label: "🟢 지금 구매" };
-  if (gap >= 0.02) return { cls: "sig-ok", label: "🔵 적정가" };
-  return { cls: "sig-wait", label: "🟡 몰별 차이 적음" };
+  if (gap >= 0.08) return { cls: "sig-buy", label: "지금 구매" };
+  if (gap >= 0.02) return { cls: "sig-ok", label: "적정가" };
+  return { cls: "sig-wait", label: "몰별 차이 적음" };
 }
 
 function getMallList(it) {
@@ -2202,7 +2296,7 @@ function scrubAt(box, clientX) {
   if (head) {
     const labelEl = head.querySelector(".scrub-date");
     const priceEl = head.querySelector(".scrub-price");
-    if (labelEl) labelEl.textContent = `정가→최저가(추정) · ${CHART_DATES[idx] || ""}`;
+    if (labelEl) labelEl.textContent = `정가 → 최저가(추정) · ${CHART_DATES[idx] || ""}`;
     if (priceEl) priceEl.textContent = fmt(pts[idx]);
   }
 }
@@ -2341,15 +2435,15 @@ function mallRowHtml(m, idx) {
   return `
     <a class="mall-row ${best ? "best" : ""}" href="${esc(m.url)}" target="_blank" rel="noopener">
       <span class="mall-meta">
-        <span class="mall-name">${best ? "🏆 " : ""}${esc(m.name)}</span>
+        <span class="mall-name">${best ? icon("trophy", 13) : ""}${esc(m.name)}</span>
         <span class="mall-ship">${esc(ship)}</span>
       </span>
-      <strong>${fmt(total)} →</strong>
+      <strong>${fmt(total)}</strong>
     </a>`;
 }
 
 function detailMallInitialHtml(it, isLive) {
-  if (isLive) return `<div class="mall-skel">⏳ 몰별 실시간 최저가 불러오는 중…</div>`;
+  if (isLive) return `<div class="mall-skel">몰별 실시간 최저가 불러오는 중…</div>`;
   const list = mallSortByTotal(getMallList(it));
   return list.map(mallRowHtml).join("");
 }
@@ -2385,7 +2479,7 @@ window.openDetail = function (id) {
       <div style="min-width:0;flex:1;">
         <div class="detail-tag-row">
           ${it.tag ? `<span class="kidult-tag">${esc(it.tag)}</span>` : ""}
-          <span class="signal ${hitTarget ? "sig-buy" : sig.cls}">${hitTarget ? "🎉 목표가 도달" : sig.label}</span>
+          <span class="signal ${hitTarget ? "sig-buy" : sig.cls}">${hitTarget ? "목표가 도달" : sig.label}</span>
         </div>
         <h2 class="detail-title">${esc(it.title)}</h2>
         <div class="detail-price">
@@ -2412,15 +2506,15 @@ window.openDetail = function (id) {
 
     ${makeTargetBox(it)}
 
-    <div class="detail-sec-title">🏬 몰별 최저가 비교 <span>배송비 포함 총액순</span></div>
-    <div id="detailMallHead" style="font-size:11.5px;font-weight:700;color:var(--muted);">${isLive ? "⏳ 실시간 판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳 · 배송비 포함 총액순`}</div>
+    <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가 비교</span><span>배송비 포함 총액순</span></div>
+    <div id="detailMallHead" style="font-size:11.5px;font-weight:700;color:var(--muted);">${isLive ? "실시간 판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳 · 배송비 포함 총액순`}</div>
     <div id="detailMallList" class="mall-list">${detailMallInitialHtml(it, isLive)}</div>
 
     <div class="detail-cta">
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(it.sourceUrl || it.url || "#")}" target="_blank" rel="noopener">최저가 바로가기 →</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(it.sourceUrl || it.url || "#")}" target="_blank" rel="noopener"><span>최저가 바로가기</span>${icon("arrowRight", 18)}</a>
       <div class="detail-actions">
-        <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? "✓ 비교함 담김" : "⚖️ 비교함 담기"}</button>
-        <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? "✓ 장바구니 담김" : "+ 장바구니"}</button>
+        <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
+        <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
       </div>
     </div>
   `;
@@ -2435,7 +2529,7 @@ window.openDetail = function (id) {
         const listEl = document.getElementById("detailMallList");
         if (!headEl || !listEl) return;
         if (!data || !data.ok || !Array.isArray(data.malls) || !data.malls.length) {
-          headEl.textContent = "🏬 몰별 최저가 비교";
+          headEl.textContent = "몰별 최저가 비교";
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 못 불러왔어요.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
@@ -2445,7 +2539,7 @@ window.openDetail = function (id) {
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 못 불러왔어요.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
-        headEl.textContent = `🏬 몰별 실시간 최저가 (${list.length}곳) · 배송비 포함 총액순`;
+        headEl.textContent = `몰별 실시간 최저가 (${list.length}곳) · 배송비 포함 총액순`;
         listEl.innerHTML = list.map(mallRowHtml).join("");
         const buyBtn = document.getElementById("detailBuyBtn");
         if (buyBtn) buyBtn.href = list[0].url;
@@ -2453,7 +2547,7 @@ window.openDetail = function (id) {
       .catch(() => {
         const headEl = document.getElementById("detailMallHead");
         const listEl = document.getElementById("detailMallList");
-        if (headEl) headEl.textContent = "🏬 몰별 최저가 비교";
+        if (headEl) headEl.textContent = "몰별 최저가 비교";
         if (listEl) listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 못 불러왔어요.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
       });
   }
@@ -2482,7 +2576,7 @@ window.openCompareModal = function() {
               <div class="cart-item-price">${fmt(item.now)}</div>
             </div>
             <div class="cart-item-acts">
-              <button class="cart-del" onclick="removeCompare('${jsq(item.id)}')">✕ 취소</button>
+              <button class="cart-del" onclick="removeCompare('${jsq(item.id)}')">${icon("close", 12)}<span>취소</span></button>
             </div>
           </div>
         `;
@@ -2491,7 +2585,7 @@ window.openCompareModal = function() {
   `;
 
   if (selected.length < 2) {
-    body.innerHTML = slotHtml + `<div style="text-align:center;color:var(--muted);padding:10px 0 4px;font-size:12.5px;">상품을 눌러 상세에서 <b>⚖️ 비교함 담기</b>를 누르면 2개까지 비교할 수 있어요.</div>`;
+    body.innerHTML = slotHtml + `<div style="text-align:center;color:var(--muted);padding:10px 0 4px;font-size:12.5px;">상품을 눌러 상세에서 <b>비교함 담기</b>를 누르면 2개까지 비교할 수 있어요.</div>`;
     document.getElementById("cmpModal").classList.add("open");
     return;
   }
@@ -2577,9 +2671,9 @@ function cardHtml(it) {
       <div class="card-img">
         ${cardThumb(it)}
         ${pct > 0 ? `<span class="disc-badge">-${pct}%</span>` : ""}
-        ${hit ? `<span class="disc-badge hit" style="left:auto;right:44px;">🎯 목표가</span>` : ""}
+        ${hit ? `<span class="disc-badge hit">${icon("target", 11)}<span>목표가</span></span>` : ""}
         <button class="card-fav${fav ? " on" : ""}" type="button" aria-label="찜하기" data-fav-id="${esc(it.id)}"
-          onclick="event.stopPropagation();toggleFav('${jsq(it.id)}')">${fav ? "★" : "☆"}</button>
+          onclick="event.stopPropagation();toggleFav('${jsq(it.id)}')">${fav ? icon("heart", 18, "fill") : icon("heart", 18)}</button>
       </div>
       <div class="card-body">
         <div class="card-cat">${tagLine || "키덜트"}</div>
@@ -2664,10 +2758,10 @@ function render() {
       : activeMinBudget
       ? `${fShort(activeMinBudget)}↑`
       : `${fShort(activeMaxBudget)}↓`;
-    bBtn.textContent = `💰 ${label} ▾`;
+    bBtn.innerHTML = `${icon("wallet", 13)}<span>${label}</span>${icon("chevron", 12)}`;
     bBtn.classList.add("active");
   } else {
-    bBtn.textContent = "💰 예산 ▾";
+    bBtn.innerHTML = `${icon("wallet", 13)}<span>예산</span>${icon("chevron", 12)}`;
     bBtn.classList.remove("active");
   }
 
@@ -2678,7 +2772,7 @@ function render() {
   }
   list.innerHTML = visibleItems.map(cardHtml).join("") || `<div class="empty-box">${
     activeCat === "fav"
-      ? "아직 찜한 상품이 없어요.<br/>카드 오른쪽 <b>☆</b>를 눌러 담아 보세요!"
+      ? "아직 찜한 상품이 없어요.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 보세요."
       : q
       ? "검색 결과가 없어요. 다른 키워드로 찾아보세요."
       : "해당 카테고리에 등록된 상품이 아직 없어요."
@@ -2695,18 +2789,18 @@ function syncDetailActionBtns(id) {
   if (c) {
     const on = compareIds.includes(id);
     c.className = "btn" + (on ? " on-cmp" : "");
-    c.textContent = on ? "✓ 비교함 담김" : "⚖️ 비교함 담기";
+    c.innerHTML = on ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>";
   }
   if (k) {
     const on = isInCart(id);
     k.className = "btn" + (on ? " btn-cart in" : "");
-    k.textContent = on ? "✓ 장바구니 담김" : "+ 장바구니";
+    k.innerHTML = on ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>";
   }
   const favBtn = document.querySelector('.card-fav[data-fav-id="' + String(id).replace(/"/g, "") + '"]');
   if (favBtn) {
     const on = isFaved(id);
     favBtn.classList.toggle("on", on);
-    favBtn.textContent = on ? "★" : "☆";
+    favBtn.innerHTML = on ? icon("heart", 18, "fill") : icon("heart", 18);
   }
 }
 
@@ -2717,7 +2811,7 @@ window.toggleFav = function(id) {
     const it = findItem(id);
     if (it) rememberItem(it);
     localStorage.setItem(key, "1");
-    showToast("★ 찜 목록에 저장했어");
+    showToast("찜 목록에 저장했어");
   } else {
     localStorage.removeItem(key);
     showToast("찜 목록에서 뺐어");
@@ -2736,7 +2830,7 @@ window.toggleCart = function(id) {
     const it = findItem(id);
     if (it) rememberItem(it);
     localStorage.setItem(key, "1");
-    showToast("🛒 장바구니에 담았어");
+    showToast("장바구니에 담았어");
   }
   render();
   syncDetailActionBtns(id);
@@ -2765,7 +2859,7 @@ function makeTargetBox(it) {
   return `
     <div class="target-box ${hitTarget ? 'hit' : (tNum > 0 ? 'active' : '')}">
       <div class="target-top">
-        <span class="target-lbl ${hitTarget ? 'ok' : ''}">${hitTarget ? '🎉 목표가 이하 도달!' : (tNum > 0 ? '🔔 목표가 설정됨' : '🔔 목표가 알림')}</span>
+        <span class="target-lbl ${hitTarget ? 'ok' : ''}">${icon(hitTarget ? "check" : "bell", 13)}<span>${hitTarget ? '목표가 이하 도달' : (tNum > 0 ? '목표가 설정됨' : '목표가 알림')}</span></span>
         <div class="target-input-wrap">
           <input id="tInput_${it.id}" class="target-input" type="number" inputmode="numeric" placeholder="${p10}" value="${targetVal}" />
           <span class="target-unit">원</span>
@@ -2809,7 +2903,7 @@ function renderAlertUI() {
   }
   const btn = document.getElementById("alertHeadBtn");
   if (btn) {
-    btn.textContent = `🔔 ${entries.length}`;
+    btn.innerHTML = `${icon("bell", 13)}<span>${entries.length}</span>`;
     btn.classList.toggle("on", entries.length > 0);
   }
   const listEl = document.getElementById("alertList");
@@ -2827,7 +2921,7 @@ function renderAlertUI() {
       <div class="cart-item">
         <div style="min-width:0;flex:1;">
           <div style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.title}</div>
-          <div class="cart-item-price">현재 ${fmt(it.now)} · 목표 ${fmt(val)} ${hit ? '<span style="color:var(--green);margin-left:4px;">🎉 도달!</span>' : `(${fmt(it.now - val)} 남음)`}</div>
+          <div class="cart-item-price">현재 ${fmt(it.now)} · 목표 ${fmt(val)} ${hit ? '<span style="color:var(--green);margin-left:4px;font-weight:800;">도달</span>' : `(${fmt(it.now - val)} 남음)`}</div>
         </div>
         <button class="cart-rm" onclick="setTarget('${id}', '')">해제</button>
       </div>
@@ -2842,7 +2936,7 @@ window.setTarget = function(id, val) {
     const it = findItem(id);
     if (it) rememberItem(it);
     localStorage.setItem(key, clean);
-    showToast(`🔔 목표가 ${fmt(Number(clean))} 설정됨`);
+    showToast(`목표가 ${fmt(Number(clean))} 설정됨`);
     if (window.sbSyncAlert) window.sbSyncAlert(id, Number(clean));
   } else {
     localStorage.removeItem(key);
@@ -2906,7 +3000,7 @@ window.renderMeBody = function() {
   const uname = window.sbUsername || (user && user.user_metadata && user.user_metadata.username) || (user && user.email ? String(user.email).split("@")[0] : "");
   el.innerHTML = `
     <div class="me-card">
-      <div class="me-avatar">${user ? "🙂" : "👤"}</div>
+      <div class="me-avatar">${icon("user", 21)}</div>
       <div style="min-width:0;flex:1;">
         <div class="me-name">${user ? esc(uname || "로그인됨") : "로그인 안 됨"}</div>
         <div class="me-sub">${user ? esc(user.email || "") : "로그인하면 찜·목표가 알림이 다른 기기와 이어져요"}</div>
@@ -2919,10 +3013,10 @@ window.renderMeBody = function() {
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()"><b>${alertN}</b><span>목표가</span></button>
     </div>
     <div style="display:flex;flex-direction:column;">
-      <div class="me-row"><span>⚖️ 비교함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openCompareModal()">${compareIds.length}/2 보기</button></div>
-      <div class="me-row"><span>🔔 목표가 알림함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()">열기</button></div>
-      <div class="me-row"><span>🌗 다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
-      <div class="me-row"><span>📄 이용약관 · 개인정보</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openLegalModal('terms')">보기</button></div>
+      <div class="me-row"><span class="t-with-ico">${icon("swap", 15)}비교함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openCompareModal()">${compareIds.length}/2 보기</button></div>
+      <div class="me-row"><span class="t-with-ico">${icon("bell", 15)}목표가 알림함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()">열기</button></div>
+      <div class="me-row"><span class="t-with-ico">${icon("moon", 15)}다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
+      <div class="me-row"><span class="t-with-ico">${icon("doc", 15)}이용약관 · 개인정보</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openLegalModal('terms')">보기</button></div>
     </div>
     <div class="foot-note" style="text-align:center;margin-top:4px;">찜·장바구니·목표가는 이 기기(브라우저)에 저장돼요. 로그인하면 계정에도 함께 저장돼요.</div>
   `;
@@ -3018,7 +3112,7 @@ document.getElementById("budgetApplyBtn").addEventListener("click", () => {
 const themeBtn = document.getElementById("themeToggle");
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  themeBtn.textContent = t === "light" ? "🌙" : "☀️";
+  themeBtn.innerHTML = icon(t === "light" ? "moon" : "sun", 17);
 }
 const savedTheme = localStorage.getItem("kidultdrop_theme") || "dark";
 applyTheme(savedTheme);
@@ -3074,6 +3168,30 @@ const CAT_QUERY_BASE = {
   figure: "피규어 프라모델"
 };
 
+// 하위 카테고리 탭이 실제 상품으로 이어지도록 검색어를 따로 매핑한다.
+const SUB_QUERY = {
+  tablet: { "아이패드 프로/에어": "아이패드", "아이패드 미니": "아이패드 미니", "펜슬/액세서리": "애플펜슬" },
+  tv: { "이동식/스탠바이미": "스탠바이미", "4K 가성비 TV": "4K TV" },
+  game: { "스위치 2": "닌텐도 스위치 2", "조이콘/프로콘": "조이콘", "스팀덱/UMPC": "스팀덱" },
+  figure: {
+    "건프라/프라모델": "건프라",
+    "반다이/액션": "반다이 S.H.Figuarts",
+    "핫토이/마블·DC": "핫토이",
+    "애니/미소녀": "애니 피규어",
+    "넨도로이드": "넨도로이드",
+    "포켓몬/닌텐도": "포켓몬 피규어",
+    "아트토이/베어브릭": "베어브릭"
+  }
+};
+
+function subQuery(cat, sub) {
+  if (!sub || sub === "전체") return "";
+  const mapped = (SUB_QUERY[cat] || {})[sub];
+  if (mapped) return mapped;
+  if (cat === "lego") return `레고 ${sub}`;
+  return sub;
+}
+
 function triggerCatLive() {
   if (activeCat === "fav") {
     LIVE_ITEMS = []; render();
@@ -3085,7 +3203,7 @@ function triggerCatLive() {
   }
   let q = CAT_QUERY_BASE[activeCat] || "";
   if (activeSub && activeSub !== "전체") {
-    q = activeCat === "lego" ? `레고 ${activeSub}` : activeSub;
+    q = subQuery(activeCat, activeSub);
   }
   if (q) runLiveSearch(q, 1);
 }
@@ -3255,7 +3373,7 @@ if (location.protocol.startsWith("http")) {
   const psb = document.getElementById("promptSyncBtn");
   if (psb) {
     psb.removeAttribute("href");
-    psb.textContent = "🔄 실시간 최저가 새로고침";
+    psb.innerHTML = icon("refresh", 15) + "<span>실시간 최저가 새로고침</span>";
     psb.style.cursor = "pointer";
     psb.addEventListener("click", (e) => {
       e.preventDefault();
@@ -3283,7 +3401,7 @@ async function loadNextInfinite() {
   }
   loadingMore = true;
   const btn = document.getElementById("liveMoreBtn");
-  if (btn) btn.textContent = "⏳ 상품 더 불러오는 중...";
+  if (btn) btn.innerHTML = '<span>상품 더 불러오는 중…</span>';
   try {
     if (activeCat === "hot" && !document.getElementById("q").value.trim()) {
       homeMixPage++;
@@ -3311,7 +3429,7 @@ async function loadNextInfinite() {
     }
   } finally {
     loadingMore = false;
-    if (btn) btn.textContent = "➕ 상품 더 보기";
+    if (btn) btn.innerHTML = icon("plus", 15) + "<span>상품 더 보기</span>";
   }
 }
 
@@ -3323,6 +3441,7 @@ if ("IntersectionObserver" in window) {
   io.observe(document.getElementById("liveMoreWrap"));
 }
 
+hydrateIcons();
 renderTop3();
 render();
 renderAlertUI();
@@ -3334,7 +3453,7 @@ loadHomeMix();
       <h3 id="legalTitle">이용약관</h3>
       <button class="modal-close" type="button" onclick="document.getElementById('legalBg').classList.remove('open')">닫기</button>
     </div>
-    <div id="legalBody" style="font-size:13px;line-height:1.65;color:var(--text-2);white-space:pre-line;"></div>
+    <div id="legalBody" style="font-size:13px;line-height:1.65;color:var(--muted);white-space:pre-line;"></div>
   </div>
 </div>
 <script>
@@ -3362,7 +3481,7 @@ window.openLegalModal = function(kind) {
 <div class="modal-bg" id="authBg" style="z-index:110;" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="modal">
     <div class="modal-head">
-      <h3 id="authTitle">👤 간편 로그인 · 찜/알림 동기화</h3>
+      <h3 id="authTitle">간편 로그인 · 찜/알림 동기화</h3>
       <button class="modal-close" type="button" onclick="document.getElementById('authBg').classList.remove('open')">닫기</button>
     </div>
     <div id="authBody" style="display:flex;flex-direction:column;gap:12px;"></div>
@@ -3545,7 +3664,7 @@ window.openLegalModal = function(kind) {
     const body = document.getElementById("authBody");
     if (isMiniApp) {
       body.innerHTML = `
-        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:13px;line-height:1.6;color:var(--text-2);">
+        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--muted);">
           피클 미니앱 화면에서는 보안 정책상 외부 로그인 통신이 제한돼요.<br/>
           <strong>사파리 웹 버전</strong>에서 로그인하면 찜 목록·목표가 알림 동기화를 그대로 쓸 수 있어요!
         </div>
@@ -3556,12 +3675,12 @@ window.openLegalModal = function(kind) {
     }
     if (window.sbUser) {
       body.innerHTML = `
-        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
-          <div style="font-size:12px;color:var(--sub);">로그인된 계정</div>
+        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
+          <div style="font-size:12px;color:var(--muted);">로그인된 계정</div>
           <div style="font-size:15px;font-weight:800;margin-top:4px;">${window.sbUser.email}</div>
-          <div style="font-size:12px;color:var(--green);margin-top:6px;">✅ 찜 목록 · 목표가 알림이 계정에 실시간 동기화됩니다.</div>
+          <div style="font-size:12px;color:var(--green);margin-top:6px;">찜 목록 · 목표가 알림이 계정에 실시간 동기화됩니다.</div>
         </div>
-        <button type="button" id="sbLogoutBtn" class="btn-ghost" style="padding:12px;border-radius:10px;font-weight:700;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;">로그아웃</button>
+        <button type="button" id="sbLogoutBtn" class="btn-ghost" style="padding:12px;border-radius:10px;font-weight:700;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;">로그아웃</button>
       `;
       document.getElementById("sbLogoutBtn").onclick = () => {
         localStorage.removeItem(SESS_KEY);
@@ -3576,33 +3695,33 @@ window.openLegalModal = function(kind) {
       const renderAuthForm = () => {
         const isSignup = authMode === "signup";
         body.innerHTML = `
-          <div style="display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--border);">
-            <button type="button" id="tabLogin" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:${!isSignup ? 'var(--accent)' : 'transparent'};color:${!isSignup ? '#fff' : 'var(--sub)'};">로그인</button>
-            <button type="button" id="tabSignup" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:${isSignup ? 'var(--accent)' : 'transparent'};color:${isSignup ? '#fff' : 'var(--sub)'};">회원가입</button>
+          <div style="display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line);">
+            <button type="button" id="tabLogin" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:${!isSignup ? 'var(--accent)' : 'transparent'};color:${!isSignup ? '#fff' : 'var(--muted)'};">로그인</button>
+            <button type="button" id="tabSignup" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:${isSignup ? 'var(--accent)' : 'transparent'};color:${isSignup ? '#fff' : 'var(--muted)'};">회원가입</button>
           </div>
-          <div style="font-size:13px;color:var(--text-2);line-height:1.5;">
+          <div style="font-size:13px;color:var(--muted);line-height:1.5;">
             로그인하면 <strong>찜 목록·목표가 알림</strong>이 다른 기기에서도 그대로 이어지고, 가격 하락 시 이메일 알림을 받을 수 있어요.
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button type="button" id="sbKakaoBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:none;background:#FEE500;color:#191919;font-size:13px;font-weight:800;cursor:pointer;">
-              💬 카카오
+              카카오
             </button>
-            <button type="button" id="sbGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#111;font-size:13px;font-weight:700;cursor:pointer;">
+            <button type="button" id="sbGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111;font-size:13px;font-weight:700;cursor:pointer;">
               <span style="font-weight:900;color:#4285F4;">G</span> Google
             </button>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub);">
-            <span style="flex:1;height:1px;background:var(--border);"></span>또는 아이디·이메일로 계속<span style="flex:1;height:1px;background:var(--border);"></span>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
+            <span style="flex:1;height:1px;background:var(--line);"></span>또는 아이디·이메일로 계속<span style="flex:1;height:1px;background:var(--line);"></span>
           </div>
-          ${isSignup ? `<input id="sbUser" type="text" autocomplete="username" placeholder="아이디 (영문·숫자 3~20자)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
-          <input id="sbEmail" type="${isSignup ? 'email' : 'text'}" autocomplete="${isSignup ? 'email' : 'username'}" placeholder="${isSignup ? '이메일 주소 (알림·비밀번호 찾기용)' : '아이디 또는 이메일'}" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
-          <input id="sbPass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="비밀번호 (6자 이상)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
-          ${isSignup ? `<input id="sbPass2" type="password" autocomplete="new-password" placeholder="비밀번호 재확인" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
+          ${isSignup ? `<input id="sbUser" type="text" autocomplete="username" placeholder="아이디 (영문·숫자 3~20자)" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
+          <input id="sbEmail" type="${isSignup ? 'email' : 'text'}" autocomplete="${isSignup ? 'email' : 'username'}" placeholder="${isSignup ? '이메일 주소 (알림·비밀번호 찾기용)' : '아이디 또는 이메일'}" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />
+          <input id="sbPass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="비밀번호 (6자 이상)" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />
+          ${isSignup ? `<input id="sbPass2" type="password" autocomplete="new-password" placeholder="비밀번호 재확인" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
           <div id="sbMsg" style="font-size:12px;color:var(--accent);min-height:16px;"></div>
           <button type="button" id="sbSubmitBtn" class="btn btn-buy" style="width:100%;justify-content:center;padding:12px;border:none;cursor:pointer;">${isSignup ? '가입하기' : '로그인'}</button>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="sbMagicBtn" style="flex:1;padding:9px;border-radius:10px;border:1px dashed var(--border);background:transparent;color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;">✉️ 비번 없이 메일로 로그인</button>
-            <button type="button" id="sbResetBtn" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;">🔑 비밀번호 찾기</button>
+            <button type="button" id="sbMagicBtn" style="flex:1;padding:9px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">비번 없이 메일로 로그인</button>
+            <button type="button" id="sbResetBtn" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">🔑 비밀번호 찾기</button>
           </div>
         `;
         document.getElementById("tabLogin").onclick = () => { authMode = "login"; renderAuthForm(); };
@@ -3654,10 +3773,10 @@ window.openLegalModal = function(kind) {
                 }).catch(() => {});
                 updateAuthHead();
                 bg.classList.remove("open");
-                if (typeof showToast === "function") showToast(`🎉 ${username}님, 가입 및 로그인 완료!`);
+                if (typeof showToast === "function") showToast(`${username}님, 가입 및 로그인 완료!`);
               } else {
                 msgEl.style.color = "var(--green)";
-                msgEl.textContent = "✅ 인증 메일을 보냈어요! 메일함에서 확인 링크를 눌러 주세요.";
+                msgEl.textContent = "인증 메일을 보냈어요. 메일함에서 확인 링크를 눌러 주세요.";
               }
             } catch (e) { msgEl.textContent = "가입 실패: " + e.message; }
           } else {
@@ -3674,7 +3793,7 @@ window.openLegalModal = function(kind) {
               updateAuthHead();
               await pullUserData();
               bg.classList.remove("open");
-              if (typeof showToast === "function") showToast("🎉 로그인 완료! 찜·알림이 동기화돼요.");
+              if (typeof showToast === "function") showToast("로그인 완료! 찜·알림이 동기화돼요.");
             } catch (e) { msgEl.textContent = e.message.includes("아이디") ? e.message : "아이디/이메일 또는 비밀번호를 확인해 주세요."; }
           }
         };
@@ -3686,7 +3805,7 @@ window.openLegalModal = function(kind) {
             const loginEmail = await resolveEmail(identifier);
             await sbFetch("/auth/v1/otp", { method: "POST", body: JSON.stringify({ email: loginEmail, create_user: true }) });
             msgEl.style.color = "var(--green)";
-            msgEl.textContent = "✅ 메일로 로그인 링크를 보냈어요! 메일함에서 누르면 바로 로그인돼요.";
+            msgEl.textContent = "메일로 로그인 링크를 보냈어요. 메일함에서 누르면 바로 로그인돼요.";
           } catch (e) { msgEl.textContent = "전송 실패: " + e.message; }
         };
         document.getElementById("sbResetBtn").onclick = async () => {
@@ -3697,7 +3816,7 @@ window.openLegalModal = function(kind) {
             const loginEmail = await resolveEmail(identifier);
             await sbFetch("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email: loginEmail }) });
             msgEl.style.color = "var(--green)";
-            msgEl.textContent = "✅ 비밀번호 재설정 메일을 보냈어요! 메일함을 확인해 주세요.";
+            msgEl.textContent = "비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.";
           } catch (e) { msgEl.textContent = "전송 실패: " + e.message; }
         };
       };
