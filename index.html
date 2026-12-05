@@ -2139,7 +2139,7 @@ function triggerCatLive() {
     return;
   }
   if (activeCat === "hot") {
-    runLiveSearch("레고", 1);
+    loadHomeMix();
     return;
   }
   let q = CAT_QUERY_BASE[activeCat] || "";
@@ -2210,6 +2210,30 @@ function renderLiveCards() {
   }).join("");
 }
 
+async function loadHomeMix() {
+  const moreWrap = document.getElementById("liveMoreWrap");
+  liveQuery = "레고";
+  livePage = 1;
+  LIVE_ITEMS = [];
+  moreWrap.style.display = "none";
+  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  const seeds = ["레고", "그래픽카드", "닌텐도 스위치", "피규어", "게이밍 태블릿"];
+  try {
+    const results = await Promise.all(
+      seeds.map(k => fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`).then(r => r.ok ? r.json() : null).catch(() => null))
+    );
+    const seen = new Set(LIVE_ITEMS.map(x => x.id));
+    for (const data of results) {
+      if (!data || !Array.isArray(data.items)) continue;
+      for (const x of data.items) {
+        if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); }
+      }
+    }
+    moreWrap.style.display = "block";
+    render();
+  } catch (err) {}
+}
+
 async function runLiveSearch(q, page = 1) {
   const moreWrap = document.getElementById("liveMoreWrap");
   if (!q) return;
@@ -2221,13 +2245,20 @@ async function runLiveSearch(q, page = 1) {
   }
   try {
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
-    const res = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${page}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const newItems = Array.isArray(data.items) ? data.items : [];
+    const pagesToFetch = page === 1 ? [1, 2] : [page];
+    if (page === 1) livePage = 2;
+    const results = await Promise.all(
+      pagesToFetch.map(pg => fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}`).then(r => r.ok ? r.json() : null).catch(() => null))
+    );
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
-    for (const x of newItems) if (!seen.has(x.id)) LIVE_ITEMS.push(x);
-    moreWrap.style.display = newItems.length >= 20 ? "block" : "none";
+    let added = 0;
+    for (const data of results) {
+      if (!data || !Array.isArray(data.items)) continue;
+      for (const x of data.items) {
+        if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); added++; }
+      }
+    }
+    moreWrap.style.display = added >= 15 ? "block" : "none";
     render();
   } catch (err) {
     // offline fallback
@@ -2268,7 +2299,7 @@ if (location.protocol.startsWith("http")) {
 renderTop3();
 render();
 renderAlertUI();
-runLiveSearch("레고", 1);
+loadHomeMix();
 </script>
 </body>
 </html>
