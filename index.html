@@ -1587,7 +1587,7 @@ window.openDetail = function(id) {
     </div>
     <div style="display:flex;gap:8px;">
       <button class="btn" style="flex:1;" onclick="toggleCart('${it.id}');openDetail('${it.id}')">${localStorage.getItem("kd_cart_" + it.id) === "1" ? "✓ 장바구니 담김" : "+ 장바구니 담기"}</button>
-      <a class="btn btn-buy" style="flex:1;" href="${it.url}">최저가 바로가기 →</a>
+      <a id="detailBuyBtn" class="btn btn-buy" style="flex:1;" href="${it.sourceUrl || it.url}" target="_blank" rel="noopener">최저가 바로가기 →</a>
     </div>
   `;
   document.getElementById("detailModal").classList.add("open");
@@ -1600,10 +1600,13 @@ window.openDetail = function(id) {
         const headEl = document.getElementById("detailMallHead");
         const listEl = document.getElementById("detailMallList");
         if (!headEl || !listEl) return;
+        const realMalls = data.malls.filter(m => !m.isSearchOnly && m.price > 0);
+        const buyBtn = document.getElementById("detailBuyBtn");
+        if (buyBtn && realMalls.length > 0) buyBtn.href = realMalls[0].url;
         headEl.textContent = `🏬 쇼핑몰별 실시간 가격 비교 (${data.malls.length}곳)`;
         listEl.innerHTML = data.malls.map((m, idx) => `
-          <a class="mall-row ${idx === 0 ? 'best' : ''}" href="${m.url}">
-            <span>${idx === 0 ? '🏆 ' : ''}${m.name}</span>
+          <a class="mall-row ${idx === 0 && !m.isSearchOnly ? 'best' : ''}" href="${m.url}" target="_blank" rel="noopener">
+            <span>${idx === 0 && !m.isSearchOnly ? '🏆 ' : ''}${m.name}${m.delivery ? ` <small style="opacity:0.7;">(${m.delivery})</small>` : ''}</span>
             <strong>${m.isSearchOnly ? "최저가 확인 →" : `${fmt(m.price)} →`}</strong>
           </a>
         `).join("");
@@ -1842,7 +1845,7 @@ function render() {
           <button class="btn btn-cmp ${inCmp ? 'on' : ''}" ${cmpLocked ? 'disabled title="같은 카테고리끼리만 비교 가능"' : ''} onclick="toggleCompare('${it.id}')">${inCmp ? '✓ 비교' : '⚖️ 비교'}</button>
           <button class="btn btn-cart ${inCart ? 'in' : ''}" onclick="toggleCart('${it.id}')">${inCart ? '✓ 담김' : '+ 담기'}</button>
           <button class="btn btn-detail-full" onclick="openDetail('${it.id}')">🔍 상세정보</button>
-          <a class="btn btn-buy btn-buy-wide" href="${it.url}">최저가 바로가기 →</a>
+          <a class="btn btn-buy btn-buy-wide" href="${it.sourceUrl || it.url}" target="_blank" rel="noopener">최저가 바로가기 →</a>
         </div>
       </div>
     `;

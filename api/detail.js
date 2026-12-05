@@ -11,12 +11,12 @@ export default async function handler(req, res) {
   const searchUrl = (mall, q) => {
     const eq = encodeURIComponent(q || sku);
     if (mall.includes("쿠팡")) return `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787`;
+    if (mall.includes("네이버")) return `https://search.shopping.naver.com/search/all?query=${eq}&sort=price_asc`;
     if (mall.includes("G마켓") || mall.includes("지마켓")) return `https://browse.gmarket.co.kr/search?keyword=${eq}`;
     if (mall.includes("옥션")) return `https://browse.auction.co.kr/search?keyword=${eq}`;
     if (mall.includes("11번가")) return `https://search.11st.co.kr/Search.tmall?kwd=${eq}`;
     if (mall.includes("SSG") || mall.includes("신세계") || mall.includes("이마트")) return `https://www.ssg.com/search.ssg?query=${eq}`;
     if (mall.includes("롯데")) return `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${eq}`;
-    if (mall.includes("네이버")) return `https://search.shopping.naver.com/search/all?query=${eq}`;
     if (mall.includes("하이마트")) return `https://www.e-himart.co.kr/app/search/totalSearch?query=${eq}`;
     return `https://price.enuri.com/catalog/${sku}`;
   };
@@ -35,7 +35,6 @@ export default async function handler(req, res) {
     }
     const html = await resp.text();
 
-    // Parse product description from JSON-LD
     let description = "";
     const ldMatch = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
     if (ldMatch) {
@@ -45,30 +44,65 @@ export default async function handler(req, res) {
       } catch {}
     }
 
-    // Parse per-mall offers from catalog table rows
     const mallsMap = new Map();
-    const rowRe = /alt="([^"]+?)\s*로고"[\s\S]{0,1800}?m1ouga_priceText"><strong>([\d,]+)<\/strong>원/g;
+
+    // 1) Parse rich offers with direct bridgePageLink from Next.js RSC payload
+    const normalized = html.replace(/\\"/g, '"').replace(/\\u0026/g, "&");
+    const offerRe = /"shopName":"([^"]+)","deliveryText":"([^"]*)","plno":"([^"]*)","price":(\d+)[\s\S]{0,450}?"bridgePageLink":"(https:\/\/www\.enuri\.com\/move\/Redirect\.jsp[^"]+)"/g;
     let m;
-    while ((m = rowRe.exec(html)) !== null) {
+    while ((m = offerRe.exec(normalized)) !== null) {
       const mallName = m[1].trim();
-      const price = parseInt(m[2].replace(/,/g, ""), 10);
-      if (!mallName || !price) continue;
+      const delivery = m[2].trim();
+      const price = parseInt(m[4], 10);
+      const url = m[5].trim();
+      if (!mallName || !price || !url) continue;
       const prev = mallsMap.get(mallName);
       if (!prev || price < prev.price) {
         mallsMap.set(mallName, {
           name: mallName,
           price,
-          url: searchUrl(mallName, title)
+          delivery,
+          url,
+          isDirect: true
         });
       }
     }
 
+    // 2) Fallback: parse HTML table rows if RSC regex matched nothing
+    if (mallsMap.size === 0) {
+      const rowRe = /alt="([^"]+?)\s*로고"[\s\S]{0,1800}?m1ouga_priceText"><strong>([\d,]+)<\/strong>원/g;
+      let r;
+      while ((r = rowRe.exec(html)) !== null) {
+        const mallName = r[1].trim();
+        const price = parseInt(r[2].replace(/,/g, ""), 10);
+        if (!mallName || !price) continue;
+        const prev = mallsMap.get(mallName);
+        if (!prev || price < prev.price) {
+          mallsMap.set(mallName, {
+            name: mallName,
+            price,
+            url: searchUrl(mallName, title),
+            isDirect: false
+          });
+        }
+      }
+    }
+
     const malls = Array.from(mallsMap.values()).sort((a, b) => a.price - b.price).slice(0, 12);
-    // Always append Coupang search with partner tag if not present
+
+    // Always include Naver Shopping / SmartStore & Coupang checks
+    if (title && !malls.some((x) => x.name.includes("네이버"))) {
+      malls.push({
+        name: "네이버 스토어 최저가 비교",
+        price: 0,
+        url: `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(title)}&sort=price_asc`,
+        isSearchOnly: true
+      });
+    }
     if (title && !malls.some((x) => x.name.includes("쿠팡"))) {
       malls.push({
-        name: "쿠팡 확인하기",
-        price: malls[0]?.price || 0,
+        name: "쿠팡 최저가 확인",
+        price: 0,
         url: `https://www.coupang.com/np/search?q=${encodeURIComponent(title)}&lptag=AF9289787`,
         isSearchOnly: true
       });
