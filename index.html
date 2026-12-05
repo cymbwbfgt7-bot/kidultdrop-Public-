@@ -1004,7 +1004,7 @@
   </div>
   <div class="grid" id="list"></div>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
-    <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;">➕ 상품 40개 더 불러오기</button>
+    <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;">➕ 상품 더 보기</button>
   </div>
   <div class="toast" id="toast"></div>
 
@@ -2216,7 +2216,12 @@ async function loadHomeMix() {
   LIVE_ITEMS = [];
   moreWrap.style.display = "none";
   const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
-  const seeds = ["레고", "그래픽카드", "닌텐도 스위치", "피규어", "게이밍 태블릿"];
+  const seeds = [
+    "레고", "레고 스타워즈", "레고 테크닉",
+    "그래픽카드", "게이밍 모니터", "기계식 키보드",
+    "닌텐도 스위치", "PS5", "피규어",
+    "건프라", "게이밍 태블릿", "올레드 TV"
+  ];
   const seen = new Set();
   await Promise.all(
     seeds.map(async (k) => {
