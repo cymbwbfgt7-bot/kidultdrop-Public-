@@ -2367,7 +2367,7 @@ window.openDetail = function (id) {
   const inCmp = compareIds.includes(it.id);
   const inCart = isInCart(it.id);
 
-  document.getElementById("detailTitle").textContent = it.title;
+  document.getElementById("detailTitle").textContent = "상품 상세";
   document.getElementById("detailBody").innerHTML = `
     <div class="detail-hero">
       ${thumbBlock(it, "dimg")}
@@ -3108,13 +3108,21 @@ function normalizeLiveItem(x) {
   if (!x || !x.id || !x.title) return false;
   if (!Number(x.now) || Number(x.now) <= 0) return false;
   if (isJunkAccessory(x)) return false;
-  if (x.orig > x.now * 2.5) { x.orig = Math.round(x.now * 1.18); x.high = x.orig; x.avg = Math.round((x.now + x.orig) / 2); }
-  if (!(Number(x.orig) > Number(x.now))) x.orig = Math.round(x.now * 1.1);
-  if (!Number(x.low) || Number(x.low) > Number(x.now)) x.low = x.now;
-  if (!Number(x.high) || Number(x.high) < Number(x.now)) x.high = Math.max(Number(x.orig), Number(x.now));
+  const now = Number(x.now);
+  // 판매처 최고가(high)는 실제 값으로 두고, 카드에 보이는 정가(orig)는 과장된 호가를 잘라 참고가로 쓴다.
+  if (!Number(x.high) || Number(x.high) < now) x.high = Math.max(Number(x.orig) || 0, now);
+  const cap = Math.round(now * 1.25);
+  if (!Number(x.orig) || Number(x.orig) <= now || Number(x.orig) > cap) x.orig = cap;
+  if (!Number(x.low) || Number(x.low) > now) x.low = now;
   if (!Number(x.avg)) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
-  if (!Array.isArray(x.history) || x.history.length < 3) x.history = [x.high, x.avg, x.now];
-  if (!x.catLabel) x.catLabel = "실시간 최저가";
+  if (!Array.isArray(x.history) || x.history.length < 3) x.history = [Number(x.high), Number(x.avg), now];
+  // 카드 태그 줄이 길어지지 않게 브랜드명과 판매처 수만 남긴다.
+  if (x.catLabel) x.catLabel = String(x.catLabel).split(" · ")[0];
+  else x.catLabel = "실시간 최저가";
+  if (x.tag) {
+    const n = String(x.tag).match(/(\d+)/);
+    x.tag = n ? `${n[1]}곳` : "";
+  }
   if (!x.cat) x.cat = "live";
   return true;
 }
