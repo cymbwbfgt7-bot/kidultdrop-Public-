@@ -2065,8 +2065,12 @@ const CAT_QUERY_BASE = {
 };
 
 function triggerCatLive() {
-  if (activeCat === "all" || activeCat === "fav" || activeCat === "hot") {
+  if (activeCat === "fav") {
     document.getElementById("liveSec").classList.remove("show");
+    return;
+  }
+  if (activeCat === "all" || activeCat === "hot") {
+    runLiveSearch("레고 그래픽카드 닌텐도 피규어", 1);
     return;
   }
   let q = CAT_QUERY_BASE[activeCat] || "";
@@ -2168,6 +2172,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 renderTop3();
 render();
 renderAlertUI();
+runLiveSearch("레고 닌텐도 그래픽카드", 1);
 </script>
 </body>
 </html>
