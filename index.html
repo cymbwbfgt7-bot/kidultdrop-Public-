@@ -1017,8 +1017,14 @@
   <div class="footer-bar">
     <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해줘">+ 실시간 가격 다시 조사하기</a>
     <div class="foot-note">
-      * 가격·판매처는 2026-12-06 네이버 가격비교·쿠팡 기준입니다. 배송비·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
-      * 상품명을 누르면 출시일·상세 스펙이 열리고, ⚖️ 비교를 2개 누르면 성능·가격 VS 비교표가 뜨며, 링크는 해당 몰 검색 결과로 열립니다.
+      * 가격·판매처는 실시간 가격비교 정보 기준이며, 배송비·카드·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
+      * 상품명을 누르면 상세 스펙과 몰별 최저가가 열리며, 링크를 누르면 해당 판매처의 실제 상품 페이지로 이동합니다.<br />
+      * 본 서비스(KIDULT DROP)는 쿠팡 파트너스 및 링크프라이스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.
+      <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--sub);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
+        <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--sub);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
+        <span style="font-size:11px;color:var(--sub);">문의: cookiewars051024@gmail.com</span>
+      </div>
     </div>
   </div>
 </div>
@@ -2405,6 +2411,37 @@ renderTop3();
 render();
 renderAlertUI();
 loadHomeMix();
+</script>
+<div class="modal-bg" id="legalBg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="legalTitle">이용약관</h3>
+      <button class="modal-close" type="button" onclick="document.getElementById('legalBg').classList.remove('open')">닫기</button>
+    </div>
+    <div id="legalBody" style="font-size:13px;line-height:1.65;color:var(--text-2);white-space:pre-line;"></div>
+  </div>
+</div>
+<script>
+window.openLegalModal = function(kind) {
+  const titleEl = document.getElementById("legalTitle");
+  const bodyEl = document.getElementById("legalBody");
+  if (kind === "terms") {
+    titleEl.textContent = "이용약관";
+    bodyEl.textContent =
+      "1. 서비스 목적: KIDULT DROP은 레고·PC부품·태블릿·TV·게임·피규어 등 키덜트 상품의 실시간 가격 비교 정보를 제공하는 정보 서비스입니다.\n\n" +
+      "2. 정보의 정확성: 표시되는 가격, 할인율, 배송비, 재고는 제휴 쇼핑몰 및 가격비교 출처의 실시간 데이터에 기반하며, 판매처 사정 및 쿠폰·카드 조건에 따라 실제 결제 금액과 다를 수 있습니다. 최종 구매 조건은 이동한 판매처 페이지에서 확인하시기 바랍니다.\n\n" +
+      "3. 제휴 마케팅 고지: 본 사이트의 일부 링크는 쿠팡 파트너스, 링크프라이스 등 제휴 마케팅 링크를 포함할 수 있으며, 이를 통해 일정액의 수수료를 제공받을 수 있습니다.\n\n" +
+      "4. 면책: KIDULT DROP은 통신판매당사자가 아니며, 상품의 주문·배송·환불 등 거래 관련 의무와 책임은 각 판매 쇼핑몰에 있습니다.";
+  } else {
+    titleEl.textContent = "개인정보처리방침";
+    bodyEl.textContent =
+      "1. 수집하는 개인정보: KIDULT DROP은 별도의 회원가입이나 로그인 없이 이용 가능하며, 이름·전화번호·이메일 등 개인식별정보를 서버에 수집·저장하지 않습니다.\n\n" +
+      "2. 브라우저 로컬 저장소(localStorage): 찜 목록, 장바구니, 비교함, 목표가 알림 설정, 다크/라이트 테마 설정은 이용자의 기기 브라우저 내에만 저장되며 외부 서버로 전송되지 않습니다.\n\n" +
+      "3. 쿠키 및 광고 안내: 서비스 개선 및 맞춤형 광고(Google AdSense 등) 제공 과정에서 제3자 쿠키가 활용될 수 있으며, 이용자는 브라우저 설정에서 쿠키 저장을 거부할 수 있습니다.\n\n" +
+      "4. 개인정보 관련 문의: cookiewars051024@gmail.com";
+  }
+  document.getElementById("legalBg").classList.add("open");
+};
 </script>
 </body>
 </html>
