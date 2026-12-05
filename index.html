@@ -1091,10 +1091,10 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 46%;
-    height: 46%;
+    width: 40%;
+    height: 40%;
     transform: translate(-50%, -50%);
-    opacity: 0.55;
+    opacity: 0.38;
     z-index: 1;
   }
   .card-img > img {
@@ -1267,7 +1267,18 @@
   .mall-row strong { flex-shrink: 0; font-size: 12.5px; }
   .mall-skel { text-align: center; color: var(--muted); font-size: 12px; padding: 16px 0; }
 
-  .detail-cta { position: sticky; bottom: 0; padding-top: 10px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+  .detail-cta {
+    position: sticky;
+    bottom: 0;
+    padding-top: 10px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 2;
+  }
+  #detailModal .modal { padding-bottom: 0; }
+  #detailModal .detail-cta { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
   .btn-cta {
     display: flex;
     align-items: center;
