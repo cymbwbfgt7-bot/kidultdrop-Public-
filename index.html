@@ -2248,7 +2248,7 @@ function subOfCat(cat, t) {
     if (/ssd|nvme|하드|hdd/.test(t)) return "SSD";
     if (/파워|psu|정격/.test(t)) return "파워";
     if (/쿨러|수랭|aio/.test(t)) return "쿨러";
-    if (/모니터|울트라기어|odyssey/.test(t)) return "모니터";
+    if (/모니터|울트라기어|ultragear|odyssey|오디세이|크로스오버|crossover|벤큐|benq|알파스캔|와이드뷰|빅빔|매직스테이지|모니터암|\b(ips|va|tn|oled)\b[^]{0,40}\b(qhd|fhd|uhd|4k|\d{2,3}\s*hz)\b/.test(t)) return "모니터";
     if (/키보드/.test(t)) return "키보드";
     if (/마우스/.test(t)) return "마우스";
     if (/헤드셋|이어폰|헤드폰/.test(t)) return "헤드셋";
@@ -2287,7 +2287,7 @@ function subOfCat(cat, t) {
     if (/넨도로이드|nendoroid/.test(t)) return "넨도로이드";
     if (/베어브릭|아트토이|bearbrick/.test(t)) return "아트토이/베어브릭";
     if (/포켓몬|pokemon|니intendo|닌텐도|마리오/.test(t)) return "포켓몬/닌텐도";
-    if (/애니|미소녀|원피스|드래곤볼|귀멸|나루토|아냐|피그마/.test(t)) return "애니/미소녀";
+    if (/애니|미소녀|원피스|루피|조로|귀멸|네즈코|탄지로|진격|리바이|체인소맨|마키마|봇치|주술회전|고죠|나루토|드래곤볼|미쿠|반프레스토|코토부키야|굿스마일|팝업퍼레이드|피규어/.test(t)) return "애니/미소녀";
     if (/반다이|shf|s\.h|피규어아츠|피규어라이즈/.test(t)) return "반다이/액션";
     return "전체";
   }
@@ -2309,7 +2309,7 @@ function classifyLive(x) {
   if (/피규어|프라모델|건프라|건담|핫토이|넨도로이드|피그마|아트토이|베어브릭|반다이|가면라이더|shf|피규어라이즈/.test(t)) {
     return { cat: "figure", sub: subOfCat("figure", t), confident: true };
   }
-  if (/그래픽카드|지포스|rtx|라데온|geforce|\bcpu\b|라이젠|ryzen|메인보드|\bddr[45]\b|\bssd\b|nvme|모니터|키보드|마우스|헤드셋|쿨러|파워서플라이|노트북/.test(t)) {
+  if (/그래픽카드|지포스|rtx|라데온|geforce|\bcpu\b|라이젠|ryzen|메인보드|\bddr[45]\b|\bssd\b|nvme|모니터|울트라기어|ultragear|odyssey|오디세이|크로스오버|알파스캔|벤큐|benq|키보드|마우스|헤드셋|쿨러|파워서플라이|노트북/.test(t)) {
     return { cat: "pc", sub: subOfCat("pc", t), confident: true };
   }
   if (/올레드|oled|qled|\btv\b|티비|스탠바이미|사운드바|프로젝터/.test(t)) {
@@ -2338,7 +2338,7 @@ const SUB_MATCH = {
   "figure|건프라/프라모델": /건프라|건담|프라모델|gundam/i,
   "figure|반다이/액션": /반다이|shf|s\.h|피규어아츠|피규어라이즈|가면라이더/i,
   "figure|핫토이/마블·DC": /핫토이|마블|아이언맨|배트맨|\bdc\b/i,
-  "figure|애니/미소녀": /원피스|드래곤볼|귀멸|나루토|애니|미소녀|피그마/i,
+  "figure|애니/미소녀": /원피스|루피|조로|귀멸|네즈코|탄지로|진격|리바이|체인소맨|마키마|봇치|주술회전|고죠|나루토|드래곤볼|미쿠|반프레스토|코토부키야|굿스마일|팝업퍼레이드|애니|미소녀|피그마|피규어/i,
   "figure|넨도로이드": /넨도로이드|nendoroid/i,
   "figure|포켓몬/닌텐도": /포켓몬|닌텐도|마리오|pokemon/i,
   "figure|아트토이/베어브릭": /베어브릭|아트토이|bearbrick/i,
@@ -2368,7 +2368,7 @@ const SUB_MATCH = {
   "pc|파워": /파워|psu/i,
   "pc|쿨러": /쿨러|수랭|aio/i,
   "pc|케이스": /케이스/i,
-  "pc|모니터": /모니터/i,
+  "pc|모니터": /모니터|울트라기어|ultragear|odyssey|오디세이|크로스오버|crossover|벤큐|benq|알파스캔|와이드뷰|빅빔|매직스테이지|\b(ips|va|tn|oled)\b[^]{0,40}\b(qhd|fhd|uhd|4k|\d{2,3}\s*hz)\b/i,
   "pc|키보드": /키보드/i,
   "pc|마우스": /마우스/i,
   "pc|헤드셋": /헤드셋|헤드폰/i,
@@ -3108,7 +3108,7 @@ function render() {
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
   const metaEl = document.getElementById("listMetaText");
-  if (metaEl) metaEl.innerHTML = `총 <strong>${filtered.length}</strong>개`;
+  if (metaEl) metaEl.innerHTML = `총 <strong>${filtered.length}</strong>개${activeCat !== "hot" && activeSub !== "전체" && filtered.length > 0 && filtered.length < 8 ? `<span style="color:var(--muted)"> · 이 카테고리는 가격비교 등록 상품이 적어요</span>` : ""}`;
 
   const bBtn = document.getElementById("budgetOpenBtn");
   if (activeMinBudget || activeMaxBudget) {
@@ -3531,28 +3531,101 @@ const CAT_QUERY_BASE = {
 };
 
 // 하위 카테고리 탭이 실제 상품으로 이어지도록 검색어를 따로 매핑한다.
+// 배열이면 여러 키워드를 병렬 조회해 합칩니다(하위 탭 상품이 적게 뜨는 문제 방지).
 const SUB_QUERY = {
-  tablet: { "아이패드 프로/에어": "아이패드", "아이패드 미니": "아이패드 미니", "펜슬/액세서리": "애플펜슬" },
-  tv: { "이동식/스탠바이미": "스탠바이미", "4K 가성비 TV": "4K TV" },
-  game: { "스위치 2": "닌텐도 스위치 2", "조이콘/프로콘": "조이콘", "스팀덱/UMPC": "스팀덱" },
+  lego: {
+    아이콘: ["레고 아이콘", "LEGO Icons"],
+    아이디어스: ["레고 아이디어스", "LEGO Ideas"],
+    아키텍처: ["레고 아키텍처", "LEGO Architecture"],
+    "DC/배트맨": ["레고 배트맨", "레고 DC"],
+    미니피규어: ["레고 미니피규어", "레고 피규어"]
+  },
+  pc: {
+    모니터: ["게이밍 모니터", "QHD 모니터", "4K 모니터"],
+    그래픽카드: ["RTX 5070", "RTX 5060 Ti", "그래픽카드"],
+    CPU: ["라이젠 CPU", "인텔 CPU"],
+    메인보드: ["메인보드 B650", "메인보드 Z790"],
+    램: ["DDR5 32GB", "DDR5 16GB"],
+    SSD: ["NVMe SSD 1TB", "NVMe SSD 2TB"],
+    파워: ["파워서플라이 850W", "파워서플라이 750W"],
+    쿨러: ["CPU 쿨러", "수랭 쿨러"],
+    케이스: ["컴퓨터 케이스", "미니타워 케이스"],
+    키보드: ["기계식 키보드", "무선 키보드"],
+    마우스: ["게이밍 마우스", "무선 마우스"],
+    헤드셋: ["게이밍 헤드셋", "무선 헤드셋"],
+    노트북: ["게이밍 노트북", "LG 그램"]
+  },
+  tablet: {
+    "게이밍 태블릿": ["Y700", "리전 Y700", "게이밍 태블릿"],
+    "아이패드 프로/에어": ["아이패드", "아이패드 에어"],
+    "아이패드 미니": "아이패드 미니",
+    "갤럭시 탭": ["갤럭시 탭", "갤럭시 탭 S10"],
+    "펜슬/액세서리": ["애플펜슬", "갤럭시 탭 펜"]
+  },
+  tv: {
+    "OLED TV": ["LG 올레드 TV", "OLED TV"],
+    "게이밍 TV": ["게이밍 TV 144Hz", "TV 120Hz"],
+    "이동식/스탠바이미": ["스탠바이미", "이동식 TV"],
+    "4K 가성비 TV": ["4K TV", "UHD TV"],
+    사운드바: ["사운드바", "TV 사운드바"]
+  },
+  game: {
+    "닌텐도 스위치": ["닌텐도 스위치", "스위치 게임팩"],
+    "스위치 2": ["닌텐도 스위치 2", "스위치2 액세서리"],
+    "조이콘/프로콘": ["조이콘", "프로콘"],
+    "플레이스테이션": ["PS5", "플레이스테이션 5"],
+    "듀얼센스": ["듀얼센스", "PS5 컨트롤러"],
+    Xbox: ["Xbox 시리즈", "Xbox 컨트롤러"],
+    "스팀덱/UMPC": ["스팀덱", "UMPC"],
+    "게임 타이틀": ["스위치 게임", "PS5 게임"]
+  },
   figure: {
-    "건프라/프라모델": "건프라",
-    "반다이/액션": "S.H.Figuarts",
-    "핫토이/마블·DC": "마블 피규어",
-    "애니/미소녀": "애니 피규어",
-    "넨도로이드": "넨도로이드",
-    "포켓몬/닌텐도": "포켓몬 피규어",
-    "아트토이/베어브릭": "베어브릭"
+    "건프라/프라모델": ["건프라", "건담 프라모델", "MG 건담"],
+    "반다이/액션": ["S.H.Figuarts", "반다이 피규어"],
+    "핫토이/마블·DC": ["핫토이", "마블 피규어"],
+    "애니/미소녀": [
+      "귀멸의 칼날 피규어",
+      "원피스 피규어",
+      "체인소맨 피규어",
+      "진격의 거인 피규어",
+      "봇치더락 피규어",
+      "주술회전 피규어",
+      "나루토 피규어",
+      "드래곤볼 피규어"
+    ],
+    넨도로이드: ["넨도로이드", "굿스마일", "굿스마일 피규어", "nendoroid"],
+    "포켓몬/닌텐도": ["포켓몬 피규어", "마리오 피규어"],
+    "아트토이/베어브릭": ["베어브릭", "아트토이", "베어브릭 400%", "아트토이 피규어"]
   }
 };
 
 function subQuery(cat, sub) {
   if (!sub || sub === "전체") return "";
   const mapped = (SUB_QUERY[cat] || {})[sub];
+  if (Array.isArray(mapped)) return mapped[0] || "";
   if (mapped) return mapped;
   if (cat === "lego") return `레고 ${sub}`;
   return sub;
 }
+
+// 하위 탭 검색어(문자열 또는 배열)를 항상 배열로 돌려준다.
+function subQueries(cat, sub) {
+  if (!sub || sub === "전체") return [];
+  const mapped = (SUB_QUERY[cat] || {})[sub];
+  if (Array.isArray(mapped)) return mapped.filter(Boolean);
+  if (mapped) return [mapped];
+  if (cat === "lego") return [`레고 ${sub}`];
+  return [sub];
+}
+
+// 대분류 '전체' 탭은 여러 키워드를 섞어 보여 준다.
+const CAT_MULTI = {
+  pc: ["그래픽카드", "모니터", "CPU"],
+  tablet: ["태블릿PC", "아이패드"],
+  tv: ["4K TV", "올레드 TV"],
+  game: ["닌텐도 스위치", "PS5", "게임 타이틀"],
+  figure: ["피규어", "프라모델"]
+};
 
 function triggerCatLive() {
   if (activeCat === "fav") {
@@ -3564,6 +3637,18 @@ function triggerCatLive() {
     return;
   }
   let q = CAT_QUERY_BASE[activeCat] || "";
+  if (!activeSub || activeSub === "전체") {
+    const catList = CAT_MULTI[activeCat];
+    if (Array.isArray(catList) && catList.length > 1) {
+      runLiveMultiSearch(catList, { cat: activeCat, sub: "전체" });
+      return;
+    }
+  }
+  const queries = subQueries(activeCat, activeSub);
+  if (queries.length > 1) {
+    runLiveMultiSearch(queries, { cat: activeCat, sub: activeSub });
+    return;
+  }
   if (activeSub && activeSub !== "전체") {
     q = subQuery(activeCat, activeSub);
   }
@@ -3612,16 +3697,65 @@ function setLiveCache(k, items) {
   try { sessionStorage.setItem("kd_lc_" + k, JSON.stringify({ ts: Date.now(), items })); } catch {}
 }
 
+// 하위 카테고리 직접 조회(hint)로 들어온 결과에서 걸러 낼 명백한 액세서리/부속품 단어
+const HINT_ACCESSORY_WORDS = [
+  "케이블", "거치대", "모니터암", "보호필름", "필름", "어댑터", "젠더", "분배기", "허브",
+  "스탠드", "받침", "커버", "파우치", "리모컨", "브라켓", "마운트", "충전기", "키스킨", "세정제", "보관함"
+];
+
+// 하위 탭에서 특히 걸러 낼 오염 단어 (예: '게임 타이틀' 탭의 본체·콘솔, '반다이/액션'의 SHF 모델명 펌프)
+const SUB_EXCLUDE = {
+  "game|게임 타이틀": /플레이스테이션\s*5|ps5|ps4|스위치\s*2|닌텐도\s*스위치|xbox\s*series|콘솔|번들|본체|컨트롤러|조이콘|듀얼센스|스팀덱/i,
+  "game|Xbox": /플레이스테이션|ps5|닌텐도|스위치|스팀덱|한글판|ps4/i,
+  "game|플레이스테이션": /닌텐도|스위치|xbox|엑스박스|한글판/i,
+  "game|닌텐도 스위치": /플레이스테이션|ps5|xbox|엑스박스|한글판/i,
+  "game|스위치 2": /플레이스테이션|ps5|xbox|엑스박스|한글판|oled/i,
+  "game|조이콘/프로콘": /플레이스테이션|ps5|xbox|엑스박스|한글판/i,
+  "game|듀얼센스": /닌텐도|스위치|xbox|엑스박스|조이콘|한글판/i,
+  "game|스팀덱/UMPC": /플레이스테이션|ps5|닌텐도|스위치|xbox|엑스박스|한글판/i,
+  "figure|반다이/액션": /펌프|선풍기|손풍기|모터|에어건|드라이기|가습기|충전기|케이블|공기청정/i,
+  "lego|아이디어스": /가방|듀플로|유아|4세/i,
+  "lego|크리에이터": /듀플로|유아|4세/i,
+  "figure|아트토이/베어브릭": /무드등|디퓨저|방향제|램프|조명|쿠션|스티커|키링|아크릴|시계|맨투맨|티셔츠|후드|가방|모자|양말|지갑/i,
+  "figure|넨도로이드": /무드등|디퓨저|방향제|아크릴|스티커|키링/i,
+  "pc|헤드셋": /스피커|사운드바|이어패드|헤드밴드/i,
+  "pc|모니터": /모니터암|거치대|스탠드\s*단품|케이블/i
+};
+
 function normalizeLiveItem(x, hint) {
   if (!x || !x.id || !x.title) return false;
   if (!Number(x.now) || Number(x.now) <= 0) return false;
-  const cls = classifyLive(x);
-  if (!cls.confident) return false; // 카테고리를 확신할 수 없는 잡상품은 노출하지 않습니다.
-  x.cat = cls.cat;
-  x.sub = cls.sub;
-  if (isJunkAccessory(x)) return false;
+  const now = Number(x.now) || 0;
+  const title = String(x.title || "");
+  const hintCat = hint && hint.cat && hint.cat !== "hot" && hint.cat !== "fav" ? String(hint.cat) : "";
+  const hintSub = hint && hint.sub ? String(hint.sub) : "";
+  const trustedHint = !!(hintCat && hintSub && hintSub !== "전체");
+  if (trustedHint) {
+    // 하위 탭에서 직접 검색한 결과는 그 탭의 상품으로 신뢰한다.
+    // 명백한 부속품/액세서리와 명백한 다른 카테고리만 걸러 낸다.
+    if (isJunkAccessory(x)) return false;
+    const subTokens = hintSub.split("/").map(s => s.trim()).filter(Boolean);
+    const wantsAccessory = subTokens.some(t => /액세서리|부속|케이블|거치대/.test(t));
+    if (!wantsAccessory) {
+      const hitAcc = HINT_ACCESSORY_WORDS.some(
+        w => title.includes(w) && !subTokens.some(t => t.includes(w) || w.includes(t))
+      );
+      if (hitAcc && now < 30000) return false;
+    }
+    const clsHint = classifyLive(x);
+    if (clsHint.confident && clsHint.cat !== hintCat) return false;
+    const excludeRe = SUB_EXCLUDE[hintCat + "|" + hintSub];
+    if (excludeRe && excludeRe.test(title)) return false;
+    x.cat = hintCat;
+    x.sub = hintSub;
+  } else {
+    const cls = classifyLive(x);
+    if (!cls.confident) return false; // 카테고리를 확신할 수 없는 잡상품은 노출하지 않습니다.
+    x.cat = cls.cat;
+    x.sub = cls.sub;
+    if (isJunkAccessory(x)) return false;
+  }
   x.isLive = true;
-  const now = Number(x.now);
   // 판매처 최고가(high)만 실제 값으로 쓰고, 과장된 호가를 '정가'처럼 보여 주지 않는다.
   if (!Number(x.high) || Number(x.high) < now) x.high = Math.max(Number(x.orig) || 0, now);
   x.orig = Number(x.orig) > now ? Number(x.orig) : now;
@@ -3679,6 +3813,51 @@ async function loadHomeMix() {
   // 2) 나머지 인기 카테고리는 뒤이어 붙인다.
   await Promise.all(REST_SEEDS.map(fetchSeed));
   if (LIVE_ITEMS.length) setLiveCache("__home__", LIVE_ITEMS);
+}
+
+async function runLiveMultiSearch(queries, hint) {
+  const list = (Array.isArray(queries) ? queries : [queries]).map(q => String(q || "").trim()).filter(Boolean);
+  if (!list.length) return;
+  const myToken = ++activeReqToken;
+  const moreWrap = document.getElementById("liveMoreWrap");
+  const cacheKey = "multi:" + list.join("|");
+  liveQuery = list[0];
+  livePage = 2;
+  const cached = getLiveCache(cacheKey);
+  if (cached && cached.length) {
+    LIVE_ITEMS = rehydrateLive(cached, hint);
+    moreWrap.style.display = LIVE_ITEMS.length >= 15 ? "block" : "none";
+    render();
+    return;
+  }
+  LIVE_ITEMS = [];
+  moreWrap.style.display = "none";
+  render();
+  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  const seen = new Set();
+  let added = 0;
+  await Promise.all(
+    list.map(async (q) => {
+      await Promise.all([1, 2].map(async (pg) => {
+        try {
+          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}`);
+          if (!r.ok) return;
+          const data = await r.json();
+          if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
+          for (const x of data.items) {
+            if (!normalizeLiveItem(x, hint)) continue;
+            const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
+            if (seen.has(x.id) || seen.has(tkey)) continue;
+            seen.add(x.id); seen.add(tkey); LIVE_ITEMS.push(x); added++;
+          }
+          scheduleRender();
+        } catch {}
+      });
+    })
+  );
+  moreWrap.style.display = added >= 15 ? "block" : "none";
+  if (myToken === activeReqToken && LIVE_ITEMS.length) setLiveCache(cacheKey, LIVE_ITEMS);
+  render();
 }
 
 async function runLiveSearch(q, page = 1, hint = null) {
@@ -3827,7 +4006,28 @@ hydrateIcons();
 renderTop3();
 render();
 renderAlertUI();
-loadHomeMix();
+// 카테고리 공유 링크(?cat=pc&sub=모니터)로 바로 열 수 있습니다.
+(function bootCategory() {
+  let c = "";
+  let s = "";
+  try {
+    const qp = new URLSearchParams(location.search);
+    c = qp.get("cat") || "";
+    s = qp.get("sub") || "";
+  } catch {}
+  const validCats = ["lego", "pc", "tablet", "tv", "game", "figure"];
+  if (c && validCats.includes(c)) {
+    activeCat = c;
+    activeSub = s && (SUBCATS[c] || []).includes(s) ? s : "전체";
+    displayLimit = 20;
+    document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.cat === c));
+    renderSubchips();
+    render();
+    triggerCatLive();
+    return;
+  }
+  loadHomeMix();
+})();
 </script>
 <div class="modal-bg" id="legalBg" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="modal">
