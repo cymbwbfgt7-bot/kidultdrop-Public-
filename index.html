@@ -2318,6 +2318,53 @@ if (location.protocol.startsWith("http")) {
   }
 }
 
+let homeMixPage = 1;
+const homeMixSeeds = [
+  "레고", "레고 스타워즈", "레고 테크닉", "레고 닌자고", "레고 마인크래프트",
+  "그래픽카드", "CPU", "게이밍 모니터", "기계식 키보드", "게이밍 마우스",
+  "닌텐도 스위치", "PS5", "피규어", "건프라", "반다이",
+  "게이밍 태블릿", "아이패드", "올레드 TV", "4K TV", "스탠바이미"
+];
+let loadingMore = false;
+async function loadNextInfinite() {
+  if (loadingMore || activeCat === "fav") return;
+  loadingMore = true;
+  const btn = document.getElementById("liveMoreBtn");
+  if (btn) btn.textContent = "⏳ 상품 더 불러오는 중...";
+  try {
+    if (activeCat === "hot" && !document.getElementById("q").value.trim()) {
+      homeMixPage++;
+      const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+      const slice = homeMixSeeds.slice(0, 8);
+      const seen = new Set(LIVE_ITEMS.map(x => x.id));
+      await Promise.all(slice.map(async k => {
+        try {
+          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=${homeMixPage}`);
+          if (!r.ok) return;
+          const d = await r.json();
+          if (!d || !Array.isArray(d.items)) return;
+          let changed = false;
+          for (const x of d.items) if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); changed = true; }
+          if (changed) render();
+        } catch {}
+      }));
+    } else if (liveQuery) {
+      await runLiveSearch(liveQuery, livePage + 1);
+    }
+  } finally {
+    loadingMore = false;
+    if (btn) btn.textContent = "➕ 상품 더 보기";
+  }
+}
+
+document.getElementById("liveMoreBtn").onclick = loadNextInfinite;
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) loadNextInfinite();
+  }, { rootMargin: "400px" });
+  io.observe(document.getElementById("liveMoreWrap"));
+}
+
 renderTop3();
 render();
 renderAlertUI();
