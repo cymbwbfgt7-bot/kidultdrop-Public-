@@ -138,13 +138,14 @@
     pointer-events: none;
   }
   .brand h1 {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 800;
     margin: 0;
     letter-spacing: -0.02em;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    white-space: nowrap;
   }
   .brand h1 span {
     font-size: 10px;
@@ -1046,7 +1047,7 @@
   <div class="toast" id="toast"></div>
 
   <div class="footer-bar">
-    <a class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해줘">+ 실시간 가격 다시 조사하기</a>
+    <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해줘">+ 실시간 가격 다시 조사하기</a>
     <div class="foot-note">
       * 가격·판매처는 2026-12-06 네이버 가격비교·쿠팡 기준입니다. 배송비·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
       * 상품명을 누르면 출시일·상세 스펙이 열리고, ⚖️ 비교를 2개 누르면 성능·가격 VS 비교표가 뜨며, 링크는 해당 몰 검색 결과로 열립니다.
@@ -2169,6 +2170,21 @@ async function runLiveSearch(q, page = 1) {
 
 document.getElementById("sort").addEventListener("change", () => { render(); if (LIVE_ITEMS.length) renderLiveCards(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (location.protocol.startsWith("http")) {
+  const psb = document.getElementById("promptSyncBtn");
+  if (psb) {
+    psb.removeAttribute("href");
+    psb.textContent = "🔄 실시간 최저가 새로고침";
+    psb.style.cursor = "pointer";
+    psb.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (liveQuery) runLiveSearch(liveQuery, 1);
+      else triggerCatLive();
+      showToast("실시간 최저가를 다시 불러왔어");
+    });
+  }
+}
+
 renderTop3();
 render();
 renderAlertUI();
