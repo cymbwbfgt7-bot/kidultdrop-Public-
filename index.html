@@ -1696,10 +1696,11 @@
   </div>
 
   <div class="list-meta" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
-    <div id="sortPills" style="display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;flex-shrink:0;">
-      <button class="sort-pill" data-sort="hot" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:5px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">할인율</button>
-      <button class="sort-pill" data-sort="low" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:5px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">낮은가격</button>
-      <button class="sort-pill" data-sort="high" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:5px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">높은가격</button>
+    <div id="sortPills" style="display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:2px;gap:1px;flex-shrink:0;">
+      <button class="sort-pill" data-sort="pop" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">인기순</button>
+      <button class="sort-pill" data-sort="hot" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">할인율</button>
+      <button class="sort-pill" data-sort="low" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">낮은가격</button>
+      <button class="sort-pill" data-sort="high" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">높은가격</button>
     </div>
     <span id="listMetaText" style="display:none;"></span>
     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
@@ -2212,9 +2213,12 @@ function popRank(it) {
   const mallN = it.isLive
     ? (Number((String(it.tag || "").match(/(\d+)/) || [])[1]) || 1)
     : (Array.isArray(it.malls) ? it.malls.length : 1);
+  const revM = String(it.summary || "").match(/리뷰\s*([\d,]+)/);
+  const revN = revM ? Number(revM[1].replace(/,/g, "")) || 0 : 0;
   let score = 0;
   score += Math.min(boost, 46) * 2.6;
   score += Math.min(mallN, 250) * 0.16;
+  score += Math.min(revN, 500) * 0.08;
   score += disc * 0.9;
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 14;
   if (LOW_VALUE_RE.test(title)) score -= 90;
