@@ -2372,6 +2372,8 @@ function isJunkAccessory(it) {
   const title = String(it.title || "");
   if (!title.trim() || now <= 0) return true;
   if (now < 5000) return true;
+  // 공구·도색·소모품은 가격과 무관하게 제외합니다.
+  if (/니퍼|커터|먹선|서페이서|사포|접착제|에어브러|에어브러시|도색|데칼|리필|소모품|교체용|보호필름|클리너|퍼티/.test(title)) return true;
   // 레고·피규어·게임 타이틀은 부속품 워드가 제목에 있어도 상품일 확률이 높아 가격 기준으로만 거른다.
   const cat = String(it.cat || "live");
   const accessoryCat = cat === "live" || cat === "pc" || cat === "tablet" || cat === "tv" || cat === "figure" || cat === "game";
