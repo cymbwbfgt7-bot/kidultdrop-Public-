@@ -2389,7 +2389,7 @@ window.openDetail = function (id) {
         <div class="detail-price">
           ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
           <span class="now-price">${fmt(it.now)}</span>
-          ${it.orig > it.now ? `<span class="orig-price">${fmt(it.orig)}</span>` : ""}
+          ${pct > 0 ? `<span class="orig-price">${fmt(it.orig)}</span>` : ""}
         </div>
         <div class="detail-sub">${esc(catLine)}${it.summary ? ` · ${esc(it.summary)}` : ""}</div>
       </div>
@@ -2583,7 +2583,7 @@ function cardHtml(it) {
         <div class="card-price">
           ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
           <span class="now">${fmt(now)}</span>
-          ${orig > now ? `<span class="orig">${fmt(orig)}</span>` : ""}
+          ${plausible && orig > now ? `<span class="orig">${fmt(orig)}</span>` : ""}
         </div>
       </div>
     </article>
