@@ -530,7 +530,7 @@
     height: 100%;
     content-visibility: auto;
     contain-intrinsic-size: 270px;
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    contain: layout style;
   }
   @media (hover: hover) {
     .card:hover { transform: translateY(-2px); border-color: rgba(255, 85, 20, 0.45); }
@@ -1528,6 +1528,15 @@ function renderCmpBtn() {
 }
 
 let LIVE_ITEMS = [];
+let displayLimit = 30;
+let renderTimer = 0;
+function scheduleRender() {
+  if (renderTimer) return;
+  renderTimer = setTimeout(() => {
+    renderTimer = 0;
+    requestAnimationFrame(render);
+  }, 120);
+}
 function findItem(id) {
   return ITEMS.find(x => x.id === id) || LIVE_ITEMS.find(x => x.id === id);
 }
@@ -1760,7 +1769,12 @@ function render() {
     bBtn.classList.remove("active");
   }
 
-  list.innerHTML = filtered.map(it => {
+  const visibleItems = filtered.slice(0, displayLimit);
+  const moreWrapEl = document.getElementById("liveMoreWrap");
+  if (moreWrapEl && activeCat !== "fav") {
+    moreWrapEl.style.display = (filtered.length > displayLimit || LIVE_ITEMS.length > 0) ? "block" : "none";
+  }
+  list.innerHTML = visibleItems.map(it => {
     const pct = it.orig > it.now ? Math.round((1 - it.now / it.orig) * 100) : 0;
     const prevPrice = it.history[it.history.length - 2] || it.now;
     const dropAmt = prevPrice > it.now ? prevPrice - it.now : 0;
@@ -1815,13 +1829,13 @@ function render() {
             <div class="bar-pin" style="left:${ratio}%"></div>
           </div>
         </div>
-        <div class="chart-wrap ${isOpen ? 'open' : ''}">
+        ${isOpen ? `<div class="chart-wrap open">
           <div class="chart-head">
             <span class="scrub-date">30일 가격 변동 · 드래그해 보세요</span>
             <strong class="scrub-price">${fmt(it.now)}</strong>
           </div>
           ${makeAreaChart(it.history, it.id)}
-        </div>
+        </div>` : ''}
         <div class="actions">
           <button class="btn" onclick="toggleChart('${it.id}')">${isOpen ? '닫기' : '📈 차트'}</button>
           <button class="btn btn-cmp ${inCmp ? 'on' : ''}" ${cmpLocked ? 'disabled title="같은 카테고리끼리만 비교 가능"' : ''} onclick="toggleCompare('${it.id}')">${inCmp ? '✓ 비교' : '⚖️ 비교'}</button>
@@ -2000,6 +2014,7 @@ document.getElementById("chips").addEventListener("click", e => {
   if (!btn) return;
   activeCat = btn.dataset.cat;
   activeSub = "전체";
+  displayLimit = 30;
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   renderSubchips();
   render();
@@ -2010,6 +2025,7 @@ document.getElementById("subchips").addEventListener("click", e => {
   const btn = e.target.closest(".subchip");
   if (!btn) return;
   activeSub = btn.dataset.sub;
+  displayLimit = 30;
   document.querySelectorAll(".subchip").forEach(c => c.classList.toggle("active", c === btn));
   render();
   triggerCatLive();
@@ -2236,7 +2252,7 @@ async function loadHomeMix() {
         }
         if (changed) {
           moreWrap.style.display = "block";
-          render();
+          scheduleRender();
         }
       } catch {}
     })
@@ -2278,7 +2294,7 @@ async function runLiveSearch(q, page = 1) {
           for (const x of data.items) {
             if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); added++; changed = true; }
           }
-          if (changed) render();
+          if (changed) scheduleRender();
         } catch {}
       })
     );
@@ -2328,6 +2344,11 @@ const homeMixSeeds = [
 let loadingMore = false;
 async function loadNextInfinite() {
   if (loadingMore || activeCat === "fav") return;
+  if (LIVE_ITEMS.length + ITEMS.length > displayLimit) {
+    displayLimit += 30;
+    render();
+    return;
+  }
   loadingMore = true;
   const btn = document.getElementById("liveMoreBtn");
   if (btn) btn.textContent = "⏳ 상품 더 불러오는 중...";
@@ -2345,7 +2366,7 @@ async function loadNextInfinite() {
           if (!d || !Array.isArray(d.items)) return;
           let changed = false;
           for (const x of d.items) if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); changed = true; }
-          if (changed) render();
+          if (changed) scheduleRender();
         } catch {}
       }));
     } else if (liveQuery) {
