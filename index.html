@@ -1502,7 +1502,8 @@
   :root[data-theme="light"] .nav-badge { box-shadow: 0 0 0 2px #fff; }
 
   /* 바텀시트 */
-  .modal-bg { background: rgba(6, 7, 10, 0.52); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  .modal-bg { background: rgba(6, 7, 10, 0.52); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); z-index: 90; }
+  body:has(.modal-bg.open) { overflow: hidden; }
   .modal {
     border-radius: 20px 20px 0 0;
     border-color: var(--line);
@@ -1548,6 +1549,7 @@
     border-color: rgba(255, 255, 255, 0.1);
     font-size: 12px;
     padding: 9px 15px;
+    z-index: 120;
   }
   :root[data-theme="light"] .toast { background: rgba(29, 32, 38, 0.92); }
 
