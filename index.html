@@ -1015,9 +1015,8 @@
       </select>
     </div>
     <div class="chips" id="chips">
-      <button class="chip active" data-cat="all">전체</button>
+      <button class="chip active" data-cat="hot">🔥 최저가</button>
       <button class="chip" data-cat="fav">⭐ 찜</button>
-      <button class="chip" data-cat="hot">🔥 최저가</button>
       <button class="chip" data-cat="lego">레고</button>
       <button class="chip" data-cat="pc">컴퓨터</button>
       <button class="chip" data-cat="tablet">태블릿</button>
@@ -1358,7 +1357,7 @@ const ITEMS = [
   }
 ];
 
-let activeCat = "all";
+let activeCat = "hot";
 let activeSub = "전체";
 let activeMinBudget = 0;
 let activeMaxBudget = 0;
@@ -2079,7 +2078,7 @@ function triggerCatLive() {
     LIVE_ITEMS = []; render();
     return;
   }
-  if (activeCat === "all" || activeCat === "hot") {
+  if (activeCat === "hot") {
     runLiveSearch("레고", 1);
     return;
   }
