@@ -1027,10 +1027,10 @@
   </div>
 
   <div class="list-meta" style="gap:8px;flex-wrap:wrap;">
-    <div id="sortPills" style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-      <button class="budget-btn sort-pill" data-sort="hot" type="button">할인율순</button>
-      <button class="budget-btn sort-pill" data-sort="low" type="button">낮은가격순</button>
-      <button class="budget-btn sort-pill" data-sort="high" type="button">높은가격순</button>
+    <div id="sortPills" style="display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;">
+      <button class="sort-pill" data-sort="hot" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap;">할인율순</button>
+      <button class="sort-pill" data-sort="low" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap;">낮은가격순</button>
+      <button class="sort-pill" data-sort="high" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap;">높은가격순</button>
     </div>
     <span id="listMetaText" style="display:none;"></span>
     <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
@@ -2287,9 +2287,9 @@ document.getElementById("sortPills").addEventListener("click", e => {
   document.getElementById("sort").value = next;
   document.querySelectorAll(".sort-pill").forEach(b => {
     const on = b.dataset.sort === next;
-    b.style.borderColor = on ? "var(--accent)" : "";
-    b.style.color = on ? "var(--accent)" : "";
-    b.style.fontWeight = on ? "800" : "";
+    b.style.background = on ? "var(--accent)" : "transparent";
+    b.style.color = on ? "#fff" : "var(--muted)";
+    b.style.fontWeight = on ? "800" : "700";
   });
   render();
 });
