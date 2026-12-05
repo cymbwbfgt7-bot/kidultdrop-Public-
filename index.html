@@ -1529,6 +1529,7 @@ function renderCmpBtn() {
 
 let LIVE_ITEMS = [];
 let displayLimit = 30;
+let activeReqToken = 0;
 let renderTimer = 0;
 function scheduleRender() {
   if (renderTimer) return;
@@ -2219,6 +2220,7 @@ function setLiveCache(k, items) {
 }
 
 async function loadHomeMix() {
+  const myToken = ++activeReqToken;
   const moreWrap = document.getElementById("liveMoreWrap");
   liveQuery = "레고";
   livePage = 1;
@@ -2245,9 +2247,10 @@ async function loadHomeMix() {
         const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`);
         if (!r.ok) return;
         const data = await r.json();
-        if (!data || !Array.isArray(data.items)) return;
+        if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
         let changed = false;
         for (const x of data.items) {
+          if (x.orig > x.now * 2.5) { x.orig = Math.round(x.now * 1.18); x.high = x.orig; x.avg = Math.round((x.now + x.orig) / 2); }
           if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); changed = true; }
         }
         if (changed) {
@@ -2261,6 +2264,7 @@ async function loadHomeMix() {
 }
 
 async function runLiveSearch(q, page = 1) {
+  const myToken = page === 1 ? ++activeReqToken : activeReqToken;
   const moreWrap = document.getElementById("liveMoreWrap");
   if (!q) return;
   liveQuery = q;
@@ -2289,9 +2293,11 @@ async function runLiveSearch(q, page = 1) {
           const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}`);
           if (!r.ok) return;
           const data = await r.json();
-          if (!data || !Array.isArray(data.items)) return;
+          if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
           let changed = false;
+          if (myToken !== activeReqToken) return;
           for (const x of data.items) {
+            if (x.orig > x.now * 2.5) { x.orig = Math.round(x.now * 1.18); x.high = x.orig; x.avg = Math.round((x.now + x.orig) / 2); }
             if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); added++; changed = true; }
           }
           if (changed) scheduleRender();

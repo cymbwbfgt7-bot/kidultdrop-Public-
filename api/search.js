@@ -32,7 +32,8 @@ export default async function handler(req, res) {
         const it = entry.item || {};
         const offers = it.offers || {};
         const low = Number(offers.lowPrice) || 0;
-        const high = Number(offers.highPrice) || low;
+        let high = Number(offers.highPrice) || low;
+        if (high > low * 2.5) high = Math.round(low * 1.18);
         const sku = String(it.sku || "");
         const title = String(it.name || "").replace(/\s+/g, " ").trim();
         if (!title || !low) return null;
