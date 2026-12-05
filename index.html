@@ -1735,7 +1735,9 @@ function render() {
 
   const cmpAnchor = compareIds.length === 1 ? ITEMS.find(x => x.id === compareIds[0]) : null;
   const hotCnt = filtered.filter(x => x.hot).length;
-  document.getElementById("listMetaText").innerHTML = `총 <strong>${filtered.length}</strong>개 · 주목 <strong>${hotCnt}</strong>개`;
+  window._lastBaseCount = filtered.length;
+  window._lastHotCount = hotCnt;
+  updateListMeta();
 
   const bBtn = document.getElementById("budgetOpenBtn");
   if (activeMinBudget || activeMaxBudget) {
@@ -2084,6 +2086,14 @@ function triggerCatLive() {
 let liveQuery = "";
 let livePage = 1;
 
+function updateListMeta() {
+  const base = window._lastBaseCount || 0;
+  const hotCnt = window._lastHotCount || 0;
+  const live = activeCat === "fav" ? 0 : LIVE_ITEMS.length;
+  const total = base + live;
+  document.getElementById("listMetaText").innerHTML = `총 <strong>${total}</strong>개 · 주목 <strong>${hotCnt}</strong>개`;
+}
+
 function renderLiveCards() {
   const grid = document.getElementById("liveList");
   const sortMode = document.getElementById("sort").value;
@@ -2162,6 +2172,7 @@ async function runLiveSearch(q, page = 1) {
     statusEl.textContent = `${LIVE_ITEMS.length}개 실시간 조회됨`;
     moreWrap.style.display = newItems.length >= 20 ? "block" : "none";
     renderLiveCards();
+    updateListMeta();
   } catch (err) {
     statusEl.textContent = "서버 연결 필요";
     if (page === 1) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 0;font-size:12.5px;">실시간 전체 검색은 Vercel 웹 주소에서 작동해요.</div>`;
