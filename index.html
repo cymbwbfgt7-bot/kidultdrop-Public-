@@ -2591,9 +2591,21 @@ window.openLegalModal = function(kind) {
     updateAuthHead();
   }
 
+  const isMiniApp = !location.hostname.includes("vercel.app") && !location.hostname.includes("github.io") && location.hostname !== "localhost";
   window.openAuthModal = function() {
     const bg = document.getElementById("authBg");
     const body = document.getElementById("authBody");
+    if (isMiniApp) {
+      body.innerHTML = `
+        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:13px;line-height:1.6;color:var(--text-2);">
+          피클 미니앱 화면에서는 보안 정책상 외부 로그인 통신이 제한돼요.<br/>
+          <strong>사파리 웹 버전</strong>에서 로그인하면 찜 목록·목표가 알림 동기화를 그대로 쓸 수 있어요!
+        </div>
+        <a class="btn btn-buy" href="https://kidultdrop-kr-lake.vercel.app" target="_blank" rel="noopener" style="width:100%;justify-content:center;padding:12px;text-decoration:none;">🌐 웹 버전에서 로그인하기 →</a>
+      `;
+      bg.classList.add("open");
+      return;
+    }
     if (window.sbUser) {
       body.innerHTML = `
         <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
