@@ -726,23 +726,36 @@
     border: 2px solid var(--surface);
     transform: translate(-50%, -50%);
   }
-  .target-row {
+  .target-box {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 9px 10px;
+    margin-top: 2px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .target-box.active { border-color: rgba(255, 77, 0, .45); }
+  .target-box.hit { border-color: rgba(46, 204, 113, .55); background: rgba(46, 204, 113, .08); }
+  .target-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
   }
-  .target-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-  .target-lbl.ok { color: var(--green); font-weight: 700; }
+  .target-lbl { font-size: 11.5px; font-weight: 700; color: var(--text); }
+  .target-lbl.ok { color: var(--green); }
+  .target-diff { font-size: 11px; color: var(--muted); line-height: 1.35; }
+  .target-diff.wait { color: var(--accent); font-weight: 600; }
+  .target-diff.ok { color: var(--green); font-weight: 700; }
   .target-input-wrap { display: flex; align-items: center; gap: 4px; }
   .target-input {
     width: 96px;
     padding: 5px 8px;
     border-radius: 7px;
     border: 1px solid var(--line);
-    background: var(--surface);
+    background: var(--bg);
     color: var(--text);
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
@@ -750,7 +763,22 @@
     text-align: right;
     outline: none;
   }
+  .target-input:focus { border-color: var(--accent); }
   .target-unit { font-size: 11.5px; color: var(--muted); }
+  .target-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .target-chip {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .target-chip:hover { border-color: var(--accent); color: var(--text); }
+  .target-chip.clear { color: var(--red); }
   .chart-wrap { border-top: 1px solid var(--line); padding-top: 10px; display: none; }
   .chart-wrap.open { display: block; }
   .chart-head {
@@ -959,6 +987,7 @@
       </div>
     </div>
     <div class="header-right">
+      <button id="alertHeadBtn" class="cmp-head-btn" type="button">🔔 0</button>
       <button id="cmpHeadBtn" class="cmp-head-btn" type="button">⚖️ 0/2</button>
       <button id="cartHeadBtn" class="cart-head-btn" type="button">🛒 0</button>
       <button id="themeToggle" class="theme-btn" type="button" title="테마 전환">☀️</button>
@@ -1031,6 +1060,16 @@
     <span id="cartBarSave">정가 대비 0원 절약</span>
   </div>
   <button class="cart-open-btn" id="cartBarBtn" type="button">장바구니 보기</button>
+</div>
+
+<div class="modal-bg" id="alertModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🔔 내 목표가 알림함</h2>
+      <button class="modal-close" id="alertCloseBtn" type="button">닫기</button>
+    </div>
+    <div id="alertList"></div>
+  </div>
 </div>
 
 <div class="modal-bg" id="cartModal">
@@ -1766,13 +1805,7 @@ function render() {
             <div class="bar-fill" style="width:${ratio}%"></div>
             <div class="bar-pin" style="left:${ratio}%"></div>
           </div>
-          <div class="target-row">
-            <span class="target-lbl ${hitTarget ? 'ok' : ''}">${hitTarget ? '✓ 목표가 이하 도달!' : '내 목표가 알림'}</span>
-            <div class="target-input-wrap">
-              <input class="target-input" type="number" inputmode="numeric" placeholder="${it.low}" value="${targetVal}" onchange="setTarget('${it.id}', this.value)" />
-              <span class="target-unit">원</span>
-            </div>
-          </div>
+          ${makeTargetBox(it)}
         </div>
         <div class="chart-wrap ${isOpen ? 'open' : ''}">
           <div class="chart-head">
@@ -1819,12 +1852,98 @@ window.toggleCart = function(id) {
   render();
 };
 
+function makeTargetBox(it) {
+  const targetVal = localStorage.getItem("kd_target_" + it.id) || "";
+  const tNum = Number(targetVal);
+  const hitTarget = tNum > 0 && it.now <= tNum;
+  const p5 = Math.round(it.now * 0.95 / 100) * 100;
+  const p10 = Math.round(it.now * 0.90 / 100) * 100;
+  const p15 = Math.round(it.now * 0.85 / 100) * 100;
+
+  let diffHtml = `<div class="target-diff">원하는 가격을 누르거나 직접 입력하세요</div>`;
+  if (tNum > 0) {
+    if (hitTarget) {
+      const under = tNum - it.now;
+      diffHtml = `<div class="target-diff ok">${under > 0 ? `목표가보다 ${fmt(under)} 더 싸졌어요!` : `딱 목표가에 도달했어요!`}</div>`;
+    } else {
+      const gap = it.now - tNum;
+      const gapPct = Math.round((gap / it.now) * 100);
+      diffHtml = `<div class="target-diff wait">현재가보다 ${fmt(gap)} (-${gapPct}%) 더 내려가면 도달</div>`;
+    }
+  }
+
+  return `
+    <div class="target-box ${hitTarget ? 'hit' : (tNum > 0 ? 'active' : '')}">
+      <div class="target-top">
+        <span class="target-lbl ${hitTarget ? 'ok' : ''}">${hitTarget ? '🎉 목표가 이하 도달!' : (tNum > 0 ? '🔔 목표가 설정됨' : '🔔 목표가 알림')}</span>
+        <div class="target-input-wrap">
+          <input class="target-input" type="number" inputmode="numeric" placeholder="${p10}" value="${targetVal}" onchange="setTarget('${it.id}', this.value)" />
+          <span class="target-unit">원</span>
+        </div>
+      </div>
+      ${diffHtml}
+      <div class="target-chips">
+        <button class="target-chip" type="button" onclick="setTarget('${it.id}', ${p5})">-5% (${fmt(p5)})</button>
+        <button class="target-chip" type="button" onclick="setTarget('${it.id}', ${p10})">-10% (${fmt(p10)})</button>
+        <button class="target-chip" type="button" onclick="setTarget('${it.id}', ${p15})">-15%</button>
+        ${tNum > 0 ? `<button class="target-chip clear" type="button" onclick="setTarget('${it.id}', '')">해제</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderAlertUI() {
+  const entries = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k || !k.startsWith("kd_target_")) continue;
+    const id = k.slice(10);
+    const val = Number(localStorage.getItem(k) || 0);
+    if (!val) continue;
+    const it = findItem(id);
+    entries.push({ id, val, it });
+  }
+  const btn = document.getElementById("alertHeadBtn");
+  if (btn) {
+    btn.textContent = `🔔 ${entries.length}`;
+    btn.classList.toggle("on", entries.length > 0);
+  }
+  const listEl = document.getElementById("alertList");
+  if (!listEl) return;
+  if (!entries.length) {
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px 0;font-size:13px;">설정된 목표가 알림이 없어요.<br/>상품 카드에서 -5%, -10% 버튼을 눌러 보세요!</div>`;
+    return;
+  }
+  listEl.innerHTML = entries.map(({ id, val, it }) => {
+    if (!it) {
+      return `<div class="cart-item"><div><strong>상품 #${id}</strong><div class="cart-item-price">목표가 ${fmt(val)}</div></div><button class="cart-rm" onclick="setTarget('${id}', '')">해제</button></div>`;
+    }
+    const hit = it.now <= val;
+    return `
+      <div class="cart-item">
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.title}</div>
+          <div class="cart-item-price">현재 ${fmt(it.now)} · 목표 ${fmt(val)} ${hit ? '<span style="color:var(--green);margin-left:4px;">🎉 도달!</span>' : `(${fmt(it.now - val)} 남음)`}</div>
+        </div>
+        <button class="cart-rm" onclick="setTarget('${id}', '')">해제</button>
+      </div>
+    `;
+  }).join("");
+}
+
 window.setTarget = function(id, val) {
   const key = "kd_target_" + id;
   const clean = String(val || "").replace(/[^0-9]/g, "");
-  if (clean) localStorage.setItem(key, clean);
-  else localStorage.removeItem(key);
+  if (clean) {
+    localStorage.setItem(key, clean);
+    showToast(`🔔 목표가 ${fmt(Number(clean))} 설정됨`);
+  } else {
+    localStorage.removeItem(key);
+    showToast("목표가 알림을 해제했어");
+  }
   render();
+  if (LIVE_ITEMS.length) renderLiveCards();
+  renderAlertUI();
 };
 
 window.toggleChart = function(id) {
@@ -1911,6 +2030,11 @@ const detailModal = document.getElementById("detailModal");
 document.getElementById("detailCloseBtn").addEventListener("click", () => detailModal.classList.remove("open"));
 detailModal.addEventListener("click", e => { if (e.target === detailModal) detailModal.classList.remove("open"); });
 
+const alertModal = document.getElementById("alertModal");
+document.getElementById("alertHeadBtn").addEventListener("click", () => { renderAlertUI(); alertModal.classList.add("open"); });
+document.getElementById("alertCloseBtn").addEventListener("click", () => alertModal.classList.remove("open"));
+alertModal.addEventListener("click", e => { if (e.target === alertModal) alertModal.classList.remove("open"); });
+
 const cmpModal = document.getElementById("cmpModal");
 document.getElementById("cmpHeadBtn").addEventListener("click", openCompareModal);
 document.getElementById("cmpCloseBtn").addEventListener("click", () => cmpModal.classList.remove("open"));
@@ -1995,6 +2119,7 @@ function renderLiveCards() {
             </div>
           </div>
         </div>
+        ${makeTargetBox(it)}
         <div class="actions">
           <button class="btn" style="grid-column:span 2;" onclick="openDetail('${it.id}')">🏬 전 쇼핑몰 비교</button>
           <a class="btn btn-buy" style="grid-column:span 2;" href="${it.url}">쿠팡 최저가 찾기</a>
@@ -2042,6 +2167,7 @@ document.getElementById("sort").addEventListener("change", () => { render(); if 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 renderTop3();
 render();
+renderAlertUI();
 </script>
 </body>
 </html>
