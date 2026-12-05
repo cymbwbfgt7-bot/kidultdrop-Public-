@@ -1692,7 +1692,7 @@
   <div class="toast" id="toast"></div>
 
   <div class="footer-bar">
-    <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해줘"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
+    <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해 주세요"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
     <div class="foot-note">
       * 레고 · 컴퓨터 · 피규어 최저가를 몰별로 비교하고, 배송비를 포함한 총액순으로 보여 드립니다. 가격·판매처는 실시간 가격비교 정보 기준이며 카드·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
       * 상품명을 누르면 상세 스펙과 몰별 최저가가 열리며, 링크를 누르면 해당 판매처의 실제 상품 페이지로 이동합니다.<br />
@@ -2278,15 +2278,92 @@ function subOfCat(cat, t) {
 
 function classifyLive(x) {
   const t = `${x.title || ""} ${x.catLabel || ""}`.toLowerCase();
-  let cat = "";
-  if (/레고|브릭|블록|블럭|lego|duplo|듀플로/.test(t)) cat = "lego";
-  else if (/아이패드|ipad|갤럭시\s*탭|galaxy\s*tab|태블릿|tablet|샤오신| legion\s*y|y700|리전\s*탭/.test(t)) cat = "tablet";
-  else if (/닌텐도|스위치|switch|ps5|플레이스테이션|플스|xbox|스팀덱|steam\s*deck|조이콘|프로콘|듀얼센스|한글판|게임\s*타이틀/.test(t)) cat = "game";
-  else if (/피규어|건프라|건담|프라모델|핫토이|넨도로이드|피그마|아트토이|베어브릭|반다이|shf|미니피규어|듀얼\s*모델/.test(t)) cat = "figure";
-  else if (/그래픽카드|지포스|rtx|라데온|cpu|라이젠|인텔|메인보드|램|ddr[45]|ssd|nvme|모니터|키보드|마우스|헤드셋|쿨러|파워|노트북|컴퓨터/.test(t)) cat = "pc";
-  else if (/올레드|oled|qled|\btv\b|티비|스탠바이미|사운드바|프로젝터|uhd|4k/.test(t)) cat = "tv";
-  if (!cat) return { cat: "", sub: "", confident: false };
-  return { cat, sub: subOfCat(cat, t), confident: true };
+  // 레고는 '레고' 또는 'lego'가 제목·브랜드에 명시된 경우에만 레고로 분류합니다.
+  if (/레고|lego/.test(t)) {
+    return { cat: "lego", sub: subOfCat("lego", t), confident: true };
+  }
+  if (/아이패드|ipad|갤럭시\s*탭|galaxy\s*tab|태블릿|tablet|샤오신패드|y700|리전\s*탭/.test(t)) {
+    return { cat: "tablet", sub: subOfCat("tablet", t), confident: true };
+  }
+  if (/닌텐도\s*스위치|switch|스위치\s*2|ps5|플레이스테이션|플스[45]|xbox|스팀덱|steam\s*deck|듀얼센스|조이콘|프로콘|게임\s*타이틀|한글판/.test(t)) {
+    return { cat: "game", sub: subOfCat("game", t), confident: true };
+  }
+  if (/피규어|프라모델|건프라|건담|핫토이|넨도로이드|피그마|아트토이|베어브릭|반다이|가면라이더|shf|피규어라이즈/.test(t)) {
+    return { cat: "figure", sub: subOfCat("figure", t), confident: true };
+  }
+  if (/그래픽카드|지포스|rtx|라데온|geforce|\bcpu\b|라이젠|ryzen|메인보드|\bddr[45]\b|\bssd\b|nvme|모니터|키보드|마우스|헤드셋|쿨러|파워서플라이|노트북/.test(t)) {
+    return { cat: "pc", sub: subOfCat("pc", t), confident: true };
+  }
+  if (/올레드|oled|qled|\btv\b|티비|스탠바이미|사운드바|프로젝터/.test(t)) {
+    return { cat: "tv", sub: subOfCat("tv", t), confident: true };
+  }
+  return { cat: "", sub: "", confident: false };
+}
+
+// 하위 카테고리 이름에 해당하는 핵심 키워드 (탭에서 실제 상품만 남기기 위한 이중 검증)
+const SUB_MATCH = {
+  "lego|스타워즈": /스타워즈|star\s*wars/i,
+  "lego|테크닉": /테크닉|technic/i,
+  "lego|닌자고": /닌자고|ninjago/i,
+  "lego|마인크래프트": /마인크래프트|minecraft/i,
+  "lego|아이콘": /아이콘|icons/i,
+  "lego|아이디어스": /아이디어스|ideas/i,
+  "lego|아키텍처": /아키텍처|architecture/i,
+  "lego|스피드 챔피언": /스피드\s*챔피언|speed\s*champions/i,
+  "lego|해리포터": /해리\s*포터|호그와트|harry/i,
+  "lego|마블": /마블|어벤져스|아이언맨|캡틴|스파이더/i,
+  "lego|DC/배트맨": /배트맨|batman|\bdc\b/i,
+  "lego|슈퍼마리오": /마리오|mario/i,
+  "lego|시티": /시티|\bcity\b/i,
+  "lego|크리에이터": /크리에이터|creator/i,
+  "lego|미니피규어": /미니피규어|minifigure/i,
+  "figure|건프라/프라모델": /건프라|건담|프라모델|gundam/i,
+  "figure|반다이/액션": /반다이|shf|s\.h|피규어아츠|피규어라이즈|가면라이더/i,
+  "figure|핫토이/마블·DC": /핫토이|마블|아이언맨|배트맨|\bdc\b/i,
+  "figure|애니/미소녀": /원피스|드래곤볼|귀멸|나루토|애니|미소녀|피그마/i,
+  "figure|넨도로이드": /넨도로이드|nendoroid/i,
+  "figure|포켓몬/닌텐도": /포켓몬|닌텐도|마리오|pokemon/i,
+  "figure|아트토이/베어브릭": /베어브릭|아트토이|bearbrick/i,
+  "game|닌텐도 스위치": /닌텐도|스위치|switch/i,
+  "game|스위치 2": /스위치\s*2|switch\s*2/i,
+  "game|조이콘/프로콘": /조이콘|프로콘|joy/i,
+  "game|플레이스테이션": /ps5|플레이스테이션|플스/i,
+  "game|듀얼센스": /듀얼센스|dualsense/i,
+  "game|Xbox": /xbox/i,
+  "game|스팀덱/UMPC": /스팀덱|steam\s*deck|umpc/i,
+  "game|게임 타이틀": /한글판|타이틀|게임/i,
+  "tablet|게이밍 태블릿": /y700|리전\s*탭|legion\s*y|게이밍\s*태블릿/i,
+  "tablet|아이패드 프로/에어": /아이패드|ipad/i,
+  "tablet|아이패드 미니": /미니|mini/i,
+  "tablet|갤럭시 탭": /갤럭시\s*탭|galaxy\s*tab/i,
+  "tablet|펜슬/액세서리": /펜슬|pencil/i,
+  "tv|OLED TV": /올레드|oled/i,
+  "tv|게이밍 TV": /게이밍|144hz|120hz/i,
+  "tv|이동식/스탠바이미": /스탠바이미|이동식/i,
+  "tv|4K 가성비 TV": /4k|uhd/i,
+  "tv|사운드바": /사운드바|soundbar/i,
+  "pc|그래픽카드": /그래픽카드|지포스|rtx|라데온/i,
+  "pc|CPU": /\bcpu\b|라이젠|ryzen|인텔|코어\s*i/i,
+  "pc|메인보드": /메인보드|보드/i,
+  "pc|램": /램|ddr/i,
+  "pc|SSD": /ssd|nvme/i,
+  "pc|파워": /파워|psu/i,
+  "pc|쿨러": /쿨러|수랭|aio/i,
+  "pc|케이스": /케이스/i,
+  "pc|모니터": /모니터/i,
+  "pc|키보드": /키보드/i,
+  "pc|마우스": /마우스/i,
+  "pc|헤드셋": /헤드셋|헤드폰/i,
+  "pc|노트북": /노트북|그램/i
+};
+function matchesSub(it, cat, sub) {
+  if (!sub || sub === "전체") return true;
+  if (it.sub === sub) return true;
+  const re = SUB_MATCH[cat + "|" + sub];
+  const title = String(it.title || "");
+  if (re) return re.test(title);
+  const token = String(sub).split("/")[0].trim();
+  return token ? title.includes(token) : false;
 }
 
 function isJunkAccessory(it) {
@@ -2533,7 +2610,7 @@ function renderCartUI() {
           <button class="cart-del" type="button" onclick="toggleCart('${jsq(it.id)}')">삭제</button>
         </div>
       </div>
-    `).join("") || `<div class="mall-skel">장바구니가 비었어요.<br/>상품을 누르고 <b>+ 장바구니</b>를 눌러 보세요.</div>`;
+    `).join("") || `<div class="mall-skel">장바구니가 비어 있습니다.<br/>상품을 누르고 <b>+ 장바구니</b>를 눌러 주세요.</div>`;
   }
 
   const sumEl = document.getElementById("cartSummary");
@@ -2600,7 +2677,7 @@ function detailMallInitialHtml(it, isLive) {
 
 window.openDetail = function (id) {
   const it = findItem(id);
-  if (!it) { showToast("상품 정보를 찾을 수 없어요"); return; }
+  if (!it) { showToast("상품 정보를 찾을 수 없습니다"); return; }
   rememberItem(it);
   const isLive = String(id).startsWith("live-");
   const sku = isLive ? String(id).replace(/^live-/, "") : "";
@@ -2612,8 +2689,8 @@ window.openDetail = function (id) {
   const pos = highV > lowV ? Math.max(2, Math.min(98, ((it.now - lowV) / (highV - lowV)) * 100)) : 50;
   const gapLow = lowV > 0 ? Math.round(((it.now - lowV) / lowV) * 100) : 0;
   const gaugeNote = gapLow <= 2
-    ? "지금이 <b>최저가 수준</b>이에요. 지를 타이밍!"
-    : `최저가보다 <b>+${gapLow}%</b> 높아요. 목표가를 걸어 두면 알려 드려요.`;
+    ? "지금이 <b>최저가 수준</b>입니다. 구매 적기예요."
+    : `최저가보다 <b>+${gapLow}%</b> 높습니다. 목표가를 설정하시면 알려 드립니다.`;
   const targetVal = targetOf(it.id);
   const hitTarget = targetVal > 0 && it.now <= targetVal;
   const showChart = !isLive && Array.isArray(it.history) && it.history.length >= 5;
@@ -2680,13 +2757,13 @@ window.openDetail = function (id) {
         if (!headEl || !listEl) return;
         if (!data || !data.ok || !Array.isArray(data.malls) || !data.malls.length) {
           headEl.textContent = "몰별 최저가 비교";
-          listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 못 불러왔어요.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
+          listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
         const list = mallSortByTotal(data.malls.filter(m => Number(m.price) > 0));
         if (!list.length) {
           headEl.textContent = "🏬 몰별 최저가 비교";
-          listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 못 불러왔어요.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
+          listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
         headEl.textContent = `몰별 실시간 최저가 (${list.length}곳) · 배송비 포함 총액순`;
@@ -2698,7 +2775,7 @@ window.openDetail = function (id) {
         const headEl = document.getElementById("detailMallHead");
         const listEl = document.getElementById("detailMallList");
         if (headEl) headEl.textContent = "몰별 최저가 비교";
-        if (listEl) listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 못 불러왔어요.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
+        if (listEl) listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
       });
   }
 };
@@ -2735,7 +2812,7 @@ window.openCompareModal = function() {
   `;
 
   if (selected.length < 2) {
-    body.innerHTML = slotHtml + `<div style="text-align:center;color:var(--muted);padding:10px 0 4px;font-size:12.5px;">상품을 눌러 상세에서 <b>비교함 담기</b>를 누르면 2개까지 비교할 수 있어요.</div>`;
+    body.innerHTML = slotHtml + `<div style="text-align:center;color:var(--muted);padding:10px 0 4px;font-size:12.5px;">상품을 눌러 상세에서 <b>비교함 담기</b>를 누르면 2개까지 비교하실 수 있습니다.</div>`;
     document.getElementById("cmpModal").classList.add("open");
     return;
   }
@@ -2829,7 +2906,7 @@ function cardHtml(it) {
         <div class="card-cat">${tagLine || "키덜트"}</div>
         <h3 class="card-title">${esc(it.title)}</h3>
         <div class="card-price">
-          ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
+          ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
           <span class="now">${fmt(now)}</span>
           ${plausible && orig > now ? `<span class="orig">${fmt(orig)}</span>` : ""}
         </div>
@@ -2873,7 +2950,7 @@ function render() {
         activeCat === "all" ||
         (activeCat === "hot" ? !!it.hot : it.cat === activeCat);
       if (!matchCat) return false;
-      if (SUBCATS[activeCat] && activeSub !== "전체" && it.sub !== activeSub) return false;
+      if (SUBCATS[activeCat] && !matchesSub(it, activeCat, activeSub)) return false;
       if (activeMinBudget > 0 && now < activeMinBudget) return false;
       if (activeMaxBudget > 0 && now > activeMaxBudget) return false;
       if (qRaw && !`${it.title} ${it.code} ${it.catLabel} ${it.sub || ""}`.toLowerCase().includes(qRaw)) return false;
@@ -2919,12 +2996,12 @@ function render() {
   }
   list.innerHTML = visibleItems.map(cardHtml).join("") || `<div class="empty-box">${
     activeCat === "fav"
-      ? "아직 찜한 상품이 없어요.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 보세요."
+      ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
-      ? "검색 결과가 없어요. 다른 키워드로 찾아보세요."
+      ? "검색 결과가 없습니다. 다른 키워드로 검색해 주세요."
       : activeSub && activeSub !== "전체"
-      ? `${activeSub} 상품을 불러오는 중이에요. 잠시만 기다려 주세요.`
-      : "해당 카테고리에 등록된 상품이 아직 없어요."
+      ? `${activeSub} 상품을 불러오는 중입니다. 잠시만 기다려 주세요.`
+      : "해당 카테고리에 등록된 상품이 아직 없습니다."
   }</div>`;
 
   renderCartUI();
@@ -2960,10 +3037,10 @@ window.toggleFav = function(id) {
     const it = findItem(id);
     if (it) rememberItem(it);
     localStorage.setItem(key, "1");
-    showToast("찜 목록에 저장했어");
+    showToast("찜 목록에 저장했습니다");
   } else {
     localStorage.removeItem(key);
-    showToast("찜 목록에서 뺐어");
+    showToast("찜 목록에서 삭제했습니다");
   }
   if (window.sbSyncFav) window.sbSyncFav(id, isAdding);
   render();
@@ -2974,12 +3051,12 @@ window.toggleCart = function(id) {
   const key = "kd_cart_" + id;
   if (localStorage.getItem(key) === "1") {
     localStorage.removeItem(key);
-    showToast("장바구니에서 뺐어");
+    showToast("장바구니에서 삭제했습니다");
   } else {
     const it = findItem(id);
     if (it) rememberItem(it);
     localStorage.setItem(key, "1");
-    showToast("장바구니에 담았어");
+    showToast("장바구니에 담았습니다");
   }
   render();
   syncDetailActionBtns(id);
@@ -2993,11 +3070,11 @@ function makeTargetBox(it) {
   const p10 = Math.round(it.now * 0.90 / 100) * 100;
   const p15 = Math.round(it.now * 0.85 / 100) * 100;
 
-  let diffHtml = `<div class="target-diff">가격 입력 또는 할인율 선택 후 <strong>목표가 설정</strong>을 누르세요</div>`;
+  let diffHtml = `<div class="target-diff">가격을 입력하거나 할인율을 선택한 뒤 <strong>목표가 설정</strong>을 눌러 주세요</div>`;
   if (tNum > 0) {
     if (hitTarget) {
       const under = tNum - it.now;
-      diffHtml = `<div class="target-diff ok">${under > 0 ? `목표가보다 ${fmt(under)} 더 싸졌어요!` : `딱 목표가에 도달했어요!`}</div>`;
+      diffHtml = `<div class="target-diff ok">${under > 0 ? `목표가보다 ${fmt(under)} 더 저렴해졌습니다.` : `목표가에 도달했습니다.`}</div>`;
     } else {
       const gap = it.now - tNum;
       const gapPct = Math.round((gap / it.now) * 100);
@@ -3058,7 +3135,7 @@ function renderAlertUI() {
   const listEl = document.getElementById("alertList");
   if (!listEl) return;
   if (!entries.length) {
-    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px 0;font-size:13px;">설정된 목표가 알림이 없어요.<br/>상품 카드에서 -5%, -10% 버튼을 눌러 보세요!</div>`;
+    listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px 0;font-size:13px;">설정하신 목표가 알림이 없습니다.<br/>상품 상세에서 -5%, -10% 버튼을 눌러 보세요.</div>`;
     return;
   }
   listEl.innerHTML = entries.map(({ id, val, it }) => {
@@ -3085,11 +3162,11 @@ window.setTarget = function(id, val) {
     const it = findItem(id);
     if (it) rememberItem(it);
     localStorage.setItem(key, clean);
-    showToast(`목표가 ${fmt(Number(clean))} 설정됨`);
+    showToast(`목표가를 ${fmt(Number(clean))}(으)로 설정했습니다`);
     if (window.sbSyncAlert) window.sbSyncAlert(id, Number(clean));
   } else {
     localStorage.removeItem(key);
-    showToast("목표가 알림을 해제했어");
+    showToast("목표가 알림을 해제했습니다");
   }
   render();
   renderAlertUI();
@@ -3151,8 +3228,8 @@ window.renderMeBody = function() {
     <div class="me-card">
       <div class="me-avatar">${icon("user", 21)}</div>
       <div style="min-width:0;flex:1;">
-        <div class="me-name">${user ? esc(uname || "로그인됨") : "로그인 안 됨"}</div>
-        <div class="me-sub">${user ? esc(user.email || "") : "로그인하면 찜·목표가 알림이 다른 기기와 이어져요"}</div>
+        <div class="me-name">${user ? esc(uname || "로그인됨") : "로그인하지 않았습니다"}</div>
+        <div class="me-sub">${user ? esc(user.email || "") : "로그인하시면 찜과 목표가 알림이 다른 기기에서도 이어집니다"}</div>
       </div>
       <button type="button" id="meAuthBtn" style="border:none;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;background:${user ? "var(--surface)" : "var(--cta)"};color:${user ? "var(--text)" : "#fff"};">${user ? "계정" : "로그인"}</button>
     </div>
@@ -3167,7 +3244,7 @@ window.renderMeBody = function() {
       <div class="me-row"><span class="t-with-ico">${icon("moon", 15)}다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("doc", 15)}이용약관 · 개인정보</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openLegalModal('terms')">보기</button></div>
     </div>
-    <div class="foot-note" style="text-align:center;margin-top:4px;">찜·장바구니·목표가는 이 기기(브라우저)에 저장돼요. 로그인하면 계정에도 함께 저장돼요.</div>
+    <div class="foot-note" style="text-align:center;margin-top:4px;">찜·장바구니·목표가는 이 기기(브라우저)에 저장됩니다. 로그인하시면 계정에도 함께 저장됩니다.</div>
   `;
   const btn = document.getElementById("meAuthBtn");
   if (btn) btn.onclick = () => {
@@ -3403,16 +3480,9 @@ function normalizeLiveItem(x, hint) {
   if (!x || !x.id || !x.title) return false;
   if (!Number(x.now) || Number(x.now) <= 0) return false;
   const cls = classifyLive(x);
-  if (cls.confident) {
-    x.cat = cls.cat;
-    x.sub = cls.sub;
-  } else if (hint && hint.cat && hint.cat !== "hot" && CAT_QUERY_BASE[hint.cat]) {
-    x.cat = hint.cat;
-    x.sub = hint.sub && hint.sub !== "전체" ? hint.sub : subOfCat(hint.cat, String(x.title || "").toLowerCase());
-  } else {
-    x.cat = "figure";
-    x.sub = "전체";
-  }
+  if (!cls.confident) return false; // 카테고리를 확신할 수 없는 잡상품은 노출하지 않습니다.
+  x.cat = cls.cat;
+  x.sub = cls.sub;
   if (isJunkAccessory(x)) return false;
   x.isLive = true;
   const now = Number(x.now);
@@ -3550,7 +3620,7 @@ if (location.protocol.startsWith("http")) {
       e.preventDefault();
       if (liveQuery) runLiveSearch(liveQuery, 1);
       else triggerCatLive();
-      showToast("실시간 최저가를 다시 불러왔어");
+      showToast("실시간 최저가를 다시 불러왔습니다");
     });
   }
 }
@@ -3841,7 +3911,7 @@ window.openLegalModal = function(kind) {
     if (isMiniApp) {
       body.innerHTML = `
         <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--muted);">
-          피클 미니앱 화면에서는 보안 정책상 외부 로그인 통신이 제한돼요.<br/>
+          피클 미니앱 화면에서는 보안 정책상 외부 로그인 통신이 제한됩니다.<br/>
           <strong>사파리 웹 버전</strong>에서 로그인하면 찜 목록·목표가 알림 동기화를 그대로 쓸 수 있어요!
         </div>
         <a class="btn btn-buy" href="https://kidultdrop-kr-lake.vercel.app" target="_blank" rel="noopener" style="width:100%;justify-content:center;padding:12px;text-decoration:none;">🌐 웹 버전에서 로그인하기 →</a>
@@ -3864,7 +3934,7 @@ window.openLegalModal = function(kind) {
         window.sbUser = null;
         updateAuthHead();
         bg.classList.remove("open");
-        if (typeof showToast === "function") showToast("로그아웃 되었어");
+        if (typeof showToast === "function") showToast("로그아웃되었습니다");
       };
     } else {
       let authMode = "login";
@@ -3949,10 +4019,10 @@ window.openLegalModal = function(kind) {
                 }).catch(() => {});
                 updateAuthHead();
                 bg.classList.remove("open");
-                if (typeof showToast === "function") showToast(`${username}님, 가입 및 로그인 완료!`);
+                if (typeof showToast === "function") showToast(`${username}님, 가입과 로그인이 완료되었습니다.`);
               } else {
                 msgEl.style.color = "var(--green)";
-                msgEl.textContent = "인증 메일을 보냈어요. 메일함에서 확인 링크를 눌러 주세요.";
+                msgEl.textContent = "인증 메일을 보냈습니다. 메일함에서 확인 링크를 눌러 주세요.";
               }
             } catch (e) { msgEl.textContent = "가입 실패: " + e.message; }
           } else {
@@ -3969,7 +4039,7 @@ window.openLegalModal = function(kind) {
               updateAuthHead();
               await pullUserData();
               bg.classList.remove("open");
-              if (typeof showToast === "function") showToast("로그인 완료! 찜·알림이 동기화돼요.");
+              if (typeof showToast === "function") showToast("로그인이 완료되었습니다. 찜과 알림이 동기화됩니다.");
             } catch (e) { msgEl.textContent = e.message.includes("아이디") ? e.message : "아이디/이메일 또는 비밀번호를 확인해 주세요."; }
           }
         };
@@ -3981,7 +4051,7 @@ window.openLegalModal = function(kind) {
             const loginEmail = await resolveEmail(identifier);
             await sbFetch("/auth/v1/otp", { method: "POST", body: JSON.stringify({ email: loginEmail, create_user: true }) });
             msgEl.style.color = "var(--green)";
-            msgEl.textContent = "메일로 로그인 링크를 보냈어요. 메일함에서 누르면 바로 로그인돼요.";
+            msgEl.textContent = "메일로 로그인 링크를 보냈습니다. 메일함에서 누르시면 바로 로그인됩니다.";
           } catch (e) { msgEl.textContent = "전송 실패: " + e.message; }
         };
         document.getElementById("sbResetBtn").onclick = async () => {
@@ -3992,7 +4062,7 @@ window.openLegalModal = function(kind) {
             const loginEmail = await resolveEmail(identifier);
             await sbFetch("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email: loginEmail }) });
             msgEl.style.color = "var(--green)";
-            msgEl.textContent = "비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.";
+            msgEl.textContent = "비밀번호 재설정 메일을 보냈습니다. 메일함을 확인해 주세요.";
           } catch (e) { msgEl.textContent = "전송 실패: " + e.message; }
         };
       };
