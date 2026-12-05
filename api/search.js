@@ -32,8 +32,7 @@ export default async function handler(req, res) {
         const it = entry.item || {};
         const offers = it.offers || {};
         const low = Number(offers.lowPrice) || 0;
-        let high = Number(offers.highPrice) || low;
-        if (high > low * 2.5) high = Math.round(low * 1.18);
+        const high = Number(offers.highPrice) || low;
         const sku = String(it.sku || "");
         const title = String(it.name || "").replace(/\s+/g, " ").trim();
         if (!title || !low) return null;
@@ -56,12 +55,12 @@ export default async function handler(req, res) {
             ["원본 카탈로그", it.url || target]
           ],
           now: low,
-          orig: high > low ? high : Math.round(low * 1.12),
+          orig: high > low ? high : low,
           low,
-          high: high > low ? high : Math.round(low * 1.12),
+          high: high > low ? high : low,
           avg: Math.round((low + (high > low ? high : low)) / 2),
           hot: true,
-          history: [high > low ? high : Math.round(low * 1.1), Math.round((low + high) / 2), low],
+          history: [high, Math.round((low + high) / 2), low],
           url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787`,
           malls: [
             { name: "가격비교 원본", price: low, url: it.url || target },
