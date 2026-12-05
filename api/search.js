@@ -76,7 +76,7 @@ export default async function handler(req, res) {
       })
       .filter(Boolean);
 
-    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+    res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
     return res.status(200).json({ ok: true, query: q, count: items.length, items });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err?.message || "fetch_failed", items: [] });

@@ -2185,28 +2185,58 @@ function renderLiveCards() {
   }).join("");
 }
 
+const LIVE_CACHE = {};
+function getLiveCache(k) {
+  if (LIVE_CACHE[k]) return LIVE_CACHE[k];
+  try {
+    const raw = sessionStorage.getItem("kd_lc_" + k);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (Date.now() - obj.ts > 300000) return null;
+    LIVE_CACHE[k] = obj.items;
+    return obj.items;
+  } catch { return null; }
+}
+function setLiveCache(k, items) {
+  LIVE_CACHE[k] = items;
+  try { sessionStorage.setItem("kd_lc_" + k, JSON.stringify({ ts: Date.now(), items })); } catch {}
+}
+
 async function loadHomeMix() {
   const moreWrap = document.getElementById("liveMoreWrap");
   liveQuery = "레고";
   livePage = 1;
+  const cached = getLiveCache("__home__");
+  if (cached && cached.length) {
+    LIVE_ITEMS = [...cached];
+    moreWrap.style.display = "block";
+    render();
+    return;
+  }
   LIVE_ITEMS = [];
   moreWrap.style.display = "none";
   const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
   const seeds = ["레고", "그래픽카드", "닌텐도 스위치", "피규어", "게이밍 태블릿"];
-  try {
-    const results = await Promise.all(
-      seeds.map(k => fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`).then(r => r.ok ? r.json() : null).catch(() => null))
-    );
-    const seen = new Set(LIVE_ITEMS.map(x => x.id));
-    for (const data of results) {
-      if (!data || !Array.isArray(data.items)) continue;
-      for (const x of data.items) {
-        if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); }
-      }
-    }
-    moreWrap.style.display = "block";
-    render();
-  } catch (err) {}
+  const seen = new Set();
+  await Promise.all(
+    seeds.map(async (k) => {
+      try {
+        const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`);
+        if (!r.ok) return;
+        const data = await r.json();
+        if (!data || !Array.isArray(data.items)) return;
+        let changed = false;
+        for (const x of data.items) {
+          if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); changed = true; }
+        }
+        if (changed) {
+          moreWrap.style.display = "block";
+          render();
+        }
+      } catch {}
+    })
+  );
+  if (LIVE_ITEMS.length) setLiveCache("__home__", LIVE_ITEMS);
 }
 
 async function runLiveSearch(q, page = 1) {
@@ -2215,6 +2245,14 @@ async function runLiveSearch(q, page = 1) {
   liveQuery = q;
   livePage = page;
   if (page === 1) {
+    const cached = getLiveCache(q);
+    if (cached && cached.length) {
+      LIVE_ITEMS = [...cached];
+      livePage = 2;
+      moreWrap.style.display = cached.length >= 15 ? "block" : "none";
+      render();
+      return;
+    }
     LIVE_ITEMS = [];
     moreWrap.style.display = "none";
   }
@@ -2222,22 +2260,26 @@ async function runLiveSearch(q, page = 1) {
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
     const pagesToFetch = page === 1 ? [1, 2] : [page];
     if (page === 1) livePage = 2;
-    const results = await Promise.all(
-      pagesToFetch.map(pg => fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}`).then(r => r.ok ? r.json() : null).catch(() => null))
-    );
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
     let added = 0;
-    for (const data of results) {
-      if (!data || !Array.isArray(data.items)) continue;
-      for (const x of data.items) {
-        if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); added++; }
-      }
-    }
+    await Promise.all(
+      pagesToFetch.map(async (pg) => {
+        try {
+          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}`);
+          if (!r.ok) return;
+          const data = await r.json();
+          if (!data || !Array.isArray(data.items)) return;
+          let changed = false;
+          for (const x of data.items) {
+            if (!seen.has(x.id)) { seen.add(x.id); LIVE_ITEMS.push(x); added++; changed = true; }
+          }
+          if (changed) render();
+        } catch {}
+      })
+    );
     moreWrap.style.display = added >= 15 ? "block" : "none";
-    render();
-  } catch (err) {
-    // offline fallback
-  }
+    if (page === 1 && LIVE_ITEMS.length) setLiveCache(q, LIVE_ITEMS);
+  } catch (err) {}
 }
 
 document.getElementById("sortPills").addEventListener("click", e => {
