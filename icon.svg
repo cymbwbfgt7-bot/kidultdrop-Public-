@@ -1,21 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ff6b1a"/>
-      <stop offset="55%" stop-color="#ff4d00"/>
-      <stop offset="100%" stop-color="#c83200"/>
+    <linearGradient id="ribbonA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff6b2b"/>
+      <stop offset="100%" stop-color="#e50914"/>
     </linearGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.48"/>
-      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="ribbonB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff9a3c"/>
+      <stop offset="100%" stop-color="#ff4d00"/>
+    </linearGradient>
+    <linearGradient id="ribbonC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff3d00"/>
+      <stop offset="100%" stop-color="#9e1100"/>
     </linearGradient>
   </defs>
-  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
-  <rect x="3" y="3" width="114" height="114" rx="25" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="2"/>
-  <path d="M10 28 C10 15 18 10 34 10 L86 10 C102 10 110 15 110 28 L110 50 C80 60 40 60 10 50 Z" fill="url(#shine)"/>
-  <!-- Sharp geometric KD monogram -->
-  <path d="M24 32 H36 V54 L52 32 H66 L47 58 L67 88 H52 L36 64 V88 H24 Z" fill="#ffffff"/>
-  <path d="M70 32 H88 C99 32 105 39 105 52 V66 C105 79 99 88 87 88 H70 V32 Z M82 43 V77 H87 C92 77 94 73 94 65 V53 C94 46 92 43 87 43 Z" fill="#ffffff"/>
-  <path d="M84 93 L95 93 L89.5 102 Z" fill="#ffffff" fill-opacity="0.9"/>
+  <rect width="120" height="120" rx="28" fill="#111319"/>
+  <rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
+  <!-- Ribbon-folded K (Netflix/Gmail folded layer style) -->
+  <path d="M22 24 H37 V96 H22 Z" fill="url(#ribbonC)"/>
+  <path d="M37 64 L66 24 H84 L48 70 Z" fill="url(#ribbonB)"/>
+  <path d="M37 56 L70 96 H52 L28 66 Z" fill="url(#ribbonA)"/>
+  <!-- Fold shadow at intersection -->
+  <path d="M37 56 L48 70 L37 77 Z" fill="#000000" fill-opacity="0.32"/>
+  <!-- Sleek D accent ribbon -->
+  <path d="M74 36 H87 C97 36 103 43 103 60 C103 77 97 84 87 84 H74 V73 H86 C90 73 91 69 91 60 C91 51 90 47 86 47 H74 Z" fill="#ffffff" fill-opacity="0.94"/>
 </svg>
