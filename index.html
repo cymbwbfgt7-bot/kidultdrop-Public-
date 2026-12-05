@@ -2366,6 +2366,32 @@ function matchesSub(it, cat, sub) {
   return token ? title.includes(token) : false;
 }
 
+// 상단 구간에서 한 브랜드/카테고리만 몰리지 않도록 라운드로빈으로 섞습니다.
+function diversifyTop(list, band) {
+  const n = Math.min(list.length, band || 24);
+  if (n < 6) return list;
+  const head = list.slice(0, n * 2);
+  const tail = list.slice(n * 2);
+  const buckets = new Map();
+  head.forEach(it => {
+    const key = it.cat || "etc";
+    if (!buckets.has(key)) buckets.set(key, []);
+    buckets.get(key).push(it);
+  });
+  const out = [];
+  let progressed = true;
+  while (out.length < n && progressed) {
+    progressed = false;
+    for (const arr of buckets.values()) {
+      if (out.length >= n) break;
+      const next = arr.shift();
+      if (next) { out.push(next); progressed = true; }
+    }
+  }
+  const used = new Set(out.map(x => x.id));
+  return out.concat(head.filter(x => !used.has(x.id))).concat(tail);
+}
+
 function isJunkAccessory(it) {
   if (!it) return true;
   const now = Number(it.now) || 0;
@@ -2970,6 +2996,9 @@ function render() {
     if (sortMode === "high") return nowB - nowA;
     return popScore(b) - popScore(a);
   });
+  if (sortMode === "default" && (activeCat === "hot" || activeCat === "all")) {
+    combined = diversifyTop(combined, 24);
+  }
   filtered = combined;
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
