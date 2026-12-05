@@ -853,7 +853,7 @@
   .modal {
     width: 100%;
     max-width: 680px;
-    max-height: 86dvh;
+    max-height: 92dvh;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px 18px 0 0;
@@ -1276,8 +1276,12 @@
     gap: 8px;
     z-index: 2;
   }
-  #detailModal .modal { padding-bottom: 0; }
-  #detailModal .detail-cta { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  #detailModal .modal {
+    height: calc(100dvh - env(safe-area-inset-top) - 10px);
+    max-height: 96dvh;
+    padding-bottom: 0;
+  }
+  #detailModal .detail-cta { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .btn-cta {
     display: flex;
     align-items: center;
@@ -1577,14 +1581,14 @@
   .mall-row strong { font-size: 13px; letter-spacing: -0.02em; }
   .cart-item { border-radius: 12px; }
   .btn-cta {
-    border-radius: 14px;
-    padding: 15px 12px;
-    font-size: 15px;
+    border-radius: 13px;
+    padding: 12px 12px;
+    font-size: 14.5px;
     letter-spacing: -0.01em;
     box-shadow: 0 8px 22px rgba(236, 106, 56, 0.26);
   }
-  .detail-actions .btn { border-radius: 12px; }
-  .detail-cta { padding-top: 11px; }
+  .detail-actions .btn { border-radius: 12px; padding: 9px 10px; }
+  .detail-cta { padding-top: 8px; gap: 6px; }
   .toast {
     background: rgba(22, 25, 33, 0.96);
     border-color: rgba(255, 255, 255, 0.1);
