@@ -1933,7 +1933,8 @@ async function runLiveSearch() {
   statusEl.textContent = "불러오는 중...";
   grid.innerHTML = "";
   try {
-    const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+    const res = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     LIVE_ITEMS = Array.isArray(data.items) ? data.items : [];
