@@ -2392,6 +2392,26 @@ function diversifyTop(list, band) {
   return out.concat(head.filter(x => !used.has(x.id))).concat(tail);
 }
 
+// 카드 겉면 할인율: 정가 기준이 현실적이면 정가로, 아니면 판매처 평균가/최고가로 계산합니다.
+function discountInfo(it) {
+  const now = Number(it.now) || 0;
+  if (!now) return { pct: 0, ref: 0, base: "" };
+  const orig = Number(it.orig) || 0;
+  if (orig > now && orig <= now * 1.6) {
+    const p = Math.round((1 - now / orig) * 100);
+    if (p >= 3 && p <= 60) return { pct: p, ref: orig, base: "orig" };
+  }
+  const avg = Number(it.avg) || 0;
+  const high = Number(it.high) || 0;
+  for (const [ref, base] of [[avg, "avg"], [high, "high"]]) {
+    if (ref > now) {
+      const p = Math.round((1 - now / ref) * 100);
+      if (p >= 3 && p <= 45) return { pct: p, ref, base };
+    }
+  }
+  return { pct: 0, ref: 0, base: "" };
+}
+
 function isJunkAccessory(it) {
   if (!it) return true;
   const now = Number(it.now) || 0;
@@ -2631,7 +2651,7 @@ function renderCartUI() {
       <div class="cart-item">
         <div class="cart-item-meta">
           <div class="cart-item-title">${esc(it.title)}</div>
-          <div class="cart-item-price">${fmt(it.now)}${it.orig > it.now && it.orig <= it.now * 1.6 ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
+          <div class="cart-item-price">${fmt(it.now)}${discountInfo(it).base === "orig" ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
         </div>
         <div class="cart-item-acts">
           <a class="cart-link" href="${esc(it.sourceUrl || it.url || "#")}" target="_blank" rel="noopener">구매</a>
@@ -2709,7 +2729,8 @@ window.openDetail = function (id) {
   rememberItem(it);
   const isLive = String(id).startsWith("live-");
   const sku = isLive ? String(id).replace(/^live-/, "") : "";
-  const pct = (it.orig > it.now && it.orig <= it.now * 1.6) ? Math.round((1 - it.now / it.orig) * 100) : 0;
+  const deal = discountInfo(it);
+  const pct = deal.pct;
   const sig = getBuySignal(it);
   const lowV = Math.min(Number(it.low) || it.now, it.now);
   const highV = Math.max(Number(it.high) || it.now, it.now);
@@ -2740,7 +2761,7 @@ window.openDetail = function (id) {
         <div class="detail-price">
           ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
           <span class="now-price">${fmt(it.now)}</span>
-          ${pct > 0 ? `<span class="orig-price">${fmt(it.orig)}</span>` : ""}
+          ${pct > 0 && deal.base === "orig" ? `<span class="orig-price">${fmt(it.orig)}</span>` : ""}
         </div>
         <div class="detail-sub">${esc(catLine)}${it.summary ? ` · ${esc(it.summary)}` : ""}</div>
       </div>
@@ -2845,9 +2866,8 @@ window.openCompareModal = function() {
     return;
   }
   const [a, b] = selected;
-  const okDiscount = (x) => x.orig > x.now && x.orig <= x.now * 1.6;
-  const pctA = okDiscount(a) ? Math.round((1 - a.now / a.orig) * 100) : 0;
-  const pctB = okDiscount(b) ? Math.round((1 - b.now / b.orig) * 100) : 0;
+  const pctA = discountInfo(a).pct;
+  const pctB = discountInfo(b).pct;
   const cleanSpecs = (x) => (Array.isArray(x.specs) ? x.specs : []).filter(row => row && !/https?:/.test(String(row[1] || "")));
   const aSpecs = cleanSpecs(a);
   const bSpecs = cleanSpecs(b);
@@ -2914,9 +2934,9 @@ window.toggleCompare = function(id) {
 function cardHtml(it) {
   const now = Number(it.now) || 0;
   const orig = Number(it.orig) || 0;
-  // 실시간 상품의 최고 호가는 실제 정가가 아니므로, 60% 같은 과장 할인율은 표시하지 않는다.
-  const plausible = orig > now && orig <= now * 1.6;
-  const pct = plausible ? Math.round((1 - now / orig) * 100) : 0;
+  const deal = discountInfo(it);
+  const pct = deal.pct;
+  const plausible = deal.base === "orig";
   const fav = isFaved(it.id);
   const target = targetOf(it.id);
   const hit = target > 0 && now <= target;
