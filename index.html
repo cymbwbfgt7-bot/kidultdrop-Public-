@@ -962,6 +962,7 @@
       </div>
     </div>
     <div class="header-right">
+      <button id="authHeadBtn" class="cmp-head-btn" type="button" onclick="openAuthModal()">👤 로그인</button>
       <button id="cmpHeadBtn" class="cmp-head-btn" type="button">⚖️ 0/2</button>
       <button id="cartHeadBtn" class="cart-head-btn" type="button">🛒 0</button>
       <button id="themeToggle" class="theme-btn" type="button" title="테마 전환">☀️</button>
@@ -1869,13 +1870,15 @@ function render() {
 
 window.toggleFav = function(id) {
   const key = "kd_fav_" + id;
-  if (localStorage.getItem(key) === "1") {
+  const isAdding = localStorage.getItem(key) !== "1";
+  if (!isAdding) {
     localStorage.removeItem(key);
     showToast("찜 목록에서 뺐어");
   } else {
     localStorage.setItem(key, "1");
     showToast("★ 찜 목록에 저장했어");
   }
+  if (window.sbSyncFav) window.sbSyncFav(id, isAdding);
   render();
 };
 
@@ -2442,6 +2445,231 @@ window.openLegalModal = function(kind) {
   }
   document.getElementById("legalBg").classList.add("open");
 };
+</script>
+<div class="modal-bg" id="authBg" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="authTitle">👤 간편 로그인 · 찜/알림 동기화</h3>
+      <button class="modal-close" type="button" onclick="document.getElementById('authBg').classList.remove('open')">닫기</button>
+    </div>
+    <div id="authBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
+  const SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
+  const SESS_KEY = "kd_sb_session";
+  window.sbUser = null;
+  let sbToken = "";
+
+  function updateAuthHead() {
+    const btn = document.getElementById("authHeadBtn");
+    if (!btn) return;
+    if (window.sbUser && window.sbUser.email) {
+      const nick = window.sbUser.email.split("@")[0].slice(0, 8);
+      btn.textContent = "👤 " + nick;
+      btn.style.borderColor = "var(--accent)";
+    } else {
+      btn.textContent = "👤 로그인";
+      btn.style.borderColor = "";
+    }
+  }
+
+  async function sbFetch(path, opts = {}) {
+    const headers = Object.assign({
+      "apikey": SB_KEY,
+      "Content-Type": "application/json"
+    }, opts.headers || {});
+    if (sbToken) headers["Authorization"] = "Bearer " + sbToken;
+    const r = await fetch(SB_URL + path, Object.assign({}, opts, { headers }));
+    const text = await r.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!r.ok) throw new Error((data && (data.error_description || data.msg || data.message)) || ("HTTP " + r.status));
+    return data;
+  }
+
+  async function pullUserData() {
+    if (!window.sbUser || !sbToken) return;
+    try {
+      const favs = await sbFetch("/rest/v1/user_favorites?select=item_id");
+      if (Array.isArray(favs)) {
+        favs.forEach(f => localStorage.setItem("kd_fav_" + f.item_id, "1"));
+      }
+      const alerts = await sbFetch("/rest/v1/price_alerts?select=item_id,target_price");
+      if (Array.isArray(alerts)) {
+        alerts.forEach(a => localStorage.setItem("kd_target_" + a.item_id, String(a.target_price)));
+      }
+      if (typeof render === "function") render();
+    } catch {}
+  }
+
+  window.sbSyncFav = async function(id, isAdding) {
+    if (!window.sbUser || !sbToken) return;
+    const it = (typeof ITEMS !== "undefined" ? ITEMS : []).find(x => x.id === id) || {};
+    try {
+      if (isAdding) {
+        await sbFetch("/rest/v1/user_favorites?on_conflict=user_id,item_id", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify({
+            user_id: window.sbUser.id,
+            item_id: String(id),
+            title: it.title || "",
+            price: Number(it.now) || 0,
+            image: it.img || "",
+            url: it.sourceUrl || it.url || ""
+          })
+        });
+      } else {
+        await sbFetch(`/rest/v1/user_favorites?user_id=eq.${window.sbUser.id}&item_id=eq.${encodeURIComponent(id)}`, {
+          method: "DELETE"
+        });
+      }
+    } catch {}
+  };
+
+  window.sbSyncAlert = async function(id, targetPrice) {
+    if (!window.sbUser || !sbToken) return;
+    const it = (typeof ITEMS !== "undefined" ? ITEMS : []).find(x => x.id === id) || {};
+    try {
+      await sbFetch("/rest/v1/price_alerts?on_conflict=user_id,item_id", {
+        method: "POST",
+        headers: { "Prefer": "resolution=merge-duplicates" },
+        body: JSON.stringify({
+          user_id: window.sbUser.id,
+          user_email: window.sbUser.email || "",
+          item_id: String(id),
+          title: it.title || "",
+          target_price: Number(targetPrice) || 0,
+          current_price: Number(it.now) || 0,
+          url: it.sourceUrl || it.url || "",
+          notified: false
+        })
+      });
+    } catch {}
+  };
+
+  async function initSession() {
+    if (location.hash && location.hash.includes("access_token=")) {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const at = params.get("access_token");
+      const rt = params.get("refresh_token");
+      if (at) {
+        localStorage.setItem(SESS_KEY, JSON.stringify({ access_token: at, refresh_token: rt }));
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(SESS_KEY) || "null");
+      if (saved && saved.access_token) {
+        sbToken = saved.access_token;
+        const user = await sbFetch("/auth/v1/user");
+        if (user && user.id) {
+          window.sbUser = user;
+          updateAuthHead();
+          pullUserData();
+          return;
+        }
+      }
+    } catch {
+      localStorage.removeItem(SESS_KEY);
+      sbToken = "";
+      window.sbUser = null;
+    }
+    updateAuthHead();
+  }
+
+  window.openAuthModal = function() {
+    const bg = document.getElementById("authBg");
+    const body = document.getElementById("authBody");
+    if (window.sbUser) {
+      body.innerHTML = `
+        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);">
+          <div style="font-size:12px;color:var(--sub);">로그인된 계정</div>
+          <div style="font-size:15px;font-weight:800;margin-top:4px;">${window.sbUser.email}</div>
+          <div style="font-size:12px;color:var(--green);margin-top:6px;">✅ 찜 목록 · 목표가 알림이 계정에 실시간 동기화됩니다.</div>
+        </div>
+        <button type="button" id="sbLogoutBtn" class="btn-ghost" style="padding:12px;border-radius:10px;font-weight:700;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer;">로그아웃</button>
+      `;
+      document.getElementById("sbLogoutBtn").onclick = () => {
+        localStorage.removeItem(SESS_KEY);
+        sbToken = "";
+        window.sbUser = null;
+        updateAuthHead();
+        bg.classList.remove("open");
+        if (typeof showToast === "function") showToast("로그아웃 되었어");
+      };
+    } else {
+      body.innerHTML = `
+        <div style="font-size:13px;color:var(--text-2);line-height:1.5;">
+          로그인하면 <strong>찜 목록·목표가 알림</strong>이 다른 기기에서도 그대로 이어지고, 가격 하락 시 이메일 알림을 받을 수 있어요.
+        </div>
+        <input id="sbEmail" type="email" placeholder="이메일 주소 (예: name@gmail.com)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
+        <input id="sbPass" type="password" placeholder="비밀번호 (6자 이상)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
+        <div id="sbMsg" style="font-size:12px;color:var(--accent);min-height:16px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="sbLoginBtn" class="btn btn-buy" style="flex:1;justify-content:center;padding:12px;border:none;cursor:pointer;">로그인</button>
+          <button type="button" id="sbSignupBtn" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;cursor:pointer;">회원가입</button>
+        </div>
+        <button type="button" id="sbMagicBtn" style="padding:10px;border-radius:10px;border:1px dashed var(--border);background:transparent;color:var(--sub);font-size:12px;font-weight:700;cursor:pointer;">✉️ 비밀번호 없이 이메일 매직링크로 로그인</button>
+      `;
+      const msgEl = document.getElementById("sbMsg");
+      const getCreds = () => ({
+        email: document.getElementById("sbEmail").value.trim(),
+        password: document.getElementById("sbPass").value
+      });
+      document.getElementById("sbLoginBtn").onclick = async () => {
+        const { email, password } = getCreds();
+        if (!email || !password) { msgEl.textContent = "이메일과 비밀번호를 입력해 주세요."; return; }
+        msgEl.textContent = "로그인 중...";
+        try {
+          const d = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
+          localStorage.setItem(SESS_KEY, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token }));
+          sbToken = d.access_token;
+          window.sbUser = d.user;
+          updateAuthHead();
+          await pullUserData();
+          bg.classList.remove("open");
+          if (typeof showToast === "function") showToast("🎉 로그인 완료! 찜·알림이 동기화돼요.");
+        } catch (e) { msgEl.textContent = "로그인 실패: " + e.message; }
+      };
+      document.getElementById("sbSignupBtn").onclick = async () => {
+        const { email, password } = getCreds();
+        if (!email || password.length < 6) { msgEl.textContent = "이메일과 6자 이상 비밀번호를 입력해 주세요."; return; }
+        msgEl.textContent = "가입 중...";
+        try {
+          const d = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email, password }) });
+          if (d && d.access_token) {
+            localStorage.setItem(SESS_KEY, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token }));
+            sbToken = d.access_token;
+            window.sbUser = d.user;
+            updateAuthHead();
+            bg.classList.remove("open");
+            if (typeof showToast === "function") showToast("🎉 회원가입 및 로그인 완료!");
+          } else {
+            msgEl.style.color = "var(--green)";
+            msgEl.textContent = "✅ 인증 메일을 보냈어요! 메일함에서 확인 링크를 눌러 주세요.";
+          }
+        } catch (e) { msgEl.textContent = "가입 실패: " + e.message; }
+      };
+      document.getElementById("sbMagicBtn").onclick = async () => {
+        const { email } = getCreds();
+        if (!email) { msgEl.textContent = "이메일을 먼저 입력해 주세요."; return; }
+        msgEl.textContent = "메일 보내는 중...";
+        try {
+          await sbFetch("/auth/v1/otp", { method: "POST", body: JSON.stringify({ email, create_user: true }) });
+          msgEl.style.color = "var(--green)";
+          msgEl.textContent = "✅ 로그인 링크를 보냈어요! 메일함에서 누르면 바로 로그인돼요.";
+        } catch (e) { msgEl.textContent = "전송 실패: " + e.message; }
+      };
+    }
+    bg.classList.add("open");
+  };
+
+  initSession();
+})();
 </script>
 </body>
 </html>
