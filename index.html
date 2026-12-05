@@ -863,7 +863,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    will-change: transform;
   }
   .modal-head {
     position: sticky;
@@ -1073,8 +1072,9 @@
     overflow: hidden;
     cursor: pointer;
     background: var(--surface);
-    contain: none;
-    content-visibility: visible;
+    contain: layout style paint;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 280px;
     transition: transform 0.14s ease, border-color 0.14s ease;
   }
   .card:active { transform: scale(0.985); }
@@ -1133,9 +1133,7 @@
     height: 32px;
     border: none;
     border-radius: 50%;
-    background: rgba(17, 19, 24, 0.5);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    background: rgba(17, 19, 24, 0.66);
     color: #fff;
     font-size: 16px;
     line-height: 1;
@@ -1301,13 +1299,20 @@
   .detail-actions .btn.on-cmp { color: var(--blue); background: var(--blue-soft); }
 
   /* 내 정보 */
+  #meBody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
   .me-card {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 13px;
-    border-radius: 12px;
+    padding: 14px;
+    border-radius: 14px;
     background: var(--surface-2);
+    border: 1px solid var(--line);
   }
   .me-avatar {
     width: 44px;
@@ -1320,15 +1325,29 @@
     font-size: 20px;
     flex-shrink: 0;
   }
-  .me-name { font-size: 14px; font-weight: 800; }
-  .me-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-  .me-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .me-stat { padding: 11px 6px; border-radius: 11px; background: var(--surface-2); text-align: center; cursor: pointer; border: none; font-family: inherit; color: var(--text); }
+  .me-name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me-auth-btn {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 13px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .me-auth-btn.primary { border-color: transparent; background: var(--cta); color: #fff; }
+  .me-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .me-stat { padding: 12px 6px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); text-align: center; cursor: pointer; font-family: inherit; color: var(--text); }
   .me-stat b { display: block; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 800; }
   .me-stat span { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-  .me-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+  .me-list { display: flex; flex-direction: column; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 0 12px; }
+  .me-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; }
   .me-row:last-child { border-bottom: none; }
-  .me-row button { border: none; background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 9px; cursor: pointer; }
+  .me-row button { border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
 
   .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
   @media (max-width: 560px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
@@ -1370,13 +1389,11 @@
     z-index: 45;
     margin: 0 -12px 10px;
     padding: 9px 12px 9px;
-    background: rgba(16, 18, 24, 0.72);
-    -webkit-backdrop-filter: blur(18px) saturate(170%);
-    backdrop-filter: blur(18px) saturate(170%);
+    background: rgba(14, 16, 22, 0.96);
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   }
   :root[data-theme="light"] .topbar {
-    background: rgba(245, 244, 240, 0.8);
+    background: rgba(245, 244, 240, 0.97);
     border-bottom-color: rgba(17, 19, 24, 0.05);
   }
   .topbar header { margin-bottom: 8px; }
@@ -1490,18 +1507,16 @@
 
   /* 하단 앱 바: 반투명 글래스 */
   .bottom-nav {
-    background: rgba(22, 25, 33, 0.72);
-    -webkit-backdrop-filter: saturate(180%) blur(18px);
-    backdrop-filter: saturate(180%) blur(18px);
+    background: rgba(22, 25, 33, 0.97);
     border-color: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.04), 0 8px 20px rgba(0, 0, 0, 0.28);
     padding: 5px;
     border-radius: 20px;
   }
   :root[data-theme="light"] .bottom-nav {
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.97);
     border-color: rgba(17, 19, 24, 0.06);
-    box-shadow: 0 -1px 0 rgba(17, 19, 24, 0.04), 0 14px 34px rgba(17, 19, 24, 0.12);
+    box-shadow: 0 -1px 0 rgba(17, 19, 24, 0.04), 0 8px 20px rgba(17, 19, 24, 0.1);
   }
   @media (max-width: 560px) {
     .bottom-nav {
@@ -1566,9 +1581,7 @@
   .detail-actions .btn { border-radius: 12px; }
   .detail-cta { padding-top: 11px; }
   .toast {
-    background: rgba(22, 25, 33, 0.9);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: rgba(22, 25, 33, 0.96);
     border-color: rgba(255, 255, 255, 0.1);
     font-size: 12px;
     padding: 9px 15px;
@@ -2449,10 +2462,11 @@ function thumbBlock(it, cls) {
   return `<div class="${cls}">${icon}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}</div>`;
 }
 
-function cardThumb(it) {
+function cardThumb(it, idx) {
   const icon = CAT_SVG[iconCat(it)] || CAT_SVG.lego;
   const src = it.thumbUrl || it.img || "";
-  return `${icon}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}`;
+  const eager = Number(idx) < 4;
+  return `${icon}${src ? `<img src="${esc(src)}" alt="" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onerror="this.remove()" />` : ""}`;
 }
 
 function mallFee(text) {
@@ -2597,10 +2611,12 @@ document.addEventListener("pointercancel", () => {
 
 function renderTop3() {
   const top3 = [...ITEMS]
-    .sort((a, b) => (1 - b.now / b.orig) - (1 - a.now / a.orig))
-    .slice(0, 3);
+    .map(it => ({ it, pct: discountInfo(it).pct }))
+    .sort((a, b) => (b.pct - a.pct) || (popRank(b.it) - popRank(a.it)))
+    .slice(0, 3)
+    .map(x => x.it);
   document.getElementById("top3Rail").innerHTML = top3.map((it, idx) => {
-    const pct = Math.round((1 - it.now / it.orig) * 100);
+    const pct = discountInfo(it).pct;
     return `
       <button class="top3-card" type="button" onclick="openDetail('${it.id}')">
         <span class="top3-rank">${idx + 1}위</span>
@@ -2681,15 +2697,21 @@ function renderCmpBtn() {
 }
 
 let LIVE_ITEMS = [];
-let displayLimit = 30;
+let displayLimit = 20;
 let activeReqToken = 0;
 let renderTimer = 0;
+let renderPending = false;
+const RENDER_GAP_MS = 220;
+// 실시간 검색 응답이 여러 번 들어와도 프레임마다 DOM 을 다시 만들지 않도록 묶어서 한 번만 그립니다.
 function scheduleRender() {
+  renderPending = true;
   if (renderTimer) return;
   renderTimer = setTimeout(() => {
     renderTimer = 0;
+    if (!renderPending) return;
+    renderPending = false;
     requestAnimationFrame(render);
-  }, 120);
+  }, RENDER_GAP_MS);
 }
 function findItem(id) {
   const key = String(id);
@@ -2931,7 +2953,7 @@ window.toggleCompare = function(id) {
   if (compareIds.length === 2) openCompareModal();
 };
 
-function cardHtml(it) {
+function cardHtml(it, idx) {
   const now = Number(it.now) || 0;
   const orig = Number(it.orig) || 0;
   const deal = discountInfo(it);
@@ -2944,7 +2966,7 @@ function cardHtml(it) {
   return `
     <article class="card${hit ? " target-hit" : ""}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
       <div class="card-img">
-        ${cardThumb(it)}
+        ${cardThumb(it, idx)}
         ${pct > 0 ? `<span class="disc-badge">-${pct}%</span>` : ""}
         ${hit ? `<span class="disc-badge hit">${icon("target", 11)}<span>목표가</span></span>` : ""}
         <button class="card-fav${fav ? " on" : ""}" type="button" aria-label="찜하기" data-fav-id="${esc(it.id)}"
@@ -3007,15 +3029,21 @@ function render() {
     const seenIds = new Set(combined.map(x => x.id));
     for (const x of liveList) if (!seenIds.has(x.id)) combined.push(x);
   }
-  combined.sort((a, b) => {
-    const nowA = Number(a.now) || 0, nowB = Number(b.now) || 0;
-    const discA = a.orig > nowA ? (1 - nowA / a.orig) : 0;
-    const discB = b.orig > nowB ? (1 - nowB / b.orig) : 0;
-    if (sortMode === "hot") return discB - discA;
-    if (sortMode === "low") return nowA - nowB;
-    if (sortMode === "high") return nowB - nowA;
-    return popScore(b) - popScore(a);
-  });
+  if (sortMode === "hot") {
+    // 화면 카드에 실제로 표시되는 할인율(discountInfo 의 pct) 기준으로 정렬합니다.
+    // 정가 과장 호가로 pct 가 0 인 상품이 위로 올라오면 배지 없는 카드가 먼저 보이므로,
+    // 표시값과 정렬 기준을 반드시 일치시킵니다.
+    const pctOf = new Map();
+    for (const it of combined) pctOf.set(it, discountInfo(it).pct);
+    combined.sort((a, b) => (pctOf.get(b) - pctOf.get(a)) || (popScore(b) - popScore(a)));
+  } else {
+    combined.sort((a, b) => {
+      const nowA = Number(a.now) || 0, nowB = Number(b.now) || 0;
+      if (sortMode === "low") return nowA - nowB;
+      if (sortMode === "high") return nowB - nowA;
+      return popScore(b) - popScore(a);
+    });
+  }
   if (sortMode === "default" && (activeCat === "hot" || activeCat === "all")) {
     combined = diversifyTop(combined, 24);
   }
@@ -3246,7 +3274,7 @@ window.goFavTab = function() {
 window.goHomeTab = function() {
   activeCat = "hot";
   activeSub = "전체";
-  displayLimit = 30;
+  displayLimit = 20;
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
   setNavActive("home");
   renderSubchips();
@@ -3282,20 +3310,20 @@ window.renderMeBody = function() {
         <div class="me-name">${user ? esc(uname || "로그인됨") : "로그인하지 않았습니다"}</div>
         <div class="me-sub">${user ? esc(user.email || "") : "로그인하시면 찜과 목표가 알림이 다른 기기에서도 이어집니다"}</div>
       </div>
-      <button type="button" id="meAuthBtn" style="border:none;border-radius:10px;padding:9px 12px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;background:${user ? "var(--surface)" : "var(--cta)"};color:${user ? "var(--text)" : "#fff"};">${user ? "계정" : "로그인"}</button>
+      <button type="button" id="meAuthBtn" class="me-auth-btn${user ? "" : " primary"}">${user ? "계정" : "로그인"}</button>
     </div>
     <div class="me-stats">
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');goFavTab()"><b>${favN}</b><span>찜</span></button>
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openCartModal()"><b>${cartN}</b><span>장바구니</span></button>
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()"><b>${alertN}</b><span>목표가</span></button>
     </div>
-    <div style="display:flex;flex-direction:column;">
+    <div class="me-list">
       <div class="me-row"><span class="t-with-ico">${icon("swap", 15)}비교함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openCompareModal()">${compareIds.length}/2 보기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("bell", 15)}목표가 알림함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()">열기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("moon", 15)}다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("doc", 15)}이용약관 · 개인정보</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openLegalModal('terms')">보기</button></div>
     </div>
-    <div class="foot-note" style="text-align:center;margin-top:4px;">찜·장바구니·목표가는 이 기기(브라우저)에 저장됩니다. 로그인하시면 계정에도 함께 저장됩니다.</div>
+    <div class="foot-note" style="text-align:center;padding:0 4px;">찜·장바구니·목표가는 이 기기(브라우저)에 저장됩니다. 로그인하시면 계정에도 함께 저장됩니다.</div>
   `;
   const btn = document.getElementById("meAuthBtn");
   if (btn) btn.onclick = () => {
@@ -3332,7 +3360,7 @@ document.getElementById("chips").addEventListener("click", e => {
   if (!btn) return;
   activeCat = btn.dataset.cat;
   activeSub = "전체";
-  displayLimit = 30;
+  displayLimit = 20;
   setNavActive(activeCat === "hot" ? "home" : "");
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   renderSubchips();
@@ -3344,7 +3372,7 @@ document.getElementById("subchips").addEventListener("click", e => {
   const btn = e.target.closest(".subchip");
   if (!btn) return;
   activeSub = btn.dataset.sub;
-  displayLimit = 30;
+  displayLimit = 20;
   document.querySelectorAll(".subchip").forEach(c => c.classList.toggle("active", c === btn));
   render();
   triggerCatLive();
@@ -3692,7 +3720,7 @@ let loadingMore = false;
 async function loadNextInfinite() {
   if (loadingMore || activeCat === "fav") return;
   if (LIVE_ITEMS.length + ITEMS.length > displayLimit) {
-    displayLimit += 30;
+    displayLimit += 20;
     render();
     return;
   }
