@@ -988,7 +988,6 @@
       </div>
     </div>
     <div class="header-right">
-      <button id="alertHeadBtn" class="cmp-head-btn" type="button">🔔 0</button>
       <button id="cmpHeadBtn" class="cmp-head-btn" type="button">⚖️ 0/2</button>
       <button id="cartHeadBtn" class="cart-head-btn" type="button">🛒 0</button>
       <button id="themeToggle" class="theme-btn" type="button" title="테마 전환">☀️</button>
@@ -1034,16 +1033,9 @@
     <button class="budget-btn" id="budgetOpenBtn" type="button">💰 예산 설정 ▾</button>
   </div>
   <div class="grid" id="list"></div>
-  <section class="live-sec" id="liveSec">
-    <div class="sec-head">
-      <div class="sec-title" id="liveTitle">🌐 전체 쇼핑몰 실시간 검색</div>
-      <div class="sec-sub" id="liveStatus"></div>
-    </div>
-    <div class="grid" id="liveList"></div>
-    <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
-      <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;">➕ 상품 40개 더 불러오기</button>
-    </div>
-  </section>
+  <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
+    <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;">➕ 상품 40개 더 불러오기</button>
+  </div>
   <div class="toast" id="toast"></div>
 
   <div class="footer-bar">
@@ -1601,6 +1593,7 @@ window.openDetail = function(id) {
       <div class="chart-head"><span class="scrub-date">정가 → 오늘 최저가 (추정) · 드래그</span><strong class="scrub-price">${fmt(it.now)}</strong></div>
       ${makeAreaChart(it.history, "d-" + it.id)}
     </div>
+    ${makeTargetBox(it)}
     <div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:8px;">판매처 가격 비교 (${getMallList(it).length}곳) · 2026-12-06 기준</div>
     <div class="mall-list">
       ${getMallList(it).map((m, idx) => `
@@ -1735,9 +1728,24 @@ function render() {
 
   const cmpAnchor = compareIds.length === 1 ? ITEMS.find(x => x.id === compareIds[0]) : null;
   const hotCnt = filtered.filter(x => x.hot).length;
+  let combined = [...filtered];
+  if (activeCat !== "fav") {
+    const qRaw = document.getElementById("q").value.trim().toLowerCase();
+    let liveList = LIVE_ITEMS.filter(it => {
+      if (activeMinBudget > 0 && it.now < activeMinBudget) return false;
+      if (activeMaxBudget > 0 && it.now > activeMaxBudget) return false;
+      if (qRaw && !`${it.title} ${it.code} ${it.catLabel}`.toLowerCase().includes(qRaw)) return false;
+      return true;
+    });
+    if (sort === "low") liveList.sort((a, b) => a.now - b.now);
+    else if (sort === "high") liveList.sort((a, b) => b.now - a.now);
+    const seenIds = new Set(combined.map(x => x.id));
+    for (const x of liveList) if (!seenIds.has(x.id)) combined.push(x);
+  }
+  filtered = combined;
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
-  updateListMeta();
+  document.getElementById("listMetaText").innerHTML = `총 <strong>${filtered.length}</strong>개 · 주목 <strong>${hotCnt}</strong>개`;
 
   const bBtn = document.getElementById("budgetOpenBtn");
   if (activeMinBudget || activeMaxBudget) {
@@ -1808,7 +1816,6 @@ function render() {
             <div class="bar-fill" style="width:${ratio}%"></div>
             <div class="bar-pin" style="left:${ratio}%"></div>
           </div>
-          ${makeTargetBox(it)}
         </div>
         <div class="chart-wrap ${isOpen ? 'open' : ''}">
           <div class="chart-head">
@@ -2034,7 +2041,7 @@ document.getElementById("detailCloseBtn").addEventListener("click", () => detail
 detailModal.addEventListener("click", e => { if (e.target === detailModal) detailModal.classList.remove("open"); });
 
 const alertModal = document.getElementById("alertModal");
-document.getElementById("alertHeadBtn").addEventListener("click", () => { renderAlertUI(); alertModal.classList.add("open"); });
+document.getElementById("alertHeadBtn")?.addEventListener("click", () => { renderAlertUI(); alertModal.classList.add("open"); });
 document.getElementById("alertCloseBtn").addEventListener("click", () => alertModal.classList.remove("open"));
 alertModal.addEventListener("click", e => { if (e.target === alertModal) alertModal.classList.remove("open"); });
 
@@ -2069,7 +2076,7 @@ const CAT_QUERY_BASE = {
 
 function triggerCatLive() {
   if (activeCat === "fav") {
-    document.getElementById("liveSec").classList.remove("show");
+    LIVE_ITEMS = []; render();
     return;
   }
   if (activeCat === "all" || activeCat === "hot") {
@@ -2145,20 +2152,12 @@ function renderLiveCards() {
 }
 
 async function runLiveSearch(q, page = 1) {
-  const sec = document.getElementById("liveSec");
-  const titleEl = document.getElementById("liveTitle");
-  const statusEl = document.getElementById("liveStatus");
-  const grid = document.getElementById("liveList");
   const moreWrap = document.getElementById("liveMoreWrap");
-  if (!q) { sec.classList.remove("show"); return; }
+  if (!q) return;
   liveQuery = q;
   livePage = page;
-  sec.classList.add("show");
-  titleEl.textContent = `🌐 "${q}" 실시간 전체 상품`;
-  statusEl.textContent = page === 1 ? "불러오는 중..." : `${LIVE_ITEMS.length}개 + 더 불러오는 중...`;
   if (page === 1) {
     LIVE_ITEMS = [];
-    grid.innerHTML = "";
     moreWrap.style.display = "none";
   }
   try {
@@ -2169,13 +2168,10 @@ async function runLiveSearch(q, page = 1) {
     const newItems = Array.isArray(data.items) ? data.items : [];
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
     for (const x of newItems) if (!seen.has(x.id)) LIVE_ITEMS.push(x);
-    statusEl.textContent = `${LIVE_ITEMS.length}개 실시간 조회됨`;
     moreWrap.style.display = newItems.length >= 20 ? "block" : "none";
-    renderLiveCards();
-    updateListMeta();
+    render();
   } catch (err) {
-    statusEl.textContent = "서버 연결 필요";
-    if (page === 1) grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px 0;font-size:12.5px;">실시간 전체 검색은 Vercel 웹 주소에서 작동해요.</div>`;
+    // offline fallback
   }
 }
 
