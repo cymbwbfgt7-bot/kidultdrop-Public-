@@ -3838,21 +3838,23 @@ async function runLiveMultiSearch(queries, hint) {
   let added = 0;
   await Promise.all(
     list.map(async (q) => {
-      await Promise.all([1, 2].map(async (pg) => {
-        try {
-          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}`);
-          if (!r.ok) return;
-          const data = await r.json();
-          if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
-          for (const x of data.items) {
-            if (!normalizeLiveItem(x, hint)) continue;
-            const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
-            if (seen.has(x.id) || seen.has(tkey)) continue;
-            seen.add(x.id); seen.add(tkey); LIVE_ITEMS.push(x); added++;
-          }
-          scheduleRender();
-        } catch {}
-      });
+      await Promise.all(
+        [1, 2].map(async (pg) => {
+          try {
+            const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}`);
+            if (!r.ok) return;
+            const data = await r.json();
+            if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
+            for (const x of data.items) {
+              if (!normalizeLiveItem(x, hint)) continue;
+              const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
+              if (seen.has(x.id) || seen.has(tkey)) continue;
+              seen.add(x.id); seen.add(tkey); LIVE_ITEMS.push(x); added++;
+            }
+            scheduleRender();
+          } catch {}
+        })
+      );
     })
   );
   moreWrap.style.display = added >= 15 ? "block" : "none";
