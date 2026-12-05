@@ -34,7 +34,7 @@ export default async function handler(req, res) {
 
     // Extract only real direct product post links (bridgePageLink -> exact seller product page)
     const normalized = html.replace(/\\"/g, '"').replace(/\\u0026/g, "&");
-    const offerRe = /"shopName":"([^"]+)","deliveryText":"([^"]*)","plno":"([^"]*)","price":(\d+)[\s\S]{0,450}?"bridgePageLink":"(https:\/\/www\.enuri\.com\/move\/Redirect\.jsp[^"]+)"/g;
+    const offerRe = /"shopName":"([^"]+)","deliveryText":"([^"]*)","plno":"([^"]*)","price":(\d+)[\s\S]{0,1000}?"bridgePageLink":"(https:\/\/www\.enuri\.com\/move\/Redirect\.jsp[^"]+)"/g;
     let m;
     while ((m = offerRe.exec(normalized)) !== null) {
       const mallName = m[1].trim();

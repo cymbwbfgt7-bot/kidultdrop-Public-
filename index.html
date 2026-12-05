@@ -843,11 +843,11 @@
   .modal {
     width: 100%;
     max-width: 680px;
-    max-height: 85vh;
+    max-height: 86dvh;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px 18px 0 0;
-    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    padding: 0 16px calc(24px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -857,19 +857,25 @@
     will-change: transform;
   }
   .modal-head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 12px;
+    padding: 16px 0 12px;
     gap: 8px;
   }
   .modal-head h3 { margin: 0; font-size: 16px; font-weight: 800; line-height: 1.35; }
   .modal-close {
+    flex-shrink: 0;
     border: none;
     background: var(--surface-2);
     color: var(--text);
-    padding: 6px 12px;
+    padding: 8px 14px;
+    min-height: 36px;
     border-radius: 8px;
     font-weight: 700;
     cursor: pointer;
