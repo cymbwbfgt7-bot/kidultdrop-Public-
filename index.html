@@ -2640,6 +2640,17 @@ window.openLegalModal = function(kind) {
           <div style="font-size:13px;color:var(--text-2);line-height:1.5;">
             로그인하면 <strong>찜 목록·목표가 알림</strong>이 다른 기기에서도 그대로 이어지고, 가격 하락 시 이메일 알림을 받을 수 있어요.
           </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" id="sbGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#111;font-size:13px;font-weight:700;cursor:pointer;">
+              <span style="font-weight:900;color:#4285F4;">G</span> Google
+            </button>
+            <button type="button" id="sbAppleBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:#000;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">
+               Apple
+            </button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub);">
+            <span style="flex:1;height:1px;background:var(--border);"></span>또는 아이디·이메일로 계속<span style="flex:1;height:1px;background:var(--border);"></span>
+          </div>
           ${isSignup ? `<input id="sbUser" type="text" autocomplete="username" placeholder="아이디 (영문·숫자 3~20자)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
           <input id="sbEmail" type="${isSignup ? 'email' : 'text'}" autocomplete="${isSignup ? 'email' : 'username'}" placeholder="${isSignup ? '이메일 주소 (알림·비밀번호 찾기용)' : '아이디 또는 이메일'}" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
           <input id="sbPass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="비밀번호 (6자 이상)" style="padding:12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:14px;" />
@@ -2653,6 +2664,12 @@ window.openLegalModal = function(kind) {
         `;
         document.getElementById("tabLogin").onclick = () => { authMode = "login"; renderAuthForm(); };
         document.getElementById("tabSignup").onclick = () => { authMode = "signup"; renderAuthForm(); };
+        const startOAuth = (provider) => {
+          const redir = encodeURIComponent(location.origin + location.pathname);
+          location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${redir}`;
+        };
+        document.getElementById("sbGoogleBtn").onclick = () => startOAuth("google");
+        document.getElementById("sbAppleBtn").onclick = () => startOAuth("apple");
         const msgEl = document.getElementById("sbMsg");
         const getCreds = () => ({
           username: (document.getElementById("sbUser")?.value || "").trim().toLowerCase(),
