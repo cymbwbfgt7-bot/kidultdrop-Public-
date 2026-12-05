@@ -2644,14 +2644,8 @@ window.openLegalModal = function(kind) {
             <button type="button" id="sbKakaoBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:none;background:#FEE500;color:#191919;font-size:13px;font-weight:800;cursor:pointer;">
               💬 카카오
             </button>
-            <button type="button" id="sbNaverBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:none;background:#03C75A;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">
-              <span style="font-weight:900;">N</span> 네이버
-            </button>
             <button type="button" id="sbGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:#fff;color:#111;font-size:13px;font-weight:700;cursor:pointer;">
               <span style="font-weight:900;color:#4285F4;">G</span> Google
-            </button>
-            <button type="button" id="sbAppleBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:#000;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">
-               Apple
             </button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--sub);">
@@ -2675,12 +2669,7 @@ window.openLegalModal = function(kind) {
           location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${redir}`;
         };
         document.getElementById("sbKakaoBtn").onclick = () => startOAuth("kakao");
-        document.getElementById("sbNaverBtn").onclick = () => {
-          msgEl.style.color = "var(--accent)";
-          msgEl.textContent = "네이버 로그인은 네이버 개발자 앱 키 연결 후 바로 열려요!";
-        };
         document.getElementById("sbGoogleBtn").onclick = () => startOAuth("google");
-        document.getElementById("sbAppleBtn").onclick = () => startOAuth("apple");
         const msgEl = document.getElementById("sbMsg");
         const getCreds = () => ({
           username: (document.getElementById("sbUser")?.value || "").trim().toLowerCase(),
