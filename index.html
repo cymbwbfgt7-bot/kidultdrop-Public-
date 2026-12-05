@@ -990,16 +990,16 @@
     <div class="subchips" id="subchips"></div>
   </div>
 
-  <div class="list-meta" style="gap:8px;flex-wrap:wrap;">
-    <div id="sortPills" style="display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;">
-      <button class="sort-pill" data-sort="hot" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap;">할인율순</button>
-      <button class="sort-pill" data-sort="low" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap;">낮은가격순</button>
-      <button class="sort-pill" data-sort="high" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;white-space:nowrap;">높은가격순</button>
+  <div class="list-meta" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
+    <div id="sortPills" style="display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px;flex-shrink:0;">
+      <button class="sort-pill" data-sort="hot" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:5px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">할인율</button>
+      <button class="sort-pill" data-sort="low" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:5px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">낮은가격</button>
+      <button class="sort-pill" data-sort="high" type="button" style="border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:5px 7px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">높은가격</button>
     </div>
     <span id="listMetaText" style="display:none;"></span>
-    <div style="display:flex;align-items:center;gap:6px;margin-left:auto;">
-      <button class="budget-btn" id="favFilterBtn" type="button">⭐ 찜</button>
-      <button class="budget-btn" id="budgetOpenBtn" type="button">💰 예산 설정 ▾</button>
+    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+      <button class="budget-btn" id="favFilterBtn" type="button" style="padding:6px 9px;font-size:11px;">⭐ 찜</button>
+      <button class="budget-btn" id="budgetOpenBtn" type="button" style="padding:6px 9px;font-size:11px;">💰 예산 ▾</button>
     </div>
   </div>
   <div class="grid" id="list"></div>
@@ -1718,31 +1718,28 @@ function render() {
     const hotBonus = it.hot ? 12 : 0;
     return disc * 1.6 + malls * 2.5 + hotBonus + it._jitter;
   };
-  filtered.sort((a, b) => {
-    if (sortMode === "hot") return (1 - b.now / b.orig) - (1 - a.now / a.orig);
-    if (sortMode === "low") return a.now - b.now;
-    if (sortMode === "high") return b.now - a.now;
-    return popScore(b) - popScore(a);
-  });
-
-  const cmpAnchor = compareIds.length === 1 ? ITEMS.find(x => x.id === compareIds[0]) : null;
+  const cmpAnchor = compareIds.length === 1 ? findItem(compareIds[0]) : null;
   const hotCnt = filtered.filter(x => x.hot).length;
   let combined = [...filtered];
   if (activeCat !== "fav") {
     const qRaw = document.getElementById("q").value.trim().toLowerCase();
-    let liveList = LIVE_ITEMS.filter(it => {
+    const liveList = LIVE_ITEMS.filter(it => {
       if (activeMinBudget > 0 && it.now < activeMinBudget) return false;
       if (activeMaxBudget > 0 && it.now > activeMaxBudget) return false;
       if (qRaw && !`${it.title} ${it.code} ${it.catLabel}`.toLowerCase().includes(qRaw)) return false;
       return true;
     });
-    if (sort === "hot") liveList.sort((a, b) => (1 - b.now / b.orig) - (1 - a.now / a.orig));
-    else if (sort === "low") liveList.sort((a, b) => a.now - b.now);
-    else if (sort === "high") liveList.sort((a, b) => b.now - a.now);
-    else liveList.sort((a, b) => popScore(b) - popScore(a));
     const seenIds = new Set(combined.map(x => x.id));
     for (const x of liveList) if (!seenIds.has(x.id)) combined.push(x);
   }
+  combined.sort((a, b) => {
+    const discA = a.orig > a.now ? (1 - a.now / a.orig) : 0;
+    const discB = b.orig > b.now ? (1 - b.now / b.orig) : 0;
+    if (sortMode === "hot") return discB - discA;
+    if (sortMode === "low") return a.now - b.now;
+    if (sortMode === "high") return b.now - a.now;
+    return popScore(b) - popScore(a);
+  });
   filtered = combined;
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
