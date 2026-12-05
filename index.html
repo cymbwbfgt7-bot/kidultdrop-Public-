@@ -834,6 +834,7 @@
   .modal-bg {
     position: fixed;
     inset: 0;
+    height: 100dvh;
     background: rgba(0, 0, 0, 0.68);
     display: none;
     align-items: flex-end;
@@ -1326,7 +1327,7 @@
     flex-shrink: 0;
   }
   .me-name { font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .me-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
   .me-auth-btn {
     flex-shrink: 0;
     border: 1px solid var(--line);
@@ -1560,6 +1561,10 @@
   .modal-head { padding: 12px 0 11px; }
   .modal-head h2, .modal-head h3 { font-size: 15px; letter-spacing: -0.02em; }
   .modal-close { background: var(--surface-2); border-radius: 999px; font-size: 12px; padding: 8px 13px; min-height: 34px; }
+  @media (max-width: 560px) {
+    /* 모바일 Safari 하단 툴바에 내용이 가리지 않도록 바닥 여백을 넉넉히 둡니다. */
+    .modal { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  }
   .detail-title { font-size: 15px; font-weight: 700; }
   .gauge-box, .target-box, .me-card { border-radius: 14px; }
   .mall-row {
