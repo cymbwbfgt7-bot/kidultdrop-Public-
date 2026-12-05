@@ -72,7 +72,7 @@
   .wrap {
     max-width: 960px;
     margin: 0 auto;
-    padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
+    padding: 14px 14px calc(92px + env(safe-area-inset-bottom));
   }
   header {
     display: flex;
@@ -82,14 +82,13 @@
     margin-bottom: 14px;
   }
   @media (max-width: 520px) {
-    .logo { width: 34px; height: 34px; border-radius: 9px; }
-    .logo svg { width: 28px; height: 28px; }
+    .logo { width: 32px; height: 32px; border-radius: 9px; }
+    .logo svg { width: 26px; height: 26px; }
     .brand { gap: 8px; }
-    .brand h1 { font-size: 14px; }
-    .brand h1 span { font-size: 9px; padding: 1px 5px; }
+    .brand h1 { font-size: 15px; letter-spacing: -0.03em; }
     .brand p { display: none; }
-    .header-right { gap: 4px; }
-    .theme-btn, .cart-head-btn, .cmp-head-btn { height: 30px; padding: 0 7px; font-size: 11px; border-radius: 8px; }
+    .header-right { gap: 6px; }
+    .theme-btn, .cart-head-btn, .cmp-head-btn { height: 32px; padding: 0 10px; font-size: 11.5px; border-radius: 9px; }
   }
   .brand {
     display: flex;
@@ -857,7 +856,7 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px 18px 0 0;
-    padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+    padding: 0 14px calc(24px + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -967,13 +966,13 @@
     <div class="brand">
       <div class="logo" aria-label="KIDULT DROP"><svg viewBox="0 0 120 120" width="34" height="34" style="display:block;"><defs><linearGradient id="rA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff6b2b"/><stop offset="100%" stop-color="#e50914"/></linearGradient><linearGradient id="rB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9a3c"/><stop offset="100%" stop-color="#ff4d00"/></linearGradient><linearGradient id="rC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3d00"/><stop offset="100%" stop-color="#9e1100"/></linearGradient></defs><path d="M18 22 H34 V98 H18 Z" fill="url(#rC)"/><path d="M34 64 L66 22 H84 L46 70 Z" fill="url(#rB)"/><path d="M34 55 L69 98 H51 L25 65 Z" fill="url(#rA)"/><path d="M34 55 L46 70 L34 78 Z" fill="#000" fill-opacity="0.35"/><path d="M74 35 H88 C99 35 105 43 105 60 C105 77 99 85 88 85 H74 V73 H87 C91 73 93 69 93 60 C93 51 91 47 87 47 H74 Z" fill="#fff"/></svg></div>
       <div>
-        <h1>KIDULT DROP <span>PRO</span></h1>
+        <h1>KIDULT DROP</h1>
         <p>레고 · 컴퓨터 · 태블릿 · TV · 게임 · 피규어</p>
       </div>
     </div>
     <div class="header-right">
       <button id="authHeadBtn" class="cmp-head-btn" type="button" onclick="openAuthModal()">로그인</button>
-      <button id="cmpHeadBtn" class="cmp-head-btn" type="button">⚖️ 0/2</button>
+      <button id="cmpHeadBtn" class="cmp-head-btn" type="button" style="display:none;">⚖️ 0/2</button>
       <button id="cartHeadBtn" class="cart-head-btn" type="button">🛒 0</button>
       <button id="themeToggle" class="theme-btn" type="button" title="테마 전환">☀️</button>
     </div>
@@ -1548,6 +1547,7 @@ function renderCmpBtn() {
   const btn = document.getElementById("cmpHeadBtn");
   btn.textContent = `⚖️ ${compareIds.length}/2`;
   btn.classList.toggle("has", compareIds.length > 0);
+  btn.style.display = compareIds.length > 0 ? "inline-flex" : "none";
 }
 
 let LIVE_ITEMS = [];
