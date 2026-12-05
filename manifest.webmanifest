@@ -1,7 +1,7 @@
 {
-  "name": "KIDULT DROP · 키덜트 최저가 트래커",
+  "name": "KIDULT DROP · 레고 · 컴퓨터 · 피규어 최저가",
   "short_name": "KIDULT DROP",
-  "description": "레고·게임·PC·태블릿·TV·피규어 실시간 최저가 비교와 목표가 알림",
+  "description": "레고 · 컴퓨터 · 피규어 최저가 검색. 몰별 배송비 포함 최저가 비교와 목표가 알림.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": ".",
