@@ -78,13 +78,18 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 18px;
+    gap: 8px;
+    margin-bottom: 14px;
   }
-  @media (max-width: 560px) {
-    .brand { flex: 1 1 100%; }
-    .header-right { width: 100%; justify-content: flex-end; }
+  @media (max-width: 520px) {
+    .logo { width: 34px; height: 34px; border-radius: 9px; }
+    .logo svg { width: 28px; height: 28px; }
+    .brand { gap: 8px; }
+    .brand h1 { font-size: 14px; }
+    .brand h1 span { font-size: 9px; padding: 1px 5px; }
+    .brand p { display: none; }
+    .header-right { gap: 4px; }
+    .theme-btn, .cart-head-btn, .cmp-head-btn { height: 30px; padding: 0 7px; font-size: 11px; border-radius: 8px; }
   }
   .brand {
     display: flex;
@@ -967,7 +972,7 @@
       </div>
     </div>
     <div class="header-right">
-      <button id="authHeadBtn" class="cmp-head-btn" type="button" onclick="openAuthModal()">👤 로그인</button>
+      <button id="authHeadBtn" class="cmp-head-btn" type="button" onclick="openAuthModal()">로그인</button>
       <button id="cmpHeadBtn" class="cmp-head-btn" type="button">⚖️ 0/2</button>
       <button id="cartHeadBtn" class="cart-head-btn" type="button">🛒 0</button>
       <button id="themeToggle" class="theme-btn" type="button" title="테마 전환">☀️</button>
@@ -2473,10 +2478,10 @@ window.openLegalModal = function(kind) {
     if (!btn) return;
     if (window.sbUser && window.sbUser.email) {
       const nick = window.sbUser.email.split("@")[0].slice(0, 8);
-      btn.textContent = "👤 " + nick;
+      btn.textContent = nick;
       btn.style.borderColor = "var(--accent)";
     } else {
-      btn.textContent = "👤 로그인";
+      btn.textContent = "로그인";
       btn.style.borderColor = "";
     }
   }
