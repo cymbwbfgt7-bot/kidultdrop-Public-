@@ -2094,10 +2094,19 @@ function mallFee(text) {
 }
 
 function getBuySignal(it) {
-  // 판매처 평균가 대비 현재 최저가가 얼마나 싼지로 판단 (실측 판매처 가격 기준)
-  const malls = (it.malls && it.malls.length) ? it.malls : [{ price: it.now }, { price: it.avg }];
+  const now = Number(it.now) || 0;
+  const low = Number(it.low) || now;
+  const high = Number(it.high) || 0;
+  // 판매처 최저~최고 범위에서 지금 가격이 어디쯤인지로 판단 (실측 판매처 가격 기준)
+  if (high > low) {
+    const pos = (now - low) / (high - low);
+    if (pos <= 0.08) return { cls: "sig-buy", label: "🟢 최저가" };
+    if (pos <= 0.4) return { cls: "sig-ok", label: "🔵 최저가 근접" };
+    return { cls: "sig-wait", label: "🟡 고가 수준" };
+  }
+  const malls = (it.malls && it.malls.length) ? it.malls : [{ price: now }, { price: Number(it.avg) || now }];
   const avg = malls.reduce((s, m) => s + m.price, 0) / malls.length;
-  const gap = (avg - it.now) / avg;
+  const gap = avg > 0 ? (avg - now) / avg : 0;
   if (gap >= 0.08) return { cls: "sig-buy", label: "🟢 지금 구매" };
   if (gap >= 0.02) return { cls: "sig-ok", label: "🔵 적정가" };
   return { cls: "sig-wait", label: "🟡 몰별 차이 적음" };
@@ -2349,7 +2358,7 @@ window.openDetail = function (id) {
   rememberItem(it);
   const isLive = String(id).startsWith("live-");
   const sku = isLive ? String(id).replace(/^live-/, "") : "";
-  const pct = it.orig > it.now ? Math.round((1 - it.now / it.orig) * 100) : 0;
+  const pct = (it.orig > it.now && it.orig <= it.now * 1.6) ? Math.round((1 - it.now / it.orig) * 100) : 0;
   const sig = getBuySignal(it);
   const lowV = Math.min(Number(it.low) || it.now, it.now);
   const highV = Math.max(Number(it.high) || it.now, it.now);
@@ -2552,7 +2561,9 @@ window.toggleCompare = function(id) {
 function cardHtml(it) {
   const now = Number(it.now) || 0;
   const orig = Number(it.orig) || 0;
-  const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
+  // 실시간 상품의 최고 호가는 실제 정가가 아니므로, 60% 같은 과장 할인율은 표시하지 않는다.
+  const plausible = orig > now && orig <= now * 1.6;
+  const pct = plausible ? Math.round((1 - now / orig) * 100) : 0;
   const fav = isFaved(it.id);
   const target = targetOf(it.id);
   const hit = target > 0 && now <= target;
@@ -3109,10 +3120,9 @@ function normalizeLiveItem(x) {
   if (!Number(x.now) || Number(x.now) <= 0) return false;
   if (isJunkAccessory(x)) return false;
   const now = Number(x.now);
-  // 판매처 최고가(high)는 실제 값으로 두고, 카드에 보이는 정가(orig)는 과장된 호가를 잘라 참고가로 쓴다.
+  // 판매처 최고가(high)만 실제 값으로 쓰고, 과장된 호가를 '정가'처럼 보여 주지 않는다.
   if (!Number(x.high) || Number(x.high) < now) x.high = Math.max(Number(x.orig) || 0, now);
-  const cap = Math.round(now * 1.25);
-  if (!Number(x.orig) || Number(x.orig) <= now || Number(x.orig) > cap) x.orig = cap;
+  x.orig = Number(x.orig) > now ? Number(x.orig) : now;
   if (!Number(x.low) || Number(x.low) > now) x.low = now;
   if (!Number(x.avg)) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
   if (!Array.isArray(x.history) || x.history.length < 3) x.history = [Number(x.high), Number(x.avg), now];
