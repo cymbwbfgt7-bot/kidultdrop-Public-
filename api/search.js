@@ -47,8 +47,8 @@ async function fromEnuri(q, page) {
       const offers = it.offers || {};
       const low = Number(offers.lowPrice) || 0;
       const rawHigh = Number(offers.highPrice) || low;
-      // 최저가의 1.5배를 넘는 고점은 단종·웃돈 호가로 보고 평균/할인율에서 제외합니다.
-      const high = rawHigh > low * 1.5 ? low : rawHigh;
+      // 최저가의 1.35배를 넘는 고점은 단종·웃돈 호가로 보고 버립니다.
+      const high = rawHigh > low * 1.35 ? low : rawHigh;
       const sku = String(it.sku || "");
       const title = clean(it.name);
       if (!title || !low) return null;
@@ -81,7 +81,7 @@ async function fromEnuri(q, page) {
           ["원본 카탈로그", it.url || target]
         ],
         now: low,
-        orig: high > low ? high : low,
+        orig: low,
         low,
         high: high > low ? high : low,
         avg: Math.round((low + (high > low ? high : low)) / 2),
@@ -161,6 +161,8 @@ function isKnockoff(title) {
   return false;
 }
 
+const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
@@ -191,7 +193,7 @@ export default async function handler(req, res) {
   const items = [];
   for (const x of figureItems.concat(enuriItems)) {
     const key = String(x.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
-    if (!key || seen.has(key) || isKnockoff(x.title)) continue;
+    if (!key || seen.has(key) || isKnockoff(x.title) || FANDOM_BLOCK_RE.test(String(x.title || ""))) continue;
     seen.add(key);
     items.push(x);
   }

@@ -2679,6 +2679,8 @@ const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이�
 // 남성 키덜트 취향이 아닌 아이돌·저연령 팬덤 굿즈는 인기순에서 강하게 후순위로 보냅니다.
 const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
 const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니케|봇치|귀멸|주술회전|진격의\s*거인|메탈\s*빌드|메탈빌드|핫토이|레고\s*스타워즈|RTX|올레드|스위치\s*2/i;
+// 아이돌·유아 팬덤 굿즈는 인기순뿐 아니라 목록에서도 제외합니다.
+const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
 
 function popRank(it) {
   const now = Number(it.now) || 0;
@@ -2986,7 +2988,7 @@ function safePriceFields(it) {
   if (!low) low = now;
   let high = Number(it.high) || low;
   let avg = Number(it.avg) || 0;
-  const cap = low * 1.5;
+  const cap = low * 1.35;
   if (high > cap) high = low;
   if (!avg || avg > cap || avg < low) avg = Math.round((low + high) / 2);
   return { low, high: Math.max(high, low), avg };
@@ -3030,7 +3032,7 @@ function priceStats(it) {
     excluded += working.length - kept.length;
     working = kept;
   }
-  const median = medianOf(working) || now;
+  const median = source === "malls" ? (medianOf(working) || now) : now;
   return { median, low: prices[0], high: prices[n - 1], count: n, excluded, source };
 }
 
@@ -3097,6 +3099,7 @@ function isJunkAccessory(it) {
   const title = String(it.title || "");
   if (!title.trim() || now <= 0) return true;
   if (isKnockoffTitle(title)) return true;
+  if (FANDOM_BLOCK_RE.test(title)) return true;
   if (isBaitPrice(now)) return true;
   if (now < 5000) return true;
   // 공구·도색·소모품은 가격과 무관하게 제외합니다.
@@ -3584,7 +3587,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
     const clean = merged.filter((x) => {
       const t = String(x.title || "");
       const p = Number(x.price) || 0;
-      if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t)) return false;
+      if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || FANDOM_BLOCK_RE.test(t)) return false;
       if (extraNoise && extraNoise.test(t)) return false;
       if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
       if (!freeQuery && !usedTitleMatch(t)) return false;
@@ -4110,9 +4113,10 @@ function render() {
     if (!it || !it.id) return false;
     const now = Number(it.now) || 0;
     if (activeCat === "fav" && !isFaved(it.id)) return false;
-    const matchCat =
+  const matchCat =
       activeCat === "all" ||
       (activeCat === "fav" ? true : activeCat === "hot" ? !!it.hot : it.cat === activeCat);
+    if (FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
     const matchSub = !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     const matchQ = !q || hay.includes(q);
@@ -5067,9 +5071,10 @@ function normalizeLiveItem(x, hint) {
   if (!Number(x.low) || Number(x.low) > now) x.low = now;
   if (!Number(x.avg)) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
   // 최저가의 1.5배를 넘는 고점·정가는 단종/웃돈 호가로 보고 지표에서 제외합니다.
-  if (Number(x.high) > now * 1.5) x.high = now;
-  if (Number(x.orig) > now * 1.5) x.orig = now;
-  if (Number(x.avg) > now * 1.5 || Number(x.avg) < now) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
+  if (Number(x.high) > now * 1.35) x.high = now;
+  // 정가(orig)는 에누리 고점을 그대로 쓰지 않습니다: 1.25배 고정 할인율이 생기지 않게 now로 둡니다.
+  if (x.isLive) x.orig = now;
+  if (Number(x.avg) > now * 1.35 || Number(x.avg) < now) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
   if (!Array.isArray(x.history) || x.history.length < 3) x.history = [Number(x.high), Number(x.avg), now];
   // 카드 태그 줄이 길어지지 않게 브랜드명과 판매처 수만 남긴다.
   if (x.catLabel) x.catLabel = String(x.catLabel).split(" · ")[0];
