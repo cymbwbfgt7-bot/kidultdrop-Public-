@@ -17,6 +17,163 @@
 <link rel="apple-touch-icon" href="icon.svg" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <title>KIDULT DROP · 레고 · 컴퓨터 · 피규어 최저가</title>
+<!-- 방문자 분석: 익명 세션 ID만 사용, 개인정보·IP 수집 없음 -->
+<script>
+(function () {
+  "use strict";
+  var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
+  var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
+  var TABLE = SB_URL + "/rest/v1/site_events";
+  var PREFIX = "kd_sid_";
+
+  function kstDay() {
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  function rnd() {
+    try {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+    } catch (e) {}
+    return Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+  }
+  function sessionId() {
+    var key = PREFIX + kstDay();
+    var id = "";
+    try {
+      id = localStorage.getItem(key) || "";
+      if (!id) {
+        id = rnd();
+        localStorage.setItem(key, id);
+        for (var i = localStorage.length - 1; i >= 0; i--) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf(PREFIX) === 0 && k < key) localStorage.removeItem(k);
+        }
+      }
+    } catch (e) {
+      if (!window.__kdSid) window.__kdSid = rnd();
+      id = window.__kdSid;
+    }
+    return id;
+  }
+
+  var MALLS = [
+    [/(^|\.)coupang\.com$/, "쿠팡"],
+    [/(^|\.)smartstore\.naver\.com$/, "네이버 스마트스토어"],
+    [/(^|\.)naver\.com$/, "네이버"],
+    [/(^|\.)gmarket\.co\.kr$/, "G마켓"],
+    [/(^|\.)auction\.co\.kr$/, "옥션"],
+    [/(^|\.)11st\.co\.kr$/, "11번가"],
+    [/(^|\.)lotteon\.com$/, "롯데ON"],
+    [/(^|\.)lottemart\.com$/, "롯데마트"],
+    [/(^|\.)ssg\.com$/, "SSG"],
+    [/(^|\.)lego\.com$/, "레고 공식몰"],
+    [/(^|\.)compuzone\.co\.kr$/, "컴퓨존"],
+    [/(^|\.)danawa\.com$/, "다나와"]
+  ];
+  function parse(href) {
+    try {
+      var u = new URL(href, location.href);
+      if (/(^|\.)lpweb\.kr$/.test(u.hostname)) {
+        var tu = u.searchParams.get("tu");
+        if (tu) return new URL(tu);
+      }
+      return u;
+    } catch (e) { return null; }
+  }
+  function mallOf(u) {
+    if (!u) return "";
+    for (var i = 0; i < MALLS.length; i++) if (MALLS[i][0].test(u.hostname)) return MALLS[i][1];
+    return u.hostname.replace(/^www\./, "");
+  }
+  function clip(s, n) {
+    s = String(s == null ? "" : s);
+    return s.length > n ? s.slice(0, n) : s;
+  }
+
+  function track(type, data) {
+    try {
+      var row = {
+        event_type: type,
+        session_id: sessionId(),
+        referrer: type === "pageview" ? clip(document.referrer, 400) : null,
+        page_path: clip(location.pathname || "/", 300),
+        meta: data || null
+      };
+      fetch(TABLE, {
+        method: "POST",
+        keepalive: true,
+        headers: {
+          "apikey": SB_KEY,
+          "Authorization": "Bearer " + SB_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify(row)
+      }).catch(function () {});
+      if (window.gtag) {
+        try {
+          var d = data || {};
+          if (type === "outbound_click") {
+            gtag("event", "outbound_click", { product_name: d.product || "", mall_name: d.mall || "", link_domain: d.target_host || "" });
+          } else if (type === "item_view") {
+            gtag("event", "view_item", { item_name: d.product || "", item_id: String(d.id || ""), value: Number(d.price) || 0, currency: "KRW" });
+          } else if (type === "search") {
+            gtag("event", "search", { search_term: d.q || "", category: d.cat || "" });
+          }
+        } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  window.kdTrack = track;
+
+  function pick(el, attr) {
+    var node = el && el.closest ? el.closest("[" + attr + "]") : null;
+    return node ? (node.getAttribute(attr) || "") : "";
+  }
+
+  document.addEventListener("click", function (ev) {
+    try {
+      var t = ev.target;
+      var a = t && t.closest ? t.closest("a[href]") : null;
+      if (!a) return;
+      var href = a.getAttribute("href") || "";
+      if (!/^https?:/i.test(href)) return;
+      var u = parse(href);
+      if (!u) return;
+      if (u.hostname === location.hostname) return;
+      track("outbound_click", {
+        product: clip(pick(a, "data-track-product"), 160),
+        mall: clip(a.getAttribute("data-track-mall") || mallOf(u), 40),
+        target_host: clip(u.hostname, 80),
+        href: clip(u.href, 300)
+      });
+    } catch (e) {}
+  }, true);
+
+  function pageview() {
+    track("pageview", {
+      w: window.innerWidth || 0,
+      h: window.innerHeight || 0,
+      lang: navigator.language || "",
+      v: 1
+    });
+  }
+  if (document.readyState === "complete") {
+    setTimeout(pageview, 0);
+  } else {
+    window.addEventListener("load", function () {
+      setTimeout(pageview, 0);
+    }, { once: true });
+  }
+})();
+</script>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1B7Z01L1RX"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag() { dataLayer.push(arguments); }
+gtag("js", new Date());
+gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
+</script>
 <style>
   :root {
     --bg: #171921;
@@ -2735,7 +2892,7 @@ function renderCartUI() {
           <div class="cart-item-price">${fmt(it.now)}${discountInfo(it).base === "orig" ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
         </div>
         <div class="cart-item-acts">
-          <a class="cart-link" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url))}" target="_blank" rel="noopener">구매</a>
+          <a class="cart-link" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url))}" data-track-product="${esc(it.title)}" data-track-mall="장바구니" target="_blank" rel="noopener">구매</a>
           <button class="cart-del" type="button" onclick="toggleCart('${jsq(it.id)}')">삭제</button>
         </div>
       </div>
@@ -2795,7 +2952,7 @@ function mallRowHtml(m, idx) {
     ? (fee > 0 ? `${m.delivery} · 총액 기준` : m.delivery)
     : (fee > 0 ? "배송비 별도" : "배송비 포함");
   return `
-    <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" target="_blank" rel="noopener">
+    <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" data-track-mall="${esc(m.name)}" target="_blank" rel="noopener">
       <span class="mall-meta">
         <span class="mall-name">${best ? icon("trophy", 13) : ""}${esc(m.name)}</span>
         <span class="mall-ship">${esc(ship)}</span>
@@ -2814,6 +2971,10 @@ window.openDetail = function (id) {
   const it = findItem(id);
   if (!it) { showToast("상품 정보를 찾을 수 없습니다"); return; }
   rememberItem(it);
+  if (window.kdTrack) {
+    try { kdTrack("item_view", { product: String(it.title || "").slice(0, 160), id: String(it.id), price: Number(it.now) || 0, cat: String(it.catLabel || "").slice(0, 40) });
+    } catch (e) {}
+  }
   const isLive = String(id).startsWith("live-");
   const sku = isLive ? String(id).replace(/^live-/, "") : "";
   const deal = discountInfo(it);
@@ -2871,10 +3032,10 @@ window.openDetail = function (id) {
 
     <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가 비교</span><span>배송비 포함 총액순</span></div>
     <div id="detailMallHead" style="font-size:11.5px;font-weight:700;color:var(--muted);">${isLive ? "실시간 판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳 · 배송비 포함 총액순`}</div>
-    <div id="detailMallList" class="mall-list">${detailMallInitialHtml(it, isLive)}</div>
+    <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
 
     <div class="detail-cta">
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" target="_blank" rel="noopener"><span>최저가 바로가기</span>${icon("arrowRight", 18)}</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" data-track-product="${esc(it.title)}" data-track-mall="최저가 바로가기" target="_blank" rel="noopener"><span>최저가 바로가기</span>${icon("arrowRight", 18)}</a>
       <div class="detail-actions">
         <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
@@ -2976,7 +3137,7 @@ window.openCompareModal = function() {
     </table>
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button class="btn" style="flex:1;" onclick="clearCompare()">전체 초기화</button>
-      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", a.now <= b.now ? (a.sourceUrl || a.url) : (b.sourceUrl || b.url)))}" target="_blank" rel="noopener">${a.now <= b.now ? '더 싼 A 상품 구매' : '더 싼 B 상품 구매'}</a>
+      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", a.now <= b.now ? (a.sourceUrl || a.url) : (b.sourceUrl || b.url)))}" data-track-product="${esc((a.now <= b.now ? a : b).title)}" data-track-mall="비교 구매" target="_blank" rel="noopener">${a.now <= b.now ? '더 싼 A 상품 구매' : '더 싼 B 상품 구매'}</a>
     </div>
   `;
   document.getElementById("cmpModal").classList.add("open");
@@ -3826,6 +3987,10 @@ async function loadHomeMix() {
 async function runLiveMultiSearch(queries, hint) {
   const list = (Array.isArray(queries) ? queries : [queries]).map(q => String(q || "").trim()).filter(Boolean);
   if (!list.length) return;
+  if (window.kdTrack) {
+    try { kdTrack("search", { q: list.join(" | ").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: "category" });
+    } catch (e) {}
+  }
   const myToken = ++activeReqToken;
   const moreWrap = document.getElementById("liveMoreWrap");
   const cacheKey = "multi:" + list.join("|");
@@ -3871,6 +4036,10 @@ async function runLiveMultiSearch(queries, hint) {
 }
 
 async function runLiveSearch(q, page = 1, hint = null) {
+  if (page === 1 && window.kdTrack) {
+    try { kdTrack("search", { q: String(q || "").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: hint ? "category" : "query" });
+    } catch (e) {}
+  }
   const myToken = page === 1 ? ++activeReqToken : activeReqToken;
   const liveHint = hint || null;
   const moreWrap = document.getElementById("liveMoreWrap");
@@ -4062,9 +4231,9 @@ window.openLegalModal = function(kind) {
   } else {
     titleEl.textContent = "개인정보처리방침";
     bodyEl.textContent =
-      "1. 수집하는 개인정보: KIDULT DROP은 별도의 회원가입이나 로그인 없이 이용 가능하며, 이름·전화번호·이메일 등 개인식별정보를 서버에 수집·저장하지 않습니다.\n\n" +
-      "2. 브라우저 로컬 저장소(localStorage): 찜 목록, 장바구니, 비교함, 목표가 알림 설정, 다크/라이트 테마 설정은 이용자의 기기 브라우저 내에만 저장되며 외부 서버로 전송되지 않습니다.\n\n" +
-      "3. 쿠키 및 광고 안내: 서비스 개선 및 맞춤형 광고(Google AdSense 등) 제공 과정에서 제3자 쿠키가 활용될 수 있으며, 이용자는 브라우저 설정에서 쿠키 저장을 거부할 수 있습니다.\n\n" +
+      "1. 수집하는 개인정보: KIDULT DROP은 별도의 회원가입이나 로그인 없이 이용 가능하며, 이름·전화번호·이메일 등 개인식별정보를 서버에 수집·저장하지 않습니다. 방문 통계를 위해 브라우저에서 무작위로 만든 익명 세션 ID와 페이지 방문·검색어·제휴링크 클릭 기록만 집계하며, IP 주소는 저장하지 않습니다.\n\n" +
+      "2. 브라우저 로컬 저장소(localStorage): 찜 목록, 장바구니, 비교함, 목표가 알림 설정, 다크/라이트 테마 설정, 익명 세션 ID는 이용자의 기기 브라우저 내에만 저장되며, 익명 세션 ID를 제외하면 외부 서버로 전송되지 않습니다.\n\n" +
+      "3. 쿠키 및 분석 도구: 방문 통계를 위해 Google Analytics 4(측정 ID G-1B7Z01L1RX)를 사용하며, 이 과정에서 _ga 쿠키가 저장될 수 있습니다(IP 익명화 적용). 서비스 개선 및 맞춤형 광고(Google AdSense 등) 제공 과정에서 제3자 쿠키가 활용될 수 있으며, 이용자는 브라우저 설정에서 쿠키 저장을 거부할 수 있습니다.\n\n" +
       "4. 개인정보 관련 문의: cookiewars051024@gmail.com";
   }
   document.getElementById("legalBg").classList.add("open");
