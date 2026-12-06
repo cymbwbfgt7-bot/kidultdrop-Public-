@@ -7037,9 +7037,10 @@ function skeletonCards(n = 6) {
 // 카드 할인율과 상세 '가격대' 기준으로 씁니다(상품당 한 번만 요청).
 const REF_TRIED = new Set();
 let REF_BUSY = false;
+let REF_FAILS = 0;
 let REF_BUDGET = 48; // 사이트를 열 때마다 중앙값을 확인할 상품 수 상한
 function primeRefs(items) {
-  if (REF_BUSY || REF_BUDGET <= 0 || !Array.isArray(items) || !items.length) return;
+  if (REF_BUSY || REF_FAILS >= 2 || REF_BUDGET <= 0 || !Array.isArray(items) || !items.length) return;
   const skus = [];
   for (const it of items) {
     const id = String((it && it.id) || "");
@@ -7057,7 +7058,8 @@ function primeRefs(items) {
   fetch(`${apiBase}/api/refs?skus=${skus.join(",")}`)
     .then(r => r.json())
     .then(data => {
-      if (!data || !data.refs) return;
+      if (!data || !data.refs) { REF_FAILS++; return; }
+      REF_FAILS = 0;
       let changed = false;
       for (const it of LIVE_ITEMS) {
         const sku = String((it && it.id) || "").slice(5);
@@ -7070,8 +7072,8 @@ function primeRefs(items) {
       }
       if (changed) scheduleRender();
     })
-    .catch(() => { skus.forEach(s => REF_TRIED.delete(s)); REF_BUDGET += skus.length; })
-    .finally(() => { REF_BUSY = false; scheduleRender(); });
+    .catch(() => { REF_FAILS++; })
+    .finally(() => { REF_BUSY = false; if (REF_FAILS < 2) scheduleRender(); });
 }
 
 function render() {
