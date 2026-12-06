@@ -3946,8 +3946,32 @@ const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니�
 const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀|미니특공대|제트캅|터닝메카드|헬로카봇|또봇|옥토넛|타요/i;
 
 // 실제 상품 사진이 있는지 — 사진 없는 상품은 첫 화면에서 빈 사이트처럼 보이므로 후순위로 보냅니다.
+// (_noimg: 사진 URL은 있지만 실제 로딩에 실패한 상품. kdImgFail 이 표시합니다.)
 function hasRealImage(it) {
-  return !!(it && (String(it.thumbUrl || "").trim() || String(it.img || "").trim()));
+  if (!it || it._noimg) return false;
+  return !!(String(it.thumbUrl || "").trim() || String(it.img || "").trim());
+}
+
+// 사진 로딩 실패: 아이콘 자리표시자만 남기고 카드를 목록 뒤로 보냅니다.
+function markNoImg(id) {
+  const it = allItems().find(x => x.id === id);
+  if (it) it._noimg = true;
+}
+
+function kdImgFail(img) {
+  try {
+    const pid = img.getAttribute("data-pid") || "";
+    const box = img.closest(".card-img") || img.parentElement;
+    const card = img.closest(".prod-card");
+    if (box) box.classList.add("noimg");
+    img.remove();
+    if (pid) markNoImg(pid);
+    const list = card && card.parentElement;
+    if (card && list && list.id === "list") {
+      const idx = [...list.children].indexOf(card);
+      if (idx >= 0 && idx < 6) list.appendChild(card);
+    }
+  } catch (e) {}
 }
 
 function popRank(it) {
@@ -4437,7 +4461,7 @@ function cardThumb(it, idx) {
   const icon = CAT_SVG[iconCat(it)] || CAT_SVG.lego;
   const src = it.thumbUrl || it.img || "";
   const eager = Number(idx) < 4;
-  return `${icon}${src ? `<img src="${esc(src)}" alt="" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onerror="this.remove()" />` : ""}`;
+  return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onerror="kdImgFail(this)" />` : ""}`;
 }
 
 function mallFee(text) {
@@ -5506,6 +5530,9 @@ function cardBrandOf(it) {
   const generic = /^(전체 몰|실시간 최저가|찜한 상품|목표가 알림|키덜트)$/;
   if (it.brand && String(it.brand).trim()) return String(it.brand).trim();
   if (label && !generic.test(label)) return label;
+  // catLabel 이 '전체 몰' 같은 일반명일 때는 상품명 첫 낱말을 브랜드로 씁니다.
+  const first = String(it.title || "").trim().split(/\s+/)[0].replace(/[\[\]()]/g, "");
+  if (first && first.length >= 2 && first.length <= 14) return first;
   const tag = String(it.tag || "").trim();
   if (/곳$/.test(tag)) return tag;
   return label || "키덜트";
