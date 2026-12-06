@@ -7851,8 +7851,9 @@ window.openLegalModal = function(kind) {
         document.getElementById("tabSignup").onclick = () => { authMode = "signup"; renderAuthForm(); };
         const startOAuth = (provider) => {
           if (provider === "kakao") {
-            // 카카오 콜백 라우트는 메인(Vercel) 도메인에만 있으므로, 항상 그쪽으로 코드를 받고 state로 돌아올 주소를 넘깁니다.
-            const cbHost = location.hostname.includes("vercel.app") ? location.origin : WEB_URL;
+            // 카카오 콜백은 vercel.app과 pages.dev 양쪽에 있으므로 같은 호스트로 받고, 그 외 호스트는 메인 도메인을 씁니다.
+            const sameHost = location.hostname.includes("vercel.app") || /\.pages\.dev$/.test(location.hostname);
+            const cbHost = sameHost ? location.origin : WEB_URL;
             const cb = encodeURIComponent(cbHost + "/api/kakao-callback");
             const st = encodeURIComponent(location.origin + location.pathname);
             location.href = `https://kauth.kakao.com/oauth/authorize?client_id=c0b0a3946980ec7596087f7c6ca7b7bb&redirect_uri=${cb}&state=${st}&response_type=code&scope=profile_nickname`;
