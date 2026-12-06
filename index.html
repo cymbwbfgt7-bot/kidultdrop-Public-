@@ -2189,6 +2189,469 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .skel-line.short { width: 62%; }
   .skel-line.tiny { width: 40%; height: 8px; margin-bottom: 12px; }
   @keyframes skelPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+  /* =====================================================================
+     2026.12 리디자인 · 화이트 커머스 (KREAM · 무신사 · 오늘의집 톤)
+     - 기본 테마는 화이트. 다크는 우측 상단 토글로만.
+     ===================================================================== */
+  :root, :root[data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f7f8fa;
+    --text: #111111;
+    --muted: #71717a;
+    --line: #eceef2;
+    --accent: #111111;
+    --accent-soft: rgba(17, 17, 17, 0.05);
+    --cta: #111111;
+    --cta-solid: #111111;
+    --cta-text: #ffffff;
+    --sale: #ef4444;
+    --sale-soft: rgba(239, 68, 68, 0.07);
+    --green: #15803d;
+    --green-soft: rgba(21, 128, 61, 0.07);
+    --blue: #111111;
+    --blue-soft: rgba(17, 17, 17, 0.05);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.1);
+    --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 10px 24px rgba(17, 24, 39, 0.06);
+    --card-radius: 10px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1115;
+    --surface: #171a21;
+    --surface-2: #1f232c;
+    --text: #eceef2;
+    --muted: #9aa1af;
+    --line: #282d38;
+    --accent: #f4f4f5;
+    --accent-soft: rgba(255, 255, 255, 0.07);
+    --cta: #f4f4f5;
+    --cta-solid: #f4f4f5;
+    --cta-text: #111111;
+    --sale: #f87171;
+    --sale-soft: rgba(248, 113, 113, 0.12);
+    --green: #4ade80;
+    --green-soft: rgba(74, 222, 128, 0.12);
+    --blue: #f4f4f5;
+    --blue-soft: rgba(255, 255, 255, 0.07);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  html, body { letter-spacing: -0.02em; background: var(--bg); }
+  .wrap { max-width: 1000px; padding: 0 16px calc(104px + env(safe-area-inset-bottom)); }
+  .num, .card-price .now, .card-price .pct, .top3-now, .top3-pct, .detail-price .now-price,
+  .gauge-vals, .mall-row strong, .price-band-main strong, .cmp-hero-price, .used-sum-min {
+    font-variant-numeric: tabular-nums;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  /* ---- 헤더 ---- */
+  .topbar {
+    margin: 0 -16px 0;
+    padding: 10px 16px 10px;
+    background: rgba(255, 255, 255, 0.97);
+    border-bottom: 1px solid var(--line);
+  }
+  :root[data-theme="dark"] .topbar {
+    background: rgba(15, 17, 21, 0.97);
+    border-bottom-color: var(--line);
+  }
+  .topbar header { margin-bottom: 9px; }
+  .brand { gap: 9px; }
+  .logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #111111;
+    border: 1px solid #111111;
+    box-shadow: none;
+  }
+  :root[data-theme="dark"] .logo { background: #f4f4f5; border-color: #f4f4f5; }
+  .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+  .brand h1 span { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+  .brand p { font-size: 10.5px; color: var(--muted); font-weight: 500; letter-spacing: -0.01em; }
+  .icon-btn {
+    width: 34px; height: 34px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+  #cmpHeadBtn { width: auto; padding: 0 9px; gap: 5px; }
+  #cmpHeadBtn .cmp-num { font-size: 11px; font-weight: 800; color: var(--muted); }
+  #cmpHeadBtn.has { background: var(--surface-2); border-color: var(--line); color: var(--text); }
+  #cmpHeadBtn.has .cmp-num { color: var(--sale); }
+  .search-box input {
+    height: 42px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 0 40px 0 13px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .search-box input::placeholder { color: #9ca3af; font-weight: 500; }
+  .search-box input:focus { background: var(--surface); border-color: var(--text); }
+  .search-go {
+    width: 42px; height: 42px;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  .head-search-row { gap: 7px; margin-bottom: 0; }
+
+  /* ---- 대분류 밑줄 탭 ---- */
+  .controls { gap: 6px; margin: 4px 0 10px; }
+  .chips { gap: 17px; border-bottom: 1px solid var(--line); }
+  .chip {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #9ca3af;
+    padding: 9px 0 10px;
+    letter-spacing: -0.03em;
+  }
+  .chip.active {
+    color: var(--text);
+    font-weight: 800;
+    box-shadow: inset 0 -2px 0 var(--text);
+  }
+  .chips-fade { background: linear-gradient(90deg, rgba(255,255,255,0), var(--bg) 78%); }
+  .chips-more { background: linear-gradient(90deg, rgba(255,255,255,0), var(--bg) 55%); color: var(--muted); }
+  .subchips.show { gap: 7px; padding: 11px 0 2px; }
+  .subchip {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    letter-spacing: -0.02em;
+  }
+  .subchip.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+    font-weight: 800;
+  }
+  .subchip.l3 { border-color: var(--line); color: var(--muted); font-size: 11.5px; padding: 4px 9px; border-radius: 7px; }
+  .subchip.l3.active { background: var(--surface-2); color: var(--text); border-color: var(--line); font-weight: 700; }
+
+  /* ---- 정렬 필 · 예산 ---- */
+  .list-meta { margin-bottom: 9px; }
+  .sort-pill { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .sort-pill.active { color: var(--text); font-weight: 800; }
+  .budget-btn { border-color: var(--line); background: var(--surface); color: var(--muted); font-weight: 600; }
+  .budget-btn:hover { color: var(--text); }
+  .budget-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--line); }
+
+  /* ---- 오늘의 핫딜 스트립 ---- */
+  .top3-sec { margin: 2px 0 16px; }
+  .top3-sec .sec-head { margin-bottom: 10px; align-items: flex-end; }
+  .sec-title { font-size: 17px; font-weight: 800; letter-spacing: -0.035em; color: var(--text); }
+  .sec-title .sec-ico { display: none; }
+  .sec-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .top3-rail { gap: 8px; }
+  .top3-card {
+    flex: 0 0 214px;
+    padding: 8px;
+    gap: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .top3-card:hover { border-color: #d4d4d8; }
+  .top3-rank {
+    top: 6px; left: 6px;
+    background: #ffffff;
+    color: var(--sale);
+    font-size: 9.5px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12);
+  }
+  .top3-card .thumb { width: 62px; height: 62px; border-radius: 7px; border-color: var(--line); background: var(--surface-2); }
+  .top3-name { font-size: 12.5px; font-weight: 600; line-height: 1.4; letter-spacing: -0.02em; }
+  .top3-pct { color: var(--sale); font-size: 12.5px; }
+  .top3-now { font-size: 14px; }
+
+  /* ---- 상품 카드 ---- */
+  .grid { gap: 10px; }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: var(--card-radius);
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .card:hover { transform: none; border-color: #d4d4d8; }
+  .card:active { transform: scale(0.99); }
+  .card-img { border-bottom: none; background: #ffffff; }
+  .card-img > img { padding: 6%; object-fit: contain; background: #ffffff; }
+  .card-body { padding: 9px 10px 10px; gap: 3px; }
+  .card-cat { font-size: 10.5px; font-weight: 500; color: var(--muted); letter-spacing: -0.01em; }
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    min-height: 2.76em;
+  }
+  .card-price { gap: 5px; padding-top: 3px; margin-top: 0; }
+  .card-price .pct { color: var(--sale); font-size: 15px; }
+  .card-price .now { font-size: 16px; color: var(--text); }
+  .card-price .orig { font-size: 10.5px; color: #a1a1aa; text-decoration: line-through; font-weight: 500; }
+  .card-benefit { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+  .benefit { font-size: 9.5px; font-weight: 700; padding: 2px 5px; border-radius: 4px; letter-spacing: -0.01em; white-space: nowrap; }
+  .benefit.low { color: var(--sale); background: var(--sale-soft); }
+  .benefit.ship { color: var(--green); background: var(--green-soft); }
+  .benefit.plain { color: var(--muted); background: var(--surface-2); }
+  .disc-badge {
+    top: 8px; left: 8px;
+    background: #ffffff;
+    color: var(--sale);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.1);
+  }
+  .disc-badge.hit { background: var(--text); color: var(--bg); }
+  .card-fav {
+    top: 7px; right: 7px;
+    width: 28px; height: 28px;
+    background: rgba(255, 255, 255, 0.94);
+    color: #52525b;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.1);
+  }
+  .card-fav.on { color: var(--sale); }
+  .card-fav .ic { width: 16px; height: 16px; }
+  .mini-gauge { gap: 5px; margin-top: 5px; }
+  .mini-gauge-bar { height: 3px; border-radius: 999px; background: var(--surface-2); opacity: 1; overflow: visible; }
+  .mini-gauge-bar::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(22, 163, 74, 0.55) 0%, rgba(180, 83, 9, 0.45) 55%, rgba(239, 68, 68, 0.5) 100%);
+  }
+  .mini-gauge-bar i { width: 7px; height: 7px; background: var(--text); border: 2px solid #ffffff; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.28); z-index: 1; }
+  .mini-gauge-lab { font-size: 9px; font-weight: 600; color: #a1a1aa; }
+  .card-actions { display: flex; gap: 5px; margin-top: auto; padding-top: 8px; }
+  .card-act {
+    flex: 1;
+    height: 31px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .card-act.cmp { flex: 0 0 58px; color: var(--muted); font-weight: 600; }
+  .card-act.cmp.on { color: var(--sale); border-color: rgba(239, 68, 68, 0.35); background: var(--sale-soft); font-weight: 800; }
+  .card-act.buy { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 800; }
+  .card-act.buy:active { opacity: 0.86; }
+  .card-act .ic { width: 12px; height: 12px; }
+  .card-cmp.full { display: none; }
+  .empty-box { font-size: 12.5px; line-height: 1.8; color: var(--muted); }
+
+  /* ---- 하단 탭 ---- */
+  .bottom-nav {
+    background: rgba(255, 255, 255, 0.98);
+    border-color: var(--line);
+    border-radius: 0;
+    box-shadow: 0 -1px 0 var(--line);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  :root[data-theme="dark"] .bottom-nav { background: rgba(15, 17, 21, 0.98); box-shadow: 0 -1px 0 var(--line); }
+  .nav-btn { font-size: 10.5px; font-weight: 600; color: #9ca3af; gap: 3px; padding: 5px 2px 4px; }
+  .nav-btn.active { color: var(--text); font-weight: 800; }
+  .nav-badge { background: var(--sale); box-shadow: 0 0 0 2px #ffffff; }
+  :root[data-theme="dark"] .nav-badge { box-shadow: 0 0 0 2px #0f1115; }
+  .nav-hot { background: var(--sale); }
+
+  /* ---- 모달 시트 ---- */
+  .modal-bg { background: rgba(17, 17, 17, 0.42); }
+  .modal {
+    background: var(--surface);
+    border-radius: 18px 18px 0 0;
+    border-color: var(--line);
+    box-shadow: 0 -8px 32px rgba(17, 24, 39, 0.16);
+    padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .modal::before { background: #e4e4e7; }
+  .modal-head { padding: 12px 0 12px; }
+  .modal-head h2, .modal-head h3 { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; }
+  .modal-close { background: var(--surface-2); color: var(--muted); font-weight: 600; border-radius: 999px; }
+
+  /* ---- 상세: 왜 지금 사야 하는지 ---- */
+  #detailBody { gap: 14px; }
+  .detail-hero { gap: 14px; }
+  .dimg { width: 104px; height: 104px; border-radius: 10px; border-color: var(--line); background: #ffffff; }
+  .detail-title { font-size: 15.5px; font-weight: 600; line-height: 1.42; margin-bottom: 9px; }
+  .detail-price .pct { color: var(--sale); font-size: 17px; font-weight: 800; }
+  .detail-price .now-price { font-size: 23px; font-weight: 800; letter-spacing: -0.035em; }
+  .detail-price .orig-price { font-size: 12px; color: #a1a1aa; text-decoration: line-through; font-weight: 500; }
+  .detail-sub { font-size: 11.5px; color: var(--muted); }
+  .kidult-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); }
+  .src-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); border: none; }
+  .src-badge.overseas { background: var(--accent-soft); color: var(--text); }
+  .signal { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); }
+  .signal.sig-buy { background: var(--sale-soft); color: var(--sale); }
+  .sig-ok { background: var(--surface-2); color: var(--muted); }
+  .whybuy-head { font-size: 15px; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 -4px; }
+  .whybuy { border: 1px solid var(--line); border-radius: 10px; padding: 2px 14px; background: var(--surface); }
+  .whybuy-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .whybuy-row:last-child { border-bottom: none; }
+  .whybuy-row span { color: var(--muted); font-weight: 500; }
+  .whybuy-row strong { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .whybuy-row strong.diff { color: var(--sale); }
+  .whybuy-row em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 2px 5px; border-radius: 4px; margin-left: 5px; }
+  .gauge-box { background: var(--surface-2); border-radius: 10px; padding: 14px; gap: 9px; }
+  .gauge-note { font-size: 11.5px; color: var(--muted); text-align: left; }
+  .gauge-note b { color: var(--text); }
+  .target-box { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .target-chip { border-color: var(--line); color: var(--muted); font-weight: 600; }
+  .target-chip:hover { border-color: var(--text); color: var(--text); }
+  .detail-sec-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .mall-row { background: var(--surface-2); border-color: transparent; border-radius: 8px; padding: 11px 12px; }
+  .mall-row.best { background: var(--accent-soft); border-color: var(--text); }
+  .mall-row .mall-ship { color: var(--muted); font-weight: 500; }
+  .detail-cta { background: var(--surface); padding-top: 9px; }
+  .btn-cta {
+    height: 52px;
+    border-radius: 10px;
+    background: var(--cta);
+    color: var(--cta-text);
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    box-shadow: none;
+  }
+  .detail-actions .btn { border-radius: 8px; border-color: var(--line); background: var(--surface); color: var(--muted); font-weight: 600; }
+  .detail-actions .btn.on-cmp { color: var(--text); background: var(--surface-2); }
+  .btn-buy { background: var(--cta); color: var(--cta-text); }
+  .btn { border-color: var(--line); color: var(--text); font-weight: 600; }
+
+  /* ---- 3초 간편로그인 ---- */
+  #authBg .modal {
+    border-radius: 20px 20px 0 0;
+    padding: 0 20px calc(26px + env(safe-area-inset-bottom));
+  }
+  #authBg .modal-head { position: absolute; top: 6px; right: 10px; padding: 0; z-index: 3; display: flex; justify-content: flex-end; }
+  #authBg .modal-head h3 { display: none; }
+  #authBg .modal-close { background: transparent; color: #a1a1aa; font-size: 0; padding: 10px; width: 36px; height: 36px; }
+  #authBg .modal-close::after { content: "✕"; font-size: 14px; font-weight: 700; color: #a1a1aa; }
+  #authBg .modal { position: relative; }
+  #authBg .modal::before { margin-top: 11px; }
+  .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 0 20px; }
+  .auth-logo { width: 54px; height: 54px; border-radius: 14px; background: #111111; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(17, 24, 39, 0.18); }
+  .auth-logo svg { width: 34px; height: 34px; display: block; }
+  .auth-title { margin: 6px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.04em; text-align: center; line-height: 1.35; color: var(--text); }
+  .auth-desc { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); text-align: center; font-weight: 500; }
+  .auth-social { display: flex; flex-direction: column; gap: 8px; }
+  .auth-btn {
+    height: 52px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .auth-btn.kakao { background: #FEE500; border-color: #FEE500; color: #191919; }
+  .auth-btn.kakao:active { background: #f5dc00; }
+  .auth-btn.google { background: #ffffff; border-color: #e5e7eb; color: #111111; }
+  .auth-btn.google .auth-g { font-weight: 800; font-size: 16px; color: #4285F4; }
+  .auth-note { margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: #a1a1aa; text-align: center; }
+  .auth-more { margin-top: 16px; text-align: center; }
+  .auth-more button {
+    background: none; border: none; padding: 8px 6px; cursor: pointer;
+    font-family: inherit; font-size: 12px; font-weight: 600; color: var(--muted);
+  }
+  .auth-form {
+    max-height: 0; opacity: 0; overflow: hidden;
+    transition: max-height 0.32s var(--ease-spring), opacity 0.24s ease, margin-top 0.32s ease;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .auth-form.open { max-height: 780px; opacity: 1; margin-top: 14px; }
+  .auth-form input {
+    height: 46px; padding: 0 13px;
+    border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text);
+    font-size: 13.5px; font-family: inherit;
+  }
+  .auth-form input:focus { outline: none; border-color: var(--text); background: var(--surface); }
+  .auth-tabs { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 8px; }
+  .auth-tabs button {
+    flex: 1; height: 34px; border: none; border-radius: 6px; background: transparent;
+    color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .auth-tabs button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(17, 24, 39, 0.08); }
+  .auth-submit {
+    height: 48px; border: none; border-radius: 8px; background: var(--cta); color: var(--cta-text);
+    font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .auth-mini { display: flex; gap: 6px; }
+  .auth-mini button {
+    flex: 1; height: 38px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .auth-msg { font-size: 11.5px; color: var(--sale); min-height: 15px; line-height: 1.4; }
+  .auth-terms { margin: 14px 0 0; font-size: 10.5px; color: #a1a1aa; text-align: center; line-height: 1.5; }
+
+  /* ---- AD 카드 · 기타 ---- */
+  .ad-cta { background: var(--surface-2); color: var(--text); border-radius: 6px; font-weight: 700; }
+  .ad-badge { background: rgba(17, 17, 17, 0.55); }
+  .toast { background: rgba(17, 17, 17, 0.92); border-color: transparent; font-weight: 600; }
+  .toast.show { opacity: 1; }
+  .fav-head { font-size: 18px; font-weight: 800; letter-spacing: -0.035em; }
+  .fav-head strong { color: var(--sale); }
+  .footer-bar { margin-top: 26px; }
+  .foot-note { font-size: 10.5px; line-height: 1.7; color: #a1a1aa; }
+  .btn-add { border-color: var(--line); background: var(--surface); color: var(--text); font-weight: 600; }
+  .cmp-dock { border-color: var(--line); box-shadow: 0 8px 26px rgba(17, 24, 39, 0.14); }
+  .cmp-dock-cta { background: var(--text); color: var(--bg); }
+  .cmp-banner { background: var(--surface-2); color: var(--text); }
+  .used-bar { border-color: var(--line); }
+  .used-plat { border-color: var(--line); background: var(--surface); color: var(--muted); font-weight: 600; }
+  .used-plat.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .used-go { background: var(--text); color: var(--bg); border-radius: 6px; }
+  .used-cmp-toggle { border-radius: 6px; background: var(--surface); color: var(--muted); font-weight: 600; }
+  .used-cmp-toggle.on { background: var(--sale-soft); color: var(--sale); border-color: rgba(239, 68, 68, 0.35); }
+  .btn-cmp-open { background: var(--text); color: var(--bg); border-radius: 7px; }
+  .used-kw { background: var(--surface-2); color: var(--text); font-weight: 600; }
+  .used-kw.active { background: var(--text); color: var(--bg); }
+  .sd-chip { background: var(--surface-2); font-weight: 600; }
+  .sd-rank li.top3 .num, .sd-rank li.top3 button { color: var(--sale); }
+  .search-drop { box-shadow: 0 12px 32px rgba(17, 24, 39, 0.12); border-radius: 12px; }
 </style>
 </head>
 <body>
@@ -2199,7 +2662,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <div class="logo" aria-label="KIDULT DROP"><svg viewBox="0 0 120 120" width="34" height="34" style="display:block;"><defs><linearGradient id="rA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff6b2b"/><stop offset="100%" stop-color="#e50914"/></linearGradient><linearGradient id="rB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9a3c"/><stop offset="100%" stop-color="#ff4d00"/></linearGradient><linearGradient id="rC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3d00"/><stop offset="100%" stop-color="#9e1100"/></linearGradient></defs><path d="M18 22 H34 V98 H18 Z" fill="url(#rC)"/><path d="M34 64 L66 22 H84 L46 70 Z" fill="url(#rB)"/><path d="M34 55 L69 98 H51 L25 65 Z" fill="url(#rA)"/><path d="M34 55 L46 70 L34 78 Z" fill="#000" fill-opacity="0.35"/><path d="M74 35 H88 C99 35 105 43 105 60 C105 77 99 85 88 85 H74 V73 H87 C91 73 93 69 93 60 C93 51 91 47 87 47 H74 Z" fill="#fff"/></svg></div>
       <div style="min-width:0;">
         <h1>KIDULT DROP</h1>
-        <p>레고 · 컴퓨터 · 피규어 최저가</p>
+        <p>레고 · 피규어 · 카드 최저가</p>
       </div>
     </div>
     <div class="head-actions">
@@ -2210,7 +2673,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   <div class="head-search-row">
     <div class="search-box" id="searchBox">
-      <input id="q" type="search" placeholder="레고 · 컴퓨터 · 피규어 최저가 검색" aria-label="레고 · 컴퓨터 · 피규어 최저가 검색" autocomplete="off" />
+      <input id="q" type="search" placeholder="레고 · 피규어 · 카드 최저가 검색" aria-label="레고 · 피규어 · 카드 최저가 검색" autocomplete="off" />
       <div class="search-drop" id="searchDrop" hidden>
         <button class="sd-close" id="sdClose" type="button">닫기</button>
         <div class="sd-sec">
@@ -2230,8 +2693,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   <section class="top3-sec">
     <div class="sec-head">
-      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘의 가격 하락 TOP 3</div>
-      <div class="sec-sub">할인율 기준 자동 선정</div>
+      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘 가격 빠진 상품</div>
+      <div class="sec-sub">지금 사면 이득인 인기 상품</div>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
   </section>
@@ -2243,6 +2706,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <button class="chip" data-cat="lego">레고</button>
         <button class="chip" data-cat="pc">컴퓨터</button>
         <button class="chip" data-cat="figure">피규어</button>
+        <button class="chip" data-cat="card">카드</button>
         <button class="chip" data-cat="tablet">태블릿</button>
         <button class="chip" data-cat="decor">데스크테리어</button>
         <button class="chip" data-cat="tv">TV</button>
@@ -2438,6 +2902,9 @@ const SUBCATS = {
   figure: [
     "전체", "애니", "미소녀", "마블/DC", "건담", "자동차", "장식장·케이스"
   ],
+  card: [
+    "전체", "포켓몬", "유희왕", "원피스", "스포츠카드"
+  ],
   decor: [
     "전체", "모니터암·거치대", "데스크 조명", "데스크매트·정리", "스피커·오디오"
   ]
@@ -2464,7 +2931,8 @@ const CAT_SVG = {
   tv: `<svg viewBox="0 0 40 40" fill="none"><rect x="5" y="9" width="30" height="18" rx="2.5" fill="#8b5cf6" fill-opacity="0.18" stroke="#a78bfa" stroke-width="1.8"/><path d="M14 31h12M20 27v4" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   game: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="12" width="28" height="16" rx="7" fill="#f43f5e" fill-opacity="0.18" stroke="#fb7185" stroke-width="1.8"/><path d="M13 17v6m-3-3h6" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round"/><circle cx="25.5" cy="18.5" r="1.3" fill="#fb7185"/><circle cx="28.5" cy="21.5" r="1.3" fill="#fb7185"/></svg>`,
   decor: `<svg viewBox="0 0 40 40" fill="none"><rect x="7" y="7" width="26" height="26" rx="2.5" fill="#0ea5e9" fill-opacity="0.14" stroke="#38bdf8" stroke-width="1.8"/><path d="M7 17h26M7 26h26M17 7v26" stroke="#38bdf8" stroke-width="1.4" stroke-opacity="0.8"/><rect x="10" y="20" width="4" height="4" rx="1" fill="#38bdf8" fill-opacity="0.55"/><rect x="21" y="10" width="4" height="4" rx="1" fill="#38bdf8" fill-opacity="0.55"/></svg>`,
-  figure: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="12" r="4.5" fill="#f59e0b" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.8"/><path d="M12 31l2-11h12l2 11H12z" fill="#f59e0b" fill-opacity="0.15" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/></svg>`
+  figure: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="12" r="4.5" fill="#f59e0b" fill-opacity="0.22" stroke="#fbbf24" stroke-width="1.8"/><path d="M12 31l2-11h12l2 11H12z" fill="#f59e0b" fill-opacity="0.15" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  card: `<svg viewBox="0 0 40 40" fill="none"><rect x="12" y="7" width="18" height="24" rx="2.6" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-width="1.7" transform="rotate(8 21 19)"/><rect x="8" y="10" width="18" height="24" rx="2.6" fill="#ef4444" fill-opacity="0.2" stroke="#ef4444" stroke-width="1.9"/><path d="M12.5 16h9M12.5 20h9M12.5 24h5" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/></svg>`
 };
 
 const ITEMS = [
@@ -2659,6 +3127,102 @@ const ITEMS = [
     thumbUrl: "img/fig-rg-nu.jpg",
     malls: [{ name: "컬렉티킷", price: 50000, url: "https://search.shopping.naver.com/search/all?query=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }, { name: "11번가", price: 54150, url: "https://search.11st.co.kr/Search.tmall?kwd=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }, { name: "쿠팡", price: 55380, url: "https://www.coupang.com/np/search?q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84&lptag=AF9289787" }, { name: "롯데ON", price: 56160, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }],
     url: "https://www.coupang.com/np/search?q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84&lptag=AF9289787"
+  },
+  {
+    id: "card-pkm-terastal", cat: "card", sub: "포켓몬", catLabel: "카드 · 포켓몬", code: "SV8a", tag: "하이클래스팩",
+    title: "포켓몬 TCG 스칼렛&바이올렛 하이클래스팩 테라스탈 페스타 ex 박스 (한글판)",
+    release: "2025.01", summary: "10팩 · 한글판 · 미개봉 박스",
+    specs: [["발매", "2025년 1월 (한글판)"], ["구성", "부스터 10팩 / 박스"], ["언어", "한글판 정품"], ["특징", "리자몽 ex SAR 수록"]],
+    now: 63000, orig: 68000, low: 58000, high: 67000, avg: 63500,
+    hot: true,
+    history: [67000, 66200, 65400, 64700, 64000, 63400, 63000],
+    thumbUrl: "img/card-pokemon.jpg",
+    malls: [{ name: "KREAM", price: 63000, url: "https://kream.co.kr/products/430328" }, { name: "번개장터", price: 61800, url: "https://m.bunjang.co.kr/search/products?q=테라스탈페스타" }, { name: "네이버", price: 64200, url: "https://search.shopping.naver.com/search/all?query=포켓몬카드테라스탈페스타" }, { name: "쿠팡", price: 65900, url: "https://www.coupang.com/np/search?q=포켓몬카드테라스탈페스타&lptag=AF9289787" }],
+    url: "https://kream.co.kr/products/430328"
+  },
+  {
+    id: "card-pkm-obsidian", cat: "card", sub: "포켓몬", catLabel: "카드 · 포켓몬", code: "SV3", tag: "인기 확장팩",
+    title: "포켓몬 TCG 스칼렛&바이올렛 흑염의 지배자 부스터 박스 (한글판)",
+    release: "2023.08", summary: "30팩 · 한글판 · 미개봉",
+    specs: [["발매", "2023년 8월 (한글판)"], ["구성", "부스터 30팩 / 박스"], ["언어", "한글판 정품"], ["특징", "리자몽 ex 수록 세트"]],
+    now: 47500, orig: 52000, low: 45000, high: 51000, avg: 48200,
+    hot: false,
+    history: [52000, 50800, 49800, 48900, 48100, 47800, 47500],
+    thumbUrl: "img/card-pokemon.jpg",
+    malls: [{ name: "번개장터", price: 46900, url: "https://m.bunjang.co.kr/search/products?q=흑염의지배자" }, { name: "네이버", price: 47500, url: "https://search.shopping.naver.com/search/all?query=포켓몬흑염의지배자박스" }, { name: "쿠팡", price: 49800, url: "https://www.coupang.com/np/search?q=포켓몬흑염의지배자&lptag=AF9289787" }, { name: "11번가", price: 51000, url: "https://search.11st.co.kr/Search.tmall?kwd=포켓몬흑염의지배자" }],
+    url: "https://search.shopping.naver.com/search/all?query=포켓몬흑염의지배자박스"
+  },
+  {
+    id: "card-ygo-qcac", cat: "card", sub: "유희왕", catLabel: "카드 · 유희왕", code: "QCAC", tag: "고수요",
+    title: "유희왕 OCG QUARTER CENTURY CHRONICLE side:UNITY 부스터 박스",
+    release: "2024.02", summary: "15팩 · OCG · 미개봉",
+    specs: [["발매", "2024년 (OCG)"], ["구성", "부스터 15팩 / 박스"], ["언어", "일본판 OCG"], ["특징", "25주년 기념 하이레어 수록"]],
+    now: 44000, orig: 48000, low: 41500, high: 47000, avg: 44800,
+    hot: true,
+    history: [48000, 47000, 46100, 45300, 44700, 44300, 44000],
+    thumbUrl: "img/card-yugioh.jpg",
+    malls: [{ name: "네이버", price: 44000, url: "https://search.shopping.naver.com/search/all?query=유희왕QCAC부스터박스" }, { name: "번개장터", price: 42800, url: "https://m.bunjang.co.kr/search/products?q=유희왕QCAC" }, { name: "쿠팡", price: 45500, url: "https://www.coupang.com/np/search?q=유희왕QCAC&lptag=AF9289787" }, { name: "11번가", price: 47000, url: "https://search.11st.co.kr/Search.tmall?kwd=유희왕QCAC" }],
+    url: "https://search.shopping.naver.com/search/all?query=유희왕QCAC부스터박스"
+  },
+  {
+    id: "card-ygo-sd", cat: "card", sub: "유희왕", catLabel: "카드 · 유희왕", code: "SD", tag: "입문 덱",
+    title: "유희왕 OCG 스트럭처덱 푸른 눈의 백룡 (한글판)",
+    release: "2024.09", summary: "스트럭처덱 1개 · 한글판",
+    specs: [["발매", "2024년 (한글판)"], ["구성", "스트럭처덱 1개 (40장+)"], ["언어", "한글판 정품"], ["특징", "초보 입문용 완성 덱"]],
+    now: 14900, orig: 16500, low: 14200, high: 16000, avg: 15200,
+    hot: false,
+    history: [16500, 16100, 15700, 15400, 15100, 15000, 14900],
+    thumbUrl: "img/card-yugioh.jpg",
+    malls: [{ name: "네이버", price: 14900, url: "https://search.shopping.naver.com/search/all?query=유희왕스트럭처덱푸른눈의백룡" }, { name: "쿠팡", price: 15600, url: "https://www.coupang.com/np/search?q=유희왕스트럭처덱&lptag=AF9289787" }, { name: "11번가", price: 16000, url: "https://search.11st.co.kr/Search.tmall?kwd=유희왕스트럭처덱" }],
+    url: "https://search.shopping.naver.com/search/all?query=유희왕스트럭처덱푸른눈의백룡"
+  },
+  {
+    id: "card-op-07", cat: "card", sub: "원피스", catLabel: "카드 · 원피스", code: "OPK-07", tag: "한글판 박스",
+    title: "원피스 카드게임 OPK-07 부스터 박스 (한글판)",
+    release: "2024.09", summary: "24팩 · 한글판 · 미개봉",
+    specs: [["발매", "2024년 (한글판)"], ["구성", "부스터 24팩 / 박스"], ["언어", "한글판 정품"], ["특징", "500년 후의 미래"]],
+    now: 118000, orig: 132000, low: 112000, high: 129000, avg: 120500,
+    hot: true,
+    history: [132000, 129000, 126000, 123500, 121000, 119500, 118000],
+    thumbUrl: "img/card-onepiece.jpg",
+    malls: [{ name: "KREAM", price: 118000, url: "https://kream.co.kr/search?keyword=원피스카드OPK-07" }, { name: "번개장터", price: 116000, url: "https://m.bunjang.co.kr/search/products?q=원피스카드OPK07" }, { name: "네이버", price: 121000, url: "https://search.shopping.naver.com/search/all?query=원피스카드OPK-07박스" }, { name: "쿠팡", price: 129000, url: "https://www.coupang.com/np/search?q=원피스카드부스터박스&lptag=AF9289787" }],
+    url: "https://kream.co.kr/search?keyword=원피스카드OPK-07"
+  },
+  {
+    id: "card-op-03", cat: "card", sub: "원피스", catLabel: "카드 · 원피스", code: "OPK-03", tag: "가격 상승",
+    title: "원피스 카드게임 OPK-03 강대한 적 부스터 박스 (한글판)",
+    release: "2023.02", summary: "24팩 · 한글판 · 미개봉",
+    specs: [["발매", "2023년 (한글판)"], ["구성", "부스터 24팩 / 박스"], ["언어", "한글판 정품"], ["특징", "절판 이후 시세 상승"]],
+    now: 68000, orig: 75000, low: 64000, high: 73000, avg: 69500,
+    hot: false,
+    history: [62000, 63500, 64900, 66200, 67100, 67600, 68000],
+    thumbUrl: "img/card-onepiece.jpg",
+    malls: [{ name: "번개장터", price: 68000, url: "https://m.bunjang.co.kr/search/products?q=원피스OPK03" }, { name: "네이버", price: 69500, url: "https://search.shopping.naver.com/search/all?query=원피스카드OPK-03" }, { name: "KREAM", price: 70000, url: "https://kream.co.kr/search?keyword=원피스카드OPK-03" }, { name: "쿠팡", price: 73000, url: "https://www.coupang.com/np/search?q=원피스카드강대한적&lptag=AF9289787" }],
+    url: "https://m.bunjang.co.kr/search/products?q=원피스OPK03"
+  },
+  {
+    id: "card-sports-nba", cat: "card", sub: "스포츠카드", catLabel: "카드 · 스포츠", code: "PANINI", tag: "NBA",
+    title: "파니니 NBA 2025-26 프리즘 블래스터 박스",
+    release: "2025.11", summary: "블래스터 1박스 · NBA · 영문판",
+    specs: [["발매", "2025-26 시즌"], ["구성", "블래스터 박스 (6팩)"], ["언어", "영문판 (해외)"], ["특징", "파니니 프리즘 시리즈"]],
+    now: 46900, orig: 55000, low: 44000, high: 53000, avg: 48200,
+    hot: true,
+    history: [55000, 52500, 50600, 49100, 48000, 47300, 46900],
+    thumbUrl: "img/card-sports.jpg",
+    malls: [{ name: "네이버", price: 46900, url: "https://search.shopping.naver.com/search/all?query=파니니NBA프리즘블래스터" }, { name: "쿠팡", price: 48900, url: "https://www.coupang.com/np/search?q=파니니NBA카드&lptag=AF9289787" }, { name: "11번가", price: 52000, url: "https://search.11st.co.kr/Search.tmall?kwd=파니니NBA" }, { name: "번개장터", price: 53000, url: "https://m.bunjang.co.kr/search/products?q=파니니NBA" }],
+    url: "https://search.shopping.naver.com/search/all?query=파니니NBA프리즘블래스터"
+  },
+  {
+    id: "card-sports-topps", cat: "card", sub: "스포츠카드", catLabel: "카드 · 스포츠", code: "TOPPS", tag: "MLB",
+    title: "탑스 2025 MLB 시리즈 1 블래스터 박스",
+    release: "2025.02", summary: "블래스터 1박스 · MLB · 영문판",
+    specs: [["발매", "2025년"], ["구성", "블래스터 박스 (7팩)"], ["언어", "영문판 (해외)"], ["특징", "탑스 시리즈 1 기본 세트"]],
+    now: 38500, orig: 44000, low: 36500, high: 42000, avg: 39500,
+    hot: false,
+    history: [44000, 42500, 41200, 40100, 39300, 38800, 38500],
+    thumbUrl: "img/card-sports.jpg",
+    malls: [{ name: "네이버", price: 38500, url: "https://search.shopping.naver.com/search/all?query=탑스2025MLB시리즈1" }, { name: "쿠팡", price: 39900, url: "https://www.coupang.com/np/search?q=탑스MLB카드&lptag=AF9289787" }, { name: "11번가", price: 42000, url: "https://search.11st.co.kr/Search.tmall?kwd=탑스MLB" }],
+    url: "https://search.shopping.naver.com/search/all?query=탑스2025MLB시리즈1"
   }
 ];
 
@@ -2703,7 +3267,8 @@ const ICONS = {
   mail: '<rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2"/><path d="m4.2 7 7.8 5.6L19.8 7"/>',
   doc: '<path d="M6.4 3.6h7l4.2 4.2v12.6H6.4z"/><path d="M13 3.8v4.4h4.4"/><path d="M9.2 12.4h5.6M9.2 15.8h5.6"/>',
   tag: '<path d="M4.4 12.6 12.6 4.4H20v7.4l-8.2 8.2z"/><circle cx="16.4" cy="7.6" r="1.2"/>',
-  box: '<path d="M12 3.2 20 7.7v8.6L12 20.8 4 16.3V7.7z"/><path d="M4 7.7 12 12l8-4.3"/><path d="M12 12v8.8"/>'
+  box: '<path d="M12 3.2 20 7.7v8.6L12 20.8 4 16.3V7.7z"/><path d="M4 7.7 12 12l8-4.3"/><path d="M12 12v8.8"/>',
+  card: '<rect x="7.4" y="4.6" width="9.2" height="14.8" rx="1.6" transform="rotate(-8 12 12)"/><rect x="8.6" y="5.6" width="9.2" height="14.8" rx="1.6"/><path d="M11 10.4h4.6M11 13.4h4.6"/>'
 };
 function icon(name, size, opts) {
   const filled = String(opts || "").indexOf("fill") >= 0;
@@ -2862,6 +3427,13 @@ function popRank(it) {
 
 // 실시간 상품을 제목·브랜드 키워드로 실제 카테고리/하위 카테고리에 배정한다.
 function subOfCat(cat, t) {
+  if (cat === "card") {
+    if (/유희왕|yu-?gi-?oh|블랙\s*매지션|푸른\s*눈의\s*백룡|엑조디아/.test(t)) return "유희왕";
+    if (/포켓몬|pokemon|피카츄|리자몽|뮤츠|이브이|꼬부기|파이리|잠만보|테라스탈/.test(t)) return "포켓몬";
+    if (/원피스|one\s*piece|루피|샹크스/.test(t)) return "원피스";
+    if (/파니니|panini|탑스|topps|\bnba\b|\bmlb\b|\bnfl\b|축구\s*카드|야구\s*카드|스포츠\s*카드|호날루|메시|르브론|오타니/.test(t)) return "스포츠카드";
+    return "전체";
+  }
   if (cat === "lego") {
     if (/스타워즈|star\s*wars/.test(t)) return "스타워즈";
     if (/테크닉|technic/.test(t)) return "테크닉";
@@ -2959,6 +3531,10 @@ function classifyLive(x) {
   if (/아이패드|ipad|갤럭시\s*탭|galaxy\s*tab|태블릿|tablet|샤오신패드|y700|리전\s*탭/.test(t)) {
     return { cat: "tablet", sub: subOfCat("tablet", t), confident: true };
   }
+  // 트레이딩 카드(포켓몬·유희왕·원피스·스포츠)는 피규어/게임과 따로 분류합니다.
+  if (/포켓몬\s*카드|포켓몬\s*TCG|유희왕|원피스\s*카드|원피스\s*TCG|파니니|탑스\s*카드|\btopps\b|스포츠\s*카드|트레이딩\s*카드|부스터\s*박스|부스터\s*팩|\bTCG\b|카드게임|\bPSA\s*\d/.test(t)) {
+    return { cat: "card", sub: subOfCat("card", t), confident: true };
+  }
   if (/닌텐도\s*스위치|switch|스위치\s*2|ps5|플레이스테이션|플스[45]|xbox|스팀덱|steam\s*deck|듀얼센스|조이콘|프로콘|게임\s*타이틀|한글판/.test(t)) {
     return { cat: "game", sub: subOfCat("game", t), confident: true };
   }
@@ -2998,6 +3574,10 @@ const SUB_MATCH = {
   "figure|건담": /건담|건프라|프라모델|gunpla|gundam|메탈\s*로봇혼|하이\s*그레이드|마스터\s*그레이드|퍼펙트\s*그레이드|리얼\s*그레이드/i,
   "figure|자동차": /토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824]|1\s*[:/]\s*64|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠|BMW|테슬라/i,
   "figure|장식장·케이스": /장식장|진열장|아크릴|쇼케이스|보관함|유리장|피규어\s*장/i,
+  "card|포켓몬": /포켓몬|pokemon|피카추|리자몽|뮤츠|이브이|꼬부기|파이리|테라스탈|잠만보/i,
+  "card|유희왕": /유희왕|yu-?gi-?oh|블랙\s*매지션|푸른\s*눈의\s*백룡|엑조디아|스타터\s*덱/i,
+  "card|원피스": /원피스|one\s*piece|루피|샹크스/i,
+  "card|스포츠카드": /파니니|panini|탑스|topps|\bnba\b|\bmlb\b|\bnfl\b|축구\s*카드|야구\s*카드|스포츠\s*카드|호날루|메시|르브론|오타니/i,
   "decor|모니터암·거치대": /모니터암|모니터\s*거치대|듀얼\s*모니터|거치대|모니터\s*스탠드/i,
   "decor|데스크 조명": /조명|스탠드|램프|무드등|LED/i,
   "decor|데스크매트·정리": /데스크매트|데스크\s*패드|매트|정리함|케이블\s*정리|수납/i,
@@ -3213,6 +3793,9 @@ function discountInfo(it) {
 // 피규어 탭에서 함께 섞여 들어오는 의류·게임·카드·굿즈류
 const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
 
+// 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
+const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|도색|니퍼|퍼티|퍼즐|피규어/i;
+
 function isKnockoffTitle(title) {
   const t = String(title || "");
   if (/레핀|가품|비정품|짝퉁|중국\s*레고|중국산\s*레고|레고\s*호환|호환\s*레고|호환\s*블[록럭]|블[록럭]\s*호환|호환\s*미피|미피\s*호환|호환\s*피규어|호환품|카피\s*제품|레고\s*밀리터리/.test(t)) return true;
@@ -3241,7 +3824,8 @@ const USED_CAT_EXTRA_NOISE = {
   game: /본체만|패드만|독만|조이콘만|게임팩만|박스만/i,
   tablet: /케이스|필름|보호필름|펜슬만|키보드만/i,
   pc: /본체만|케이스|쿨러만|팬만|브라켓|케이블/i,
-  figure: FIGURE_NOISE_RE
+  figure: FIGURE_NOISE_RE,
+  card: CARD_NOISE_RE
 };
 
 function isJunkAccessory(it) {
@@ -3266,12 +3850,13 @@ function isJunkAccessory(it) {
   return true;
 }
 
-const CAT_ICON_FALLBACK = { lego: "lego", pc: "pc", tablet: "tablet", tv: "tv", game: "game", figure: "figure" };
+const CAT_ICON_FALLBACK = { lego: "lego", pc: "pc", tablet: "tablet", tv: "tv", game: "game", figure: "figure", card: "card" };
 function iconCat(it) {
   if (CAT_SVG[it.cat]) return it.cat;
   const t = String(it.title || "").toLowerCase();
   if (/레고|브릭|lego/.test(t)) return "lego";
   if (/모니터암|데스크\s*매트|데스크\s*패드|데스크\s*조명|장식장|진열장|아크릴\s*케이스|스피커|사운드바|거치대/.test(t)) return "decor";
+  if (/포켓몬\s*카드|유희왕|원피스\s*카드|파니니|탑스|topps|\bTCG\b|트레이딩\s*카드|부스터\s*박스/.test(t)) return "card";
   if (/닌텐도|스위치|ps5|플레이스테이션|플스|xbox|스팀덱|게임/.test(t)) return "game";
   if (/그래픽카드|지포스|rtx|라데온|cpu|라이젠|인텔|램|ddr|ssd|nvme|모니터|키보드|마우스|헤드셋|메인보드|파워|쿨러|노트북|컴퓨터/.test(t)) return "pc";
   if (/태블릿|아이패드|아이패드|갤럭시탭|갤럭시 탭|ipad/.test(t)) return "tablet";
@@ -3500,7 +4085,7 @@ function renderTop3() {
         <div class="top3-meta">
           <div class="top3-name">${it.title}</div>
           <div class="top3-price">
-            <span class="top3-pct">-${pct}%</span>
+            <span class="top3-pct">${pct}%</span>
             <span class="top3-now">${fmt(it.now)}</span>
           </div>
         </div>
@@ -3515,14 +4100,15 @@ const USED_PLATFORMS = {
   joongna: { name: "중고나라", full: "중고나라", cls: "plat-joongna" },
   bunjang: { name: "번개장터", full: "번개장터", cls: "plat-bunjang" }
 };
-const CHIP_LABEL = { hot: "최저가", lego: "레고", pc: "컴퓨터", figure: "피규어", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임" };
+const CHIP_LABEL = { hot: "최저가", lego: "레고", pc: "컴퓨터", figure: "피규어", card: "카드", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임" };
 const USED_CAT_TITLE_RE = {
   lego: /레고|lego/i,
   pc: /그래픽카드|지포스|rtx|라데온|gtx|cpu|라이젠|인텔|메인보드|\b램\b|ddr|ssd|nvme|파워|쿨러|컴퓨터|본체/i,
   tablet: /아이패드|ipad|갤럭시\s*탭|태블릿|tablet|y700/i,
   decor: /모니터암|모니터\s*거치대|데스크\s*매트|데스크\s*패드|데스크\s*조명|장식장|진열장|아크릴|스피커|사운드바/i,
   tv: /\bTV\b|티비|올레드|oled|스탠바이미|사운드바|프로젝터/i,
-  game: /닌텐도|스위치|플스|플레이스테이션|ps[45]|xbox|조이콘|프로콘|듀얼센스|게임팩|타이틀/i
+  game: /닌텐도|스위치|플스|플레이스테이션|ps[45]|xbox|조이콘|프로콘|듀얼센스|게임팩|타이틀/i,
+  card: /포켓몬|유희왕|원피스|파니니|탑스|topps|\bTCG\b|트레이딩\s*카드|스포츠\s*카드|부스터|카드게임/i
 };
 const FIGURE_BASE_RE = /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|피그마|핫토이|코토부키야|메가하우스|미니피규어|스타워즈|베이더|마블|배트맨|스톰트루퍼|만달로리안/i;
 let usedMode = false;
@@ -3774,6 +4360,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
       if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || FANDOM_BLOCK_RE.test(t)) return false;
       if (extraNoise && extraNoise.test(t)) return false;
       if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
+      if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
       if (!freeQuery && !usedTitleMatch(t)) return false;
       return true;
     });
@@ -4091,8 +4678,20 @@ window.openDetail = function (id) {
   const pos = highV > lowV ? Math.max(2, Math.min(98, ((it.now - lowV) / (highV - lowV)) * 100)) : 50;
   const gapLow = lowV > 0 ? Math.round(((it.now - lowV) / lowV) * 100) : 0;
   const gaugeNote = gapLow <= 2
-    ? "지금이 <b>최저가 수준</b>입니다. 구매 적기예요."
-    : `최저가보다 <b>+${gapLow}%</b> 높습니다. 목표가를 설정하시면 알려 드립니다.`;
+    ? "지금이 <b>가장 싼 가격</b>이에요."
+    : gapLow <= 10
+    ? `최저가보다 <b>${gapLow}%</b> 높아요. 조금 더 기다려 볼까요?`
+    : `최저가보다 <b>${gapLow}%</b> 비싸요. 목표가를 걸어 두면 알려 드릴게요.`;
+  const avgGap = avgV - Number(it.now || 0);
+  const avgDiffHtml = avgGap > 0
+    ? `<strong class="diff">${fmt(avgGap)} 저렴</strong>`
+    : `<strong>평균가 수준</strong>`;
+  const bestMallList = mallSortByTotal(filterOutlierMalls(getMallList(it)));
+  const bestMall = bestMallList[0] || null;
+  const bestTotal = bestMall ? (Number(bestMall.price) || 0) + mallFee(bestMall.delivery) : Number(it.now) || 0;
+  const shipRaw = String((bestMall && bestMall.delivery) || "");
+  const shipFree = /무료|없음|0\s*원/.test(shipRaw);
+  const shipFee = mallFee(shipRaw);
   const targetVal = targetOf(it.id);
   const hitTarget = targetVal > 0 && it.now <= targetVal;
   const showChart = !isLive && Array.isArray(it.history) && it.history.length >= 5;
@@ -4121,6 +4720,14 @@ window.openDetail = function (id) {
       </div>
     </div>
 
+    <div class="whybuy-head">왜 지금 사면 좋을까요?</div>
+    <div class="whybuy">
+      <div class="whybuy-row"><span>지금 최저가</span><strong>${fmt(it.now)}</strong></div>
+      <div class="whybuy-row"><span>평균가 대비</span>${avgDiffHtml}</div>
+      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>${fmt(bestTotal)}</strong>${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface-2);">배송비 ${fmt(shipFee)}</em>` : ""}</span></div>
+      <div class="whybuy-row"><span>판매처</span><strong>${bestMallList.length}곳 비교</strong></div>
+    </div>
+
     <div class="gauge-box">
       <div class="gauge-lab"><span>최저점</span><span>평균가</span><span>고점</span></div>
       <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
@@ -4141,7 +4748,7 @@ window.openDetail = function (id) {
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
 
     <div class="detail-cta">
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" data-track-product="${esc(it.title)}" data-track-mall="최저가 바로가기" target="_blank" rel="noopener"><span>최저가 바로가기</span>${icon("arrowRight", 18)}</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" data-track-product="${esc(it.title)}" data-track-mall="최저가 바로가기" target="_blank" rel="noopener"><span>최저가 바로 사러가기</span>${icon("arrowRight", 18)}</a>
       <div class="detail-actions">
         <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
@@ -4309,6 +4916,28 @@ function adCardHtml() {
   </article>`;
 }
 
+function cardBuyTarget(it) {
+  const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url && Number(m.price) > 0) : [];
+  if (malls.length) {
+    const best = mallSortByTotal(malls)[0];
+    return { url: toAffiliateUrl(best.name, best.url), name: best.name, delivery: best.delivery };
+  }
+  return { url: toAffiliateUrl("", it.sourceUrl || it.url || "#"), name: "", delivery: "" };
+}
+
+// 카드 하단 혜택 포인트: 확인된 배송 조건만 표기하고, 모르면 '배송비 포함'으로 중립 표기
+function shipPoint(it) {
+  const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && Number(m.price) > 0) : [];
+  if (!malls.length) return { text: "배송비 포함", kind: "plain" };
+  const best = mallSortByTotal(malls)[0];
+  const raw = String(best.delivery || "");
+  const fee = mallFee(raw);
+  if (/무료|없음|0\s*원/.test(raw)) return { text: "무료배송", kind: "ship" };
+  if (fee > 0) return { text: `배송비 ${fee.toLocaleString("ko-KR")}원`, kind: "plain" };
+  if (raw) return { text: "무료배송", kind: "ship" };
+  return { text: "배송비 포함", kind: "plain" };
+}
+
 function cardHtml(it, idx) {
   const now = Number(it.now) || 0;
   const orig = Number(it.orig) || 0;
@@ -4327,25 +4956,34 @@ function cardHtml(it, idx) {
   const hasRange = safeG.high > safeG.low * 1.02 && safeG.high <= safeG.low * 1.5;
   const gPos = hasRange ? Math.max(3, Math.min(97, ((now - safeG.low) / (safeG.high - safeG.low)) * 100)) : 0;
   const gLabel = gPos <= 12 ? "최저점" : (gPos <= 50 ? "평균 이하" : "평균 이상");
+  const buy = cardBuyTarget(it);
+  const ship = shipPoint(it);
   return `
     <article class="card${hit ? " target-hit" : ""}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
       <div class="card-img">
         ${cardThumb(it, idx)}
-        ${pct > 0 ? `<span class="disc-badge">-${pct}%</span>` : ""}
-        ${hit ? `<span class="disc-badge hit">${icon("target", 11)}<span>목표가</span></span>` : ""}
+        ${pct > 0 ? `<span class="disc-badge">${pct}%</span>` : ""}
+        ${hit ? `<span class="disc-badge hit">${icon("target", 10)}<span>목표가</span></span>` : ""}
         <button class="card-fav${fav ? " on" : ""}" type="button" aria-label="찜하기" data-fav-id="${esc(it.id)}"
-          onclick="event.stopPropagation();toggleFav('${jsq(it.id)}')">${fav ? icon("heart", 18, "fill") : icon("heart", 18)}</button>
+          onclick="event.stopPropagation();toggleFav('${jsq(it.id)}')">${fav ? icon("heart", 16, "fill") : icon("heart", 16)}</button>
       </div>
       <div class="card-body">
         <div class="card-cat">${badgeHtml}${tagLine || "키덜트"}</div>
         <h3 class="card-title">${esc(it.title)}</h3>
         <div class="card-price">
-          ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
+          ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
           <span class="now">${fmt(now)}</span>
           ${plausible && orig > now ? `<span class="orig">${fmt(orig)}</span>` : ""}
         </div>
+        <div class="card-benefit">
+          <span class="benefit low">최저가</span>
+          <span class="benefit ${ship.kind}">${esc(ship.text)}</span>
+        </div>
         ${hasRange ? `<div class="mini-gauge"><span class="mini-gauge-bar"><i style="left:${gPos.toFixed(1)}%"></i></span><span class="mini-gauge-lab">${gLabel}</span></div>` : ""}
-        <button class="card-cmp full${inCmp ? " on" : ""}" type="button" onclick="event.stopPropagation();toggleCompare('${jsq(it.id)}')">${icon("scale", 12)}<span>${inCmp ? "담김" : "비교"}</span></button>
+        <div class="card-actions">
+          <button class="card-act cmp${inCmp ? " on" : ""}" type="button" onclick="event.stopPropagation();toggleCompare('${jsq(it.id)}')">${inCmp ? "담김" : "비교"}</button>
+          <a class="card-act buy" href="${esc(buy.url)}" target="_blank" rel="noopener" data-track-product="${esc(it.title)}" data-track-mall="${esc(buy.name || "최저가")}" onclick="event.stopPropagation()">사러가기 ${icon("arrowUpRight", 12)}</a>
+        </div>
       </div>
     </article>
   `;
@@ -4912,7 +5550,7 @@ function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
   themeBtn.innerHTML = icon(t === "light" ? "moon" : "sun", 17);
 }
-const savedTheme = localStorage.getItem("kidultdrop_theme") || "dark";
+const savedTheme = localStorage.getItem("kidultdrop_theme") || "light";
 applyTheme(savedTheme);
 themeBtn.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
@@ -4972,8 +5610,8 @@ document.getElementById("liveMoreBtn").addEventListener("click", () => {
 // ---- 검색 드롭다운: 최근 검색어 + 추천 인기 키워드 ----
 const RECENT_KEY = "kd_recent_searches_v1";
 const POPULAR_KEYWORDS = [
-  "레고 스타워즈", "닌텐도 스위치 2", "RTX 5070", "귀멸의 칼날 피규어", "봇치 더 록",
-  "건프라 메탈빌드", "LG 올레드 모니터", "핫토이", "피규어 장식장", "레고 테크닉"
+  "레고 스타워즈", "포켓몬 카드", "닌텐도 스위치 2", "RTX 5070", "유희왕 카드",
+  "귀멸의 칼날 피규어", "봇치 더 록", "건프라 메탈빌드", "LG 올레드 모니터", "핫토이"
 ];
 function getRecentSearches() {
   try {
@@ -5069,6 +5707,7 @@ const CAT_QUERY_BASE = {
   tv: "4K 스마트 TV",
   game: "닌텐도 스위치 PS5",
   figure: "피규어 프라모델",
+  card: "포켓몬 카드",
   decor: "데스크테리어"
 };
 
@@ -5168,6 +5807,12 @@ const SUB_QUERY = {
     "데스크 조명": ["데스크 조명", "LED 스탠드", "RGB 데스크 조명"],
     "데스크매트·정리": ["데스크매트", "데스크 정리함", "케이블 정리"],
     "스피커·오디오": ["데스크 스피커", "블루투스 스피커", "PC 스피커"]
+  },
+  card: {
+    포켓몬: ["포켓몬 카드"],
+    유희왕: ["유희왕 카드"],
+    원피스: ["원피스 카드"],
+    스포츠카드: ["파니니 카드"]
   }
 };
 
@@ -5199,6 +5844,7 @@ const CAT_MULTI = {
   tv: ["4K TV", "올레드 TV"],
   game: ["닌텐도 스위치", "PS5", "게임 타이틀"],
   figure: ["피규어", "건담 프라모델", "마블 피규어"],
+  card: ["포켓몬 카드", "유희왕 카드", "원피스 카드", "파니니 카드"],
   decor: ["모니터암", "데스크 조명", "데스크매트"]
 };
 
@@ -5305,6 +5951,10 @@ const SUB_EXCLUDE = {
   "decor|데스크 조명": /침대|소파|욕실|주방|가로등|공원|책상\s*세트|게이밍\s*책상|컴퓨터\s*책상|서랍장|옷장/i,
   "decor|데스크매트·정리": /욕실|주방|차량|현관/i,
   "decor|스피커·오디오": /차량|자동차|욕실|주방/i,
+  "card|포켓몬": CARD_NOISE_RE,
+  "card|유희왕": CARD_NOISE_RE,
+  "card|원피스": CARD_NOISE_RE,
+  "card|스포츠카드": CARD_NOISE_RE,
   "figure|미소녀": /레고|lego|마블|배트맨|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그/i,
   "lego|아이디어스": /가방|듀플로|유아|4세/i,
   "lego|크리에이터": /듀플로|유아|4세/i,
@@ -5336,6 +5986,7 @@ function normalizeLiveItem(x, hint) {
       if (hitAcc && now < 30000) return false;
     }
     if (hintCat === "figure" && FIGURE_NOISE_RE.test(title)) return false;
+    if (hintCat === "card" && CARD_NOISE_RE.test(title)) return false;
     const clsHint = classifyLive(x);
     if (clsHint.confident && clsHint.cat !== hintCat) return false;
     const excludeRe = SUB_EXCLUDE[hintCat + "|" + hintSub];
@@ -5350,6 +6001,7 @@ function normalizeLiveItem(x, hint) {
     if (!cls.confident) return false; // 카테고리를 확신할 수 없는 잡상품은 노출하지 않습니다.
     x.cat = cls.cat;
     x.sub = cls.sub;
+    if (cls.cat === "card" && CARD_NOISE_RE.test(title)) return false;
     if (isJunkAccessory(x)) return false;
   }
   x.isLive = true;
@@ -5576,7 +6228,8 @@ const REST_SEEDS = [
   "레고", "핫토이", "올레드 TV", "Y700",
   "그래픽카드", "게이밍 모니터", "기계식 키보드",
   "닌텐도 스위치", "원피스 피규어", "피규어",
-  "레고 닌자고", "레고 마인크래프트", "아이패드", "4K TV"
+  "레고 닌자고", "레고 마인크래프트", "아이패드", "4K TV",
+  "포켓몬 카드", "파니니 카드"
 ];
 const homeMixSeeds = PRIORITY_SEEDS.concat(REST_SEEDS);
 let loadingMore = false;
@@ -5870,28 +6523,52 @@ window.openLegalModal = function(kind) {
   }
 
   const isMiniApp = !location.hostname.includes("vercel.app") && !location.hostname.includes("github.io") && location.hostname !== "localhost";
+  const WEB_URL = "https://kidultdrop-kr-lake.vercel.app";
+
+  // 3초 간편로그인 셸: KD 로고 · 타이틀 · 카카오/구글 풀와이드 버튼
+  function authShell(opts) {
+    const o = opts || {};
+    return `
+      <div class="auth-brand">
+        <div class="auth-logo"><span style="color:#fff;font-weight:900;font-size:19px;letter-spacing:-0.06em;">KD</span></div>
+        <h2 class="auth-title">로그인하고 최저가 알림 받기</h2>
+        <p class="auth-desc">찜한 상품과 목표 가격을 저장해 두면<br/>가격이 떨어질 때 가장 먼저 알려 드려요.</p>
+      </div>
+      <div class="auth-social">
+        <a class="auth-btn kakao" href="${o.kakaoHref || "#"}" data-auth="kakao"${o.blank ? ' target="_blank" rel="noopener"' : ''}>💬 카카오로 3초 만에 시작하기</a>
+        <a class="auth-btn google" href="${o.googleHref || "#"}" data-auth="google"${o.blank ? ' target="_blank" rel="noopener"' : ''}><span class="auth-g">G</span> Google로 계속하기</a>
+      </div>
+      ${o.note ? `<p class="auth-note">${o.note}</p>` : ""}
+      ${o.after || ""}
+      <p class="auth-terms">로그인하면 찜·목표가 알림이 계정에 저장되고 다른 기기에서도 이어집니다.</p>
+    `;
+  }
   window.openAuthModal = function() {
     const bg = document.getElementById("authBg");
     const body = document.getElementById("authBody");
     if (isMiniApp) {
-      body.innerHTML = `
-        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--muted);">
-          피클 미니앱 화면에서는 보안 정책상 외부 로그인 통신이 제한됩니다.<br/>
-          <strong>사파리 웹 버전</strong>에서 로그인하면 찜 목록·목표가 알림 동기화를 그대로 쓸 수 있어요!
-        </div>
-        <a class="btn btn-buy" href="https://kidultdrop-kr-lake.vercel.app" target="_blank" rel="noopener" style="width:100%;justify-content:center;padding:12px;text-decoration:none;">🌐 웹 버전에서 로그인하기 →</a>
-      `;
+      body.innerHTML = authShell({
+        kakaoHref: WEB_URL,
+        googleHref: WEB_URL,
+        blank: true,
+        note: "앱 화면에서는 보안 정책상 로그인이 제한돼요. 버튼을 누르면 사파리 웹 버전이 열리고, 거기서 로그인하면 찜·알림이 그대로 이어집니다.",
+        after: `<div class="auth-more"><a href="${WEB_URL}" target="_blank" rel="noopener" style="color:var(--muted);font-size:12px;font-weight:600;text-decoration:underline;">웹 버전에서 이어서 로그인하기 ›</a></div>`
+      });
       bg.classList.add("open");
       return;
     }
     if (window.sbUser) {
       body.innerHTML = `
-        <div style="padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);">
-          <div style="font-size:12px;color:var(--muted);">로그인된 계정</div>
-          <div style="font-size:15px;font-weight:800;margin-top:4px;">${window.sbUser.email}</div>
-          <div style="font-size:12px;color:var(--green);margin-top:6px;">찜 목록 · 목표가 알림이 계정에 실시간 동기화됩니다.</div>
+        <div class="auth-brand">
+          <div class="auth-logo"><span style="color:#fff;font-weight:900;font-size:19px;letter-spacing:-0.06em;">KD</span></div>
+          <h2 class="auth-title">이미 로그인되어 있어요</h2>
+          <p class="auth-desc">찜과 목표가 알림이 계정에 저장되어 있어요.</p>
         </div>
-        <button type="button" id="sbLogoutBtn" class="btn-ghost" style="padding:12px;border-radius:10px;font-weight:700;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer;">로그아웃</button>
+        <div class="whybuy" style="margin-bottom:10px;">
+          <div class="whybuy-row"><span>로그인 계정</span><strong style="font-size:12.5px;word-break:break-all;">${esc(window.sbUser.email || "")}</strong></div>
+          <div class="whybuy-row"><span>동기화</span><strong style="font-size:12px;color:var(--green);">찜 · 목표가 알림 켜짐</strong></div>
+        </div>
+        <button type="button" id="sbLogoutBtn" class="auth-btn" style="height:48px;font-weight:700;color:var(--muted);">로그아웃</button>
       `;
       document.getElementById("sbLogoutBtn").onclick = () => {
         localStorage.removeItem(SESS_KEY);
@@ -5906,35 +6583,44 @@ window.openLegalModal = function(kind) {
       const renderAuthForm = () => {
         const isSignup = authMode === "signup";
         body.innerHTML = `
-          <div style="display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line);">
-            <button type="button" id="tabLogin" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:${!isSignup ? 'var(--accent)' : 'transparent'};color:${!isSignup ? '#fff' : 'var(--muted)'};">로그인</button>
-            <button type="button" id="tabSignup" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:${isSignup ? 'var(--accent)' : 'transparent'};color:${isSignup ? '#fff' : 'var(--muted)'};">회원가입</button>
+          <div class="auth-brand">
+            <div class="auth-logo"><span style="color:#fff;font-weight:900;font-size:19px;letter-spacing:-0.06em;">KD</span></div>
+            <h2 class="auth-title">로그인하고 최저가 알림 받기</h2>
+            <p class="auth-desc">찜한 상품과 목표 가격을 저장해 두면<br/>가격이 떨어질 때 가장 먼저 알려 드려요.</p>
           </div>
-          <div style="font-size:13px;color:var(--muted);line-height:1.5;">
-            로그인하면 <strong>찜한 레고 · 컴퓨터 · 피규어</strong>와 목표가 알림이 다른 기기에서도 그대로 이어지고, 가격이 떨어지면 메일로 알려 드려요.
+          <div class="auth-social">
+            <button type="button" id="sbKakaoBtn" class="auth-btn kakao">💬 카카오로 3초 만에 시작하기</button>
+            <button type="button" id="sbGoogleBtn" class="auth-btn google"><span class="auth-g">G</span> Google로 계속하기</button>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" id="sbKakaoBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:none;background:#FEE500;color:#191919;font-size:13px;font-weight:800;cursor:pointer;">
-              카카오
-            </button>
-            <button type="button" id="sbGoogleBtn" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#111;font-size:13px;font-weight:700;cursor:pointer;">
-              <span style="font-weight:900;color:#4285F4;">G</span> Google
-            </button>
+          <div class="auth-more"><button type="button" id="authToggle">아이디 · 이메일로 로그인 ›</button></div>
+          <div class="auth-form" id="authForm">
+            <div class="auth-tabs">
+              <button type="button" id="tabLogin" class="${!isSignup ? 'on' : ''}">로그인</button>
+              <button type="button" id="tabSignup" class="${isSignup ? 'on' : ''}">회원가입</button>
+            </div>
+            ${isSignup ? `<input id="sbUser" type="text" autocomplete="username" placeholder="아이디 (영문·숫자 3~20자)" />` : ''}
+            <input id="sbEmail" type="${isSignup ? 'email' : 'text'}" autocomplete="${isSignup ? 'email' : 'username'}" placeholder="${isSignup ? '이메일 주소 (알림·비밀번호 찾기용)' : '아이디 또는 이메일'}" />
+            <input id="sbPass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="비밀번호 (6자 이상)" />
+            ${isSignup ? `<input id="sbPass2" type="password" autocomplete="new-password" placeholder="비밀번호 재확인" />` : ''}
+            <div id="sbMsg" class="auth-msg"></div>
+            <button type="button" id="sbSubmitBtn" class="auth-submit">${isSignup ? '가입하기' : '로그인'}</button>
+            <div class="auth-mini">
+              <button type="button" id="sbMagicBtn">비번 없이 메일로 로그인</button>
+              <button type="button" id="sbResetBtn">🔑 비밀번호 찾기</button>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);">
-            <span style="flex:1;height:1px;background:var(--line);"></span>또는 아이디·이메일로 계속<span style="flex:1;height:1px;background:var(--line);"></span>
-          </div>
-          ${isSignup ? `<input id="sbUser" type="text" autocomplete="username" placeholder="아이디 (영문·숫자 3~20자)" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
-          <input id="sbEmail" type="${isSignup ? 'email' : 'text'}" autocomplete="${isSignup ? 'email' : 'username'}" placeholder="${isSignup ? '이메일 주소 (알림·비밀번호 찾기용)' : '아이디 또는 이메일'}" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />
-          <input id="sbPass" type="password" autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="비밀번호 (6자 이상)" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />
-          ${isSignup ? `<input id="sbPass2" type="password" autocomplete="new-password" placeholder="비밀번호 재확인" style="padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:14px;" />` : ''}
-          <div id="sbMsg" style="font-size:12px;color:var(--accent);min-height:16px;"></div>
-          <button type="button" id="sbSubmitBtn" class="btn btn-buy" style="width:100%;justify-content:center;padding:12px;border:none;cursor:pointer;">${isSignup ? '가입하기' : '로그인'}</button>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" id="sbMagicBtn" style="flex:1;padding:9px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">비번 없이 메일로 로그인</button>
-            <button type="button" id="sbResetBtn" style="flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">🔑 비밀번호 찾기</button>
-          </div>
+          <p class="auth-terms">로그인하면 찜·목표가 알림이 계정에 저장되고 다른 기기에서도 이어집니다.</p>
         `;
+        const formEl = document.getElementById("authForm");
+        const toggleEl = document.getElementById("authToggle");
+        if (window.__kdAuthFormOpen && formEl) formEl.classList.add("open");
+        if (toggleEl) toggleEl.onclick = () => {
+          const open = formEl.classList.toggle("open");
+          window.__kdAuthFormOpen = open;
+          toggleEl.textContent = open ? "간편로그인으로 돌아가기 ›" : "아이디 · 이메일로 로그인 ›";
+          if (open) setTimeout(() => { const e = document.getElementById("sbEmail"); if (e) e.focus(); }, 280);
+        };
+        if (window.__kdAuthFormOpen && toggleEl) toggleEl.textContent = "간편로그인으로 돌아가기 ›";
         document.getElementById("tabLogin").onclick = () => { authMode = "login"; renderAuthForm(); };
         document.getElementById("tabSignup").onclick = () => { authMode = "signup"; renderAuthForm(); };
         const startOAuth = (provider) => {

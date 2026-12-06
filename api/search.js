@@ -490,6 +490,8 @@ export default async function handler(req, res) {
 
   const explicitFigureWord = /피규어|넨도로이드|프라모델|건프라|핫토이|피그마|아트토이/.test(q);
   // 레고 탭에서는 명시적인 피규어 단어가 있을 때만 피규어 전문몰을 호출해 불필요한 요청을 줄입니다.
+  // 카드(TCG) 탭은 원피스·포켓몬 카드게임을 취급하는 피규어몰까지 함께 조회해야 상품이 모입니다.
+  const wantCardMall = cat === "card" || /포켓몬\s*카드|유희왕|원피스\s*카드|파니니|트레이딩\s*카드|\bTCG\b/i.test(q);
   const wantFigureMall = cat === "figure" || (cat === "lego" ? explicitFigureWord : FIGURE_INTENT_RE.test(q));
   const wantLegoMall = cat === "lego" || /레고|lego|브릭|brick|미니피규어|미피/i.test(q);
   const keywords = figureKeywords(q, page);
@@ -518,7 +520,7 @@ export default async function handler(req, res) {
   } else {
     sources.brickwiz = { ok: true, skipped: true, count: 0 };
   }
-  if (wantFigureMall) {
+  if (wantFigureMall || wantCardMall) {
     add("figurefarm", () => fromFigureFarm(q));
     add("gundamall", () => collectMall(keywords, fromGundamall));
     add("figuremall", () => collectMall(keywords, fromFiguremall));
