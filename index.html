@@ -2043,6 +2043,23 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
   }
 
+  /* 인피드 네이티브 AD 카드 */
+  .ad-card { position: relative; border-color: var(--line); }
+  .ad-card .ad-img { position: relative; }
+  .ad-badge {
+    position: absolute; top: 8px; right: 8px; z-index: 2;
+    background: rgba(10, 12, 16, 0.66); color: #fff; font-size: 8.5px; font-weight: 800;
+    letter-spacing: 0.05em; padding: 2px 5px; border-radius: 5px;
+  }
+  .ad-brand { font-size: 9.5px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ad-cta {
+    display: flex; align-items: center; justify-content: center; gap: 3px;
+    margin-top: 5px; background: var(--accent-soft); color: var(--accent);
+    border-radius: 8px; padding: 6px 4px; font-size: 10.5px; font-weight: 800;
+    text-decoration: none; transition: background-color 0.2s ease;
+  }
+  .ad-cta:hover { background: rgba(236, 106, 56, 0.22); }
+
   /* 스켈레톤 */
   .skel-card { padding: 0; overflow: hidden; }
   .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
@@ -4067,6 +4084,24 @@ window.toggleCompare = function(id) {
   if (compareIds.length === 2) openCompareModal();
 };
 
+function adCardHtml() {
+  const ad = ITEMS.find(x => x.id === "75453") || ITEMS.find(x => x.cat === "lego") || ITEMS[0];
+  if (!ad) return "";
+  const url = ad.url || (ad.malls && ad.malls[0] && ad.malls[0].url) || "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0&lptag=AF9289787";
+  return `<article class="card ad-card" aria-label="광고">
+    <div class="card-img ad-img">
+      ${ad.thumbUrl ? `<img src="${esc(ad.thumbUrl)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : cardThumb(ad, 0)}
+      <span class="ad-badge">AD</span>
+    </div>
+    <div class="card-body">
+      <div class="ad-brand">쿠팡 파트너스 · ${esc(String(ad.catLabel || "키덜트 특가").split(" · ")[0])}</div>
+      <h3 class="card-title">${esc(ad.title)}</h3>
+      <div class="card-price"><span class="now">${fmt(ad.now)}</span></div>
+      <a class="ad-cta" href="${esc(url)}" target="_blank" rel="noopener sponsored" data-track-mall="AD">더 알아보기 ›</a>
+    </div>
+  </article>`;
+}
+
 function cardHtml(it, idx) {
   const now = Number(it.now) || 0;
   const orig = Number(it.orig) || 0;
@@ -4190,7 +4225,12 @@ function render() {
   if (moreWrapEl && activeCat !== "fav") {
     moreWrapEl.style.display = (filtered.length > displayLimit || LIVE_ITEMS.length > 0) ? "block" : "none";
   }
-  list.innerHTML = visibleItems.map(cardHtml).join("") || `<div class="empty-box">${
+  let cardParts = visibleItems.map(cardHtml);
+  if (cardParts.length >= 8 && activeCat !== "fav") {
+    const ad = adCardHtml();
+    if (ad) cardParts.splice(Math.min(11, cardParts.length), 0, ad);
+  }
+  list.innerHTML = cardParts.join("") || `<div class="empty-box">${
     activeCat === "fav"
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
