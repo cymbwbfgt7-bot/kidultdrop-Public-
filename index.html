@@ -7036,11 +7036,15 @@ function skeletonCards(n = 6) {
 // 화면에 보이는 상품 몇 개만 /api/refs 로 실제 판매처 가격의 중앙값을 받아
 // 카드 할인율과 상세 '가격대' 기준으로 씁니다(상품당 한 번만 요청).
 const REF_TRIED = new Set();
+const REF_QUOTA = new Map(); // 화면(홈/검색어)별 남은 확인 수
 let REF_BUSY = false;
 let REF_FAILS = 0;
-let REF_BUDGET = 48; // 사이트를 열 때마다 중앙값을 확인할 상품 수 상한
-function primeRefs(items) {
-  if (REF_BUSY || REF_FAILS >= 2 || REF_BUDGET <= 0 || !Array.isArray(items) || !items.length) return;
+function primeRefs(items, scope, quota) {
+  if (REF_BUSY || REF_FAILS >= 2 || !Array.isArray(items) || !items.length) return;
+  const key = scope || "home";
+  const left = REF_QUOTA.has(key) ? REF_QUOTA.get(key) : (quota || 6);
+  if (left <= 0) return;
+  const cap = Math.min(6, left);
   const skus = [];
   for (const it of items) {
     const id = String((it && it.id) || "");
@@ -7048,11 +7052,11 @@ function primeRefs(items) {
     const sku = id.slice(5);
     if (!/^\d+$/.test(sku) || REF_TRIED.has(sku) || Number(it.refMedian) > 0) continue;
     skus.push(sku);
-    if (skus.length >= 6) break;
+    if (skus.length >= cap) break;
   }
   if (!skus.length) return;
   REF_BUSY = true;
-  REF_BUDGET -= skus.length;
+  REF_QUOTA.set(key, left - skus.length);
   skus.forEach(s => REF_TRIED.add(s));
   const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
   fetch(`${apiBase}/api/refs?skus=${skus.join(",")}`)
@@ -7200,7 +7204,10 @@ function render() {
 
   const visibleItems = filtered.slice(0, displayLimit);
   // 할인율·검색 화면에서는 실제 판매처 중앙값을 받아 할인율 기준을 바로잡습니다.
-  if (activeCat !== "fav" && (q || sortMode === "hot" || activeCat === "hot" || activeCat === "all")) primeRefs(visibleItems);
+  // (홈은 24개, 검색어 하나는 8개까지만 확인)
+  if (activeCat !== "fav" && (q || sortMode === "hot" || activeCat === "hot" || activeCat === "all")) {
+    primeRefs(visibleItems, q ? "q:" + normQuery(q) : "home", q ? 8 : 24);
+  }
   const moreWrapEl = document.getElementById("liveMoreWrap");
   if (moreWrapEl && activeCat !== "fav") {
     moreWrapEl.style.display = (filtered.length > displayLimit || LIVE_ITEMS.length > 0) ? "block" : "none";
