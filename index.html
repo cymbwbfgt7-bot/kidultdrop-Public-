@@ -3642,6 +3642,20 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ar-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 4px; }
   .ar-tools span { font-size: 10.5px; color: var(--muted); }
   .ar-tools button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 9px; padding: 7px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  /* 알리익스프레스 해외직구 참고가 (국내 최저가 순위와 분리) */
+  .ali-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .ali-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 7px; }
+  .ali-badge { font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .ali-list { display: flex; flex-direction: column; gap: 6px; }
+  .ali-row { display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--line); text-decoration: none; color: var(--text); }
+  .ali-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--surface); }
+  .ali-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .ali-title { font-size: 12px; line-height: 1.35; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .ali-sub { font-size: 10.5px; color: var(--muted); }
+  .ali-price { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+  .ali-price strong { font-size: 13px; }
+  .ali-price em { font-style: normal; font-size: 9.5px; color: var(--muted); }
+  .ali-note { margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -4951,13 +4965,39 @@ function cardThumb(it, idx) {
   return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onerror="kdImgFail(this)" />` : ""}`;
 }
 
+// 배송비 문구를 해석합니다.
+// 예전 구현은 /무료|없음|0원/ 로 검사해서 "3,000원"·"3,500원"처럼 0원으로 끝나는
+// 유료배송 금액까지 무료로 읽었습니다(그래서 모든 몰이 '무료배송'으로 보였습니다).
+function parseDelivery(text) {
+  const raw = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  if (!raw) return { known: false, fee: 0, free: false, conditional: false, text: "" };
+  const conditional = /이상|부터|조건|구매\s*시|미만/.test(raw);
+  if (/무료|없음|서비스/.test(raw)) {
+    return { known: true, fee: 0, free: !conditional, conditional, text: raw };
+  }
+  const m = raw.match(/([\d,]+)\s*원/);
+  if (m) {
+    const fee = Number(m[1].replace(/,/g, "")) || 0;
+    return { known: true, fee, free: fee === 0, conditional, text: raw };
+  }
+  if (/착불|별도|미정/.test(raw)) return { known: true, fee: 0, free: false, conditional: false, text: raw };
+  return { known: false, fee: 0, free: false, conditional: false, text: raw };
+}
+
 function mallFee(text) {
-  const t = String(text || "");
-  if (!t) return 0;
-  if (/무료|없음|0원/.test(t)) return 0;
-  const m = t.match(/([\d,]+)\s*원/);
-  if (!m) return 0;
-  return Number(m[1].replace(/,/g, "")) || 0;
+  const d = parseDelivery(text);
+  return d.known ? d.fee : 0;
+}
+
+// 몰 목록에 표시할 배송 문구. 모르는 값은 '무료배송'이라고 단정하지 않습니다.
+function mallShipLabel(delivery) {
+  const d = parseDelivery(delivery);
+  if (!d.known) return "배송비 미확인";
+  if (d.fee > 0) return /^배송비/.test(d.text) ? d.text : `배송비 ${d.text}`;
+  if (d.conditional) return "조건부 무료";
+  if (d.free) return "무료배송";
+  if (/착불/.test(d.text)) return "착불";
+  return "배송비 별도";
 }
 
 function getBuySignal(it) {
@@ -5372,6 +5412,41 @@ function usedSimilarTokens(a, b) {
   return inter / (a.size + b.size - inter) >= 0.72;
 }
 
+// 제목에 키덜트 상품임을 알리는 낱말이 있는지 (숫자만 넣은 검색의 잡음 차단용)
+const USED_KIDULT_SIGNAL_RE = new RegExp(
+  [
+    FIGURE_BASE_RE.source,
+    USED_CAT_TITLE_RE.lego.source,
+    USED_CAT_TITLE_RE.pc.source,
+    USED_CAT_TITLE_RE.tablet.source,
+    USED_CAT_TITLE_RE.decor.source,
+    USED_CAT_TITLE_RE.tv.source,
+    USED_CAT_TITLE_RE.game.source,
+    USED_CAT_TITLE_RE.card.source,
+    "플레이모빌|브릭|블록|장난감|완구|키덜트|미니피규어|레고|반다이"
+  ].join("|"),
+  "i"
+);
+
+// 자유 검색어에 붙는 최소 조건. '3026'처럼 숫자만 넣었을 때 티셔츠·가방·동전·지게차처럼
+// 모델번호만 같은 다른 물건이 섞이는 것을 막습니다. (카테고리 탭을 고른 경우 그 카테고리도 요구)
+function usedFreeQueryGate(query) {
+  const q = String(query || "").trim();
+  if (!q) return null;
+  const numeric = /^[\d,]+(번)?$/.test(q.replace(/\s+/g, ""));
+  const wantCat = activeCat && activeCat !== "hot" && CHIP_LABEL[activeCat] ? activeCat : "";
+  if (!numeric && !wantCat) return null;
+  const catRe = wantCat && wantCat !== "figure" ? USED_CAT_TITLE_RE[wantCat] : null;
+  return (title) => {
+    const t = String(title || "");
+    if (!t) return false;
+    if (numeric && !USED_KIDULT_SIGNAL_RE.test(t)) return false;
+    if (wantCat === "figure" && !FIGURE_BASE_RE.test(t)) return false;
+    if (catRe && !catRe.test(t)) return false;
+    return true;
+  };
+}
+
 function usedMedian(list) {
   if (!list || !list.length) return 0;
   const s = [...list].sort((a, b) => a - b);
@@ -5398,6 +5473,12 @@ function buildUsedGroups(items) {
     // 구성품·벌크만 파는 매물이 지나치게 싸면 다른 상품으로 보고 비교에서 뺀다.
     while (arr.length >= 2 && USED_PARTIAL_RE.test(arr[0].title) && arr[0].price <= arr[1].price * 0.6) arr.shift();
     if (arr.length < 2) return;
+    // 숫자만 같은 다른 상품(티셔츠 3026 / 넨도로이드 3026 / 선글라스 RB3026)을 한 그룹으로 묶지 않습니다.
+    if (key.charAt(0) === "m" && /^\d+$/.test(key.slice(2))) {
+      if (arr[arr.length - 1].price > arr[0].price * 3) return;
+      const shared = [...usedTokensOf(arr[0])].some(t => arr.every(x => usedTokensOf(x).has(t)));
+      if (!shared) return;
+    }
     // 여러 모델을 한 번에 파는 묶음 매물은 가격대가 크게 벌어지면 비교하지 않는다.
     if (key.charAt(0) === "s" && arr[arr.length - 1].price > arr[0].price * 2.5) return;
     if (new Set(arr.map(x => x.platform)).size < 2) return;
@@ -5405,7 +5486,21 @@ function buildUsedGroups(items) {
     groups.push({ key, label, kind: key.charAt(0) === "m" ? "model" : "set", items: arr, rep: arr[0], price: arr[0].price });
     arr.forEach(x => taken.add(x.id));
   };
-  for (const [k, list] of modelBuckets) if (list.length >= 2) pushGroup(k, k.slice(2), list);
+  for (const [k, list] of modelBuckets) {
+    if (list.length < 2) continue;
+    // 숫자 모델키는 같은 종류(레고/피규어/그래픽카드…)끼리만 묶습니다.
+    if (/^m:\d+$/.test(k)) {
+      const byCls = new Map();
+      for (const x of list) {
+        const c = usedClass(x);
+        if (!byCls.has(c)) byCls.set(c, []);
+        byCls.get(c).push(x);
+      }
+      for (const [, sub] of byCls) if (sub.length >= 2) pushGroup(k, k.slice(2), sub);
+      continue;
+    }
+    pushGroup(k, k.slice(2), list);
+  }
   for (const [k, list] of setBuckets) if (list.length >= 2) {
     const keys = k.slice(2).split("+");
     const clean = keys.filter(a => !keys.some(b => b !== a && b.includes(a)));
@@ -5453,6 +5548,7 @@ function usedDealFor(entry, arr) {
       if (v.id === x.id || !v.price) return false;
       // 같은 모델번호를 가진 매물끼리만, 너무 벌어진 가격대는 제외하고 비교한다.
       if (Math.max(v.price, x.price) > Math.min(v.price, x.price) * 1.8) return false;
+      if (usedClass(v) !== usedClass(x)) return false;
       const vk = usedModelsOf(v);
       if (mk.length || vk.length) return mk.length === vk.length && mk.every(k => vk.includes(k));
       return usedSimilarTokens(usedTokensOf(v), usedTokensOf(x));
@@ -5530,6 +5626,10 @@ function usedSameProduct(x, rep) {
   if (numHit) {
     // 여러 세트를 묶어 파는 매물은 한 세트 시세와 섞지 않습니다.
     if (a.nums.size !== b.nums.size) return false;
+    // 숫자만 겹치는 다른 상품(티셔츠·가방·동전 등)은 같은 상품이 아닙니다.
+    if (usedClass(rep) !== usedClass(x)) return false;
+    const ta = usedTokensOf(rep), tb = usedTokensOf(x);
+    if (![...ta].some(t => tb.has(t))) return false;
     return ratio <= 3.2;
   }
   const codeHit = [...a.codes].some(c => b.codes.has(c));
@@ -6051,9 +6151,16 @@ async function loadUsedQueries(queries, label, freeQuery) {
       if (!freeQuery && !usedTitleMatch(t)) return false;
       return true;
     });
+    const gate = freeQuery ? usedFreeQueryGate(queries[0]) : null;
+    let picked = gate ? clean.filter(x => gate(x.title)) : clean;
+    if (gate && !picked.length) {
+      // 키덜트 신호가 붙은 매물이 하나도 없으면, 검색어의 숫자가 제목에 있는 매물만 남깁니다.
+      const digits = String(queries[0] || "").replace(/[^\d]/g, "");
+      picked = digits ? clean.filter(x => String(x.title || "").replace(/[^\d]/g, "").includes(digits)) : clean;
+    }
     const out = [];
     const titles = new Set();
-    for (const x of clean) {
+    for (const x of picked) {
       const tk = String(x.title).replace(/\s+/g, "").slice(0, 60);
       if (titles.has(tk)) continue;
       titles.add(tk);
@@ -6062,8 +6169,9 @@ async function loadUsedQueries(queries, label, freeQuery) {
         price: Number(x.price) || 0
       }));
     }
-    USED_ITEMS = out;
-    for (const x of prevItems) if (!out.some(y => y.id === x.id)) out.push(x);
+    // 새 검색·카테고리 결과만 보여 줍니다. 직전 목록을 뒤에 붙이면
+    // '3026' 검색 화면에 레고 42056·그래픽카드 같은 이전 매물이 그대로 남습니다.
+    USED_ITEMS = out.length ? out : prevItems;
     for (const k of Object.keys(sources)) sources[k].count = out.filter(x => x.platform === k).length;
     USED_SOURCES = sources;
   } catch (err) {
@@ -6312,9 +6420,7 @@ function mallRowHtml(m, idx) {
   const fee = mallFee(m.delivery);
   const total = (Number(m.price) || 0) + fee;
   const best = idx === 0;
-  const ship = m.delivery
-    ? (fee > 0 ? `배송비 ${m.delivery}` : "무료배송")
-    : (fee > 0 ? "배송비 별도" : "무료배송");
+  const ship = mallShipLabel(m.delivery);
   return `
     <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" data-track-mall="${esc(m.name)}" target="_blank" rel="noopener">
       <span class="mall-meta">
@@ -6368,6 +6474,69 @@ function renderDetailMalls(malls) {
   return true;
 }
 
+// ── 알리익스프레스 해외직구 참고가 ──────────────────────────────
+// 호환/비정품(레고·피규어 조립 블록)은 어떤 경우에도 노출하지 않습니다.
+const ALI_BLOCK_TITLE_RE = /(레고|lego|블[록럭]|브릭|brick|building\s*block|\bmoc\b|미피|호환|compatible|프라모델|건담|gunpla|넨도|nendoroid|\bfigure\b|피규어|가품|짝퉁|replica|bootleg)/i;
+const ALI_OK_CATS = new Set(["pc", "decor", "tablet", "tv", "game", "card"]);
+const ALI_OFFER_CACHE = new Map();
+
+function aliAllowedFor(cat, title) {
+  const t = String(title || "");
+  if (!t || ALI_BLOCK_TITLE_RE.test(t)) return false;
+  if (ALI_OK_CATS.has(String(cat || ""))) return true;
+  return /키보드|마우스|모니터\s*(암|거치대|받침)|데스크\s*(매트|패드|조명)|아이패드|태블릿|갤럭시\s*탭|\btv\b|티비|프로젝터|닌텐도|스위치|플스|게임패드|컨트롤러|슬리브|카드\s*케이스|케이블|허브|충전기/i.test(t);
+}
+
+function renderAliOffers(data) {
+  const wrap = document.getElementById("detailAliWrap");
+  const listEl = document.getElementById("detailAliList");
+  const headEl = document.getElementById("detailAliHead");
+  if (!wrap || !listEl || !headEl || !data) return;
+  const items = Array.isArray(data.items) ? data.items : [];
+  if (!items.length) {
+    const kw = String(data.keyword || "").trim();
+    if (!kw) return;
+    const q = encodeURIComponent(kw.replace(/\s+/g, "-"));
+    listEl.innerHTML = `<a class="ali-row" href="${esc(toAffiliateUrl("", `https://ko.aliexpress.com/w/wholesale-${q}.html`))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스"><span class="ali-meta"><span class="ali-title">알리익스프레스에서 '${esc(kw)}' 찾기</span><span class="ali-sub">해외직구 · 상품가 기준</span></span><strong>${icon("arrowRight", 15)}</strong></a>`;
+    wrap.hidden = false;
+    return;
+  }
+  headEl.textContent = data.match === "category" ? "같은 카테고리 인기" : "상품가 기준";
+  listEl.innerHTML = items.map((a) => `
+    <a class="ali-row" href="${esc(a.url || "#")}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스">
+      ${a.thumb ? `<img class="ali-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" decoding="async" />` : ""}
+      <span class="ali-meta">
+        <span class="ali-title">${esc(String(a.title || "").slice(0, 72))}</span>
+        <span class="ali-sub">${a.sales ? `${Number(a.sales).toLocaleString("ko-KR")}+ 판매` : "해외직구"}${a.rating ? ` · ★${esc(String(a.rating))}` : ""}${a.discount ? ` · ${esc(String(a.discount))}% 할인` : ""}</span>
+      </span>
+      <span class="ali-price"><strong>${fmt(Number(a.price) || 0)}</strong><em>+국제배송</em></span>
+    </a>`).join("");
+  wrap.hidden = false;
+}
+
+function loadAliOffers(it) {
+  const wrap = document.getElementById("detailAliWrap");
+  if (!wrap || !it) return;
+  wrap.hidden = true;
+  const listEl = document.getElementById("detailAliList");
+  if (listEl) listEl.innerHTML = "";
+  const title = String(it.title || "");
+  if (!aliAllowedFor(it.cat, title)) return;
+  if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  const key = title.slice(0, 120);
+  const cached = ALI_OFFER_CACHE.get(key);
+  if (cached) { renderAliOffers(cached); return; }
+  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  fetch(`${apiBase}/api/ali?q=${encodeURIComponent(title)}&cat=${encodeURIComponent(String(it.cat || ""))}&limit=3`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data || !data.ok) return;
+      ALI_OFFER_CACHE.set(key, data);
+      renderAliOffers(data);
+    })
+    .catch(() => {});
+}
+
 window.openDetail = function (id) {
   const it = findItem(id);
   if (!it) { showToast("상품 정보를 찾을 수 없습니다"); return; }
@@ -6399,9 +6568,10 @@ window.openDetail = function (id) {
   const bestMallList = mallSortByTotal(filterOutlierMalls(getMallList(it)));
   const bestMall = bestMallList[0] || null;
   const bestTotal = bestMall ? (Number(bestMall.price) || 0) + mallFee(bestMall.delivery) : Number(it.now) || 0;
-  const shipRaw = String((bestMall && bestMall.delivery) || "");
-  const shipFree = /무료|없음|0\s*원/.test(shipRaw);
-  const shipFee = mallFee(shipRaw);
+  const shipInfo = parseDelivery(bestMall && bestMall.delivery);
+  const shipFree = shipInfo.known && shipInfo.fee === 0 && !shipInfo.conditional;
+  const shipFee = shipInfo.fee;
+  const shipKnown = shipInfo.known;
   const targetVal = targetOf(it.id);
   const hitTarget = targetVal > 0 && it.now <= targetVal;
   const showChart = !isLive && Array.isArray(it.history) && it.history.length >= 5;
@@ -6434,7 +6604,7 @@ window.openDetail = function (id) {
     <div class="whybuy">
       <div class="whybuy-row"><span>지금 최저가</span><strong>${fmt(it.now)}</strong></div>
       <div class="whybuy-row"><span>평균가 대비</span>${avgDiffHtml}</div>
-      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>${fmt(bestTotal)}</strong>${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(shipFee)}</em>` : ""}</span></div>
+      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>${fmt(bestTotal)}</strong>${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(shipFee)}</em>` : shipInfo.conditional ? `<em style="color:var(--muted);background:var(--surface);">조건부 무료</em>` : shipKnown ? "" : `<em style="color:var(--muted);background:var(--surface);">배송비 미확인</em>`}</span></div>
     </div>
 
     <div class="gauge-box">
@@ -6456,6 +6626,12 @@ window.openDetail = function (id) {
     <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳`}</div>
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
 
+    <div id="detailAliWrap" class="ali-wrap" hidden>
+      <div class="ali-head"><span class="ali-badge">해외직구 참고가</span><span id="detailAliHead">알리익스프레스</span></div>
+      <div id="detailAliList" class="ali-list"></div>
+      <div class="ali-note">알리 상품가는 상품가만 표시한 값이며 국제배송비·관세는 별도입니다. 가격은 수시로 바뀌니 결제 전 알리에서 확인하세요. 국내 최저가 순위에는 넣지 않습니다.</div>
+    </div>
+
     <div class="detail-cta">
       <a id="detailBuyBtn" class="btn-cta" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" data-track-product="${esc(it.title)}" data-track-mall="최저가 바로가기" target="_blank" rel="noopener"><span>최저가 바로 사러가기</span>${icon("arrowRight", 18)}</a>
       <div class="detail-actions">
@@ -6465,6 +6641,7 @@ window.openDetail = function (id) {
     </div>
   `;
   document.getElementById("detailModal").classList.add("open");
+  loadAliOffers(it);
 
   if (isLive && /^\d+$/.test(sku) && location.protocol.startsWith("http")) {
     const cachedMalls = DETAIL_CACHE.get(sku);
@@ -6653,14 +6830,13 @@ function cardBuyTarget(it) {
 // 카드 하단 혜택 포인트: 확인된 배송 조건만 표기하고, 모르면 '배송비 포함'으로 중립 표기
 function shipPoint(it) {
   const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && Number(m.price) > 0) : [];
-  if (!malls.length) return { text: "배송비 포함", kind: "plain" };
+  if (!malls.length) return { text: "배송비 미확인", kind: "plain" };
   const best = mallSortByTotal(malls)[0];
-  const raw = String(best.delivery || "");
-  const fee = mallFee(raw);
-  if (/무료|없음|0\s*원/.test(raw)) return { text: "무료배송", kind: "ship" };
-  if (fee > 0) return { text: `배송비 ${fee.toLocaleString("ko-KR")}원`, kind: "plain" };
-  if (raw) return { text: "무료배송", kind: "ship" };
-  return { text: "배송비 포함", kind: "plain" };
+  const d = parseDelivery(best.delivery);
+  if (!d.known) return { text: "배송비 미확인", kind: "plain" };
+  if (d.fee > 0) return { text: `배송비 ${d.fee.toLocaleString("ko-KR")}원`, kind: "plain" };
+  if (d.conditional) return { text: "조건부 무료", kind: "plain" };
+  return { text: "무료배송", kind: "ship" };
 }
 
 // 카드 위 작은 몰·브랜드 한 줄 (토스·네이버처럼 사진 아래 첫 줄)
