@@ -5,4 +5,4 @@ Allow: /
 User-agent: Yeti
 Allow: /
 
-Sitemap: https://kidultdrop-kr-lake.vercel.app/sitemap.xml
+Sitemap: https://kidultdrop.pages.dev/sitemap.xml
