@@ -2979,8 +2979,15 @@ function isBaitPrice(p) {
 // 중고 매물에서 본체가 아닌 케이스·부속·부품·박스만·고장품을 걸러냅니다.
 function isUsedNoise(title) {
   const t = String(title || "");
-  return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽\s*유닛|오른쪽\s*유닛|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택/.test(t);
+  return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽|오른쪽|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택|가방|백팩|미니백/.test(t);
 }
+
+// 카테고리별 추가 노이즈(에어팟은 "본체"가 충전 케이스 단품을 뜻하는 경우가 많음)
+const USED_CAT_EXTRA_NOISE = {
+  apple: /본체|왼쪽|오른쪽|한쪽|케이스|미니백|가방|파우치|철가루|실리콘|이어팁|이어\s*팁/i,
+  console: /본체만|패드만|독만|조이콘만|게임팩만|박스만/i,
+  pc: /본체만|케이스|쿨러만|팬만|브라켓|케이블/i
+};
 
 function isJunkAccessory(it) {
   if (!it) return true;
@@ -3432,10 +3439,12 @@ async function loadUsed(catKey, freeQuery) {
     }
     const catDef = USED_CAT_MAP[usedCat];
     const matchRe = (usedCat === "all" || usedCat === "search") ? null : (catDef && catDef.match);
+    const extraNoise = USED_CAT_EXTRA_NOISE[usedCat];
     const clean = merged.filter((x) => {
       const t = String(x.title || "");
       const p = Number(x.price) || 0;
       if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t)) return false;
+      if (extraNoise && extraNoise.test(t)) return false;
       if (matchRe && !matchRe.test(t)) return false;
       return true;
     });
