@@ -3219,11 +3219,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #list .prod-card .card-ship.dim { color: transparent; }
 
   /* 중고 매물 · 광고 카드도 같은 무테두리 톤으로 */
-  .card.used-card, .card.ad-card { box-shadow: none; border: none; background: transparent; }
-  .used-card .card-img, .ad-card .card-img { border-radius: 14px; background: var(--kd-tile); }
-  .used-card .card-img > img, .ad-card .card-img > img { background: transparent; object-fit: contain; padding: 6%; border-radius: 14px; }
-  .used-card .card-body, .ad-card .card-body { padding: 9px 2px 2px; }
-  .used-card .used-title, .ad-card .card-title { font-size: 13px; font-weight: 500; color: var(--kd-ink); }
+  #list .card.used-card, #list .card.ad-card { box-shadow: none; border: none; background: transparent; }
+  #list .used-card .card-img, #list .ad-card .card-img,
+  :root[data-theme="light"] #list .used-card .card-img, :root[data-theme="light"] #list .ad-card .card-img { border-radius: 14px; background: var(--kd-tile); }
+  #list .used-card .card-img > img, #list .ad-card .card-img > img { background: transparent; object-fit: contain; padding: 6%; border-radius: 14px; }
+  #list .used-card .card-body, #list .ad-card .card-body { padding: 9px 2px 2px; }
+  #list .used-card .used-title, #list .ad-card .card-title { font-size: 13px; font-weight: 500; color: var(--kd-ink); }
 
   /* 하단 탭도 순백 위에 살짝 뜨게 */
   .bottom-nav { background: var(--kd-bg); box-shadow: 0 -1px 0 var(--kd-line), 0 -10px 24px rgba(23, 31, 40, 0.05); }
@@ -5583,7 +5584,7 @@ function cardHtml(it, idx) {
     : hasRange
       ? `<div class="mini-gauge"><span class="mini-gauge-bar" style="--p:${gPos.toFixed(1)}"><i style="left:${gPos.toFixed(1)}%"></i></span><span class="mini-gauge-lab">${gLabel}</span></div>`
       : ship.kind === "plain" && ship.text === "배송비 포함"
-        ? `<div class="card-ship dim">-</div>`
+        ? `<div class="card-ship dim" aria-hidden="true">&nbsp;</div>`
         : `<div class="card-ship">${esc(ship.text)}</div>`;
   return `
     <article class="card prod-card${hit ? " target-hit" : ""}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
