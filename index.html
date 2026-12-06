@@ -6131,6 +6131,8 @@ async function loadUsedQuery(q, opts) {
   const force = !!(opts && opts.force);
   // 같은 검색어 결과를 이미 보여 주고 있으면 다시 요청하지 않습니다(엔터는 새로 조회).
   if (!force && query === USED_QUERY) return;
+  // 검색 추천 드롭다운이 결과 목록을 가리지 않게 닫습니다.
+  closeSearchDrop();
   usedLabel = query;
   await loadUsedQueries([query], query, true);
 }
@@ -7138,7 +7140,7 @@ function cardHtml(it, idx) {
         <div class="card-orig">${hasOrig ? fmt(orig) : ""}</div>
         <div class="card-price">
           ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
-          <span class="now" data-price-id="${esc(it.id)}">${fmt(now)}</span>
+          <span class="now">${fmt(now)}</span>
         </div>
         ${sub}
       </div>
