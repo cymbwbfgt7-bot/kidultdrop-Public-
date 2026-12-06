@@ -170,6 +170,19 @@ export function aliRelevant(title, query) {
 }
 
 /** 원본 배열 → 필터·정렬된 상품 목록 */
+/** 같은 이름(다른 판매자) 상품은 가장 싼 것만 남깁니다. */
+export function dedupeAliItems(items, limit) {
+  const seen = new Set();
+  const out = [];
+  for (const it of Array.isArray(items) ? items : []) {
+    const key = squash(String(it && it.title) || "").slice(0, 60);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(it);
+  }
+  return out.slice(0, Math.max(1, Math.min(Number(limit) || 3, 8)));
+}
+
 export function filterAliItems(rawItems, query, limit) {
   const out = [];
   const seen = new Set();
@@ -185,7 +198,7 @@ export function filterAliItems(rawItems, query, limit) {
     out.push(item);
   }
   out.sort((a, b) => a.price - b.price);
-  return out.slice(0, Math.max(1, Math.min(Number(limit) || 3, 8)));
+  return dedupeAliItems(out, limit);
 }
 
 // 상품 카테고리 → 알리 검색 키워드 (같은 상품 매칭이 없을 때 쓰는 '같은 카테고리 인기' 조회)
