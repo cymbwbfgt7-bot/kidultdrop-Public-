@@ -4868,15 +4868,11 @@ function discountInfo(it) {
     if (p >= 3 && p <= 60) return { pct: p, ref: refMed, base: "ref", stats };
   }
   // 3) 정가·최고가: 최저가의 1.35배 안쪽일 때만 '정가'로 인정합니다.
+  //    (최고가로 만든 평균가도 같이 부풀려지므로 평균가 기준은 쓰지 않습니다.)
   const orig = Number(it.orig) || 0;
   if (orig > now && orig <= now * 1.35) {
     const p = Math.round((1 - now / orig) * 100);
     if (p >= 3 && p <= 26) return { pct: p, ref: orig, base: "orig", stats };
-  }
-  const avg = Number(it.avg) || 0;
-  if (avg > now && avg <= now * 1.25) {
-    const p = Math.round((1 - now / avg) * 100);
-    if (p >= 3 && p <= 20) return { pct: p, ref: avg, base: "avg", stats };
   }
   return { pct: 0, ref: 0, base: "", stats };
 }
@@ -7041,7 +7037,7 @@ function skeletonCards(n = 6) {
 // 카드 할인율과 상세 '가격대' 기준으로 씁니다(상품당 한 번만 요청).
 const REF_TRIED = new Set();
 let REF_BUSY = false;
-let REF_BUDGET = 24; // 사이트를 열 때마다 중앙값을 확인할 상품 수 상한
+let REF_BUDGET = 48; // 사이트를 열 때마다 중앙값을 확인할 상품 수 상한
 function primeRefs(items) {
   if (REF_BUSY || REF_BUDGET <= 0 || !Array.isArray(items) || !items.length) return;
   const skus = [];
@@ -8149,11 +8145,16 @@ function searchQueries(q) {
   }).slice(0, 3);
 }
 // 검색 결과로 들어온 상품이 '키덜트 상품'인지 보는 최소 신호 (숫자만 넣은 검색의 동음어 차단)
+// '네이플스' 안의 '플스'처럼 짧은 낱말이 다른 단어에 섮여 걸리지 않도록 직접 적습니다.
 const SEARCH_KIDULT_RE = new RegExp(
   [
-    USED_KIDULT_SIGNAL_RE.source,
-    "키보드|기계식|키캡|적축|청축|갈축|무접점|핫스왑|마우스|헤드셋|모니터|노트북",
-    "건프라|프라모델|피규어|레고|블록|브릭|미니피규어|넨도로이드|핫토이|피그마"
+    "레고|lego|브릭|블록|미니피규어|프라모델|건프라|건담|피규어|넨도로이드|피그마|핫토이|반다이|토미카|다이캐스트",
+    "그래픽카드|지포스|rtx|라데온|라이젠|메인보드|\\bssd\\b|nvme|키보드|기계식|키캡|마우스|헤드셋|모니터|노트북",
+    "닌텐도|스위치\\s*2|플레이스테이션|ps[45]|\\bxbox\\b|듀얼센스|조이콘|게임\\s*타이틀",
+    "올레드|oled|qled|스탠바이미|사운드바|프로젝터",
+    "태블릿|아이패드|ipad|갤럭시\\s*탭",
+    "포켓몬\\s*카드|유희왕|\\btcg\\b|트레이딩\\s*카드|부스터\\s*(박스|팩)",
+    "장식장|진열장|모니터암|데스크\\s*(매트|패드|조명)|아크릴\\s*케이스"
   ].join("|"),
   "i"
 );
