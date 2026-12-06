@@ -2312,19 +2312,22 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* ---- 대분류 밑줄 탭 ---- */
   .controls { gap: 6px; margin: 4px 0 10px; }
   .chips { gap: 17px; border-bottom: 1px solid var(--line); }
-  .chip {
+  :root[data-theme="light"] .chip, .chip {
     font-size: 14.5px;
     font-weight: 600;
     color: #9ca3af;
     padding: 9px 0 10px;
     letter-spacing: -0.03em;
   }
-  .chip.active {
+  :root[data-theme="light"] .chip.active, .chip.active {
     color: var(--text);
+    background: transparent;
     font-weight: 800;
     box-shadow: inset 0 -2px 0 var(--text);
   }
-  .chips-fade { background: linear-gradient(90deg, rgba(255,255,255,0), var(--bg) 78%); }
+  .chip.active .ic { color: var(--text); }
+  :root[data-theme="light"] .chips-fade, .chips-fade { background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--bg) 78%); }
+  :root[data-theme="dark"] .chips-fade { background: linear-gradient(90deg, rgba(15, 17, 21, 0), var(--bg) 78%); }
   .chips-more { background: linear-gradient(90deg, rgba(255,255,255,0), var(--bg) 55%); color: var(--muted); }
   .subchips.show { gap: 7px; padding: 11px 0 2px; }
   .subchip {
@@ -2349,7 +2352,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* ---- 정렬 필 · 예산 ---- */
   .list-meta { margin-bottom: 9px; }
   .sort-pill { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-  .sort-pill.active { color: var(--text); font-weight: 800; }
+  .sort-pill.active { background: var(--text); color: var(--bg); font-weight: 800; }
   .budget-btn { border-color: var(--line); background: var(--surface); color: var(--muted); font-weight: 600; }
   .budget-btn:hover { color: var(--text); }
   .budget-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--line); }
@@ -2358,6 +2361,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .top3-sec { margin: 2px 0 16px; }
   .top3-sec .sec-head { margin-bottom: 10px; align-items: flex-end; }
   .sec-title { font-size: 17px; font-weight: 800; letter-spacing: -0.035em; color: var(--text); }
+  .top3-sec .sec-title { font-size: 17px; }
   .sec-title .sec-ico { display: none; }
   .sec-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
   .top3-rail { gap: 8px; }
@@ -4935,6 +4939,7 @@ function shipPoint(it) {
   if (/무료|없음|0\s*원/.test(raw)) return { text: "무료배송", kind: "ship" };
   if (fee > 0) return { text: `배송비 ${fee.toLocaleString("ko-KR")}원`, kind: "plain" };
   if (raw) return { text: "무료배송", kind: "ship" };
+  if (malls.length >= 2) return { text: `${malls.length}곳 비교`, kind: "plain" };
   return { text: "배송비 포함", kind: "plain" };
 }
 
