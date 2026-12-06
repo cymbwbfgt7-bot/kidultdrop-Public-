@@ -4368,7 +4368,7 @@ function render() {
     if (activeCat === "fav" && !isFaved(it.id)) return false;
   const matchCat =
       activeCat === "all" ||
-      (activeCat === "fav" ? true : activeCat === "hot" ? !!it.hot : it.cat === activeCat);
+      (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : it.cat === activeCat);
     if (FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
     const matchSub = !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
@@ -4389,7 +4389,7 @@ function render() {
       const now = Number(it.now) || 0;
       const matchCat =
         activeCat === "all" ||
-        (activeCat === "hot" ? !!it.hot : it.cat === activeCat);
+        (activeCat === "hot" ? (!!it.hot || !!qRaw) : it.cat === activeCat);
       if (!matchCat) return false;
       if (SUBCATS[activeCat] && !matchesSub(it, activeCat, activeSub, activeSub3)) return false;
       if (activeMinBudget > 0 && now < activeMinBudget) return false;
