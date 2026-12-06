@@ -8071,12 +8071,12 @@ function updateListMeta() {
 }
 
 
-function rehydrateLive(list, hint) {
+function rehydrateLive(list, hint, ctx) {
   const out = [];
   const seen = new Set();
   for (const raw of (list || [])) {
     const x = Object.assign({}, raw);
-    if (!normalizeLiveItem(x, hint)) continue;
+    if (!normalizeLiveItem(x, hint, ctx)) continue;
     const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
     if (seen.has(x.id) || seen.has(tkey)) continue;
     seen.add(x.id); seen.add(tkey); out.push(x);
@@ -8421,7 +8421,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
   if (page === 1) {
     const cached = getLiveCache(q);
     if (cached && cached.length) {
-      LIVE_ITEMS = rehydrateLive(cached, liveHint);
+      LIVE_ITEMS = rehydrateLive(cached, liveHint, { q: q, qRaw: String(q).toLowerCase() });
       livePage = 2;
       moreWrap.style.display = cached.length >= 15 ? "block" : "none";
       liveBusy = false;
