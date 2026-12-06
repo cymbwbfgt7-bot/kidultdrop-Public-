@@ -3022,6 +3022,7 @@ const FIGURE_MATCH3 = {
 
 function matchFigureSub(title, sub, sub3, itemSub) {
   const t = String(title || "");
+  if (sub === "전체") return FIGURE_BASE_RE.test(t);
   if (sub3 && sub3 !== "전체") {
     const re3 = FIGURE_MATCH3[sub3];
     if (re3) return re3.test(t);
@@ -3465,7 +3466,7 @@ const USED_CAT_TITLE_RE = {
   tv: /\bTV\b|티비|올레드|oled|스탠바이미|사운드바|프로젝터/i,
   game: /닌텐도|스위치|플스|플레이스테이션|ps[45]|xbox|조이콘|프로콘|듀얼센스|게임팩|타이틀/i
 };
-const FIGURE_BASE_RE = /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|피그마|핫토이|코토부키야|메가하우스|반다이|미니피규어/i;
+const FIGURE_BASE_RE = /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|피그마|핫토이|코토부키야|메가하우스|반다이|미니피규어|스타워즈|베이더|마블|배트맨|스톰트루퍼|만달로리안/i;
 let usedMode = false;
 let usedPlatform = "all";
 let usedLabel = "전체";
