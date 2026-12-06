@@ -5,16 +5,35 @@ const KAKAO_CLIENT_SECRET = process.env.KAKAO_CLIENT_SECRET || "87c2sbtGIT0ourWe
 const SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
 const SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
 
+// 카카오 인가 요청의 state로 넘어온 복귀 주소(호스트+경로). 우리 도메인일 때만 인정합니다.
+function returnBase(state) {
+  try {
+    const u = new URL(String(state || ""));
+    if (u.protocol !== "https:") return "";
+    const allowed =
+      u.hostname === "kidultdrop-kr-lake.vercel.app" ||
+      u.hostname === "cymbwbfgt7-bot.github.io" ||
+      u.hostname.endsWith(".pages.dev");
+    if (!allowed) return "";
+    const path = u.pathname.endsWith("/") ? u.pathname : `${u.pathname}/`;
+    return u.origin + path;
+  } catch (_) {
+    /* state가 없거나 주소가 아니면 무시 */
+  }
+  return "";
+}
+
 export default async function handler(req, res) {
   const { code, error, error_description } = req.query || {};
   const proto = req.headers["x-forwarded-proto"] || "https";
   const host = req.headers.host || "kidultdrop-kr-lake.vercel.app";
   const origin = `${proto}://${host}`;
   const redirectUri = `${origin}/api/kakao-callback`;
+  const back = returnBase(req.query && req.query.state) || `${origin}/`;
 
   if (error || !code) {
     const msg = encodeURIComponent(error_description || error || "카카오 로그인이 취소되었습니다.");
-    return res.redirect(302, `${origin}/?auth_error=${msg}`);
+    return res.redirect(302, `${back}?auth_error=${msg}`);
   }
 
   try {
@@ -80,9 +99,9 @@ export default async function handler(req, res) {
 
     const at = encodeURIComponent(session.access_token);
     const rt = encodeURIComponent(session.refresh_token || "");
-    return res.redirect(302, `${origin}/#access_token=${at}&refresh_token=${rt}&token_type=bearer&type=kakao`);
+    return res.redirect(302, `${back}#access_token=${at}&refresh_token=${rt}&token_type=bearer&type=kakao`);
   } catch (e) {
     const msg = encodeURIComponent(e.message || "카카오 로그인 처리 중 오류가 발생했습니다.");
-    return res.redirect(302, `${origin}/?auth_error=${msg}`);
+    return res.redirect(302, `${back}?auth_error=${msg}`);
   }
 }
