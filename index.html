@@ -6490,16 +6490,94 @@ function renderDetailMalls(malls) {
 }
 
 // ── 알리익스프레스 해외직구 참고가 ──────────────────────────────
-// 호환/비정품(레고·피규어 조립 블록)은 어떤 경우에도 노출하지 않습니다.
+// 가격은 data/ali.json 정적 스냅샷(예약 작업이 하루 1회 갱신)을 먼저 읽고, 파일을 못 읽으면
+// Vercel API(/api/ali)로 넘어갑니다. 호환/비정품(레고·피규어 조립 블록, 넨도로이드 카피 등)은
+// 어떤 경우에도 노출하지 않습니다. 알리 가격은 상품가만이라 국내 최저가 순위에 넣지 않습니다.
 const ALI_BLOCK_TITLE_RE = /(레고|lego|블[록럭]|브릭|brick|building\s*block|\bmoc\b|미피|호환|compatible|프라모델|건담|gunpla|넨도|nendoroid|\bfigure\b|피규어|가품|짝퉁|replica|bootleg)/i;
 const ALI_OK_CATS = new Set(["pc", "decor", "tablet", "tv", "game", "card"]);
+const ALI_CAT_QUERY = { pc: "기계식 키보드", decor: "모니터암", tablet: "아이패드 케이스", tv: "TV 벽걸이 브래킷", game: "닌텐도 스위치 케이스", card: "포켓몬 카드 슬리브" };
 const ALI_OFFER_CACHE = new Map();
+let ALI_SNAPSHOT_PROMISE = null;
 
 function aliAllowedFor(cat, title) {
   const t = String(title || "");
   if (!t || ALI_BLOCK_TITLE_RE.test(t)) return false;
   if (ALI_OK_CATS.has(String(cat || ""))) return true;
   return /키보드|마우스|모니터\s*(암|거치대|받침)|데스크\s*(매트|패드|조명)|아이패드|태블릿|갤럭시\s*탭|\btv\b|티비|프로젝터|닌텐도|스위치|플스|게임패드|컨트롤러|슬리브|카드\s*케이스|케이블|허브|충전기/i.test(t);
+}
+
+function aliSquash(s) {
+  return String(s || "").toLowerCase().replace(/[^0-9a-z가-힣]+/g, "");
+}
+
+function aliCategoryOf(cat, title) {
+  const t = String(title || "");
+  if (/키보드|마우스|케이블|허브|충전기|ssd|rtx|그래픽카드|모니터\s*(암|거치대)/i.test(t)) return /모니터\s*(암|거치대)/i.test(t) ? "decor" : "pc";
+  if (/데스크\s*(매트|패드|조명)|정리함|수납|받침대|거치대|스탠드/i.test(t)) return "decor";
+  if (/아이패드|ipad|태블릿|갤럭시\s*탭/i.test(t)) return "tablet";
+  if (/\btv\b|티비|프로젝터|사운드바/i.test(t)) return "tv";
+  if (/닌텐도|스위치|플스|플레이스테이션|ps[45]|xbox|게임패드|컨트롤러|조이콘/i.test(t)) return "game";
+  if (/슬리브|카드\s*케이스|부스터|tcg/i.test(t)) return "card";
+  return ALI_OK_CATS.has(String(cat || "")) ? String(cat) : "";
+}
+
+// 이름이 같은 다른 판매자 상품은 하나만 남깁니다.
+function finishAliPick(pool, limit, match) {
+  const seen = new Set();
+  const out = [];
+  for (const it of pool) {
+    const k = aliSquash(it.title).slice(0, 60);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(it);
+  }
+  return { items: out.slice(0, limit), match };
+}
+
+// 같은 상품 → 같은 카테고리 인기 순으로 고르고, 이름이 같은 다른 판매자 상품은 하나만 남깁니다.
+function aliPick(items, title, keyword, limit) {
+  const qt = String(title || "").toLowerCase().split(/[^0-9a-z가-힣]+/).filter((t) => t.length >= 2 || /^\d{3,}$/.test(t));
+  let pool = [];
+  let match = "product";
+  // 브랜드·모델명(영문/숫자)이 최소 하나 있어야 '같은 상품'으로 봅니다.
+  // '키보드' 같은 일반명만으로 묶으면 잡화가 섞이므로 그때는 카테고리 인기로 넘어갑니다.
+  const distinctive = qt.filter((t) => /[a-z]/i.test(t) || /^\d{3,}$/.test(t));
+  if (qt.length && distinctive.length) {
+    for (const it of items) {
+      const t = aliSquash(it.title);
+      if (!distinctive.every((tok) => t.includes(aliSquash(tok)))) continue;
+      let hit = 0;
+      for (const tok of qt) if (t.includes(aliSquash(tok))) hit++;
+      if (qt.length === 1 ? hit > 0 : hit / qt.length >= 0.5) pool.push(it);
+    }
+  }
+  if (!pool.length) {
+    match = "category";
+    pool = items.filter((it) => keyword && aliSquash(it.kw || "") === aliSquash(keyword));
+    // '인기'는 실제 판매량·평점 순으로 고릅니다(가장 싼 잡화가 앞에 오지 않게).
+    pool.sort((a, b) => (b.sales || 0) - (a.sales || 0) || (b.rating || 0) - (a.rating || 0));
+    pool = pool.slice(0, limit);
+    pool.sort((a, b) => a.price - b.price);
+    return finishAliPick(pool, limit, match);
+  }
+  pool = pool.slice().sort((a, b) => a.price - b.price);
+  return finishAliPick(pool, limit, match);
+}
+
+function aliLoadSnapshot() {
+  if (!ALI_SNAPSHOT_PROMISE) {
+    ALI_SNAPSHOT_PROMISE = fetch("./data/ali.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => (d && Array.isArray(d.items) ? d.items : null))
+      .catch(() => null);
+  }
+  return ALI_SNAPSHOT_PROMISE;
+}
+
+function aliItemUrl(a) {
+  if (a && a.url) return a.url;
+  const id = a && a.id ? String(a.id).replace(/[^0-9]/g, "") : "";
+  return id ? toAffiliateUrl("", `https://ko.aliexpress.com/item/${id}.html`) : "";
 }
 
 function renderAliOffers(data) {
@@ -6518,7 +6596,7 @@ function renderAliOffers(data) {
   }
   headEl.textContent = data.match === "category" ? "같은 카테고리 인기" : "상품가 기준";
   listEl.innerHTML = items.map((a) => `
-    <a class="ali-row" href="${esc(a.url || "#")}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스">
+    <a class="ali-row" href="${esc(aliItemUrl(a))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스">
       ${a.thumb ? `<img class="ali-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" decoding="async" />` : ""}
       <span class="ali-meta">
         <span class="ali-title">${esc(String(a.title || "").slice(0, 72))}</span>
@@ -6538,18 +6616,34 @@ function loadAliOffers(it) {
   const title = String(it.title || "");
   if (!aliAllowedFor(it.cat, title)) return;
   if (location.protocol !== "http:" && location.protocol !== "https:") return;
+  const cat = aliCategoryOf(it.cat, title);
+  const keyword = ALI_CAT_QUERY[cat] || "";
   const key = title.slice(0, 120);
   const cached = ALI_OFFER_CACHE.get(key);
   if (cached) { renderAliOffers(cached); return; }
-  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
-  fetch(`${apiBase}/api/ali?q=${encodeURIComponent(title)}&cat=${encodeURIComponent(String(it.cat || ""))}&limit=3`)
-    .then(r => r.json())
-    .then(data => {
-      if (!data || !data.ok) return;
+
+  function apiFallback() {
+    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+    fetch(`${apiBase}/api/ali?q=${encodeURIComponent(title)}&cat=${encodeURIComponent(String(it.cat || ""))}&limit=3`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data || !data.ok) return;
+        ALI_OFFER_CACHE.set(key, data);
+        renderAliOffers(data);
+      })
+      .catch(() => {});
+  }
+
+  aliLoadSnapshot()
+    .then((items) => {
+      if (!items || !items.length) { apiFallback(); return; }
+      const picked = aliPick(items, title, keyword, 3);
+      if (!picked.items.length) { apiFallback(); return; }
+      const data = { ok: true, items: picked.items, match: picked.match, keyword };
       ALI_OFFER_CACHE.set(key, data);
       renderAliOffers(data);
     })
-    .catch(() => {});
+    .catch(() => apiFallback());
 }
 
 window.openDetail = function (id) {

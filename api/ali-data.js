@@ -1,6 +1,6 @@
 // 알리익스프레스 스냅샷 — ko.aliexpress.com 공개 검색에서 수집·필터링(호환/비정품 제외).
 // api/ali.js 가 실시간 조회 차단(punish) 시 이 목록에서 골라 씁니다. 예약 작업으로 갱신.
-// updated: 2026-12-06 18:42 KST
+// updated: 2026-12-06 18:50 KST
 export const ALI_SNAPSHOT = [
   {"id": "1005013685135793", "title": "RGB 백라이트 기계식 터치감 유선 키보드, 게이밍/사무용 인체공학적 디자인, 방수, PC·컴퓨터·노트북용", "price": 3480, "orig": 0, "discount": 49, "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sf625161633d64a74b8869a74a8477881F.png", "currency": "KRW", "sales": 0, "rating": 0, "kw": "기계식 키보드"},
   {"id": "1005009916214726", "title": "USB 기계식 키보드 게이머 3 키 매크로 사용자 정의 키보드 RGB 게임 사용자 정의 프로그래밍 손잡이 Photoshop 용 미니 키보드 키패드", "price": 3500, "orig": 0, "discount": 78, "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sca318126d8cc4f439db9f7b2b6f0dd47S.jpg", "currency": "KRW", "sales": 11672, "rating": 4.9, "kw": "기계식 키보드"},
@@ -96,5 +96,5 @@ export const ALI_SNAPSHOT = [
   {"id": "1005006473635187", "title": "알루미늄 합금 헤드폰 거치대 랙, 공간 절약형, 데스크탑 정리함 이어폰, 행어 게임용 헤드셋, 지지대 스탠드", "price": 1478, "orig": 0, "discount": 64, "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se3d96c92668943aa95159d540328211as.jpg", "currency": "KRW", "sales": 309, "rating": 4.9, "kw": "헤드셋 거치대"},
   {"id": "1005013525956140", "title": "다용도 헤드폰 거치대, 플라스틱 헤드셋 스탠드, 데스크탑 정리대, 휴대용 이어폰 홀더, 게이밍 이어폰용", "price": 1478, "orig": 0, "discount": 40, "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S8eb04dc02ce84b92a10f74fd3035dbc0p.jpeg", "currency": "KRW", "sales": 17, "rating": 5, "kw": "헤드셋 거치대"},
   {"id": "1005013639344120", "title": "높이 조절이 가능한 책상 가장자리 걸이형 게이밍 헤드셋 거치대, 다용도 백팩 수납 걸이, 못질 없이 설치 가능한 가정용 걸이", "price": 1478, "orig": 0, "discount": 79, "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se7201d5a944741c2a8a41a0d9ef8c0a5e.jpg", "currency": "KRW", "sales": 6, "rating": 0, "kw": "헤드셋 거치대"},
-  {"id": "1005012906251141", "title": "360 ° 회전식 헤드폰 스탠드 데스크탑 헤드셋 홀더 PC 게임용 헤드셋 데스크 걸이 헤드폰 보관용 걸이 정리대", "price": 1478, "orig": 0, "discount": 80, "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sb39899b32ffd42a2801fa494efe81c4fl.jpg", "currency": "KRW", "sales": 18, "rating": 5, "kw": "헤드셋 거치대"},
+  {"id": "1005012906251141", "title": "360 ° 회전식 헤드폰 스탠드 데스크탑 헤드셋 홀더 PC 게임용 헤드셋 데스크 걸이 헤드폰 보관용 걸이 정리대", "price": 1478, "orig": 0, "discount": 80, "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sb39899b32ffd42a2801fa494efe81c4fl.jpg", "currency": "KRW", "sales": 18, "rating": 5, "kw": "헤드셋 거치대"}
 ];

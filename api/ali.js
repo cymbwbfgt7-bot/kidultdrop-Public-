@@ -53,9 +53,9 @@ export function fromSnapshotByKeyword(keyword, limit) {
   const kw = squash(keyword);
   if (!kw) return [];
   const pool = ALI_SNAPSHOT.filter((item) => squash(item.kw || "") === kw);
-  // '같은 카테고리 인기'는 판매량·평점이 검증된 상품 위주로 고른 뒤 가격순으로 보여 줍니다.
+  // '같은 카테고리 인기'는 실제 판매량·평점 순으로 고른 뒤 가격순으로 보여 줍니다.
   const ranked = pool.slice().sort((a, b) => (b.sales || 0) - (a.sales || 0) || (b.rating || 0) - (a.rating || 0));
-  const top = ranked.slice(0, Math.max(limit * 4, 12));
+  const top = ranked.slice(0, limit);
   top.sort((a, b) => a.price - b.price);
   return dedupeAliItems(top, limit);
 }
