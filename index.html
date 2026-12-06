@@ -2124,6 +2124,42 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .mini-gauge-bar i { position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--text); border: 2px solid var(--surface); transform: translate(-50%, -50%); box-shadow: 0 1px 3px rgba(0,0,0,0.35); }
   .mini-gauge-lab { font-size: 8.5px; font-weight: 800; color: var(--muted); white-space: nowrap; flex: 0 0 auto; }
 
+
+  /* 3단 카테고리 위계: 대분류 = 밑줄 탭, 중분류 = 알약, 소분류 = 미니 태그 */
+  .chips { gap: 14px; padding-bottom: 0; border-bottom: 1px solid var(--line); }
+  .chip {
+    background: transparent; border: none; border-radius: 0;
+    color: var(--muted); font-size: 13.5px; font-weight: 700;
+    padding: 8px 1px 9px; position: relative; letter-spacing: -0.02em;
+  }
+  .chip.active {
+    background: transparent; color: var(--text); border: none;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .chip.active .ic { opacity: 1; }
+  .subchips.show {
+    flex-wrap: wrap; overflow: visible; white-space: normal;
+    gap: 6px; padding: 8px 0 2px;
+  }
+  .subchip {
+    flex: 0 1 auto; white-space: nowrap;
+    border: 1px solid transparent; border-radius: 999px;
+    background: var(--surface); color: var(--muted);
+    padding: 6px 12px; font-size: 12px; font-weight: 700;
+  }
+  .subchip.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(236, 106, 56, 0.28); }
+  .subchip.l3 {
+    flex: 0 1 auto; border: 1px solid var(--line); border-radius: 7px;
+    background: transparent; color: var(--muted);
+    padding: 4px 9px; font-size: 11px; font-weight: 600;
+  }
+  .subchip.l3.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(236, 106, 56, 0.4); }
+  @media (max-width: 560px) {
+    .chip { font-size: 13px; padding: 7px 1px 8px; }
+    .chips { gap: 12px; }
+    #subsubchips { flex-wrap: wrap; overflow: visible; }
+  }
+
   /* 스켈레톤 */
   .skel-card { padding: 0; overflow: hidden; }
   .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
