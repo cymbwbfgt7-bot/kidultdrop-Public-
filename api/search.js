@@ -14,7 +14,24 @@ function clean(s) {
     .trim();
 }
 
-async function fetchText(url, headers, timeoutMs) {
+// 몰별 응답을 60~120초 메모리에 캐시해 같은 인스턴스에서 반복 호출 비용을 줄입니다.
+const MEM = new Map();
+const MEM_TTL = 120000;
+function cacheGet(key) {
+  const hit = MEM.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.t > MEM_TTL) {
+    MEM.delete(key);
+    return null;
+  }
+  return hit.items;
+}
+function cacheSet(key, items) {
+  if (MEM.size > 500) MEM.clear();
+  MEM.set(key, { t: Date.now(), items });
+}
+
+async function fetchText(url, headers, timeoutMs, encoding) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs || 4000);
   try {
@@ -27,10 +44,71 @@ async function fetchText(url, headers, timeoutMs) {
       signal: ctrl.signal
     });
     if (!r.ok) throw new Error(`upstream_${r.status}`);
-    return await r.text();
+    const buf = await r.arrayBuffer();
+    if (encoding && encoding !== "utf-8") {
+      try {
+        return new TextDecoder(encoding).decode(buf);
+      } catch (_) {
+        /* EUC-KR 디코더가 없는 런타임이면 UTF-8로 시도합니다. */
+      }
+    }
+    return new TextDecoder("utf-8").decode(buf);
   } finally {
     clearTimeout(timer);
   }
+}
+
+function absUrl(base, u) {
+  const s = clean(u);
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) return s;
+  if (s.startsWith("//")) return "https:" + s;
+  return base.replace(/\/$/, "") + (s.startsWith("/") ? s : "/" + s);
+}
+
+function num(s) {
+  return Number(String(s || "").replace(/[^\d]/g, "")) || 0;
+}
+
+// 전문몰 결과를 기존 fromFigureFarm()과 같은 카드 형태로 정규화합니다.
+function mallItem(o) {
+  const price = o.price;
+  return {
+    id: `${o.idPrefix}-${o.uid}`,
+    cat: o.cat,
+    sub: "",
+    catLabel: o.catLabel,
+    code: String(o.uid).slice(-6),
+    tag: "",
+    badges: (o.badges || []).filter(Boolean).slice(0, 2),
+    title: o.title,
+    thumbUrl: o.thumb || "",
+    release: o.mallName,
+    summary: `${o.mallName} 실시간 판매가`,
+    specs: [
+      ["판매처", o.mallName],
+      ["가격", `${price.toLocaleString("ko-KR")}원`],
+      ["상품 페이지", o.url]
+    ],
+    now: price,
+    orig: price,
+    low: price,
+    high: price,
+    avg: price,
+    hot: false,
+    history: [price, price, price],
+    url: o.url,
+    malls: [{ name: o.mallName, price, url: o.url }],
+    source: o.source
+  };
+}
+
+function badgesFromTitle(title, base) {
+  const out = [];
+  if (base) out.push(base);
+  if (/^\s*\[?해외\]?/.test(String(title || ""))) out.push("해외");
+  else if (/^\s*\[?예약/.test(String(title || ""))) out.push("예약");
+  return Array.from(new Set(out));
 }
 
 // 에누리 가격비교: schema.org ItemList(JSON-LD)
@@ -126,6 +204,7 @@ async function fromFigureFarm(q) {
       catLabel: "피규어팜 · 피규어",
       code: pno.slice(0, 6),
       tag: soldout ? "품절" : "피규어팜",
+      badges: [],
       title,
       thumbUrl: imgM ? clean(imgM[1]).replace(/&amp;/g, "&") : "",
       release: "피규어팜",
@@ -151,8 +230,243 @@ async function fromFigureFarm(q) {
   return items;
 }
 
+// 건담몰: 건프라·프라모델·넨도로이드까지 커버하는 구형 메이크샵 테이블 템플릿 (EUC-KR)
+async function fromGundamall(kw) {
+  const ck = "gundamall|" + kw;
+  const cached = cacheGet(ck);
+  if (cached) return cached;
+  const url = `http://gundamall.com/shop/shopbrand.html?search=${encodeURIComponent(kw)}`;
+  const html = await fetchText(url, null, 1800, "euc-kr");
+  const chunks = html.split(/class=['"]Search_prodt['"]/);
+  const items = [];
+  const seen = new Set();
+  for (let i = 1; i < chunks.length; i++) {
+    const chunk = chunks[i];
+    const uidM = chunk.match(/branduid=(\d+)/);
+    if (!uidM) continue;
+    const uid = uidM[1];
+    if (seen.has(uid)) continue;
+    const nameM = chunk.match(/class=["']?brandbrandname["']?[^>]*>\s*<a[^>]*>([\s\S]*?)<\/a>/i);
+    const priceM = chunk.match(/class=["']?mk_price["']?[^>]*>\s*([\d,]+)\s*원?/i);
+    const imgM = chunk.match(/<img[^>]+src=['"]([^'"]+)['"]/i);
+    const title = clean(nameM ? nameM[1] : "");
+    const price = num(priceM ? priceM[1] : "");
+    if (!title || !price) continue;
+    seen.add(uid);
+    const detailUrl = `http://gundamall.com/shop/shopdetail.html?branduid=${uid}`;
+    items.push(
+      mallItem({
+        idPrefix: "gm",
+        uid,
+        title,
+        price,
+        thumb: absUrl("http://gundamall.com", imgM ? imgM[1] : ""),
+        url: detailUrl,
+        cat: "figure",
+        catLabel: "건담몰 · 건담/피규어",
+        mallName: "건담몰",
+        source: "gundamall",
+        badges: badgesFromTitle(title, "")
+      })
+    );
+  }
+  cacheSet(ck, items);
+  return items;
+}
+
+// 브릭위즈(브릭나라): 레고 부품·미니피겨·커스텀. EUC-KR 필수, 3,000원 미만 낱개 부품은 제외.
+async function fromBrickwiz(kw) {
+  const ck = "brickwiz|" + kw;
+  const cached = cacheGet(ck);
+  if (cached) return cached;
+  const url = `http://www.brickwiz.com/shop/shopbrand.html?search=${encodeURIComponent(kw)}`;
+  const html = await fetchText(url, null, 1800, "euc-kr");
+  const chunks = html.split('<ul class="info">');
+  const items = [];
+  const seen = new Set();
+  for (let i = 1; i < chunks.length; i++) {
+    const chunk = chunks[i];
+    const uidM = chunk.match(/branduid=(\d+)/);
+    if (!uidM) continue;
+    const uid = uidM[1];
+    if (seen.has(uid)) continue;
+    const nameM = chunk.match(/<li class="dsc">([\s\S]*?)<\/li>/i);
+    const priceM = chunk.match(/<li class="price">\s*([\d,]+)\s*원/i);
+    const imgM = chunk.match(/<img[^>]+src="([^"]+)"/i);
+    const title = clean(nameM ? nameM[1] : "");
+    const price = num(priceM ? priceM[1] : "");
+    if (!title || !price || price < 3000) continue;
+    seen.add(uid);
+    const detailUrl = `http://www.brickwiz.com/shop/shopdetail.html?branduid=${uid}`;
+    items.push(
+      mallItem({
+        idPrefix: "bw",
+        uid,
+        title,
+        price,
+        thumb: absUrl("http://www.brickwiz.com", imgM ? imgM[1] : ""),
+        url: detailUrl,
+        cat: "lego",
+        catLabel: "브릭위즈 · 레고",
+        mallName: "브릭위즈",
+        source: "brickwiz",
+        badges: badgesFromTitle(title, "")
+      })
+    );
+  }
+  cacheSet(ck, items);
+  return items;
+}
+
+// 피규어몰: 핫토이/1·6 스케일 등 고가 피규어. [예약상품]은 '예약' 배지로 분리합니다.
+async function fromFiguremall(kw) {
+  const ck = "figuremall|" + kw;
+  const cached = cacheGet(ck);
+  if (cached) return cached;
+  const url = `http://figuremall.co.kr/shop/shopbrand.html?search=${encodeURIComponent(kw)}`;
+  const html = await fetchText(url, null, 1800, "utf-8");
+  const chunks = html.split('<ul class="info">');
+  const items = [];
+  const seen = new Set();
+  for (let i = 1; i < chunks.length; i++) {
+    const chunk = chunks[i];
+    const uidM = chunk.match(/branduid=(\d+)/);
+    if (!uidM) continue;
+    const uid = uidM[1];
+    if (seen.has(uid)) continue;
+    const nameM = chunk.match(/<li class="dsc name">([\s\S]*?)<\/li>/i) || chunk.match(/<li class="dsc">([\s\S]*?)<\/li>/i);
+    const priceM = chunk.match(/<li class="price">\s*([\d,]+)\s*원/i);
+    const imgM = chunk.match(/<img[^>]+src="([^"]+)"/i);
+    const title = clean(nameM ? nameM[1] : "");
+    const price = num(priceM ? priceM[1] : "");
+    if (!title || !price) continue;
+    seen.add(uid);
+    const reserve = /예약/.test(title) || /class="add"[^>]*>\s*본 제품은 예약상품/i.test(chunk);
+    const detailUrl = `http://figuremall.co.kr/shop/shopdetail.html?branduid=${uid}`;
+    items.push(
+      mallItem({
+        idPrefix: "fm",
+        uid,
+        title,
+        price,
+        thumb: absUrl("http://figuremall.co.kr", imgM ? imgM[1] : ""),
+        url: detailUrl,
+        cat: "figure",
+        catLabel: "피규어몰 · 피규어",
+        mallName: "피규어몰",
+        source: "figuremall",
+        badges: [reserve ? "예약" : ""].filter(Boolean)
+      })
+    );
+  }
+  cacheSet(ck, items);
+  return items;
+}
+
+// 피규어방: 가장 빠르지만 전 상품이 [해외] 역직구 → 국내 최저가와 오해하지 않도록 '해외' 배지를 항상 붙입니다.
+async function fromFigurebang(kw) {
+  const ck = "figurebang|" + kw;
+  const cached = cacheGet(ck);
+  if (cached) return cached;
+  const url = `https://www.figurebang.co.kr/mall/list?keyword=${encodeURIComponent(kw)}`;
+  const html = await fetchText(url, null, 1800, "utf-8");
+  const chunks = html.split(/class="col-xs-6 col-sm-4 col-md-3 col-lg-3 item"/);
+  const items = [];
+  const seen = new Set();
+  for (let i = 1; i < chunks.length; i++) {
+    const chunk = chunks[i];
+    const hrefM = chunk.match(/href="([^"]*\/mall\/view\/goodsNo\/(\d+)[^"]*)"/);
+    if (!hrefM) continue;
+    const uid = hrefM[2];
+    if (seen.has(uid)) continue;
+    const titleM = chunk.match(/title="([^"]+)"/) || chunk.match(/class="title[^"]*"[^>]*>([\s\S]*?)<\/div>/i);
+    const priceM = chunk.match(/class="price-new">\s*([\d,]+)\s*원/i);
+    const imgM = chunk.match(/<img[^>]+src="([^"]+)"/i);
+    const title = clean(titleM ? titleM[1] : "");
+    const price = num(priceM ? priceM[1] : "");
+    if (!title || !price) continue;
+    seen.add(uid);
+    const detailUrl = absUrl("https://www.figurebang.co.kr", hrefM[1]);
+    items.push(
+      mallItem({
+        idPrefix: "fb",
+        uid,
+        title,
+        price,
+        thumb: absUrl("https://www.figurebang.co.kr", imgM ? imgM[1] : ""),
+        url: detailUrl,
+        cat: "figure",
+        catLabel: "피규어방 · 해외",
+        mallName: "피규어방",
+        source: "figurebang",
+        badges: ["해외"]
+      })
+    );
+  }
+  cacheSet(ck, items);
+  return items;
+}
+
+// 한 몰에 여러 키워드(작품명 + 캐릭터명·넨도로이드)를 동시에 던져 결과를 합칩니다.
+async function collectMall(keywords, fn) {
+  const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
+  const settled = await Promise.allSettled(list.map((kw) => fn(kw)));
+  const out = [];
+  const seen = new Set();
+  for (const r of settled) {
+    if (r.status !== "fulfilled" || !Array.isArray(r.value)) continue;
+    for (const it of r.value) {
+      if (!it || !it.id || seen.has(it.id)) continue;
+      seen.add(it.id);
+      out.push(it);
+    }
+  }
+  return out;
+}
+
 const FIGURE_INTENT_RE =
   /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|굿스마일|피그마|핫토이|마블|어벤져스|배트맨|디씨|스타워즈|봇치|미쿠|원피스|나루토|주술|귀멸|진격|체인소|최애|블루\s*아카이브|리제로|토미카|다이캐스트|미니카|자동차\s*피규어/i;
+
+// 피규어 소분류 결과가 얇은 작품은 캐릭터명·넨도로이드 키워드로 한 번 더 검색합니다.
+const FIGURE_ALIAS = [
+  [/봇치|고토\s*히토리|결속밴드/, ["고토 히토리"]],
+  [/5등분|오등분|나카노/, ["나카노"]],
+  [/최애의\s*아이|최애의아이|호시노/, ["호시노 아이"]],
+  [/미쿠|보컬로이드/, ["하츠네 미쿠 넨도로이드"]],
+  [/블루\s*아카이브/, ["블루 아카이브 넨도로이드"]],
+  [/원신|겐신/, ["원신 넨도로이드"]],
+  [/붕괴|스타레일/, ["스타레일 피규어"]],
+  [/니케|승리의\s*여신/, ["니케 피규어"]],
+  [/리제로|렘/, ["렘 피규어"]],
+  [/홀로라이브|호로라이브/, ["홀로라이브 피규어"]],
+  [/우마무스메/, ["우마무스메 피규어"]],
+  [/진격/, ["진격의 거인 피규어"]],
+  [/귀멸/, ["귀멸의 칼날 피규어"]],
+  [/주술/, ["주술회전 피규어"]],
+  [/원피스/, ["원피스 피규어"]],
+  [/체인소/, ["체인소맨 피규어"]],
+  [/나루토/, ["나루토 피규어"]],
+  [/드래곤볼/, ["드래곤볼 피규어"]],
+  [/스파이\s*패밀리|아냐/, ["아냐 피규어"]],
+  [/프리렌/, ["프리렌 피규어"]],
+  [/하이큐/, ["하이큐 피규어"]],
+  [/에반게리온|아스카/, ["에반게리온 피규어"]]
+];
+
+function figureKeywords(q, page) {
+  const base = String(q || "").replace(/\s+/g, " ").trim();
+  const list = [base];
+  if (page === 1 && base) {
+    const hit = FIGURE_ALIAS.find(([re]) => re.test(base));
+    if (hit) {
+      for (const alt of hit[1]) {
+        if (list.length >= 2) break;
+        if (!list.some((x) => x.replace(/\s+/g, "") === alt.replace(/\s+/g, ""))) list.push(alt);
+      }
+    }
+  }
+  return list;
+}
 
 function isKnockoff(title) {
   const t = String(title || "");
@@ -161,7 +475,7 @@ function isKnockoff(title) {
   return false;
 }
 
-const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
+const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잠망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -174,24 +488,63 @@ export default async function handler(req, res) {
   const cat = String(req.query?.cat || "");
   if (!q) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
 
-  const wantFigureMall = cat === "figure" || FIGURE_INTENT_RE.test(q);
-  const sources = {};
-  const jobEnuri = fromEnuri(q, page)
-    .then((items) => { sources.enuri = { ok: true, count: items.length }; return items; })
-    .catch((err) => { sources.enuri = { ok: false, count: 0, error: String(err?.message || err).slice(0, 100) }; return []; });
-  const jobFigure = wantFigureMall
-    ? fromFigureFarm(q)
-        .then((items) => { sources.figurefarm = { ok: true, count: items.length }; return items; })
-        .catch((err) => { sources.figurefarm = { ok: false, count: 0, error: String(err?.message || err).slice(0, 100) }; return []; })
-    : Promise.resolve([]);
+  const explicitFigureWord = /피규어|넨도로이드|프라모델|건프라|핫토이|피그마|아트토이/.test(q);
+  // 레고 탭에서는 명시적인 피규어 단어가 있을 때만 피규어 전문몰을 호출해 불필요한 요청을 줄입니다.
+  const wantFigureMall = cat === "figure" || (cat === "lego" ? explicitFigureWord : FIGURE_INTENT_RE.test(q));
+  const wantLegoMall = cat === "lego" || /레고|lego|브릭|brick|미니피규어|미피/i.test(q);
+  const keywords = figureKeywords(q, page);
+  const legoKeywords = [q];
 
-  const [enuriItems, figureItems] = await Promise.all([jobEnuri, jobFigure]);
-  if (!wantFigureMall) sources.figurefarm = { ok: true, skipped: true, count: 0 };
+  const sources = {};
+  const results = {};
+  const tasks = [];
+  const add = (key, factory) => {
+    tasks.push(
+      factory()
+        .then((items) => {
+          sources[key] = { ok: true, count: items.length };
+          results[key] = items;
+        })
+        .catch((err) => {
+          sources[key] = { ok: false, count: 0, error: String(err?.message || err).slice(0, 100) };
+          results[key] = [];
+        })
+    );
+  };
+
+  add("enuri", () => fromEnuri(q, page));
+  if (wantLegoMall) {
+    add("brickwiz", () => collectMall(legoKeywords, fromBrickwiz));
+  } else {
+    sources.brickwiz = { ok: true, skipped: true, count: 0 };
+  }
+  if (wantFigureMall) {
+    add("figurefarm", () => fromFigureFarm(q));
+    add("gundamall", () => collectMall(keywords, fromGundamall));
+    add("figuremall", () => collectMall(keywords, fromFiguremall));
+    add("figurebang", () => collectMall(keywords, fromFigurebang));
+  } else {
+    sources.figurefarm = { ok: true, skipped: true, count: 0 };
+    sources.gundamall = { ok: true, skipped: true, count: 0 };
+    sources.figuremall = { ok: true, skipped: true, count: 0 };
+    sources.figurebang = { ok: true, skipped: true, count: 0 };
+  }
+
+  await Promise.allSettled(tasks);
+
+  const order = wantLegoMall
+    ? ["brickwiz", "figurefarm", "gundamall", "figuremall", "figurebang", "enuri"]
+    : ["figurefarm", "gundamall", "figuremall", "figurebang", "enuri"];
+  const pooled = [];
+  for (const key of order) {
+    const list = results[key];
+    if (Array.isArray(list)) for (const x of list) pooled.push(x);
+  }
 
   // 제목 기준 중복 제거 후, 전문몰 상품을 앞에 두어 작품별 피규어가 먼저 보이게 합니다.
   const seen = new Set();
   const items = [];
-  for (const x of figureItems.concat(enuriItems)) {
+  for (const x of pooled) {
     const key = String(x.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
     if (!key || seen.has(key) || isKnockoff(x.title) || FANDOM_BLOCK_RE.test(String(x.title || ""))) continue;
     seen.add(key);

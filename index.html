@@ -783,6 +783,28 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     background: var(--amber-soft);
     color: var(--amber);
   }
+  /* 해외 직구 / 예약상품 구분 배지 */
+  .src-badge {
+    display: inline-block;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: 4px;
+    margin-right: 4px;
+    vertical-align: 1px;
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .src-badge.overseas {
+    background: rgba(124, 92, 255, 0.18);
+    color: #a793ff;
+  }
+  :root[data-theme="light"] .src-badge.overseas {
+    background: rgba(99, 60, 220, 0.1);
+    color: #5b3fd6;
+  }
+  .brand { cursor: pointer; }
   .signal {
     font-size: 11px;
     font-weight: 700;
@@ -2173,7 +2195,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 <div class="wrap">
   <div class="topbar">
   <header>
-    <div class="brand">
+    <div class="brand" role="button" tabindex="0" aria-label="KIDULT DROP 홈으로" onclick="goHomeFromLogo()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHomeFromLogo();}">
       <div class="logo" aria-label="KIDULT DROP"><svg viewBox="0 0 120 120" width="34" height="34" style="display:block;"><defs><linearGradient id="rA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff6b2b"/><stop offset="100%" stop-color="#e50914"/></linearGradient><linearGradient id="rB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9a3c"/><stop offset="100%" stop-color="#ff4d00"/></linearGradient><linearGradient id="rC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3d00"/><stop offset="100%" stop-color="#9e1100"/></linearGradient></defs><path d="M18 22 H34 V98 H18 Z" fill="url(#rC)"/><path d="M34 64 L66 22 H84 L46 70 Z" fill="url(#rB)"/><path d="M34 55 L69 98 H51 L25 65 Z" fill="url(#rA)"/><path d="M34 55 L46 70 L34 78 Z" fill="#000" fill-opacity="0.35"/><path d="M74 35 H88 C99 35 105 43 105 60 C105 77 99 85 88 85 H74 V73 H87 C91 73 93 69 93 60 C93 51 91 47 87 47 H74 Z" fill="#fff"/></svg></div>
       <div style="min-width:0;">
         <h1>KIDULT DROP</h1>
@@ -2711,7 +2733,7 @@ function jsq(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").repla
 
 // ---- 상품 아이디 해석 / 스냅샷 캐시 (ITEMS + LIVE_ITEMS + localStorage 메타) ----
 const META_PREFIX = "kd_item_meta_";
-const META_FIELDS = ["id", "cat", "sub", "catLabel", "code", "tag", "title", "release", "summary", "specs", "now", "orig", "low", "high", "avg", "history", "thumbUrl", "img", "url", "sourceUrl", "malls"];
+const META_FIELDS = ["id", "cat", "sub", "catLabel", "code", "tag", "badges", "title", "release", "summary", "specs", "now", "orig", "low", "high", "avg", "history", "thumbUrl", "img", "url", "sourceUrl", "malls"];
 
 function metaKey(id) { return META_PREFIX + id; }
 
@@ -4085,6 +4107,7 @@ window.openDetail = function (id) {
       ${thumbBlock(it, "dimg")}
       <div style="min-width:0;flex:1;">
         <div class="detail-tag-row">
+          ${(Array.isArray(it.badges) ? it.badges : []).map(b => `<span class="src-badge${b === "해외" ? " overseas" : ""}">${esc(b)}</span>`).join("")}
           ${it.tag ? `<span class="kidult-tag">${esc(it.tag)}</span>` : ""}
           <span class="signal ${hitTarget ? "sig-buy" : sig.cls}">${hitTarget ? "목표가 도달" : sig.label}</span>
         </div>
@@ -4296,6 +4319,9 @@ function cardHtml(it, idx) {
   const target = targetOf(it.id);
   const hit = target > 0 && now <= target;
   const tagLine = [it.catLabel, it.tag].filter(Boolean).map(esc).join(" · ");
+  const badgeHtml = (Array.isArray(it.badges) ? it.badges : [])
+    .map(b => `<span class="src-badge${b === "해외" ? " overseas" : ""}">${esc(b)}</span>`)
+    .join("");
   const inCmp = compareIds.includes(it.id);
   const safeG = safePriceFields(it);
   const hasRange = safeG.high > safeG.low * 1.02 && safeG.high <= safeG.low * 1.5;
@@ -4311,7 +4337,7 @@ function cardHtml(it, idx) {
           onclick="event.stopPropagation();toggleFav('${jsq(it.id)}')">${fav ? icon("heart", 18, "fill") : icon("heart", 18)}</button>
       </div>
       <div class="card-body">
-        <div class="card-cat">${tagLine || "키덜트"}</div>
+        <div class="card-cat">${badgeHtml}${tagLine || "키덜트"}</div>
         <h3 class="card-title">${esc(it.title)}</h3>
         <div class="card-price">
           ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
@@ -4328,6 +4354,7 @@ function cardHtml(it, idx) {
 function render() {
   const qEl = document.getElementById("q");
   const q = (qEl ? qEl.value : "").trim().toLowerCase();
+  const qc = q.replace(/[\s\-_]+/g, "");
   const sortMode = document.getElementById("sort").value;
   const list = document.getElementById("list");
   if (!list) return;
@@ -4345,7 +4372,8 @@ function render() {
     if (FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
     const matchSub = !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
-    const matchQ = !q || hay.includes(q);
+    // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
+    const matchQ = !q || hay.includes(q) || (qc && hay.replace(/[\s\-_]+/g, "").includes(qc));
     const matchMin = !activeMinBudget || now >= activeMinBudget;
     const matchMax = !activeMaxBudget || now <= activeMaxBudget;
     return matchCat && matchSub && matchQ && matchMin && matchMax;
@@ -4366,7 +4394,7 @@ function render() {
       if (SUBCATS[activeCat] && !matchesSub(it, activeCat, activeSub, activeSub3)) return false;
       if (activeMinBudget > 0 && now < activeMinBudget) return false;
       if (activeMaxBudget > 0 && now > activeMaxBudget) return false;
-      if (qRaw && !`${it.title} ${it.code} ${it.catLabel} ${it.sub || ""}`.toLowerCase().includes(qRaw)) return false;
+      if (qRaw && !`${it.title} ${it.code} ${it.catLabel} ${it.sub || ""}`.toLowerCase().includes(qRaw) && !`${it.title} ${it.code} ${it.catLabel} ${it.sub || ""}`.toLowerCase().replace(/[\s\-_]+/g, "").includes(qRaw.replace(/[\s\-_]+/g, ""))) return false;
       return true;
     });
     const seenIds = new Set(combined.map(x => x.id));
@@ -4656,6 +4684,20 @@ window.goUsedTab = function() {
   render();
   triggerCatLive();
   window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.goHomeFromLogo = function() {
+  // 로고 클릭: 검색어를 지우고 '최저가' 기본 홈으로 돌아갑니다.
+  const qEl = document.getElementById("q");
+  if (qEl) {
+    qEl.value = "";
+    try { qEl.blur(); } catch (e) {}
+  }
+  const drop = document.getElementById("searchDrop");
+  if (drop) drop.hidden = true;
+  liveQuery = "";
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  goHomeTab();
 };
 
 window.goHomeTab = function() {
@@ -5327,6 +5369,14 @@ function normalizeLiveItem(x, hint) {
   if (x.tag) {
     const n = String(x.tag).match(/(\d+)/);
     x.tag = n ? `${n[1]}곳` : "";
+  }
+  // 해외 직구/예약상품은 최저가와 혼동되지 않도록 배지로 따로 표시합니다.
+  const BADGE_OK = /^(해외|예약|품절)$/;
+  x.badges = (Array.isArray(x.badges) ? x.badges : []).filter(b => BADGE_OK.test(String(b))).slice(0, 2);
+  if (!x.badges.length) {
+    const bt = String(x.title || "");
+    if (/^\s*\[?해외\]/.test(bt)) x.badges.push("해외");
+    else if (/^\s*\[?예약/.test(bt)) x.badges.push("예약");
   }
   return true;
 }
