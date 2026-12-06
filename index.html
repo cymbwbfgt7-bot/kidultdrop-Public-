@@ -3248,7 +3248,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     color: var(--kd-ink);
     white-space: nowrap;
   }
-  .topbar .brand h1.wm .wm-dot { color: #f04452; margin: 0 0 0 -2px; padding: 0; background: none; font-size: inherit; font-weight: 900; }
+  .topbar .brand h1.wm .wm-dot { color: #f04452; margin: 0 0 0 -0.3em; padding: 0; background: none; font-size: inherit; font-weight: 900; letter-spacing: 0; }
   :root[data-theme="dark"] .topbar .brand h1.wm { color: #ffffff; }
   :root[data-theme="dark"] .topbar .brand h1.wm .wm-dot { color: #ff5f6d; }
   @media (max-width: 360px) { .topbar .brand h1.wm { font-size: 18px; } }
@@ -3258,17 +3258,46 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .cat-scroll { margin: 0; padding: 0; }
   .chips { margin: 0; padding: 0; gap: 20px; }
   .chips .chip { padding-left: 0; padding-right: 0; margin: 0; }
-  #subchips.show { margin: 0; padding: 10px 0 0; gap: 6px; }
-  #subsubchips.show { margin: 0; padding: 8px 0 0; gap: 14px; row-gap: 4px; }
-  #subsubchips .subchip.l3 {
-    padding: 2px 0; margin: 0;
-    border: none; border-radius: 0; background: transparent; box-shadow: none;
-    font-size: 12px; font-weight: 500; letter-spacing: -0.02em;
-    color: var(--kd-sub);
+  /* ---- 중분류·소분류: 각각 1줄 가로 스크롤 (16px 기준선 유지 + 우측 페이드) ---- */
+  #subchips.show, #subsubchips.show {
+    display: flex; flex-wrap: nowrap; align-items: center;
+    overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+    scrollbar-width: none; -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -16px;
+    padding: 10px 20px 0 16px;
+    scroll-padding-inline: 16px 20px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
   }
-  #subsubchips .subchip.l3.active { background: transparent; color: var(--kd-ink); font-weight: 800; }
-  .list-meta { margin: 10px 0; padding: 0; }
-  .list-meta #sortPills { margin: 0; padding: 0; }
+  #subchips.show { gap: 6px; padding-top: 11px; padding-bottom: 0; }
+  #subsubchips.show { gap: 6px; padding-top: 9px; padding-bottom: 1px; }
+  #subchips::-webkit-scrollbar, #subsubchips::-webkit-scrollbar { display: none; }
+  #subchips .subchip { flex: 0 0 auto; font-size: 13px; padding: 6px 13px; }
+  #subsubchips .subchip.l3 {
+    flex: 0 0 auto;
+    margin: 0; padding: 5px 11px;
+    border: none; border-radius: 999px; background: var(--kd-tile); box-shadow: none;
+    font-size: 12px; font-weight: 600; letter-spacing: -0.02em;
+    color: var(--kd-mid);
+  }
+  #subsubchips .subchip.l3.active { background: var(--kd-ink); color: var(--kd-bg); font-weight: 700; }
+
+  /* ---- 정렬줄: 카테고리 영역과 얇은 구분선으로 분리 ---- */
+  .list-meta { margin: 6px 0 10px; padding: 10px 0 0; border-top: 1px solid var(--kd-line); }
+  .list-meta #sortPills { margin: 0; padding: 0; gap: 14px; }
+  .list-meta .sort-pill {
+    position: relative;
+    padding: 2px 0 9px; border: none; border-radius: 0;
+    background: transparent; box-shadow: none;
+    color: var(--kd-sub); font-size: 13px; font-weight: 600;
+  }
+  .list-meta .sort-pill.active { background: transparent; box-shadow: none; color: var(--kd-ink); font-weight: 800; }
+  .list-meta .sort-pill.active::after {
+    content: ""; position: absolute; left: 50%; bottom: 0;
+    width: 14px; height: 2px; margin-left: -7px; border-radius: 999px;
+    background: var(--kd-ink);
+  }
   #list.grid { margin: 0; padding: 0; }
 
   /* ---- 로딩 스켈레톤: 2열 카드가 자리를 지킨다 ---- */
