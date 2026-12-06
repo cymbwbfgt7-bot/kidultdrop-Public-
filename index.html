@@ -2563,7 +2563,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     border-radius: 20px 20px 0 0;
     padding: 0 20px calc(26px + env(safe-area-inset-bottom));
   }
-  #authBg .modal-head { position: absolute; top: 6px; right: 10px; padding: 0; z-index: 3; display: flex; justify-content: flex-end; }
+  #authBg .modal-head { position: absolute; top: 6px; right: 10px; padding: 0; z-index: 3; display: flex; justify-content: flex-end; border-bottom: none; }
   #authBg .modal-head h3 { display: none; }
   #authBg .modal-close { background: transparent; color: #a1a1aa; font-size: 0; padding: 10px; width: 36px; height: 36px; }
   #authBg .modal-close::after { content: "✕"; font-size: 14px; font-weight: 700; color: #a1a1aa; }
@@ -2853,6 +2853,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .whybuy-row strong { font-size: 14.5px; }
   .gauge-box { border-radius: 20px; background: var(--surface-2); padding: 16px; }
   .target-box { border: none; border-radius: 20px; background: var(--surface-2); padding: 16px; }
+  .target-input-wrap { display: flex; align-items: center; gap: 6px; width: 100%; }
+  .target-input { flex: 1 1 auto; min-width: 0; width: auto; border: none; border-radius: 12px; background: var(--surface); color: var(--text); padding: 9px 12px; font-family: inherit; font-size: 14px; font-weight: 700; text-align: right; }
+  .target-chip { border: none; border-radius: 999px; background: var(--surface); padding: 7px 12px; font-size: 11.5px; }
+  .target-chip:hover { background: var(--surface); color: var(--text); }
   .mall-row { border: none; border-radius: 14px; background: var(--surface-2); padding: 13px 14px; }
   .mall-row.best { background: var(--text); color: var(--bg); }
   .mall-row.best .mall-ship { color: rgba(255, 255, 255, 0.65); }
@@ -2865,6 +2869,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* 로그인 */
   #authBg .modal { border-radius: 28px 28px 0 0; }
+  #authBg .modal::before { background: #e5e8eb; }
   .auth-brand { padding: 26px 0 22px; gap: 12px; }
   .auth-title { font-size: 22px; letter-spacing: -0.045em; }
   .auth-desc { font-size: 13px; color: var(--muted); }
@@ -4983,8 +4988,7 @@ window.openDetail = function (id) {
     <div class="whybuy">
       <div class="whybuy-row"><span>지금 최저가</span><strong>${fmt(it.now)}</strong></div>
       <div class="whybuy-row"><span>평균가 대비</span>${avgDiffHtml}</div>
-      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>${fmt(bestTotal)}</strong>${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface-2);">배송비 ${fmt(shipFee)}</em>` : ""}</span></div>
-      <div class="whybuy-row"><span>판매처</span><strong>${bestMallList.length}곳 비교</strong></div>
+      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>${fmt(bestTotal)}</strong>${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(shipFee)}</em>` : ""}</span></div>
     </div>
 
     <div class="gauge-box">
