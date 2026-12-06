@@ -2960,6 +2960,9 @@ function discountInfo(it) {
   return { pct: 0, ref: 0, base: "", stats };
 }
 
+// 피규어 탭에서 함께 섞여 들어오는 의류·게임·카드·굿즈류
+const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
+
 function isKnockoffTitle(title) {
   const t = String(title || "");
   if (/레핀|가품|비정품|짝퉁|중국\s*레고|중국산\s*레고|레고\s*호환|호환\s*레고|호환\s*블[록럭]|블[록럭]\s*호환|호환\s*미피|미피\s*호환|호환\s*피규어|호환품|카피\s*제품/.test(t)) return true;
@@ -2986,7 +2989,8 @@ function isUsedNoise(title) {
 const USED_CAT_EXTRA_NOISE = {
   apple: /본체|왼쪽|오른쪽|한쪽|케이스|미니백|가방|파우치|철가루|실리콘|이어팁|이어\s*팁/i,
   console: /본체만|패드만|독만|조이콘만|게임팩만|박스만/i,
-  pc: /본체만|케이스|쿨러만|팬만|브라켓|케이블/i
+  pc: /본체만|케이스|쿨러만|팬만|브라켓|케이블/i,
+  figure: FIGURE_NOISE_RE
 };
 
 function isJunkAccessory(it) {
@@ -4803,6 +4807,7 @@ function normalizeLiveItem(x, hint) {
       );
       if (hitAcc && now < 30000) return false;
     }
+    if (hintCat === "figure" && FIGURE_NOISE_RE.test(title)) return false;
     const clsHint = classifyLive(x);
     if (clsHint.confident && clsHint.cat !== hintCat) return false;
     const excludeRe = SUB_EXCLUDE[hintCat + "|" + hintSub];
