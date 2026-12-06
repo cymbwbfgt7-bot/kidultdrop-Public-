@@ -5459,7 +5459,6 @@ if (sortPillsEl) {
     syncPills(btn.dataset.sort);
     render();
   });
-});
 }
 document.getElementById("sort").addEventListener("change", () => { render(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
