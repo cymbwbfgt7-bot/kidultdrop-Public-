@@ -2853,9 +2853,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .whybuy-row strong { font-size: 14.5px; }
   .gauge-box { border-radius: 20px; background: var(--surface-2); padding: 16px; }
   .target-box { border: none; border-radius: 20px; background: var(--surface-2); padding: 16px; }
+  .target-top { display: flex; flex-direction: column; align-items: stretch; gap: 9px; }
+  .target-lbl { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
   .target-input-wrap { display: flex; align-items: center; gap: 6px; width: 100%; }
-  .target-input { flex: 1 1 auto; min-width: 0; width: auto; border: none; border-radius: 12px; background: var(--surface); color: var(--text); padding: 9px 12px; font-family: inherit; font-size: 14px; font-weight: 700; text-align: right; }
-  .target-chip { border: none; border-radius: 999px; background: var(--surface); padding: 7px 12px; font-size: 11.5px; }
+  .target-input { flex: 1 1 auto; min-width: 0; width: auto; border: none; border-radius: 12px; background: var(--surface); color: var(--text); padding: 10px 12px; font-family: inherit; font-size: 15px; font-weight: 700; text-align: right; }
+  .target-chip { border: none; border-radius: 999px; background: var(--surface); padding: 8px 12px; font-size: 11.5px; white-space: nowrap; flex: 0 0 auto; }
   .target-chip:hover { background: var(--surface); color: var(--text); }
   .mall-row { border: none; border-radius: 14px; background: var(--surface-2); padding: 13px 14px; }
   .mall-row.best { background: var(--text); color: var(--bg); }
@@ -4058,7 +4060,7 @@ function discountInfo(it) {
 const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
 
 // 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
-const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|도색|니퍼|퍼티|퍼즐|피규어/i;
+const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|컬렉션\s*파일|파일\s*세트|도색|니퍼|퍼티|퍼즐|피규어/i;
 
 function isKnockoffTitle(title) {
   const t = String(title || "");
