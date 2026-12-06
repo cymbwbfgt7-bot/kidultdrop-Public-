@@ -4527,6 +4527,8 @@ function applyCatUI() {
   if (pills) pills.style.display = isUsed ? "none" : "inline-flex";
   const bar = document.getElementById("usedBar");
   if (bar) bar.hidden = !isUsed;
+  const qEl = document.getElementById("q");
+  if (qEl) qEl.placeholder = isUsed ? "당근 · 중고나라 · 번개장터 중고 최저가 검색" : "레고 · 컴퓨터 · 피규어 최저가 검색";
   const cmpBar = document.getElementById("usedCmpBar");
   if (cmpBar && !isUsed) cmpBar.hidden = true;
 }
