@@ -5166,6 +5166,8 @@ function buildUsedGroups(items) {
     // 구성품·벌크만 파는 매물이 지나치게 싸면 다른 상품으로 보고 비교에서 뺀다.
     while (arr.length >= 2 && USED_PARTIAL_RE.test(arr[0].title) && arr[0].price <= arr[1].price * 0.6) arr.shift();
     if (arr.length < 2) return;
+    // 여러 모델을 한 번에 파는 묶음 매물은 가격대가 크게 벌어지면 비교하지 않는다.
+    if (key.charAt(0) === "s" && arr[arr.length - 1].price > arr[0].price * 2.5) return;
     if (new Set(arr.map(x => x.platform)).size < 2) return;
     if (arr.some(x => taken.has(x.id))) return;
     groups.push({ key, label, kind: key.charAt(0) === "m" ? "model" : "set", items: arr, rep: arr[0], price: arr[0].price });
