@@ -61,7 +61,7 @@ async function fetchText(url, headers, timeoutMs) {
 
 async function fromDaangn(q) {
   const url = `https://www.daangn.com/kr/buy-sell/s/?search=${encodeURIComponent(q)}`;
-  const html = await fetchText(url, null, 4500);
+  const html = await fetchText(url, null, 6000);
   const blocks = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
   const items = [];
   for (const b of blocks) {

@@ -686,6 +686,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .subchips.show { display: flex; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-bottom: 3px; }
   .subchips::-webkit-scrollbar { display: none; }
+  #sortPills { display: inline-flex; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 2px; gap: 1px; flex-shrink: 0; }
+  .sort-pill { border: none; background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 700; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-family: inherit; white-space: nowrap; transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s var(--ease-spring); }
+  .sort-pill.active { background: var(--accent); color: #fff; font-weight: 800; }
+  .sort-pill:active { transform: scale(0.96); }
+  @media (max-width: 560px) { .sort-pill { font-size: 10px; padding: 4px 5px; } }
   .subchip { flex: 0 0 auto; white-space: nowrap; }
   .subchip {
     border: none;
@@ -2213,13 +2218,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
 
   <div class="list-meta" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
-    <div id="sortPills" style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
-      <select id="sortSelect" class="sort-select" aria-label="정렬">
-        <option value="pop">인기순</option>
-        <option value="hot">할인율순</option>
-        <option value="low">낮은가격순</option>
-        <option value="high">높은가격순</option>
-      </select>
+    <div id="sortPills">
+      <button class="sort-pill active" data-sort="pop" type="button">인기순</button>
+      <button class="sort-pill" data-sort="hot" type="button">할인율</button>
+      <button class="sort-pill" data-sort="low" type="button">낮은가격</button>
+      <button class="sort-pill" data-sort="high" type="button">높은가격</button>
     </div>
     <span id="listMetaText" style="display:none;"></span>
     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
@@ -5443,13 +5446,20 @@ async function runLiveSearch(q, page = 1, hint = null) {
   } catch (err) {}
 }
 
-const sortSelect = document.getElementById("sortSelect");
-if (sortSelect) {
-  sortSelect.value = document.getElementById("sort").value || "pop";
-  sortSelect.addEventListener("change", () => {
-    document.getElementById("sort").value = sortSelect.value;
+const sortPillsEl = document.getElementById("sortPills");
+if (sortPillsEl) {
+  const syncPills = (mode) => {
+    sortPillsEl.querySelectorAll(".sort-pill").forEach(b => b.classList.toggle("active", b.dataset.sort === mode));
+  };
+  syncPills(document.getElementById("sort").value || "pop");
+  sortPillsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".sort-pill");
+    if (!btn) return;
+    document.getElementById("sort").value = btn.dataset.sort;
+    syncPills(btn.dataset.sort);
     render();
   });
+});
 }
 document.getElementById("sort").addEventListener("change", () => { render(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
