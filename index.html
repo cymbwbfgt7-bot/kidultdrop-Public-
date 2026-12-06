@@ -89,8 +89,18 @@
     return s.length > n ? s.slice(0, n) : s;
   }
 
+  function isBot() {
+    try {
+      if (navigator.webdriver) return true;
+      var ua = navigator.userAgent || "";
+      if (/HeadlessChrome|PhantomJS|bot|crawler|spider|Slackbot|facebookexternalhit|kakaotalk-scrap|Yeti|Daumoa/i.test(ua)) return true;
+    } catch (e) {}
+    return false;
+  }
+
   function track(type, data) {
     try {
+      if (isBot()) return;
       var row = {
         event_type: type,
         session_id: sessionId(),
