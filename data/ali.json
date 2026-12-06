@@ -1,6 +1,17 @@
 {
-"updated": "2026-12-06 18:50",
+"updated": "2026-12-06 18:57",
 "items": [
+{
+"id": "1005013619355203",
+"title": "5/10/30/50개 RAK 로우 프로파일 PBT 키캡 MX 및 Choc V2 스위치용 기계식 키보드용 초박형 블랙·화이트 키캡 1u-2.75u",
+"price": 1478,
+"orig": 0,
+"discount": 54,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sba1d77c0b02143bf9df683e12317db42D.jpg",
+"sales": 44,
+"rating": 5,
+"kw": "기계식 키보드"
+},
 {
 "id": "1005013685135793",
 "title": "RGB 백라이트 기계식 터치감 유선 키보드, 게이밍/사무용 인체공학적 디자인, 방수, PC·컴퓨터·노트북용",
@@ -21,17 +32,6 @@
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sca318126d8cc4f439db9f7b2b6f0dd47S.jpg",
 "sales": 11672,
 "rating": 4.9,
-"kw": "기계식 키보드"
-},
-{
-"id": "1005012221306509",
-"title": "기계식 느낌의 키보드 및 마우스 세트, RGB LED 백라이트, USB 유선 - 104키 - 게임 및 사무용으로 이상적인 선택",
-"price": 4136,
-"orig": 0,
-"discount": 56,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sd779068d3acd4a3397d741d92f06bc0ex.png",
-"sales": 373,
-"rating": 4.5,
 "kw": "기계식 키보드"
 },
 {
@@ -93,7 +93,7 @@
 "id": "1005007856973928",
 "title": "iPad 용 무선 블루투스 마우스 Samsung Huawei Lenovo MiPad 안드로이드 Windows 태블릿 배터리 마우스 노트북 노트북 컴퓨터 용",
 "price": 1250,
-"orig": 0,
+"orig": 5500,
 "discount": 77,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S82a5eb521a9c4947b2ec6086fdcba8a20.jpg",
 "sales": 7529,
@@ -104,7 +104,7 @@
 "id": "1005013305368480",
 "title": "2.4GHz 무선 게이밍 마우스, 단일 모드, USB 수신기, 인체공학적 디자인, DPI 조절 가능, 다양한 색상 옵션",
 "price": 1478,
-"orig": 0,
+"orig": 12738,
 "discount": 88,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S1b919cd1886047aba656b68a80fad1beF.jpg",
 "sales": 81,
@@ -115,7 +115,7 @@
 "id": "1005007900913321",
 "title": "MAC/노트북/PC/Windows에 적합한 Type-C 어댑터 게임용 마우스가 포함된 LED 백라이트 Bluetooth가 포함된 무선 충전식 마우스",
 "price": 1478,
-"orig": 0,
+"orig": 3945,
 "discount": 62,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sef76f77f83734d5a9875f42687705092e.jpg",
 "sales": 1976,
@@ -126,7 +126,7 @@
 "id": "1005012575966870",
 "title": "KEBIDUMEI 무선 2.4G 마우스 경량 인체공학적 DPI 조정 가능한 플러그 앤 플레이 저소음 버튼 PC 노트북용 사무용 마우스",
 "price": 1478,
-"orig": 0,
+"orig": 2529,
 "discount": 41,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S2d0f1010192d4cebbd42b69cfdc9827aV.jpg",
 "sales": 26,
@@ -137,7 +137,7 @@
 "id": "1005012756937678",
 "title": "KEBIDUMEI 블루투스 5.2 무선 마우스 듀얼 모드 1600DPI 게임용 마우스 6 버튼 충전식 무음 마우스 컴퓨터 액세서리 Bluetooth 5.2 Wireless Gaming Mouse Rechargeable Silent Mice",
 "price": 1478,
-"orig": 0,
+"orig": 7990,
 "discount": 81,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S3558d807a6524d6f9121711f95bc294a9.jpg",
 "sales": 99,
@@ -145,21 +145,10 @@
 "kw": "무선 마우스"
 },
 {
-"id": "1005012825155327",
-"title": "저소음 무선마우스 사무용 무선마우스, WM40",
-"price": 1616,
-"orig": 0,
-"discount": 77,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S3284d9e1fc0b4dbc867cb1483b71134dI.png",
-"sales": 1,
-"rating": 0,
-"kw": "무선 마우스"
-},
-{
 "id": "1005012753517678",
 "title": "KEBIDUMEI 무선 블루투스 마우스 1600DPI RGB 게임용 마우스 충전식 6 버튼 MacBook 태블릿 노트북 용 자동 사무실 마우스 Dual Mode Gaming Mouse Rechargeable RGB Silent Mouse",
 "price": 1863,
-"orig": 0,
+"orig": 14575,
 "discount": 87,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S29333016919944d58629c3f8bbf0b2b38.jpg",
 "sales": 250,
@@ -170,11 +159,22 @@
 "id": "1005007460202775",
 "title": "노트북 PC 용 무선 마우스 Bluetooth 충전식 마우스 컴퓨터 자동 마우스 USB 마우스 Xiaomi Pad 용 인체 공학적 게임용 마우스",
 "price": 2183,
-"orig": 0,
+"orig": 7664,
 "discount": 71,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sed98bfc4499d4b48be6f9e485dbccea6W.jpg",
 "sales": 5432,
 "rating": 4.7,
+"kw": "무선 마우스"
+},
+{
+"id": "1005006524206464",
+"title": "수직 무선 USB 마우스, 인체 공학적 충전식 휴대용 PC 게이머, 컴퓨터 노트북 마우스, 게이밍 액세서리",
+"price": 2305,
+"orig": 7715,
+"discount": 70,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sdd791dbcd5744b78a008bb6fcfdf8c4cl.jpg",
+"sales": 1001,
+"rating": 4.5,
 "kw": "무선 마우스"
 },
 {
@@ -189,14 +189,14 @@
 "kw": "모니터암"
 },
 {
-"id": "1005012947116362",
-"title": "접이식 모니터 스탠드 360 ° 회전식 다각도 조절 가능 VESA 75x75mm 고중량 모니터 암, 9-18.4인치 화면용",
-"price": 4250,
-"orig": 9627,
-"discount": 55,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sb046a6070ce64c0cb076fa32cdb157474.png",
-"sales": 1648,
-"rating": 4.4,
+"id": "1005008088039816",
+"title": "아프로마운트 모니터암 거치대 (블랙/화이트) 홀더 브라켓 모음",
+"price": 4476,
+"orig": 9900,
+"discount": 54,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/A3cc1bf08a7c54f1db7055619770c4d69d.jpg",
+"sales": 30,
+"rating": 0,
 "kw": "모니터암"
 },
 {
@@ -211,13 +211,24 @@
 "kw": "모니터암"
 },
 {
-"id": "1005010756672033",
-"title": "F62C 모니터 스탠드 모니터 데스크 마운트 홈 오피스 용 전체 조정 가능한 확장형 디스플레이 모니터 암 데스크 마운트",
-"price": 15700,
-"orig": 23088,
-"discount": 31,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S18fe0dcbacc44d719d8fadfaa0533c613.jpg",
-"sales": 0,
+"id": "1005008505888984",
+"title": "조정 가능한 범용 모니터 스탠드, 인체공학적 모니터 암 데스크 마운트, 클램프가 있는 13-32인치 화면용 단일 컴퓨터 스탠드",
+"price": 14046,
+"orig": 42326,
+"discount": 66,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S1df616839d6144fab893c97c98c14603d.jpg",
+"sales": 29,
+"rating": 4.8,
+"kw": "모니터암"
+},
+{
+"id": "4000197684319",
+"title": "알루미늄 재질의 접이식 듀얼 암 모니터 마운트 액세서리, OA-7/OA-7x/OA-3/OA-8z/OA-4s/OA-3S 모니터 암용 긴 암.",
+"price": 15742,
+"orig": 23512,
+"discount": 33,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/H16955c50bdee4f64aa3ec3367afa42bc8.jpg",
+"sales": 5,
 "rating": 0,
 "kw": "모니터암"
 },
@@ -233,6 +244,17 @@
 "kw": "모니터암"
 },
 {
+"id": "1005012578204860",
+"title": "조절 가능한 듀얼 모니터 암, 무타공 설치, 듀얼 모니터 암, 더블 스크린 데스크 마운트, 회전 가능 VESA 데스크 마운트 (게이머용)",
+"price": 18589,
+"orig": 23580,
+"discount": 21,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S0fb47b5c966a460f92a1695add1d29beg.jpg",
+"sales": 1,
+"rating": 0,
+"kw": "모니터암"
+},
+{
 "id": "1005013337168262",
 "title": "13~32인치 컴퓨터 모니터용 범용 싱글 모니터 암 마운트, 데스크 클램프 스탠드, 전방향으로 조절 가능한 VESA 브래킷, 견고한 구조",
 "price": 18789,
@@ -244,65 +266,21 @@
 "kw": "모니터암"
 },
 {
-"id": "1005008221443044",
-"title": "Nearhub MS-001모니터암 모니터 암 마운트 브래킷, 싱글 암, 유연한 조정, 180 ° 회전, 360 ° 회전, 지지대 모니터 암 스탠드",
-"price": 22020,
-"orig": 63821,
-"discount": 65,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sa4dbd8615cab48bab964892aede7ff97t.png",
-"sales": 26,
-"rating": 5,
-"kw": "모니터암"
-},
-{
-"id": "1005008518702769",
-"title": "Nearhub 싱글 모니터 암, 180° 스위블 360° 회전 풀 모션 조절, 데스크 마운트 스탠드",
-"price": 22050,
-"orig": 28782,
-"discount": 23,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S725050c56e79444f8b4ca65938b7b7c4b.png",
-"sales": 126,
-"rating": 4.6,
-"kw": "모니터암"
-},
-{
-"id": "1005013396430188",
-"title": "4.7~16.5인치 아이패드, 킨들, 휴대용 모니터를 위한 각도 조절 및 회전이 가능한 이중 지지대형 탄소강 데스크탑 태블릿 스탠드",
+"id": "1005013091390692",
+"title": "조절 가능한 태블릿/노트북 냉각 스탠드, 접이식 디자인, 다양한 상황에 적합한 휴대용 공랭식 모니터 홀더",
 "price": 1478,
-"orig": 0,
-"discount": 76,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S40b271781959462db6a9f5fd961446816.jpg",
-"sales": 6,
-"rating": 0,
-"kw": "모니터 받침대"
-},
-{
-"id": "1005010108499801",
-"title": "조정 가능한 노트북 홀더 노트북 스탠드 휴대용 접이식 컴퓨터 모니터 홀더 맥북 에어 아이패드 태블릿 베이스 액세서리",
-"price": 1478,
-"orig": 0,
-"discount": 73,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se9fe9fe242074fad952af272d67c71bcF.jpg",
-"sales": 1313,
-"rating": 4.1,
-"kw": "모니터 받침대"
-},
-{
-"id": "1005012630839291",
-"title": "7단 접이식 노트북 스탠드 홀더 휴대용 컴퓨터 모니터 스탠드 조절 가능한 노트북 받침대 라이저 쿨링 브래킷",
-"price": 1478,
-"orig": 0,
-"discount": 69,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S64bf088aac22425488498f3f76c9e913u.jpg",
-"sales": 121,
-"rating": 3.2,
+"orig": 6458,
+"discount": 77,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se9cff394fdb24ea39face3be2d4f9927m.jpg",
+"sales": 156,
+"rating": 4.4,
 "kw": "모니터 받침대"
 },
 {
 "id": "1005013576668181",
 "title": "알루미늄 태블릿 거치대, 데스크탑용, 각도 조절 가능, 접이식, 금속 재질, 아이패드 프로, 에어, 미니, 휴대용 모니터, 킨들용",
 "price": 3037,
-"orig": 0,
+"orig": 18001,
 "discount": 83,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S7fcd006f2bc04c5bbdfd34f4694120d3C.png",
 "sales": 0,
@@ -310,21 +288,10 @@
 "kw": "모니터 받침대"
 },
 {
-"id": "1005012898738484",
-"title": "모니터 데스크 정리대 스틸 스탠드 라이저 3단 높이 조절 가능 PC 노트북 게임용 사무실 인체공학적 디자인 블랙",
-"price": 3399,
-"orig": 0,
-"discount": 81,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S80874e77e39c4f838fa3cc7b6724c88cE.jpg",
-"sales": 3,
-"rating": 1,
-"kw": "모니터 받침대"
-},
-{
 "id": "1005007938045606",
 "title": "조정 가능한 책상 모니터 랙 홀더 PC 화면 스탠드 사무실 스튜디오 작업 연구 학생을위한 데스크탑 컴퓨터 디스플레이 스탠드",
 "price": 3475,
-"orig": 0,
+"orig": 17798,
 "discount": 80,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S266ca9faa30b48549fbbd2713ce82b38F.jpg",
 "sales": 2797,
@@ -332,10 +299,21 @@
 "kw": "모니터 받침대"
 },
 {
+"id": "1005013637016901",
+"title": "13~27인치용 비장착형 컴퓨터 디스플레이 랙, 조절 가능하고 내구성 있는 금속 모니터 리프팅 행잉 브래킷",
+"price": 3700,
+"orig": 8810,
+"discount": 58,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Seb761cb495af435686dcbd06620ac8acZ.jpg",
+"sales": 2,
+"rating": 0,
+"kw": "모니터 받침대"
+},
+{
 "id": "1005010552384641",
 "title": "데스크탑 컴퓨터 라이저 스탠드, 기숙사 책상에 이상적—모니터를 높여 인체공학적 설계를 개선하고 아래 공간을 절약합니다",
 "price": 3750,
-"orig": 0,
+"orig": 17328,
 "discount": 78,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S919c40779c094e0dab78fb7531a4c9d1t.png",
 "sales": 1864,
@@ -343,80 +321,80 @@
 "kw": "모니터 받침대"
 },
 {
-"id": "1005013724908879",
-"title": "애니메이션 마린 키타가와 마우스패드 사무실·게임·키보드용 미끄럼 방지 대형 방수 긴 데스크 패드",
-"price": 1326,
+"id": "1005012984513401",
+"title": "360도 회전 가능한 접이식 휴대용 데스크탑 디스플레이 브래킷이 있는 자석 모니터 스탠드, 사무실 업무 및 일상 사용에 적합",
+"price": 4250,
+"orig": 8844,
+"discount": 51,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S1ae0ffa766c54f058f61e59bfafed02aw.png",
+"sales": 76,
+"rating": 4.1,
+"kw": "모니터 받침대"
+},
+{
+"id": "1005012947116362",
+"title": "접이식 모니터 스탠드 360 ° 회전식 다각도 조절 가능 VESA 75x75mm 고중량 모니터 암, 9-18.4인치 화면용",
+"price": 4250,
+"orig": 9627,
+"discount": 55,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sb046a6070ce64c0cb076fa32cdb157474.png",
+"sales": 1648,
+"rating": 4.4,
+"kw": "모니터 받침대"
+},
+{
+"id": "1005010535883842",
+"title": "조절 가능한 모니터 스탠드 높이 휴대용 베사 모니터 태블릿 홀더 최대 24cm 스탠딩 태블릿 브래킷 데스크 마운트 넓은 베이스",
+"price": 4250,
+"orig": 9725,
+"discount": 56,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S8fd09d57a3e74f87b0de670bf4bb30d63.png",
+"sales": 1950,
+"rating": 4.9,
+"kw": "모니터 받침대"
+},
+{
+"id": "1005007698962723",
+"title": "사용자 정의 마우스 패드 인쇄 Diy 대형 Playmat 게임 사용자 정의 매트 XXL 크기 게이머 사무실 마우스 패드 OEM 로고 대량 할인 데스크 매트",
+"price": 1478,
 "orig": 0,
-"discount": 77,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S7484aff510474d30afa72eb7a652b639o.jpg",
-"sales": 0,
-"rating": 0,
+"discount": 62,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S8b64e96f09dd460bbec65ff2064f9b92v.jpg",
+"sales": 7409,
+"rating": 4.9,
 "kw": "데스크 매트"
 },
 {
-"id": "1005013732745517",
-"title": "카툰 L-Lucas 거미 대형 미끄럼 방지 록엣지 데스크탑 컴퓨터 책상 매트 키보드 마우스패드 사무실·게이머·학생용",
-"price": 1326,
+"id": "1005013526190700",
+"title": "CIFBUY 유리 소재 게이밍 마우스 패드, 가정 및 사무실용 데스크 매트, 가족이나 친구에게 선물하기 좋은 아이템, 크리스마스, 할로윈, 생일, 새해 선물로 적합",
+"price": 1478,
 "orig": 0,
-"discount": 77,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S2ab7b99425b04993af1d0eee732848cau.jpg",
-"sales": 0,
-"rating": 0,
+"discount": 78,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S5a096d76aede48dcbbdab26c6b44d2088.jpg",
+"sales": 25,
+"rating": 1,
 "kw": "데스크 매트"
 },
 {
-"id": "1005013748524717",
-"title": "코믹 마우스패드 테이블 매트 대형 사무실 키보드 데스크 매트 S-스누피- 게이밍 액세서리 미끄럼 방지 장식용 선물",
-"price": 1383,
+"id": "1005013163543139",
+"title": "CIFBUY 대형 게이밍 마우스 패드, 검은색과 흰색의 추상적인 패턴, PC 키보드용 데스크 매트, 미끄럼 방지 고무 받침, 가정 및 사무실, 노트북 장식용",
+"price": 1478,
 "orig": 0,
-"discount": 79,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S2ec83d3af2bc46e991dd30e8f23b4d55P.jpg",
-"sales": 0,
-"rating": 0,
+"discount": 73,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S6b74dd1c2d82497f98b57dbad23d4778V.jpg",
+"sales": 119,
+"rating": 3.8,
 "kw": "데스크 매트"
 },
 {
-"id": "1005013725244300",
-"title": "릴라쿠마 캐릭터 대형 긴 데스크 매트, 사무실·게이밍·키보드용, 미끄럼 방지·방수",
-"price": 1383,
+"id": "1005013436841678",
+"title": "분홍색 딸기 케이크 무늬의 가죽 데스크 패드, 귀여운 디자인의 마우스 패드, 사무실용 데스크 매트, 방수 및 미끄럼 방지 기능이 있는 PU 데스크 패드",
+"price": 1478,
 "orig": 0,
-"discount": 79,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S4b5f9b066efb461ab25b53296c685ba1c.jpg",
-"sales": 0,
-"rating": 0,
-"kw": "데스크 매트"
-},
-{
-"id": "1005013748504541",
-"title": "게임용 룬스케이프 대형 마우스패드 테이블 매트 사무실 키보드 데스크 매트 미끄럼 방지 장식용 선물",
-"price": 1383,
-"orig": 0,
-"discount": 79,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S467f0f9831c44c95b4e604216f9a2ad20.jpg",
-"sales": 0,
-"rating": 0,
-"kw": "데스크 매트"
-},
-{
-"id": "1005013718665773",
-"title": "가죽 데스크 패드 보호 매트 피아노 건반 도트 Y2K 핑크 걸 스타일 마우스 패드 사무실 책상 매트 방수 미끄럼 방지 PU 데스크 블로터 패드",
-"price": 1399,
-"orig": 0,
-"discount": 79,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S5c3817927fd74e95b4618d38cd9c97f5u.jpg",
-"sales": 0,
-"rating": 0,
-"kw": "데스크 매트"
-},
-{
-"id": "1005013732012745",
-"title": "가죽 데스크 패드 보호 매트 핑크 도트 딸기 Y2K 리본 마우스 패드 사무실 책상 매트 방수 미끄럼 방지 PU 데스크 블로터 패드",
-"price": 1399,
-"orig": 0,
-"discount": 79,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sd9229d3478b74a769d2545de8031ecd45.jpg",
-"sales": 0,
-"rating": 0,
+"discount": 76,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S6cf797716fba486aa4e603d7663df14am.jpg",
+"sales": 60,
+"rating": 3.5,
 "kw": "데스크 매트"
 },
 {
@@ -428,6 +406,39 @@
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S9f6616ec3c2642588271231d745cb495V.jpg",
 "sales": 6968,
 "rating": 4.7,
+"kw": "데스크 매트"
+},
+{
+"id": "1005013193866460",
+"title": "애니메이션 ‘짱구는 못말려’와 친구들, 야외 놀이 시리즈, 미끄럼 방지 기능이 있는 가죽 마우스 패드, 사무실용, 다양한 크기로 제공되는 가죽 테이블 매트",
+"price": 1478,
+"orig": 0,
+"discount": 67,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S14ccc4513b264f53bd8f7cf3fd5be0380.jpg",
+"sales": 1,
+"rating": 0,
+"kw": "데스크 매트"
+},
+{
+"id": "1005012386693859",
+"title": "마우스 패드 블랙 화이트 애니메이션 미학 천사 소녀 마우스 패드 사무용품 PC 게임 키보드 E-스포츠 HD 인쇄 데스크 매트",
+"price": 1478,
+"orig": 0,
+"discount": 89,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S15eb81a2e3ba407681ebea4f28e4f14aV.jpg",
+"sales": 157,
+"rating": 4.8,
+"kw": "데스크 매트"
+},
+{
+"id": "1005013230397837",
+"title": "카드캡터 사쿠라 마우스 패드, 대형, 미끄럼 방지, 가장자리 마감 처리, 데스크톱 컴퓨터용, 책상 매트, 키보드 및 마우스 패드, 사무실, 게이머, 학생용, 귀여운 선물",
+"price": 1478,
+"orig": 0,
+"discount": 57,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S4143a24e3c5a48318ff6a60c77ccd6d7l.jpg",
+"sales": 24,
+"rating": 5,
 "kw": "데스크 매트"
 },
 {
@@ -574,17 +585,6 @@
 "kw": "USB 허브"
 },
 {
-"id": "1005012916839471",
-"title": "USB 허브 3.0 타입 C 3.0 4포트 멀티 스플리터 어댑터 OTG 샤오미 레노버 맥북 프로 13 15 에어 프로 PC 컴퓨터 액세서리",
-"price": 1478,
-"orig": 2808,
-"discount": 47,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S0f051dab9f404e1f8e312de9e6c57586x.jpg",
-"sales": 315,
-"rating": 4.6,
-"kw": "USB 허브"
-},
-{
 "id": "1005013374630573",
 "title": "USB 3.0 허브, 4포트, 알루미늄 재질, 5Gbps 고속 USB 확장기, USB-A 및 USB-C 입력 지원, 노트북, PC, MacBook, 데스크톱, OTG에 사용 가능",
 "price": 1478,
@@ -604,6 +604,17 @@
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S4b08411cfd1044f4924c3cfd229f9454M.jpg",
 "sales": 8803,
 "rating": 4.6,
+"kw": "USB 허브"
+},
+{
+"id": "1005012797246705",
+"title": "고속 미니 USB 2.0 허브 4포트(전원 어댑터 포함), PC 노트북 데스크탑 데이터 전송용 전원 공급식 USB 분배기 멀티 포트 확장기",
+"price": 1478,
+"orig": 8525,
+"discount": 82,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sd5165f9525554710a391e9e4766c71d3t.jpg",
+"sales": 381,
+"rating": 4.9,
 "kw": "USB 허브"
 },
 {
@@ -689,7 +700,7 @@
 "price": 1750,
 "orig": 3782,
 "discount": 53,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sf32283c4fa374ad19c47a39bb7c5176bl.jpg",
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S18ad8f96395743b8a335528f406fd03eJ.jpg",
 "sales": 1070,
 "rating": 4.8,
 "kw": "SSD 케이스"
@@ -698,7 +709,7 @@
 "id": "1005007792065620",
 "title": "iPad 2 3 4 케이스 PU 가죽 타블렛 커버 iPad 9.7 6th 10.2 8th 9th 11th 2025 Air 11 2 3 4th 5th 10.9 Pro 11 Funda Capa",
 "price": 1478,
-"orig": 0,
+"orig": 11206,
 "discount": 86,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S41c493fe1db74981b028bdc36d040113n.jpg",
 "sales": 1083,
@@ -706,10 +717,21 @@
 "kw": "아이패드 케이스"
 },
 {
+"id": "1005013670128214",
+"title": "Ins 도트 기니피그 Y2K 태블릿 케이스 iPad Pro 13인치 11세대 M5 M4 12.9인치 A16 7/8/9/10세대 Air4/5/6/7 11인치 M2 M3 Mini용 커버",
+"price": 1478,
+"orig": 20046,
+"discount": 92,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S12de6b4d32464d2f920537afb58dc0d3j.jpg",
+"sales": 3,
+"rating": 0,
+"kw": "아이패드 케이스"
+},
+{
 "id": "1005013478344948",
 "title": "iPad Air 13, 11, M4, M3, M2, 2026 모델용 투명 케이스, iPad 11세대, 10세대, 10.2인치, 9세대, 8세대, 7세대, Air 4, 5, Mini 6, 7, 8.3인치, Mini 5, 4, 3용 커버",
 "price": 1478,
-"orig": 0,
+"orig": 3670,
 "discount": 59,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S55d4e397f9e54f3296a861ac36958c1dk.jpg",
 "sales": 7,
@@ -720,7 +742,7 @@
 "id": "1005013410835275",
 "title": "애플 아이패드 에어 프로 미니 1 2 3 4 5 6 7 8 9 11 7.9 8.3 10.2 10.5 10.9 11 6세대 7세대 8세대 9세대 10세대 11세대 플립 스마트 커버",
 "price": 1478,
-"orig": 0,
+"orig": 12858,
 "discount": 88,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S7adefc574fb3495a9a2f20bc6fde50afk.jpg",
 "sales": 1817,
@@ -728,10 +750,21 @@
 "kw": "아이패드 케이스"
 },
 {
+"id": "1005013651321736",
+"title": "iPad Mini 8 8.5인치 2026용 투명 TPU 케이스 두꺼운 에어백 태블릿 케이스 A3595 A3596 A3597 A20 Pro 8.5\" 실리콘 소프트 커버",
+"price": 1478,
+"orig": 4236,
+"discount": 65,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sa84e37d00a3d4049b969f98620b53d67j.jpg",
+"sales": 11,
+"rating": 0,
+"kw": "아이패드 케이스"
+},
+{
 "id": "1005013358481475",
 "title": "애플 아이패드 미니, 에어, 프로 7.9, 8.3, 9.7, 10.2, 10.5, 10.9, 11, 5세대, 6세대, 7세대, 8세대, 9세대, 10세대, 11세대용 태블릿 케이스, 자석 부착 스마트 커버",
 "price": 1478,
-"orig": 0,
+"orig": 10883,
 "discount": 86,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S7f8472fa657841c0a183d759aeb232fbV.jpg",
 "sales": 68,
@@ -739,21 +772,10 @@
 "kw": "아이패드 케이스"
 },
 {
-"id": "1005013399411881",
-"title": "iPad Air Pro 10.2, 10.5, 10.9, 11, A16, M2, M3, M4, 7세대, 8세대, 9세대, 10세대, 11세대용 실리콘 태블릿 케이스, 자석 부착식 플립 스마트 커버",
-"price": 1478,
-"orig": 0,
-"discount": 89,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S1791d6d265b343cdbead0c333ba8db18B.jpg",
-"sales": 376,
-"rating": 4.7,
-"kw": "아이패드 케이스"
-},
-{
 "id": "1005009929812120",
 "title": "360 ° 아이패드 9.7 5세대 6세대 에어 11 2 3 4 5 10.9용 회전 스탠드 커버 케이스, 아이패드 10.2 7세대 8세대 9세대 10세대 11세대 프로 11용",
 "price": 1478,
-"orig": 0,
+"orig": 3807,
 "discount": 61,
 "thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S91aacc204eb14c6887da3e33e46067aeT.jpg",
 "sales": 55,
@@ -761,25 +783,14 @@
 "kw": "아이패드 케이스"
 },
 {
-"id": "1005013670128214",
-"title": "Ins 도트 기니피그 Y2K 태블릿 케이스 iPad Pro 13인치 11세대 M5 M4 12.9인치 A16 7/8/9/10세대 Air4/5/6/7 11인치 M2 M3 Mini용 커버",
+"id": "1005013556787962",
+"title": "iPad Air Pro 10.2, 10.5, 10.9, 11, A16, M2, M3, M4, 7세대, 8세대, 9세대, 10세대, 11세대용 실리콘 태블릿 케이스, 자석 부착식 스마트 커버",
 "price": 1478,
-"orig": 0,
-"discount": 92,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S12de6b4d32464d2f920537afb58dc0d3j.jpg",
-"sales": 3,
-"rating": 0,
-"kw": "아이패드 케이스"
-},
-{
-"id": "1005013614480103",
-"title": "애플 아이패드 미니, 프로, 에어 2, 3, 4, 5, 6, 7, 8, 9, 10용 태블릿 케이스, 아이패드 8.3, 9.7, 10.2, 10.5, 10.9, 11, 12.9, 13, 10세대, 11세대용 스마트 커버",
-"price": 1478,
-"orig": 0,
+"orig": 13928,
 "discount": 89,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S908e2b7eeb934445ae78db2b45b79c81p.jpg",
-"sales": 18,
-"rating": 0,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S20254c9c02ca4f35b9aac887cf318fbd7.jpg",
+"sales": 23,
+"rating": 4,
 "kw": "아이패드 케이스"
 },
 {
@@ -849,17 +860,6 @@
 "kw": "닌텐도 스위치 케이스"
 },
 {
-"id": "1005013643453882",
-"title": "닌텐도 스위치 OLED 및 스위치 2용 무광 지문 방지 보호 케이스, 조이콘 그립 포함, 치이카와 애니메이션 귀여운 선물",
-"price": 2389,
-"orig": 9766,
-"discount": 75,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sd3c4bcd11b7747079f4f0aca9308923bJ.jpg",
-"sales": 0,
-"rating": 0,
-"kw": "닌텐도 스위치 케이스"
-},
-{
 "id": "1005007013679551",
 "title": "닌텐도 스위치 케이스 게임용 조이콘 컨트롤러 하우징 쉘 1쌍, 닌텐도 스위치 NS 커버 교체용 조이스틱 커버",
 "price": 2835,
@@ -869,6 +869,193 @@
 "sales": 1597,
 "rating": 4.3,
 "kw": "닌텐도 스위치 케이스"
+},
+{
+"id": "1005010339024444",
+"title": "닌텐도 스위치 2용 보호 케이스, 게임 액세서리, 케이스 커버, 보호 덮개, 게임 카드 파우치",
+"price": 2968,
+"orig": 18648,
+"discount": 84,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se5a32e999eae4c50af25d9493591eb49C.jpg",
+"sales": 523,
+"rating": 4.6,
+"kw": "닌텐도 스위치 케이스"
+},
+{
+"id": "1005010759406824",
+"title": "2개 세트 노트북 스탠드 (키보드 높이 조절 받침대 포함) | 미니 휴대용 데스크탑 노트북 거치대",
+"price": 1129,
+"orig": 2258,
+"discount": 50,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S96aba0a016be46a6941d59b9fc983a01J.jpg",
+"sales": 35152,
+"rating": 4.9,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005013675534796",
+"title": "2개입 미니 데스크용 노트북 스탠드, 휴대용 접이식 세련된 디자인, 키보드 및 컴퓨터 노트북 거치대",
+"price": 1262,
+"orig": 0,
+"discount": 0,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sf133e63f90e4486392f08a4b9f98eb0d0.jpg",
+"sales": 0,
+"rating": 0,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005013745296954",
+"title": "접이식 휴대용 노트북 거치대 7/10단계 조절 노트북 스탠드, 맥북 및 노트북용 범용 컴퓨터·태블릿 베이스",
+"price": 1266,
+"orig": 5062,
+"discount": 75,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se77170468f4848178949e4493fa8dec31.jpg",
+"sales": 0,
+"rating": 0,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005013715613303",
+"title": "범용 접이식 휴대용 노트북 스탠드, 조절 가능한 인체공학적 높이 조절 받침대, MacBook Pro, Lenovo, Samsung 노트북용",
+"price": 1298,
+"orig": 3935,
+"discount": 67,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S7c3134063bea433d9f946f35aafbba0cV.jpg",
+"sales": 0,
+"rating": 0,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005013729173948",
+"title": "조절 가능한 노트북·태블릿용 강력한 미끄럼 방지 접이식 범용 쿨링 패드 및 거치대 (Macbook, Lenovo용)",
+"price": 1304,
+"orig": 3951,
+"discount": 67,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S7d5271bbe87c4ed894758f62c3455926z.jpg",
+"sales": 1,
+"rating": 0,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005013729261519",
+"title": "접이식 노트북 스탠드 2개, 조절 가능한 초박형 미니 다리, 레노버 노트북용 쿨링 지지대, 보이지 않는 브래킷",
+"price": 1308,
+"orig": 7271,
+"discount": 82,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S56003c56ed37463db4a51d0f289b448bL.jpg",
+"sales": 0,
+"rating": 0,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005012733084459",
+"title": "[신제품] 조절 가능한 새로운 노트북 스탠드 노트북 히트싱크 라이저 브래킷 알루미늄 인체공학적 접이식 휴대용 데스크탑 홀더",
+"price": 1478,
+"orig": 6496,
+"discount": 77,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sd7475cabc03344439b63eb77981e572aO.jpg",
+"sales": 5,
+"rating": 5,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005006356319469",
+"title": "조절 가능한 접이식 노트북 스탠드, 휴대용 노트북 브래킷, 지지대 베이스, ABS 거치대, 맥북 에어 프로용, 편리한 액세서리",
+"price": 1478,
+"orig": 2873,
+"discount": 48,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S801412fa07da4997b9baa397c3d18201B.jpg",
+"sales": 8750,
+"rating": 4.4,
+"kw": "노트북 거치대"
+},
+{
+"id": "1005007929639066",
+"title": "소니/에어팟용 다기능 헤드폰 스탠드 테이블 사이드 행잉 스토리지 랙 Max 게임용 헤드셋 가방 범용 금속 홀더",
+"price": 1250,
+"orig": 0,
+"discount": 86,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sd1f64f3efbbe46608d32a0f18ebe0dccE.jpg",
+"sales": 17288,
+"rating": 4.8,
+"kw": "헤드셋 거치대"
+},
+{
+"id": "1005006513833250",
+"title": "범용 헤드폰 스탠드 Aluminuim 헤드셋 홀더 유연한 머리 받침을 지원하는 알루미늄 패션 헤드폰 걸이 휴대 전화",
+"price": 1478,
+"orig": 0,
+"discount": 60,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sf6ecc96a7bb142c88493381e8a392a7fr.jpg",
+"sales": 1973,
+"rating": 4.8,
+"kw": "헤드셋 거치대"
+},
+{
+"id": "1005009495704577",
+"title": "게임용 헤드셋 홀더 범용 헤드폰 스탠드 벽걸이형 행거 헤드셋 랙 홀더 지원",
+"price": 1478,
+"orig": 0,
+"discount": 49,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S5d5faad34dac479f8c6d1d8172d4c155R.jpg",
+"sales": 3280,
+"rating": 4.8,
+"kw": "헤드셋 거치대"
+},
+{
+"id": "1005013602668187",
+"title": "새 제품: 360도 회전 헤드폰 거치대, 펀칭 없이 사용 가능한 테이블 클립형, 이어폰 보관 및 다용도 수납용",
+"price": 1478,
+"orig": 0,
+"discount": 38,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S3715b9830c9c4ac999f6d9a001546f19b.jpg",
+"sales": 7,
+"rating": 0,
+"kw": "헤드셋 거치대"
+},
+{
+"id": "1005011869851324",
+"title": "드릴링이 필요 없는 설치형 헤드셋 데스크 훅, 조절 가능한 이어폰 클립, 미끄럼 방지 게이밍 헤드셋 홀더 스탠드 (사무실 및 여행용)",
+"price": 1478,
+"orig": 0,
+"discount": 58,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sbb641c4ee7dd40b1a9b0e86401261ae2M.jpg",
+"sales": 9,
+"rating": 0,
+"kw": "헤드셋 거치대"
+},
+{
+"id": "1005013332765162",
+"title": "다용도 헤드폰 거치대, 접착식 벽걸이형 및 책상 아래 설치형, 게이밍 헤드셋을 위한 실용적인 보관 솔루션",
+"price": 1478,
+"orig": 0,
+"discount": 52,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S7b164a67fb654c988ffb2f5188f47fcer.jpg",
+"sales": 1,
+"rating": 0,
+"kw": "헤드셋 거치대"
+},
+{
+"id": "1005013525956140",
+"title": "다용도 헤드폰 거치대, 플라스틱 헤드셋 스탠드, 데스크탑 정리대, 휴대용 이어폰 홀더, 게이밍 이어폰용",
+"price": 1478,
+"orig": 0,
+"discount": 40,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S8eb04dc02ce84b92a10f74fd3035dbc0p.jpeg",
+"sales": 17,
+"rating": 5,
+"kw": "헤드셋 거치대"
+},
+{
+"id": "1005012906251141",
+"title": "360 ° 회전식 헤드폰 스탠드 데스크탑 헤드셋 홀더 PC 게임용 헤드셋 데스크 걸이 헤드폰 보관용 걸이 정리대",
+"price": 1478,
+"orig": 0,
+"discount": 80,
+"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sb39899b32ffd42a2801fa494efe81c4fl.jpg",
+"sales": 18,
+"rating": 5,
+"kw": "헤드셋 거치대"
 },
 {
 "id": "4000474124914",
@@ -957,94 +1144,6 @@
 "sales": 110,
 "rating": 4.4,
 "kw": "게임패드 그립"
-},
-{
-"id": "1005010572725595",
-"title": "펀치 없음 테이블 클립 후크 헤드폰 거치대, 360 도 회전 헤드폰 거치대, 기타 보관 걸기",
-"price": 1250,
-"orig": 0,
-"discount": 79,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S83147a235813439d945e14215d10510aV.jpg",
-"sales": 1518,
-"rating": 4.9,
-"kw": "헤드셋 거치대"
-},
-{
-"id": "1005009495704577",
-"title": "게임용 헤드셋 홀더 범용 헤드폰 스탠드 벽걸이형 행거 헤드셋 랙 홀더 지원",
-"price": 1478,
-"orig": 0,
-"discount": 49,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S5d5faad34dac479f8c6d1d8172d4c155R.jpg",
-"sales": 3280,
-"rating": 4.8,
-"kw": "헤드셋 거치대"
-},
-{
-"id": "1005013602668187",
-"title": "새 제품: 360도 회전 헤드폰 거치대, 펀칭 없이 사용 가능한 테이블 클립형, 이어폰 보관 및 다용도 수납용",
-"price": 1478,
-"orig": 0,
-"discount": 38,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S3715b9830c9c4ac999f6d9a001546f19b.jpg",
-"sales": 7,
-"rating": 0,
-"kw": "헤드셋 거치대"
-},
-{
-"id": "1005008250767170",
-"title": "1/2pc 조정 가능한 데스크 엣지 후크 게임용 헤드셋 데스크 행거 배낭 보관 걸이 후크 홀더 펀치없는 홈 오피스 주최자",
-"price": 1478,
-"orig": 0,
-"discount": 58,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S00448746ba1d41be8453110fd1118439i.jpg",
-"sales": 8401,
-"rating": 4.8,
-"kw": "헤드셋 거치대"
-},
-{
-"id": "1005006473635187",
-"title": "알루미늄 합금 헤드폰 거치대 랙, 공간 절약형, 데스크탑 정리함 이어폰, 행어 게임용 헤드셋, 지지대 스탠드",
-"price": 1478,
-"orig": 0,
-"discount": 64,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se3d96c92668943aa95159d540328211as.jpg",
-"sales": 309,
-"rating": 4.9,
-"kw": "헤드셋 거치대"
-},
-{
-"id": "1005013525956140",
-"title": "다용도 헤드폰 거치대, 플라스틱 헤드셋 스탠드, 데스크탑 정리대, 휴대용 이어폰 홀더, 게이밍 이어폰용",
-"price": 1478,
-"orig": 0,
-"discount": 40,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/S8eb04dc02ce84b92a10f74fd3035dbc0p.jpeg",
-"sales": 17,
-"rating": 5,
-"kw": "헤드셋 거치대"
-},
-{
-"id": "1005013639344120",
-"title": "높이 조절이 가능한 책상 가장자리 걸이형 게이밍 헤드셋 거치대, 다용도 백팩 수납 걸이, 못질 없이 설치 가능한 가정용 걸이",
-"price": 1478,
-"orig": 0,
-"discount": 79,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Se7201d5a944741c2a8a41a0d9ef8c0a5e.jpg",
-"sales": 6,
-"rating": 0,
-"kw": "헤드셋 거치대"
-},
-{
-"id": "1005012906251141",
-"title": "360 ° 회전식 헤드폰 스탠드 데스크탑 헤드셋 홀더 PC 게임용 헤드셋 데스크 걸이 헤드폰 보관용 걸이 정리대",
-"price": 1478,
-"orig": 0,
-"discount": 80,
-"thumb": "https://ae-pic-a1.aliexpress-media.com/kf/Sb39899b32ffd42a2801fa494efe81c4fl.jpg",
-"sales": 18,
-"rating": 5,
-"kw": "헤드셋 거치대"
 }
 ]
 }
