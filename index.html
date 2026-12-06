@@ -2561,6 +2561,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .detail-price .pct { color: var(--sale); font-size: 17px; font-weight: 800; }
   .detail-price .now-price { font-size: 23px; font-weight: 800; letter-spacing: -0.035em; }
   .detail-price .orig-price { font-size: 12px; color: #a1a1aa; text-decoration: line-through; font-weight: 500; }
+  .detail-price .price-basis { font-size: 10.5px; font-weight: 700; color: var(--muted); background: var(--surface-2); border-radius: 5px; padding: 2px 6px; align-self: center; }
   .detail-sub { font-size: 11.5px; color: var(--muted); }
   .kidult-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); }
   .src-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: var(--surface-2); color: var(--muted); border: none; }
@@ -5319,6 +5320,7 @@ let usedEnrichSeq = 0;
 let usedResortDone = false;
 let usedLoadAt = 0;
 let usedDetailEntry = null;
+let USED_QUERY = ""; // 지금 화면에 보이는 자유 검색어(""). 카테고리 목록일 때는 빈 문자열
 
 function usedApiBase() {
   return location.hostname.includes("vercel.app") || location.protocol === "file:" ? "" : "https://kidultdrop-kr-lake.vercel.app";
@@ -5845,7 +5847,14 @@ function renderUsed() {
   for (const e of entries) e.uid = "u" + (uidSeq++);
   if (metaEl) {
     const scope = USED_PLATFORMS[usedPlatform] ? USED_PLATFORMS[usedPlatform].full : "3사";
-    metaEl.innerHTML = `중고 <strong>${arr.length}</strong>개 매물${built.groups.length ? ` · 동일상품 ${built.groups.length}건` : ""} · ${scope} 실시간`;
+    if (USED_LOADING) {
+      metaEl.innerHTML = USED_QUERY ? `‘${esc(USED_QUERY)}’ 중고 매물 찾는 중…` : "중고 매물 불러오는 중…";
+    } else {
+      const head = USED_QUERY
+        ? `‘${esc(USED_QUERY)}’ 중고 <strong>${arr.length}</strong>개 매물`
+        : `중고 <strong>${arr.length}</strong>개 매물`;
+      metaEl.innerHTML = `${head}${built.groups.length ? ` · 동일상품 ${built.groups.length}건` : ""} · ${scope} 실시간`;
+    }
   }
   const visible = entries.slice(0, displayLimit);
   USED_RENDERED = visible;
@@ -6116,16 +6125,31 @@ async function loadUsedForCurrent() {
   await loadUsedQueries(usedQueryList(), usedLabel, false);
 }
 
-async function loadUsedQuery(q) {
+async function loadUsedQuery(q, opts) {
   const query = String(q || "").trim();
   if (!query) { showToast("검색어를 입력해 주세요"); return; }
+  const force = !!(opts && opts.force);
+  // 같은 검색어 결과를 이미 보여 주고 있으면 다시 요청하지 않습니다(엔터는 새로 조회).
+  if (!force && query === USED_QUERY) return;
   usedLabel = query;
   await loadUsedQueries([query], query, true);
+}
+
+// 자유 검색은 카테고리 필터보다 우선합니다. (카드 탭을 고른 채 '레고'를 검색해 0건이 되던 문제)
+function resetUsedCatForSearch() {
+  if (activeCat === "hot" && activeSub === "전체" && activeSub3 === "전체") return;
+  activeCat = "hot";
+  activeSub = "전체";
+  activeSub3 = "전체";
+  document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
+  try { applyCatUI(); renderSubchips(); } catch (e) {}
 }
 
 async function loadUsedQueries(queries, label, freeQuery) {
   const qEl = document.getElementById("q");
   if (qEl && !freeQuery) qEl.value = "";
+  if (freeQuery) resetUsedCatForSearch();
+  USED_QUERY = freeQuery ? String(queries[0] || "") : "";
   const my = ++usedToken;
   usedEnrichSeq++;
   usedResortDone = false;
@@ -6196,7 +6220,15 @@ async function loadUsedQueries(queries, label, freeQuery) {
     }
     // 새 검색·카테고리 결과만 보여 줍니다. 직전 목록을 뒤에 붙이면
     // '3026' 검색 화면에 레고 42056·그래픽카드 같은 이전 매물이 그대로 남습니다.
-    USED_ITEMS = out.length ? out : prevItems;
+    // 검색 결과가 0건일 때도 이전 목록으로 되돌리지 않고 빈 목록을 보여 줍니다.
+    const anyOk = results.some(r => r && r.ok);
+    if (!anyOk) {
+      // 3사 모두 응답이 없을 때만 직전 목록을 유지하고 안내 문구를 띄웁니다.
+      USED_ITEMS = prevItems;
+      USED_ERROR = "중고 3사 매물을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    } else {
+      USED_ITEMS = out;
+    }
     for (const k of Object.keys(sources)) sources[k].count = out.filter(x => x.platform === k).length;
     USED_SOURCES = sources;
   } catch (err) {
@@ -6498,7 +6530,17 @@ function makePriceBandBox(it, deal) {
 }
 
 const DETAIL_CACHE = new Map();
-function renderDetailMalls(malls) {
+// '배송비 포함 실구매가' 옆 배지는 '포함/별도'를 분명히 적습니다.
+function shipNoteHtml(d) {
+  const info = d || { known: false, fee: 0, conditional: false };
+  const badge = t => `<em style="color:var(--muted);background:var(--surface);">${t}</em>`;
+  if (!info.known) return badge("배송비 미확인");
+  if (info.fee > 0) return badge(`배송비 ${fmt(info.fee)} 포함`);
+  if (info.conditional) return badge("조건부 무료");
+  return `<em>무료배송</em>`;
+}
+
+function renderDetailMalls(malls, it) {
   const headEl = document.getElementById("detailMallHead");
   const listEl = document.getElementById("detailMallList");
   const list = mallSortByTotal(filterOutlierMalls(malls));
@@ -6507,20 +6549,26 @@ function renderDetailMalls(malls) {
   listEl.innerHTML = list.map(mallRowHtml).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
   if (buyBtn) buyBtn.href = list[0].url;
-  // 실시간 몰 목록(배송비 포함)이 도착하면 위쪽 '배송비 포함 실구매가'도 같은 값으로 맞춥니다.
-  const best = list[0];
-  const bestTotalEl = document.getElementById("detailBestTotal");
-  if (bestTotalEl) bestTotalEl.textContent = fmt((Number(best.price) || 0) + mallFee(best.delivery));
-  const noteEl = document.getElementById("detailShipNote");
-  if (noteEl) {
-    const d = parseDelivery(best.delivery);
-    noteEl.innerHTML = !d.known
-      ? `<em style="color:var(--muted);background:var(--surface);">배송비 미확인</em>`
-      : d.fee > 0
-      ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(d.fee)}</em>`
-      : d.conditional
-      ? `<em style="color:var(--muted);background:var(--surface);">조건부 무료</em>`
-      : `<em>무료배송</em>`;
+  // 실시간 몰 목록(배송비 포함)이 도착하면 카드·모달 상단가·'배송비 포함 실구매가'도 같은 값으로 맞춥니다.
+  if (it) {
+    it.malls = malls;
+    syncItemNow(it);
+    const nowV = Number(it.now) || 0;
+    const info = mallPriceInfo(it);
+    const best = (info && info.best) || list[0];
+    const bestTotal = (Number(best.price) || 0) + mallFee(best.delivery);
+    const prodLow = info ? info.lowPrice : Math.min(...list.map(m => Number(m.price) || 0).filter(Boolean));
+    if (nowV) {
+      const nowEl = document.getElementById("detailNowPrice");
+      if (nowEl) nowEl.textContent = fmt(nowV);
+      const lowEl = document.getElementById("detailLowPrice");
+      if (lowEl) lowEl.textContent = fmt(prodLow || nowV);
+      const totalEl = document.getElementById("detailBestTotal");
+      if (totalEl) totalEl.textContent = fmt(bestTotal || nowV);
+      updateCardPrice(it);
+    }
+    const noteEl = document.getElementById("detailShipNote");
+    if (noteEl) noteEl.innerHTML = shipNoteHtml(parseDelivery(best.delivery));
   }
   return true;
 }
@@ -6685,6 +6733,8 @@ function loadAliOffers(it) {
 window.openDetail = function (id) {
   const it = findItem(id);
   if (!it) { showToast("상품 정보를 찾을 수 없습니다"); return; }
+  // 카드와 같은 금액(몰 목록의 배송비 포함 최저 총액)을 상세에서도 쓰도록 먼저 맞춥니다.
+  syncItemNow(it);
   rememberItem(it);
   if (window.kdTrack) {
     try { kdTrack("item_view", { product: String(it.title || "").slice(0, 160), id: String(it.id), price: Number(it.now) || 0, cat: String(it.catLabel || "").slice(0, 40) });
@@ -6718,13 +6768,14 @@ window.openDetail = function (id) {
   const avgDiffHtml2 = avgGap2 > 0
     ? `<strong class="diff">${fmt(avgGap2)} 저렴</strong>`
     : `<strong>${useRefAvg ? "중앙값" : "평균가"} 수준</strong>`;
-  const bestMallList = mallSortByTotal(filterOutlierMalls(getMallList(it)));
-  const bestMall = bestMallList[0] || null;
-  const bestTotal = bestMall ? (Number(bestMall.price) || 0) + mallFee(bestMall.delivery) : Number(it.now) || 0;
+  const mallInfo = mallPriceInfo(it);
+  const bestMallList = mallInfo ? mallInfo.list : mallSortByTotal(filterOutlierMalls(getMallList(it)));
+  const bestMall = (mallInfo ? mallInfo.best : bestMallList[0]) || null;
+  const bestTotal = mallInfo ? mallInfo.bestTotal : Number(it.now) || 0;
+  // '지금 최저가'는 배송비를 빼고 몰 목록에서 가장 싼 상품가만 가리킵니다.
+  const prodLow = mallInfo ? mallInfo.lowPrice : Number(it.now) || 0;
   const shipInfo = parseDelivery(bestMall && bestMall.delivery);
-  const shipFree = shipInfo.known && shipInfo.fee === 0 && !shipInfo.conditional;
   const shipFee = shipInfo.fee;
-  const shipKnown = shipInfo.known;
   const targetVal = targetOf(it.id);
   const hitTarget = targetVal > 0 && it.now <= targetVal;
   const showChart = !isLive && Array.isArray(it.history) && it.history.length >= 5;
@@ -6746,7 +6797,8 @@ window.openDetail = function (id) {
         <h2 class="detail-title">${esc(it.title)}</h2>
         <div class="detail-price">
           ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
-          <span class="now-price">${fmt(it.now)}</span>
+          <span class="now-price" id="detailNowPrice">${fmt(it.now)}</span>
+          ${shipFee > 0 ? `<span class="price-basis">배송비 포함</span>` : ""}
           ${pct > 0 && (deal.base === "orig" || deal.base === "ref") ? `<span class="orig-price">${fmt(deal.ref || it.orig)}</span>` : ""}
         </div>
         <div class="detail-sub">${esc(catLine)}</div>
@@ -6755,9 +6807,9 @@ window.openDetail = function (id) {
 
     <div class="whybuy-head">왜 지금 사면 좋을까요?</div>
     <div class="whybuy">
-      <div class="whybuy-row"><span>지금 최저가</span><strong>${fmt(it.now)}</strong></div>
+      <div class="whybuy-row"><span>지금 최저가 (상품가)</span><strong id="detailLowPrice">${fmt(prodLow)}</strong></div>
       <div class="whybuy-row"><span>${useRefAvg ? "다수 판매처 중앙값 대비" : "평균가 대비"}</span>${avgDiffHtml2}</div>
-      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(shipFee)}</em>` : shipInfo.conditional ? `<em style="color:var(--muted);background:var(--surface);">조건부 무료</em>` : shipKnown ? "" : `<em style="color:var(--muted);background:var(--surface);">배송비 미확인</em>`}</span></span></div>
+      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipNoteHtml(shipInfo)}</span></span></div>
     </div>
 
     <div class="gauge-box">
@@ -6801,7 +6853,7 @@ window.openDetail = function (id) {
   if (isLive && /^\d+$/.test(sku) && location.protocol.startsWith("http")) {
     const cachedMalls = DETAIL_CACHE.get(sku);
     if (cachedMalls && cachedMalls.length) {
-      renderDetailMalls(cachedMalls);
+      renderDetailMalls(cachedMalls, it);
       return;
     }
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
@@ -6816,14 +6868,12 @@ window.openDetail = function (id) {
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
-        if (!renderDetailMalls(data.malls)) {
+        if (!renderDetailMalls(data.malls, it)) {
           headEl.textContent = "몰별 최저가";
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
         DETAIL_CACHE.set(sku, data.malls);
-        // 카드 하단 배송 표시도 실제 배송비를 쓰도록 상품 데이터를 갱신합니다.
-        it.malls = data.malls;
       })
       .catch(() => {
         const headEl = document.getElementById("detailMallHead");
@@ -6986,9 +7036,56 @@ function shipPoint(it) {
   const best = mallSortByTotal(malls)[0];
   const d = parseDelivery(best.delivery);
   if (!d.known) return { text: "배송비 미확인", kind: "plain" };
-  if (d.fee > 0) return { text: `배송비 ${d.fee.toLocaleString("ko-KR")}원`, kind: "plain" };
+  // 카드 가격이 '배송비 포함 총액'임을 알 수 있게 표기합니다.
+  if (d.fee > 0) return { text: `배송비 ${d.fee.toLocaleString("ko-KR")}원 포함`, kind: "plain" };
   if (d.conditional) return { text: "조건부 무료", kind: "plain" };
   return { text: "무료배송", kind: "ship" };
+}
+
+// 카드·상세 모달·몰 목록이 같은 금액을 보여 주도록 기준을 하나로 모음니다.
+// 기준은 실제 몰 목록에서 '상품가 + 배송비'가 가장 싼 총액(배송비 포함 실구매가)입니다.
+function mallPriceInfo(it) {
+  if (!it || !Array.isArray(it.malls)) return null;
+  const list = mallSortByTotal(filterOutlierMalls(it.malls));
+  const priced = list.filter(m => Number(m.price) > 0);
+  if (priced.length < 2) return null; // 몰이 한 곳뿐이면 시세 기준으로 쓰지 않습니다.
+  const best = priced[0];
+  const fee = mallFee(best.delivery);
+  return {
+    list,
+    best,
+    fee,
+    lowPrice: Math.min(...priced.map(m => Number(m.price) || 0)),
+    bestTotal: (Number(best.price) || 0) + fee
+  };
+}
+
+// 상세에서 확인된 실제 몰 가격(배송비 포함)을 카드 가격에도 맞춥니다.
+// (검색 API 가격과 몰 목록 최저가가 달라 카드와 모달이 다른 금액을 보여 주던 문제)
+function syncItemNow(it) {
+  if (!it) return it;
+  const info = mallPriceInfo(it);
+  if (!info || !info.bestTotal) return it;
+  const now = Number(it.now) || 0;
+  // 20% 넘게 벌어지면 단종·다른 상품의 호가일 수 있어 값을 바꾸지 않습니다.
+  if (now && (info.bestTotal > now * 1.2 || info.bestTotal < now * 0.8)) return it;
+  it.now = info.bestTotal;
+  if (Number(it.low) > it.now) it.low = it.now;
+  return it;
+}
+
+// 카드 한 장의 가격·배송 문구만 다시 칠합니다(목록 전체를 다시 그리지 않음).
+function updateCardPrice(it) {
+  if (!it || !it.id) return;
+  const price = Number(it.now) || 0;
+  const ship = shipPoint(it);
+  document.querySelectorAll(".card[data-item-id]").forEach(card => {
+    if (card.dataset.itemId !== String(it.id)) return;
+    const nowEl = card.querySelector(".card-price .now");
+    if (nowEl && price) nowEl.textContent = fmt(price);
+    const shipEl = card.querySelector(".card-ship");
+    if (shipEl && !shipEl.classList.contains("hit")) shipEl.textContent = ship.text;
+  });
 }
 
 // 카드 위 작은 몰·브랜드 한 줄 (토스·네이버처럼 사진 아래 첫 줄)
@@ -7006,6 +7103,7 @@ function cardBrandOf(it) {
 }
 
 function cardHtml(it, idx) {
+  syncItemNow(it);
   const now = Number(it.now) || 0;
   const orig = Number(it.orig) || 0;
   const deal = discountInfo(it);
@@ -7025,7 +7123,7 @@ function cardHtml(it, idx) {
       ? `<div class="card-ship dim" aria-hidden="true">&nbsp;</div>`
       : `<div class="card-ship">${esc(ship.text)}</div>`;
   return `
-    <article class="card prod-card${hit ? " target-hit" : ""}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
+    <article class="card prod-card${hit ? " target-hit" : ""}" data-item-id="${esc(it.id)}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
       <div class="card-img">
         ${cardThumb(it, idx)}
         ${pct > 0 ? `<span class="disc-badge">${pct}%</span>` : ""}
@@ -7040,7 +7138,7 @@ function cardHtml(it, idx) {
         <div class="card-orig">${hasOrig ? fmt(orig) : ""}</div>
         <div class="card-price">
           ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
-          <span class="now">${fmt(now)}</span>
+          <span class="now" data-price-id="${esc(it.id)}">${fmt(now)}</span>
         </div>
         ${sub}
       </div>
@@ -7475,6 +7573,10 @@ window.goUsedTab = function() {
   usedMode = true;
   activeReqToken++;
   usedToken++;
+  // 탭을 새로 열면 검색창을 비우고 카테고리 기본 목록부터 보여 줍니다(검색어와 목록이 어긋나지 않게).
+  USED_QUERY = "";
+  const qElTop = document.getElementById("q");
+  if (qElTop) qElTop.value = "";
   activeCat = "hot";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -7760,11 +7862,31 @@ cmpModal.addEventListener("click", e => { if (e.target === cmpModal) cmpModal.cl
 
 let qTimer;
 let typedTimer;
+let usedTypedTimer;
 // 입력하는 동안에도 실제 상품 목록(/api/search)을 같이 조회합니다.
 // (예전에는 Enter 를 눌러야만 실시간 결과를 가져와서 숫자·모델명 검색이 0건으로 보였습니다.)
+// 중고 탭: 입력하는 동안에도 검색어에 맞는 중고 매물만 다시 불러옵니다.
+// (예전에는 usedMode 에서 곧바로 return 해서, 검색어를 입력해도 기본 카테고리 매물이 그대로 남았습니다.)
+function scheduleUsedTypedSearch() {
+  clearTimeout(usedTypedTimer);
+  const v = (document.getElementById("q").value || "").trim();
+  if (!v) {
+    // 검색어를 지우면 중고 탭의 카테고리 기본 목록으로 돌아갑니다.
+    if (USED_QUERY) { USED_QUERY = ""; displayLimit = 20; loadUsedForCurrent(); }
+    return;
+  }
+  if (v.length < 2 && !/\d/.test(v)) return;
+  usedTypedTimer = setTimeout(() => {
+    const cur = (document.getElementById("q").value || "").trim();
+    if (cur !== v) return;
+    if (v === USED_QUERY) return;
+    displayLimit = 20;
+    loadUsedQuery(v);
+  }, 420);
+}
 function scheduleTypedSearch() {
   clearTimeout(typedTimer);
-  if (usedMode) return;
+  if (usedMode) { scheduleUsedTypedSearch(); return; }
   const v = (document.getElementById("q").value || "").trim();
   if (!v) {
     // 검색어를 지우면 처음 화면(오늘 가격)으로 돌아갑니다.
@@ -7790,7 +7912,7 @@ document.getElementById("q").addEventListener("keydown", e => {
     const v = document.getElementById("q").value.trim();
     pushRecentSearch(v);
     closeSearchDrop();
-    if (usedMode) { displayLimit = 20; loadUsedQuery(v); return; }
+    if (usedMode) { displayLimit = 20; loadUsedQuery(v, { force: true }); return; }
     runLiveSearch(v, 1);
   }
 });
@@ -7798,7 +7920,7 @@ document.getElementById("searchGoBtn").addEventListener("click", () => {
   const v = document.getElementById("q").value.trim();
   pushRecentSearch(v);
   closeSearchDrop();
-  if (usedMode) { displayLimit = 20; loadUsedQuery(v); return; }
+  if (usedMode) { displayLimit = 20; loadUsedQuery(v, { force: true }); return; }
   runLiveSearch(v, 1);
 });
 document.getElementById("liveMoreBtn").addEventListener("click", () => {
@@ -7859,7 +7981,7 @@ function runDropSearch(q) {
   pushRecentSearch(v);
   closeSearchDrop();
   displayLimit = 20;
-  if (usedMode) loadUsedQuery(v);
+  if (usedMode) loadUsedQuery(v, { force: true });
   else runLiveSearch(v, 1);
 }
 (() => {
