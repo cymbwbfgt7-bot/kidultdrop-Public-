@@ -7071,7 +7071,7 @@ function primeRefs(items) {
       if (changed) scheduleRender();
     })
     .catch(() => { skus.forEach(s => REF_TRIED.delete(s)); REF_BUDGET += skus.length; })
-    .finally(() => { REF_BUSY = false; });
+    .finally(() => { REF_BUSY = false; scheduleRender(); });
 }
 
 function render() {
@@ -7127,6 +7127,15 @@ function render() {
     });
     const seenIds = new Set(combined.map(x => x.id));
     for (const x of liveList) if (!seenIds.has(x.id)) combined.push(x);
+  }
+  // 검색 중에는 검색어와 정확히 맞는 상품을 먼저 보여 줍니다.
+  // (모델번호 검색이 부품·미니피규어에 밀리지 않도록)
+  if (q && (sortMode === "default" || sortMode === "pop")) {
+    const rel = (x) => (qc && String(x.title || "").toLowerCase().replace(/[\s\-_]+/g, "").includes(qc) ? 2 : 0);
+    combined = combined
+      .map((it, i) => ({ it, i, rel: rel(it), len: String(it.title || "").length }))
+      .sort((a, b) => (b.rel - a.rel) || (a.len - b.len) || (a.i - b.i))
+      .map((x) => x.it);
   }
   if (sortMode === "hot") {
     // 화면 카드에 실제로 표시되는 할인율(discountInfo 의 pct) 기준으로 정렬합니다.
