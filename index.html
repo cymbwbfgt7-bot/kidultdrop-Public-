@@ -6691,6 +6691,14 @@ window.openDetail = function (id) {
   const avgDiffHtml = avgGap > 0
     ? `<strong class="diff">${fmt(avgGap)} 저렴</strong>`
     : `<strong>평균가 수준</strong>`;
+  // 평균가도 최고가(웃돈 호가)에 끌려 올라가지 않도록, 중앙값을 알면 그 값을 기준으로 씁니다.
+  const refAvg = Number(deal.ref) > 0 && (deal.base === "ref" || deal.base === "median") ? Number(deal.ref) : 0;
+  const useRefAvg = refAvg > 0 && refAvg < highV;
+  const avgV2 = useRefAvg ? refAvg : avgV;
+  const avgGap2 = avgV2 - Number(it.now || 0);
+  const avgDiffHtml2 = avgGap2 > 0
+    ? `<strong class="diff">${fmt(avgGap2)} 저렴</strong>`
+    : `<strong>${useRefAvg ? "중앙값" : "평균가"} 수준</strong>`;
   const bestMallList = mallSortByTotal(filterOutlierMalls(getMallList(it)));
   const bestMall = bestMallList[0] || null;
   const bestTotal = bestMall ? (Number(bestMall.price) || 0) + mallFee(bestMall.delivery) : Number(it.now) || 0;
@@ -6729,14 +6737,14 @@ window.openDetail = function (id) {
     <div class="whybuy-head">왜 지금 사면 좋을까요?</div>
     <div class="whybuy">
       <div class="whybuy-row"><span>지금 최저가</span><strong>${fmt(it.now)}</strong></div>
-      <div class="whybuy-row"><span>평균가 대비</span>${avgDiffHtml}</div>
+      <div class="whybuy-row"><span>${useRefAvg ? "다수 판매처 중앙값 대비" : "평균가 대비"}</span>${avgDiffHtml2}</div>
       <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(shipFee)}</em>` : shipInfo.conditional ? `<em style="color:var(--muted);background:var(--surface);">조건부 무료</em>` : shipKnown ? "" : `<em style="color:var(--muted);background:var(--surface);">배송비 미확인</em>`}</span></span></div>
     </div>
 
     <div class="gauge-box">
-      <div class="gauge-lab"><span>최저점</span><span>평균가</span><span>고점</span></div>
+      <div class="gauge-lab"><span>최저점</span><span>${useRefAvg ? "중앙값" : "평균가"}</span><span>고점</span></div>
       <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
-      <div class="gauge-vals"><span class="g">${fmt(lowV)}</span><span>${fmt(avgV)}</span><span class="h">${fmt(highV)}</span></div>
+      <div class="gauge-vals"><span class="g">${fmt(lowV)}</span><span>${fmt(avgV2)}</span><span class="h">${fmt(highV)}</span></div>
       <div class="gauge-note">${gaugeNote}</div>
     </div>
 
