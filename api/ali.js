@@ -10,7 +10,7 @@
 //   스냅샷에 없는 상품만 실시간 조회합니다.
 // - 레고·피규어 호환/비정품(조립 블록, MOC, 넨도로이드 카피 등)은 _ali.js 필터에서 전부 제외합니다.
 import { toAliExpressUrl } from "./_affiliate.js";
-import { parseAliSearchHtml, filterAliItems, dedupeAliItems, aliQueryFromTitle, aliCategoryFor, ALI_CAT_QUERY } from "./_ali.js";
+import { parseAliSearchHtml, filterAliItems, dedupeAliItems, isAliBlocked, aliQueryFromTitle, aliCategoryFor, ALI_CAT_QUERY } from "./_ali.js";
 import { ALI_SNAPSHOT } from "./ali-data.js";
 
 const UA =
@@ -95,6 +95,15 @@ export default async function handler(req, res) {
   const cat = String((req.query && req.query.cat) || "").trim();
   const limit = Math.max(1, Math.min(Number((req.query && req.query.limit) || 3) || 3, 6));
   if (!title) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
+
+  // 레고·피규어 호환/비정품 상품명은 알리에서도 찾지 않습니다(사이트 정책).
+  if (isAliBlocked(title)) {
+    res.setHeader("Cache-Control", "public, s-maxage=3600");
+    return res.status(200).json({
+      ok: true, query: title, keyword: "", category: "", match: "blocked",
+      itemKind: "overseas", items: [], fetchedAt: new Date().toISOString()
+    });
+  }
 
   const category = aliCategoryFor(title, cat);
   const keyword = ALI_CAT_QUERY[category] || aliQueryFromTitle(title);
