@@ -4869,32 +4869,36 @@ function priceStats(it) {
   return { median, low: prices[0], high: prices[n - 1], count: n, excluded, source };
 }
 
-// 카드 겉면 할인율: 정가 기준이 현실적이면 정가로, 아니면 다수 판매처 중앙값/평균가로 계산합니다.
+// 카드 겉면 할인율: 판매처 중앙값·정가 중 '믿을 만한' 기준으로 잡히는 가장 큰 할인을 씁니다.
 // 단종·웃돈 매물의 10배 호가(최고가)를 기준으로 삼아 할인율이 부풀려지던 문제를 보정했습니다.
 function discountInfo(it) {
   const now = Number(it.now) || 0;
   if (!now) return { pct: 0, ref: 0, base: "", stats: null };
   const stats = priceStats(it);
   const median = Number(stats.median) || 0;
+  const refMed = Number(it.refMedian) || 0;
+  let best = { pct: 0, ref: 0, base: "" };
+  const take = (pct, ref, base, maxPct) => {
+    if (!Number.isFinite(pct) || pct < 3 || pct > maxPct) return;
+    if (pct > best.pct) best = { pct, ref, base };
+  };
   // 1) 상세에서 확인한 실제 판매처 3곳 이상의 중앙값
   if (stats.source === "malls" && stats.count >= 3 && median > now * 1.02) {
-    const p = Math.round((1 - now / median) * 100);
-    if (p >= 3 && p <= 60) return { pct: p, ref: median, base: "median", stats };
+    take(Math.round((1 - now / median) * 100), median, "median", 60);
   }
   // 2) 가격비교처 판매처 목록으로 계산한 중앙값 (/api/refs)
-  const refMed = Number(it.refMedian) || 0;
   if (refMed > now * 1.02) {
-    const p = Math.round((1 - now / refMed) * 100);
-    if (p >= 3 && p <= 60) return { pct: p, ref: refMed, base: "ref", stats };
+    take(Math.round((1 - now / refMed) * 100), refMed, "ref", 60);
   }
-  // 3) 정가·최고가: 최저가의 1.35배 안쪽일 때만 '정가'로 인정합니다.
+  // 3) 정가·최고가: 최저가의 2배 안쪽일 때만 '정가'로 인정합니다(30~50%대 정상 할인 노출).
+  //    다만 판매처 중앙값이 확인되면 그 1.6배를 넘는 값은 '1개 몰 웃돈 호가'로 보고 걸러 냅니다.
   //    (최고가로 만든 평균가도 같이 부풀려지므로 평균가 기준은 쓰지 않습니다.)
   const orig = Number(it.orig) || 0;
-  if (orig > now && orig <= now * 1.35) {
-    const p = Math.round((1 - now / orig) * 100);
-    if (p >= 3 && p <= 26) return { pct: p, ref: orig, base: "orig", stats };
+  const origOk = orig > now && orig <= now * 2.0 && (!refMed || orig <= refMed * 1.6);
+  if (origOk) {
+    take(Math.round((1 - now / orig) * 100), orig, "orig", 50);
   }
-  return { pct: 0, ref: 0, base: "", stats };
+  return { pct: best.pct, ref: best.ref, base: best.base, stats };
 }
 
 // 피규어 탭에서 함께 섞여 들어오는 의류·게임·카드·굿즈류
@@ -7335,9 +7339,12 @@ function render() {
 
   const visibleItems = filtered.slice(0, displayLimit);
   // 할인율·검색 화면에서는 실제 판매처 중앙값을 받아 할인율 기준을 바로잡습니다.
-  // (홈은 24개, 검색어 하나는 8개까지만 확인)
+  // 화면(카테고리·정렬·검색어)마다 확인 예산을 따로 둡니다. 예전에는 인기순과 할인율이
+  // 'home' 예산을 같이 써서, 할인율 탭을 열 때는 예산이 이미 바닥나 있어
+  // 상단 후보의 중앙값 보정이 전혀 돌지 않았습니다.
   if (activeCat !== "fav" && (q || sortMode === "hot" || activeCat === "hot" || activeCat === "all")) {
-    primeRefs(visibleItems, q ? "q:" + normQuery(q) : "home", q ? 8 : 24);
+    const refScope = q ? `q:${normQuery(q)}:${sortMode}` : `${activeCat}:${sortMode}`;
+    primeRefs(visibleItems, refScope, q ? 8 : (sortMode === "hot" ? 48 : 24));
   }
   const moreWrapEl = document.getElementById("liveMoreWrap");
   if (moreWrapEl && activeCat !== "fav") {
