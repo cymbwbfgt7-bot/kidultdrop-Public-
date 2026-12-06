@@ -3404,7 +3404,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     transition: background 0.15s ease, color 0.15s ease;
   }
   .used-row-cmp:active { background: var(--kd-chip); }
-  .used-row-cmp.on { background: var(--kd-ink); color: var(--kd-bg); }
+  .used-row-cmp.on { background: rgba(240, 68, 82, 0.12); color: #f04452; }
+  :root[data-theme="dark"] .used-row-cmp.on { background: rgba(255, 95, 109, 0.18); color: #ff7b86; }
 
   /* ---- 로딩 스켈레톤도 1열 리스트 행으로 ---- */
   #list.used-list .skel-card.used-card {
@@ -5243,7 +5244,7 @@ window.toggleUsedCmp = function (id) {
 function renderUsedCmpBar() {
   const bar = document.getElementById("usedCmpBar");
   if (!bar) return;
-  const show = activeCat === "used" && usedCmpIds.length > 0;
+  const show = usedMode && usedCmpIds.length > 0;
   bar.hidden = !show;
   if (!show) return;
   const slots = document.getElementById("usedCmpSlots");
