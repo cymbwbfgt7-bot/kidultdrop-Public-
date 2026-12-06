@@ -3242,9 +3242,10 @@ function renderUsedBar() {
 function usedSummaryHtml() {
   const rows = ["daangn", "joongna", "bunjang"].map(p => {
     const arr = USED_ITEMS.filter(x => x.platform === p);
-    const prices = arr.map(x => Number(x.price) || 0).filter(Boolean);
-    const min = prices.length ? Math.min(...prices) : 0;
-    const avg = prices.length ? Math.round(prices.reduce((s, n) => s + n, 0) / prices.length) : 0;
+    const prices = arr.map(x => Number(x.price) || 0).filter(Boolean).sort((a, b) => a - b);
+    const min = prices.length ? prices[0] : 0;
+    const core = prices.length >= 5 ? prices.slice(1, prices.length - 1) : prices;
+    const avg = core.length ? Math.round(core.reduce((s, n) => s + n, 0) / core.length) : 0;
     const src = USED_SOURCES[p] || {};
     const down = src.ok === false;
     return `<div class="used-sum-cell ${down ? "down" : ""}">

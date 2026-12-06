@@ -52,7 +52,7 @@ async function fromDaangn(q) {
       const it = (entry && entry.item) || {};
       const price = Number((it.offers && it.offers.price) || 0);
       const title = clean(it.name);
-      if (!title || !price) continue;
+      if (!title || !price || price < 1000) continue;
       const link = String(it.url || "");
       if (!link.includes("daangn.com")) continue;
       items.push({
@@ -88,8 +88,11 @@ async function fromJoongna(q) {
     const title = clean(titleM ? titleM[1] : (imgM ? String(imgM[2]).replace(/\s*이미지$/, "") : ""));
     const price = Number((priceM ? priceM[1] : "").replace(/,/g, "")) || 0;
     if (!title || !price) continue;
+    // 1원·"판매합니다" 같은 자리만 잡는 거래글은 시세를 왜곡하므로 제외합니다.
+    if (price < 1000) continue;
+    if (price < 3000 && /판매합니다|삽니다|교환|나눔/.test(title)) continue;
     seen.add(pid);
-    const regionM = chunk.match(/(서울|경기|인천|부산|대구|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)[^<]{0,14}/);
+    const regionM = chunk.match(/(서울|경기|인천|부산|대구|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)\s?[가-힣]{1,6}(시|구|군|동)(?![가-힣-])/);
     items.push({
       id: "jn-" + pid,
       platform: "joongna",
@@ -124,7 +127,7 @@ async function fromBunjang(q) {
     if (!r || r.ad || r.type === "AD") continue;
     const title = clean(r.name);
     const price = Number(r.price) || 0;
-    if (!title || !price || !r.pid) continue;
+    if (!title || !price || price < 1000 || !r.pid) continue;
     items.push({
       id: "bj-" + r.pid,
       platform: "bunjang",
@@ -172,14 +175,18 @@ export default async function handler(req, res) {
 
   // 같은 플랫폼 안에서는 낮은 가격순, 플랫폼 순서는 당근·중고나라·번개장터.
   const order = { daangn: 0, joongna: 1, bunjang: 2 };
-  items.sort((a, b) => (order[a.platform] - order[b.platform]) || (a.price - b.price));
+  const sane = items.filter(x => x.price >= 1000 && x.price <= 50000000);
+  sane.sort((a, b) => (order[a.platform] - order[b.platform]) || (a.price - b.price));
+  for (const key of Object.keys(platforms)) {
+    if (platforms[key].ok) platforms[key].count = sane.filter(x => x.platform === key).length;
+  }
 
   res.setHeader("Cache-Control", "s-maxage=180, stale-while-revalidate=600");
   return res.status(200).json({
     ok: true,
     query: q,
-    count: items.length,
-    items,
+    count: sane.length,
+    items: sane,
     platforms,
     fetchedAt: new Date().toISOString()
   });
