@@ -2200,7 +2200,7 @@ const SUBCATS = {
     "플레이스테이션", "듀얼센스", "Xbox", "스팀덱/UMPC", "게임 타이틀"
   ],
   figure: [
-    "전체", "애니", "미소녀", "마블", "디씨", "건담", "자동차", "장식장·케이스"
+    "전체", "애니", "미소녀", "마블/DC", "건담", "자동차", "장식장·케이스"
   ],
   decor: [
     "전체", "모니터암·거치대", "데스크 조명", "데스크매트·정리", "스피커·오디오"
@@ -2209,8 +2209,16 @@ const SUBCATS = {
 
 // 피규어 3단계: 중분류(애니/미소녀) 아래 작품별 소분류
 const SUBCATS_L3 = {
-  "figure|애니": ["전체", "진격의 거인", "귀멸의 칼날", "주술회전", "원피스", "체인소맨", "나루토"],
-  "figure|미소녀": ["전체", "봇치 더 록", "5등분의 신부", "최애의 아이", "하츠네 미쿠", "블루 아카이브", "리제로"]
+  "figure|애니": [
+    "전체", "진격의 거인", "귀멸의 칼날", "주술회전", "원피스", "체인소맨", "나루토",
+    "드래곤볼", "블리치", "나의 히어로 아카데미아", "하이큐", "스파이 패밀리",
+    "에반게리온", "장송의 프리렌", "단다단", "헌터x헌터"
+  ],
+  "figure|미소녀": [
+    "전체", "봇치 더 록", "5등분의 신부", "최애의 아이", "하츠네 미쿠", "블루 아카이브",
+    "원신", "붕괴: 스타레일", "니케", "리제로", "홀로라이브", "우마무스메",
+    "러브라이브", "소드 아트 온라인", "유루캠"
+  ]
 };
 
 const CAT_SVG = {
@@ -2393,7 +2401,7 @@ const ITEMS = [
     url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=PS5%20%EC%8A%AC%EB%A6%BC%20%EB%94%94%EC%A7%80%ED%84%B8%20%EC%97%90%EB%94%94%EC%85%98"
   },
   {
-    id: "fig-shf", cat: "figure", sub: "전체", catLabel: "피규어 · 반다이", code: "SHF", tag: "스타워즈",
+    id: "fig-shf", cat: "figure", sub: "스타워즈", catLabel: "피규어 · 반다이", code: "SHF", tag: "스타워즈",
     title: "반다이 S.H.Figuarts 다스 베이더 (어 뉴 호프)",
     release: "2024.04", summary: "약 170mm · 천 망토 · 광선검 파츠",
     specs: [["출시", "2024년 (재판)"], ["크기", "전고 약 170mm (PVC/ABS)"], ["구성", "교체 손 · 광선검 · 천 망토"], ["제조사", "반다이 스피리츠"]],
@@ -2573,6 +2581,8 @@ const HOT_KEYWORDS = [
   { re: /듀얼센스|아이패드\s*프로|울트라기어|스탠바이미/i, w: 9 }
 ];
 const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이블|파우치|스트랩|키캡|니퍼|도색|사포|접착제|먼지|리필|커버|클리너|마우스패드|장패드|소모품|교체용/i;
+// 남성 키덜트 취향이 아닌 아이돌·저연령 팬덤 굿즈는 인기순에서 강하게 후순위로 보냅니다.
+const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|키티|마이멜로디|쿠로미|시나모롤|포차코/i;
 
 function popRank(it) {
   const now = Number(it.now) || 0;
@@ -2600,6 +2610,8 @@ function popRank(it) {
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 12;
+  if (/레고|건담|건프라|프라모델|핫토이|마블|스타워즈|스위치\s*2|플스|ps5|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
+  if (FANDOM_DOWN_RE.test(title)) score -= 150;
   if (LOW_VALUE_RE.test(title)) score -= 90;
   if (now > 0 && now < 8000) score -= 40;
   if (it._jitter === undefined) it._jitter = Math.random() * 12;
@@ -2670,8 +2682,8 @@ function subOfCat(cat, t) {
   }
   if (cat === "figure") {
     if (/건프라|프라모델|건담|gundam|\b(?:rg|mg|hg|pg)\b/.test(t)) return "건담";
-    if (/마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|핫토이|hot\s*toys|울버린|데드풀/.test(t)) return "마블";
-    if (/디씨|dc\s*코믹스|\bdc\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/.test(t)) return "디씨";
+    if (/스타워즈|star\s*wars|다스\s*베이더|만달로리안|스톰트루퍼|클론\s*트루퍼|제다이|요다|카일로\s*렌|보바\s*펫|한\s*솔로|블랙\s*시리즈/.test(t)) return "스타워즈";
+    if (/마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|핫토이|hot\s*toys|울버린|데드풀|디씨|dc\s*코믹스|\bdc\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/.test(t)) return "마블/DC";
     if (/토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824]|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠/.test(t)) return "자동차";
     if (/봇치|5등분|오등분|최애의|미쿠|블루\s*아카이브|리제로|미소녀/.test(t)) return "미소녀";
     if (/장식장|진열장|아크릴\s*케이스|쇼케이스|보관함/.test(t)) return "장식장·케이스";
@@ -2738,10 +2750,10 @@ const SUB_MATCH = {
   "lego|시티": /시티|\bcity\b/i,
   "lego|크리에이터": /크리에이터|creator/i,
   "lego|미니피규어": /미니피규어|minifigure/i,
-  "figure|애니": /진격의\s*거인|진격의거인|귀멸의\s*칼날|귀멸의칼날|주술회전|원피스|체인소\s*맨|체인소맨|나루토|드래곤볼|세일러문|디지몬|프리큐어|원펀맨|하이큐|도쿄\s*리벤저스|에반게리온|강철의\s*연금술사|블리치|소드\s*아트\s*온라인|러브\s*라이브|아이돌마스터|보컬로이드|애니\s*피규어/i,
-  "figure|미소녀": /봇치|5등분|오등분|최애의\s*아이|최애의아이|하츠네\s*미쿠|하츠네미쿠|블루\s*아카이브|블루아카이브|리제로|Re:?\s*Zero|미소녀|넨도로이드|버추얼\s*싱어/i,
-  "figure|마블": /마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|블랙\s*위도우|호크아이|핫토이|울버린|데드풀|타노스/i,
-  "figure|디씨": /디씨|DC\s*코믹스|\bDC\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스\s*리그|다크\s*나이트/i,
+  "figure|애니": /진격의\s*거인|진격의거인|귀멸의\s*칼날|귀멸의칼날|주술회전|원피스|체인소\s*맨|체인소맨|나루토|드래곤볼|블리치|나의\s*히어로|히로아카|하이큐|스파이\s*패밀리|스파이패밀리|에반게리온|장송의\s*프리렌|프리렌|단다단|헌터\s*[xX×]\s*헌터|세일러문|디지몬|프리큐어|원펀맨|도쿄\s*리벤저스|강철의\s*연금술사|애니\s*피규어/i,
+  "figure|미소녀": /봇치|5등분|오등분|최애의\s*아이|최애의아이|하츠네\s*미쿠|하츠네미쿠|블루\s*아카이브|블루아카이브|원신|겐신|붕괴|스타레일|니케|리제로|Re:?\s*Zero|홀로라이브|호로라이브|우마무스메|러브\s*라이브|러브라이브|소드\s*아트\s*온라인|유루캠|미소녀|넨도로이드|버추얼\s*싱어/i,
+  "figure|마블/DC": /마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|블랙\s*위도우|호크아이|핫토이|핫토이즈|울버린|데드풀|타노스|디씨|DC\s*코믹스|\bDC\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/i,
+  "figure|스타워즈": /스타워즈|star\s*wars|다스\s*베이더|만달로리안|스톰트루퍼|클론\s*트루퍼|제다이|요다|카일로\s*렌|보바\s*펫|한\s*솔로|블랙\s*시리즈/i,
   "figure|건담": /건담|건프라|프라모델|gunpla|gundam|메탈\s*로봇혼|하이\s*그레이드|마스터\s*그레이드|퍼펙트\s*그레이드|리얼\s*그레이드/i,
   "figure|자동차": /토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824]|1\s*[:/]\s*64|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠|BMW|테슬라/i,
   "figure|장식장·케이스": /장식장|진열장|아크릴|쇼케이스|보관함|유리장|피규어\s*장/i,
@@ -2800,12 +2812,29 @@ const FIGURE_MATCH3 = {
   원피스: /원피스|루피|조로|나미|상디|쵸파|에이스|니코\s*로빈/i,
   체인소맨: /체인소\s*맨|체인소맨|마키마|덴지|파워|포치타|아키/i,
   나루토: /나루토|카카시|사스케|사쿠라|이타치|마이트\s*가이/i,
+  드래곤볼: /드래곤볼|손\s*오공|베지터|프리더|부우|피콜로/i,
+  블리치: /블리치|이치고|루키아|젠파치|우루오라|이시다/i,
+  "나의 히어로 아카데미아": /나의\s*히어로|히로아카|데쿠|바쿠고|토도로키|우라라카/i,
+  하이큐: /하이큐|히나타|카게야마|쿠로오|보쿠토/i,
+  "스파이 패밀리": /스파이\s*패밀리|스파이패밀리|아냐|요르|로이드|본드/i,
+  에반게리온: /에반게리온|에바\b|아스카|레이\b|신지|미사토/i,
+  "장송의 프리렌": /장송의\s*프리렌|프리렌|페른|슈타르크|히멜/i,
+  단다단: /단다단|오카룽|모모\s*아야세|아이라|짜쿠/i,
+  "헌터x헌터": /헌터\s*[xX×]\s*헌터|곤\s*프릭스|킬루아|히소카|쿠라피카/i,
   "봇치 더 록": /봇치|고토\s*히토리|키타\s*이쿠요|야마다\s*료|이지치\s*니지카|히로이\s*키쿠리|결속밴드/i,
   "5등분의 신부": /5등분|오등분|나카노|이치카|니노|요츠바|이츠키/i,
   "최애의 아이": /최애의\s*아이|최애의아이|아쿠아|루비|호시노|아카네|가나/i,
   "하츠네 미쿠": /하츠네\s*미쿠|하츠네미쿠|버추얼\s*싱어|보컬로이드|피아프로/i,
   "블루 아카이브": /블루\s*아카이브|블루아카이브|아리스|시오리|호시노|유우카|미카/i,
-  리제로: /리제로|Re:?\s*Zero|렘|라무|에밀리아|스바루|베아트리스/i
+  원신: /원신|겐신|genshin|벤티|라이덴|후타오|나히다/i,
+  "붕괴: 스타레일": /붕괴|스타레일|호요버스|아낙사|카프카|제레/i,
+  니케: /니케|NIKKE|승리의\s*여신|바이퍼|라피|아니스/i,
+  리제로: /리제로|Re:?\s*Zero|렘|라무|에밀리아|스바루|베아트리스/i,
+  홀로라이브: /홀로라이브|호로라이브|hololive|미오|스이세이|후부키/i,
+  우마무스메: /우마무스메|우마\s*무스메|프리티\s*더비|스테이\s*골드|스페셜\s*위크/i,
+  러브라이브: /러브\s*라이브|러브라이브|니지가사키|아유무|호노카/i,
+  "소드 아트 온라인": /소드\s*아트\s*온라인|\bSAO\b|아스나|키리토|리파/i,
+  유루캠: /유루캠|유루\s*캠프|시마\s*린|나데시코|치아키/i
 };
 
 function matchFigureSub(title, sub, sub3, itemSub) {
@@ -2931,11 +2960,35 @@ function discountInfo(it) {
   return { pct: 0, ref: 0, base: "", stats };
 }
 
+function isKnockoffTitle(title) {
+  const t = String(title || "");
+  if (/레핀|가품|비정품|짝퉁|중국\s*레고|중국산\s*레고|레고\s*호환|호환\s*레고|호환\s*블[록럭]|블[록럭]\s*호환|호환\s*미피|미피\s*호환|호환\s*피규어|호환품|카피\s*제품/.test(t)) return true;
+  if (/호환|커스텀|자체\s*제작|자체제작/.test(t) && /레고|블[록럭]|미피|피규어|건담|프라모델|프라\b/.test(t)) return true;
+  return false;
+}
+
+function isBaitPrice(p) {
+  const n = Number(p) || 0;
+  if (n < 3000) return true;
+  if (n > 50000000) return true;
+  const s = String(Math.round(n));
+  if (/^(\d)\1+$/.test(s)) return true;
+  return ["1234", "12345", "123456", "9999", "99999", "999999", "9999999", "99999999"].includes(s);
+}
+
+// 중고 매물에서 본체가 아닌 케이스·부속·부품·박스만·고장품을 걸러냅니다.
+function isUsedNoise(title) {
+  const t = String(title || "");
+  return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽\s*유닛|오른쪽\s*유닛|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택/.test(t);
+}
+
 function isJunkAccessory(it) {
   if (!it) return true;
   const now = Number(it.now) || 0;
   const title = String(it.title || "");
   if (!title.trim() || now <= 0) return true;
+  if (isKnockoffTitle(title)) return true;
+  if (isBaitPrice(now)) return true;
   if (now < 5000) return true;
   // 공구·도색·소모품은 가격과 무관하게 제외합니다.
   if (/니퍼|커터|먹선|서페이서|사포|접착제|에어브러|에어브러시|도색|데칼|리필|소모품|교체용|보호필름|클리너|퍼티/.test(title)) return true;
@@ -3199,9 +3252,20 @@ const USED_PLATFORMS = {
   joongna: { name: "중고나라", full: "중고나라", cls: "plat-joongna" },
   bunjang: { name: "번개장터", full: "번개장터", cls: "plat-bunjang" }
 };
-const USED_KEYWORDS = ["레고", "피규어", "닌텐도", "그래픽카드", "스위치", "에어팟"];
+const USED_CATS = [
+  { key: "all", label: "전체", q: ["레고", "피규어", "닌텐도"] },
+  { key: "lego", label: "레고", q: ["레고"], match: /레고|lego/i },
+  { key: "figure", label: "피규어·프라", q: ["피규어"], match: /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|피그마|핫토이/i },
+  { key: "pc", label: "그래픽카드·PC", q: ["그래픽카드"], match: /그래픽카드|지포스|rtx|라데온|gtx|cpu|라이젠|인텔|메인보드|\b램\b|ddr|ssd|nvme|파워|쿨러|컴퓨터|본체/i },
+  { key: "console", label: "닌텐도·플스", q: ["닌텐도 스위치"], match: /닌텐도|스위치|플스|플레이스테이션|ps[45]|xbox|조이콘|프로콘|듀얼센스|게임팩|타이틀/i },
+  { key: "apple", label: "에어팟·애플", q: ["에어팟"], match: /에어팟|airpods|아이폰|iphone|아이패드|ipad|애플워치|apple\s*watch|맥북|macbook|에어태그|airtag/i },
+  { key: "pokemon", label: "포켓몬·닌텐도팩", q: ["포켓몬 카드"], match: /포켓몬|pokemon|카드|tcg|부스터|스칼렛|바이올렛/i },
+  { key: "monitor", label: "모니터·주변기기", q: ["모니터"], match: /모니터|키보드|마우스|헤드셋|스피커|모니터암|거치대|공유기|허브|충전기/i }
+];
+const USED_CAT_MAP = Object.fromEntries(USED_CATS.map(c => [c.key, c]));
 let usedPlatform = "all";
-let usedKeyword = "레고";
+let usedCat = "all";
+let usedLabel = "전체";
 let usedSortMode = "reco";
 let USED_ITEMS = [];
 let USED_SOURCES = {};
@@ -3217,8 +3281,8 @@ function usedApiBase() {
 function renderUsedBar() {
   const kwBox = document.getElementById("usedKeywords");
   if (kwBox) {
-    kwBox.innerHTML = USED_KEYWORDS.map(k =>
-      `<button class="used-kw ${k === usedKeyword ? "active" : ""}" data-kw="${k}" type="button">${k}</button>`
+    kwBox.innerHTML = USED_CATS.map(c =>
+      `<button class="used-kw ${usedCat === c.key ? "active" : ""}" data-cat="${c.key}" type="button">${c.label}</button>`
     ).join("");
   }
   const sum = document.getElementById("usedSummary");
@@ -3254,7 +3318,7 @@ function usedSummaryHtml() {
       <div class="used-sum-sub">평균 ${avg ? fmt(avg) : "—"} · ${arr.length}건${down ? " · 응답 없음" : ""}</div>
     </div>`;
   }).join("");
-  return `<div class="used-sum-title">3사 시세 비교<span>${esc(usedKeyword)} · 실시간 매물 기준</span></div><div class="used-sum-grid">${rows}</div>`;
+  return `<div class="used-sum-title">3사 시세 비교<span>${esc(usedLabel)} · 실시간 매물 기준</span></div><div class="used-sum-grid">${rows}</div>`;
 }
 
 function usedCardHtml(x, idx) {
@@ -3301,8 +3365,8 @@ function renderUsed() {
   else arr = [...arr].sort((a, b) => (Number(b.fresh || 0) - Number(a.fresh || 0)) || (a.price - b.price));
   if (metaEl) metaEl.innerHTML = `중고 <strong>${arr.length}</strong>개 · ${USED_PLATFORMS[usedPlatform] ? USED_PLATFORMS[usedPlatform].full : "3사"} 실시간`;
   const visible = arr.slice(0, displayLimit);
-  list.innerHTML = visible.map(usedCardHtml).join("") || `<div class="empty-box">${USED_ERROR ? "중고 매물을 불러오지 못했습니다.<br/>잠시 후 다시 시도해 주세요." : `‘${esc(usedKeyword)}’ 중고 매물이 없습니다.<br/>다른 검색어로 찾아보세요.`}</div>`;
-  const viewKey = `used|${usedPlatform}|${usedKeyword}|${usedSortMode}`;
+  list.innerHTML = visible.map(usedCardHtml).join("") || `<div class="empty-box">${USED_ERROR ? "중고 매물을 불러오지 못했습니다.<br/>잠시 후 다시 시도해 주세요." : `‘${esc(usedLabel)}’ 중고 매물이 없습니다.<br/>다른 카테고리나 검색어로 찾아보세요.`}</div>`;
+  const viewKey = `used|${usedPlatform}|${usedCat}|${usedSortMode}`;
   if (window._viewKey !== viewKey) {
     window._viewKey = viewKey;
     list.classList.remove("view-enter");
@@ -3317,27 +3381,78 @@ function renderUsed() {
   renderUsedCmpBar();
 }
 
-async function loadUsed(keyword) {
+async function loadUsed(catKey, freeQuery) {
   const qEl = document.getElementById("q");
-  const q = String(keyword || (qEl && qEl.value) || usedKeyword || "레고").trim() || "레고";
-  usedKeyword = q;
-  if (qEl && qEl.value !== q) qEl.value = q;
+  let queries = [];
+  if (freeQuery) {
+    const q = String(catKey || (qEl && qEl.value) || "").trim();
+    if (!q) { showToast("검색어를 입력해 주세요"); return; }
+    usedCat = "search";
+    usedLabel = q;
+    queries = [q];
+  } else {
+    const key = catKey && USED_CAT_MAP[catKey] ? catKey : usedCat;
+    const cat = USED_CAT_MAP[key] || USED_CATS[0];
+    usedCat = cat.key;
+    usedLabel = cat.label;
+    queries = cat.q.slice();
+  }
+  if (qEl && !freeQuery) qEl.value = "";
   const my = ++usedToken;
   USED_LOADING = true;
   USED_ERROR = "";
   USED_ITEMS = [];
+  USED_SOURCES = {};
   renderUsed();
-  const sep = q ? `?q=${encodeURIComponent(q)}` : "";
   try {
-    const r = await fetch(`${usedApiBase()}/api/used${sep}`);
-    const data = await r.json();
-    if (my !== usedToken) return;
-    if (!r.ok || !data || data.ok === false) throw new Error((data && data.error) || `http_${r.status}`);
-    USED_ITEMS = (Array.isArray(data.items) ? data.items : []).map((x, i) => Object.assign({}, x, {
-      id: x.id || `used-${x.platform || "etc"}-${i}`,
-      price: Number(x.price) || 0
+    const results = await Promise.all(queries.map(async (q) => {
+      try {
+        const r = await fetch(`${usedApiBase()}/api/used?q=${encodeURIComponent(q)}`);
+        const data = await r.json();
+        return { ok: r.ok && data && data.ok !== false, data };
+      } catch (e) { return { ok: false, data: null }; }
     }));
-    USED_SOURCES = data.platforms || {};
+    if (my !== usedToken) return;
+    const merged = [];
+    const seen = new Set();
+    const sources = {};
+    for (const res of results) {
+      if (!res.ok || !res.data) continue;
+      for (const [k, v] of Object.entries(res.data.platforms || {})) {
+        if (!sources[k]) sources[k] = { ok: false, count: 0, error: v.error };
+        if (v.ok) sources[k].ok = true;
+      }
+      for (const x of (res.data.items || [])) {
+        const key = x.platform + "|" + (x.id || x.url || x.title);
+        if (seen.has(key) || (x.id && seen.has(x.id))) continue;
+        seen.add(key);
+        if (x.id) seen.add(x.id);
+        merged.push(x);
+      }
+    }
+    const catDef = USED_CAT_MAP[usedCat];
+    const matchRe = (usedCat === "all" || usedCat === "search") ? null : (catDef && catDef.match);
+    const clean = merged.filter((x) => {
+      const t = String(x.title || "");
+      const p = Number(x.price) || 0;
+      if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t)) return false;
+      if (matchRe && !matchRe.test(t)) return false;
+      return true;
+    });
+    const out = [];
+    const titles = new Set();
+    for (const x of clean) {
+      const tk = String(x.title).replace(/\s+/g, "").slice(0, 60);
+      if (titles.has(tk)) continue;
+      titles.add(tk);
+      out.push(Object.assign({}, x, {
+        id: x.id || `used-${x.platform || "etc"}-${out.length}`,
+        price: Number(x.price) || 0
+      }));
+    }
+    USED_ITEMS = out;
+    for (const k of Object.keys(sources)) sources[k].count = out.filter(x => x.platform === k).length;
+    USED_SOURCES = sources;
   } catch (err) {
     if (my === usedToken) {
       USED_ERROR = "중고 3사 매물을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
@@ -3420,7 +3535,8 @@ function openUsedCmp() {
   if (kw) kw.addEventListener("click", e => {
     const b = e.target.closest(".used-kw");
     if (!b) return;
-    loadUsed(b.dataset.kw);
+    displayLimit = 20;
+    loadUsed(b.dataset.cat);
   });
   const sort = document.getElementById("usedSort");
   if (sort) sort.addEventListener("change", () => { usedSortMode = sort.value; renderUsed(); });
@@ -4301,6 +4417,8 @@ setTimeout(updateChipsHint, 600);
 // 카테고리에 따라 상단 UI(TOP3, 정렬 필, 중고 전용 바)를 정리한다.
 function applyCatUI() {
   const isUsed = activeCat === "used";
+  const controls = document.querySelector(".controls");
+  if (controls) controls.style.display = isUsed ? "none" : "";
   const top3 = document.querySelector(".top3-sec");
   if (top3) top3.style.display = isUsed ? "none" : "";
   const pills = document.getElementById("sortPills");
@@ -4390,12 +4508,12 @@ document.getElementById("q").addEventListener("input", () => {
 document.getElementById("q").addEventListener("keydown", e => {
   if (e.key === "Enter") {
     e.preventDefault();
-    if (activeCat === "used") { displayLimit = 20; loadUsed(document.getElementById("q").value.trim()); return; }
+    if (activeCat === "used") { displayLimit = 20; loadUsed(document.getElementById("q").value.trim(), true); return; }
     runLiveSearch(document.getElementById("q").value.trim(), 1);
   }
 });
 document.getElementById("searchGoBtn").addEventListener("click", () => {
-  if (activeCat === "used") { displayLimit = 20; loadUsed(document.getElementById("q").value.trim()); return; }
+  if (activeCat === "used") { displayLimit = 20; loadUsed(document.getElementById("q").value.trim(), true); return; }
   runLiveSearch(document.getElementById("q").value.trim(), 1);
 });
 document.getElementById("liveMoreBtn").addEventListener("click", () => {
@@ -4465,24 +4583,41 @@ const SUB_QUERY = {
   figure: {
     애니: {
       전체: ["애니 피규어", "반프레스토 피규어", "넨도로이드 피규어"],
-      "진격의 거인": ["진격의 거인 피규어", "진격의거인 피규어", "리바이 피규어"],
-      "귀멸의 칼날": ["귀멸의 칼날 피규어", "귀멸의칼날 피규어", "탄지로 피규어"],
-      주술회전: ["주술회전 피규어", "고죠 피규어", "넨도로이드 주술회전"],
-      원피스: ["원피스 피규어", "루피 피규어", "반프레스토 원피스"],
-      체인소맨: ["체인소맨 피규어", "마키마 피규어", "덴지 피규어"],
-      나루토: ["나루토 피규어", "나루토 질풍전 피규어", "카카시 피규어"]
+      "진격의 거인": ["진격의 거인", "진격의거인"],
+      "귀멸의 칼날": ["귀멸의 칼날", "귀멸의칼날"],
+      주술회전: ["주술회전", "고죠"],
+      원피스: ["원피스", "루피"],
+      체인소맨: ["체인소맨", "마키마"],
+      나루토: ["나루토", "카카시"],
+      드래곤볼: ["드래곤볼", "손오공"],
+      블리치: ["블리치", "이치고"],
+      "나의 히어로 아카데미아": ["나의 히어로 아카데미아", "히로아카"],
+      하이큐: ["하이큐", "히나타"],
+      "스파이 패밀리": ["아냐", "스파이패밀리"],
+      에반게리온: ["에반게리온", "아스카"],
+      "장송의 프리렌": ["장송의 프리렌", "프리렌"],
+      단다단: ["단다단", "오카룽"],
+      "헌터x헌터": ["헌터x헌터", "곤"]
     },
     미소녀: {
       전체: ["미소녀 피규어", "넨도로이드 피규어", "버추얼 싱어 피규어"],
-      "봇치 더 록": ["봇치 더 록 피규어", "봇치더락 피규어", "넨도로이드 봇치"],
-      "5등분의 신부": ["5등분의 신부 피규어", "오등분의 신부 피규어", "5등분의신부 피규어"],
-      "최애의 아이": ["최애의 아이 피규어", "최애의아이 피규어", "최애의 아이 넨도로이드"],
-      "하츠네 미쿠": ["하츠네 미쿠 피규어", "하츠네미쿠 피규어", "보컬로이드 피규어"],
-      "블루 아카이브": ["블루 아카이브 피규어", "블루아카이브 피규어", "블루 아카이브 넨도로이드"],
-      리제로: ["리제로 피규어", "렘 피규어", "Re:Zero 피규어"]
+      "봇치 더 록": ["봇치 더 록", "봇치더락"],
+      "5등분의 신부": ["5등분의 신부", "오등분의 신부"],
+      "최애의 아이": ["최애의 아이", "최애의아이"],
+      "하츠네 미쿠": ["하츠네 미쿠", "보컬로이드"],
+      "블루 아카이브": ["블루 아카이브", "블루아카이브"],
+      원신: ["원신", "겐신"],
+      "붕괴: 스타레일": ["붕괴 스타레일", "스타레일"],
+      니케: ["니케", "승리의 여신 니케"],
+      리제로: ["리제로", "렘"],
+      홀로라이브: ["홀로라이브", "호로라이브"],
+      우마무스메: ["우마무스메", "우마무스메 프리티 더비"],
+      러브라이브: ["러브라이브", "러브 라이브"],
+      "소드 아트 온라인": ["소드 아트 온라인", "아스나"],
+      유루캠: ["유루캠", "유루캠프"]
     },
-    마블: ["마블 피규어", "어벤져스 피규어", "핫토이 마블"],
-    디씨: ["DC 피규어", "배트맨 피규어", "슈퍼맨 피규어"],
+    "마블/DC": ["마블 피규어", "배트맨 피규어", "핫토이"],
+    스타워즈: ["스타워즈 피규어", "핫토이 스타워즈", "블랙시리즈"],
     건담: ["건담 프라모델", "건프라", "MG 건담"],
     자동차: ["토미카", "다이캐스트", "미니카"],
     "장식장·케이스": ["피규어 장식장", "레고 진열장", "아크릴 케이스"]
@@ -4619,8 +4754,8 @@ const SUB_EXCLUDE = {
   "game|듀얼센스": /닌텐도|스위치|xbox|엑스박스|조이콘|한글판/i,
   "game|스팀덱/UMPC": /플레이스테이션|ps5|닌텐도|스위치|xbox|엑스박스|한글판/i,
   "figure|반다이/액션": /펌프|선풍기|손풍기|모터|에어건|드라이기|가습기|충전기|케이블|공기청정/i,
-  "figure|마블": /레고|lego|배트맨|디씨|DC\s*코믹스|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그/i,
-  "figure|디씨": /레고|lego|마블|어벤져스|아이언맨|스파이더|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링/i,
+  "figure|마블/DC": /레고|lego|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그/i,
+  "figure|스타워즈": /레고|lego|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그/i,
   "figure|건담": /레고|lego|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|건담\s*카페/i,
   "figure|자동차": /레고|lego|티셔츠|후드|가방|모자|쿠션|봉제|아크릴|스티커|포스터|키링/i,
   "figure|애니": /레고|lego|마블|어벤져스|아이언맨|배트맨|디씨|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그/i,

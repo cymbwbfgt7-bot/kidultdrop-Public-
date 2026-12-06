@@ -152,7 +152,14 @@ async function fromFigureFarm(q) {
 }
 
 const FIGURE_INTENT_RE =
-  /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|굿스마일|피그마|핫토이|마블|어벤져스|배트맨|디씨|봇치|미쿠|원피스|나루토|주술|귀멸|진격|체인소|최애|블루\s*아카이브|리제로|토미카|다이캐스트|미니카|자동차\s*피규어/i;
+  /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|굿스마일|피그마|핫토이|마블|어벤져스|배트맨|디씨|스타워즈|봇치|미쿠|원피스|나루토|주술|귀멸|진격|체인소|최애|블루\s*아카이브|리제로|토미카|다이캐스트|미니카|자동차\s*피규어/i;
+
+function isKnockoff(title) {
+  const t = String(title || "");
+  if (/레핀|가품|비정품|짝퉁|중국\s*레고|중국산\s*레고|레고\s*호환|호환\s*레고|호환\s*블[록럭]|블[록럭]\s*호환|호환\s*미피|미피\s*호환|호환\s*피규어|호환품|카피\s*제품/.test(t)) return true;
+  if (/호환|커스텀|자체\s*제작|자체제작/.test(t) && /레고|블[록럭]|미피|피규어|건담|프라모델|프라\b/.test(t)) return true;
+  return false;
+}
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -184,7 +191,7 @@ export default async function handler(req, res) {
   const items = [];
   for (const x of figureItems.concat(enuriItems)) {
     const key = String(x.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
-    if (!key || seen.has(key)) continue;
+    if (!key || seen.has(key) || isKnockoff(x.title)) continue;
     seen.add(key);
     items.push(x);
   }

@@ -7,6 +7,26 @@
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+function isBaitPrice(p) {
+  const n = Number(p) || 0;
+  if (n < 3000 || n > 50000000) return true;
+  const s = String(Math.round(n));
+  if (/^(\d)\1+$/.test(s)) return true;
+  return ["1234", "12345", "123456", "9999", "99999", "999999", "9999999", "99999999"].includes(s);
+}
+
+function isKnockoff(title) {
+  const t = String(title || "");
+  if (/레핀|가품|비정품|짝퉁|중국\s*레고|중국산\s*레고|레고\s*호환|호환\s*레고|호환\s*블[록럭]|블[록럭]\s*호환|호환\s*미피|미피\s*호환|호환\s*피규어|호환품|카피\s*제품/.test(t)) return true;
+  if (/호환|커스텀|자체\s*제작|자체제작/.test(t) && /레고|블[록럭]|미피|피규어|건담|프라모델|프라\b/.test(t)) return true;
+  return false;
+}
+
+function isUsedNoise(title) {
+  const t = String(title || "");
+  return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽\s*유닛|오른쪽\s*유닛|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택/.test(t);
+}
+
 function clean(s) {
   return String(s == null ? "" : s)
     .replace(/<[^>]*>/g, " ")
@@ -175,7 +195,10 @@ export default async function handler(req, res) {
 
   // 같은 플랫폼 안에서는 낮은 가격순, 플랫폼 순서는 당근·중고나라·번개장터.
   const order = { daangn: 0, joongna: 1, bunjang: 2 };
-  const sane = items.filter(x => x.price >= 1000 && x.price <= 50000000);
+  const sane = items.filter(x =>
+    x.price >= 3000 && x.price <= 50000000 &&
+    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title)
+  );
   sane.sort((a, b) => (order[a.platform] - order[b.platform]) || (a.price - b.price));
   for (const key of Object.keys(platforms)) {
     if (platforms[key].ok) platforms[key].count = sane.filter(x => x.platform === key).length;
