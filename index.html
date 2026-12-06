@@ -2060,6 +2060,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .ad-cta:hover { background: rgba(236, 106, 56, 0.22); }
 
+  .fav-head { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 2px 12px; }
+  .fav-head strong { color: var(--accent); }
+
   /* 스켈레톤 */
   .skel-card { padding: 0; overflow: hidden; }
   .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
@@ -2165,6 +2168,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="budget-btn" id="budgetOpenBtn" type="button" style="padding:6px 9px;font-size:11px;"><span data-icon="wallet" data-size="13"></span><span id="budgetBtnLabel">예산</span><span data-icon="chevron" data-size="12"></span></button>
     </div>
   </div>
+  <div id="favHead" class="fav-head" hidden>찜한 상품 <strong id="favCount">0</strong>개</div>
   <div class="grid" id="list"></div>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
     <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;"><span data-icon="plus" data-size="15"></span><span>상품 더 보기</span></button>
@@ -3486,6 +3490,7 @@ function usedRecoScore(x) {
 }
 
 function renderUsed() {
+  if (!usedMode) return;
   const list = document.getElementById("list");
   if (!list) return;
   renderUsedBar();
@@ -3582,7 +3587,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
         return { ok: r.ok && data && data.ok !== false, data };
       } catch (e) { return { ok: false, data: null }; }
     }));
-    if (my !== usedToken) return;
+    if (my !== usedToken || !usedMode) return;
     const merged = [];
     const seen = new Set();
     const sources = {};
@@ -3625,12 +3630,12 @@ async function loadUsedQueries(queries, label, freeQuery) {
     for (const k of Object.keys(sources)) sources[k].count = out.filter(x => x.platform === k).length;
     USED_SOURCES = sources;
   } catch (err) {
-    if (my === usedToken) {
+    if (my === usedToken && usedMode) {
       USED_ERROR = "중고 3사 매물을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
       USED_SOURCES = {};
     }
   } finally {
-    if (my === usedToken) {
+    if (my === usedToken && usedMode) {
       USED_LOADING = false;
       renderUsed();
     }
@@ -4250,6 +4255,8 @@ function render() {
   renderCartUI();
   renderCmpBtn();
   renderNavBadges();
+  const favCountEl = document.getElementById("favCount");
+  if (favCountEl) favCountEl.textContent = countLocal("kd_fav_");
 }
 
 function syncDetailActionBtns(id) {
@@ -4433,6 +4440,7 @@ function setNavActive(nav) {
 
 window.goFavTab = function() {
   usedMode = false;
+  usedToken++;
   activeCat = "fav";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -4447,6 +4455,8 @@ window.goFavTab = function() {
 
 window.goUsedTab = function() {
   usedMode = true;
+  activeReqToken++;
+  usedToken++;
   activeCat = "hot";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -4462,6 +4472,7 @@ window.goUsedTab = function() {
 
 window.goHomeTab = function() {
   usedMode = false;
+  usedToken++;
   activeCat = "hot";
   activeCat = "hot";
   activeSub = "전체";
@@ -4609,14 +4620,17 @@ setTimeout(updateChipsHint, 600);
 // 카테고리에 따라 상단 UI(TOP3, 정렬 필, 중고 전용 바)를 정리한다.
 function applyCatUI() {
   const isUsed = usedMode;
+  const isFav = !usedMode && activeCat === "fav";
   const controls = document.querySelector(".controls");
-  if (controls) controls.style.display = "";
+  if (controls) controls.style.display = isFav ? "none" : "";
   const top3 = document.querySelector(".top3-sec");
-  if (top3) top3.style.display = isUsed ? "none" : "";
+  if (top3) top3.style.display = (isUsed || isFav) ? "none" : "";
   const pills = document.getElementById("sortPills");
-  if (pills) pills.style.display = isUsed ? "none" : "inline-flex";
+  if (pills) pills.style.display = (isUsed || isFav) ? "none" : "inline-flex";
   const bar = document.getElementById("usedBar");
   if (bar) bar.hidden = !isUsed;
+  const favHead = document.getElementById("favHead");
+  if (favHead) favHead.hidden = !isFav;
   const qEl = document.getElementById("q");
   if (qEl) qEl.placeholder = isUsed ? "당근 · 중고나라 · 번개장터 중고 최저가 검색" : "레고 · 컴퓨터 · 피규어 최저가 검색";
   const cmpBar = document.getElementById("usedCmpBar");
@@ -5147,7 +5161,7 @@ async function loadHomeMix() {
       const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`);
       if (!r.ok) return;
       const data = await r.json();
-      if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
+      if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
       let changed = false;
       for (const x of data.items) {
         if (!normalizeLiveItem(x)) continue;
@@ -5170,6 +5184,7 @@ async function loadHomeMix() {
 }
 
 async function runLiveMultiSearch(queries, hint) {
+  if (usedMode) return;
   const list = (Array.isArray(queries) ? queries : [queries]).map(q => String(q || "").trim()).filter(Boolean);
   if (!list.length) return;
   if (window.kdTrack) {
@@ -5202,7 +5217,7 @@ async function runLiveMultiSearch(queries, hint) {
             const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}&cat=${encodeURIComponent((hint && hint.cat) || activeCat || "")}`);
             if (!r.ok) return;
             const data = await r.json();
-            if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
+            if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
             for (const x of data.items) {
               if (!normalizeLiveItem(x, hint)) continue;
               const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
@@ -5221,6 +5236,7 @@ async function runLiveMultiSearch(queries, hint) {
 }
 
 async function runLiveSearch(q, page = 1, hint = null) {
+  if (usedMode) return;
   if (page === 1 && window.kdTrack) {
     try { kdTrack("search", { q: String(q || "").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: hint ? "category" : "query" });
     } catch (e) {}
@@ -5255,9 +5271,9 @@ async function runLiveSearch(q, page = 1, hint = null) {
           const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}&cat=${encodeURIComponent((liveHint && liveHint.cat) || activeCat || "")}`);
           if (!r.ok) return;
           const data = await r.json();
-          if (myToken !== activeReqToken || !data || !Array.isArray(data.items)) return;
+          if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
           let changed = false;
-          if (myToken !== activeReqToken) return;
+          if (myToken !== activeReqToken || usedMode) return;
           for (const x of data.items) {
             if (!normalizeLiveItem(x, liveHint)) continue;
             const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
