@@ -2853,11 +2853,25 @@ function medianOf(arr) {
   return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
 }
 
+// 판매처 최고가가 최저가의 1.5배를 넘으면 단종·웃돈 호가로 보고 버린다.
+function safePriceFields(it) {
+  const now = Number(it.now) || 0;
+  let low = Number(it.low) || now;
+  if (!low) low = now;
+  let high = Number(it.high) || low;
+  let avg = Number(it.avg) || 0;
+  const cap = low * 1.5;
+  if (high > cap) high = low;
+  if (!avg || avg > cap || avg < low) avg = Math.round((low + high) / 2);
+  return { low, high: Math.max(high, low), avg };
+}
+
 function priceStats(it) {
   const now = Number(it.now) || 0;
-  const low = Number(it.low) || 0;
-  const high = Number(it.high) || 0;
-  const avg = Number(it.avg) || 0;
+  const safe = safePriceFields(it);
+  const low = safe.low;
+  const high = safe.high;
+  const avg = safe.avg;
   const raw = [];
   if (Array.isArray(it.malls)) {
     for (const m of it.malls) {
@@ -2973,8 +2987,9 @@ function mallFee(text) {
 
 function getBuySignal(it) {
   const now = Number(it.now) || 0;
-  const low = Number(it.low) || now;
-  const high = Number(it.high) || 0;
+  const safe = safePriceFields(it);
+  const low = Number(safe.low) || now;
+  const high = Number(safe.high) || 0;
   // 판매처 최저~최고 범위에서 지금 가격이 어디쯤인지로 판단 (실측 판매처 가격 기준)
   if (high > low) {
     const pos = (now - low) / (high - low);
@@ -3549,6 +3564,17 @@ function detailMallInitialHtml(it, isLive) {
   return list.map(mallRowHtml).join("");
 }
 
+function filterOutlierMalls(malls) {
+  const clean = (Array.isArray(malls) ? malls : [])
+    .map(m => Object.assign({}, m, { price: Number(m && m.price) || 0 }))
+    .filter(m => m.price > 0);
+  if (!clean.length) return [];
+  const low = Math.min(...clean.map(m => m.price));
+  const med = medianOf(clean.map(m => m.price));
+  const kept = clean.filter(m => m.price <= low * 1.5 && (!med || m.price <= med * 1.4));
+  return kept.length ? kept : [clean.find(m => m.price === low)].filter(Boolean);
+}
+
 function makePriceBandBox(it, deal) {
   const s = deal && deal.stats;
   if (!s || s.count < 2) return "";
@@ -3575,9 +3601,10 @@ window.openDetail = function (id) {
   const deal = discountInfo(it);
   const pct = deal.pct;
   const sig = getBuySignal(it);
-  const lowV = Math.min(Number(it.low) || it.now, it.now);
-  const highV = Math.max(Number(it.high) || it.now, it.now);
-  const avgV = Number(it.avg) || Math.round((lowV + highV) / 2);
+  const safe = safePriceFields(it);
+  const lowV = Math.min(Number(safe.low) || it.now, it.now);
+  const highV = Math.max(Number(safe.high) || it.now, it.now);
+  const avgV = Number(safe.avg) || Math.round((lowV + highV) / 2);
   const pos = highV > lowV ? Math.max(2, Math.min(98, ((it.now - lowV) / (highV - lowV)) * 100)) : 50;
   const gapLow = lowV > 0 ? Math.round(((it.now - lowV) / lowV) * 100) : 0;
   const gaugeNote = gapLow <= 2
@@ -3654,7 +3681,7 @@ window.openDetail = function (id) {
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
-        const list = mallSortByTotal(data.malls.filter(m => Number(m.price) > 0));
+        const list = mallSortByTotal(filterOutlierMalls(data.malls));
         if (!list.length) {
           headEl.textContent = "🏬 몰별 최저가 비교";
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
@@ -4653,6 +4680,10 @@ function normalizeLiveItem(x, hint) {
   x.orig = Number(x.orig) > now ? Number(x.orig) : now;
   if (!Number(x.low) || Number(x.low) > now) x.low = now;
   if (!Number(x.avg)) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
+  // 최저가의 1.5배를 넘는 고점·정가는 단종/웃돈 호가로 보고 지표에서 제외합니다.
+  if (Number(x.high) > now * 1.5) x.high = now;
+  if (Number(x.orig) > now * 1.5) x.orig = now;
+  if (Number(x.avg) > now * 1.5 || Number(x.avg) < now) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
   if (!Array.isArray(x.history) || x.history.length < 3) x.history = [Number(x.high), Number(x.avg), now];
   // 카드 태그 줄이 길어지지 않게 브랜드명과 판매처 수만 남긴다.
   if (x.catLabel) x.catLabel = String(x.catLabel).split(" · ")[0];

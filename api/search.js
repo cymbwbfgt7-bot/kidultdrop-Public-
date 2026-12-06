@@ -46,7 +46,9 @@ async function fromEnuri(q, page) {
       const it = entry.item || {};
       const offers = it.offers || {};
       const low = Number(offers.lowPrice) || 0;
-      const high = Number(offers.highPrice) || low;
+      const rawHigh = Number(offers.highPrice) || low;
+      // 최저가의 1.5배를 넘는 고점은 단종·웃돈 호가로 보고 평균/할인율에서 제외합니다.
+      const high = rawHigh > low * 1.5 ? low : rawHigh;
       const sku = String(it.sku || "");
       const title = clean(it.name);
       if (!title || !low) return null;
@@ -75,7 +77,7 @@ async function fromEnuri(q, page) {
         specs: [
           ["브랜드", it.brand?.name || "-"],
           ["입점 쇼핑몰", `${offers.offerCount || 1}곳`],
-          ["최저가 / 최고가", `${low.toLocaleString("ko-KR")}원 / ${high.toLocaleString("ko-KR")}원`],
+          ["최저가 / 최고가", high > low ? `${low.toLocaleString("ko-KR")}원 / ${high.toLocaleString("ko-KR")}원` : `${low.toLocaleString("ko-KR")}원 (이상 고점 제외)`],
           ["원본 카탈로그", it.url || target]
         ],
         now: low,

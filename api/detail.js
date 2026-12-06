@@ -78,6 +78,13 @@ function toMerchantProductUrl(target) {
   return stripTracking(u);
 }
 
+function median(nums) {
+  const a = nums.filter(n => n > 0).sort((x, y) => x - y);
+  if (!a.length) return 0;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
@@ -133,9 +140,14 @@ export default async function handler(req, res) {
       }
     }
 
-    const rawMalls = Array.from(mallsMap.values())
-      .sort((a, b) => a.price - b.price)
-      .slice(0, 15);
+    const sortedAll = Array.from(mallsMap.values()).sort((a, b) => a.price - b.price);
+    // 최저가의 1.5배, 중앙값의 1.4배를 넘는 매물은 단종·웃돈 호가로 보고 제외합니다.
+    const lowest = sortedAll.length ? sortedAll[0].price : 0;
+    const med = median(sortedAll.map((m) => m.price));
+    const sane = sortedAll.filter(
+      (m) => m.price <= lowest * 1.5 && (!med || m.price <= med * 1.4)
+    );
+    const rawMalls = (sane.length ? sane : sortedAll.slice(0, 1)).slice(0, 15);
     const malls = await Promise.all(
       rawMalls.map(async (mall) => {
         const slug = merchantSlugForName(mall.name);
