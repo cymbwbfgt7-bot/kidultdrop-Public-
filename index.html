@@ -3416,8 +3416,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #list.used-list .skel-card .skel-line { margin: 0; }
   #list.used-list .skel-card .skel-line:nth-child(2) { margin-top: 6px; }
 
-  /* ---- 동일 상품 3사 비교 스트립 + 시세 배지 ---- */
-  .used-row.has-group .used-row-in { padding-bottom: 9px; }
+  /* ---- 상품별 3사 비교 스트립 + 시세 배지 ---- */
+  .used-row .used-row-in { padding-bottom: 8px; }
   .used-row-price { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .used-deal {
     display: inline-flex; align-items: center;
@@ -3426,57 +3426,55 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     font-size: 9.5px; font-weight: 800; letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  .used-strip { margin: 0 0 14px; padding: 7px 8px 8px; background: var(--surface-2); border-radius: 12px; }
+  .used-strip { margin: 0 0 12px; padding: 6px 7px 7px; background: var(--surface-2); border-radius: 11px; }
   .used-strip-cap {
     display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
-    margin: 0 1px 5px; font-size: 9px; letter-spacing: -0.01em; line-height: 1.3;
+    margin: 0 1px 4px; font-size: 8.5px; letter-spacing: -0.01em; line-height: 1.25; color: var(--muted);
   }
   .used-strip-cap b { color: var(--text); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .used-strip-cap i { font-style: normal; color: var(--muted); font-weight: 600; white-space: nowrap; flex: 0 0 auto; }
-  .used-strip-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+  .used-strip-cap i { font-style: normal; font-weight: 600; white-space: nowrap; flex: 0 0 auto; }
+  .used-strip-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
   .used-chip {
     position: relative; display: flex; flex-direction: column; gap: 1px; min-width: 0;
-    padding: 6px 8px 7px; border: 1px solid var(--line); border-radius: 9px;
+    padding: 5px 7px 6px; border: 1px solid var(--line); border-radius: 8px;
     background: var(--surface); color: var(--text); text-decoration: none;
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .used-chip:active { transform: scale(0.985); }
   .used-chip-plat {
-    display: flex; align-items: center; gap: 3px;
-    font-size: 9px; font-weight: 700; color: var(--muted);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    display: flex; align-items: center; gap: 3px; min-width: 0;
+    font-size: 8.5px; font-weight: 700; color: var(--muted); line-height: 1.3;
   }
-  .used-chip-plat .used-dot { width: 5px; height: 5px; }
-  .used-chip-price { font-size: 11.5px; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .used-chip-plat .used-dot { width: 4px; height: 4px; }
+  .used-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .used-chip-price { font-size: 11px; font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .used-chip-best {
+    flex: 0 0 auto; margin-left: auto; padding: 0 3px; border-radius: 3px;
+    background: #ef3f4f; color: #fff; font-size: 7px; font-style: normal; font-weight: 800; line-height: 1.5;
+  }
   .used-chip.best { border-color: #ef3f4f; background: rgba(239, 63, 79, 0.07); }
   .used-chip.best .used-chip-price { color: #e0273b; }
-  .used-chip-best {
-    position: absolute; top: -6px; right: 6px; padding: 1px 5px; border-radius: 999px;
-    background: #ef3f4f; color: #fff; font-size: 8px; font-weight: 800; letter-spacing: -0.01em;
-    box-shadow: 0 1px 3px rgba(224, 39, 59, 0.35);
-  }
+  .used-chip.empty { border-style: dashed; background: transparent; }
+  .used-chip.empty .used-chip-price { font-size: 9.5px; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; }
+  .used-chip-go { font-style: normal; opacity: 0.7; margin-left: 2px; }
   :root[data-theme="dark"] .used-deal { background: rgba(255, 92, 106, 0.16); color: #ff97a0; }
   :root[data-theme="dark"] .used-chip.best { border-color: #ff5c6a; background: rgba(255, 92, 106, 0.13); }
   :root[data-theme="dark"] .used-chip.best .used-chip-price { color: #ff9aa3; }
   :root[data-theme="dark"] .used-chip-best { background: #ff5c6a; color: #1a1012; }
 
-  /* ---- 상단 3사 카드: 최저 플랫폼 강조 + 클릭 필터 ---- */
-  .used-sum-cell {
-    position: relative; display: block; width: 100%; text-align: left; font-family: inherit; color: inherit;
-    border: 1.5px solid transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
-    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  /* ---- 상단 3사 최저: 슬림 1줄 요약 ---- */
+  .used-sum-line { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .used-sum-line::-webkit-scrollbar { display: none; }
+  .used-sum-cap { flex: 0 0 auto; font-size: 8.5px; font-weight: 800; color: var(--muted); letter-spacing: -0.01em; }
+  .used-sum-seg {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+    border: none; background: none; padding: 2px 1px; font-family: inherit;
+    font-size: 9.5px; font-weight: 700; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
-  .used-sum-cell:active { transform: scale(0.98); }
-  .used-sum-cell.best { border-color: #ef3f4f; background: rgba(239, 63, 79, 0.06); }
-  .used-sum-cell.best .used-sum-min { color: #e0273b; }
-  .used-sum-cell .used-best {
-    margin-left: auto; flex: 0 0 auto; padding: 1px 4px; border-radius: 4px;
-    background: #ef3f4f; color: #fff; font-size: 7.5px; font-weight: 800; letter-spacing: 0;
-  }
-  .used-sum-cell.down { cursor: default; }
-  :root[data-theme="dark"] .used-sum-cell.best { border-color: #ff5c6a; background: rgba(255, 92, 106, 0.11); }
-  :root[data-theme="dark"] .used-sum-cell.best .used-sum-min { color: #ff9aa3; }
-  :root[data-theme="dark"] .used-sum-cell .used-best { background: #ff5c6a; color: #1a1012; }
+  .used-sum-seg b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .used-sum-seg.best b { color: #e0273b; }
+  .used-sum-sep { flex: 0 0 auto; color: var(--muted); opacity: 0.45; font-size: 9px; }
+  :root[data-theme="dark"] .used-sum-seg.best b { color: #ff9aa3; }
 
   /* ---- 하단 내비: 화면에 콱 붙지 않는 플로팅 캡슐 ---- */
   .bottom-nav {
@@ -5049,31 +5047,18 @@ function usedSummaryHtml() {
   const info = ["daangn", "joongna", "bunjang"].map(p => {
     const arr = USED_ITEMS.filter(x => x.platform === p);
     const prices = arr.map(x => Number(x.price) || 0).filter(Boolean).sort((a, b) => a - b);
-    const min = prices.length ? prices[0] : 0;
-    const cut = prices.length >= 10 ? Math.floor(prices.length * 0.1) : 0;
-    const core = prices.slice(cut, prices.length - cut);
-    const avg = core.length ? Math.round(core.reduce((s, n) => s + n, 0) / core.length) : 0;
-    const src = USED_SOURCES[p] || {};
-    return {
-      p, platform: p, arr, min, avg,
-      down: src.ok === false,
-      zero: src.ok === true && arr.length === 0
-    };
+    return { p, min: prices.length ? prices[0] : 0, down: (USED_SOURCES[p] || {}).ok === false };
   });
   const live = info.filter(x => x.min > 0);
   const minAll = live.length ? Math.min(...live.map(x => x.min)) : 0;
   const tied = live.filter(x => x.min === minAll).length;
   const hasBest = live.length > 1 && tied < live.length;
-  const rows = info.map(x => {
+  const segs = info.map(x => {
     const meta = USED_PLATFORMS[x.p];
     const isBest = hasBest && x.min === minAll;
-    return `<button class="used-sum-cell ${isBest ? "best" : ""} ${x.down ? "down" : ""}" type="button" ${x.down ? "disabled" : ""} onclick="filterUsedByPlatform('${x.p}')" aria-label="${esc(meta.full)} 매물 낮은가격순으로 보기">
-      <div class="used-sum-name"><span class="used-dot ${meta.cls}"></span>${meta.full}${isBest ? `<em class="used-best">최저</em>` : ""}</div>
-      <div class="used-sum-min">${x.min ? fmt(x.min) : "—"}</div>
-      <div class="used-sum-sub">평균 ${x.avg ? fmt(x.avg) : "—"} · ${x.arr.length}건${x.down ? " · 응답 없음" : x.zero ? " · 조건 매물 0건" : ""}</div>
-    </button>`;
-  }).join("");
-  return `<div class="used-sum-title">3사 시세 비교<span>${esc(usedLabel)} · 플랫폼별 최저</span></div><div class="used-sum-grid">${rows}</div>`;
+    return `<button class="used-sum-seg ${isBest ? "best" : ""}" type="button" onclick="filterUsedByPlatform('${x.p}')" aria-label="${esc(meta.full)} 매물 낮은가격순으로 보기"><span class="used-dot ${meta.cls}"></span>${meta.name} <b>${x.min ? fmt(x.min) : "—"}</b></button>`;
+  }).join(`<span class="used-sum-sep">·</span>`);
+  return `<div class="used-sum-line"><span class="used-sum-cap">3사 최저</span>${segs}</div>`;
 }
 
 /* ---- 동일 상품(모델번호·핵심 이름) 3사 자동 매칭 ---- */
@@ -5241,25 +5226,64 @@ function usedDealFor(entry, arr) {
   return { pct, title: `${basis} 시세 ${fmt(ref)}보다 ${pct}% 저렴` };
 }
 
-function usedStripHtml(g) {
-  const byPlat = new Map();
-  for (const x of g.items) {
-    const cur = byPlat.get(x.platform);
-    if (!cur || x.price < cur.price) byPlat.set(x.platform, x);
+/* ---- 상품 하나하나의 3사 비교 스트립 ---- */
+function usedSearchQuery(rep) {
+  const keys = usedModelsOf(rep);
+  if (keys.length === 1 && /^\d{4,5}$/.test(keys[0])) return keys[0];
+  const toks = Array.from(usedTokensOf(rep)).slice(0, 4);
+  return toks.length ? toks.join(" ") : String(rep.title || "").slice(0, 24);
+}
+
+function usedSearchUrl(platform, q) {
+  const query = encodeURIComponent(q);
+  if (platform === "daangn") return `https://www.daangn.com/kr/buy-sell/s/?search=${query}`;
+  if (platform === "joongna") return `https://web.joongna.com/search/${query}`;
+  return `https://m.bunjang.co.kr/search/products?q=${query}`;
+}
+
+function usedSameProduct(x, rep, mk, tk) {
+  if (!x || x.id === rep.id || !x.price) return false;
+  const xk = usedModelsOf(x);
+  if (mk.length || xk.length) {
+    if (mk.length !== xk.length) return false;
+    return mk.every(k => xk.includes(k));
   }
-  const chips = Array.from(byPlat.values()).sort((a, b) => a.price - b.price);
-  if (chips.length < 2) return "";
-  const best = chips.every(x => x.price === chips[0].price) ? null : chips[0];
-  const cap = `${g.label ? `<b>${esc(g.label)}</b>` : ""}<i>같은 상품 · ${chips.length}곳 ${best ? "최저가 비교" : "가격 비교"}</i>`;
+  if (!usedSimilarTokens(tk, usedTokensOf(x))) return false;
+  return Math.max(x.price, rep.price) <= Math.min(x.price, rep.price) * 3;
+}
+
+function usedStripFor(entry) {
+  const rep = entry.rep;
+  const mk = usedModelsOf(rep);
+  const tk = usedTokensOf(rep);
+  const chips = ["daangn", "joongna", "bunjang"].map(p => {
+    if (p === rep.platform) return { platform: p, item: rep };
+    const pick = USED_ITEMS
+      .filter(x => x.platform === p && usedSameProduct(x, rep, mk, tk))
+      .sort((a, b) => a.price - b.price)[0] || null;
+    return { platform: p, item: pick };
+  });
+  const filled = chips.filter(c => c.item);
+  const prices = filled.map(c => c.item.price);
+  const minPrice = prices.length ? Math.min(...prices) : 0;
+  const maxPrice = prices.length ? Math.max(...prices) : 0;
+  const showBest = filled.length >= 2 && minPrice < maxPrice;
+  const label = entry.group ? entry.group.label : "";
+  const q = usedSearchQuery(rep);
   return `<div class="used-strip">
-    <div class="used-strip-cap">${cap}</div>
-    <div class="used-strip-chips">${chips.map(x => {
-      const p = USED_PLATFORMS[x.platform] || { name: x.platform || "중고", full: "중고", cls: "plat-joongna" };
-      const isBest = !!best && x === best;
-      return `<a class="used-chip ${isBest ? "best" : ""}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.title)}" aria-label="${esc(p.full)} ${fmt(x.price)}${isBest ? " 최저가" : ""}, 원문 열기">
-        ${isBest ? `<span class="used-chip-best">최저</span>` : ""}
-        <span class="used-chip-plat"><span class="used-dot ${p.cls}"></span>${esc(p.name)}</span>
-        <span class="used-chip-price">${fmt(x.price)}</span>
+    <div class="used-strip-cap"><b>${label ? esc(label) : "3사 비교"}</b><i>${filled.length}곳 매물</i></div>
+    <div class="used-strip-chips">${chips.map(c => {
+      const p = USED_PLATFORMS[c.platform];
+      if (!c.item) {
+        return `<a class="used-chip empty" href="${esc(usedSearchUrl(c.platform, q))}" target="_blank" rel="noopener" title="${esc(p.full)}에서 ‘${esc(q)}’ 검색">
+          <span class="used-chip-plat"><span class="used-dot ${p.cls}"></span><span class="used-chip-name">${esc(p.name)}</span></span>
+          <span class="used-chip-price">매물 없음<i class="used-chip-go">›</i></span>
+        </a>`;
+      }
+      const isBest = showBest && c.item.price === minPrice;
+      return `<a class="used-chip ${isBest ? "best" : ""}" href="${esc(c.item.url)}" target="_blank" rel="noopener" title="${esc(c.item.title)}" aria-label="${esc(p.full)} ${fmt(c.item.price)}${isBest ? " 최저가" : ""}, 원문 열기">
+        <span class="used-chip-plat"><span class="used-dot ${p.cls}"></span><span class="used-chip-name">${esc(p.name)}</span>${isBest ? `<em class="used-chip-best">최저</em>` : ""}</span>
+        <span class="used-chip-price">${fmt(c.item.price)}</span>
       </a>`;
     }).join("")}</div>
   </div>`;
@@ -5267,8 +5291,6 @@ function usedStripHtml(g) {
 
 function usedCardHtml(entry, idx) {
   const x = entry.rep;
-  const g = entry.group;
-  const p = USED_PLATFORMS[x.platform] || { name: x.platform || "중고", full: "중고", cls: "plat-joongna" };
   const inCmp = usedCmpIds.includes(x.id);
   const thumb = x.thumb
     ? `<img src="${esc(x.thumb)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" decoding="async" onerror="this.remove()" />`
@@ -5276,7 +5298,7 @@ function usedCardHtml(entry, idx) {
   const deal = entry.deal
     ? `<span class="used-deal" title="${esc(entry.deal.title)}">평균보다 -${entry.deal.pct}%</span>`
     : "";
-  return `<article class="used-row ${g ? "has-group" : ""}">
+  return `<article class="used-row">
     <div class="used-row-in">
       <a class="used-row-main" href="${esc(x.url)}" target="_blank" rel="noopener">
         <div class="used-row-thumb">${thumb}</div>
@@ -5284,12 +5306,11 @@ function usedCardHtml(entry, idx) {
           <div class="used-row-title">${esc(x.title)}</div>
           <div class="used-row-meta">${esc(x.region || "지역 미표시")} · ${esc(x.status || "중고")}</div>
           <div class="used-row-price">${fmt(x.price)}${deal}</div>
-          ${g ? "" : `<span class="used-row-tag ${p.cls}"><i></i>${esc(p.full)}</span>`}
         </div>
       </a>
       <button class="used-row-cmp ${inCmp ? "on" : ""}" type="button" title="비교함에 담기" aria-label="비교함에 담기" onclick="toggleUsedCmp('${jsq(x.id)}')">${icon("scale", 15)}</button>
     </div>
-    ${g ? usedStripHtml(g) : ""}
+    ${usedStripFor(entry)}
   </article>`;
 }
 
