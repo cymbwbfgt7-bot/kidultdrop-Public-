@@ -1927,7 +1927,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-plats::-webkit-scrollbar { display: none; }
   .used-plat { border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 800; padding: 6px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; font-family: inherit; }
   .used-plat.active { background: var(--text); color: var(--bg); border-color: transparent; }
-  .used-sort { border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 9px; padding: 7px 6px; font-size: 11px; font-weight: 700; font-family: inherit; }
   .used-keywords { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
   .used-keywords::-webkit-scrollbar { display: none; }
   .used-kw { border: none; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; white-space: nowrap; cursor: pointer; font-family: inherit; }
@@ -2019,7 +2018,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-bar { padding: 9px 10px; gap: 7px; margin-bottom: 9px; border-radius: 14px; }
   .used-top { gap: 6px; }
   .used-plat { padding: 5px 9px; font-size: 10.5px; }
-  .used-sort { padding: 6px 5px; font-size: 10.5px; }
   .used-keywords:empty { display: none; }
   .used-sum-title { margin-bottom: 5px; font-size: 11.5px; }
   .used-sum-title span { font-size: 9.5px; }
@@ -2895,7 +2893,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-bar { border: none; border-radius: 20px; background: var(--surface); box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04), 0 4px 14px rgba(23, 31, 40, 0.04); }
   .used-plat { border: none; border-radius: 999px; background: var(--surface-2); }
   .used-plat.active { background: var(--text); color: var(--bg); }
-  .used-sort { border: none; border-radius: 12px; background: var(--surface-2); }
   .used-go, .used-cmp-toggle { border-radius: 12px; border: none; }
   .used-sum-cell, .used-cmp-item { border: none; border-radius: 16px; background: var(--surface-2); }
   .used-kw { border-radius: 999px; }
@@ -3286,7 +3283,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* ---- 정렬줄: 카테고리 영역과 얇은 구분선으로 분리 ---- */
   .list-meta { margin: 6px 0 10px; padding: 10px 0 0; border-top: 1px solid var(--kd-line); }
   .list-meta.no-sort { border-top: none; padding-top: 0; margin-top: 10px; }
-  .list-meta #sortPills { margin: 0; padding: 0; gap: 14px; }
+  .list-meta #sortPills, .list-meta #usedSortPills { margin: 0; padding: 0; gap: 14px; }
+  .list-meta #usedSortPills { display: none; align-items: center; flex-shrink: 0; }
   .list-meta .sort-pill {
     position: relative;
     padding: 2px 0 9px; border: none; border-radius: 0;
@@ -3316,6 +3314,147 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   #list .skel-card .skel-line.short { width: 58%; }
   #list .skel-card .skel-line.tiny { width: 34%; height: 9px; margin-top: 8px; }
+
+  /* =====================================================================
+     2026.12.06 · 중고 탭 당근형 1열 리스트 + 플로팅 캡슐 내비 + 대분류 타이포
+     ===================================================================== */
+  /* ---- 대분류: 더 크고 선명하게 (활성 = 진한 잉크, 나머지 = 회색) ---- */
+  :root .chips .chip {
+    font-size: 17.5px;
+    font-weight: 500;
+    color: var(--kd-sub);
+    letter-spacing: -0.025em;
+    padding: 5px 0 11px;
+  }
+  :root .chips .chip.active {
+    font-size: 17.5px;
+    font-weight: 800;
+    color: var(--kd-ink);
+    letter-spacing: -0.035em;
+  }
+  .chips { gap: 22px; }
+
+  /* ---- 중고 상단 카드: 중분류 알약과 간격 확보 + 내부 패딩 정리 ---- */
+  .used-bar {
+    margin: 14px 0 0;
+    padding: 12px 14px 14px;
+    border-radius: 18px;
+    gap: 10px;
+  }
+  .used-top { gap: 8px; }
+  .used-plat { padding: 6px 11px; font-size: 11px; }
+  .used-sum-title { font-size: 12px; margin-bottom: 7px; }
+  .used-sum-title span { font-size: 10px; }
+  .used-sum-grid { gap: 6px; }
+  .used-sum-cell { padding: 9px; border-radius: 12px; }
+  .used-sum-name { font-size: 9.5px; }
+  .used-sum-min { font-size: 13px; }
+  .used-sum-sub { font-size: 9px; }
+
+  /* ---- 중고 목록: 2열 카드 대신 당근홈처럼 1열 가로 리스트 ---- */
+  #list.used-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; }
+  .used-row { border-bottom: 1px solid var(--kd-line); }
+  .used-row:last-child { border-bottom: none; }
+  .used-row-in { display: flex; align-items: flex-start; gap: 10px; padding: 14px 0; }
+  .used-row-main {
+    flex: 1 1 auto; min-width: 0;
+    display: flex; align-items: flex-start; gap: 14px;
+    color: inherit; text-decoration: none;
+  }
+  .used-row-thumb {
+    flex: 0 0 104px; width: 104px; height: 104px;
+    border-radius: 12px; overflow: hidden;
+    background: var(--kd-tile);
+  }
+  .used-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .used-row-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .used-row-title {
+    font-size: 14.5px; font-weight: 600; line-height: 1.34; letter-spacing: -0.03em;
+    color: var(--kd-ink);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .used-row-meta {
+    margin-top: 5px; font-size: 12px; font-weight: 500; color: var(--kd-sub);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .used-row-price {
+    margin-top: 3px; font-size: 16px; font-weight: 800; letter-spacing: -0.035em;
+    color: var(--kd-ink); font-variant-numeric: tabular-nums;
+  }
+  .used-row-tag {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 8px; padding: 3px 7px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em;
+    background: var(--kd-chip); color: var(--kd-mid);
+  }
+  .used-row-tag i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex: 0 0 5px; }
+  .used-row-tag.plat-daangn { background: rgba(255, 111, 15, 0.11); color: #f2650c; }
+  .used-row-tag.plat-joongna { background: rgba(18, 183, 106, 0.12); color: #0e9d5b; }
+  .used-row-tag.plat-bunjang { background: rgba(244, 63, 94, 0.11); color: #e23a52; }
+  :root[data-theme="dark"] .used-row-tag.plat-daangn { background: rgba(255, 126, 41, 0.16); color: #ff9a5c; }
+  :root[data-theme="dark"] .used-row-tag.plat-joongna { background: rgba(35, 205, 126, 0.16); color: #4fd699; }
+  :root[data-theme="dark"] .used-row-tag.plat-bunjang { background: rgba(255, 96, 122, 0.16); color: #ff8095; }
+  .used-row-cmp {
+    flex: 0 0 auto; align-self: flex-start;
+    width: 30px; height: 30px; margin-left: 2px; margin-top: -2px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; border-radius: 999px; background: transparent;
+    color: var(--kd-sub); cursor: pointer; font-family: inherit;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .used-row-cmp:active { background: var(--kd-chip); }
+  .used-row-cmp.on { background: var(--kd-ink); color: var(--kd-bg); }
+
+  /* ---- 로딩 스켈레톤도 1열 리스트 행으로 ---- */
+  #list.used-list .skel-card.used-card {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 14px 0; background: transparent; border: none; box-shadow: none;
+  }
+  #list.used-list .skel-card .skel-img { width: 104px; aspect-ratio: 1 / 1; flex: 0 0 104px; }
+  #list.used-list .skel-card .skel-line { margin: 0; }
+  #list.used-list .skel-card .skel-line:nth-child(2) { margin-top: 6px; }
+
+  /* ---- 하단 내비: 화면에 콱 붙지 않는 플로팅 캡슐 ---- */
+  .bottom-nav {
+    left: 16px;
+    right: 16px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 428px;
+    margin: 0 auto;
+    transform: none;
+    border: 1px solid var(--kd-line);
+    border-radius: 999px;
+    padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    box-shadow: 0 8px 28px rgba(23, 31, 40, 0.14);
+  }
+  :root[data-theme="dark"] .bottom-nav {
+    background: rgba(30, 30, 36, 0.93);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .bottom-nav .nav-btn {
+    border-radius: 999px;
+    padding: 7px 2px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--kd-sub);
+    gap: 2px;
+  }
+  .bottom-nav .nav-btn.active {
+    background: var(--kd-chip);
+    color: var(--kd-ink);
+    font-weight: 800;
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-btn.active { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .wrap { padding-bottom: calc(126px + env(safe-area-inset-bottom)); }
+  .used-cmp-bar { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .bottom-nav .nav-hot { top: -5px; right: -13px; font-size: 6px; padding: 1px 3px; box-shadow: none; }
+  .chips-more { box-shadow: none; border: none; width: 22px; height: 22px; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -3354,7 +3493,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <section class="top3-sec">
     <div class="sec-head">
       <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘 가격 빠진 상품</div>
-      <div class="sec-sub">지금 사면 이득인 인기 상품</div>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
   </section>
@@ -3387,11 +3525,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <button class="used-plat" data-plat="joongna" type="button">중고나라</button>
         <button class="used-plat" data-plat="bunjang" type="button">번개장터</button>
       </div>
-      <select id="usedSort" class="used-sort" aria-label="중고 매물 정렬">
-        <option value="reco">추천순</option>
-        <option value="low">낮은가격</option>
-        <option value="high">높은가격</option>
-      </select>
     </div>
     <div class="used-keywords" id="usedKeywords"></div>
     <div class="used-summary" id="usedSummary"></div>
@@ -3404,6 +3537,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="sort-pill" data-sort="hot" type="button">할인율</button>
       <button class="sort-pill" data-sort="low" type="button">낮은가격</button>
       <button class="sort-pill" data-sort="high" type="button">높은가격</button>
+    </div>
+    <div id="usedSortPills">
+      <button class="sort-pill active" data-usort="reco" type="button">추천순</button>
+      <button class="sort-pill" data-usort="low" type="button">낮은가격</button>
+      <button class="sort-pill" data-usort="high" type="button">높은가격</button>
     </div>
     <span id="listMetaText" style="display:none;"></span>
     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
@@ -4509,6 +4647,12 @@ function isUsedNoise(title) {
   return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽|오른쪽|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택|가방|백팩|미니백/.test(t);
 }
 
+// 구함글(구매합니다·삽니다·구합니다 등)은 판매 매물이 아니므로 중고 목록에서 제외합니다.
+const WANTED_POST_RE = /구매\s*(합니다|해요|원해요|원함|희망|구함|글)|삽니다|삽니당|삼니다|구합니다|구해요|구함|매입/;
+function isWantedPost(title) {
+  return WANTED_POST_RE.test(String(title || ""));
+}
+
 // 카테고리별 추가 노이즈(에어팟은 "본체"가 충전 케이스 단품을 뜻하는 경우가 많음)
 const USED_CAT_EXTRA_NOISE = {
   apple: /본체|왼쪽|오른쪽|한쪽|케이스|미니백|가방|파우치|철가루|실리콘|이어팁|이어\s*팁/i,
@@ -4834,8 +4978,8 @@ function renderUsedBar() {
   }
   const plats = document.getElementById("usedPlats");
   if (plats) plats.querySelectorAll(".used-plat").forEach(b => b.classList.toggle("active", b.dataset.plat === usedPlatform));
-  const sortEl = document.getElementById("usedSort");
-  if (sortEl) sortEl.value = usedSortMode;
+  const pills = document.getElementById("usedSortPills");
+  if (pills) pills.querySelectorAll(".sort-pill").forEach(b => b.classList.toggle("active", b.dataset.usort === usedSortMode));
 }
 
 function usedSummaryHtml() {
@@ -4859,28 +5003,30 @@ function usedSummaryHtml() {
 }
 
 function usedCardHtml(x, idx) {
-  const p = USED_PLATFORMS[x.platform] || { name: x.platform || "중고", cls: "plat-joongna" };
+  const p = USED_PLATFORMS[x.platform] || { name: x.platform || "중고", full: "중고", cls: "plat-joongna" };
   const inCmp = usedCmpIds.includes(x.id);
   const thumb = x.thumb
     ? `<img src="${esc(x.thumb)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" decoding="async" onerror="this.remove()" />`
     : "";
-  return `<article class="card used-card">
-    <div class="card-img used-img">${CAT_SVG.figure}${thumb}<span class="used-badge ${p.cls}">${p.name}</span></div>
-    <div class="card-body">
-      <div class="card-title used-title">${esc(x.title)}</div>
-      <div class="used-meta">${esc(x.region || "지역 미표시")} · ${esc(x.status || "중고")}</div>
-      <div class="card-price"><span class="now">${fmt(x.price)}</span></div>
-      <div class="used-actions">
-        <a class="used-go" href="${esc(x.url)}" target="_blank" rel="noopener">보러가기 ${icon("arrowUpRight", 12)}</a>
-        <button class="used-cmp-toggle ${inCmp ? "on" : ""}" type="button" onclick="toggleUsedCmp('${jsq(x.id)}')">${icon("scale", 11)}<span>${inCmp ? "담김" : "비교"}</span></button>
-      </div>
+  return `<article class="used-row">
+    <div class="used-row-in">
+      <a class="used-row-main" href="${esc(x.url)}" target="_blank" rel="noopener">
+        <div class="used-row-thumb">${thumb}</div>
+        <div class="used-row-body">
+          <div class="used-row-title">${esc(x.title)}</div>
+          <div class="used-row-meta">${esc(x.region || "지역 미표시")} · ${esc(x.status || "중고")}</div>
+          <div class="used-row-price">${fmt(x.price)}</div>
+          <span class="used-row-tag ${p.cls}"><i></i>${esc(p.full)}</span>
+        </div>
+      </a>
+      <button class="used-row-cmp ${inCmp ? "on" : ""}" type="button" title="비교함에 담기" aria-label="비교함에 담기" onclick="toggleUsedCmp('${jsq(x.id)}')">${icon("scale", 15)}</button>
     </div>
   </article>`;
 }
 
 function usedSkeletonHtml() {
   return Array.from({ length: 6 }).map(() =>
-    `<article class="card used-card skel-card"><div class="skel-img"></div><div class="skel-line"></div><div class="skel-line short"></div><div class="skel-line tiny"></div></article>`
+    `<article class="used-card skel-card"><div class="skel-img"></div><div style="flex:1;min-width:0;"><div class="skel-line"></div><div class="skel-line short"></div><div class="skel-line tiny"></div></div></article>`
   ).join("");
 }
 
@@ -4928,6 +5074,7 @@ function renderUsed() {
   if (!usedMode) return;
   const list = document.getElementById("list");
   if (!list) return;
+  list.classList.add("used-list");
   renderUsedBar();
   const metaEl = document.getElementById("listMetaText");
   const moreWrap = document.getElementById("liveMoreWrap");
@@ -5012,7 +5159,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
   USED_LOADING = true;
   USED_ERROR = "";
   const prevItems = USED_ITEMS.filter(x =>
-    !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) &&
+    !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) && !isWantedPost(x.title) &&
     !FANDOM_BLOCK_RE.test(x.title) && usedTitleMatch(x.title)
   );
   USED_ITEMS = prevItems;
@@ -5048,7 +5195,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
     const clean = merged.filter((x) => {
       const t = String(x.title || "");
       const p = Number(x.price) || 0;
-      if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || FANDOM_BLOCK_RE.test(t)) return false;
+      if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || FANDOM_BLOCK_RE.test(t)) return false;
       if (extraNoise && extraNoise.test(t)) return false;
       if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
       if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
@@ -5154,8 +5301,14 @@ function openUsedCmp() {
     displayLimit = 20;
     renderUsed();
   });
-  const sort = document.getElementById("usedSort");
-  if (sort) sort.addEventListener("change", () => { usedSortMode = sort.value; renderUsed(); });
+  const sort = document.getElementById("usedSortPills");
+  if (sort) sort.addEventListener("click", e => {
+    const b = e.target.closest(".sort-pill");
+    if (!b) return;
+    usedSortMode = b.dataset.usort || "reco";
+    displayLimit = 20;
+    renderUsed();
+  });
   const open = document.getElementById("usedCmpOpen");
   if (open) open.addEventListener("click", openUsedCmp);
   const close = document.getElementById("usedCmpClose");
@@ -5711,6 +5864,7 @@ function render() {
   if (!list) return;
 
   if (usedMode) { renderUsed(); return; }
+  list.classList.remove("used-list");
 
   const pool = activeCat === "fav" ? allItems() : ITEMS;
   let filtered = pool.filter(it => {
@@ -6231,6 +6385,10 @@ function applyCatUI() {
   if (top3) top3.style.display = (!isUsed && !isFav && activeCat === "hot") ? "" : "none";
   const pills = document.getElementById("sortPills");
   if (pills) pills.style.display = (isUsed || isFav) ? "none" : "inline-flex";
+  // 중고 탭 + '전체'일 때는 대분류(최저가)가 선택된 것처럼 보이지 않게 비운다.
+  if (isUsed && activeCat === "hot") document.querySelectorAll(".chips .chip").forEach(c => c.classList.remove("active"));
+  const usedPills = document.getElementById("usedSortPills");
+  if (usedPills) usedPills.style.display = isUsed ? "inline-flex" : "none";
   const metaBox = document.querySelector(".list-meta");
   if (metaBox) metaBox.classList.toggle("no-sort", isFav);
   const bar = document.getElementById("usedBar");
