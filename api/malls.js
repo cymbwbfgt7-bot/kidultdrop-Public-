@@ -1,23 +1,23 @@
 // 신규 국내 전문몰 39곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
 // - 플랫폼 공통 파서 5종(고도몰·메이크샵·아임웹·퍼스트몰·영카트) + 특화 파서(팰콘샵·미르TCG)
-// - 검색 의도에 맞는 관련 몰 최대 8곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 1,500ms + 120초 캐시)
+// - 검색 의도에 맞는 관련 몰 최대 8곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 타임아웃 + 120초 캐시)
 // - 상품 카드 목록 HTML만 파싱합니다. 상세 페이지는 부르지 않습니다.
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-const MALL_TIMEOUT_MS = 1500;
-// 발굴 보고서 실측에서 1.5초를 넘긴 몰은 1차 호출에서 계속 누락되므로 2.2초까지 허용합니다.
-// (전체 요청은 에누리 4.5초 예산과 병렬로 돌아 10초 제한에 여유가 있습니다.)
-const SLOW_TIMEOUT_MS = 2200;
+const MALL_TIMEOUT_MS = 2600;
+// 몰 서버는 대부분 국내에 있어 배포 리전(버지니아)에서 왕복하는 동안 지연이 붙습니다.
+// 1.5초에 맞추면 절반 가까운 몰이 매번 누락돼, 기본 2.6초·지연 몰 3.2초(+개별 예외)까지 허용합니다.
+// 전체 요청은 에누리 4.5초 예산과 병렬로 돌기 때문에 10초 제한에는 여유가 있습니다.
+const SLOW_TIMEOUT_MS = 3200;
 const MEM_TTL = 120000;
-const MEM_FAIL_TTL = 60000;
 
 export const MALLS = [
   // ── 레고·브릭 ──────────────────────────────────────────────
   { key: "ohbrick", slow: 1, label: "오브릭", base: "https://ohbrick.com", plat: "imweb", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
   { key: "brick79", label: "브릭79", base: "https://brick79.com", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
-  { key: "bricksharp", slow: 1, timeout: 2800, label: "브릭샾", base: "https://bricksharp.co.kr", plat: "makeshop", group: "lego", enc: "euc-kr", tail: "레고", cat: "lego", min: 3000 },
+  { key: "bricksharp", slow: 1, timeout: 3400, label: "브릭샾", base: "https://bricksharp.co.kr", plat: "makeshop", group: "lego", enc: "euc-kr", tail: "레고", cat: "lego", min: 3000 },
   { key: "bricktogether", slow: 1, label: "브릭투게더", base: "https://bricktogether.co.kr", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
   { key: "tubenstud", label: "튜브앤스터드", base: "https://tubenstud.com", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
   { key: "brickcart", label: "브릭카트", base: "https://brickcart.co.kr", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
@@ -40,7 +40,7 @@ export const MALLS = [
   { key: "twoeggcar", label: "투에그카", base: "https://twoeggcar.com", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
   { key: "jigamaree", slow: 1, label: "지그마리", base: "https://jigamaree.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
   { key: "pinomall", label: "피노몰", base: "http://pinomall.com", plat: "godo", group: "diecast", enc: "utf-8", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
-  { key: "toyfan", slow: 1, timeout: 3000, label: "토이팬", base: "http://toyfan.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
+  { key: "toyfan", slow: 1, timeout: 3600, label: "토이팬", base: "http://toyfan.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
 
   // ── 아크릴 케이스·장식장 ───────────────────────────────────
   { key: "acrylmall", label: "아크릴몰", base: "https://acrylmall.com", plat: "godo", group: "case", enc: "utf-8", tail: "아크릴 케이스", cat: "figure", min: 3000 },
@@ -54,7 +54,7 @@ export const MALLS = [
 
   // ── 데스크테리어·모니터암 ──────────────────────────────────
   { key: "camelmountmall", label: "카멜마운트", base: "https://camelmountmall.com", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
-  { key: "nsan", slow: 1, timeout: 3200, label: "엔산마운트", base: "https://nsan.co.kr", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
+  { key: "nsan", slow: 1, timeout: 3600, label: "엔산마운트", base: "https://nsan.co.kr", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
 
   // ── 게이밍기어 ─────────────────────────────────────────────
   { key: "ypgaminggear", label: "와이피게이밍기어", base: "https://ypgaminggear.com", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
@@ -66,7 +66,7 @@ export const MALLS = [
   // ── 트레이딩 카드(TCG) ─────────────────────────────────────
   { key: "cardmania2021", label: "카드매니아", base: "https://cardmania2021.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "hobbygamemall", label: "하비게임몰", base: "https://hobbygamemall.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
-  { key: "pokehit", slow: 1, timeout: 3500, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
+  { key: "pokehit", slow: 1, timeout: 4000, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
   { key: "raredroptcg", label: "레어드랍", base: "https://raredroptcg.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["원피스", "포켓몬"] },
   { key: "adorenaline", label: "아드레날린코리아", base: "https://adorenaline.me", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "mirtcg", slow: 1, label: "미르TCG", base: "https://mirtcg.com", plat: "next", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
@@ -514,9 +514,9 @@ function cacheGet(key) {
   }
   return hit.items;
 }
-function cacheSet(key, items, failed) {
+function cacheSet(key, items) {
   if (MEM.size > 800) MEM.clear();
-  MEM.set(key, { t: Date.now(), items, ttl: failed ? MEM_FAIL_TTL : MEM_TTL });
+  MEM.set(key, { t: Date.now(), items, ttl: MEM_TTL });
 }
 
 function mallItem(mall, o) {
@@ -567,10 +567,11 @@ async function fetchMall(mall, keyword) {
       .filter((x) => x.title && x.price >= (mall.min || 0) && x.img)
       .slice(0, 20)
       .map((x) => mallItem(mall, x));
-    cacheSet(ck, items, false);
+    cacheSet(ck, items);
     return items;
   } catch (err) {
-    cacheSet(ck, [], true);
+    // 실패는 캐시하지 않습니다. 일시적 지연으로 빈 결과가 캐시되면
+    // CDN 캐시(300초)까지 묶여 몇 분간 그 몰이 사라지기 때문입니다.
     throw err;
   }
 }
