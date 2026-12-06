@@ -40,9 +40,9 @@ function clean(s) {
     .trim();
 }
 
-async function fetchText(url, headers) {
+async function fetchText(url, headers, timeoutMs) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 2500);
   try {
     const r = await fetch(url, {
       headers: Object.assign(
@@ -61,7 +61,7 @@ async function fetchText(url, headers) {
 
 async function fromDaangn(q) {
   const url = `https://www.daangn.com/kr/buy-sell/s/?search=${encodeURIComponent(q)}`;
-  const html = await fetchText(url);
+  const html = await fetchText(url, null, 3000);
   const blocks = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
   const items = [];
   for (const b of blocks) {
@@ -92,7 +92,7 @@ async function fromDaangn(q) {
 
 async function fromJoongna(q) {
   const url = `https://web.joongna.com/search/${encodeURIComponent(q)}`;
-  const html = await fetchText(url);
+  const html = await fetchText(url, null, 2500);
   const parts = html.split('href="/product/');
   const items = [];
   const seen = new Set();
@@ -178,7 +178,7 @@ export default async function handler(req, res) {
     { key: "joongna", run: () => fromJoongna(q) },
     { key: "bunjang", run: () => fromBunjang(q) }
   ];
-  const settled = await Promise.allSettled(jobs.map((j) => j.run()));
+  const settled = await Promise.allSettled(jobs.map((j) => j.run().catch(() => j.run())));
 
   const items = [];
   const platforms = {};

@@ -684,7 +684,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     padding: 2px 0;
     min-width: 0;
   }
-  .subchips.show { display: flex; }
+  .subchips.show { display: flex; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; padding-bottom: 3px; }
+  .subchips::-webkit-scrollbar { display: none; }
+  .subchip { flex: 0 0 auto; white-space: nowrap; }
   .subchip {
     border: none;
     background: var(--surface-2);
@@ -1662,7 +1664,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .budget-btn.active { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 
   /* TOP3 배너 */
-  .top3-sec { margin-bottom: 14px; }
+  .top3-sec { margin-top: 4px; margin-bottom: 14px; }
+  .top3-sec .sec-head { margin-bottom: 9px; }
   .sec-title { font-size: 13px; letter-spacing: -0.02em; }
   .sec-sub { font-size: 11px; }
   .top3-card {
@@ -2210,11 +2213,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
 
   <div class="list-meta" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
-    <div id="sortPills" style="display:inline-flex;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:2px;gap:1px;flex-shrink:0;">
-      <button class="sort-pill" data-sort="pop" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">인기순</button>
-      <button class="sort-pill" data-sort="hot" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">할인율</button>
-      <button class="sort-pill" data-sort="low" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">낮은가격</button>
-      <button class="sort-pill" data-sort="high" type="button" style="border:none;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;padding:5px 6px;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap;">높은가격</button>
+    <div id="sortPills" style="display:inline-flex;align-items:center;gap:5px;flex-shrink:0;">
+      <select id="sortSelect" class="sort-select" aria-label="정렬">
+        <option value="pop">인기순</option>
+        <option value="hot">할인율순</option>
+        <option value="low">낮은가격순</option>
+        <option value="high">높은가격순</option>
+      </select>
     </div>
     <span id="listMetaText" style="display:none;"></span>
     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
@@ -3019,6 +3024,14 @@ function matchFigureSub(title, sub, sub3, itemSub) {
     const re3 = FIGURE_MATCH3[sub3];
     if (re3) return re3.test(t);
   }
+  if (sub === "애니" || sub === "미소녀") {
+    const base = SUB_MATCH["figure|" + sub];
+    if (!base || !base.test(t)) return false;
+    if (sub === "애니") {
+      return !/봇치|5등분|오등분|최애의|하츠네|블루\s*아카이브|원신|붕괴|스타레일|니케|리제로|홀로라이브|우마무스메|러브\s*라이브|소드\s*아트|유루캠|미소녀/.test(t);
+    }
+    return !/진격의\s*거인|귀멸|주술회전|원피스|체인소|나루토|드래곤볼|블리치|나의\s*히어로|하이큐|스파이\s*패밀리|에반게리온|프리렌|단다단|헌터/.test(t);
+  }
   if (itemSub === sub) return true;
   const re = SUB_MATCH["figure|" + sub];
   return re ? re.test(t) : false;
@@ -3496,10 +3509,11 @@ function usedSummaryHtml() {
     const avg = core.length ? Math.round(core.reduce((s, n) => s + n, 0) / core.length) : 0;
     const src = USED_SOURCES[p] || {};
     const down = src.ok === false;
+    const zero = !down && arr.length === 0;
     return `<div class="used-sum-cell ${down ? "down" : ""}">
       <div class="used-sum-name"><span class="used-dot ${USED_PLATFORMS[p].cls}"></span>${USED_PLATFORMS[p].full}</div>
-      <div class="used-sum-min">${min ? fmt(min) : "—"}</div>
-      <div class="used-sum-sub">평균 ${avg ? fmt(avg) : "—"} · ${arr.length}건${down ? " · 응답 없음" : ""}</div>
+      <div class="used-sum-min">${min ? fmt(min) : down ? "—" : "0원"}</div>
+      <div class="used-sum-sub">평균 ${avg ? fmt(avg) : "—"} · ${arr.length}건${down ? " · 응답 없음" : zero ? " · 조건 매물 0건" : ""}</div>
     </div>`;
   }).join("");
   return `<div class="used-sum-title">3사 시세 비교<span>${esc(usedLabel)} · 실시간 매물 기준</span></div><div class="used-sum-grid">${rows}</div>`;
@@ -4756,7 +4770,7 @@ function applyCatUI() {
   const controls = document.querySelector(".controls");
   if (controls) controls.style.display = isFav ? "none" : "";
   const top3 = document.querySelector(".top3-sec");
-  if (top3) top3.style.display = (isUsed || isFav) ? "none" : "";
+  if (top3) top3.style.display = (!isUsed && !isFav && activeCat === "hot") ? "" : "none";
   const pills = document.getElementById("sortPills");
   if (pills) pills.style.display = (isUsed || isFav) ? "none" : "inline-flex";
   const bar = document.getElementById("usedBar");
@@ -5429,30 +5443,14 @@ async function runLiveSearch(q, page = 1, hint = null) {
   } catch (err) {}
 }
 
-document.getElementById("sortPills").addEventListener("click", e => {
-  const btn = e.target.closest(".sort-pill");
-  if (!btn) return;
-  const next = btn.dataset.sort;
-  document.getElementById("sort").value = next;
-  document.querySelectorAll(".sort-pill").forEach(b => {
-    const on = b.dataset.sort === next;
-    b.style.background = on ? "var(--accent)" : "transparent";
-    b.style.color = on ? "#fff" : "var(--muted)";
-    b.style.fontWeight = on ? "800" : "700";
+const sortSelect = document.getElementById("sortSelect");
+if (sortSelect) {
+  sortSelect.value = document.getElementById("sort").value || "pop";
+  sortSelect.addEventListener("change", () => {
+    document.getElementById("sort").value = sortSelect.value;
+    render();
   });
-  try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) {}
-  render();
-});
-// 첫 화면 기본 정렬은 인기순: 초기 선택 상태를 표시한다.
-(function initSortPills() {
-  const cur = document.getElementById("sort").value || "pop";
-  document.querySelectorAll(".sort-pill").forEach(b => {
-    const on = b.dataset.sort === cur;
-    b.style.background = on ? "var(--accent)" : "transparent";
-    b.style.color = on ? "#fff" : "var(--muted)";
-    b.style.fontWeight = on ? "800" : "700";
-  });
-})();
+}
 document.getElementById("sort").addEventListener("change", () => { render(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (location.protocol.startsWith("http")) {
