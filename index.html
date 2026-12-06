@@ -4861,7 +4861,8 @@ function getBuySignal(it) {
 // ---- 링크프라이스 제휴 딥링크 (사이트 코드 A100711201 / 키덜트드롭) ----
 // 형식 검증(2026-12-06, ac.linkprice.net 딥링크 변환기 + curl 302 확인):
 //   https://lpweb.kr/click.php?m={머천트}&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu={encodeURIComponent(목적지 URL)}
-// 승인 완료된 13곳만 감싸고, 미승인(11번가·SSG·네이버·레고·애플·알리·쿠팡·에누리 등)은 원본 그대로 둔다.
+// 승인 완료된 13곳만 감싸고, 미승인(11번가·SSG·네이버·레고·애플·에누리 등)은 원본 그대로 두며,
+// 쿠팡 파트너스와 알리익스프레스 어필리에이트는 각자의 추적 형식으로 먼저 변환한다.
 const LP_SITE_CODE = "A100711201";
 const LP_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
 const LP_MERCHANTS = [
@@ -4887,6 +4888,27 @@ const LP_MERCHANTS = [
 // 쿠팡 파트너스 (AF9289787): 상품은 공식 랜딩 URL로, 검색·기획전은 lptag 보장
 const COUPANG_PARTNER_ID = "AF9289787";
 const COUPANG_TRACK_HOST = "link.coupang.com";
+
+// 알리익스프레스 어필리에이트 포털 (계정 ae199474 · 추적 ID kidultdrop)
+// 2026-12-06 실측(포털에서 만든 https://s.click.aliexpress.com/e/_c2zaIRGd):
+//   https://s.click.aliexpress.com/deep_link.htm?aff_short_key=_c2zaIRGd&dl_target_url={목적지}
+//   -> 302 https://www.aliexpress.com/item/{id}.html?aff_fsk=_c2zaIRGd&aff_platform=portals-tool
+//      &sk=_c2zaIRGd&aff_trace_key={trace}-{ms}-{seq}-_c2zaIRGd
+// 추적 ID마다 short key가 다르다: kidultdrop=_c2zaIRGd, default=_c4mizgeN.
+const ALI_SHORT_KEY = "_c2zaIRGd";
+const ALI_HOSTS = ["aliexpress.com", "aliexpress.us"];
+const ALI_TRACK_HOSTS = ["s.click.aliexpress.com", "s.click.aliexpress.us", "star.aliexpress.com"];
+const ALI_TRACKED = /[?&](aff_trace_key|aff_fcid|aff_short_key|aff_fsk|aff_platform)=/i;
+
+function toAliExpressUrl(url) {
+  if (!/^https?:\/\//i.test(url)) return url;
+  const host = lpHostOf(url);
+  if (!host) return url;
+  if (ALI_TRACK_HOSTS.some(h => lpHostMatch(host, h))) return url;
+  if (!ALI_HOSTS.some(h => lpHostMatch(host, h))) return url;
+  if (ALI_TRACKED.test(url)) return url;
+  return "https://s.click.aliexpress.com/deep_link.htm?aff_short_key=" + ALI_SHORT_KEY + "&dl_target_url=" + encodeURIComponent(url);
+}
 
 function toCoupangUrl(url) {
   if (!/^https?:\/\//i.test(url)) return url;
@@ -4927,6 +4949,8 @@ function toAffiliateUrl(mallName, rawUrl) {
   if (!host) return url;
   const coupang = toCoupangUrl(url);
   if (coupang !== url) return coupang;
+  const aliexpress = toAliExpressUrl(url);
+  if (aliexpress !== url) return aliexpress;
   if (url.includes("a=" + LP_SITE_CODE)) return url;
   if (LP_HOSTS.some(h => lpHostMatch(host, h))) return url;
   const merchant = LP_MERCHANTS.find(m => m.hosts.some(h => lpHostMatch(host, h)));

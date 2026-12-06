@@ -3,7 +3,8 @@
 //   https://lpweb.kr/click.php?m={merchant}&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu={encodeURIComponent(targetUrl)}
 // 302 verified with curl -> merchant affiliate gate -> target URL.
 // Only merchants whose partnership is approved are wrapped. Everything else (11번가, SSG,
-// 네이버, 레고코리아, Apple, 알리, 쿠팡, 에누리 등) is returned untouched.
+// 네이버, 레고코리아, Apple, 에누리 등) is returned untouched.
+// 쿠팡 파트너스와 알리익스프레스 어필리에이트는 각자의 추적 형식으로 먼저 변환합니다.
 
 export const LINKPRICE_SITE_CODE = "A100711201";
 const LINKPRICE_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
@@ -15,6 +16,18 @@ const LINKPRICE_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.
 // 상품 ID가 없는 검색·카테고리 URL은 추적 코드 lptag만 확실히 붙입니다.
 export const COUPANG_PARTNER_ID = "AF9289787";
 const COUPANG_TRACK_HOST = "link.coupang.com";
+
+// 알리익스프레스 어필리에이트 포털 (계정 ae199474, 파트너 pid 6047990119)
+// 추적 ID(kidultdrop)는 포털 Link Generator에서 확인하고, 그 추적 ID 전용 aff_short_key를 씁니다.
+// 2026-12-06 실측(포털에서 생성한 https://s.click.aliexpress.com/e/_c2zaIRGd):
+//   https://s.click.aliexpress.com/deep_link.htm?aff_short_key=_c2zaIRGd&dl_target_url={encodeURIComponent(목적지)}
+//   -> 302 https://www.aliexpress.com/item/{id}.html?...&aff_fsk=_c2zaIRGd&aff_platform=portals-tool
+//      &sk=_c2zaIRGd&aff_trace_key={trace}-{ms}-{seq}-_c2zaIRGd  (상품·검색·스토어 URL 모두 목적지 그대로 유지)
+// 추적 ID마다 short key가 다릅니다: kidultdrop=_c2zaIRGd, default=_c4mizgeN.
+export const ALIEXPRESS_SHORT_KEY = "_c2zaIRGd";
+const ALIEXPRESS_HOSTS = ["aliexpress.com", "aliexpress.us"];
+const ALIEXPRESS_TRACK_HOSTS = ["s.click.aliexpress.com", "s.click.aliexpress.us", "star.aliexpress.com"];
+const ALIEXPRESS_TRACKED = /[?&](aff_trace_key|aff_fcid|aff_short_key|aff_fsk|aff_platform)=/i;
 
 // approved merchants -> linkprice merchant slug (+ 상호/쇼핑몰 이름 별칭)
 const MERCHANTS = [
@@ -108,6 +121,26 @@ export function toCoupangUrl(rawUrl) {
 }
 
 /**
+ * 알리익스프레스 URL을 어필리에이트 추적 딥링크로 바꿉니다.
+ * 상품·검색·스토어 페이지를 모두 받고, 이미 추적 파라미터가 붙은 링크는 그대로 둡니다.
+ */
+export function toAliExpressUrl(rawUrl) {
+  let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!/^https?:\/\//i.test(url)) return rawUrl || url || "";
+  const host = parseHost(url);
+  if (!host) return url;
+  if (ALIEXPRESS_TRACK_HOSTS.some((h) => hostMatches(host, h))) return url;
+  if (!ALIEXPRESS_HOSTS.some((h) => hostMatches(host, h))) return url;
+  if (ALIEXPRESS_TRACKED.test(url)) return url;
+  return (
+    "https://s.click.aliexpress.com/deep_link.htm?aff_short_key=" +
+    ALIEXPRESS_SHORT_KEY +
+    "&dl_target_url=" +
+    encodeURIComponent(url)
+  );
+}
+
+/**
  * Wrap a merchant URL with the LinkPrice tracking deep link.
  * Accepts (mallName, rawUrl) or a single url string as the first argument.
  * Returns the original URL when the merchant is not approved or the value is not a URL.
@@ -119,6 +152,8 @@ export function toAffiliateUrl(mallName, rawUrl) {
   if (!url || !/^https?:\/\//i.test(url)) return rawUrl || url || "";
   const coupang = toCoupangUrl(url);
   if (coupang !== url) return coupang;
+  const aliexpress = toAliExpressUrl(url);
+  if (aliexpress !== url) return aliexpress;
   if (url.includes(`a=${LINKPRICE_SITE_CODE}`) || isAlreadyAffiliate(url)) return url;
   const slug = slugForUrl(url);
   if (!slug) return url;
