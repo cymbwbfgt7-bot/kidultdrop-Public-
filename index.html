@@ -2739,10 +2739,10 @@ const HOT_KEYWORDS = [
 ];
 const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이블|파우치|스트랩|키캡|니퍼|도색|사포|접착제|먼지|리필|커버|클리너|마우스패드|장패드|소모품|교체용/i;
 // 남성 키덜트 취향이 아닌 아이돌·저연령 팬덤 굿즈는 인기순에서 강하게 후순위로 보냅니다.
-const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
+const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀/i;
 const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니케|봇치|귀멸|주술회전|진격의\s*거인|메탈\s*빌드|메탈빌드|핫토이|레고\s*스타워즈|RTX|올레드|스위치\s*2/i;
 // 아이돌·유아 팬덤 굿즈는 인기순뿐 아니라 목록에서도 제외합니다.
-const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
+const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀/i;
 
 function popRank(it) {
   const now = Number(it.now) || 0;
@@ -3126,7 +3126,7 @@ const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재
 
 function isKnockoffTitle(title) {
   const t = String(title || "");
-  if (/레핀|가품|비정품|짝퉁|중국\s*레고|중국산\s*레고|레고\s*호환|호환\s*레고|호환\s*블[록럭]|블[록럭]\s*호환|호환\s*미피|미피\s*호환|호환\s*피규어|호환품|카피\s*제품/.test(t)) return true;
+  if (/레핀|가품|비정품|짝퉁|중국\s*레고|중국산\s*레고|레고\s*호환|호환\s*레고|호환\s*블[록럭]|블[록럭]\s*호환|호환\s*미피|미피\s*호환|호환\s*피규어|호환품|카피\s*제품|레고\s*밀리터리/.test(t)) return true;
   if (/호환|커스텀|자체\s*제작|자체제작/.test(t) && /레고|블[록럭]|미피|피규어|건담|프라모델|프라\b/.test(t)) return true;
   return false;
 }
@@ -3519,15 +3519,41 @@ function usedSkeletonHtml() {
 function usedRecoScore(x) {
   const t = String(x.title || "");
   let s = 0;
-  if (/레고/.test(t)) s += 40;
-  if (/스타워즈|테크닉|UCS|모듈러|아이콘/.test(t)) s += 25;
-  if (/rtx|지포스|그래픽카드|라데온|gtx/i.test(t)) s += 45;
-  if (/건담|건프라|메탈빌드|프라모델/.test(t)) s += 35;
-  if (/핫토이|마블|피규어|넨도로이드|반프레스토/.test(t)) s += 28;
-  if (/스위치|플스|ps5|닌텐도|xbox/i.test(t)) s += 24;
-  if (FANDOM_DOWN_RE.test(t)) s -= 140;
+  if (/rtx|지포스|그래픽카드|라데온|gtx/i.test(t)) s += 48;
+  if (/건담|건프라|메탈빌드|프라모델/.test(t)) s += 42;
+  if (/핫토이|마블|피규어|넨도로이드|반프레스토/.test(t)) s += 36;
+  if (/스위치|플스|ps5|닌텐도|xbox/i.test(t)) s += 34;
+  if (/레고/.test(t)) s += 26;
+  if (/스타워즈|테크닉|UCS|모듈러|아이콘/.test(t)) s += 12;
+  if (FANDOM_BLOCK_RE.test(t)) s -= 160;
   s -= Math.min(18, Math.log10((Number(x.price) || 0) + 10) * 3.5);
   return s;
+}
+
+function usedClass(x) {
+  const t = String(x.title || "");
+  if (/rtx|지포스|그래픽카드|라데온|gtx/i.test(t)) return "gpu";
+  if (/건담|건프라|메탈빌드|프라모델|핫토이|피규어|넨도로이드|반프레스토|마블|스타워즈/.test(t)) return "figure";
+  if (/스위치|플스|ps5|닌텐도|xbox/i.test(t)) return "console";
+  if (/레고/.test(t)) return "lego";
+  return "etc";
+}
+
+function diversifyUsed(list) {
+  const buckets = new Map([["lego", []], ["gpu", []], ["figure", []], ["console", []], ["etc", []]]);
+  for (const x of list) buckets.get(usedClass(x)).push(x);
+  const out = [];
+  const limit = Math.min(24, list.length);
+  let progressed = true;
+  while (out.length < limit && progressed) {
+    progressed = false;
+    for (const key of ["lego", "gpu", "figure", "console", "etc"]) {
+      const b = buckets.get(key);
+      if (b.length && out.length < limit) { out.push(b.shift()); progressed = true; }
+    }
+  }
+  const used = new Set(out.map(x => x.id));
+  return out.concat(list.filter(x => !used.has(x.id)));
 }
 
 function renderUsed() {
@@ -3546,7 +3572,7 @@ function renderUsed() {
   let arr = USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform);
   if (usedSortMode === "low") arr = [...arr].sort((a, b) => a.price - b.price);
   else if (usedSortMode === "high") arr = [...arr].sort((a, b) => b.price - a.price);
-  else arr = [...arr].sort((a, b) => (usedRecoScore(b) - usedRecoScore(a)) || (a.price - b.price));
+  else arr = diversifyUsed([...arr].sort((a, b) => (usedRecoScore(b) - usedRecoScore(a)) || (a.price - b.price)));
   if (metaEl) metaEl.innerHTML = `중고 <strong>${arr.length}</strong>개 · ${USED_PLATFORMS[usedPlatform] ? USED_PLATFORMS[usedPlatform].full : "3사"} 실시간`;
   const visible = arr.slice(0, displayLimit);
   list.innerHTML = visible.map(usedCardHtml).join("") || `<div class="empty-box">${USED_ERROR ? "중고 매물을 불러오지 못했습니다.<br/>잠시 후 다시 시도해 주세요." : `‘${esc(usedLabel)}’ 중고 매물이 없습니다.<br/>다른 카테고리나 검색어로 찾아보세요.`}</div>`;

@@ -42,7 +42,7 @@ function clean(s) {
 
 async function fetchText(url, headers) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 2200);
+  const timer = setTimeout(() => ctrl.abort(), 4000);
   try {
     const r = await fetch(url, {
       headers: Object.assign(
