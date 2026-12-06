@@ -2264,14 +2264,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .topbar header { margin-bottom: 9px; }
   .brand { gap: 9px; }
   .logo {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: #111111;
-    border: 1px solid #111111;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: transparent;
+    border: none;
     box-shadow: none;
+    overflow: visible;
   }
-  :root[data-theme="dark"] .logo { background: #f4f4f5; border-color: #f4f4f5; }
+  .logo svg { width: 36px; height: 36px; display: block; }
   .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
   .brand h1 span { background: var(--surface-2); color: var(--muted); font-weight: 700; }
   .brand p { font-size: 10.5px; color: var(--muted); font-weight: 500; letter-spacing: -0.01em; }
@@ -2569,8 +2570,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #authBg .modal { position: relative; }
   #authBg .modal::before { margin-top: 11px; }
   .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 0 20px; }
-  .auth-logo { width: 54px; height: 54px; border-radius: 14px; background: #111111; display: grid; place-items: center; box-shadow: 0 6px 18px rgba(17, 24, 39, 0.18); }
-  .auth-logo svg { width: 34px; height: 34px; display: block; }
+  .auth-logo { width: 58px; height: 58px; border-radius: 18px; background: transparent; display: grid; place-items: center; box-shadow: none; }
+  .auth-logo svg { width: 58px; height: 58px; display: block; }
   .auth-title { margin: 6px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.04em; text-align: center; line-height: 1.35; color: var(--text); }
   .auth-desc { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); text-align: center; font-weight: 500; }
   .auth-social { display: flex; flex-direction: column; gap: 8px; }
@@ -2657,6 +2658,259 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .sd-chip { background: var(--surface-2); font-weight: 600; }
   .sd-rank li.top3 .num, .sd-rank li.top3 button { color: var(--sale); }
   .search-drop { box-shadow: 0 12px 32px rgba(17, 24, 39, 0.12); border-radius: 12px; }
+
+  /* =====================================================================
+     Toss · Pickle 톤 폴리시 — 쿨그레이 배경 · 순백 카드 · 넉넉한 둥근 모서리
+     ===================================================================== */
+  :root, :root[data-theme="light"] {
+    --bg: #f2f4f6;
+    --surface: #ffffff;
+    --surface-2: #f2f4f6;
+    --text: #191f28;
+    --muted: #4e5968;
+    --line: #eaedf1;
+    --accent: #191f28;
+    --accent-soft: rgba(25, 31, 40, 0.05);
+    --cta: #191f28;
+    --cta-text: #ffffff;
+    --sale: #f04452;
+    --sale-soft: rgba(240, 68, 82, 0.08);
+    --green: #00a86b;
+    --green-soft: rgba(0, 168, 107, 0.08);
+    --blue: #191f28;
+    --blue-soft: rgba(25, 31, 40, 0.05);
+    --amber: #b45309;
+    --soft-text: #8b95a1;
+    --radius-card: 20px;
+    --radius-sheet: 26px;
+  }
+  :root[data-theme="dark"] {
+    --bg: #17171c;
+    --surface: #202027;
+    --surface-2: #26262e;
+    --text: #f2f4f6;
+    --line: #2e2e37;
+    --muted: #b0b8c1;
+    --soft-text: #8b95a1;
+    --accent: #f2f4f6;
+    --accent-soft: rgba(255, 255, 255, 0.06);
+    --cta: #f2f4f6;
+    --cta-text: #17171c;
+    --sale: #ff6b7a;
+    --sale-soft: rgba(255, 107, 122, 0.12);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.12);
+  }
+
+  html, body { background: var(--bg); color: var(--text); }
+  .wrap { padding: 0 16px calc(108px + env(safe-area-inset-bottom)); }
+
+  /* 상단 바: 배경과 같은 톤, 선 없이 */
+  .topbar {
+    background: rgba(242, 244, 246, 0.97);
+    border-bottom: none;
+    margin: 0 -16px 2px;
+    padding: 12px 16px 8px;
+  }
+  :root[data-theme="dark"] .topbar { background: rgba(23, 23, 28, 0.97); }
+  .brand h1 { font-size: 17px; letter-spacing: -0.04em; }
+  .brand p { color: var(--soft-text); font-size: 11px; }
+  .header-right, .head-actions { gap: 7px; }
+  .icon-btn {
+    border: none;
+    background: var(--surface);
+    border-radius: 14px;
+    width: 36px;
+    height: 36px;
+    box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04);
+  }
+  #cmpHeadBtn { width: auto; padding: 0 10px; border-radius: 999px; }
+  .search-box input {
+    height: 48px;
+    background: var(--surface);
+    border: none;
+    border-radius: 16px;
+    padding: 0 16px;
+    font-size: 14px;
+    box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04);
+  }
+  .search-box input::placeholder { color: var(--soft-text); }
+  .search-box input:focus { border: none; background: var(--surface); box-shadow: 0 0 0 2px rgba(25, 31, 40, 0.12); }
+  .search-go { width: 48px; height: 48px; border-radius: 16px; background: var(--text); color: var(--bg); }
+
+  /* 카테고리 탭 */
+  .controls { gap: 8px; margin: 6px 0 12px; }
+  .chips { gap: 18px; border-bottom: 1px solid rgba(25, 31, 40, 0.06); }
+  :root[data-theme="dark"] .chips { border-bottom-color: rgba(255, 255, 255, 0.08); }
+  :root[data-theme="light"] .chip, .chip { color: var(--soft-text); font-size: 15px; padding: 9px 0 11px; }
+  :root[data-theme="light"] .chip.active, .chip.active { color: var(--text); box-shadow: inset 0 -2px 0 var(--text); }
+  .subchips.show { gap: 8px; padding: 10px 0 2px; }
+  .subchip {
+    background: var(--surface);
+    border: none;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(23, 31, 40, 0.03);
+  }
+  .subchip.active { background: var(--text); color: var(--bg); font-weight: 700; }
+  .subchip.l3 { border: none; border-radius: 999px; background: transparent; box-shadow: none; }
+  .subchip.l3.active { background: var(--surface); color: var(--text); }
+
+  /* 정렬 · 필터 */
+  .sort-pill { border-radius: 999px; font-size: 12px; padding: 6px 10px; }
+  .sort-pill.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(23, 31, 40, 0.08); }
+  #sortPills { background: transparent; border: none; border-radius: 999px; padding: 0; gap: 2px; }
+  .budget-btn { background: var(--surface); border: none; border-radius: 999px; padding: 7px 12px; font-size: 11.5px; }
+  .budget-btn.active { background: var(--text); color: var(--bg); }
+
+  /* 핫딜 스트립 */
+  .top3-sec { margin: 2px 0 20px; }
+  .top3-sec .sec-head { margin-bottom: 12px; }
+  .sec-title, .top3-sec .sec-title { font-size: 18px; letter-spacing: -0.04em; }
+  .sec-sub { font-size: 12px; color: var(--soft-text); }
+  .top3-rail { gap: 10px; }
+  .top3-card {
+    flex: 0 0 220px;
+    border: none;
+    border-radius: 20px;
+    padding: 10px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04), 0 6px 16px rgba(23, 31, 40, 0.04);
+    transition: transform 0.18s var(--ease-spring), box-shadow 0.2s ease;
+  }
+  .top3-card:active { transform: scale(0.97); }
+  .top3-card .thumb { width: 64px; height: 64px; border-radius: 14px; border: none; }
+  .top3-rank { border-radius: 999px; padding: 2px 8px; font-size: 10px; background: var(--surface); }
+  .top3-name { font-size: 12.5px; font-weight: 600; }
+  .top3-now { font-size: 14.5px; }
+
+  /* 상품 카드 */
+  .grid { gap: 12px; }
+  .card {
+    border: none;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04), 0 6px 16px rgba(23, 31, 40, 0.04);
+    transition: transform 0.18s var(--ease-spring), box-shadow 0.2s ease;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(23, 31, 40, 0.09); }
+  .card:active { transform: scale(0.97); }
+  .card-img { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+  .card-img > img { padding: 7%; }
+  .card-body { padding: 11px 13px 13px; gap: 4px; }
+  .card-cat { font-size: 11px; color: var(--soft-text); }
+  .card-title { font-size: 13.5px; font-weight: 500; line-height: 1.4; color: var(--text); }
+  .card-price { gap: 6px; padding-top: 4px; }
+  .card-price .now { font-size: 17px; }
+  .card-price .orig { font-size: 11px; color: var(--soft-text); }
+  .card-benefit { gap: 5px; margin-top: 3px; }
+  .benefit { border-radius: 999px; padding: 3px 8px; font-size: 10px; }
+  .disc-badge { border-radius: 999px; padding: 3px 9px; font-size: 12px; top: 10px; left: 10px; }
+  .card-fav { top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 999px; }
+  .mini-gauge { margin-top: 6px; }
+  .mini-gauge-lab { font-size: 9.5px; color: var(--soft-text); }
+  .card-actions { gap: 6px; margin-top: auto; padding-top: 10px; }
+  .card-act { border: none; border-radius: 12px; height: 34px; font-size: 12px; background: var(--surface-2); color: var(--text); }
+  .card-act.cmp { flex: 0 0 62px; color: var(--muted); }
+  .card-act.cmp.on { background: var(--sale-soft); color: var(--sale); }
+  .card-act.buy { background: var(--text); color: var(--bg); }
+  .card-act:active { transform: scale(0.97); }
+
+  /* 하단 탭 */
+  .bottom-nav {
+    background: var(--surface);
+    border: none;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -2px 14px rgba(23, 31, 40, 0.06);
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+  }
+  :root[data-theme="dark"] .bottom-nav { background: var(--surface); box-shadow: 0 -2px 14px rgba(0, 0, 0, 0.4); }
+  .nav-btn { border-radius: 14px; color: var(--soft-text); font-size: 10.5px; }
+  .nav-btn.active { color: var(--text); }
+
+  /* 바텀시트 */
+  .modal { border: none; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
+  .modal-bg { background: rgba(25, 31, 40, 0.45); }
+  .modal-head h2, .modal-head h3 { font-size: 18px; letter-spacing: -0.03em; }
+  .modal-close { border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 600; }
+
+  /* 상세 */
+  #detailBody { gap: 18px; }
+  .detail-hero { gap: 16px; }
+  .dimg { width: 108px; height: 108px; border: none; border-radius: 16px; background: var(--surface-2); }
+  .detail-title { font-size: 16px; line-height: 1.45; font-weight: 600; }
+  .detail-price .now-price { font-size: 25px; }
+  .detail-price .pct { font-size: 18px; }
+  .detail-price .orig-price { font-size: 12.5px; color: var(--soft-text); }
+  .kidult-tag, .src-badge, .signal { border-radius: 999px; border: none; }
+  .whybuy-head { font-size: 16px; margin-top: 2px; }
+  .whybuy { border: none; border-radius: 20px; background: var(--surface-2); padding: 2px 16px; }
+  .whybuy-row { padding: 13px 0; border-bottom: 1px solid rgba(25, 31, 40, 0.05); font-size: 13px; }
+  :root[data-theme="dark"] .whybuy-row { border-bottom-color: rgba(255, 255, 255, 0.06); }
+  .whybuy-row strong { font-size: 14.5px; }
+  .gauge-box { border-radius: 20px; background: var(--surface-2); padding: 16px; }
+  .target-box { border: none; border-radius: 20px; background: var(--surface-2); padding: 16px; }
+  .mall-row { border: none; border-radius: 14px; background: var(--surface-2); padding: 13px 14px; }
+  .mall-row.best { background: var(--text); color: var(--bg); }
+  .mall-row.best .mall-ship { color: rgba(255, 255, 255, 0.65); }
+  :root[data-theme="dark"] .mall-row.best .mall-ship { color: rgba(23, 23, 28, 0.6); }
+  .mall-row.best .mall-name .ic { color: var(--sale); }
+  .btn-cta { height: 56px; border-radius: 16px; font-size: 16px; }
+  .btn-cta:active { transform: scale(0.98); }
+  .detail-actions .btn { border: none; border-radius: 14px; background: var(--surface-2); color: var(--muted); }
+  .detail-actions .btn.on-cmp { background: var(--text); color: var(--bg); }
+
+  /* 로그인 */
+  #authBg .modal { border-radius: 28px 28px 0 0; }
+  .auth-brand { padding: 26px 0 22px; gap: 12px; }
+  .auth-title { font-size: 22px; letter-spacing: -0.045em; }
+  .auth-desc { font-size: 13px; color: var(--muted); }
+  .auth-social { gap: 10px; }
+  .auth-btn { height: 56px; border-radius: 16px; font-size: 15px; }
+  .auth-btn:active { transform: scale(0.97); }
+  .auth-btn.google { border: 1px solid var(--line); }
+  .auth-more button { font-size: 12.5px; color: var(--soft-text); }
+  .auth-form input { height: 50px; border: none; border-radius: 14px; background: var(--surface-2); }
+  .auth-form input:focus { background: var(--surface); box-shadow: 0 0 0 2px rgba(25, 31, 40, 0.14); }
+  .auth-submit { height: 52px; border-radius: 14px; }
+  .auth-mini button { height: 42px; border: none; border-radius: 14px; background: var(--surface-2); color: var(--muted); }
+  .auth-tabs { border-radius: 14px; background: var(--surface-2); }
+  .auth-tabs button { border-radius: 10px; }
+  .auth-terms, .auth-note { color: var(--soft-text); }
+
+  /* 기타 서피스 */
+  .search-drop { border: none; border-radius: 20px; box-shadow: 0 16px 40px rgba(23, 31, 40, 0.14); }
+  .sd-chip { border: none; background: var(--surface-2); border-radius: 999px; }
+  .toast { border-radius: 999px; background: rgba(25, 31, 40, 0.92); }
+  .used-bar { border: none; border-radius: 20px; background: var(--surface); box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04), 0 4px 14px rgba(23, 31, 40, 0.04); }
+  .used-plat { border: none; border-radius: 999px; background: var(--surface-2); }
+  .used-plat.active { background: var(--text); color: var(--bg); }
+  .used-sort { border: none; border-radius: 12px; background: var(--surface-2); }
+  .used-go, .used-cmp-toggle { border-radius: 12px; border: none; }
+  .used-sum-cell, .used-cmp-item { border: none; border-radius: 16px; background: var(--surface-2); }
+  .used-kw { border-radius: 999px; }
+  .fav-head { font-size: 20px; letter-spacing: -0.04em; }
+  .footer-bar { margin-top: 28px; }
+  .btn-add { border: none; border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04); }
+  .budget-field { border: none; border-radius: 14px; background: var(--surface-2); }
+  .bpreset { border: none; border-radius: 999px; background: var(--surface-2); }
+  .cmp-dock { border: none; border-radius: 22px; box-shadow: 0 12px 34px rgba(23, 31, 40, 0.16); }
+  .cmp-dock-cta { border-radius: 12px; }
+  .cmp-hero-card { border-radius: 16px; background: var(--surface-2); }
+  .cmp-banner { border-radius: 16px; background: var(--surface-2); }
+  .price-band { border: none; border-radius: 18px; background: var(--surface-2); }
+  .me-card, .me-stat, .me-list { border: none; border-radius: 20px; background: var(--surface-2); }
+  .thumb { border: none; border-radius: 14px; }
+  .ad-cta { border-radius: 12px; background: var(--surface-2); }
+  .card.target-hit { box-shadow: 0 0 0 2px rgba(0, 168, 107, 0.4), 0 6px 16px rgba(23, 31, 40, 0.05); }
+
+  /* 터치 스프링 */
+  .chip:active, .subchip:active, .sort-pill:active, .btn:active, .icon-btn:active,
+  .budget-btn:active, .bpreset button:active, .used-plat:active, .used-kw:active,
+  .card-act:active, .auth-btn:active, .nav-btn:active { transform: scale(0.97); }
 </style>
 </head>
 <body>
@@ -2664,7 +2918,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div class="topbar">
   <header>
     <div class="brand" role="button" tabindex="0" aria-label="KIDULT DROP 홈으로" onclick="goHomeFromLogo()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHomeFromLogo();}">
-      <div class="logo" aria-label="KIDULT DROP"><svg viewBox="0 0 120 120" width="34" height="34" style="display:block;"><defs><linearGradient id="rA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff6b2b"/><stop offset="100%" stop-color="#e50914"/></linearGradient><linearGradient id="rB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9a3c"/><stop offset="100%" stop-color="#ff4d00"/></linearGradient><linearGradient id="rC" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3d00"/><stop offset="100%" stop-color="#9e1100"/></linearGradient></defs><path d="M18 22 H34 V98 H18 Z" fill="url(#rC)"/><path d="M34 64 L66 22 H84 L46 70 Z" fill="url(#rB)"/><path d="M34 55 L69 98 H51 L25 65 Z" fill="url(#rA)"/><path d="M34 55 L46 70 L34 78 Z" fill="#000" fill-opacity="0.35"/><path d="M74 35 H88 C99 35 105 43 105 60 C105 77 99 85 88 85 H74 V73 H87 C91 73 93 69 93 60 C93 51 91 47 87 47 H74 Z" fill="#fff"/></svg></div>
+      <div class="logo" aria-label="KIDULT DROP"><svg viewBox="0 0 120 120" width="36" height="36" aria-hidden="true" style="display:block;"><defs><linearGradient id="kdOrange" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs><rect width="120" height="120" rx="34" fill="url(#kdOrange)"/><g fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M42 34V86"/><path d="M80 34 51 60l30 26"/></g></svg></div>
       <div style="min-width:0;">
         <h1>KIDULT DROP</h1>
         <p>레고 · 피규어 · 카드 최저가</p>
@@ -4976,7 +5230,6 @@ function cardHtml(it, idx) {
         <div class="card-cat">${badgeHtml}${tagLine || "키덜트"}</div>
         <h3 class="card-title">${esc(it.title)}</h3>
         <div class="card-price">
-          ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
           <span class="now">${fmt(now)}</span>
           ${plausible && orig > now ? `<span class="orig">${fmt(orig)}</span>` : ""}
         </div>
@@ -5060,6 +5313,18 @@ function render() {
   }
   if ((sortMode === "default" || sortMode === "pop") && (activeCat === "hot" || activeCat === "all")) {
     combined = diversifyTop(combined, 24);
+  }
+  // 같은 상품이 여러 소스(정적 목록·실시간·재조회)에서 중복으로 잡히면 한 번만 보여 줍니다.
+  {
+    const seenTitle = new Set();
+    const deduped = [];
+    for (const x of combined) {
+      const tk = String(x.title || "").replace(/\s+/g, "").slice(0, 70);
+      if (tk && seenTitle.has(tk)) continue;
+      if (tk) seenTitle.add(tk);
+      deduped.push(x);
+    }
+    combined = deduped;
   }
   filtered = combined;
   window._lastBaseCount = filtered.length;
@@ -6109,6 +6374,10 @@ async function runLiveMultiSearch(queries, hint) {
   render();
   const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
   const seen = new Set();
+  for (const x of LIVE_ITEMS) {
+    if (x && x.id) seen.add(x.id);
+    if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
+  }
   let added = 0;
   await Promise.all(
     list.map(async (q) => {
@@ -6168,6 +6437,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
     const pagesToFetch = page === 1 ? [1, 2] : [page];    if (page === 1) livePage = 2;
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
+    for (const x of LIVE_ITEMS) if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
     let added = 0;
     await Promise.all(
       pagesToFetch.map(async (pg) => {
@@ -6529,13 +6799,14 @@ window.openLegalModal = function(kind) {
 
   const isMiniApp = !location.hostname.includes("vercel.app") && !location.hostname.includes("github.io") && location.hostname !== "localhost";
   const WEB_URL = "https://kidultdrop-kr-lake.vercel.app";
+  const KD_MARK = '<svg viewBox="0 0 120 120" width="58" height="58" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#f97316"/><g fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M42 34V86"/><path d="M80 34 51 60l30 26"/></g></svg>';
 
   // 3초 간편로그인 셸: KD 로고 · 타이틀 · 카카오/구글 풀와이드 버튼
   function authShell(opts) {
     const o = opts || {};
     return `
       <div class="auth-brand">
-        <div class="auth-logo"><span style="color:#fff;font-weight:900;font-size:19px;letter-spacing:-0.06em;">KD</span></div>
+        <div class="auth-logo">${KD_MARK}</div>
         <h2 class="auth-title">로그인하고 최저가 알림 받기</h2>
         <p class="auth-desc">찜한 상품과 목표 가격을 저장해 두면<br/>가격이 떨어질 때 가장 먼저 알려 드려요.</p>
       </div>
@@ -6565,7 +6836,7 @@ window.openLegalModal = function(kind) {
     if (window.sbUser) {
       body.innerHTML = `
         <div class="auth-brand">
-          <div class="auth-logo"><span style="color:#fff;font-weight:900;font-size:19px;letter-spacing:-0.06em;">KD</span></div>
+          <div class="auth-logo">${KD_MARK}</div>
           <h2 class="auth-title">이미 로그인되어 있어요</h2>
           <p class="auth-desc">찜과 목표가 알림이 계정에 저장되어 있어요.</p>
         </div>
@@ -6589,7 +6860,7 @@ window.openLegalModal = function(kind) {
         const isSignup = authMode === "signup";
         body.innerHTML = `
           <div class="auth-brand">
-            <div class="auth-logo"><span style="color:#fff;font-weight:900;font-size:19px;letter-spacing:-0.06em;">KD</span></div>
+            <div class="auth-logo">${KD_MARK}</div>
             <h2 class="auth-title">로그인하고 최저가 알림 받기</h2>
             <p class="auth-desc">찜한 상품과 목표 가격을 저장해 두면<br/>가격이 떨어질 때 가장 먼저 알려 드려요.</p>
           </div>
