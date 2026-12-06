@@ -1886,7 +1886,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* 3단계 소분류 */
   #subsubchips { align-items: center; gap: 5px; padding-top: 1px; }
-  #subsubchips .l3-label { font-size: 10px; font-weight: 800; color: var(--muted); padding: 0 1px 0 3px; opacity: 0.9; }
   .subchip.l3 { padding: 5px 9px; font-size: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 8px; }
   .subchip.l3.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(236, 106, 56, 0.4); }
   @media (max-width: 560px) {
@@ -3849,7 +3848,7 @@ function renderSubchips() {
   }
   if (!l3.includes(activeSub3)) activeSub3 = "전체";
   box3.classList.add("show");
-  box3.innerHTML = `<span class="l3-label">${activeSub}</span>` + l3.map(s =>
+  box3.innerHTML = l3.map(s =>
     `<button class="subchip l3 ${activeSub3 === s ? 'active' : ''}" data-sub3="${s}" type="button">${s}</button>`
   ).join("");
   const on = box3.querySelector(".subchip.active");
@@ -4590,6 +4589,7 @@ function setNavActive(nav) {
 window.goFavTab = function() {
   usedMode = false;
   usedToken++;
+  try { history.replaceState(null, "", "#fav"); } catch (e) {}
   activeCat = "fav";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -4612,6 +4612,7 @@ window.goUsedTab = function() {
   displayLimit = 20;
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
   setNavActive("used");
+  try { history.replaceState(null, "", "#used"); } catch (e) {}
   applyCatUI();
   renderSubchips();
   render();
@@ -4622,6 +4623,7 @@ window.goUsedTab = function() {
 window.goHomeTab = function() {
   usedMode = false;
   usedToken++;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   activeCat = "hot";
   activeCat = "hot";
   activeSub = "전체";
@@ -4716,6 +4718,7 @@ document.getElementById("chips").addEventListener("click", e => {
   activeSub = "전체";
   activeSub3 = "전체";
   displayLimit = 20;
+  try { history.replaceState(null, "", usedMode ? "#used" : location.pathname + location.search); } catch (e) {}
   setNavActive(usedMode ? "used" : (activeCat === "hot" ? "home" : ""));
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) {}
@@ -5542,6 +5545,8 @@ if ("IntersectionObserver" in window) {
 hydrateIcons();
 renderTop3();
 render();
+if (location.hash === "#used") { setTimeout(() => goUsedTab(), 0); }
+else if (location.hash === "#fav") { setTimeout(() => goFavTab(), 0); }
 renderAlertUI();
 // 카테고리 공유 링크(?cat=pc&sub=모니터)로 바로 열 수 있습니다.
 (function bootCategory() {
