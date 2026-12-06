@@ -1175,10 +1175,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .foot-badges { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px 10px; }
   .foot-badges a { display: inline-flex; align-items: center; text-decoration: none; line-height: 0; opacity: .85; }
   .foot-badges a:hover { opacity: 1; }
-  .foot-badges img { display: block; height: 22px; width: auto; }
-  .foot-badges a.fb-icon img { width: 22px; height: 22px; }
-  .foot-badges a.fb-text { font-size: 10.5px; line-height: 1; font-weight: 700; letter-spacing: .01em; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line); opacity: 1; }
-  .foot-badges a.fb-text:hover { color: var(--text); }
+  .foot-badges img { display: block; height: 20px; width: auto; }
+  .foot-badges a.fb-icon img { width: 20px; height: 20px; }
+  .foot-badges .fb-dark { display: none; }
+  :root[data-theme="dark"] .foot-badges .fb-light { display: none; }
+  :root[data-theme="dark"] .foot-badges .fb-dark { display: block; }
   :root[data-theme="light"] .hypestar-badge[data-hypestar-theme="auto"] { color-scheme: light; }
   :root[data-theme="dark"] .hypestar-badge[data-hypestar-theme="auto"] { color-scheme: dark; }
 
@@ -3571,6 +3572,70 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-cmp-bar { bottom: calc(88px + env(safe-area-inset-bottom)); }
   .bottom-nav .nav-hot { top: -5px; right: -13px; font-size: 6px; padding: 1px 3px; box-shadow: none; }
   .chips-more { box-shadow: none; border: none; width: 22px; height: 22px; font-size: 15px; }
+  /* ===================== 소비자 요구사항 게시판 (KD_REQ_BOARD_V1) ===================== */
+  #reqBody, #adminReqBody { display: flex; flex-direction: column; gap: 9px; }
+  .rq-hero { display: flex; gap: 11px; align-items: flex-start; padding: 13px 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(236, 106, 56, 0.22); }
+  .rq-hero-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; background: var(--surface); color: var(--accent); display: grid; place-items: center; }
+  .rq-hero b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .rq-hero p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); font-weight: 500; }
+  .rq-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+  .rq-label .rq-opt { font-weight: 600; font-size: 10.5px; color: var(--muted); opacity: 0.85; }
+  .rq-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .rq-cat { display: flex; align-items: center; gap: 7px; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left; }
+  .rq-cat-emo { font-size: 15px; line-height: 1; }
+  .rq-cat.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .rq-text { width: 100%; min-height: 104px; resize: vertical; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 13.5px; line-height: 1.6; padding: 12px 13px; box-sizing: border-box; }
+  .rq-text::placeholder, .rq-input::placeholder { color: var(--muted); opacity: 0.75; }
+  .rq-text:focus, .rq-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  .rq-count { text-align: right; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: -5px; }
+  .rq-input { width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 13px; padding: 0 13px; box-sizing: border-box; }
+  .rq-submit { width: 100%; height: 50px; border: none; border-radius: 14px; background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+  .rq-submit:disabled { opacity: 0.42; cursor: default; }
+  .rq-err { min-height: 14px; font-size: 11.5px; color: var(--accent); font-weight: 700; }
+  .rq-fine { font-size: 10.5px; color: var(--muted); line-height: 1.6; text-align: center; }
+  .rq-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 4px 6px; }
+  .rq-done-ico { width: 58px; height: 58px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; animation: rqPop 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes rqPop { 0% { transform: scale(0.5); opacity: 0; } 62% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+  .rq-done h4 { margin: 4px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; }
+  .rq-done p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .rq-again { margin-top: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 12px; padding: 10px 16px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .rq-appbox { display: flex; flex-direction: column; gap: 9px; padding: 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+  .rq-appbox p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+  .rq-appbox a { display: block; text-align: center; text-decoration: none; background: var(--cta); color: var(--cta-text); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; }
+  .foot-req { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .foot-req .ic { color: var(--accent); }
+  .me-req-new { display: inline-block; min-width: 17px; padding: 1px 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; text-align: center; }
+
+  /* 관리자: 들어온 요구사항 */
+  .ar-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .ar-count { padding: 9px 6px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); text-align: center; }
+  .ar-count b { display: block; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 800; }
+  .ar-count span { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .ar-count.wait b { color: var(--amber); }
+  .ar-count.work b { color: var(--accent); }
+  .ar-count.done b { color: var(--green); }
+  .ar-filters { display: flex; gap: 5px; flex-wrap: wrap; }
+  .ar-filters button { border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 6px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .ar-filters button.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .ar-list { display: flex; flex-direction: column; gap: 9px; }
+  .ar-item { display: flex; flex-direction: column; gap: 8px; padding: 12px 13px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+  .ar-item.done { opacity: 0.62; }
+  .ar-head { display: flex; align-items: center; gap: 7px; }
+  .ar-cat { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); }
+  .ar-time { margin-left: auto; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ar-text { font-size: 13px; line-height: 1.62; white-space: pre-wrap; word-break: break-word; }
+  .ar-meta { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ar-chip { font-size: 10.5px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: none; }
+  a.ar-chip { color: var(--accent); }
+  .ar-status { display: flex; gap: 5px; }
+  .ar-status button { flex: 1; padding: 8px 4px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .ar-status button.on[data-st="접수"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .ar-status button.on[data-st="검토중"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .ar-status button.on[data-st="반영완료"] { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+  .ar-empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 24px 10px 26px; line-height: 1.7; }
+  .ar-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 4px; }
+  .ar-tools span { font-size: 10.5px; color: var(--muted); }
+  .ar-tools button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 9px; padding: 7px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -3678,6 +3743,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   <div class="footer-bar">
     <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해 주세요"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
+    <button type="button" class="foot-req" onclick="openReqModal()"><span data-icon="bulb" data-size="15"></span>카테고리·몰·개선 요청하기</button>
     <div class="foot-note">
       * 레고 · 컴퓨터 · 피규어 최저가를 몰별로 비교하고, 배송비를 포함한 총액순으로 보여 드립니다. 가격·판매처는 실시간 가격비교 정보 기준이며 카드·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
       * 상품명을 누르면 상세 스펙과 몰별 최저가가 열리며, 링크를 누르면 해당 판매처의 실제 상품 페이지로 이동합니다.<br />
@@ -3690,10 +3756,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       </div>
     </div>
     <div class="foot-badges" aria-label="키덜트드롭을 소개한 곳">
-      <a class="fb-icon" href="https://postyourbuildideas.com/launches/kidult-drop?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/kidult-drop.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="22" height="22" loading="lazy" decoding="async" /></a>
-      <a href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="102" height="22" loading="lazy" decoding="async" /></a>
-      <a class="hypestar-badge" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="128" height="22" loading="lazy" decoding="async" /></a>
-      <a class="fb-text" href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch">Sky Launch</a>
+      <a class="fb-icon" href="https://postyourbuildideas.com/launches/kidult-drop?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/kidult-drop.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="20" height="20" loading="lazy" decoding="async" /></a>
+      <a href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="93" height="20" loading="lazy" decoding="async" /></a>
+      <a class="hypestar-badge" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="117" height="20" loading="lazy" decoding="async" /></a>
+      <a href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch"><img class="fb-light" src="https://skylaun.ch/badge/skylaunch-badge-light.svg" alt="Featured on Sky Launch" width="74" height="20" loading="lazy" decoding="async" /><img class="fb-dark" src="https://skylaun.ch/badge/skylaunch-badge-dark.svg" alt="Featured on Sky Launch" width="74" height="20" loading="lazy" decoding="async" /></a>
     </div>
   </div>
 </div>
@@ -3733,6 +3799,27 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="modal-close" id="meCloseBtn" type="button">닫기</button>
     </div>
     <div id="meBody"></div>
+  </div>
+</div>
+
+<!-- 소비자 요구사항 게시판 (KD_REQ_BOARD_V1) -->
+<div class="modal-bg" id="reqModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>요청하기</h3>
+      <button class="modal-close" type="button" onclick="closeReqModal()">닫기</button>
+    </div>
+    <div id="reqBody"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="adminReqModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>들어온 요구사항</h3>
+      <button class="modal-close" type="button" onclick="closeAdminReq()">닫기</button>
+    </div>
+    <div id="adminReqBody"></div>
   </div>
 </div>
 
@@ -4198,7 +4285,9 @@ const ICONS = {
   doc: '<path d="M6.4 3.6h7l4.2 4.2v12.6H6.4z"/><path d="M13 3.8v4.4h4.4"/><path d="M9.2 12.4h5.6M9.2 15.8h5.6"/>',
   tag: '<path d="M4.4 12.6 12.6 4.4H20v7.4l-8.2 8.2z"/><circle cx="16.4" cy="7.6" r="1.2"/>',
   box: '<path d="M12 3.2 20 7.7v8.6L12 20.8 4 16.3V7.7z"/><path d="M4 7.7 12 12l8-4.3"/><path d="M12 12v8.8"/>',
-  card: '<rect x="7.4" y="4.6" width="9.2" height="14.8" rx="1.6" transform="rotate(-8 12 12)"/><rect x="8.6" y="5.6" width="9.2" height="14.8" rx="1.6"/><path d="M11 10.4h4.6M11 13.4h4.6"/>'
+  card: '<rect x="7.4" y="4.6" width="9.2" height="14.8" rx="1.6" transform="rotate(-8 12 12)"/><rect x="8.6" y="5.6" width="9.2" height="14.8" rx="1.6"/><path d="M11 10.4h4.6M11 13.4h4.6"/>',
+  bulb: '<path d="M9.3 17.2h5.4"/><path d="M10.3 20.2h3.4"/><path d="M12 3.2a6.1 6.1 0 0 1 3.7 10.9c-.5.4-.8.9-.8 1.5h-5.8c0-.6-.3-1.1-.8-1.5A6.1 6.1 0 0 1 12 3.2z"/>',
+  clipboard: '<rect x="6" y="4.6" width="12" height="15.8" rx="2"/><path d="M9.4 4.6V3.2h5.2v1.4"/><path d="M9.4 10h5.2M9.4 13.6h5.2"/>'
 };
 function icon(name, size, opts) {
   const filled = String(opts || "").indexOf("fill") >= 0;
@@ -7051,6 +7140,8 @@ window.renderMeBody = function() {
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()"><b>${alertN}</b><span>목표가</span></button>
     </div>
     <div class="me-list">
+      <div class="me-row"><span class="t-with-ico">${icon("bulb", 15)}카테고리·몰·개선 요청</span><button type="button" id="meReqBtn">요청하기</button></div>
+      ${(window.kdIsAdmin && window.kdIsAdmin()) ? `<div class="me-row"><span class="t-with-ico">${icon("clipboard", 15)}들어온 요구사항 <b class="me-req-new" id="meReqNew" hidden>0</b></span><button type="button" id="meAdminReqBtn">보기</button></div>` : ""}
       <div class="me-row"><span class="t-with-ico">${icon("swap", 15)}비교함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openCompareModal()">${compareIds.length}/2 보기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("bell", 15)}목표가 알림함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()">열기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("moon", 15)}다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
@@ -7058,6 +7149,11 @@ window.renderMeBody = function() {
     </div>
     <div class="foot-note" style="text-align:center;padding:0 4px;">찜·장바구니·목표가는 이 기기(브라우저)에 저장됩니다. 로그인하시면 계정에도 함께 저장됩니다.</div>
   `;
+  const rqBtn = document.getElementById("meReqBtn");
+  if (rqBtn) rqBtn.onclick = () => { document.getElementById("meModal").classList.remove("open"); window.openReqModal(); };
+  const arBtn = document.getElementById("meAdminReqBtn");
+  if (arBtn) arBtn.onclick = () => { document.getElementById("meModal").classList.remove("open"); window.openAdminReqModal(); };
+  if (window.kdCountNewRequests) window.kdCountNewRequests();
   const btn = document.getElementById("meAuthBtn");
   if (btn) btn.onclick = () => {
     document.getElementById("meModal").classList.remove("open");
@@ -8018,7 +8114,8 @@ window.openLegalModal = function(kind) {
       "1. 수집하는 개인정보: KIDULT DROP은 별도의 회원가입이나 로그인 없이 이용 가능하며, 이름·전화번호·이메일 등 개인식별정보를 서버에 수집·저장하지 않습니다. 방문 통계를 위해 브라우저에서 무작위로 만든 익명 세션 ID와 페이지 방문·검색어·제휴링크 클릭 기록만 집계하며, IP 주소는 저장하지 않습니다.\n\n" +
       "2. 브라우저 로컬 저장소(localStorage): 찜 목록, 장바구니, 비교함, 목표가 알림 설정, 다크/라이트 테마 설정, 익명 세션 ID는 이용자의 기기 브라우저 내에만 저장되며, 익명 세션 ID를 제외하면 외부 서버로 전송되지 않습니다.\n\n" +
       "3. 쿠키 및 분석 도구: 방문 통계를 위해 Google Analytics 4(측정 ID G-1B7Z01L1RX)를 사용하며, 이 과정에서 _ga 쿠키가 저장될 수 있습니다(IP 익명화 적용). 서비스 개선 및 맞춤형 광고(Google AdSense 등) 제공 과정에서 제3자 쿠키가 활용될 수 있으며, 이용자는 브라우저 설정에서 쿠키 저장을 거부할 수 있습니다.\n\n" +
-      "4. 개인정보 관련 문의: cookiewars051024@gmail.com";
+      "4. 소비자 요청 접수: 방문자가 '요청하기'에서 자발적으로 남긴 요청 내용과 선택 입력한 연락처는 요청 확인·반영 목적으로 Supabase 서버에 저장되며, 관리자 계정만 열람·상태 변경할 수 있습니다. 다른 방문자에게는 공개되지 않습니다.\n\n" +
+      "5. 개인정보 관련 문의: cookiewars051024@gmail.com";
   }
   document.getElementById("legalBg").classList.add("open");
 };
@@ -8413,7 +8510,318 @@ window.openLegalModal = function(kind) {
     bg.classList.add("open");
   };
 
+  window.kdIsMiniApp = function () { return isMiniApp; };
+  window.kdAdmin = {
+    token: function () { return sbToken; },
+    email: function () { return (window.sbUser && window.sbUser.email) ? String(window.sbUser.email).toLowerCase() : ""; },
+    fetch: sbFetch
+  };
+  window.kdIsAdmin = function () {
+    var e = window.kdAdmin.email();
+    return !!e && ["hseo1024051024@gmail.com", "cookiewars051024@gmail.com", "kakao_5222527198@kidultdrop.app"].indexOf(e) >= 0;
+  };
+
   initSession();
+})();
+</script>
+<script>
+/* 소비자 요구사항 게시판 (KD_REQ_BOARD_V1) */
+(function () {
+  "use strict";
+  var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
+  var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
+  var CATS = [
+    ["카테고리 추가", "🗂"],
+    ["쇼핑몰 추가", "🏬"],
+    ["오류·개선 제보", "🛠"],
+    ["기타", "💬"]
+  ];
+  var STATUSES = ["접수", "검토중", "반영완료"];
+  var WEB_URL = "https://kidultdrop.pages.dev/";
+  var form = { cat: "", busy: false };
+  var list = { items: null, filter: "전체", loading: false };
+
+  function $(id) { return document.getElementById(id); }
+  function esc2(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function isMini() { try { return !!(window.kdIsMiniApp && window.kdIsMiniApp()); } catch (e) { return false; } }
+  function token() { try { return (window.kdAdmin && window.kdAdmin.token()) || ""; } catch (e) { return ""; } }
+  function toast(m) { try { if (typeof showToast === "function") showToast(m); } catch (e) {} }
+  function paintIcons(root) { try { if (typeof hydrateIcons === "function") hydrateIcons(root); } catch (e) {} }
+
+  function kst(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var p = function (n) { return ("0" + n).slice(-2); };
+    var hm = p(k.getUTCHours()) + ":" + p(k.getUTCMinutes());
+    if (k.getUTCFullYear() === now.getUTCFullYear() && k.getUTCMonth() === now.getUTCMonth() && k.getUTCDate() === now.getUTCDate()) return "오늘 " + hm;
+    return (k.getUTCMonth() + 1) + "." + p(k.getUTCDate()) + " " + hm;
+  }
+
+  function pageUrl() {
+    try { return (location.origin + location.pathname + location.search).slice(0, 480); }
+    catch (e) { return ""; }
+  }
+
+  function openSheet(id) { var m = $(id); if (m) m.classList.add("open"); }
+  function closeSheet(id) { var m = $(id); if (m) m.classList.remove("open"); }
+
+  /* ---------------- 요청 작성 ---------------- */
+
+  window.openReqModal = function () {
+    form.cat = ""; form.busy = false;
+    if (isMini()) renderMiniNotice(); else renderForm();
+    openSheet("reqModal");
+  };
+  window.closeReqModal = function () {
+    closeSheet("reqModal");
+    setTimeout(function () { if (!$(("reqModal")) || !$("reqModal").classList.contains("open")) form.cat = ""; }, 60);
+  };
+
+  function renderMiniNotice() {
+    var b = $("reqBody"); if (!b) return;
+    b.innerHTML =
+      '<div class="rq-hero">' +
+        '<div class="rq-hero-ico"><span data-icon="bulb" data-size="18"></span></div>' +
+        '<div><b>이거 만들어 주세요</b><p>없는 카테고리, 아직 안 들어간 쇼핑몰, 불편한 점 무엇이든 남겨 주세요.</p></div>' +
+      '</div>' +
+      '<div class="rq-appbox">' +
+        '<b style="font-size:13.5px;">앱 화면에서는 전송이 잠겨 있어요</b>' +
+        '<p>보안 정책상 앱(미니앱) 화면은 외부 서버로 바로 보낼 수 없어요. 아래 웹 버전에서 남기면 똑같이 접수됩니다.</p>' +
+        '<a href="' + WEB_URL + '" target="_blank" rel="noopener">웹 버전에서 요청하기 ›</a>' +
+      '</div>';
+    paintIcons(b);
+  }
+
+  function renderForm() {
+    var b = $("reqBody"); if (!b) return;
+    b.innerHTML =
+      '<div class="rq-hero">' +
+        '<div class="rq-hero-ico"><span data-icon="bulb" data-size="18"></span></div>' +
+        '<div><b>이거 만들어 주세요</b><p>없는 카테고리, 아직 안 들어간 쇼핑몰, 불편한 점 무엇이든 남겨 주세요. 확인하고 바로 반영할게요.</p></div>' +
+      '</div>' +
+      '<div class="rq-label">유형</div>' +
+      '<div class="rq-cats" id="rqCats">' +
+        CATS.map(function (c) {
+          return '<button type="button" class="rq-cat" data-cat="' + esc2(c[0]) + '"><span class="rq-cat-emo">' + c[1] + '</span>' + esc2(c[0]) + '</button>';
+        }).join("") +
+      '</div>' +
+      '<div class="rq-label">내용 <span class="rq-opt">3자 이상</span></div>' +
+      '<textarea id="rqText" class="rq-text" maxlength="600" placeholder="예) ○○몰도 최저가 비교에 넣어 주세요 / 프라모델 카테고리도 따로 있었으면 해요"></textarea>' +
+      '<div class="rq-count"><span id="rqLen">0</span> / 600</div>' +
+      '<div class="rq-label">연락처 <span class="rq-opt">선택 · 반영되면 알려 드려요</span></div>' +
+      '<input id="rqContact" class="rq-input" type="text" maxlength="120" placeholder="이메일 또는 카카오톡 ID" autocomplete="off" />' +
+      '<div class="rq-err" id="rqErr"></div>' +
+      '<button type="button" class="rq-submit" id="rqSubmit" disabled>요청 보내기</button>' +
+      '<div class="rq-fine">남겨 주신 내용은 요청 확인과 반영 목적으로만 쓰고, 다른 방문자에게는 보이지 않습니다.</div>';
+    paintIcons(b);
+
+    var ta = $("rqText"), len = $("rqLen"), btn = $("rqSubmit"), err = $("rqErr");
+    function sync() {
+      if (!ta || !btn) return;
+      if (len) len.textContent = ta.value.length;
+      btn.disabled = form.busy || !form.cat || ta.value.trim().length < 3;
+    }
+    Array.prototype.forEach.call(b.querySelectorAll(".rq-cat"), function (el) {
+      el.addEventListener("click", function () {
+        form.cat = el.getAttribute("data-cat") || "";
+        Array.prototype.forEach.call(b.querySelectorAll(".rq-cat"), function (o) { o.classList.toggle("on", o === el); });
+        if (err) err.textContent = "";
+        sync();
+      });
+    });
+    if (ta) ta.addEventListener("input", sync);
+    if (btn) btn.addEventListener("click", async function () {
+      if (form.busy) return;
+      var text = (ta.value || "").trim();
+      if (!form.cat) { if (err) err.textContent = "유형을 하나 골라 주세요."; return; }
+      if (text.length < 3) { if (err) err.textContent = "내용을 3자 이상 적어 주세요."; return; }
+      if (err) err.textContent = "";
+      form.busy = true; btn.disabled = true; btn.textContent = "보내는 중…";
+      var contactEl = $("rqContact");
+      var payload = {
+        category: form.cat,
+        content: text,
+        contact: contactEl && contactEl.value.trim() ? contactEl.value.trim().slice(0, 120) : null,
+        page_url: pageUrl()
+      };
+      try {
+        var r = await fetch(SB_URL + "/rest/v1/user_requests", {
+          method: "POST",
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": "Bearer " + SB_KEY,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        });
+        if (r.status !== 200 && r.status !== 201 && r.status !== 204) {
+          var t = await r.text();
+          throw new Error("HTTP " + r.status + " " + String(t).slice(0, 100));
+        }
+        renderDone();
+      } catch (e) {
+        form.busy = false;
+        if (btn) { btn.disabled = false; btn.textContent = "요청 보내기"; }
+        if (isMini()) { renderMiniNotice(); return; }
+        if (err) err.textContent = "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
+      }
+    });
+  }
+
+  function renderDone() {
+    var b = $("reqBody"); if (!b) return;
+    b.innerHTML =
+      '<div class="rq-done">' +
+        '<div class="rq-done-ico"><span data-icon="check" data-size="28"></span></div>' +
+        '<h4>요청이 접수됐어요</h4>' +
+        '<p>보내주신 내용은 관리자에게 바로 전달됐어요.<br>확인하고 반영하면 앱에 적용됩니다.</p>' +
+        '<button type="button" class="rq-again" id="rqAgain">다른 요청 보내기</button>' +
+      '</div>';
+    paintIcons(b);
+    var ag = $("rqAgain");
+    if (ag) ag.onclick = function () { form.cat = ""; form.busy = false; renderForm(); };
+  }
+
+  /* ---------------- 관리자: 들어온 요청 ---------------- */
+
+  window.openAdminReqModal = function () {
+    openSheet("adminReqModal");
+    var b = $("adminReqBody");
+    if (b && !list.items) b.innerHTML = '<div class="ar-empty">불러오는 중…</div>';
+    refreshAdminReq();
+  };
+  window.closeAdminReq = function () { closeSheet("adminReqModal"); };
+
+  function adminErr(message) {
+    var b = $("adminReqBody");
+    if (!b) return;
+    b.innerHTML = '<div class="ar-empty">' + message + '</div>';
+  }
+
+  async function refreshAdminReq() {
+    var t = token();
+    if (!t) { adminErr("관리자 계정으로 로그인하면 요청이 보입니다."); return; }
+    if (list.loading) return;
+    list.loading = true;
+    try {
+      var r = await fetch(SB_URL + "/rest/v1/user_requests?select=id,created_at,category,content,contact,page_url,user_email,status&order=created_at.desc&limit=200", {
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + t, "Accept": "application/json" }
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      var rows = await r.json();
+      list.items = Array.isArray(rows) ? rows : [];
+      renderAdminList();
+    } catch (e) {
+      adminErr("목록을 불러오지 못했어요.<br><span style=\"font-size:11px;\">" + esc2(e.message) + "</span>");
+    } finally {
+      list.loading = false;
+    }
+  }
+
+  function renderAdminList() {
+    var b = $("adminReqBody");
+    if (!b || !list.items) return;
+    var items = list.items;
+    var c = { "접수": 0, "검토중": 0, "반영완료": 0 };
+    items.forEach(function (i) { if (c[i.status] != null) c[i.status]++; });
+    var filtered = list.filter === "전체" ? items : items.filter(function (i) { return i.status === list.filter; });
+
+    var h = '<div class="ar-counts">' +
+      '<div class="ar-count wait"><b>' + c["접수"] + '</b><span>접수</span></div>' +
+      '<div class="ar-count work"><b>' + c["검토중"] + '</b><span>검토중</span></div>' +
+      '<div class="ar-count done"><b>' + c["반영완료"] + '</b><span>반영완료</span></div>' +
+      '</div>';
+
+    h += '<div class="ar-filters">' + ["전체", "접수", "검토중", "반영완료"].map(function (f) {
+      return '<button type="button" data-filter="' + f + '" class="' + (list.filter === f ? "on" : "") + '">' + f + (f === "전체" ? " " + items.length : "") + '</button>';
+    }).join("") + '</div>';
+
+    if (!filtered.length) {
+      h += '<div class="ar-empty">' + (items.length ? "이 상태의 요청이 없습니다." : "아직 들어온 요청이 없어요.<br>방문자가 남긴 요청이 여기에 쌓입니다.") + '</div>';
+    } else {
+      h += '<div class="ar-list">' + filtered.map(function (it) {
+        var meta = "";
+        if (it.contact) meta += '<span class="ar-chip">☎ ' + esc2(it.contact) + '</span>';
+        if (it.page_url) meta += '<a class="ar-chip" href="' + esc2(it.page_url) + '" target="_blank" rel="noopener">↗ 페이지</a>';
+        if (it.user_email) meta += '<span class="ar-chip">' + esc2(it.user_email) + '</span>';
+        meta += '<span class="ar-chip">#' + esc2(it.id) + '</span>';
+        return '<div class="ar-item' + (it.status === "반영완료" ? " done" : "") + '">' +
+          '<div class="ar-head"><span class="ar-cat">' + esc2(it.category) + '</span><span class="ar-time">' + kst(it.created_at) + '</span></div>' +
+          '<div class="ar-text">' + esc2(it.content) + '</div>' +
+          '<div class="ar-meta">' + meta + '</div>' +
+          '<div class="ar-status">' + STATUSES.map(function (s) {
+            return '<button type="button" data-st="' + s + '" data-id="' + esc2(it.id) + '" class="' + (it.status === s ? "on" : "") + '">' + s + '</button>';
+          }).join("") + '</div>' +
+          '</div>';
+      }).join("") + '</div>';
+    }
+
+    h += '<div class="ar-tools"><span>최신순 · 최대 200건</span><button type="button" id="arRefresh">새로고침</button></div>';
+    b.innerHTML = h;
+  }
+
+  async function setStatus(id, status, btn) {
+    var t = token();
+    if (!t) { toast("관리자 로그인이 필요합니다"); return; }
+    if (btn && btn.getAttribute("data-busy") === "1") return;
+    if (btn) btn.setAttribute("data-busy", "1");
+    try {
+      var r = await fetch(SB_URL + "/rest/v1/user_requests?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: {
+          "apikey": SB_KEY,
+          "Authorization": "Bearer " + t,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({ status: status })
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (list.items) list.items.forEach(function (i) { if (String(i.id) === String(id)) i.status = status; });
+      renderAdminList();
+      toast("#" + id + " → " + status);
+      if (window.kdCountNewRequests) window.kdCountNewRequests();
+    } catch (e) {
+      if (btn) btn.removeAttribute("data-busy");
+      toast("상태를 바꾸지 못했어요 (" + e.message + ")");
+    }
+  }
+
+  window.kdCountNewRequests = async function () {
+    var el = $("meReqNew");
+    if (!el) return;
+    var t = token();
+    if (!t) return;
+    try {
+      var r = await fetch(SB_URL + "/rest/v1/user_requests?select=id&status=eq." + encodeURIComponent("접수"), {
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + t, "Prefer": "count=exact", "Range": "0-0" }
+      });
+      if (!r.ok) return;
+      var total = Number(String(r.headers.get("content-range") || "").split("/")[1]);
+      if (total > 0) { el.textContent = total > 99 ? "99+" : String(total); el.hidden = false; }
+      else { el.hidden = true; }
+    } catch (e) {}
+  };
+
+  function wireAdmin() {
+    var b = $("adminReqBody");
+    if (!b) return;
+    b.addEventListener("click", function (e) {
+      var st = e.target.closest("button[data-st]");
+      if (st) { setStatus(st.getAttribute("data-id"), st.getAttribute("data-st"), st); return; }
+      var f = e.target.closest("button[data-filter]");
+      if (f) { list.filter = f.getAttribute("data-filter"); renderAdminList(); return; }
+      if (e.target.closest("#arRefresh")) { refreshAdminReq(); }
+    });
+  }
+
+  wireAdmin();
 })();
 </script>
 </body>
