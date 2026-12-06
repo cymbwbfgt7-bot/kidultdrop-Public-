@@ -5232,12 +5232,13 @@ function usedStripHtml(g) {
   }
   const chips = Array.from(byPlat.values()).sort((a, b) => a.price - b.price);
   if (chips.length < 2) return "";
-  const cap = `${g.label ? `<b>${esc(g.label)}</b>` : ""}<i>${g.label ? "같은 상품 · " : "같은 상품 · "}${chips.length}곳 최저가 비교</i>`;
+  const best = chips.every(x => x.price === chips[0].price) ? null : chips[0];
+  const cap = `${g.label ? `<b>${esc(g.label)}</b>` : ""}<i>같은 상품 · ${chips.length}곳 ${best ? "최저가 비교" : "가격 비교"}</i>`;
   return `<div class="used-strip">
     <div class="used-strip-cap">${cap}</div>
     <div class="used-strip-chips">${chips.map(x => {
       const p = USED_PLATFORMS[x.platform] || { name: x.platform || "중고", full: "중고", cls: "plat-joongna" };
-      const isBest = x === chips[0];
+      const isBest = !!best && x === best;
       return `<a class="used-chip ${isBest ? "best" : ""}" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.title)}" aria-label="${esc(p.full)} ${fmt(x.price)}${isBest ? " 최저가" : ""}, 원문 열기">
         ${isBest ? `<span class="used-chip-best">최저</span>` : ""}
         <span class="used-chip-plat"><span class="used-dot ${p.cls}"></span>${esc(p.name)}</span>
@@ -5305,7 +5306,9 @@ function usedClass(x) {
 }
 
 function diversifyEntries(entries) {
-  const sorted = [...entries].sort((a, b) => (usedRecoScore(b.rep) - usedRecoScore(a.rep)) || (a.rep.price - b.rep.price));
+  const sorted = [...entries].sort((a, b) =>
+    ((usedRecoScore(b.rep) + (b.group ? 10 : 0)) - (usedRecoScore(a.rep) + (a.group ? 10 : 0))) || (a.rep.price - b.rep.price)
+  );
   const buckets = new Map([["lego", []], ["gpu", []], ["figure", []], ["console", []], ["etc", []]]);
   for (const e of sorted) buckets.get(usedClass(e.rep)).push(e);
   const out = [];
