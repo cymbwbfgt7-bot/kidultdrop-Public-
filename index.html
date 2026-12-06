@@ -2000,6 +2000,29 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-sum-min { font-size: 11.5px; margin-top: 2px; }
   .used-sum-sub { font-size: 8.5px; margin-top: 1px; }
 
+  /* 바텀시트: 열기/닫기 모두 부드럽게 */
+  .modal-bg {
+    display: flex; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+    animation: none;
+  }
+  .modal-bg.open { opacity: 1; visibility: visible; pointer-events: auto; animation: none; }
+  .modal-bg .modal { transform: translate3d(0, 28px, 0); transition: transform 0.32s var(--ease-spring); animation: none; }
+  .modal-bg.open .modal { transform: translate3d(0, 0, 0); animation: none; }
+
+  /* 하단 탭 아이콘 스프링 */
+  .nav-btn.active .nav-ico { animation: navPop 0.3s var(--ease-spring); }
+  @keyframes navPop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 70% { transform: scale(0.96); } 100% { transform: scale(1); } }
+
+  /* 검색 드롭다운 펼침/접힘 */
+  .search-drop {
+    display: block; opacity: 0; visibility: hidden; transform: translate3d(0, -6px, 0);
+    transition: opacity 0.2s ease, transform 0.24s var(--ease-spring), visibility 0.24s ease;
+    animation: none;
+  }
+  .search-drop.open { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0); }
+  .search-drop[hidden] { display: block; }
+
   /* 스켈레톤 */
   .skel-card { padding: 0; overflow: hidden; }
   .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
@@ -4668,11 +4691,13 @@ function renderSearchDrop() {
 function openSearchDrop() {
   renderSearchDrop();
   const d = document.getElementById("searchDrop");
-  if (d) d.hidden = false;
+  if (!d) return;
+  d.hidden = false;
+  requestAnimationFrame(() => d.classList.add("open"));
 }
 function closeSearchDrop() {
   const d = document.getElementById("searchDrop");
-  if (d) d.hidden = true;
+  if (d) d.classList.remove("open");
 }
 function runDropSearch(q) {
   const v = String(q || "").trim();
