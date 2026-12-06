@@ -3080,7 +3080,7 @@ function safePriceFields(it) {
   if (!low) low = now;
   let high = Number(it.high) || low;
   let avg = Number(it.avg) || 0;
-  const cap = low * 1.35;
+  const cap = low * 2.0;
   if (high > cap) high = low;
   if (!avg || avg > cap || avg < low) avg = Math.round((low + high) / 2);
   return { low, high: Math.max(high, low), avg };
@@ -3120,7 +3120,7 @@ function priceStats(it) {
   let excluded = n - working.length;
   if (working.length >= 4) {
     const med0 = medianOf(working);
-    const kept = working.filter(p => p <= med0 * 1.55);
+    const kept = working.filter(p => p <= med0 * 1.8);
     excluded += working.length - kept.length;
     working = kept;
   }
@@ -3139,7 +3139,7 @@ function discountInfo(it) {
     if (p >= 3 && p <= 60) return { pct: p, ref: median, base: "median", stats };
   }
   const orig = Number(it.orig) || 0;
-  if (orig > now && orig <= now * 1.6) {
+  if (orig > now && orig <= now * 2.0) {
     const p = Math.round((1 - now / orig) * 100);
     if (p >= 3 && p <= 60) return { pct: p, ref: orig, base: "orig", stats };
   }
@@ -5280,9 +5280,8 @@ function normalizeLiveItem(x, hint) {
   if (!Number(x.low) || Number(x.low) > now) x.low = now;
   if (!Number(x.avg)) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
   // 최저가의 1.5배를 넘는 고점·정가는 단종/웃돈 호가로 보고 지표에서 제외합니다.
-  if (Number(x.high) > now * 1.35) x.high = now;
-  // 정가(orig)는 에누리 고점을 그대로 쓰지 않습니다: 1.25배 고정 할인율이 생기지 않게 now로 둡니다.
-  if (x.isLive) x.orig = now;
+  if (Number(x.high) > now * 2.0) x.high = now;
+  if (Number(x.orig) > now * 2.0) x.orig = now;
   if (Number(x.avg) > now * 1.35 || Number(x.avg) < now) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
   if (!Array.isArray(x.history) || x.history.length < 3) x.history = [Number(x.high), Number(x.avg), now];
   // 카드 태그 줄이 길어지지 않게 브랜드명과 판매처 수만 남긴다.

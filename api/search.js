@@ -48,7 +48,7 @@ async function fromEnuri(q, page) {
       const low = Number(offers.lowPrice) || 0;
       const rawHigh = Number(offers.highPrice) || low;
       // 최저가의 1.35배를 넘는 고점은 단종·웃돈 호가로 보고 버립니다.
-      const high = rawHigh > low * 1.35 ? low : rawHigh;
+      const high = rawHigh > low * 2.0 ? low : rawHigh;
       const sku = String(it.sku || "");
       const title = clean(it.name);
       if (!title || !low) return null;
@@ -81,7 +81,7 @@ async function fromEnuri(q, page) {
           ["원본 카탈로그", it.url || target]
         ],
         now: low,
-        orig: low,
+        orig: high > low ? high : low,
         low,
         high: high > low ? high : low,
         avg: Math.round((low + (high > low ? high : low)) / 2),
