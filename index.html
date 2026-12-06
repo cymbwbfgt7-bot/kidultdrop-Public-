@@ -5422,7 +5422,8 @@ const USED_KIDULT_SIGNAL_RE = new RegExp(
     USED_CAT_TITLE_RE.decor.source,
     USED_CAT_TITLE_RE.tv.source,
     USED_CAT_TITLE_RE.game.source,
-    USED_CAT_TITLE_RE.card.source,
+    // 카드 카테고리는 '원피스(옷)' 같은 동음어가 많아 신호에서 뺍니다.
+    "포켓몬|유희왕|파니니|topps|tcg|트레이딩\\s*카드|부스터",
     "플레이모빌|브릭|블록|장난감|완구|키덜트|미니피규어|레고|반다이"
   ].join("|"),
   "i"
