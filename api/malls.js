@@ -1,0 +1,768 @@
+// 신규 국내 전문몰 39곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
+// - 플랫폼 공통 파서 5종(고도몰·메이크샵·아임웹·퍼스트몰·영카트) + 특화 파서(팰콘샵·미르TCG)
+// - 검색 의도에 맞는 관련 몰 최대 8곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 1,500ms + 120초 캐시)
+// - 상품 카드 목록 HTML만 파싱합니다. 상세 페이지는 부르지 않습니다.
+
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const MALL_TIMEOUT_MS = 1500;
+// 발굴 보고서 실측에서 1.5초를 넘긴 몰은 1차 호출에서 계속 누락되므로 2.2초까지 허용합니다.
+// (전체 요청은 에누리 4.5초 예산과 병렬로 돌아 10초 제한에 여유가 있습니다.)
+const SLOW_TIMEOUT_MS = 2200;
+const MEM_TTL = 120000;
+const MEM_FAIL_TTL = 60000;
+
+export const MALLS = [
+  // ── 레고·브릭 ──────────────────────────────────────────────
+  { key: "ohbrick", slow: 1, label: "오브릭", base: "https://ohbrick.com", plat: "imweb", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
+  { key: "brick79", label: "브릭79", base: "https://brick79.com", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
+  { key: "bricksharp", slow: 1, timeout: 2800, label: "브릭샾", base: "https://bricksharp.co.kr", plat: "makeshop", group: "lego", enc: "euc-kr", tail: "레고", cat: "lego", min: 3000 },
+  { key: "bricktogether", slow: 1, label: "브릭투게더", base: "https://bricktogether.co.kr", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
+  { key: "tubenstud", label: "튜브앤스터드", base: "https://tubenstud.com", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
+  { key: "brickcart", label: "브릭카트", base: "https://brickcart.co.kr", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
+
+  // ── 피규어·프라모델 ────────────────────────────────────────
+  { key: "114gundam", label: "114건담", base: "https://114gundam.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "건담·피규어", cat: "figure", min: 3000 },
+  { key: "hobbyyama", slow: 1, label: "하비야마", base: "https://hobbyyama.com", plat: "gnuboard", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "figuregallery", slow: 1, label: "피규어갤러리", base: "https://figuregallery.co.kr", plat: "makeshop", group: "figure", enc: "euc-kr", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "pigure", label: "피규어샵", base: "https://pigure.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "minimania", label: "미니마니아", base: "https://minimania.co.kr", plat: "makeshop", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+
+  // ── 취미(프라모델·RC·드론) ─────────────────────────────────
+  { key: "kidulthobby", slow: 1, label: "타미야몰", base: "https://kidult-hobby.co.kr", plat: "godo", group: "hobby", enc: "utf-8", tail: "프라모델·RC", cat: "figure", min: 3000 },
+  { key: "hobbyzon", label: "하비존", base: "https://hobbyzon.com", plat: "firstmall", group: "hobby", enc: "utf-8", tail: "프라모델·취미", cat: "figure", min: 3000 },
+  { key: "rcchamp", label: "알씨챔프", base: "https://rcchamp.co.kr", plat: "godo", group: "hobby", enc: "utf-8", tail: "프라모델·RC", cat: "figure", min: 3000 },
+  { key: "falconshop", assetBase: "https://falconshop.co.kr/shop/goods/", label: "팰콘샵", base: "https://falconshop.co.kr", plat: "falcon", group: "hobby", enc: "euc-kr", tail: "드론·RC", cat: "figure", min: 3000 },
+
+  // ── 다이캐스트·미니카 ──────────────────────────────────────
+  { key: "dreamwheels", slow: 1, label: "드림휠즈", base: "https://dreamwheels.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
+  { key: "twoeggcar", label: "투에그카", base: "https://twoeggcar.com", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
+  { key: "jigamaree", slow: 1, label: "지그마리", base: "https://jigamaree.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
+  { key: "pinomall", label: "피노몰", base: "http://pinomall.com", plat: "godo", group: "diecast", enc: "utf-8", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
+  { key: "toyfan", slow: 1, timeout: 3000, label: "토이팬", base: "http://toyfan.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
+
+  // ── 아크릴 케이스·장식장 ───────────────────────────────────
+  { key: "acrylmall", label: "아크릴몰", base: "https://acrylmall.com", plat: "godo", group: "case", enc: "utf-8", tail: "아크릴 케이스", cat: "figure", min: 3000 },
+  { key: "3pcase", label: "3P케이스", base: "https://3pcase.co.kr", plat: "makeshop", group: "case", enc: "euc-kr", tail: "아크릴 케이스", cat: "figure", min: 3000 },
+  { key: "joysign", label: "조이사인", base: "https://joysign.co.kr", plat: "godo", group: "case", enc: "utf-8", tail: "아크릴 케이스", cat: "figure", min: 3000 },
+
+  // ── 커스텀 키보드 ──────────────────────────────────────────
+  { key: "swagkey", slow: 1, label: "스웨그키", base: "https://swagkey.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
+  { key: "txkeyboard", label: "TX키보드", base: "https://txkeyboard.com", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
+  { key: "klcplayground", label: "KLC 플레이그라운드", base: "https://klc-playground.co.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
+
+  // ── 데스크테리어·모니터암 ──────────────────────────────────
+  { key: "camelmountmall", label: "카멜마운트", base: "https://camelmountmall.com", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
+  { key: "nsan", slow: 1, timeout: 3200, label: "엔산마운트", base: "https://nsan.co.kr", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
+
+  // ── 게이밍기어 ─────────────────────────────────────────────
+  { key: "ypgaminggear", label: "와이피게이밍기어", base: "https://ypgaminggear.com", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
+
+  // ── 게임·콘솔 타이틀 ───────────────────────────────────────
+  { key: "gamemol", label: "게임몰", base: "https://gamemol.co.kr", plat: "godo", group: "game", enc: "utf-8", tail: "게임 타이틀", cat: "game", min: 3000 },
+  { key: "ps4you", label: "플스포유", base: "https://ps4you.co.kr", plat: "godo", group: "game", enc: "utf-8", tail: "게임 타이틀", cat: "game", min: 3000 },
+
+  // ── 트레이딩 카드(TCG) ─────────────────────────────────────
+  { key: "cardmania2021", label: "카드매니아", base: "https://cardmania2021.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
+  { key: "hobbygamemall", label: "하비게임몰", base: "https://hobbygamemall.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
+  { key: "pokehit", slow: 1, timeout: 3500, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
+  { key: "raredroptcg", label: "레어드랍", base: "https://raredroptcg.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["원피스", "포켓몬"] },
+  { key: "adorenaline", label: "아드레날린코리아", base: "https://adorenaline.me", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
+  { key: "mirtcg", slow: 1, label: "미르TCG", base: "https://mirtcg.com", plat: "next", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
+  { key: "hobbykorea", label: "하비코리아", base: "https://hobbykorea.com", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["스포츠카드"] },
+  { key: "hobbykoreaglobal", label: "하비코리아 글로벌", base: "https://hobbykoreaglobal.com", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["스포츠카드"] }
+];
+
+const BY_KEY = new Map(MALLS.map((m) => [m.key, m]));
+
+// ── 공통 유틸 ───────────────────────────────────────────────
+function clean(s) {
+  return String(s == null ? "" : s)
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\u00a0/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function num(s) {
+  return Number(String(s || "").replace(/[^\d]/g, "")) || 0;
+}
+function absUrl(base, u) {
+  const s = String(u || "").trim();
+  if (!s) return "";
+  try {
+    // URL 생성자로 상대경로(../ 포함)와 프로토콜 상대경로를 한 번에 정규화합니다.
+    return new URL(s, base.endsWith("/") ? base : base + "/").href;
+  } catch (_) {
+    if (/^https?:\/\//i.test(s)) return s;
+    if (s.startsWith("//")) return "https:" + s;
+    return base.replace(/\/$/, "") + (s.startsWith("/") ? s : "/" + s);
+  }
+}
+function priceOf(txt) {
+  const t = clean(txt);
+  const m = t.match(/([\d][\d,]{2,})\s*원/) || t.match(/₩\s*([\d,]{3,})/);
+  return m ? num(m[1]) : 0;
+}
+function lastPriceOf(txt) {
+  const t = clean(txt);
+  const all = [...t.matchAll(/([\d][\d,]{2,})\s*원/g)];
+  return all.length ? num(all[all.length - 1][1]) : 0;
+}
+
+const ICON_IMG = /goods_icon|\/data\/icon\/|\/icon\/|prod_icons|icon_|logo|btn_|blank\.|noimage|spacer|pixel|banner|warehouse|preview/i;
+function normImg(base, u) {
+  let s = String(u || "").trim();
+  const nx = s.match(/[?&]url=([^&]+)/);
+  if (/\/_next\/image/.test(s) && nx) {
+    try {
+      s = decodeURIComponent(nx[1]);
+    } catch (_) {
+      /* URL 디코딩 실패 시 원본을 그대로 씁니다. */
+    }
+  }
+  if (!s || ICON_IMG.test(s)) return "";
+  const ok =
+    /\.(jpe?g|png|webp|gif|bmp)(\?|$)/i.test(s) ||
+    /\/(image|images|thumb|main|add\d|list|goods)\//i.test(s);
+  return ok ? absUrl(base, s) : "";
+}
+// 상품 카드의 이미지는 제목 앞에 오는 경우가 대부분이라 제목 직전 이미지를 우선합니다.
+// 고도몰 일부 스킨은 지연 로딩이라 src가 1x1 placeholder이고 data-original에 실제 주소가 있습니다.
+function imgUrls(tag) {
+  const out = [];
+  for (const attr of ["data-original", "data-src", "data-lazy", "data-echo", "src"]) {
+    const m = tag.match(new RegExp(`${attr}\\s*=\\s*["']([^"']+)["']`, "i"));
+    if (m) out.push(m[1]);
+  }
+  const ss = tag.match(/srcset\s*=\s*["']([^"']+)["']/i);
+  if (ss) {
+    const first = ss[1].split(",")[0].trim().split(/\s+/)[0];
+    if (first) out.push(first);
+  }
+  return out;
+}
+function imgBefore(html, from, to, base) {
+  const seg = html.slice(Math.max(0, from - 1000), to);
+  const tags = [...seg.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+  for (let i = tags.length - 1; i >= 0; i--) {
+    for (const u of imgUrls(tags[i])) {
+      const ok = normImg(base, u);
+      if (ok) return ok;
+    }
+  }
+  return "";
+}
+function imgAfter(html, from, base) {
+  const seg = html.slice(from, from + 1200);
+  for (const t of seg.matchAll(/<img\b[^>]*>/gi)) {
+    for (const u of imgUrls(t[0])) {
+      const ok = normImg(base, u);
+      if (ok) return ok;
+    }
+  }
+  return "";
+}
+
+const BAD_TITLE =
+  /^(신상품|인기상품|품절|상품이미지|상품 섬네일|미리보기|마일리지|예약상품|예약판매|best|new|이미지|no image|sold ?out)$/i;
+
+// 다음 상품 링크가 나오면 거기서 창을 끊어, 이웃 상품의 제목·가격이 섞이지 않게 합니다.
+function windowEnd(occ, k, maxLen) {
+  const uid = occ[k].uid;
+  const start = occ[k].i;
+  for (let n = k + 1; n < occ.length; n++) {
+    if (occ[n].uid !== uid) return Math.min(occ[n].i, start + maxLen);
+  }
+  return start + maxLen;
+}
+
+function cardTitle(win, res) {
+  for (const r of res) {
+    const t = win.match(r);
+    if (!t) continue;
+    const c = clean(t[1]);
+    if (c.length > 2 && !BAD_TITLE.test(c) && !/^(품절|sold ?out)$/i.test(c)) return { title: c, at: t.index };
+  }
+  return null;
+}
+
+// ── 플랫폼별 파서 ───────────────────────────────────────────
+// 고도몰(NHN커머스) — goodsNo= 링크. 스킨이 여러 가지라 제목/가격만 클래스로 찾습니다.
+function parseGodomall(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /goods_view\.php\?goodsNo=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (let k = 0; k < occ.length; k++) {
+    const { uid, i } = occ[k];
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, windowEnd(occ, k, 4400));
+    const hit = cardTitle(win, [
+      /<strong class=["']item_name["'][^>]*>([\s\S]{0,220}?)<\/strong>/i,
+      /<div class=["']goodsnm["'][^>]*>([\s\S]{0,260}?)<\/div>/i,
+      /<div class=["']txt["'][^>]*>[\s\S]{0,240}?<a[^>]*>\s*<strong[^>]*>([\s\S]{0,280}?)<\/strong>/i,
+      /class=["'][^"']*nde-c-goods__title[^"']*["'][^>]*>\s*<a[^>]*>([\s\S]{0,260}?)<\/a>/i
+    ]);
+    if (!hit) continue;
+    const after = win.slice(hit.at);
+    let price = 0;
+    for (const r of [
+      /class=["']item_price["'][^>]*>([\s\S]{0,260}?)<\/strong>/i,
+      /class=["']cost["'][^>]*>([\s\S]{0,180}?)<\/span>/i,
+      /data-goods-price=["']([\d.]+)["']/i,
+      /class=["'][^"']*nde-c-goods__price-sale[^"']*["'][^>]*>([\s\S]{0,120}?)<\/span>/i
+    ]) {
+      const p = after.match(r);
+      if (p) {
+        const v = priceOf(p[1]);
+        if (v) {
+          price = v;
+          break;
+        }
+      }
+    }
+    if (!price) price = priceOf(after);
+    if (!price) continue;
+    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title: hit.title, price, img, url: `${base}/goods/goods_view.php?goodsNo=${uid}` });
+  }
+  return out;
+}
+
+// 메이크샵 — shopdetail.html?branduid= 링크. 구형/신형 스킨 제목·가격 클래스가 다릅니다.
+function parseMakeshop(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /shopdetail\.html\?branduid=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (let k = 0; k < occ.length; k++) {
+    const { uid, i } = occ[k];
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, windowEnd(occ, k, 3200));
+    const hit = cardTitle(win, [
+      /class=["']?brandbrandname["']?[^>]*>([\s\S]{0,340}?)(?:<span class=["']?braddname|<\/font>|<\/a>)/i,
+      /class=["']prod_name["'][^>]*>\s*<a[^>]*>([\s\S]{0,260}?)<\/a>/i,
+      /class=["'][^"']*\b(?:prd-name|p_name)\b[^"']*["'][^>]*>\s*<a[^>]*>([\s\S]{0,260}?)<\/a>/i,
+      /class=["'][^"']*\bprd-name\b[^"']*["'][^>]*>[\s\S]{0,600}?<\/p>\s*([^<>]{2,230}?)\s*<\/p>/i,
+      /class=["'][^"']*\bprd-name\b[^"']*["'][^>]*>([\s\S]{0,500}?)<\/p>/i,
+      /class=["']dsc["'][^>]*>([\s\S]{0,260}?)<\/li>/i
+    ]);
+    if (!hit) continue;
+    const after = win.slice(hit.at);
+    let price = 0;
+    let p = after.match(/class=["']mk_price["'][^>]*>([\s\S]{0,90}?)(?:<\/span>|<\/b>)/i);
+    if (p) price = priceOf(p[1]);
+    if (!price) {
+      p = after.match(/class=["'][^"']*\b(?:prd-price|p_price)\b[^"']*["'][^>]*>([\s\S]{0,260}?)<\/(?:li|p|div)>/i);
+      if (p) price = lastPriceOf(p[1]);
+    }
+    if (!price) {
+      p = after.match(/class=["']prod_price["'][^>]*>([\s\S]{0,260}?)<\/div>/i);
+      if (p) price = priceOf(p[1]);
+    }
+    if (!price) {
+      p = after.match(/class=["']price["'][^>]*>([\s\S]{0,260}?)<\/(?:li|span)>/i);
+      if (p) price = priceOf(p[1]);
+    }
+    if (!price) price = priceOf(after);
+    if (!price) continue;
+    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title: hit.title, price, img, url: `${base}/shop/shopdetail.html?branduid=${uid}` });
+  }
+  return out;
+}
+
+// 아임웹 — ?idx= 링크. 상세 주소가 카테고리 경로(/1655/?idx=…)라 링크 href를 그대로 씁니다.
+const IMWEB_EMPTY = /sw2-empty-title["'][^>]*>\s*검색어와\s*일치하는\s*결과를\s*찾지\s*못/;
+function parseImweb(html, base, asset) {
+  // 검색 결과가 없을 때 추천 상품 목록을 대신 보여 주는 스킨이 있어, 그 경우엔 결과 없음으로 처리합니다.
+  if (IMWEB_EMPTY.test(html)) return [];
+  const out = [];
+  const seen = new Set();
+  const re = /href=["']([^"']*?\?idx=(\d+)[^"']*)["']/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[2], i: m.index, href: m[1] });
+  for (const { uid, i, href } of occ) {
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, i + 2200);
+    const hit = cardTitle(win, [
+      /class=["']sw2-card-name["'][^>]*>([\s\S]{0,260}?)<\/a>/i,
+      /class=["'][^"']*\btext-bold\b[^"']*["'][^>]*>([\s\S]{0,260}?)<\/div>/i,
+      /<h2[^>]*>([\s\S]{0,260}?)<\/h2>/i
+    ]);
+    if (!hit) continue;
+    const after = win.slice(hit.at);
+    let price = 0;
+    for (const r of [
+      /class=["']sw2-card-pay["'][^>]*>([\s\S]{0,60}?)<\/span>/i,
+      /class=["'][^"']*prod_pay[^"']*["'][^>]*>([\s\S]{0,60}?)<\/span>/i,
+      /class=["'][^"']*\bpay\b[^"']*["'][^>]*>([\s\S]{0,120}?)<\/p>/i,
+      /class=["']sale_price["'][^>]*>([\s\S]{0,90}?)<\/p>/i
+    ]) {
+      const p = after.match(r);
+      if (p) {
+        const v = priceOf(p[1]);
+        if (v) {
+          price = v;
+          break;
+        }
+      }
+    }
+    if (!price) price = priceOf(after);
+    if (!price) continue;
+    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title: hit.title, price, img, url: absUrl(base, href) });
+  }
+  return out;
+}
+
+// 영카트(그누보드) — 하비야마. /shop/item.php?it_id=
+function parseGnuboard(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /shop\/item\.php\?it_id=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (const { uid, i } of occ) {
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, i + 2200);
+    const hit = cardTitle(win, [/class=["']product-name["'][^>]*>\s*<a[^>]*>([\s\S]{0,260}?)<\/a>/i]);
+    if (!hit) continue;
+    const after = win.slice(hit.at);
+    let price = 0;
+    const p = after.match(/class=["']title-price["'][^>]*>\s*<span>\s*([\d,]{3,12})\s*원/i);
+    if (p) price = num(p[1]);
+    if (!price) {
+      const q = after.match(/class=["']title-price["'][^>]*>([\s\S]{0,140}?)<\/span>/i);
+      if (q) price = priceOf(q[1]);
+    }
+    if (!price) price = priceOf(after);
+    if (!price) continue;
+    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title: hit.title, price, img, url: `${base}/shop/item.php?it_id=${uid}` });
+  }
+  return out;
+}
+
+// 퍼스트몰 — 하비존. /goods/view?no=
+function parseFirstmall(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /goods\/view\?no=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (const { uid, i } of occ) {
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, i + 2200);
+    const hit = cardTitle(win, [
+      /href=["'][^"']*goods\/view\?no=\d+["'][^>]*>\s*<span[^>]*>([\s\S]{0,260}?)<\/span>/i
+    ]);
+    if (!hit) continue;
+    const after = win.slice(hit.at);
+    let price = 0;
+    const p = after.match(/<span[^>]*>\s*([\d,]{3,12})\s*원\s*<\/span>/i);
+    if (p) price = num(p[1]);
+    if (!price) price = priceOf(after);
+    if (!price) continue;
+    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title: hit.title, price, img, url: `${base}/goods/view?no=${uid}` });
+  }
+  return out;
+}
+
+// 팰콘샵 — 자체몰(이카운트 호스팅, EUC-KR). 검색 URL에 searched=Y&skey=all 필수.
+function parseFalcon(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /goods_view\.php\?goodsno=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (const { uid, i } of occ) {
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, i + 2400);
+    const hit = cardTitle(win, [/class=["']goods-name-text["'][^>]*>([\s\S]{0,300}?)<\/span>/i]);
+    if (!hit) continue;
+    const after = win.slice(hit.at);
+    let price = 0;
+    const p = after.match(/<b[^>]*class=["']txt-price["'][^>]*>([\d,]{3,12})원/i);
+    if (p) price = num(p[1]);
+    if (!price) price = priceOf(after); // <del>/<strike> 정가 다음에 오는 판매가
+    if (!price) continue;
+    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title: hit.title, price, img, url: `${base}/shop/goods/goods_view.php?goodsno=${uid}` });
+  }
+  return out;
+}
+
+// 미르TCG — Next.js SSR 상품 카드(/ko/products/slug, ₩ 가격, next/image 프록시)
+function parseNextCard(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /\/ko\/products\/([a-z0-9][a-z0-9-]{2,})/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (const { uid, i } of occ) {
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, i + 2200);
+    const hit = cardTitle(win, [
+      /<h2[^>]*>([\s\S]{0,400}?)<\/h2>/i,
+      /alt=["']([^"']{3,300})["']/i
+    ]);
+    if (!hit) continue;
+    const after = win.slice(hit.at);
+    const p = after.match(/₩\s*([\d,]{3,})/);
+    if (!p) continue;
+    const price = num(p[1]);
+    if (!price) continue;
+    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title: hit.title, price, img, url: `${base}/ko/products/${uid}` });
+  }
+  return out;
+}
+
+const PARSERS = {
+  godo: parseGodomall,
+  makeshop: parseMakeshop,
+  imweb: parseImweb,
+  gnuboard: parseGnuboard,
+  firstmall: parseFirstmall,
+  falcon: parseFalcon,
+  next: parseNextCard
+};
+
+function searchUrl(mall, q) {
+  const e = encodeURIComponent(q);
+  switch (mall.plat) {
+    case "godo":
+      return `${mall.base}/goods/goods_search.php?keyword=${e}`;
+    case "makeshop":
+      return `${mall.base}/shop/shopbrand.html?search=${e}`;
+    case "imweb":
+      return `${mall.base}/search?keyword=${e}`;
+    case "gnuboard":
+      return `${mall.base}/shop/search.php?q=${e}`;
+    case "firstmall":
+      return `${mall.base}/goods/search?search_text=${e}`;
+    case "falcon":
+      return `${mall.base}/shop/goods/goods_search.php?sword=${e}&searched=Y&skey=all`;
+    case "next":
+      return `${mall.base}/ko/search?q=${e}`;
+    default:
+      return `${mall.base}/search?keyword=${e}`;
+  }
+}
+
+async function fetchText(url, timeoutMs, enc) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, {
+      headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8" },
+      redirect: "follow",
+      signal: ctrl.signal
+    });
+    if (!r.ok) throw new Error(`upstream_${r.status}`);
+    const buf = await r.arrayBuffer();
+    const encoding = !enc || enc === "utf-8" ? "utf-8" : "euc-kr";
+    try {
+      return new TextDecoder(encoding).decode(buf);
+    } catch (_) {
+      return new TextDecoder("utf-8").decode(buf);
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 몰별 120초 인메모리 캐시 (실패는 60초만 기억해 같은 인스턴스에서 반복 호출을 막습니다)
+const MEM = new Map();
+function cacheGet(key) {
+  const hit = MEM.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.t > hit.ttl) {
+    MEM.delete(key);
+    return null;
+  }
+  return hit.items;
+}
+function cacheSet(key, items, failed) {
+  if (MEM.size > 800) MEM.clear();
+  MEM.set(key, { t: Date.now(), items, ttl: failed ? MEM_FAIL_TTL : MEM_TTL });
+}
+
+function mallItem(mall, o) {
+  const title = o.title;
+  const badges = [];
+  if (/^\s*\[?(?:일본판|북미판|해외)\]?/.test(title)) badges.push("해외");
+  else if (/^\s*\[?(?:예약|예약판매|출시예정)/.test(title)) badges.push("예약");
+  if (/품절|sold ?out/i.test(o.soldout || "")) badges.push("품절");
+  return {
+    id: `mn-${mall.key}-${o.uid}`,
+    cat: mall.cat,
+    sub: "",
+    catLabel: `${mall.label} · ${mall.tail}`,
+    code: String(o.uid).slice(-6),
+    tag: "",
+    badges: Array.from(new Set(badges)).slice(0, 2),
+    title,
+    thumbUrl: o.img,
+    release: mall.label,
+    summary: `${mall.label} 실시간 판매가`,
+    specs: [
+      ["판매처", mall.label],
+      ["가격", `${o.price.toLocaleString("ko-KR")}원`],
+      ["상품 페이지", o.url]
+    ],
+    now: o.price,
+    orig: o.price,
+    low: o.price,
+    high: o.price,
+    avg: o.price,
+    hot: false,
+    history: [o.price, o.price, o.price],
+    url: o.url,
+    malls: [{ name: mall.label, price: o.price, url: o.url }],
+    source: mall.key
+  };
+}
+
+async function fetchMall(mall, keyword) {
+  const ck = `${mall.key}|${keyword}`;
+  const cached = cacheGet(ck);
+  if (cached) return cached;
+  try {
+    const timeoutMs = mall.timeout || (mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
+    const html = await fetchText(searchUrl(mall, keyword), timeoutMs, mall.enc);
+    const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base) || [];
+    const items = raw
+      .filter((x) => x.title && x.price >= (mall.min || 0) && x.img)
+      .slice(0, 20)
+      .map((x) => mallItem(mall, x));
+    cacheSet(ck, items, false);
+    return items;
+  } catch (err) {
+    cacheSet(ck, [], true);
+    throw err;
+  }
+}
+
+// ── 검색 의도 → 관련 몰 선별 ────────────────────────────────
+const GROUPS = {
+  lego: MALLS.filter((m) => m.group === "lego"),
+  figure: MALLS.filter((m) => m.group === "figure"),
+  hobby: MALLS.filter((m) => m.group === "hobby"),
+  diecast: MALLS.filter((m) => m.group === "diecast"),
+  case: MALLS.filter((m) => m.group === "case"),
+  keyboard: MALLS.filter((m) => m.group === "keyboard"),
+  desk: MALLS.filter((m) => m.group === "desk"),
+  gear: MALLS.filter((m) => m.group === "gear"),
+  game: MALLS.filter((m) => m.group === "game"),
+  card: MALLS.filter((m) => m.group === "card")
+};
+
+const RE = {
+  // 레고 테마명은 레고 전문몰 검색에 그대로 잘 먹습니다.
+  lego: /레고|lego|브릭|brick|미피|미니피규어|스타워즈|해리\s*포터|닌자고|테크닉|아이콘|아이디어스|스피드\s*챔피언|마인크래프트|슈퍼\s*마리오|배트맨/i,
+  card: /포켓몬|유희왕|원피스\s*카드|파니니|탑스|topps|트레이딩\s*카드|\bTCG\b|부스터|카드\s*게임|스포츠\s*카드/i,
+  figure: /피규어|프라모델|프라\b|건프라|건담|넨도로이드|피그마|핫토이|반다이|반프레스토|초합금|아트토이|로봇혼|피규어라이즈|가면라이더|원피스|나루토|주술|귀멸|진격|체인소|최애|미쿠|원신|블루\s*아카이브|스타워즈|마블|어벤져스|배트맨|디씨|해리\s*포터|반지의\s*제왕|드래곤볼|스파이더맨|트랜스포머|니케|리제로|홀로라이브|우마무스메|프리렌/i,
+  hobby: /프라모델|RC|드론|타미야|미니\s*4WD|취미|하비/i,
+  diecast: /다이캐스트|미니카|토미카|모형차|자동차|1\s*[:/]\s*(?:18|24|43|64)|스카이라인|포르쉐|람보르기니|페라리|벤츠|BMW|제네시스|아이오닉/i,
+  case: /아크릴|케이스|장식장|진열장|피규어\s*장|쇼케이스|보관함/i,
+  keyboard: /키보드|키캡|스테빌|보강판|하우징|스위치\s*팩|축\s*교체|윤활/i,
+  desk: /모니터\s*암|모니터암|모니터\s*거치대|데스크\s*매트|데스크\s*패드|데스크\s*조명|케이블\s*정리/i,
+  gear: /마우스|마우스피트|게이밍|헤드셋|이어폰|패드|의자/i,
+  game: /게임|타이틀|PS5|PS4|플스|플레이스테이션|닌텐도|스위치|스팀|한글판|XBOX/i
+};
+
+function groupOrder(q, cat) {
+  const t = String(q || "");
+  const order = [];
+  const push = (g) => {
+    if (g && !order.includes(g)) order.push(g);
+  };
+  switch (cat) {
+    case "lego":
+      push("lego");
+      break;
+    case "figure":
+      if (RE.diecast.test(t)) push("diecast");
+      push("figure");
+      push("hobby");
+      break;
+    case "card":
+      push("card");
+      break;
+    case "pc":
+      if (RE.keyboard.test(t)) push("keyboard");
+      if (RE.gear.test(t)) push("gear");
+      if (RE.desk.test(t)) push("desk");
+      if (RE.case.test(t)) push("case");
+      if (!order.length) {
+        push("keyboard");
+        push("gear");
+        push("desk");
+      }
+      break;
+    case "decor":
+      if (RE.case.test(t)) push("case");
+      if (RE.keyboard.test(t)) push("keyboard");
+      push("desk");
+      break;
+    case "game":
+      push("game");
+      break;
+    case "tablet":
+    case "tv":
+      break;
+    default:
+      break;
+  }
+  // 앱에서 카테고리를 이미 고른 경우(레고·피규어·카드 등)에는 그 분야 몰만 부릅니다.
+  const fixedCat = ["lego", "figure", "card", "pc", "decor", "game"].includes(cat);
+  if (!fixedCat) {
+    if (RE.card.test(t)) push("card");
+    if (RE.lego.test(t)) push("lego");
+    if (RE.case.test(t)) push("case");
+    if (RE.keyboard.test(t)) push("keyboard");
+    if (RE.desk.test(t)) push("desk");
+    if (RE.gear.test(t)) push("gear");
+    if (RE.diecast.test(t)) push("diecast");
+    if (RE.figure.test(t)) push("figure");
+    if (RE.hobby.test(t)) push("hobby");
+    if (RE.game.test(t)) push("game");
+  }
+  return order;
+}
+
+// 카드 탭은 세부 키워드에 맞는 몰을 앞세웁니다 (예: 파니니·탑스 → 스포츠카드 총판 2곳).
+function orderCardMalls(q) {
+  const t = String(q || "");
+  const sports = /파니니|탑스|topps|스포츠|NBA|MLB|NFL|UFC|F1|축구|야구/i.test(t);
+  const one = /원피스/i.test(t);
+  const ygo = /유희왕/i.test(t);
+  const list = GROUPS.card.slice();
+  const score = (m) => {
+    if (sports) return /스포츠카드/.test((m.tags || []).join(" ")) ? 2 : 0;
+    if (one) return (m.tags || []).includes("원피스") ? 2 : 0;
+    if (ygo) return (m.tags || []).includes("유희왕") ? 2 : 0;
+    return (m.tags || []).includes("포켓몬") ? 2 : 0;
+  };
+  return list.sort((a, b) => score(b) - score(a));
+}
+
+// 그룹을 번갈아 뽑아 한쪽 분야에 몰리지 않게 최대 8곳을 고릅니다.
+export function selectMalls(q, cat) {
+  const order = groupOrder(q, cat);
+  if (!order.length) return [];
+  const pools = order.map((g) => (g === "card" ? orderCardMalls(q) : (GROUPS[g] || []).slice()));
+  const picked = [];
+  const seen = new Set();
+  for (let round = 0; round < 8 && picked.length < 8; round++) {
+    let added = false;
+    for (const pool of pools) {
+      if (picked.length >= 8) break;
+      const m = pool[round];
+      if (!m || seen.has(m.key)) continue;
+      seen.add(m.key);
+      picked.push(m);
+      added = true;
+    }
+    if (!added) break;
+  }
+  return picked;
+}
+
+// 검색어 정규화: 전문몰은 수식어가 붙으면 적중률이 떨어져 카테고리 단어를 덜어냅니다.
+// (예: '포켓몬 카드' → '포켓몬', '커스텀 키보드' → '키보드', '아크릴 케이스' → '케이스')
+function mallKeyword(mall, q) {
+  let t = String(q || "");
+  if (mall.group === "card") t = t.replace(/트레이딩|카드\s*게임|카드|TCG/gi, " ");
+  else if (mall.group === "figure") t = t.replace(/피규어|프라모델|건프라|넨도로이드|프라(?=\s|$)/g, " ");
+  else if (mall.group === "keyboard") t = t.replace(/커스텀/g, " ");
+  else if (mall.group === "case") t = t.replace(/아크릴/g, " ");
+  t = t.replace(/\s+/g, " ").trim();
+  return t.length >= 2 ? t : String(q || "").trim();
+}
+
+async function collectMallKeywords(mall, keywords) {
+  const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
+  const settled = await Promise.allSettled(list.map((kw) => fetchMall(mall, kw)));
+  const out = [];
+  const seen = new Set();
+  for (const r of settled) {
+    if (r.status !== "fulfilled" || !Array.isArray(r.value)) continue;
+    for (const it of r.value) {
+      if (!it || seen.has(it.id)) continue;
+      seen.add(it.id);
+      out.push(it);
+    }
+  }
+  return out;
+}
+
+// ── 진입점 ──────────────────────────────────────────────────
+// q: 사용자 검색어, cat: 앱의 활성 카테고리, page: 1일 때만 전문몰을 호출합니다.
+export async function searchMalls({ q, cat, page }) {
+  const picked = selectMalls(q, cat);
+  const sources = {};
+  const results = {};
+  if (!picked.length) return { items: [], sources };
+  // 1페이지에서만 전문몰을 호출합니다(2페이지부터는 같은 목록이라 중복 호출을 막습니다).
+  if (page !== 1) return { items: [], sources };
+
+  const perMall = new Map(picked.map((m) => [m.key, mallKeyword(m, q)]));
+  await Promise.allSettled(
+    picked.map(async (mall) => {
+      try {
+        const items = await collectMallKeywords(mall, [perMall.get(mall.key) || q]);
+        results[mall.key] = items;
+        sources[mall.key] = { ok: true, count: items.length, mall: mall.label };
+      } catch (err) {
+        results[mall.key] = [];
+        sources[mall.key] = {
+          ok: false,
+          count: 0,
+          mall: mall.label,
+          error: String((err && err.message) || err).slice(0, 100)
+        };
+      }
+    })
+  );
+
+  // 선택한 몰 순서를 유지해 카드 노출 순서를 안정화합니다.
+  const items = [];
+  for (const mall of picked) {
+    const list = results[mall.key];
+    if (Array.isArray(list)) for (const x of list) items.push(x);
+  }
+  return { items, sources };
+}

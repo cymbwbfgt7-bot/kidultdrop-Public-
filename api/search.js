@@ -1,4 +1,5 @@
 import { toAffiliateUrl } from "./_affiliate.js";
+import { searchMalls } from "./malls.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -515,6 +516,13 @@ export default async function handler(req, res) {
   };
 
   add("enuri", () => fromEnuri(q, page));
+  // 신규 전문몰 39곳(레고·피규어·다이캐스트·케이스·키보드·데스크·게임·카드) — 의도에 맞는 최대 8곳만 병렬 호출
+  add("malls", () =>
+    searchMalls({ q, cat, page }).then((r) => {
+      for (const [k, v] of Object.entries(r.sources || {})) sources[k] = v;
+      return r.items;
+    })
+  );
   if (wantLegoMall) {
     add("brickwiz", () => collectMall(legoKeywords, fromBrickwiz));
   } else {
@@ -534,9 +542,13 @@ export default async function handler(req, res) {
 
   await Promise.allSettled(tasks);
 
-  const order = wantLegoMall
-    ? ["brickwiz", "figurefarm", "gundamall", "figuremall", "figurebang", "enuri"]
-    : ["figurefarm", "gundamall", "figuremall", "figurebang", "enuri"];
+  // 카드 탭은 카드 전문몰(TCG)을 앞세우고, 그 외에는 기존 전문몰 다음에 신규 몰을 붙입니다.
+  const order =
+    cat === "card"
+      ? ["malls", "figurefarm", "gundamall", "figuremall", "figurebang", "enuri"]
+      : wantLegoMall
+      ? ["brickwiz", "figurefarm", "gundamall", "figuremall", "figurebang", "malls", "enuri"]
+      : ["figurefarm", "gundamall", "figuremall", "figurebang", "malls", "enuri"];
   const pooled = [];
   for (const key of order) {
     const list = results[key];
