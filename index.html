@@ -1959,6 +1959,47 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .nav-btn { transition: color 0.2s ease, transform 0.18s var(--ease-spring); }
   .nav-btn:active { transform: scale(0.96); }
 
+  /* 검색 드롭다운 */
+  .search-box { position: relative; flex: 1; min-width: 0; }
+  .search-drop {
+    position: absolute; top: calc(100% + 7px); left: 0; right: 0; z-index: 70;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
+    padding: 11px 12px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+    animation: viewIn 0.22s var(--ease-spring); max-height: 62vh; overflow-y: auto;
+    text-align: left;
+  }
+  .search-drop[hidden] { display: none; }
+  .sd-sec + .sd-sec { margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .sd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 800; margin-bottom: 7px; }
+  .sd-head button { border: none; background: none; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; padding: 0; font-family: inherit; }
+  .sd-sub { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+  .sd-recent { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sd-recent .sd-empty { font-size: 10.5px; color: var(--muted); }
+  .sd-chip { display: inline-flex; align-items: center; gap: 3px; background: var(--surface-2); border-radius: 999px; padding: 5px 5px 5px 10px; font-size: 11px; font-weight: 700; color: var(--text); border: 1px solid transparent; }
+  .sd-chip .sd-txt { border: none; background: none; color: inherit; font: inherit; padding: 0; cursor: pointer; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sd-chip .sd-del { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 12px; line-height: 1; padding: 0 2px; }
+  .sd-rank { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+  .sd-rank li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .sd-rank button { border: none; background: none; color: var(--text); font: inherit; font-size: 11.5px; font-weight: 600; text-align: left; padding: 4px 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sd-rank .num { flex: 0 0 14px; font-family: "JetBrains Mono", monospace; font-size: 10.5px; font-weight: 800; color: var(--muted); text-align: right; }
+  .sd-rank li.top3 .num { color: var(--accent); }
+  .sd-rank li.top3 button { font-weight: 800; color: var(--accent); }
+  @media (max-width: 560px) { .sd-rank { grid-template-columns: 1fr 1fr; gap: 1px 8px; } .sd-rank button { font-size: 11px; } }
+
+  /* 중고 탭 컴팩트 레이아웃 */
+  .used-bar { padding: 9px 10px; gap: 7px; margin-bottom: 9px; border-radius: 14px; }
+  .used-top { gap: 6px; }
+  .used-plat { padding: 5px 9px; font-size: 10.5px; }
+  .used-sort { padding: 6px 5px; font-size: 10.5px; }
+  .used-keywords:empty { display: none; }
+  .used-sum-title { margin-bottom: 5px; font-size: 11.5px; }
+  .used-sum-title span { font-size: 9.5px; }
+  .used-sum-grid { gap: 4px; }
+  .used-sum-cell { padding: 7px; border-radius: 10px; }
+  .used-sum-name { font-size: 9px; }
+  .used-sum-min { font-size: 11.5px; margin-top: 2px; }
+  .used-sum-sub { font-size: 8.5px; margin-top: 1px; }
+
   /* 스켈레톤 */
   .skel-card { padding: 0; overflow: hidden; }
   .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
@@ -1986,8 +2027,18 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </header>
 
   <div class="head-search-row">
-    <div class="search-box">
-      <input id="q" type="search" placeholder="레고 · 컴퓨터 · 피규어 최저가 검색" aria-label="레고 · 컴퓨터 · 피규어 최저가 검색" />
+    <div class="search-box" id="searchBox">
+      <input id="q" type="search" placeholder="레고 · 컴퓨터 · 피규어 최저가 검색" aria-label="레고 · 컴퓨터 · 피규어 최저가 검색" autocomplete="off" />
+      <div class="search-drop" id="searchDrop" hidden>
+        <div class="sd-sec">
+          <div class="sd-head"><span>최근 검색어</span><button id="sdClearAll" type="button">전체 삭제</button></div>
+          <div class="sd-recent" id="sdRecent"></div>
+        </div>
+        <div class="sd-sec">
+          <div class="sd-head"><span>인기 검색어 랭킹</span><span class="sd-sub">추천 키워드</span></div>
+          <ol class="sd-rank" id="sdRank"></ol>
+        </div>
+      </div>
     </div>
     <button id="searchGoBtn" class="search-go" type="button" aria-label="검색"><span data-icon="search" data-size="18"></span></button>
     <input type="hidden" id="sort" value="pop" />
@@ -2988,7 +3039,8 @@ function isUsedNoise(title) {
 // 카테고리별 추가 노이즈(에어팟은 "본체"가 충전 케이스 단품을 뜻하는 경우가 많음)
 const USED_CAT_EXTRA_NOISE = {
   apple: /본체|왼쪽|오른쪽|한쪽|케이스|미니백|가방|파우치|철가루|실리콘|이어팁|이어\s*팁/i,
-  console: /본체만|패드만|독만|조이콘만|게임팩만|박스만/i,
+  game: /본체만|패드만|독만|조이콘만|게임팩만|박스만/i,
+  tablet: /케이스|필름|보호필름|펜슬만|키보드만/i,
   pc: /본체만|케이스|쿨러만|팬만|브라켓|케이블/i,
   figure: FIGURE_NOISE_RE
 };
@@ -3263,19 +3315,18 @@ const USED_PLATFORMS = {
   joongna: { name: "중고나라", full: "중고나라", cls: "plat-joongna" },
   bunjang: { name: "번개장터", full: "번개장터", cls: "plat-bunjang" }
 };
-const USED_CATS = [
-  { key: "all", label: "전체", q: ["레고", "피규어", "닌텐도"] },
-  { key: "lego", label: "레고", q: ["레고"], match: /레고|lego/i },
-  { key: "figure", label: "피규어·프라", q: ["피규어"], match: /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|피그마|핫토이/i },
-  { key: "pc", label: "그래픽카드·PC", q: ["그래픽카드"], match: /그래픽카드|지포스|rtx|라데온|gtx|cpu|라이젠|인텔|메인보드|\b램\b|ddr|ssd|nvme|파워|쿨러|컴퓨터|본체/i },
-  { key: "console", label: "닌텐도·플스", q: ["닌텐도 스위치"], match: /닌텐도|스위치|플스|플레이스테이션|ps[45]|xbox|조이콘|프로콘|듀얼센스|게임팩|타이틀/i },
-  { key: "apple", label: "에어팟·애플", q: ["에어팟"], match: /에어팟|airpods|아이폰|iphone|아이패드|ipad|애플워치|apple\s*watch|맥북|macbook|에어태그|airtag/i },
-  { key: "pokemon", label: "포켓몬·닌텐도팩", q: ["포켓몬 카드"], match: /포켓몬|pokemon|카드|tcg|부스터|스칼렛|바이올렛/i },
-  { key: "monitor", label: "모니터·주변기기", q: ["모니터"], match: /모니터|키보드|마우스|헤드셋|스피커|모니터암|거치대|공유기|허브|충전기/i }
-];
-const USED_CAT_MAP = Object.fromEntries(USED_CATS.map(c => [c.key, c]));
+const CHIP_LABEL = { hot: "최저가", lego: "레고", pc: "컴퓨터", figure: "피규어", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임" };
+const USED_CAT_TITLE_RE = {
+  lego: /레고|lego/i,
+  pc: /그래픽카드|지포스|rtx|라데온|gtx|cpu|라이젠|인텔|메인보드|\b램\b|ddr|ssd|nvme|파워|쿨러|컴퓨터|본체/i,
+  tablet: /아이패드|ipad|갤럭시\s*탭|태블릿|tablet|y700/i,
+  decor: /모니터암|모니터\s*거치대|데스크\s*매트|데스크\s*패드|데스크\s*조명|장식장|진열장|아크릴|스피커|사운드바/i,
+  tv: /\bTV\b|티비|올레드|oled|스탠바이미|사운드바|프로젝터/i,
+  game: /닌텐도|스위치|플스|플레이스테이션|ps[45]|xbox|조이콘|프로콘|듀얼센스|게임팩|타이틀/i
+};
+const FIGURE_BASE_RE = /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|피그마|핫토이|코토부키야|메가하우스|반다이|미니피규어/i;
+let usedMode = false;
 let usedPlatform = "all";
-let usedCat = "all";
 let usedLabel = "전체";
 let usedSortMode = "reco";
 let USED_ITEMS = [];
@@ -3291,11 +3342,7 @@ function usedApiBase() {
 
 function renderUsedBar() {
   const kwBox = document.getElementById("usedKeywords");
-  if (kwBox) {
-    kwBox.innerHTML = USED_CATS.map(c =>
-      `<button class="used-kw ${usedCat === c.key ? "active" : ""}" data-cat="${c.key}" type="button">${c.label}</button>`
-    ).join("");
-  }
+  if (kwBox) kwBox.innerHTML = "";
   const sum = document.getElementById("usedSummary");
   if (sum) sum.innerHTML = usedSummaryHtml();
   const st = document.getElementById("usedStatus");
@@ -3358,6 +3405,20 @@ function usedSkeletonHtml() {
   ).join("");
 }
 
+function usedRecoScore(x) {
+  const t = String(x.title || "");
+  let s = 0;
+  if (/레고/.test(t)) s += 40;
+  if (/스타워즈|테크닉|UCS|모듈러|아이콘/.test(t)) s += 25;
+  if (/rtx|지포스|그래픽카드|라데온|gtx/i.test(t)) s += 45;
+  if (/건담|건프라|메탈빌드|프라모델/.test(t)) s += 35;
+  if (/핫토이|마블|피규어|넨도로이드|반프레스토/.test(t)) s += 28;
+  if (/스위치|플스|ps5|닌텐도|xbox/i.test(t)) s += 24;
+  if (FANDOM_DOWN_RE.test(t)) s -= 140;
+  s -= Math.min(18, Math.log10((Number(x.price) || 0) + 10) * 3.5);
+  return s;
+}
+
 function renderUsed() {
   const list = document.getElementById("list");
   if (!list) return;
@@ -3373,11 +3434,11 @@ function renderUsed() {
   let arr = USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform);
   if (usedSortMode === "low") arr = [...arr].sort((a, b) => a.price - b.price);
   else if (usedSortMode === "high") arr = [...arr].sort((a, b) => b.price - a.price);
-  else arr = [...arr].sort((a, b) => (Number(b.fresh || 0) - Number(a.fresh || 0)) || (a.price - b.price));
+  else arr = [...arr].sort((a, b) => (usedRecoScore(b) - usedRecoScore(a)) || (a.price - b.price));
   if (metaEl) metaEl.innerHTML = `중고 <strong>${arr.length}</strong>개 · ${USED_PLATFORMS[usedPlatform] ? USED_PLATFORMS[usedPlatform].full : "3사"} 실시간`;
   const visible = arr.slice(0, displayLimit);
   list.innerHTML = visible.map(usedCardHtml).join("") || `<div class="empty-box">${USED_ERROR ? "중고 매물을 불러오지 못했습니다.<br/>잠시 후 다시 시도해 주세요." : `‘${esc(usedLabel)}’ 중고 매물이 없습니다.<br/>다른 카테고리나 검색어로 찾아보세요.`}</div>`;
-  const viewKey = `used|${usedPlatform}|${usedCat}|${usedSortMode}`;
+  const viewKey = `used|${usedPlatform}|${activeCat}|${activeSub}|${activeSub3}|${usedSortMode}`;
   if (window._viewKey !== viewKey) {
     window._viewKey = viewKey;
     list.classList.remove("view-enter");
@@ -3392,22 +3453,54 @@ function renderUsed() {
   renderUsedCmpBar();
 }
 
-async function loadUsed(catKey, freeQuery) {
-  const qEl = document.getElementById("q");
-  let queries = [];
-  if (freeQuery) {
-    const q = String(catKey || (qEl && qEl.value) || "").trim();
-    if (!q) { showToast("검색어를 입력해 주세요"); return; }
-    usedCat = "search";
-    usedLabel = q;
-    queries = [q];
-  } else {
-    const key = catKey && USED_CAT_MAP[catKey] ? catKey : usedCat;
-    const cat = USED_CAT_MAP[key] || USED_CATS[0];
-    usedCat = cat.key;
-    usedLabel = cat.label;
-    queries = cat.q.slice();
+function usedModeLabel() {
+  if (activeCat === "hot" || !CHIP_LABEL[activeCat]) return "전체";
+  let label = CHIP_LABEL[activeCat];
+  if (activeSub && activeSub !== "전체") label += " · " + activeSub;
+  if (activeSub3 && activeSub3 !== "전체") label += " · " + activeSub3;
+  return label;
+}
+
+function usedQueryList() {
+  if (activeCat === "hot" || !CHIP_LABEL[activeCat]) return ["레고", "그래픽카드", "피규어", "닌텐도 스위치"];
+  if (activeSub && activeSub !== "전체") {
+    const qs = subQueries(activeCat, activeSub, activeSub3);
+    if (qs.length) return qs;
   }
+  const multi = CAT_MULTI[activeCat];
+  if (Array.isArray(multi) && multi.length) return multi.slice();
+  return [CAT_QUERY_BASE[activeCat] || "레고"];
+}
+
+function usedTitleMatch(title) {
+  const t = String(title || "");
+  if (activeCat === "hot" || !CHIP_LABEL[activeCat]) return true;
+  if (activeCat === "figure") {
+    if (activeSub && activeSub !== "전체") return matchFigureSub(t, activeSub, activeSub3, null);
+    return FIGURE_BASE_RE.test(t);
+  }
+  if (activeSub && activeSub !== "전체") {
+    const re = SUB_MATCH[activeCat + "|" + activeSub];
+    if (re) return re.test(t);
+  }
+  const base = USED_CAT_TITLE_RE[activeCat];
+  return base ? base.test(t) : true;
+}
+
+async function loadUsedForCurrent() {
+  usedLabel = usedModeLabel();
+  await loadUsedQueries(usedQueryList(), usedLabel, false);
+}
+
+async function loadUsedQuery(q) {
+  const query = String(q || "").trim();
+  if (!query) { showToast("검색어를 입력해 주세요"); return; }
+  usedLabel = query;
+  await loadUsedQueries([query], query, true);
+}
+
+async function loadUsedQueries(queries, label, freeQuery) {
+  const qEl = document.getElementById("q");
   if (qEl && !freeQuery) qEl.value = "";
   const my = ++usedToken;
   USED_LOADING = true;
@@ -3441,15 +3534,14 @@ async function loadUsed(catKey, freeQuery) {
         merged.push(x);
       }
     }
-    const catDef = USED_CAT_MAP[usedCat];
-    const matchRe = (usedCat === "all" || usedCat === "search") ? null : (catDef && catDef.match);
-    const extraNoise = USED_CAT_EXTRA_NOISE[usedCat];
+    const extraNoise = USED_CAT_EXTRA_NOISE[activeCat];
     const clean = merged.filter((x) => {
       const t = String(x.title || "");
       const p = Number(x.price) || 0;
       if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t)) return false;
       if (extraNoise && extraNoise.test(t)) return false;
-      if (matchRe && !matchRe.test(t)) return false;
+      if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
+      if (!freeQuery && !usedTitleMatch(t)) return false;
       return true;
     });
     const out = [];
@@ -3543,13 +3635,6 @@ function openUsedCmp() {
     usedPlatform = b.dataset.plat || "all";
     displayLimit = 20;
     renderUsed();
-  });
-  const kw = document.getElementById("usedKeywords");
-  if (kw) kw.addEventListener("click", e => {
-    const b = e.target.closest(".used-kw");
-    if (!b) return;
-    displayLimit = 20;
-    loadUsed(b.dataset.cat);
   });
   const sort = document.getElementById("usedSort");
   if (sort) sort.addEventListener("change", () => { usedSortMode = sort.value; renderUsed(); });
@@ -3972,7 +4057,7 @@ function render() {
   const list = document.getElementById("list");
   if (!list) return;
 
-  if (activeCat === "used") { renderUsed(); return; }
+  if (usedMode) { renderUsed(); return; }
 
   const pool = activeCat === "fav" ? allItems() : ITEMS;
   let filtered = pool.filter(it => {
@@ -4257,6 +4342,7 @@ function setNavActive(nav) {
 }
 
 window.goFavTab = function() {
+  usedMode = false;
   activeCat = "fav";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -4270,11 +4356,12 @@ window.goFavTab = function() {
 };
 
 window.goUsedTab = function() {
-  activeCat = "used";
+  usedMode = true;
+  activeCat = "hot";
   activeSub = "전체";
   activeSub3 = "전체";
   displayLimit = 20;
-  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
   setNavActive("used");
   applyCatUI();
   renderSubchips();
@@ -4284,6 +4371,8 @@ window.goUsedTab = function() {
 };
 
 window.goHomeTab = function() {
+  usedMode = false;
+  activeCat = "hot";
   activeCat = "hot";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -4377,7 +4466,7 @@ document.getElementById("chips").addEventListener("click", e => {
   activeSub = "전체";
   activeSub3 = "전체";
   displayLimit = 20;
-  setNavActive(activeCat === "hot" ? "home" : "");
+  setNavActive(usedMode ? "used" : (activeCat === "hot" ? "home" : ""));
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) {}
   applyCatUI();
@@ -4429,9 +4518,9 @@ setTimeout(updateChipsHint, 600);
 
 // 카테고리에 따라 상단 UI(TOP3, 정렬 필, 중고 전용 바)를 정리한다.
 function applyCatUI() {
-  const isUsed = activeCat === "used";
+  const isUsed = usedMode;
   const controls = document.querySelector(".controls");
-  if (controls) controls.style.display = isUsed ? "none" : "";
+  if (controls) controls.style.display = "";
   const top3 = document.querySelector(".top3-sec");
   if (top3) top3.style.display = isUsed ? "none" : "";
   const pills = document.getElementById("sortPills");
@@ -4521,18 +4610,107 @@ document.getElementById("q").addEventListener("input", () => {
 document.getElementById("q").addEventListener("keydown", e => {
   if (e.key === "Enter") {
     e.preventDefault();
-    if (activeCat === "used") { displayLimit = 20; loadUsed(document.getElementById("q").value.trim(), true); return; }
-    runLiveSearch(document.getElementById("q").value.trim(), 1);
+    const v = document.getElementById("q").value.trim();
+    pushRecentSearch(v);
+    closeSearchDrop();
+    if (usedMode) { displayLimit = 20; loadUsedQuery(v); return; }
+    runLiveSearch(v, 1);
   }
 });
 document.getElementById("searchGoBtn").addEventListener("click", () => {
-  if (activeCat === "used") { displayLimit = 20; loadUsed(document.getElementById("q").value.trim(), true); return; }
-  runLiveSearch(document.getElementById("q").value.trim(), 1);
+  const v = document.getElementById("q").value.trim();
+  pushRecentSearch(v);
+  closeSearchDrop();
+  if (usedMode) { displayLimit = 20; loadUsedQuery(v); return; }
+  runLiveSearch(v, 1);
 });
 document.getElementById("liveMoreBtn").addEventListener("click", () => {
-  if (activeCat === "used") { displayLimit += 20; renderUsed(); return; }
+  if (usedMode) { displayLimit += 20; renderUsed(); return; }
   if (liveQuery) runLiveSearch(liveQuery, livePage + 1);
 });
+
+// ---- 검색 드롭다운: 최근 검색어 + 추천 인기 키워드 ----
+const RECENT_KEY = "kd_recent_searches_v1";
+const POPULAR_KEYWORDS = [
+  "레고 스타워즈", "닌텐도 스위치 2", "RTX 5070", "귀멸의 칼날 피규어", "봇치 더 록",
+  "건프라 메탈빌드", "LG 올레드 모니터", "핫토이", "피규어 장식장", "레고 테크닉"
+];
+function getRecentSearches() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(a) ? a.filter(x => typeof x === "string" && x.trim()).slice(0, 8) : [];
+  } catch (e) { return []; }
+}
+function saveRecentSearches(list) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) {}
+}
+function pushRecentSearch(q) {
+  const v = String(q || "").trim();
+  if (!v) return;
+  const list = getRecentSearches().filter(x => x !== v);
+  list.unshift(v);
+  saveRecentSearches(list);
+}
+function renderSearchDrop() {
+  const recent = document.getElementById("sdRecent");
+  const rank = document.getElementById("sdRank");
+  if (!recent || !rank) return;
+  const items = getRecentSearches();
+  recent.innerHTML = items.length
+    ? items.map(q => `<span class="sd-chip"><button class="sd-txt" type="button" data-q="${esc(q)}">${esc(q)}</button><button class="sd-del" type="button" data-del="${esc(q)}" aria-label="삭제">×</button></span>`).join("")
+    : `<span class="sd-empty">최근 검색어가 없습니다.</span>`;
+  rank.innerHTML = POPULAR_KEYWORDS.map((k, i) =>
+    `<li class="${i < 3 ? "top3" : ""}"><span class="num">${i + 1}</span><button type="button" data-q="${esc(k)}">${esc(k)}</button></li>`
+  ).join("");
+}
+function openSearchDrop() {
+  renderSearchDrop();
+  const d = document.getElementById("searchDrop");
+  if (d) d.hidden = false;
+}
+function closeSearchDrop() {
+  const d = document.getElementById("searchDrop");
+  if (d) d.hidden = true;
+}
+function runDropSearch(q) {
+  const v = String(q || "").trim();
+  if (!v) return;
+  const el = document.getElementById("q");
+  if (el) el.value = v;
+  pushRecentSearch(v);
+  closeSearchDrop();
+  displayLimit = 20;
+  if (usedMode) loadUsedQuery(v);
+  else runLiveSearch(v, 1);
+}
+(() => {
+  const el = document.getElementById("q");
+  const box = document.getElementById("searchBox");
+  const drop = document.getElementById("searchDrop");
+  if (!el || !box || !drop) return;
+  el.addEventListener("focus", openSearchDrop);
+  el.addEventListener("click", openSearchDrop);
+  el.addEventListener("keydown", e => { if (e.key === "Escape") closeSearchDrop(); });
+  drop.addEventListener("click", e => {
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      const q = del.dataset.del;
+      saveRecentSearches(getRecentSearches().filter(x => x !== q));
+      renderSearchDrop();
+      return;
+    }
+    if (e.target.closest("#sdClearAll")) {
+      saveRecentSearches([]);
+      renderSearchDrop();
+      return;
+    }
+    const item = e.target.closest("[data-q]");
+    if (item) runDropSearch(item.dataset.q);
+  });
+  document.addEventListener("click", e => {
+    if (!box.contains(e.target)) closeSearchDrop();
+  });
+})();
 
 const CAT_QUERY_BASE = {
   lego: "레고",
@@ -4675,13 +4853,13 @@ const CAT_MULTI = {
 };
 
 function triggerCatLive() {
-  if (activeCat === "fav") {
-    LIVE_ITEMS = []; render();
+  if (usedMode) {
+    LIVE_ITEMS = [];
+    loadUsedForCurrent();
     return;
   }
-  if (activeCat === "used") {
-    LIVE_ITEMS = [];
-    loadUsed();
+  if (activeCat === "fav") {
+    LIVE_ITEMS = []; render();
     return;
   }
   if (activeCat === "hot") {
