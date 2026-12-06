@@ -1180,6 +1180,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .foot-badges a.fb-sys img { display: none; }
   .foot-badges a.fb-sys span { font-size: 10.5px; font-weight: 700; line-height: 1; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line); }
   .foot-badges a.fb-sys:hover span { color: var(--text); }
+  .foot-badges a.fb-failed img { display: none; }
+  .foot-badges a.fb-failed::after { content: attr(data-label); font-size: 10.5px; font-weight: 700; line-height: 1; color: var(--muted); opacity: 1; }
+  .foot-badges a.fb-failed:hover::after { color: var(--text); }
   .foot-badges .fb-dark { display: none; }
   :root[data-theme="dark"] .foot-badges .fb-light { display: none; }
   :root[data-theme="dark"] .foot-badges .fb-dark { display: block; }
@@ -3759,11 +3762,23 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       </div>
     </div>
     <div class="foot-badges" aria-label="키덜트드롭을 소개한 곳">
-      <a class="fb-icon" href="https://postyourbuildideas.com/launches/kidult-drop?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/kidult-drop.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="20" height="20" decoding="async" /></a>
-      <a class="fb-sys" href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="250" height="54" /><span>Share Your Startup</span></a>
-      <a class="hypestar-badge" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="117" height="20" decoding="async" /></a>
-      <a href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch"><img class="fb-light" src="https://skylaun.ch/badge/skylaunch-badge-light.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /><img class="fb-dark" src="https://skylaun.ch/badge/skylaunch-badge-dark.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /></a>
+      <a class="fb-icon" data-label="Post Your Build Ideas" href="https://postyourbuildideas.com/launches/kidult-drop?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/kidult-drop.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="20" height="20" decoding="async" /></a>
+      <a class="fb-sys" data-label="Share Your Startup" href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="250" height="54" /><span>Share Your Startup</span></a>
+      <a class="hypestar-badge" data-label="Hype Star" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="117" height="20" decoding="async" /></a>
+      <a data-label="Sky Launch" href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch"><img class="fb-light" src="https://skylaun.ch/badge/skylaunch-badge-light.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /><img class="fb-dark" src="https://skylaun.ch/badge/skylaunch-badge-dark.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /></a>
     </div>
+    <script>
+    (function () {
+      var row = document.querySelector('.foot-badges');
+      if (!row) return;
+      Array.prototype.forEach.call(row.querySelectorAll('img'), function (img) {
+        var a = img.closest('a');
+        function fail() { if (a) a.classList.add('fb-failed'); }
+        if (img.complete && img.naturalWidth === 0) fail();
+        img.addEventListener('error', fail);
+      });
+    })();
+    </script>
   </div>
 </div>
 
