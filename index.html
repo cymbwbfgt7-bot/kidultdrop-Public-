@@ -3231,6 +3231,61 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-theme="dark"] .bottom-nav { background: #1c1c22; box-shadow: 0 -1px 0 var(--kd-line), 0 -10px 24px rgba(0, 0, 0, 0.4); }
   .nav-btn { color: var(--kd-sub); }
   .nav-btn.active { color: var(--kd-ink); }
+
+  /* =====================================================================
+     2026.12.06 · 무신사·KREAM풍 워드마크 헤더 + 좌측 기준선(16px) 통일
+     ===================================================================== */
+  /* ---- 헤더 워드마크 (아이콘 없이 타이포그래피만) ---- */
+  .topbar header { align-items: center; }
+  .topbar .brand { gap: 0; padding: 0; align-items: center; }
+  .topbar .brand h1.wm {
+    display: inline-flex; align-items: baseline;
+    margin: 0; padding: 0;
+    font-size: 20px;
+    line-height: 1.12;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--kd-ink);
+    white-space: nowrap;
+  }
+  .topbar .brand h1.wm .wm-dot { color: #f04452; margin-left: 1px; }
+  :root[data-theme="dark"] .topbar .brand h1.wm { color: #ffffff; }
+  :root[data-theme="dark"] .topbar .brand h1.wm .wm-dot { color: #ff5f6d; }
+  @media (max-width: 360px) { .topbar .brand h1.wm { font-size: 18px; } }
+
+  /* ---- 좌측 기준선: 대분류·중분류·소분류·정렬줄·상품 그리드 모두 16px ---- */
+  .controls { margin: 12px 0 0; padding: 0; gap: 0; }
+  .cat-scroll { margin: 0; padding: 0; }
+  .chips { margin: 0; padding: 0; gap: 20px; }
+  .chips .chip { padding-left: 0; padding-right: 0; margin: 0; }
+  #subchips.show { margin: 0; padding: 10px 0 0; gap: 6px; }
+  #subsubchips.show { margin: 0; padding: 8px 0 0; gap: 14px; row-gap: 4px; }
+  #subsubchips .subchip.l3 {
+    padding: 2px 0; margin: 0;
+    border: none; border-radius: 0; background: transparent; box-shadow: none;
+    font-size: 12px; font-weight: 500; letter-spacing: -0.02em;
+    color: var(--kd-sub);
+  }
+  #subsubchips .subchip.l3.active { background: transparent; color: var(--kd-ink); font-weight: 800; }
+  .list-meta { margin: 10px 0; padding: 0; }
+  .list-meta #sortPills { margin: 0; padding: 0; }
+  #list.grid { margin: 0; padding: 0; }
+
+  /* ---- 로딩 스켈레톤: 2열 카드가 자리를 지킨다 ---- */
+  #list .skel-card { background: transparent; border: none; box-shadow: none; padding: 0; pointer-events: none; }
+  #list .skel-card .skel-img {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    background: var(--kd-tile);
+    animation: skelPulse 1.15s ease-in-out infinite;
+  }
+  #list .skel-card .skel-line {
+    height: 11px; margin: 10px 0 0; border-radius: 5px;
+    background: var(--kd-tile);
+    animation: skelPulse 1.15s ease-in-out infinite;
+  }
+  #list .skel-card .skel-line.short { width: 58%; }
+  #list .skel-card .skel-line.tiny { width: 34%; height: 9px; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -3238,11 +3293,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div class="topbar">
   <header>
     <div class="brand" role="button" tabindex="0" aria-label="KIDULT DROP 홈으로" onclick="goHomeFromLogo()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHomeFromLogo();}">
-      <div class="logo" aria-label="KIDULT DROP"><svg viewBox="0 0 120 120" width="36" height="36" aria-hidden="true" style="display:block;"><defs><linearGradient id="kdOrange" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs><rect width="120" height="120" rx="34" fill="url(#kdOrange)"/><g fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M42 34V86"/><path d="M80 34 51 60l30 26"/></g></svg></div>
-      <div style="min-width:0;">
-        <h1>KIDULT DROP</h1>
-        <p>레고 · 피규어 · 카드 최저가</p>
-      </div>
+      <h1 class="wm">KIDULT DROP<span class="wm-dot" aria-hidden="true">.</span></h1>
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
@@ -3281,15 +3332,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div class="controls">
     <div class="cat-scroll" id="catScroll">
       <div class="chips" id="chips">
-        <button class="chip active" data-cat="hot"><span class="flame-ico" data-icon="flame" data-size="14"></span>최저가</button>
+        <button class="chip active" data-cat="hot">최저가</button>
         <button class="chip" data-cat="lego">레고</button>
         <button class="chip" data-cat="pc">컴퓨터</button>
         <button class="chip" data-cat="figure">피규어</button>
-        <button class="chip" data-cat="card">카드</button>
         <button class="chip" data-cat="tablet">태블릿</button>
         <button class="chip" data-cat="decor">데스크테리어</button>
         <button class="chip" data-cat="tv">TV</button>
         <button class="chip" data-cat="game">게임</button>
+        <button class="chip" data-cat="card">카드</button>
       </div>
       <div class="chips-fade" aria-hidden="true"></div>
       <button class="chips-more" id="chipsMore" type="button" aria-label="카테고리 더 보기">›</button>
@@ -5109,7 +5160,7 @@ function renderSubchips() {
     `<button class="subchip l3 ${activeSub3 === s ? 'active' : ''}" data-sub3="${s}" type="button">${s}</button>`
   ).join("");
   const on = box3.querySelector(".subchip.active");
-  if (on) requestAnimationFrame(() => on.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }));
+  if (on) requestAnimationFrame(() => on.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }));
 }
 
 function renderNavBadges() {
@@ -5183,6 +5234,7 @@ function renderCmpDock() {
 }
 
 let LIVE_ITEMS = [];
+let liveBusy = false;
 let displayLimit = 20;
 let activeReqToken = 0;
 let renderTimer = 0;
@@ -5610,6 +5662,16 @@ function cardHtml(it, idx) {
   `;
 }
 
+function skeletonCards(n = 6) {
+  const one = `<article class="card skel-card" aria-hidden="true">
+    <div class="skel-img"></div>
+    <div class="skel-line"></div>
+    <div class="skel-line short"></div>
+    <div class="skel-line tiny"></div>
+  </article>`;
+  return one.repeat(Math.max(1, n));
+}
+
 function render() {
   const qEl = document.getElementById("q");
   const q = (qEl ? qEl.value : "").trim().toLowerCase();
@@ -5728,13 +5790,14 @@ function render() {
     const ad = adCardHtml();
     if (ad) cardParts.splice(Math.min(11, cardParts.length), 0, ad);
   }
+  if (!cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(6)];
   list.innerHTML = cardParts.join("") || `<div class="empty-box">${
     activeCat === "fav"
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
       ? "검색 결과가 없습니다. 다른 키워드로 검색해 주세요."
       : activeSub && activeSub !== "전체"
-      ? `${activeSub} 상품을 불러오는 중입니다. 잠시만 기다려 주세요.`
+      ? `${activeSub} 상품이 아직 없어요. 다른 하위 카테고리를 눌러 보세요.`
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
   }</div>`;
   const viewKey = `${activeCat}|${activeSub}|${activeSub3}|${sortMode}`;
@@ -6080,7 +6143,7 @@ document.getElementById("chips").addEventListener("click", e => {
   try { history.replaceState(null, "", usedMode ? "#used" : location.pathname + location.search); } catch (e) {}
   setNavActive(usedMode ? "used" : (activeCat === "hot" ? "home" : ""));
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
-  try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) {}
+  try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   applyCatUI();
   renderSubchips();
   render();
@@ -6094,7 +6157,7 @@ document.getElementById("subchips").addEventListener("click", e => {
   activeSub3 = "전체";
   displayLimit = 20;
   document.querySelectorAll("#subchips .subchip").forEach(c => c.classList.toggle("active", c === btn));
-  try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) {}
+  try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   renderSubchips();
   render();
   triggerCatLive();
@@ -6106,7 +6169,7 @@ document.getElementById("subsubchips").addEventListener("click", e => {
   activeSub3 = btn.dataset.sub3;
   displayLimit = 20;
   document.querySelectorAll("#subsubchips .subchip").forEach(c => c.classList.toggle("active", c === btn));
-  try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (e) {}
+  try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   render();
   triggerCatLive();
 });
@@ -6734,6 +6797,7 @@ async function runLiveMultiSearch(queries, hint) {
   if (cached && cached.length) {
     LIVE_ITEMS = rehydrateLive(cached, hint);
     moreWrap.style.display = LIVE_ITEMS.length >= 15 ? "block" : "none";
+    liveBusy = false;
     render();
     return;
   }
@@ -6742,6 +6806,7 @@ async function runLiveMultiSearch(queries, hint) {
     : [];
   LIVE_ITEMS = keep;
   moreWrap.style.display = keep.length >= 15 ? "block" : "none";
+  liveBusy = !keep.length;
   render();
   const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
   const seen = new Set();
@@ -6773,6 +6838,7 @@ async function runLiveMultiSearch(queries, hint) {
   );
   moreWrap.style.display = added >= 15 ? "block" : "none";
   if (myToken === activeReqToken && LIVE_ITEMS.length) setLiveCache(cacheKey, LIVE_ITEMS);
+  liveBusy = false;
   render();
 }
 
@@ -6794,6 +6860,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
       LIVE_ITEMS = rehydrateLive(cached, liveHint);
       livePage = 2;
       moreWrap.style.display = cached.length >= 15 ? "block" : "none";
+      liveBusy = false;
       render();
       return;
     }
@@ -6802,7 +6869,8 @@ async function runLiveSearch(q, page = 1, hint = null) {
       : [];
     LIVE_ITEMS = keep;
     moreWrap.style.display = keep.length ? "block" : "none";
-    if (keep.length) render();
+    liveBusy = !keep.length;
+    render();
   }
   try {
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
@@ -6831,7 +6899,12 @@ async function runLiveSearch(q, page = 1, hint = null) {
     );
     moreWrap.style.display = added >= 15 ? "block" : "none";
     if (page === 1 && LIVE_ITEMS.length) setLiveCache(q, LIVE_ITEMS);
-  } catch (err) {}
+  } catch (err) {} finally {
+    if (page === 1 && myToken === activeReqToken) {
+      liveBusy = false;
+      render();
+    }
+  }
 }
 
 const sortPillsEl = document.getElementById("sortPills");
@@ -7170,7 +7243,7 @@ window.openLegalModal = function(kind) {
 
   const isMiniApp = !location.hostname.includes("vercel.app") && !location.hostname.includes("github.io") && location.hostname !== "localhost";
   const WEB_URL = "https://kidultdrop-kr-lake.vercel.app";
-  const KD_MARK = '<svg viewBox="0 0 120 120" width="58" height="58" aria-hidden="true"><rect width="120" height="120" rx="34" fill="#f97316"/><g fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><path d="M42 34V86"/><path d="M80 34 51 60l30 26"/></g></svg>';
+  const KD_MARK = '<svg viewBox="0 0 120 120" width="58" height="58" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#111111"/><g fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 38V82"/><path d="M52 38 33 60l19 22"/><path d="M58 38v44"/><path d="M58 38h4a22 22 0 0 1 0 44h-4"/></g><circle cx="95" cy="82" r="5.5" fill="#f04452"/></svg>';
 
   // 3초 간편로그인 셸: KD 로고 · 타이틀 · 카카오/구글 풀와이드 버튼
   function authShell(opts) {
