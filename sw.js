@@ -1,5 +1,5 @@
 /* KIDULT DROP service worker — 정적 자산 캐시로 재방문/오프라인 즉시 로딩 */
-const CACHE = "kidultdrop-v1";
+const CACHE = "kidultdrop-v2";
 const ASSETS = ["./", "./index.html", "./icon.svg", "./manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

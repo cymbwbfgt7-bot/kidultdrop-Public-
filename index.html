@@ -644,6 +644,22 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     overscroll-behavior-x: contain;
   }
   .chips::-webkit-scrollbar { display: none; }
+  .cat-scroll { position: relative; min-width: 0; }
+  .chips-fade {
+    position: absolute; top: 0; right: 0; bottom: 3px; width: 48px;
+    background: linear-gradient(90deg, rgba(16, 18, 24, 0), var(--bg) 78%);
+    pointer-events: none; opacity: 0; transition: opacity 0.2s ease; border-radius: 0 8px 8px 0;
+  }
+  .chips-more {
+    position: absolute; right: 1px; top: 50%; transform: translateY(-50%);
+    width: 25px; height: 25px; border-radius: 999px; display: none; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--line); color: var(--text);
+    font-size: 17px; font-weight: 800; line-height: 1; padding: 0 0 2px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); z-index: 2;
+  }
+  .cat-scroll.more .chips-fade { opacity: 1; }
+  .cat-scroll.more .chips-more { display: inline-flex; }
+  :root[data-theme="light"] .chips-fade { background: linear-gradient(90deg, rgba(245, 244, 240, 0), var(--bg) 78%); }
   .chip {
     border: 1px solid var(--line);
     background: var(--surface);
@@ -1848,7 +1864,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .subchip.l3.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(236, 106, 56, 0.4); }
   @media (max-width: 560px) {
     .controls { gap: 6px; }
-    .chip { padding: 7px 12px; font-size: 12px; }
+    .chip { padding: 7px 11px; font-size: 12px; }
+    .chips { gap: 5px; }
     #subsubchips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     #subsubchips::-webkit-scrollbar { display: none; }
     .subchip.l3 { flex: 0 0 auto; }
@@ -1967,16 +1984,20 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </section>
 
   <div class="controls">
-    <div class="chips" id="chips">
-      <button class="chip active" data-cat="hot"><span class="flame-ico" data-icon="flame" data-size="14"></span>최저가</button>
-      <button class="chip" data-cat="lego">레고</button>
-      <button class="chip" data-cat="figure">피규어</button>
-      <button class="chip" data-cat="decor">데스크테리어</button>
-      <button class="chip" data-cat="pc">컴퓨터</button>
-      <button class="chip" data-cat="tablet">태블릿</button>
-      <button class="chip" data-cat="tv">TV</button>
-      <button class="chip" data-cat="game">게임</button>
-      <button class="chip" data-cat="used"><span class="used-dot"></span>중고</button>
+    <div class="cat-scroll" id="catScroll">
+      <div class="chips" id="chips">
+        <button class="chip active" data-cat="hot"><span class="flame-ico" data-icon="flame" data-size="14"></span>최저가</button>
+        <button class="chip" data-cat="lego">레고</button>
+        <button class="chip" data-cat="figure">피규어</button>
+        <button class="chip" data-cat="pc">컴퓨터</button>
+        <button class="chip" data-cat="decor">데스크테리어</button>
+        <button class="chip" data-cat="used"><span class="used-dot"></span>중고</button>
+        <button class="chip" data-cat="tablet">태블릿</button>
+        <button class="chip" data-cat="tv">TV</button>
+        <button class="chip" data-cat="game">게임</button>
+      </div>
+      <div class="chips-fade" aria-hidden="true"></div>
+      <button class="chips-more" id="chipsMore" type="button" aria-label="카테고리 더 보기">›</button>
     </div>
     <div class="subchips" id="subchips"></div>
     <div class="subchips l3chips" id="subsubchips"></div>
@@ -4196,6 +4217,23 @@ document.getElementById("subsubchips").addEventListener("click", e => {
   render();
   triggerCatLive();
 });
+
+// 카테고리 가로 스크롤 힌트: 오른쪽에 더 있을 때만 페이드 + 화살표를 보여 준다.
+function updateChipsHint() {
+  const el = document.getElementById("chips");
+  const wrap = document.getElementById("catScroll");
+  if (!el || !wrap) return;
+  const remain = el.scrollWidth - el.clientWidth - Math.max(0, el.scrollLeft);
+  wrap.classList.toggle("more", remain > 8);
+}
+document.getElementById("chips").addEventListener("scroll", updateChipsHint, { passive: true });
+document.getElementById("chipsMore").addEventListener("click", () => {
+  const el = document.getElementById("chips");
+  el.scrollBy({ left: Math.max(140, Math.round(el.clientWidth * 0.72)), behavior: "smooth" });
+});
+window.addEventListener("resize", updateChipsHint);
+setTimeout(updateChipsHint, 60);
+setTimeout(updateChipsHint, 600);
 
 // 카테고리에 따라 상단 UI(TOP3, 정렬 필, 중고 전용 바)를 정리한다.
 function applyCatUI() {
