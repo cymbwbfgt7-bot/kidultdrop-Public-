@@ -5092,21 +5092,26 @@ function usedModelKeys(title) {
     if (fam && vram) out.add(fam[1] + (fam[2] || "") + "-" + vram[1] + "G");
     return Array.from(out);
   }
+  const isLego = /레고|LEGO|브릭|미피|스타워즈|테크닉|아이콘|해리포터/.test(src);
   for (const m of src.matchAll(/\b([A-Z]{1,3})[\s-]?(\d{1,5})([A-Z]{0,3})\b/g)) {
     const brand = m[1];
     if (brand.length + m[2].length + m[3].length < 3) continue;
     if (/^(NIB|NEW|SET|THE|AND|FOR|GB|TB|MM|CM|KG|ML|W|V|MAH|RTX|GTX|RX|ARC)$/.test(brand)) continue;
     out.add(brand + m[2] + m[3]);
   }
-  for (const m of src.matchAll(/(^|[^\d.,])(\d{4,5})(?![\d.,])/g)) {
+  for (const m of src.matchAll(/(^|[^\d.])(\d{4,5})(?![\d.])/g)) {
     const n = m[2];
     const at = (m.index || 0) + m[1].length + n.length;
     const num = Number(n);
     if (num >= 1900 && num <= 2035) continue;
     const tail = src.slice(at, at + 6);
     if (/^\s?(GB|TB|MM|CM|KG|ML|MAH|W|V|원|개|명|종|기|년|월|일)/.test(tail)) continue;
-    const suf = (tail.match(/^\s?(TI|SUPER|XT)\b/) || [])[1];
-    out.add(n + (suf || ""));
+    let suf = "";
+    if (!isLego) {
+      const sm = tail.match(/^[\s-]?([A-Z][A-Z0-9]{0,3})\b/);
+      if (sm && !/^(GB|TB|MM|CM|KG|ML|MAH|W|V|CPU|GPU|RAM|SSD|HDD|PSU|BOX|FULL|NEW|SET|NIB|MISB|AND|FOR|WITH|THE|AIR|RGB|FAN|OC|UCS|LEGO)$/.test(sm[1])) suf = sm[1];
+    }
+    out.add(n + suf);
   }
   return Array.from(out);
 }
@@ -5209,7 +5214,7 @@ function usedDealFor(entry, arr) {
       // 같은 모델번호를 가진 매물끼리만, 너무 벌어진 가격대는 제외하고 비교한다.
       if (Math.max(v.price, x.price) > Math.min(v.price, x.price) * 1.8) return false;
       const vk = usedModelsOf(v);
-      if (mk.length || vk.length) return mk.some(k => vk.includes(k));
+      if (mk.length || vk.length) return mk.length === vk.length && mk.every(k => vk.includes(k));
       return usedSimilarTokens(usedTokensOf(v), usedTokensOf(x));
     }).map(v => v.price);
     if (peers.length >= 2) { ref = usedMedian(peers); basis = "같은 모델"; }
