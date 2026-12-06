@@ -2088,6 +2088,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     text-decoration: none; transition: background-color 0.2s ease;
   }
   .ad-cta:hover { background: rgba(236, 106, 56, 0.22); }
+  .ad-note { margin-top: 4px; font-size: 8.5px; line-height: 1.35; color: var(--muted); }
+  /* 애드센스 승인 후 들어올 인피드 광고 칸 */
+  .ad-slot { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .ad-slot::before {
+    content: "AD"; position: absolute; top: 8px; right: 8px; z-index: 2;
+    background: rgba(10, 12, 16, 0.66); color: #fff; font-size: 8.5px; font-weight: 800;
+    letter-spacing: 0.05em; padding: 2px 5px; border-radius: 5px;
+  }
+  .ad-slot .adsbygoogle { display: block; min-height: 220px; }
 
   .fav-head { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 2px 12px; }
   .fav-head strong { color: var(--accent); }
@@ -3663,7 +3672,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="foot-note">
       * 레고 · 컴퓨터 · 피규어 최저가를 몰별로 비교하고, 배송비를 포함한 총액순으로 보여 드립니다. 가격·판매처는 실시간 가격비교 정보 기준이며 카드·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
       * 상품명을 누르면 상세 스펙과 몰별 최저가가 열리며, 링크를 누르면 해당 판매처의 실제 상품 페이지로 이동합니다.<br />
-      * 본 서비스(KIDULT DROP)는 쿠팡 파트너스 및 링크프라이스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.
+      * 본 서비스(KIDULT DROP)는 쿠팡 파트너스 및 링크프라이스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.<br />
+      * 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
       <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
         <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
         <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
@@ -4867,8 +4877,34 @@ const LP_MERCHANTS = [
   { slug: "cappstory", hosts: ["appstory.co.kr"] },
   { slug: "woot", hosts: ["woot.com"] },
   { slug: "marshall", hosts: ["marshallheadphones.com", "marshall.com"] },
-  { slug: "fanatical", hosts: ["fanatical.com"] }
+  { slug: "fanatical", hosts: ["fanatical.com"] },
+  { slug: "yes24", hosts: ["yes24.com"] },
+  { slug: "kbbook", hosts: ["kyobobook.co.kr"] },
+  { slug: "halfclub1", hosts: ["halfclub.com"] },
+  { slug: "cjbrand", hosts: ["cjthemarket.com", "cjmarket.com"] }
 ];
+
+// 쿠팡 파트너스 (AF9289787): 상품은 공식 랜딩 URL로, 검색·기획전은 lptag 보장
+const COUPANG_PARTNER_ID = "AF9289787";
+const COUPANG_TRACK_HOST = "link.coupang.com";
+
+function toCoupangUrl(url) {
+  if (!/^https?:\/\//i.test(url)) return url;
+  const host = lpHostOf(url);
+  if (!host || host === COUPANG_TRACK_HOST) return url;
+  if (!lpHostMatch(host, "coupang.com")) return url;
+  let u;
+  try { u = new URL(url); } catch { return url; }
+  const product = u.pathname.match(/\/vp\/products\/(\d+)/);
+  if (product) {
+    let out = "https://" + COUPANG_TRACK_HOST + "/re/AFFSDP?lptag=" + COUPANG_PARTNER_ID + "&pageKey=" + product[1];
+    const itemId = u.searchParams.get("itemId");
+    if (itemId && /^\d+$/.test(itemId)) out += "&itemId=" + itemId;
+    return out;
+  }
+  if (!u.searchParams.get("lptag")) u.searchParams.set("lptag", COUPANG_PARTNER_ID);
+  return u.toString();
+}
 
 function lpHostOf(url) {
   try {
@@ -4889,6 +4925,8 @@ function toAffiliateUrl(mallName, rawUrl) {
   if (!url || !/^https?:\/\//i.test(url)) return rawUrl || url || "";
   const host = lpHostOf(url);
   if (!host) return url;
+  const coupang = toCoupangUrl(url);
+  if (coupang !== url) return coupang;
   if (url.includes("a=" + LP_SITE_CODE)) return url;
   if (LP_HOSTS.some(h => lpHostMatch(host, h))) return url;
   const merchant = LP_MERCHANTS.find(m => m.hosts.some(h => lpHostMatch(host, h)));
@@ -6423,10 +6461,25 @@ window.toggleCompare = function(id) {
   syncDetailActionBtns(id);
 };
 
+// ── 광고 슬롯 ────────────────────────────────────────────────
+// 애드센스 승인이 나면 아래 infeedSlot 에 인피드 광고 단위 ID를 넣고 enabled 를 true 로 바꾸면
+// 그리드 중간 칸이 제휴 카드 대신 애드센스 인피드 광고로 바뀝니다. (승인 전에는 제휴 카드 노출)
+const ADSENSE = { client: "ca-pub-6596478826945070", infeedSlot: "", enabled: false };
+
+function adSlotHtml() {
+  if (!ADSENSE.enabled || !ADSENSE.infeedSlot) return "";
+  return `<div class="ad-slot" aria-label="광고">
+    <ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-fb+5w+4e-db+86" data-ad-client="${ADSENSE.client}" data-ad-slot="${ADSENSE.infeedSlot}"></ins>
+  </div>`;
+}
+
 function adCardHtml() {
+  const adSlot = adSlotHtml();
+  if (adSlot) return adSlot;
   const ad = ITEMS.find(x => x.id === "75453") || ITEMS.find(x => x.cat === "lego") || ITEMS[0];
   if (!ad) return "";
-  const url = ad.url || (ad.malls && ad.malls[0] && ad.malls[0].url) || "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0&lptag=AF9289787";
+  const raw = ad.url || (ad.malls && ad.malls[0] && ad.malls[0].url) || "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0&lptag=AF9289787";
+  const url = toAffiliateUrl("", raw);
   return `<article class="card ad-card" aria-label="광고">
     <div class="card-img ad-img">
       ${ad.thumbUrl ? `<img src="${esc(ad.thumbUrl)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : cardThumb(ad, 0)}
@@ -6437,6 +6490,7 @@ function adCardHtml() {
       <h3 class="card-title">${esc(ad.title)}</h3>
       <div class="card-price"><span class="now">${fmt(ad.now)}</span></div>
       <a class="ad-cta" href="${esc(url)}" target="_blank" rel="noopener sponsored" data-track-mall="AD">더 알아보기 ›</a>
+      <div class="ad-note">쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다.</div>
     </div>
   </article>`;
 }
@@ -6660,6 +6714,9 @@ function render() {
       ? `${activeSub} 상품이 아직 없어요. 다른 하위 카테고리를 눌러 보세요.`
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
   }</div>`;
+  if (ADSENSE.enabled && ADSENSE.infeedSlot) {
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  }
   const viewKey = `${activeCat}|${activeSub}|${activeSub3}|${sortMode}`;
   if (window._viewKey !== viewKey) {
     window._viewKey = viewKey;

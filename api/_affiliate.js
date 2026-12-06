@@ -8,6 +8,14 @@
 export const LINKPRICE_SITE_CODE = "A100711201";
 const LINKPRICE_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
 
+// 쿠팡 파트너스 (파트너스 ID AF9289787)
+// 상품 페이지는 파트너스 공식 '랜딩 URL'(link.coupang.com/re/AFFSDP?lptag=..&pageKey=..)로 바꿉니다.
+// 2026-12-06 실측: https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=9658360919
+//   -> 302 https://www.coupang.com/vp/products/9658360919?...&lptag=AF9289787&pageType=PRODUCT...
+// 상품 ID가 없는 검색·카테고리 URL은 추적 코드 lptag만 확실히 붙입니다.
+export const COUPANG_PARTNER_ID = "AF9289787";
+const COUPANG_TRACK_HOST = "link.coupang.com";
+
 // approved merchants -> linkprice merchant slug (+ 상호/쇼핑몰 이름 별칭)
 const MERCHANTS = [
   { slug: "gmarket", hosts: ["gmarket.co.kr"], names: ["g마켓", "지마켓", "gmarket"] },
@@ -22,7 +30,11 @@ const MERCHANTS = [
   { slug: "cappstory", hosts: ["appstory.co.kr"], names: ["앱스토리몰", "cappstory"] },
   { slug: "woot", hosts: ["woot.com"], names: ["woot"] },
   { slug: "marshall", hosts: ["marshallheadphones.com", "marshall.com"], names: ["마샬", "marshall"] },
-  { slug: "fanatical", hosts: ["fanatical.com"], names: ["파나티컬", "fanatical"] }
+  { slug: "fanatical", hosts: ["fanatical.com"], names: ["파나티컬", "fanatical"] },
+  { slug: "yes24", hosts: ["yes24.com"], names: ["예스이십사", "예스24", "yes24"] },
+  { slug: "kbbook", hosts: ["kyobobook.co.kr"], names: ["인터넷교보문고", "교보문고", "kbbook"] },
+  { slug: "halfclub1", hosts: ["halfclub.com"], names: ["하프클럽", "halfclub"] },
+  { slug: "cjbrand", hosts: ["cjthemarket.com", "cjmarket.com"], names: ["cj더마켓", "cj the market"] }
 ];
 
 function parseHost(url) {
@@ -67,6 +79,35 @@ function isAlreadyAffiliate(url) {
 }
 
 /**
+ * 쿠팡 URL에 파트너스 추적을 붙입니다. 쿠팡이 아니면 원본 그대로 돌려줍니다.
+ * - 상품(/vp/products/{id}): link.coupang.com 공식 랜딩 URL로 변환
+ * - 검색·기획전 등 나머지: lptag(AF9289787) 파라미터 보장
+ */
+export function toCoupangUrl(rawUrl) {
+  let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!/^https?:\/\//i.test(url)) return rawUrl || url || "";
+  const host = parseHost(url);
+  if (!host) return url;
+  if (host === COUPANG_TRACK_HOST) return url;
+  if (!hostMatches(host, "coupang.com")) return url;
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return url;
+  }
+  const product = u.pathname.match(/\/vp\/products\/(\d+)/);
+  if (product) {
+    let out = "https://" + COUPANG_TRACK_HOST + "/re/AFFSDP?lptag=" + COUPANG_PARTNER_ID + "&pageKey=" + product[1];
+    const itemId = u.searchParams.get("itemId");
+    if (itemId && /^\d+$/.test(itemId)) out += "&itemId=" + itemId;
+    return out;
+  }
+  if (!u.searchParams.get("lptag")) u.searchParams.set("lptag", COUPANG_PARTNER_ID);
+  return u.toString();
+}
+
+/**
  * Wrap a merchant URL with the LinkPrice tracking deep link.
  * Accepts (mallName, rawUrl) or a single url string as the first argument.
  * Returns the original URL when the merchant is not approved or the value is not a URL.
@@ -76,6 +117,8 @@ export function toAffiliateUrl(mallName, rawUrl) {
   let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
   if (!url && /^https?:\/\//i.test(name)) url = name.trim();
   if (!url || !/^https?:\/\//i.test(url)) return rawUrl || url || "";
+  const coupang = toCoupangUrl(url);
+  if (coupang !== url) return coupang;
   if (url.includes(`a=${LINKPRICE_SITE_CODE}`) || isAlreadyAffiliate(url)) return url;
   const slug = slugForUrl(url);
   if (!slug) return url;

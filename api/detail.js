@@ -1,4 +1,4 @@
-import { toAffiliateUrl, merchantSlugForName } from "./_affiliate.js";
+import { toAffiliateUrl, merchantSlugForName, toCoupangUrl } from "./_affiliate.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -151,11 +151,17 @@ export default async function handler(req, res) {
     const malls = await Promise.all(
       rawMalls.map(async (mall) => {
         const slug = merchantSlugForName(mall.name);
-        if (!slug) return mall;
+        const isCoupang = /쿠팡|coupang/i.test(String(mall.name || ""));
+        if (!slug && !isCoupang) return mall;
         const bridgeTarget = await resolveBridgeTarget(mall.url);
         if (!bridgeTarget) return mall;
         const productUrl = toMerchantProductUrl(bridgeTarget);
         if (!productUrl) return mall;
+        if (isCoupang) {
+          const coupangUrl = toCoupangUrl(productUrl);
+          if (!coupangUrl || coupangUrl === productUrl) return mall;
+          return { ...mall, url: coupangUrl, productUrl, affiliate: "coupang" };
+        }
         const affiliateUrl = toAffiliateUrl(mall.name, productUrl);
         if (!affiliateUrl || affiliateUrl === productUrl) return mall;
         return { ...mall, url: affiliateUrl, productUrl, affiliate: "linkprice" };
