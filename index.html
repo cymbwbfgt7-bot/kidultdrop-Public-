@@ -1179,7 +1179,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     width: calc(100% - 20px);
     max-width: 460px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 2px;
     padding: 6px;
     background: var(--surface);
@@ -1224,6 +1224,19 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .nav-btn .nav-ico { font-size: 18px; line-height: 1; }
   .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
   .nav-btn:active { transform: scale(0.97); }
+  .nav-ico-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .nav-hot {
+    position: absolute; top: -6px; right: -15px; font-style: normal;
+    font-size: 6.5px; font-weight: 900; letter-spacing: 0.03em; line-height: 1.1;
+    color: #fff; background: linear-gradient(135deg, #ff8a3d, #f43f5e);
+    padding: 1.5px 3.5px; border-radius: 999px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+  @media (max-width: 560px) {
+    .bottom-nav .nav-btn { font-size: 9.5px; padding: 6px 0 5px; letter-spacing: -0.03em; gap: 1px; }
+    .bottom-nav .nav-btn > span:last-child { white-space: nowrap; }
+    .nav-hot { right: -14px; font-size: 6px; }
+  }
   .nav-badge {
     position: absolute;
     top: 1px;
@@ -1852,6 +1865,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .chip:active, .subchip:active, .sort-pill:active, .btn:active, .card:active { transform: none !important; }
   }
 
+  /* TOP3 제목: 다크 배경에서도 또렷하게 */
+  .top3-sec .sec-title { color: var(--text); font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }
+  .top3-sec .sec-sub { color: var(--muted); }
+  .top3-sec .sec-ico { color: #f97316; }
+  :root[data-theme="light"] .top3-sec .sec-title { color: #1d2026; }
+
   /* 불 아이콘: 브랜드 오렌지 */
   .flame-ico { display: inline-flex; color: #f97316; }
   .flame-ico .ic { color: #f97316; opacity: 1; }
@@ -1988,11 +2007,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <div class="chips" id="chips">
         <button class="chip active" data-cat="hot"><span class="flame-ico" data-icon="flame" data-size="14"></span>최저가</button>
         <button class="chip" data-cat="lego">레고</button>
-        <button class="chip" data-cat="figure">피규어</button>
         <button class="chip" data-cat="pc">컴퓨터</button>
-        <button class="chip" data-cat="decor">데스크테리어</button>
-        <button class="chip" data-cat="used"><span class="used-dot"></span>중고</button>
+        <button class="chip" data-cat="figure">피규어</button>
         <button class="chip" data-cat="tablet">태블릿</button>
+        <button class="chip" data-cat="decor">데스크테리어</button>
         <button class="chip" data-cat="tv">TV</button>
         <button class="chip" data-cat="game">게임</button>
       </div>
@@ -2062,6 +2080,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
 <nav class="bottom-nav" id="bottomNav">
   <button class="nav-btn active" data-nav="home" type="button"><span class="nav-ico" data-icon="home" data-size="21"></span><span>최저가</span></button>
+  <button class="nav-btn" data-nav="used" type="button"><span class="nav-ico-wrap"><span class="nav-ico" data-icon="recycle" data-size="21"></span><i class="nav-hot">HOT</i></span><span>중고</span></button>
   <button class="nav-btn" data-nav="fav" type="button"><span class="nav-ico" data-icon="heart" data-size="21"></span><span>찜</span><i class="nav-badge" id="navFavBadge" hidden>0</i></button>
   <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico" data-icon="cart" data-size="21"></span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
   <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico" data-icon="user" data-size="21"></span><span id="navMeLabel">로그인</span></button>
@@ -2435,6 +2454,7 @@ const ICONS = {
   trophy: '<path d="M8.2 4.4h7.6v3.9a3.8 3.8 0 0 1-7.6 0z"/><path d="M8.2 5.6H5.4v1.6a2.8 2.8 0 0 0 2.9 2.8"/><path d="M15.8 5.6h2.8v1.6a2.8 2.8 0 0 1-2.9 2.8"/><path d="M12 12.1v4.3"/><path d="M8.9 19.6h6.2"/>',
   store: '<path d="M4.4 9.2h15.2l-1-4.4H5.4z"/><path d="M5.6 9.2V19a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1V9.2"/><path d="M9.6 20v-5.6h4.8V20"/>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.4V9h-4.6"/>',
+  recycle: '<path d="M5.4 9.2a7 7 0 0 1 12.2-1.5"/><path d="M18.6 4.2v3.8h-3.8"/><path d="M18.6 14.8a7 7 0 0 1-12.2 1.5"/><path d="M5.4 19.8v-3.8h3.8"/>',
   mail: '<rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2"/><path d="m4.2 7 7.8 5.6L19.8 7"/>',
   doc: '<path d="M6.4 3.6h7l4.2 4.2v12.6H6.4z"/><path d="M13 3.8v4.4h4.4"/><path d="M9.2 12.4h5.6M9.2 15.8h5.6"/>',
   tag: '<path d="M4.4 12.6 12.6 4.4H20v7.4l-8.2 8.2z"/><circle cx="16.4" cy="7.6" r="1.2"/>',
@@ -4092,6 +4112,20 @@ window.goFavTab = function() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
+window.goUsedTab = function() {
+  activeCat = "used";
+  activeSub = "전체";
+  activeSub3 = "전체";
+  displayLimit = 20;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  setNavActive("used");
+  applyCatUI();
+  renderSubchips();
+  render();
+  triggerCatLive();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
 window.goHomeTab = function() {
   activeCat = "hot";
   activeSub = "전체";
@@ -4173,6 +4207,7 @@ document.getElementById("bottomNav").addEventListener("click", e => {
   if (!btn) return;
   const nav = btn.dataset.nav;
   if (nav === "home") return goHomeTab();
+  if (nav === "used") return goUsedTab();
   if (nav === "fav") return goFavTab();
   if (nav === "cart") return openCartModal();
   if (nav === "me") return openMeModal();
