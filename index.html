@@ -7044,6 +7044,7 @@ function skeletonCards(n = 6) {
 // 화면에 보이는 상품 몇 개만 /api/refs 로 실제 판매처 가격의 중앙값을 받아
 // 카드 할인율과 상세 '가격대' 기준으로 씁니다(상품당 한 번만 요청).
 const REF_TRIED = new Set();
+const REF_CACHE = new Map(); // sku -> {median, count} (한 번 받은 중앙값은 다시 화면에 바로 적용)
 const REF_QUOTA = new Map(); // 화면(홈/검색어)별 남은 확인 수
 let REF_BUSY = false;
 let REF_FAILS = 0;
@@ -7077,7 +7078,9 @@ function primeRefs(items, scope, quota) {
         const sku = String((it && it.id) || "").slice(5);
         const ref = data.refs[sku];
         const med = Number(ref && ref.median) || 0;
-        if (!med || it.refMedian === med) continue;
+        if (!med) continue;
+        REF_CACHE.set(sku, { median: med, count: Number(ref.count) || 0 });
+        if (it.refMedian === med) continue;
         it.refMedian = med;
         it.refCount = Number(ref.count) || 0;
         changed = true;
@@ -8273,6 +8276,11 @@ function normalizeLiveItem(x, hint, ctx) {
   // 어떤 검색어로 가져온 결과인지 남겨 두어, 별칭 검색(독거미 → AULA F87) 결과도
   // 제목에 검색어가 없어도 같은 검색 화면에서 계속 보이게 합니다.
   if (ctx && ctx.q) x._q = normQuery(ctx.q);
+  // 이미 받아 둔 판매처 중앙값이 있으면 바로 적용합니다.
+  if (String(x.id || "").startsWith("live-") && REF_CACHE.size) {
+    const cachedRef = REF_CACHE.get(String(x.id).slice(5));
+    if (cachedRef) { x.refMedian = cachedRef.median; x.refCount = cachedRef.count; }
+  }
   // 판매처 최고가(high)만 실제 값으로 쓰고, 과장된 호가를 '정가'처럼 보여 주지 않는다.
   if (!Number(x.high) || Number(x.high) < now) x.high = Math.max(Number(x.orig) || 0, now);
   x.orig = Number(x.orig) > now ? Number(x.orig) : now;
