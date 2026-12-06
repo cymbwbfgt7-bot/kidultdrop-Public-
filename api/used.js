@@ -42,7 +42,7 @@ function clean(s) {
 
 async function fetchText(url, headers) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 7000);
+  const timer = setTimeout(() => ctrl.abort(), 2200);
   try {
     const r = await fetch(url, {
       headers: Object.assign(
@@ -204,7 +204,7 @@ export default async function handler(req, res) {
     if (platforms[key].ok) platforms[key].count = sane.filter(x => x.platform === key).length;
   }
 
-  res.setHeader("Cache-Control", "s-maxage=180, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=600");
   return res.status(200).json({
     ok: true,
     query: q,

@@ -1927,7 +1927,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-title { min-height: 2.7em; }
   .used-actions { display: flex; gap: 5px; margin-top: 4px; }
   .used-go { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 3px; background: var(--accent); color: #fff; border-radius: 9px; padding: 7px 6px; font-size: 11px; font-weight: 800; text-decoration: none; }
-  .used-cmp-toggle { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .used-cmp-toggle { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px; font-size: 11px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
   .used-cmp-toggle.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
   .used-cmp-bar { position: fixed; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 80; display: flex; align-items: center; gap: 7px; padding: 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3); animation: viewIn 0.24s var(--ease-spring); }
   .used-cmp-bar[hidden] { display: none; }
@@ -2063,6 +2063,45 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .fav-head { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 2px 12px; }
   .fav-head strong { color: var(--accent); }
 
+  /* 비교 독 & 카드 비교 버튼 */
+  .card-cmp {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 3px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    border-radius: 999px; padding: 4px 7px; font-size: 9.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; white-space: nowrap; flex: 0 0 auto;
+  }
+  .card-cmp.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .card-cmp.full { width: 100%; justify-content: center; margin: 4px 0 0; padding: 5px 7px; border-radius: 8px; }
+  .cmp-dock {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 82;
+    width: calc(100% - 24px); max-width: 440px;
+    display: flex; align-items: center; gap: 8px; padding: 8px 9px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+    animation: cmpDockUp 0.28s var(--ease-spring);
+  }
+  .cmp-dock[hidden] { display: none; }
+  @keyframes cmpDockUp { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .cmp-dock-items { display: flex; gap: 4px; flex: 0 0 auto; }
+  .cmp-dock-thumb { width: 34px; height: 34px; border-radius: 8px; background: var(--surface-2); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .cmp-dock-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .cmp-dock-empty { width: 34px; height: 34px; border-radius: 8px; border: 1px dashed var(--line); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .cmp-dock-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .cmp-dock-txt b { font-size: 11px; }
+  .cmp-dock-txt span { font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cmp-dock-cta { border: none; background: var(--accent); color: #fff; border-radius: 10px; padding: 8px 9px; font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer; font-family: inherit; }
+  .cmp-dock-x { border: none; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 3px; cursor: pointer; }
+  .cmp-banner { background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 10px 12px; font-size: 12px; font-weight: 800; line-height: 1.45; margin-bottom: 10px; }
+  .cmp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .cmp-hero-card { background: var(--surface-2); border-radius: 12px; padding: 8px; min-width: 0; }
+  .cmp-hero-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; background: var(--surface); margin-bottom: 6px; }
+  .cmp-hero-label { font-size: 9px; font-weight: 800; color: var(--accent); }
+  .cmp-hero-title { font-size: 11px; font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 2px 0; }
+  .cmp-hero-price { font-size: 13px; font-weight: 800; font-family: "JetBrains Mono", monospace; }
+  .cmp-hero-sub { font-size: 9px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-table .cmp-win { color: var(--green); font-weight: 800; }
+
   /* 스켈레톤 */
   .skel-card { padding: 0; overflow: hidden; }
   .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
@@ -2178,6 +2217,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="used-cmp-slots" id="usedCmpSlots"></div>
     <button class="btn-cmp-open" id="usedCmpOpen" type="button">비교하기</button>
   </div>
+  <div id="cmpDock" class="cmp-dock" hidden></div>
 
   <div class="footer-bar">
     <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해 주세요"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
@@ -2572,6 +2612,7 @@ const ICONS = {
   arrowRight: '<path d="M4.8 12h13"/><path d="M12.6 6.6 18 12l-5.4 5.4"/>',
   arrowUpRight: '<path d="M7 17 17 7"/><path d="M9.2 7H17v7.8"/>',
   target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/>',
+  scale: '<path d="M12 3.4v17.2M5.4 7.2h13.2M7.2 7.2 4.4 13h5.6zM16.8 7.2 14 13h5.6z"/><path d="M4.4 13a2.8 2.8 0 0 0 5.6 0M14 13a2.8 2.8 0 0 0 5.6 0"/>',
   trash: '<path d="M4.8 7.2h14.4"/><path d="M9.4 7.2V5.4h5.2v1.8"/><path d="M6.9 7.2l.9 12h8.4l.9-12"/>',
   search: '<circle cx="11" cy="11" r="6.4"/><path d="M15.7 15.7 20 20"/>',
   chevron: '<path d="M6.4 9.6 12 15.2l5.6-5.6"/>',
@@ -3463,7 +3504,7 @@ function usedCardHtml(x, idx) {
       <div class="card-price"><span class="now">${fmt(x.price)}</span></div>
       <div class="used-actions">
         <a class="used-go" href="${esc(x.url)}" target="_blank" rel="noopener">보러가기 ${icon("arrowUpRight", 12)}</a>
-        <button class="used-cmp-toggle ${inCmp ? "on" : ""}" type="button" onclick="toggleUsedCmp('${jsq(x.id)}')">${inCmp ? "담김" : "비교"}</button>
+        <button class="used-cmp-toggle ${inCmp ? "on" : ""}" type="button" onclick="toggleUsedCmp('${jsq(x.id)}')">${icon("scale", 11)}<span>${inCmp ? "담김" : "비교"}</span></button>
       </div>
     </div>
   </article>`;
@@ -3576,7 +3617,11 @@ async function loadUsedQueries(queries, label, freeQuery) {
   const my = ++usedToken;
   USED_LOADING = true;
   USED_ERROR = "";
-  USED_ITEMS = [];
+  const prevItems = USED_ITEMS.filter(x =>
+    !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) &&
+    !FANDOM_BLOCK_RE.test(x.title) && usedTitleMatch(x.title)
+  );
+  USED_ITEMS = prevItems;
   USED_SOURCES = {};
   renderUsed();
   try {
@@ -3627,6 +3672,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
       }));
     }
     USED_ITEMS = out;
+    for (const x of prevItems) if (!out.some(y => y.id === x.id)) out.push(x);
     for (const k of Object.keys(sources)) sources[k].count = out.filter(x => x.platform === k).length;
     USED_SOURCES = sources;
   } catch (err) {
@@ -3678,8 +3724,14 @@ function openUsedCmp() {
   if (!body || !modal) return;
   const items = usedCmpIds.map(id => USED_ITEMS.find(x => x.id === id)).filter(Boolean);
   if (items.length < 2) { showToast("비교할 매물 2개를 선택해 주세요"); return; }
+  const cheaper = items[0].price <= items[1].price ? items[0] : items[1];
+  const usedDiff = Math.abs(Number(items[0].price) - Number(items[1].price));
+  const usedBanner = usedDiff > 0
+    ? `🏆 <b>${esc(cheaper.title)}</b>이(가) <b>${fmt(usedDiff)}</b> 더 저렴해요!`
+    : "두 매물의 가격이 같아요.";
   const row = (label, fn) => `<tr><th>${label}</th>${items.map(x => `<td>${fn(x)}</td>`).join("")}</tr>`;
   body.innerHTML = `
+    <div class="cmp-banner">${usedBanner}</div>
     <div class="used-cmp-head">${items.map(x => {
       const p = USED_PLATFORMS[x.platform] || { name: "중고", cls: "plat-joongna" };
       return `<div class="used-cmp-item">
@@ -3799,6 +3851,21 @@ function renderCmpBtn() {
   if (num) num.textContent = `${compareIds.length}/2`;
   btn.classList.toggle("has", compareIds.length > 0);
   btn.classList.toggle("show", compareIds.length > 0);
+  renderCmpDock();
+}
+
+function renderCmpDock() {
+  const dock = document.getElementById("cmpDock");
+  if (!dock) return;
+  const show = !usedMode && compareIds.length > 0;
+  dock.hidden = !show;
+  if (!show) return;
+  const items = compareIds.map(findItem).filter(Boolean);
+  const thumbs = items.map(x => `<span class="cmp-dock-thumb">${x.thumbUrl ? `<img src="${esc(x.thumbUrl)}" alt="" onerror="this.remove()" />` : icon("box", 17)}</span>`).join("");
+  dock.innerHTML = `<div class="cmp-dock-items">${thumbs}${items.length < 2 ? `<span class="cmp-dock-empty">+</span>` : ""}</div>
+    <div class="cmp-dock-txt">${items.length < 2 ? `<b>${items.length}/2 담김</b><span>비교할 상품 1개를 더 골라보세요</span>` : `<b>2개 담김</b><span>가격·스펙을 나란히 비교해요</span>`}</div>
+    ${items.length === 2 ? `<button class="cmp-dock-cta" type="button" onclick="openCompareModal()">⚖️ 2개 비교하기 →</button>` : ""}
+    <button class="cmp-dock-x" type="button" onclick="clearCompare()" aria-label="비교 초기화">×</button>`;
 }
 
 let LIVE_ITEMS = [];
@@ -3872,6 +3939,19 @@ function makePriceBandBox(it, deal) {
     <div class="price-band-range">실제 가격대 ${fmt(s.low)} ~ ${fmt(s.high)}</div>
     ${s.excluded > 0 ? `<div class="price-band-note">단종·웃돈 매물 ${s.excluded}곳은 기준가 계산에서 제외했습니다.</div>` : ""}
   </div>`;
+}
+
+const DETAIL_CACHE = new Map();
+function renderDetailMalls(malls) {
+  const headEl = document.getElementById("detailMallHead");
+  const listEl = document.getElementById("detailMallList");
+  const list = mallSortByTotal(filterOutlierMalls(malls));
+  if (!headEl || !listEl || !list.length) return false;
+  headEl.textContent = `몰별 실시간 최저가 (${list.length}곳) · 배송비 포함 총액순`;
+  listEl.innerHTML = list.map(mallRowHtml).join("");
+  const buyBtn = document.getElementById("detailBuyBtn");
+  if (buyBtn) buyBtn.href = list[0].url;
+  return true;
 }
 
 window.openDetail = function (id) {
@@ -3955,6 +4035,11 @@ window.openDetail = function (id) {
   document.getElementById("detailModal").classList.add("open");
 
   if (isLive && /^\d+$/.test(sku) && location.protocol.startsWith("http")) {
+    const cachedMalls = DETAIL_CACHE.get(sku);
+    if (cachedMalls && cachedMalls.length) {
+      renderDetailMalls(cachedMalls);
+      return;
+    }
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
     fetch(`${apiBase}/api/detail?sku=${encodeURIComponent(sku)}`)
       .then(r => r.json())
@@ -3975,6 +4060,7 @@ window.openDetail = function (id) {
         }
         headEl.textContent = `몰별 실시간 최저가 (${list.length}곳) · 배송비 포함 총액순`;
         listEl.innerHTML = list.map(mallRowHtml).join("");
+        DETAIL_CACHE.set(sku, data.malls);
         const buyBtn = document.getElementById("detailBuyBtn");
         if (buyBtn) buyBtn.href = list[0].url;
       })
@@ -3996,60 +4082,61 @@ window.removeCompare = function(id) {
 window.openCompareModal = function() {
   const body = document.getElementById("cmpBody");
   const selected = compareIds.map(id => findItem(id)).filter(Boolean);
-  const slotHtml = `
-    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
-      ${[0, 1].map(idx => {
-        const item = selected[idx];
-        if (!item) {
-          return `<div class="cart-item" style="opacity:0.6;"><div class="cart-item-meta"><div class="cart-item-title">슬롯 ${idx + 1} · 같은 카테고리 상품을 선택해 주세요</div></div></div>`;
-        }
-        return `
-          <div class="cart-item">
-            <div class="cart-item-meta">
-              <div class="cart-item-title">${idx === 0 ? 'A' : 'B'} · ${item.title}</div>
-              <div class="cart-item-price">${fmt(item.now)}</div>
-            </div>
-            <div class="cart-item-acts">
-              <button class="cart-del" onclick="removeCompare('${jsq(item.id)}')">${icon("close", 12)}<span>취소</span></button>
-            </div>
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
-
   if (selected.length < 2) {
-    body.innerHTML = slotHtml + `<div style="text-align:center;color:var(--muted);padding:10px 0 4px;font-size:12.5px;">상품을 눌러 상세에서 <b>비교함 담기</b>를 누르면 2개까지 비교하실 수 있습니다.</div>`;
+    body.innerHTML = `
+      <div class="cmp-banner">비교할 상품을 2개 골라 주세요.</div>
+      ${[0, 1].map((idx) => {
+        const item = selected[idx];
+        return item
+          ? `<div class="cart-item"><div class="cart-item-meta"><div class="cart-item-title">${idx === 0 ? "A" : "B"} · ${esc(item.title)}</div><div class="cart-item-price">${fmt(item.now)}</div></div><div class="cart-item-acts"><button class="cart-del" onclick="removeCompare('${jsq(item.id)}')">${icon("close", 12)}<span>취소</span></button></div></div>`
+          : `<div class="cart-item" style="opacity:0.6;"><div class="cart-item-meta"><div class="cart-item-title">슬롯 ${idx + 1} · 카드의 <b>비교</b> 버튼으로 담아 주세요</div></div></div>`;
+      }).join("")}
+      <div style="text-align:center;color:var(--muted);padding:10px 0 4px;font-size:12px;">같은 종류의 상품 2개를 담으면 가격·스펙을 나란히 비교합니다.</div>`;
     document.getElementById("cmpModal").classList.add("open");
     return;
   }
   const [a, b] = selected;
   const pctA = discountInfo(a).pct;
   const pctB = discountInfo(b).pct;
+  const cheaper = a.now <= b.now ? a : b;
+  const pricier = a.now <= b.now ? b : a;
+  const diff = Math.abs(Number(a.now) - Number(b.now));
+  const banner = diff > 0
+    ? `🏆 <b>${esc(cheaper.title)}</b>이(가) <b>${fmt(diff)}</b> 더 저렴해요!`
+    : "두 상품의 현재 가격이 같아요.";
+  const hero = (x, label) => `
+    <div class="cmp-hero-card">
+      <span class="cmp-hero-label">${label}</span>
+      ${x.thumbUrl ? `<img src="${esc(x.thumbUrl)}" alt="" loading="lazy" onerror="this.remove()" />` : `<div style="aspect-ratio:1;border-radius:9px;background:var(--surface);display:flex;align-items:center;justify-content:center;">${CAT_SVG[iconCat(x)] || CAT_SVG.lego}</div>`}
+      <div class="cmp-hero-title">${esc(x.title)}</div>
+      <div class="cmp-hero-price">${fmt(x.now)}</div>
+      <div class="cmp-hero-sub">${esc(String(x.catLabel || "").split(" · ")[0] || "-")}</div>
+    </div>`;
+  const mallN = (x) => (Array.isArray(x.malls) && x.malls.length ? x.malls.length : (x.isLive ? 1 : 1));
   const cleanSpecs = (x) => (Array.isArray(x.specs) ? x.specs : []).filter(row => row && !/https?:/.test(String(row[1] || "")));
-  const aSpecs = cleanSpecs(a);
-  const bSpecs = cleanSpecs(b);
-  const maxRows = Math.min(Math.max(aSpecs.length, bSpecs.length), 6);
+  const aSpecs = cleanSpecs(a), bSpecs = cleanSpecs(b);
+  const maxRows = Math.min(Math.max(aSpecs.length, bSpecs.length), 4);
   let specRows = "";
   for (let i = 0; i < maxRows; i++) {
     const sa = aSpecs[i] ? `${esc(aSpecs[i][0])}: ${esc(aSpecs[i][1])}` : "-";
     const sb = bSpecs[i] ? `${esc(bSpecs[i][0])}: ${esc(bSpecs[i][1])}` : "-";
-    specRows += `<tr><th>스펙 ${i + 1}</th><td>${sa}</td><td>${sb}</td></tr>`;
+    specRows += `<tr><th>${esc((aSpecs[i] || bSpecs[i] || ["스펙", ""])[0])}</th><td>${sa}</td><td>${sb}</td></tr>`;
   }
-  body.innerHTML = slotHtml + `
+  const row = (label, fa, fb, winA, winB) => `<tr><th>${label}</th><td class="${winA ? "cmp-win" : ""}">${fa}</td><td class="${winB ? "cmp-win" : ""}">${fb}</td></tr>`;
+  body.innerHTML = `
+    <div class="cmp-banner">${banner}</div>
+    <div class="cmp-hero">${hero(a, "A")}${hero(b, "B")}</div>
     <table class="cmp-table">
-      <tr><th>상품명</th><td>${esc(a.title)}</td><td>${esc(b.title)}</td></tr>
-      <tr><th>현재 최저가</th><td class="${a.now <= b.now ? 'cmp-win' : ''}">${fmt(a.now)}${pctA > 0 ? ` (-${pctA}%)` : ''}</td><td class="${b.now <= a.now ? 'cmp-win' : ''}">${fmt(b.now)}${pctB > 0 ? ` (-${pctB}%)` : ''}</td></tr>
-      <tr><th>역대 최저가</th><td class="${a.low <= b.low ? 'cmp-win' : ''}">${fmt(a.low)}</td><td class="${b.low <= a.low ? 'cmp-win' : ''}">${fmt(b.low)}</td></tr>
-      <tr><th>평균가</th><td>${fmt(a.avg)}</td><td>${fmt(b.avg)}</td></tr>
-      <tr><th>카테고리</th><td>${esc(a.catLabel || "-")}</td><td>${esc(b.catLabel || "-")}</td></tr>
+      ${row("현재 최저가", fmt(a.now), fmt(b.now), a.now <= b.now, b.now <= a.now)}
+      ${row("할인율", pctA > 0 ? `-${pctA}%` : "-", pctB > 0 ? `-${pctB}%` : "-", pctA >= pctB, pctB >= pctA)}
+      ${row("판매처", `${mallN(a)}곳`, `${mallN(b)}곳`, mallN(a) >= mallN(b), mallN(b) >= mallN(a))}
+      ${row("카테고리", esc(String(a.catLabel || "-").split(" · ")[0]), esc(String(b.catLabel || "-").split(" · ")[0]), false, false)}
       ${specRows}
     </table>
     <div style="display:flex;gap:8px;margin-top:12px;">
-      <button class="btn" style="flex:1;" onclick="clearCompare()">전체 초기화</button>
-      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", a.now <= b.now ? (a.sourceUrl || a.url) : (b.sourceUrl || b.url)))}" data-track-product="${esc((a.now <= b.now ? a : b).title)}" data-track-mall="비교 구매" target="_blank" rel="noopener">${a.now <= b.now ? '더 싼 A 상품 구매' : '더 싼 B 상품 구매'}</a>
-    </div>
-  `;
+      <button class="btn" style="flex:0 0 auto;" onclick="clearCompare()">초기화</button>
+      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", cheaper.sourceUrl || cheaper.url))}" data-track-product="${esc(cheaper.title)}" data-track-mall="비교 구매" target="_blank" rel="noopener">${esc("더 싼 " + (cheaper.id === a.id ? "A" : "B"))} 상품 구매 ${icon("arrowRight", 15)}</a>
+    </div>`;
   document.getElementById("cmpModal").classList.add("open");
 };
 
@@ -4086,7 +4173,6 @@ window.toggleCompare = function(id) {
   }
   render();
   syncDetailActionBtns(id);
-  if (compareIds.length === 2) openCompareModal();
 };
 
 function adCardHtml() {
@@ -4117,6 +4203,7 @@ function cardHtml(it, idx) {
   const target = targetOf(it.id);
   const hit = target > 0 && now <= target;
   const tagLine = [it.catLabel, it.tag].filter(Boolean).map(esc).join(" · ");
+  const inCmp = compareIds.includes(it.id);
   return `
     <article class="card${hit ? " target-hit" : ""}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
       <div class="card-img">
@@ -4134,6 +4221,7 @@ function cardHtml(it, idx) {
           <span class="now">${fmt(now)}</span>
           ${plausible && orig > now ? `<span class="orig">${fmt(orig)}</span>` : ""}
         </div>
+        <button class="card-cmp full${inCmp ? " on" : ""}" type="button" onclick="event.stopPropagation();toggleCompare('${jsq(it.id)}')">${icon("scale", 12)}<span>${inCmp ? "담김" : "비교"}</span></button>
       </div>
     </article>
   `;
@@ -4635,6 +4723,8 @@ function applyCatUI() {
   if (qEl) qEl.placeholder = isUsed ? "당근 · 중고나라 · 번개장터 중고 최저가 검색" : "레고 · 컴퓨터 · 피규어 최저가 검색";
   const cmpBar = document.getElementById("usedCmpBar");
   if (cmpBar && !isUsed) cmpBar.hidden = true;
+  const cmpDock = document.getElementById("cmpDock");
+  if (cmpDock && (isUsed || isFav)) cmpDock.hidden = true;
 }
 
 const budgetModal = document.getElementById("budgetModal");
@@ -5203,8 +5293,11 @@ async function runLiveMultiSearch(queries, hint) {
     render();
     return;
   }
-  LIVE_ITEMS = [];
-  moreWrap.style.display = "none";
+  const keep = hint && hint.cat
+    ? LIVE_ITEMS.filter(x => !hint.sub || hint.sub === "전체" || matchesSub(x, hint.cat, hint.sub, hint.sub3))
+    : [];
+  LIVE_ITEMS = keep;
+  moreWrap.style.display = keep.length >= 15 ? "block" : "none";
   render();
   const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
   const seen = new Set();
@@ -5256,13 +5349,16 @@ async function runLiveSearch(q, page = 1, hint = null) {
       render();
       return;
     }
-    LIVE_ITEMS = [];
-    moreWrap.style.display = "none";
+    const keep = liveHint && liveHint.cat
+      ? LIVE_ITEMS.filter(x => !liveHint.sub || liveHint.sub === "전체" || matchesSub(x, liveHint.cat, liveHint.sub, liveHint.sub3))
+      : [];
+    LIVE_ITEMS = keep;
+    moreWrap.style.display = keep.length ? "block" : "none";
+    if (keep.length) render();
   }
   try {
     const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
-    const pagesToFetch = page === 1 ? [1, 2] : [page];
-    if (page === 1) livePage = 2;
+    const pagesToFetch = page === 1 ? [1, 2] : [page];    if (page === 1) livePage = 2;
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
     let added = 0;
     await Promise.all(

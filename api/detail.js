@@ -6,7 +6,7 @@ const UA =
 // 에누리 bridgePageLink 는 쇼핑몰 이동 페이지(HTML)를 돌려주고, 실제 목적지는
 // location.href = "..." 로 들어 있다. 승인된 링크프라이스 머천트라면 그 목적지 상품
 // URL을 꺼내 링크프라이스 딥링크로 감싼다. 실패하면 에누리 링크를 그대로 둔다.
-async function resolveBridgeTarget(bridgeUrl, timeoutMs = 3500) {
+async function resolveBridgeTarget(bridgeUrl, timeoutMs = 1500) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
@@ -162,7 +162,7 @@ export default async function handler(req, res) {
       })
     );
 
-    res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
     return res.status(200).json({ ok: true, sku, description, malls, sourceUrl: target });
   } catch (err) {
     return res.status(500).json({ ok: false, error: err?.message || "detail_failed", malls: [] });

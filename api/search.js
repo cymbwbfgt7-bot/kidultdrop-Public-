@@ -16,7 +16,7 @@ function clean(s) {
 
 async function fetchText(url, headers, timeoutMs) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 4000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 2000);
   try {
     const r = await fetch(url, {
       headers: Object.assign(
@@ -36,7 +36,7 @@ async function fetchText(url, headers, timeoutMs) {
 // 에누리 가격비교: schema.org ItemList(JSON-LD)
 async function fromEnuri(q, page) {
   const target = `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}&page=${page}`;
-  const html = await fetchText(target, null, 4500);
+  const html = await fetchText(target, null, 2000);
   const match = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
   if (!match) return [];
   const parsed = JSON.parse(match[1]);
@@ -100,7 +100,7 @@ async function fromFigureFarm(q) {
   // 전문몰 검색은 작품명 키워드에 강하므로 '피규어/프라모델' 같은 수식어를 덜어내 검색 적중률을 높입니다.
   const fq = String(q).replace(/(피규어|프라모델|프라|건프라|넨도로이드)/g, " ").replace(/\s+/g, " ").trim() || q;
   const url = `https://www.figurefarm.net/shop/search_result.php?search_str=${encodeURIComponent(fq)}`;
-  const html = await fetchText(url, null, 2500);
+  const html = await fetchText(url, null, 2200);
   const parts = html.split('<div class="box box_');
   const items = [];
   const seen = new Set();
@@ -198,6 +198,6 @@ export default async function handler(req, res) {
     items.push(x);
   }
 
-  res.setHeader("Cache-Control", "s-maxage=1800, stale-while-revalidate=3600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
   return res.status(200).json({ ok: true, query: q, count: items.length, items, sources });
 }
