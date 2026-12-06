@@ -2603,11 +2603,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     font-family: inherit; font-size: 12px; font-weight: 600; color: var(--muted);
   }
   .auth-form {
-    max-height: 0; opacity: 0; overflow: hidden;
-    transition: max-height 0.32s var(--ease-spring), opacity 0.24s ease, margin-top 0.32s ease;
+    max-height: 0; opacity: 0; overflow: hidden; visibility: hidden;
+    transition: max-height 0.32s var(--ease-spring), opacity 0.24s ease, margin-top 0.32s ease, visibility 0.32s;
     display: flex; flex-direction: column; gap: 8px;
   }
-  .auth-form.open { max-height: 780px; opacity: 1; margin-top: 14px; }
+  .auth-form.open { max-height: 780px; opacity: 1; visibility: visible; margin-top: 14px; }
   .auth-form input {
     height: 46px; padding: 0 13px;
     border-radius: 8px; border: 1px solid var(--line);
@@ -6627,7 +6627,7 @@ window.openLegalModal = function(kind) {
   <div class="modal">
     <div class="modal-head">
       <h3 id="authTitle">간편 로그인 · 찜/알림 동기화</h3>
-      <button class="modal-close" type="button" onclick="document.getElementById('authBg').classList.remove('open')">닫기</button>
+      <button class="modal-close" aria-label="닫기" type="button" onclick="document.getElementById('authBg').classList.remove('open')">닫기</button>
     </div>
     <div id="authBody" style="display:flex;flex-direction:column;gap:12px;"></div>
   </div>
