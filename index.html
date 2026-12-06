@@ -2376,6 +2376,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .top3-card:hover { border-color: #d4d4d8; }
   .top3-rank {
     top: 6px; left: 6px;
+    z-index: 3;
     background: #ffffff;
     color: var(--sale);
     font-size: 9.5px;
@@ -4939,7 +4940,6 @@ function shipPoint(it) {
   if (/무료|없음|0\s*원/.test(raw)) return { text: "무료배송", kind: "ship" };
   if (fee > 0) return { text: `배송비 ${fee.toLocaleString("ko-KR")}원`, kind: "plain" };
   if (raw) return { text: "무료배송", kind: "ship" };
-  if (malls.length >= 2) return { text: `${malls.length}곳 비교`, kind: "plain" };
   return { text: "배송비 포함", kind: "plain" };
 }
 
