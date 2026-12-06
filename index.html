@@ -6471,6 +6471,21 @@ function renderDetailMalls(malls) {
   listEl.innerHTML = list.map(mallRowHtml).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
   if (buyBtn) buyBtn.href = list[0].url;
+  // 실시간 몰 목록(배송비 포함)이 도착하면 위쪽 '배송비 포함 실구매가'도 같은 값으로 맞춥니다.
+  const best = list[0];
+  const bestTotalEl = document.getElementById("detailBestTotal");
+  if (bestTotalEl) bestTotalEl.textContent = fmt((Number(best.price) || 0) + mallFee(best.delivery));
+  const noteEl = document.getElementById("detailShipNote");
+  if (noteEl) {
+    const d = parseDelivery(best.delivery);
+    noteEl.innerHTML = !d.known
+      ? `<em style="color:var(--muted);background:var(--surface);">배송비 미확인</em>`
+      : d.fee > 0
+      ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(d.fee)}</em>`
+      : d.conditional
+      ? `<em style="color:var(--muted);background:var(--surface);">조건부 무료</em>`
+      : `<em>무료배송</em>`;
+  }
   return true;
 }
 
@@ -6604,7 +6619,7 @@ window.openDetail = function (id) {
     <div class="whybuy">
       <div class="whybuy-row"><span>지금 최저가</span><strong>${fmt(it.now)}</strong></div>
       <div class="whybuy-row"><span>평균가 대비</span>${avgDiffHtml}</div>
-      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong>${fmt(bestTotal)}</strong>${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(shipFee)}</em>` : shipInfo.conditional ? `<em style="color:var(--muted);background:var(--surface);">조건부 무료</em>` : shipKnown ? "" : `<em style="color:var(--muted);background:var(--surface);">배송비 미확인</em>`}</span></div>
+      <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipFree ? `<em>무료배송</em>` : shipFee > 0 ? `<em style="color:var(--muted);background:var(--surface);">배송비 ${fmt(shipFee)}</em>` : shipInfo.conditional ? `<em style="color:var(--muted);background:var(--surface);">조건부 무료</em>` : shipKnown ? "" : `<em style="color:var(--muted);background:var(--surface);">배송비 미확인</em>`}</span></span></div>
     </div>
 
     <div class="gauge-box">
@@ -6661,17 +6676,14 @@ window.openDetail = function (id) {
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
-        const list = mallSortByTotal(filterOutlierMalls(data.malls));
-        if (!list.length) {
+        if (!renderDetailMalls(data.malls)) {
           headEl.textContent = "몰별 최저가";
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
-        headEl.textContent = `최저가 비교 · ${list.length}곳`;
-        listEl.innerHTML = list.map(mallRowHtml).join("");
         DETAIL_CACHE.set(sku, data.malls);
-        const buyBtn = document.getElementById("detailBuyBtn");
-        if (buyBtn) buyBtn.href = list[0].url;
+        // 카드 하단 배송 표시도 실제 배송비를 쓰도록 상품 데이터를 갱신합니다.
+        it.malls = data.malls;
       })
       .catch(() => {
         const headEl = document.getElementById("detailMallHead");
