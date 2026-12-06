@@ -5061,10 +5061,12 @@ function usedSummaryHtml() {
     };
   });
   const live = info.filter(x => x.min > 0);
-  const best = live.length ? live.reduce((a, b) => (b.min < a.min ? b : a)) : null;
+  const minAll = live.length ? Math.min(...live.map(x => x.min)) : 0;
+  const tied = live.filter(x => x.min === minAll).length;
+  const hasBest = live.length > 1 && tied < live.length;
   const rows = info.map(x => {
     const meta = USED_PLATFORMS[x.p];
-    const isBest = x === best;
+    const isBest = hasBest && x.min === minAll;
     return `<button class="used-sum-cell ${isBest ? "best" : ""} ${x.down ? "down" : ""}" type="button" ${x.down ? "disabled" : ""} onclick="filterUsedByPlatform('${x.p}')" aria-label="${esc(meta.full)} 매물 낮은가격순으로 보기">
       <div class="used-sum-name"><span class="used-dot ${meta.cls}"></span>${meta.full}${isBest ? `<em class="used-best">최저</em>` : ""}</div>
       <div class="used-sum-min">${x.min ? fmt(x.min) : "—"}</div>
@@ -5096,6 +5098,13 @@ function usedTokens(title) {
 function usedModelKeys(title) {
   const src = String(title || "").toUpperCase();
   const out = new Set();
+  // 그래픽카드는 칩셋과 VRAM이 모두 같아야 같은 상품으로 본다 (1060 3GB ≠ 1060 6GB).
+  if (/RTX|GTX|라데온|지포스|RADEON|GEFORCE|그래픽/.test(src)) {
+    const fam = src.match(/(?:RTX|GTX|RX|RADEON|GEFORCE)?\s?-?\s?(\d{3,4})\s?(TI|SUPER|XT)?/);
+    const vram = src.match(/(\d{1,2})\s?(GB|G)\b/);
+    if (fam && vram) out.add(fam[1] + (fam[2] || "") + "-" + vram[1] + "G");
+    return Array.from(out);
+  }
   for (const m of src.matchAll(/\b([A-Z]{1,3})[\s-]?(\d{1,5})([A-Z]{0,3})\b/g)) {
     const brand = m[1];
     if (brand.length + m[2].length + m[3].length < 3) continue;
@@ -5125,10 +5134,10 @@ function usedModelsOf(x) {
 }
 
 function usedSimilarTokens(a, b) {
-  if (!a || !b || a.size < 2 || b.size < 2) return false;
+  if (!a || !b || a.size < 3 || b.size < 3) return false;
   let inter = 0;
   for (const t of a) if (b.has(t)) inter++;
-  return inter >= 2 && inter / (a.size + b.size - inter) >= 0.6;
+  return inter >= 3 && inter / (a.size + b.size - inter) >= 0.85;
 }
 
 function usedMedian(list) {
@@ -5163,7 +5172,11 @@ function buildUsedGroups(items) {
     arr.forEach(x => taken.add(x.id));
   };
   for (const [k, list] of modelBuckets) if (list.length >= 2) pushGroup(k, k.slice(2), list);
-  for (const [k, list] of setBuckets) if (list.length >= 2) pushGroup(k, k.slice(2).replace(/\+/g, " · "), list);
+  for (const [k, list] of setBuckets) if (list.length >= 2) {
+    const keys = k.slice(2).split("+");
+    const clean = keys.filter(a => !keys.some(b => b !== a && b.includes(a)));
+    pushGroup(k, clean.join(" · "), list);
+  }
 
   // 모델번호가 없어도 이름이 사실상 같은 매물
   const rest = items.filter(x => !taken.has(x.id) && !usedModelsOf(x).length && usedTokensOf(x).size >= 2);
@@ -5184,6 +5197,8 @@ function buildUsedGroups(items) {
     if (new Set(g.items.map(x => x.platform)).size < 2) continue;
     if (g.items.some(x => taken.has(x.id))) continue;
     const arr = g.items.slice().sort((a, b) => a.price - b.price);
+    // 이름만 같은 다른 상품(예: 서로 다른 게임 칩)이 묶이지 않도록 가격대를 확인한다.
+    if (arr[arr.length - 1].price > arr[0].price * 2.5) continue;
     groups.push({ key: "n:" + arr[0].id, label: "", kind: "name", items: arr, rep: arr[0], price: arr[0].price });
     arr.forEach(x => taken.add(x.id));
   }
@@ -5194,7 +5209,7 @@ function usedDealFor(entry, arr) {
   const x = entry.rep;
   let ref = 0;
   let basis = "";
-  if (entry.group && entry.group.items.length >= 2) {
+  if (entry.group && entry.group.items.length >= 3) {
     ref = usedMedian(entry.group.items.map(v => v.price));
     basis = "3사 동일 상품";
   }
