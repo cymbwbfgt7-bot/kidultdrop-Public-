@@ -2656,7 +2656,8 @@ const HOT_KEYWORDS = [
 ];
 const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이블|파우치|스트랩|키캡|니퍼|도색|사포|접착제|먼지|리필|커버|클리너|마우스패드|장패드|소모품|교체용/i;
 // 남성 키덜트 취향이 아닌 아이돌·저연령 팬덤 굿즈는 인기순에서 강하게 후순위로 보냅니다.
-const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|키티|마이멜로디|쿠로미|시나모롤|포차코/i;
+const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
+const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니케|봇치|귀멸|주술회전|진격의\s*거인|메탈\s*빌드|메탈빌드|핫토이|레고\s*스타워즈|RTX|올레드|스위치\s*2/i;
 
 function popRank(it) {
   const now = Number(it.now) || 0;
@@ -2685,6 +2686,7 @@ function popRank(it) {
   else if (now >= 500000 && disc < 6) score -= 45;
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 12;
   if (/레고|건담|건프라|프라모델|핫토이|마블|스타워즈|스위치\s*2|플스|ps5|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
+  if (KEYIDULT_BOOST_RE.test(title)) score += 16;
   if (FANDOM_DOWN_RE.test(title)) score -= 150;
   if (LOW_VALUE_RE.test(title)) score -= 90;
   if (now > 0 && now < 8000) score -= 40;
