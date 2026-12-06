@@ -1172,6 +1172,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     font-size: 13.5px;
   }
   .foot-note { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .foot-badges { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 7px 10px; }
+  .foot-badges a { display: inline-flex; align-items: center; text-decoration: none; line-height: 0; opacity: .85; }
+  .foot-badges a:hover { opacity: 1; }
+  .foot-badges img { display: block; height: 22px; width: auto; }
+  .foot-badges a.fb-icon img { width: 22px; height: 22px; }
+  .foot-badges a.fb-text { font-size: 10.5px; line-height: 1; font-weight: 700; letter-spacing: .01em; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line); opacity: 1; }
+  .foot-badges a.fb-text:hover { color: var(--text); }
+  :root[data-theme="light"] .hypestar-badge[data-hypestar-theme="auto"] { color-scheme: light; }
+  :root[data-theme="dark"] .hypestar-badge[data-hypestar-theme="auto"] { color-scheme: dark; }
 
   /* ============================================================
      2026-12 개편: 슬림 헤더 + 하단 고정 앱 바 + 카드 다이어트
@@ -3679,6 +3688,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
         <span style="font-size:11px;color:var(--muted);">문의: cookiewars051024@gmail.com</span>
       </div>
+    </div>
+    <div class="foot-badges" aria-label="키덜트드롭을 소개한 곳">
+      <a class="fb-icon" href="https://postyourbuildideas.com/launches/for/kidultdrop-kr-lake.vercel.app?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/for/kidultdrop-kr-lake.vercel.app.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="22" height="22" loading="lazy" decoding="async" /></a>
+      <a href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="102" height="22" loading="lazy" decoding="async" /></a>
+      <a class="hypestar-badge" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="128" height="22" loading="lazy" decoding="async" /></a>
+      <a class="fb-text" href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch">Sky Launch</a>
     </div>
   </div>
 </div>
