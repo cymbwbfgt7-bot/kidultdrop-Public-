@@ -4623,7 +4623,7 @@ function classifyLive(x) {
   if (/피규어|프라모델|건프라|건담|핫토이|넨도로이드|피그마|아트토이|베어브릭|반다이|가면라이더|shf|피규어라이즈/.test(t)) {
     return { cat: "figure", sub: subOfCat("figure", t), confident: true };
   }
-  if (/그래픽카드|지포스|rtx|라데온|geforce|\bcpu\b|라이젠|ryzen|메인보드|\bddr[45]\b|\bssd\b|nvme|모니터|울트라기어|ultragear|odyssey|오디세이|크로스오버|알파스캔|벤큐|benq|키보드|마우스|헤드셋|쿨러|파워서플라이|노트북/.test(t)) {
+  if (/그래픽카드|지포스|rtx|라데온|geforce|\bcpu\b|라이젠|ryzen|메인보드|\bddr[45]\b|\bssd\b|nvme|모니터|울트라기어|ultragear|odyssey|오디세이|크로스오버|알파스캔|벤큐|benq|키보드|마우스|헤드셋|쿨러|파워서플라이|노트북|기계식|키캡|적축|청축|갈축|무접점|핫스왑|텐키리스|풀배열|\baula\b/.test(t)) {
     return { cat: "pc", sub: subOfCat("pc", t), confident: true };
   }
   if (/올레드|oled|qled|\btv\b|티비|스탠바이미|사운드바|프로젝터/.test(t)) {
@@ -4850,24 +4850,33 @@ function priceStats(it) {
 }
 
 // 카드 겉면 할인율: 정가 기준이 현실적이면 정가로, 아니면 다수 판매처 중앙값/평균가로 계산합니다.
+// 단종·웃돈 매물의 10배 호가(최고가)를 기준으로 삼아 할인율이 부풀려지던 문제를 보정했습니다.
 function discountInfo(it) {
   const now = Number(it.now) || 0;
   if (!now) return { pct: 0, ref: 0, base: "", stats: null };
   const stats = priceStats(it);
   const median = Number(stats.median) || 0;
-  if (median > now * 1.02) {
+  // 1) 상세에서 확인한 실제 판매처 3곳 이상의 중앙값
+  if (stats.source === "malls" && stats.count >= 3 && median > now * 1.02) {
     const p = Math.round((1 - now / median) * 100);
     if (p >= 3 && p <= 60) return { pct: p, ref: median, base: "median", stats };
   }
+  // 2) 가격비교처 판매처 목록으로 계산한 중앙값 (/api/refs)
+  const refMed = Number(it.refMedian) || 0;
+  if (refMed > now * 1.02) {
+    const p = Math.round((1 - now / refMed) * 100);
+    if (p >= 3 && p <= 60) return { pct: p, ref: refMed, base: "ref", stats };
+  }
+  // 3) 정가·최고가: 최저가의 1.35배 안쪽일 때만 '정가'로 인정합니다.
   const orig = Number(it.orig) || 0;
-  if (orig > now && orig <= now * 2.0) {
+  if (orig > now && orig <= now * 1.35) {
     const p = Math.round((1 - now / orig) * 100);
-    if (p >= 3 && p <= 60) return { pct: p, ref: orig, base: "orig", stats };
+    if (p >= 3 && p <= 26) return { pct: p, ref: orig, base: "orig", stats };
   }
   const avg = Number(it.avg) || 0;
-  if (avg > now) {
+  if (avg > now && avg <= now * 1.25) {
     const p = Math.round((1 - now / avg) * 100);
-    if (p >= 3 && p <= 45) return { pct: p, ref: avg, base: "avg", stats };
+    if (p >= 3 && p <= 20) return { pct: p, ref: avg, base: "avg", stats };
   }
   return { pct: 0, ref: 0, base: "", stats };
 }
@@ -6449,16 +6458,27 @@ function filterOutlierMalls(malls) {
   return kept.length ? kept : [clean.find(m => m.price === low)].filter(Boolean);
 }
 
+// 상세 모달의 '할인율 기준' 박스: 어떤 값과 비교했는지 명확히 읽히도록 표시합니다.
 function makePriceBandBox(it, deal) {
-  const s = deal && deal.stats;
-  if (!s || s.count < 2) return "";
   const now = Number(it.now) || 0;
-  const diff = s.median > 0 ? Math.round((1 - now / s.median) * 100) : 0;
+  const s = deal && deal.stats;
+  let median = 0, count = 0, low = 0, high = 0, excluded = 0, head = "";
+  if (s && s.source === "malls" && s.count >= 3) {
+    median = Number(s.median) || 0;
+    count = s.count; low = s.low; high = s.high; excluded = s.excluded || 0;
+    head = "실제 판매처 중앙값 기준";
+  } else if (Number(it.refMedian) > 0) {
+    median = Number(it.refMedian) || 0;
+    count = Number(it.refCount) || 0;
+    head = "다수 판매처 중앙값 기준";
+  }
+  if (!median || !now) return "";
+  const diff = Math.round((1 - now / median) * 100);
   return `<div class="price-band">
-    <div class="price-band-head"><span>다수 판매처 가격대 기준</span><span>${s.count}곳</span></div>
-    <div class="price-band-main"><strong>${fmt(s.median)}</strong><span>중앙값</span>${diff > 0 ? `<em>중앙값 대비 -${diff}%</em>` : ""}</div>
-    <div class="price-band-range">실제 가격대 ${fmt(s.low)} ~ ${fmt(s.high)}</div>
-    ${s.excluded > 0 ? `<div class="price-band-note">단종·웃돈 매물 ${s.excluded}곳은 기준가 계산에서 제외했습니다.</div>` : ""}
+    <div class="price-band-head"><span>${head}</span><span>${count ? `${count}곳` : ""}</span></div>
+    <div class="price-band-main"><strong>${fmt(median)}</strong><span>중앙값</span>${diff > 0 ? `<em>지금 -${diff}%</em>` : diff < 0 ? `<em>지금 +${Math.abs(diff)}%</em>` : `<em>중앙값과 같음</em>`}</div>
+    ${low && high && high > low ? `<div class="price-band-range">실제 가격대 ${fmt(low)} ~ ${fmt(high)}</div>` : ""}
+    ${excluded > 0 ? `<div class="price-band-note">단종·웃돈 매물 ${excluded}곳은 기준가 계산에서 제외했습니다.</div>` : ""}
   </div>`;
 }
 
@@ -6704,7 +6724,7 @@ window.openDetail = function (id) {
         <div class="detail-price">
           ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
           <span class="now-price">${fmt(it.now)}</span>
-          ${pct > 0 && deal.base === "orig" ? `<span class="orig-price">${fmt(it.orig)}</span>` : ""}
+          ${pct > 0 && (deal.base === "orig" || deal.base === "ref") ? `<span class="orig-price">${fmt(deal.ref || it.orig)}</span>` : ""}
         </div>
         <div class="detail-sub">${esc(catLine)}</div>
       </div>
@@ -6723,6 +6743,8 @@ window.openDetail = function (id) {
       <div class="gauge-vals"><span class="g">${fmt(lowV)}</span><span>${fmt(avgV)}</span><span class="h">${fmt(highV)}</span></div>
       <div class="gauge-note">${gaugeNote}</div>
     </div>
+
+    ${makePriceBandBox(it, deal)}
 
     ${showChart ? `
     <div>
@@ -7013,6 +7035,49 @@ function skeletonCards(n = 6) {
   return one.repeat(Math.max(1, n));
 }
 
+// ── 할인율 기준: 실제 판매처 중앙값 미리 받아오기 ──────────────────────
+// 가격비교처의 '최고가'는 단종·웃돈 호가까지 섞여 할인율을 부풀립니다.
+// 화면에 보이는 상품 몇 개만 /api/refs 로 실제 판매처 가격의 중앙값을 받아
+// 카드 할인율과 상세 '가격대' 기준으로 씁니다(상품당 한 번만 요청).
+const REF_TRIED = new Set();
+let REF_BUSY = false;
+let REF_BUDGET = 24; // 사이트를 열 때마다 중앙값을 확인할 상품 수 상한
+function primeRefs(items) {
+  if (REF_BUSY || REF_BUDGET <= 0 || !Array.isArray(items) || !items.length) return;
+  const skus = [];
+  for (const it of items) {
+    const id = String((it && it.id) || "");
+    if (!id.startsWith("live-")) continue;
+    const sku = id.slice(5);
+    if (!/^\d+$/.test(sku) || REF_TRIED.has(sku) || Number(it.refMedian) > 0) continue;
+    skus.push(sku);
+    if (skus.length >= 6) break;
+  }
+  if (!skus.length) return;
+  REF_BUSY = true;
+  REF_BUDGET -= skus.length;
+  skus.forEach(s => REF_TRIED.add(s));
+  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  fetch(`${apiBase}/api/refs?skus=${skus.join(",")}`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data || !data.refs) return;
+      let changed = false;
+      for (const it of LIVE_ITEMS) {
+        const sku = String((it && it.id) || "").slice(5);
+        const ref = data.refs[sku];
+        const med = Number(ref && ref.median) || 0;
+        if (!med || it.refMedian === med) continue;
+        it.refMedian = med;
+        it.refCount = Number(ref.count) || 0;
+        changed = true;
+      }
+      if (changed) scheduleRender();
+    })
+    .catch(() => { skus.forEach(s => REF_TRIED.delete(s)); REF_BUDGET += skus.length; })
+    .finally(() => { REF_BUSY = false; });
+}
+
 function render() {
   const qEl = document.getElementById("q");
   const q = (qEl ? qEl.value : "").trim().toLowerCase();
@@ -7026,15 +7091,18 @@ function render() {
   list.classList.remove("used-list");
 
   const pool = activeCat === "fav" ? allItems() : ITEMS;
+  // 검색어를 직접 넣은 경우에는 카테고리·하위 탭에 묶지 않고 전체에서 찾습니다.
+  // (레고 탭에서 'AULA F87'을 찾으면 0건이 되던 문제)
+  const searchAll = !!q && (activeCat === "all" || activeCat === "hot");
   let filtered = pool.filter(it => {
     if (!it || !it.id) return false;
     const now = Number(it.now) || 0;
     if (activeCat === "fav" && !isFaved(it.id)) return false;
-  const matchCat =
+  const matchCat = searchAll ||
       activeCat === "all" ||
       (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : it.cat === activeCat);
     if (FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
-    const matchSub = !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
+    const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
     const matchQ = !q || hay.includes(q) || (qc && hay.replace(/[\s\-_]+/g, "").includes(qc));
@@ -7051,14 +7119,14 @@ function render() {
     const liveList = LIVE_ITEMS.filter(it => {
       if (isJunkAccessory(it)) return false;
       const now = Number(it.now) || 0;
-      const matchCat =
+      const matchCat = searchAll ||
         activeCat === "all" ||
         (activeCat === "hot" ? (!!it.hot || !!qRaw) : it.cat === activeCat);
       if (!matchCat) return false;
-      if (SUBCATS[activeCat] && !matchesSub(it, activeCat, activeSub, activeSub3)) return false;
+      if (!searchAll && SUBCATS[activeCat] && activeSub !== "전체" && !matchesSub(it, activeCat, activeSub, activeSub3)) return false;
       if (activeMinBudget > 0 && now < activeMinBudget) return false;
       if (activeMaxBudget > 0 && now > activeMaxBudget) return false;
-      if (qRaw && !`${it.title} ${it.code} ${it.catLabel} ${it.sub || ""}`.toLowerCase().includes(qRaw) && !`${it.title} ${it.code} ${it.catLabel} ${it.sub || ""}`.toLowerCase().replace(/[\s\-_]+/g, "").includes(qRaw.replace(/[\s\-_]+/g, ""))) return false;
+      if (qRaw && !searchQueryHit(it, qRaw, qc, normQuery(qRaw))) return false;
       return true;
     });
     const seenIds = new Set(combined.map(x => x.id));
@@ -7124,6 +7192,8 @@ function render() {
   }
 
   const visibleItems = filtered.slice(0, displayLimit);
+  // 할인율·검색 화면에서는 실제 판매처 중앙값을 받아 할인율 기준을 바로잡습니다.
+  if (activeCat !== "fav" && (q || sortMode === "hot" || activeCat === "hot" || activeCat === "all")) primeRefs(visibleItems);
   const moreWrapEl = document.getElementById("liveMoreWrap");
   if (moreWrapEl && activeCat !== "fav") {
     moreWrapEl.style.display = (filtered.length > displayLimit || LIVE_ITEMS.length > 0) ? "block" : "none";
@@ -7138,7 +7208,7 @@ function render() {
     activeCat === "fav"
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
-      ? "검색 결과가 없습니다. 다른 키워드로 검색해 주세요."
+      ? `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 검색 결과가 없습니다.<br/>상품명이나 모델번호(예: 10316)로 다시 검색해 주세요.`
       : activeSub && activeSub !== "전체"
       ? `${activeSub} 상품이 아직 없어요. 다른 하위 카테고리를 눌러 보세요.`
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
@@ -7644,13 +7714,34 @@ document.getElementById("cmpCloseBtn").addEventListener("click", () => cmpModal.
 cmpModal.addEventListener("click", e => { if (e.target === cmpModal) cmpModal.classList.remove("open"); });
 
 let qTimer;
+let typedTimer;
+// 입력하는 동안에도 실제 상품 목록(/api/search)을 같이 조회합니다.
+// (예전에는 Enter 를 눌러야만 실시간 결과를 가져와서 숫자·모델명 검색이 0건으로 보였습니다.)
+function scheduleTypedSearch() {
+  clearTimeout(typedTimer);
+  if (usedMode) return;
+  const v = (document.getElementById("q").value || "").trim();
+  if (!v) {
+    // 검색어를 지우면 처음 화면(오늘 가격)으로 돌아갑니다.
+    if (liveQuery) { liveQuery = ""; livePage = 1; loadHomeMix(); }
+    return;
+  }
+  if (v.length < 2 && !/\d/.test(v)) return;
+  typedTimer = setTimeout(() => {
+    const cur = (document.getElementById("q").value || "").trim();
+    if (cur !== v) return;
+    runLiveSearch(v, 1);
+  }, 420);
+}
 document.getElementById("q").addEventListener("input", () => {
   clearTimeout(qTimer);
   qTimer = setTimeout(render, 80);
+  scheduleTypedSearch();
 });
 document.getElementById("q").addEventListener("keydown", e => {
   if (e.key === "Enter") {
     e.preventDefault();
+    clearTimeout(typedTimer);
     const v = document.getElementById("q").value.trim();
     pushRecentSearch(v);
     closeSearchDrop();
@@ -8027,7 +8118,70 @@ const SUB_EXCLUDE = {
   "pc|모니터": /모니터암|거치대|스탠드\s*단품|케이블/i
 };
 
-function normalizeLiveItem(x, hint) {
+// ── 검색어 보정: 별칭·모델번호 확장과 '검색 결과' 판정 ────────────────────
+// '독거미'처럼 상품명에 없는 별칭은 실제 모델명으로 한 번 더 찾고,
+// 4~6자리 숫자 모델번호는 '레고'를 붙여 한 번 더 찾아 세트 상품을 놓치지 않습니다.
+const SEARCH_ALIAS = [
+  [/독거미/, ["AULA F87"]],
+  [/^아우라|아우라\s*키보드/, ["AULA F87"]],
+  [/^풀배열$/, ["AULA F108"]],
+  [/^리븐델$/, ["레고 10316"]],
+  [/^밀레니엄\s*팔콘$/, ["레고 75375"]]
+];
+function normQuery(s) {
+  return String(s || "").toLowerCase().replace(/[\s\-_.,/·]+/g, "");
+}
+function searchQueries(q) {
+  const base = String(q || "").trim();
+  if (!base) return [];
+  const out = [base];
+  const low = base.toLowerCase();
+  const key = normQuery(base);
+  for (const [re, alts] of SEARCH_ALIAS) if (re.test(low)) out.push(...alts);
+  // 숫자 모델번호는 레고 세트일 가능성이 높아 '레고'를 붙여 한 번 더 조회합니다.
+  if (/^\d{4,6}$/.test(key)) out.push(`레고 ${base}`);
+  const seen = new Set();
+  return out.filter(x => {
+    const k = normQuery(x);
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, 3);
+}
+// 검색 결과로 들어온 상품이 '키덜트 상품'인지 보는 최소 신호 (숫자만 넣은 검색의 동음어 차단)
+const SEARCH_KIDULT_RE = new RegExp(
+  [
+    USED_KIDULT_SIGNAL_RE.source,
+    "키보드|기계식|키캡|적축|청축|갈축|무접점|핫스왑|마우스|헤드셋|모니터|노트북",
+    "건프라|프라모델|피규어|레고|블록|브릭|미니피규어|넨도로이드|핫토이|피그마"
+  ].join("|"),
+  "i"
+);
+// 모델번호만 같을 뿐 키덜트 상품이 아닌 것(가방·신발·의류·주얼리·생필품)
+const SEARCH_OFFTOPIC_RE = /가방|백팩|숄더백|토트백|크로스백|에코백|지갑|벨트|구두|단화|스니커즈|운동화|샌들|슬리퍼|\b뮬\b|로퍼|부츠|패딩|자켓|재킷|코트|블라우스|니트|맨투맨|후드|티셔츠|셔츠|팬츠|바지|청바지|속옷|브라|팬티|양말|목걸이|귀걸이|반지|팔찌|시계|향수|화장품|립스틱|세럼|앰플|마스크팩|샴푸|세제|휴지|기저귀|분유|사료|간식|원두|생수|정육|반찬|도어락|연습장|볼펜|샤프/i;
+// 제목만 보고 카테고리를 추정합니다(확신할 수 없으면 빈 값).
+function guessCat(title) {
+  const t = String(title || "");
+  if (/레고|lego|브릭|블록/i.test(t)) return "lego";
+  if (/키보드|기계식|키캡|마우스|헤드셋|모니터|그래픽카드|rtx|ssd|노트북/i.test(t)) return "pc";
+  if (/아이패드|ipad|태블릿|갤럭시\s*탭/i.test(t)) return "tablet";
+  if (/\btv\b|티비|올레드|oled|사운드바|프로젝터/i.test(t)) return "tv";
+  if (/닌텐도|스위치|플레이스테이션|ps5|xbox|게임/i.test(t)) return "game";
+  if (/피규어|프라모델|건담|넨도로이드|핫토이|반다이|피그마/i.test(t)) return "figure";
+  if (/포켓몬|유희왕|\btcg\b|트레이딩\s*카드/i.test(t)) return "card";
+  if (/모니터암|데스크\s*매트|데스크\s*조명|장식장|진열장/i.test(t)) return "decor";
+  return "";
+}
+// 지금 화면의 검색어로 이 상품이 검색 결과에 포함되는지 (별칭·확장 검색 결과 포함)
+function searchQueryHit(it, qRaw, qNorm, activeQ) {
+  const hay = `${it.title || ""} ${it.code || ""} ${it.catLabel || ""} ${it.sub || ""}`.toLowerCase();
+  if (qRaw && hay.includes(qRaw)) return true;
+  if (qNorm && hay.replace(/[\s\-_]+/g, "").includes(qNorm)) return true;
+  if (activeQ && it._q && it._q === activeQ) return true;
+  return false;
+}
+
+function normalizeLiveItem(x, hint, ctx) {
   if (!x || !x.id || !x.title) return false;
   if (!Number(x.now) || Number(x.now) <= 0) return false;
   const now = Number(x.now) || 0;
@@ -8061,13 +8215,30 @@ function normalizeLiveItem(x, hint) {
     if (hintSub3) x.sub3 = hintSub3;
   } else {
     const cls = classifyLive(x);
-    if (!cls.confident) return false; // 카테고리를 확신할 수 없는 잡상품은 노출하지 않습니다.
-    x.cat = cls.cat;
-    x.sub = cls.sub;
-    if (cls.cat === "card" && CARD_NOISE_RE.test(title)) return false;
-    if (isJunkAccessory(x)) return false;
+    if (!cls.confident) {
+      // 사용자가 직접 검색한 결과는 카테고리를 확신할 수 없어도 보여 줍니다.
+      // (예: 'AULA F87'처럼 제목에 '키보드' 없이 '기계식'만 있는 상품)
+      const q = ctx && ctx.q ? String(ctx.q) : "";
+      const hitQuery = q
+        ? searchQueryHit(x, String(ctx.qRaw || q).toLowerCase(), normQuery(q), "")
+        : false;
+      if (!hitQuery) return false;
+      if (!SEARCH_KIDULT_RE.test(title)) return false;
+      if (SEARCH_OFFTOPIC_RE.test(title)) return false;
+      x.cat = guessCat(title);
+      x.sub = "";
+      if (isJunkAccessory(x)) return false;
+    } else {
+      x.cat = cls.cat;
+      x.sub = cls.sub;
+      if (cls.cat === "card" && CARD_NOISE_RE.test(title)) return false;
+      if (isJunkAccessory(x)) return false;
+    }
   }
   x.isLive = true;
+  // 어떤 검색어로 가져온 결과인지 남겨 두어, 별칭 검색(독거미 → AULA F87) 결과도
+  // 제목에 검색어가 없어도 같은 검색 화면에서 계속 보이게 합니다.
+  if (ctx && ctx.q) x._q = normQuery(ctx.q);
   // 판매처 최고가(high)만 실제 값으로 쓰고, 과장된 호가를 '정가'처럼 보여 주지 않는다.
   if (!Number(x.high) || Number(x.high) < now) x.high = Math.max(Number(x.orig) || 0, now);
   x.orig = Number(x.orig) > now ? Number(x.orig) : now;
@@ -8237,17 +8408,23 @@ async function runLiveSearch(q, page = 1, hint = null) {
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
     for (const x of LIVE_ITEMS) if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
     let added = 0;
+    // 별칭·모델명 확장(독거미 → AULA F87, 10316 → 레고 10316)해서 같이 조회합니다.
+    const ctx = { q: q, qRaw: String(q).toLowerCase() };
+    const queries = page === 1 ? searchQueries(q) : [q];
+    const jobs = [];
+    queries.forEach((qq, qi) => {
+      for (const pg of (qi === 0 ? pagesToFetch : [1])) jobs.push([qq, pg]);
+    });
     await Promise.all(
-      pagesToFetch.map(async (pg) => {
+      jobs.map(async ([qq, pg]) => {
         try {
-          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}&cat=${encodeURIComponent((liveHint && liveHint.cat) || activeCat || "")}`);
+          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(qq)}&page=${pg}&cat=${encodeURIComponent((liveHint && liveHint.cat) || activeCat || "")}`);
           if (!r.ok) return;
           const data = await r.json();
           if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
           let changed = false;
-          if (myToken !== activeReqToken || usedMode) return;
           for (const x of data.items) {
-            if (!normalizeLiveItem(x, liveHint)) continue;
+            if (!normalizeLiveItem(x, liveHint, ctx)) continue;
             const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
             if (seen.has(x.id) || seen.has(tkey)) continue;
             seen.add(x.id); seen.add(tkey); LIVE_ITEMS.push(x); added++; changed = true;
