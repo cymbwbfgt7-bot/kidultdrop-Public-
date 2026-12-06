@@ -2102,6 +2102,16 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .cmp-hero-sub { font-size: 9px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cmp-table .cmp-win { color: var(--green); font-weight: 800; }
 
+  /* 상세 모달 여백 정돈 */
+  #detailBody { display: flex; flex-direction: column; gap: 16px; padding-top: 2px; }
+  .gauge-box { padding: 16px 15px; gap: 11px; }
+  .target-box { padding: 14px 14px; gap: 9px; margin-top: 0; }
+  .target-chips { gap: 6px; }
+  .target-chip { padding: 6px 10px; }
+  .detail-sec-title { margin: 2px 0 -4px; }
+  .mall-list { display: flex; flex-direction: column; gap: 6px; }
+  .mall-row { padding: 12px 13px; }
+
   /* 스켈레톤 */
   .skel-card { padding: 0; overflow: hidden; }
   .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
@@ -3925,8 +3935,8 @@ function mallRowHtml(m, idx) {
   const total = (Number(m.price) || 0) + fee;
   const best = idx === 0;
   const ship = m.delivery
-    ? (fee > 0 ? `${m.delivery} · 총액 기준` : m.delivery)
-    : (fee > 0 ? "배송비 별도" : "배송비 포함");
+    ? (fee > 0 ? `배송비 ${m.delivery}` : "무료배송")
+    : (fee > 0 ? "배송비 별도" : "무료배송");
   return `
     <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" data-track-mall="${esc(m.name)}" target="_blank" rel="noopener">
       <span class="mall-meta">
@@ -3973,7 +3983,7 @@ function renderDetailMalls(malls) {
   const listEl = document.getElementById("detailMallList");
   const list = mallSortByTotal(filterOutlierMalls(malls));
   if (!headEl || !listEl || !list.length) return false;
-  headEl.textContent = `몰별 실시간 최저가 (${list.length}곳) · 배송비 포함 총액순`;
+  headEl.textContent = `최저가 비교 · ${list.length}곳`;
   listEl.innerHTML = list.map(mallRowHtml).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
   if (buyBtn) buyBtn.href = list[0].url;
@@ -4025,7 +4035,7 @@ window.openDetail = function (id) {
           <span class="now-price">${fmt(it.now)}</span>
           ${pct > 0 && deal.base === "orig" ? `<span class="orig-price">${fmt(it.orig)}</span>` : ""}
         </div>
-        <div class="detail-sub">${esc(catLine)}${it.summary ? ` · ${esc(it.summary)}` : ""}</div>
+        <div class="detail-sub">${esc(catLine)}</div>
       </div>
     </div>
 
@@ -4036,8 +4046,6 @@ window.openDetail = function (id) {
       <div class="gauge-note">${gaugeNote}</div>
     </div>
 
-    ${makePriceBandBox(it, deal)}
-
     ${showChart ? `
     <div>
       <div class="chart-head"><span class="scrub-date">최근 가격 흐름 · 드래그</span><strong class="scrub-price">${fmt(it.now)}</strong></div>
@@ -4046,8 +4054,8 @@ window.openDetail = function (id) {
 
     ${makeTargetBox(it)}
 
-    <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가 비교</span><span>배송비 포함 총액순</span></div>
-    <div id="detailMallHead" style="font-size:11.5px;font-weight:700;color:var(--muted);">${isLive ? "실시간 판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳 · 배송비 포함 총액순`}</div>
+    <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가</span><span>총액순</span></div>
+    <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳`}</div>
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
 
     <div class="detail-cta">
@@ -4074,17 +4082,17 @@ window.openDetail = function (id) {
         const listEl = document.getElementById("detailMallList");
         if (!headEl || !listEl) return;
         if (!data || !data.ok || !Array.isArray(data.malls) || !data.malls.length) {
-          headEl.textContent = "몰별 최저가 비교";
+          headEl.textContent = "몰별 최저가";
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
         const list = mallSortByTotal(filterOutlierMalls(data.malls));
         if (!list.length) {
-          headEl.textContent = "🏬 몰별 최저가 비교";
+          headEl.textContent = "몰별 최저가";
           listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
           return;
         }
-        headEl.textContent = `몰별 실시간 최저가 (${list.length}곳) · 배송비 포함 총액순`;
+        headEl.textContent = `최저가 비교 · ${list.length}곳`;
         listEl.innerHTML = list.map(mallRowHtml).join("");
         DETAIL_CACHE.set(sku, data.malls);
         const buyBtn = document.getElementById("detailBuyBtn");
@@ -4093,7 +4101,7 @@ window.openDetail = function (id) {
       .catch(() => {
         const headEl = document.getElementById("detailMallHead");
         const listEl = document.getElementById("detailMallList");
-        if (headEl) headEl.textContent = "몰별 최저가 비교";
+        if (headEl) headEl.textContent = "몰별 최저가";
         if (listEl) listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
       });
   }
@@ -4441,7 +4449,7 @@ function makeTargetBox(it) {
   const p10 = Math.round(it.now * 0.90 / 100) * 100;
   const p15 = Math.round(it.now * 0.85 / 100) * 100;
 
-  let diffHtml = `<div class="target-diff">가격을 입력하거나 할인율을 선택한 뒤 <strong>목표가 설정</strong>을 눌러 주세요</div>`;
+  let diffHtml = `<div class="target-diff">가격을 입력하거나 할인율을 선택하면 목표가로 저장됩니다</div>`;
   if (tNum > 0) {
     if (hitTarget) {
       const under = tNum - it.now;
