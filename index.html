@@ -3574,8 +3574,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .chips-more { box-shadow: none; border: none; width: 22px; height: 22px; font-size: 15px; }
   /* ===================== 소비자 요구사항 게시판 (KD_REQ_BOARD_V1) ===================== */
   #reqBody, #adminReqBody { display: flex; flex-direction: column; gap: 9px; }
-  .rq-hero { display: flex; gap: 11px; align-items: flex-start; padding: 13px 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(236, 106, 56, 0.22); }
-  .rq-hero-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; background: var(--surface); color: var(--accent); display: grid; place-items: center; }
+  .rq-hero { display: flex; gap: 11px; align-items: flex-start; padding: 13px 14px; border-radius: 14px; background: rgba(236, 106, 56, 0.08); border: 1px solid rgba(236, 106, 56, 0.2); }
+  .rq-hero-ico { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 11px; background: var(--surface); color: var(--cta); display: grid; place-items: center; }
   .rq-hero b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }
   .rq-hero p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); font-weight: 500; }
   .rq-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
@@ -3583,7 +3583,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .rq-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .rq-cat { display: flex; align-items: center; gap: 7px; padding: 11px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left; }
   .rq-cat-emo { font-size: 15px; line-height: 1; }
-  .rq-cat.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .rq-cat.on { border-color: var(--cta); background: rgba(236, 106, 56, 0.1); color: var(--cta); box-shadow: inset 0 0 0 1px var(--cta); }
   .rq-text { width: 100%; min-height: 104px; resize: vertical; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 13.5px; line-height: 1.6; padding: 12px 13px; box-sizing: border-box; }
   .rq-text::placeholder, .rq-input::placeholder { color: var(--muted); opacity: 0.75; }
   .rq-text:focus, .rq-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
@@ -3591,7 +3591,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .rq-input { width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 13px; padding: 0 13px; box-sizing: border-box; }
   .rq-submit { width: 100%; height: 50px; border: none; border-radius: 14px; background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
   .rq-submit:disabled { opacity: 0.42; cursor: default; }
-  .rq-err { min-height: 14px; font-size: 11.5px; color: var(--accent); font-weight: 700; }
+  .rq-err { min-height: 14px; font-size: 11.5px; color: var(--cta); font-weight: 700; }
   .rq-fine { font-size: 10.5px; color: var(--muted); line-height: 1.6; text-align: center; }
   .rq-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 16px 4px 6px; }
   .rq-done-ico { width: 58px; height: 58px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; animation: rqPop 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -3603,8 +3603,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .rq-appbox p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
   .rq-appbox a { display: block; text-align: center; text-decoration: none; background: var(--cta); color: var(--cta-text); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 800; }
   .foot-req { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-  .foot-req .ic { color: var(--accent); }
-  .me-req-new { display: inline-block; min-width: 17px; padding: 1px 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 800; text-align: center; }
+  .foot-req .ic { color: var(--cta); }
+  .me-req-new { display: inline-block; min-width: 17px; padding: 1px 5px; border-radius: 999px; background: var(--cta); color: #fff; font-size: 10px; font-weight: 800; text-align: center; }
 
   /* 관리자: 들어온 요구사항 */
   .ar-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
@@ -3612,7 +3612,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ar-count b { display: block; font-family: "JetBrains Mono", monospace; font-size: 16px; font-weight: 800; }
   .ar-count span { font-size: 10px; font-weight: 700; color: var(--muted); }
   .ar-count.wait b { color: var(--amber); }
-  .ar-count.work b { color: var(--accent); }
+  .ar-count.work b { color: var(--cta); }
   .ar-count.done b { color: var(--green); }
   .ar-filters { display: flex; gap: 5px; flex-wrap: wrap; }
   .ar-filters button { border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 6px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; }
@@ -3621,7 +3621,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ar-item { display: flex; flex-direction: column; gap: 8px; padding: 12px 13px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
   .ar-item.done { opacity: 0.62; }
   .ar-head { display: flex; align-items: center; gap: 7px; }
-  .ar-cat { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); }
+  .ar-cat { font-size: 10.5px; font-weight: 800; padding: 4px 8px; border-radius: 7px; background: rgba(236, 106, 56, 0.12); color: var(--cta); }
   .ar-time { margin-left: auto; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .ar-text { font-size: 13px; line-height: 1.62; white-space: pre-wrap; word-break: break-word; }
   .ar-meta { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -3630,7 +3630,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ar-status { display: flex; gap: 5px; }
   .ar-status button { flex: 1; padding: 8px 4px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
   .ar-status button.on[data-st="접수"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
-  .ar-status button.on[data-st="검토중"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .ar-status button.on[data-st="검토중"] { background: rgba(236, 106, 56, 0.12); border-color: var(--cta); color: var(--cta); }
   .ar-status button.on[data-st="반영완료"] { background: var(--green-soft); border-color: var(--green); color: var(--green); }
   .ar-empty { text-align: center; color: var(--muted); font-size: 12.5px; padding: 24px 10px 26px; line-height: 1.7; }
   .ar-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 4px; }
@@ -3756,10 +3756,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       </div>
     </div>
     <div class="foot-badges" aria-label="키덜트드롭을 소개한 곳">
-      <a class="fb-icon" href="https://postyourbuildideas.com/launches/kidult-drop?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/kidult-drop.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="20" height="20" loading="lazy" decoding="async" /></a>
-      <a href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="93" height="20" loading="lazy" decoding="async" /></a>
-      <a class="hypestar-badge" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="117" height="20" loading="lazy" decoding="async" /></a>
-      <a href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch"><img class="fb-light" src="https://skylaun.ch/badge/skylaunch-badge-light.svg" alt="Featured on Sky Launch" width="74" height="20" loading="lazy" decoding="async" /><img class="fb-dark" src="https://skylaun.ch/badge/skylaunch-badge-dark.svg" alt="Featured on Sky Launch" width="74" height="20" loading="lazy" decoding="async" /></a>
+      <a class="fb-icon" href="https://postyourbuildideas.com/launches/kidult-drop?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/kidult-drop.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="20" height="20" decoding="async" /></a>
+      <a href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="93" height="20" decoding="async" /></a>
+      <a class="hypestar-badge" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="117" height="20" decoding="async" /></a>
+      <a href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch"><img class="fb-light" src="https://skylaun.ch/badge/skylaunch-badge-light.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /><img class="fb-dark" src="https://skylaun.ch/badge/skylaunch-badge-dark.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /></a>
     </div>
   </div>
 </div>
