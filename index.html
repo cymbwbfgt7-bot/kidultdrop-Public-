@@ -3763,7 +3763,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="foot-badges" aria-label="키덜트드롭을 소개한 곳">
       <a class="fb-icon" data-label="Post Your Build Ideas" href="https://postyourbuildideas.com/launches/kidult-drop?ref=badge" target="_blank" rel="noopener" title="Featured on Post Your Build Ideas"><img src="https://postyourbuildideas.com/badge/kidult-drop.svg?theme=light&amp;style=icon" alt="Featured on Post Your Build Ideas" width="20" height="20" decoding="async" /></a>
-      <a class="fb-sys" data-label="Share Your Startup" href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="Featured on Share Your Startup" width="250" height="54" /><span>Share Your Startup</span></a>
+      <a class="fb-sys" data-label="Share Your Startup" href="https://shareyourstartup.com/s/kidult-drop" target="_blank" rel="noopener" title="Featured on Share Your Startup"><img src="https://shareyourstartup.com/badge/2095.svg" alt="" aria-hidden="true" width="250" height="54" /><span>Share Your Startup</span></a>
       <a class="hypestar-badge" data-label="Hype Star" data-hypestar-theme="auto" href="https://hypestar.org/?utm_source=supporter_badge&amp;utm_medium=referral&amp;utm_campaign=hype_star_badge" target="_blank" rel="noopener nofollow" title="Supports Hype Star"><img class="hypestar-badge__image" src="https://hypestar.org/badges/support-hype-star-auto-v2.svg" alt="Supports Hype Star" width="117" height="20" decoding="async" /></a>
       <a data-label="Sky Launch" href="https://skylaun.ch/" target="_blank" rel="noopener" title="Featured on Sky Launch"><img class="fb-light" src="https://skylaun.ch/badge/skylaunch-badge-light.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /><img class="fb-dark" src="https://skylaun.ch/badge/skylaunch-badge-dark.svg" alt="Featured on Sky Launch" width="74" height="20" decoding="async" /></a>
     </div>
@@ -8535,6 +8535,8 @@ window.openLegalModal = function(kind) {
     fetch: sbFetch
   };
   window.kdIsAdmin = function () {
+    // 앱(미니앱) 화면은 로그인이 막혀 있어 owner 판별을 백엔드(X-User-Role)가 대신한다.
+    if (isMiniApp) return true;
     var e = window.kdAdmin.email();
     return !!e && ["hseo1024051024@gmail.com", "cookiewars051024@gmail.com", "kakao_5222527198@kidultdrop.app"].indexOf(e) >= 0;
   };
@@ -8543,7 +8545,7 @@ window.openLegalModal = function(kind) {
 })();
 </script>
 <script>
-/* 소비자 요구사항 게시판 (KD_REQ_BOARD_V1) */
+/* 소비자 요구사항 게시판 (KD_REQ_BOARD_V2) */
 (function () {
   "use strict";
   var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
@@ -8565,6 +8567,7 @@ window.openLegalModal = function(kind) {
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function isMini() { try { return !!(window.kdIsMiniApp && window.kdIsMiniApp()); } catch (e) { return false; } }
+  function isApp() { return isMini(); }
   function token() { try { return (window.kdAdmin && window.kdAdmin.token()) || ""; } catch (e) { return ""; } }
   function toast(m) { try { if (typeof showToast === "function") showToast(m); } catch (e) {} }
   function paintIcons(root) { try { if (typeof hydrateIcons === "function") hydrateIcons(root); } catch (e) {} }
@@ -8592,28 +8595,13 @@ window.openLegalModal = function(kind) {
 
   window.openReqModal = function () {
     form.cat = ""; form.busy = false;
-    if (isMini()) renderMiniNotice(); else renderForm();
+    renderForm();
     openSheet("reqModal");
   };
   window.closeReqModal = function () {
     closeSheet("reqModal");
-    setTimeout(function () { if (!$(("reqModal")) || !$("reqModal").classList.contains("open")) form.cat = ""; }, 60);
+    setTimeout(function () { var m = $("reqModal"); if (!m || !m.classList.contains("open")) form.cat = ""; }, 60);
   };
-
-  function renderMiniNotice() {
-    var b = $("reqBody"); if (!b) return;
-    b.innerHTML =
-      '<div class="rq-hero">' +
-        '<div class="rq-hero-ico"><span data-icon="bulb" data-size="18"></span></div>' +
-        '<div><b>이거 만들어 주세요</b><p>없는 카테고리, 아직 안 들어간 쇼핑몰, 불편한 점 무엇이든 남겨 주세요.</p></div>' +
-      '</div>' +
-      '<div class="rq-appbox">' +
-        '<b style="font-size:13.5px;">앱 화면에서는 전송이 잠겨 있어요</b>' +
-        '<p>보안 정책상 앱(미니앱) 화면은 외부 서버로 바로 보낼 수 없어요. 아래 웹 버전에서 남기면 똑같이 접수됩니다.</p>' +
-        '<a href="' + WEB_URL + '" target="_blank" rel="noopener">웹 버전에서 요청하기 ›</a>' +
-      '</div>';
-    paintIcons(b);
-  }
 
   function renderForm() {
     var b = $("reqBody"); if (!b) return;
@@ -8668,26 +8656,38 @@ window.openLegalModal = function(kind) {
         page_url: pageUrl()
       };
       try {
-        var r = await fetch(SB_URL + "/rest/v1/user_requests", {
-          method: "POST",
-          headers: {
-            "apikey": SB_KEY,
-            "Authorization": "Bearer " + SB_KEY,
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify(payload)
-        });
-        if (r.status !== 200 && r.status !== 201 && r.status !== 204) {
-          var t = await r.text();
-          throw new Error("HTTP " + r.status + " " + String(t).slice(0, 100));
+        if (isApp()) {
+          var ar = await fetch("api/requests", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          var aj = null;
+          try { aj = await ar.json(); } catch (e2) {}
+          if (!ar.ok || !aj || !aj.ok) throw new Error((aj && aj.error) || ("HTTP " + ar.status));
+        } else {
+          var r = await fetch(SB_URL + "/rest/v1/user_requests", {
+            method: "POST",
+            headers: {
+              "apikey": SB_KEY,
+              "Authorization": "Bearer " + SB_KEY,
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal"
+            },
+            body: JSON.stringify(payload)
+          });
+          if (r.status !== 200 && r.status !== 201 && r.status !== 204) {
+            var t = await r.text();
+            throw new Error("HTTP " + r.status + " " + String(t).slice(0, 100));
+          }
         }
         renderDone();
       } catch (e) {
         form.busy = false;
         if (btn) { btn.disabled = false; btn.textContent = "요청 보내기"; }
-        if (isMini()) { renderMiniNotice(); return; }
-        if (err) err.textContent = "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
+        if (err) err.textContent = isApp()
+          ? "전송에 실패했어요. 잠시 뒤 다시 시도하거나 웹 버전에서 남겨 주세요."
+          : "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
       }
     });
   }
@@ -8718,11 +8718,29 @@ window.openLegalModal = function(kind) {
 
   function adminErr(message) {
     var b = $("adminReqBody");
-    if (!b) return;
-    b.innerHTML = '<div class="ar-empty">' + message + '</div>';
+    if (b) b.innerHTML = '<div class="ar-empty">' + message + '</div>';
   }
 
   async function refreshAdminReq() {
+    if (isApp()) {
+      if (list.loading) return;
+      list.loading = true;
+      try {
+        var ar = await fetch("api/requests", { headers: { "Accept": "application/json" } });
+        var aj = null;
+        try { aj = await ar.json(); } catch (e2) {}
+        if (ar.status === 403) { adminErr("관리자(사장님 계정)만 볼 수 있어요."); return; }
+        if (!ar.ok || !aj || !aj.ok) throw new Error((aj && aj.error) || ("HTTP " + ar.status));
+        list.items = Array.isArray(aj.items) ? aj.items : [];
+        renderAdminList();
+      } catch (e) {
+        adminErr("목록을 불러오지 못했어요.<br><span style=\"font-size:11px;\">" + esc2(e.message) + "</span>");
+      } finally {
+        list.loading = false;
+      }
+      return;
+    }
+
     var t = token();
     if (!t) { adminErr("관리자 계정으로 로그인하면 요청이 보입니다."); return; }
     if (list.loading) return;
@@ -8785,22 +8803,33 @@ window.openLegalModal = function(kind) {
   }
 
   async function setStatus(id, status, btn) {
-    var t = token();
-    if (!t) { toast("관리자 로그인이 필요합니다"); return; }
     if (btn && btn.getAttribute("data-busy") === "1") return;
     if (btn) btn.setAttribute("data-busy", "1");
     try {
-      var r = await fetch(SB_URL + "/rest/v1/user_requests?id=eq." + encodeURIComponent(id), {
-        method: "PATCH",
-        headers: {
-          "apikey": SB_KEY,
-          "Authorization": "Bearer " + t,
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify({ status: status })
-      });
-      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (isApp()) {
+        var ar = await fetch("api/requests/" + encodeURIComponent(id) + "/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: status })
+        });
+        var aj = null;
+        try { aj = await ar.json(); } catch (e2) {}
+        if (!ar.ok || !aj || !aj.ok) throw new Error((aj && aj.error) || ("HTTP " + ar.status));
+      } else {
+        var t = token();
+        if (!t) { toast("관리자 로그인이 필요합니다"); if (btn) btn.removeAttribute("data-busy"); return; }
+        var r = await fetch(SB_URL + "/rest/v1/user_requests?id=eq." + encodeURIComponent(id), {
+          method: "PATCH",
+          headers: {
+            "apikey": SB_KEY,
+            "Authorization": "Bearer " + t,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({ status: status })
+        });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+      }
       if (list.items) list.items.forEach(function (i) { if (String(i.id) === String(id)) i.status = status; });
       renderAdminList();
       toast("#" + id + " → " + status);
@@ -8814,14 +8843,23 @@ window.openLegalModal = function(kind) {
   window.kdCountNewRequests = async function () {
     var el = $("meReqNew");
     if (!el) return;
-    var t = token();
-    if (!t) return;
     try {
-      var r = await fetch(SB_URL + "/rest/v1/user_requests?select=id&status=eq." + encodeURIComponent("접수"), {
-        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + t, "Prefer": "count=exact", "Range": "0-0" }
-      });
-      if (!r.ok) return;
-      var total = Number(String(r.headers.get("content-range") || "").split("/")[1]);
+      var total = 0;
+      if (isApp()) {
+        var ar = await fetch("api/requests", { headers: { "Accept": "application/json" } });
+        var aj = null;
+        try { aj = await ar.json(); } catch (e2) {}
+        if (!ar.ok || !aj || !aj.ok) return;
+        total = (aj.items || []).filter(function (i) { return i.status === "접수"; }).length;
+      } else {
+        var t = token();
+        if (!t) return;
+        var r = await fetch(SB_URL + "/rest/v1/user_requests?select=id&status=eq." + encodeURIComponent("접수"), {
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + t, "Prefer": "count=exact", "Range": "0-0" }
+        });
+        if (!r.ok) return;
+        total = Number(String(r.headers.get("content-range") || "").split("/")[1]) || 0;
+      }
       if (total > 0) { el.textContent = total > 99 ? "99+" : String(total); el.hidden = false; }
       else { el.hidden = true; }
     } catch (e) {}
