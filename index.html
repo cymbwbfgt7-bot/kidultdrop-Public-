@@ -3285,6 +3285,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* ---- 정렬줄: 카테고리 영역과 얇은 구분선으로 분리 ---- */
   .list-meta { margin: 6px 0 10px; padding: 10px 0 0; border-top: 1px solid var(--kd-line); }
+  .list-meta.no-sort { border-top: none; padding-top: 0; margin-top: 10px; }
   .list-meta #sortPills { margin: 0; padding: 0; gap: 14px; }
   .list-meta .sort-pill {
     position: relative;
@@ -6230,6 +6231,8 @@ function applyCatUI() {
   if (top3) top3.style.display = (!isUsed && !isFav && activeCat === "hot") ? "" : "none";
   const pills = document.getElementById("sortPills");
   if (pills) pills.style.display = (isUsed || isFav) ? "none" : "inline-flex";
+  const metaBox = document.querySelector(".list-meta");
+  if (metaBox) metaBox.classList.toggle("no-sort", isFav);
   const bar = document.getElementById("usedBar");
   if (bar) bar.hidden = !isUsed;
   const favHead = document.getElementById("favHead");
