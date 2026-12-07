@@ -81,10 +81,10 @@ export const MALLS = [
   // 2026-12-07 발굴·검증(work/kujiprobe): 상품 카드가 서버 HTML에 그대로 있어야만 넣었습니다.
   { key: "wakuru", label: "와쿠루", base: "https://wakuru.app", plat: "wakuru", group: "gacha", enc: "utf-8", tail: "가챠·쿠지", cat: "gacha", min: 500 },
   { key: "aniway", slow: 1, label: "애니웨이", base: "https://aniway.kr", plat: "aniway", group: "gacha", enc: "utf-8", tail: "쿠지·굿즈", cat: "gacha", min: 500 },
-  { key: "hellosumiko", label: "헬로수미코", base: "https://www.hellosumiko.com", plat: "godo", group: "gacha", enc: "utf-8", tail: "캡슐토이", cat: "gacha", min: 500 },
+  { key: "hellosumiko", pages: 3, label: "헬로수미코", base: "https://www.hellosumiko.com", plat: "godo", group: "gacha", enc: "utf-8", tail: "캡슐토이", cat: "gacha", min: 500 },
 
   // ── 인형·봉제 ──────────────────────────────────────────────
-  { key: "curumaru", label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
+  { key: "curumaru", pages: 3, label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
   { key: "teddyisland", label: "테디아일랜드", base: "https://teddyisland.co.kr", plat: "imweb", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
   { key: "toytron", slow: 1, label: "토이트론", base: "https://www.toytronmall.co.kr", plat: "godo", group: "doll", enc: "utf-8", tail: "실바니안·인형", cat: "doll", min: 1000, resultsOnly: 1 },
   { key: "gotoyland", label: "토이랜드", base: "http://gotoyland.co.kr", plat: "makeshop", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
@@ -103,11 +103,11 @@ export const MALLS = [
   // ── 만화책·서점 (cat=book) ────────────────────────────────
   // 회원 요청으로 신설한 '만화책' 탭용. 목록 HTML에 제목·가격·직링크가 그대로 있는 곳만 넣었습니다.
   // 교보문고는 상품 이미지가 JS로 지연 로딩돼(서버 HTML에 URL 없음) 이미지 없이 카드만 만듭니다(noImg).
-  { key: "aladin", label: "알라딘", base: "https://www.aladin.co.kr", plat: "aladin", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
+  { key: "aladin", pages: 2, label: "알라딘", base: "https://www.aladin.co.kr", plat: "aladin", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
   { key: "kyobo", slow: 1, timeout: 3600, label: "교보문고", base: "https://search.kyobobook.co.kr", plat: "kyobo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000, noImg: 1 },
-  { key: "comiczone", label: "코믹존", base: "https://comiczone.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
-  { key: "ohayo79", label: "오하요79", base: "https://www.ohayo79.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
-  { key: "chbook", label: "청혜도서", base: "https://chbook.kr", plat: "chbook", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
+  { key: "comiczone", pages: 2, label: "코믹존", base: "https://comiczone.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
+  { key: "ohayo79", pages: 2, label: "오하요79", base: "https://www.ohayo79.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
+  { key: "chbook", pages: 2, label: "청혜도서", base: "https://chbook.kr", plat: "chbook", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
   { key: "bookland", slow: 1, label: "만화북랜드", base: "https://www.booklandkorea.co.kr", plat: "bookland", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
 
   // ── 보드게임 ──────────────────────────────────────────────
@@ -771,18 +771,19 @@ const PARSERS = {
   shopify: parseShopify
 };
 
-function searchUrl(mall, q) {
+function searchUrl(mall, q, page) {
   const e = encodeURIComponent(q);
+  const pg = Number(page) > 1 ? `&page=${Number(page)}` : "";
   switch (mall.plat) {
     case "godo":
-      return `${mall.base}/goods/goods_search.php?keyword=${e}`;
+      return `${mall.base}/goods/goods_search.php?keyword=${e}${pg}`;
     case "makeshop":
     case "makeshop_table":
-      return `${mall.base}/shop/shopbrand.html?search=${e}`;
+      return `${mall.base}/shop/shopbrand.html?search=${e}${pg}`;
     case "imweb":
-      return `${mall.base}/search?keyword=${e}`;
+      return `${mall.base}/search?keyword=${e}${pg}`;
     case "gnuboard":
-      return `${mall.base}/shop/search.php?q=${e}`;
+      return `${mall.base}/shop/search.php?q=${e}${pg}`;
     case "firstmall":
       return `${mall.base}/goods/search?search_text=${e}`;
     case "falcon":
@@ -790,15 +791,15 @@ function searchUrl(mall, q) {
     case "next":
       return `${mall.base}/ko/search?q=${e}`;
     case "wakuru":
-      return `${mall.base}/search?q=${e}`;
+      return `${mall.base}/search?q=${e}${pg}`;
     case "aniway":
       return `${mall.base}/search?keyword=${e}`;
     case "aladin":
-      return `${mall.base}/search/wsearchresult.aspx?SearchTarget=All&SearchWord=${e}`;
+      return `${mall.base}/search/wsearchresult.aspx?SearchTarget=All&SearchWord=${e}${pg}`;
     case "kyobo":
       return `${mall.base}/search?keyword=${e}`;
     case "chbook":
-      return `${mall.base}/shop/search.php?sca=it_name&q=${e}`;
+      return `${mall.base}/shop/search.php?sca=it_name&q=${e}${pg}`;
     case "bookland":
       return `${mall.base}/blshop/ez/mall.php3?query=search&keyword=${e}`;
     case "shopify":
@@ -884,13 +885,14 @@ function mallItem(mall, o) {
   };
 }
 
-async function fetchMall(mall, keyword) {
-  const ck = `${mall.key}|${keyword}`;
+async function fetchMall(mall, keyword, page) {
+  const pg = Number(page) > 1 ? Number(page) : 1;
+  const ck = `${mall.key}|${keyword}|${pg}`;
   const cached = cacheGet(ck);
   if (cached) return cached;
   try {
     const timeoutMs = mall.timeout || (mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
-    const html = await fetchText(searchUrl(mall, keyword), timeoutMs, mall.enc);
+    const html = await fetchText(searchUrl(mall, keyword, pg), timeoutMs, mall.enc);
     const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
     const items = raw
       .filter((x) => x.title && x.price >= (mall.min || 0) && (x.img || mall.noImg))
@@ -1080,11 +1082,16 @@ function mallKeyword(mall, q) {
   else if (mall.group === "keyboard") t = t.replace(/커스텀/g, " ");
   else if (mall.group === "case") t = t.replace(/아크릴/g, " ");
   else if (mall.group === "gacha") {
-    const kuji = /쿠지|이치방|제일복권/.test(t);
+    const raw = t;
+    const kuji = /쿠지|이치방|제일복권/.test(raw);
     t = t.replace(/가챠|가샤폰|캡슐\s*토이|캡슐토이|이치방\s*쿠지|이치방|제일복권|쿠지/g, " ");
     t = t.replace(/\s+/g, " ").trim();
-    // '이치방쿠지'처럼 뽑기 종류만 적힌 검색은 몰에도 '쿠지'로 물어야 상품이 나옵니다.
-    if (t.length < 2) return kuji ? "쿠지" : "가챠";
+    // '캡슐토이'만 적힌 검색은 몰에도 '캡슐토이'로 물어야 상품이 나옵니다(가챠로 바꾸면 6건만).
+    // 단 쿠지 전문몰(와쿠루·애니웨이)은 '가챠'로 물어야 목록이 나옵니다.
+    if (t.length < 2) {
+      if (kuji) return "쿠지";
+      return mall.key === "wakuru" || mall.key === "aniway" ? "가챠" : "캡슐토이";
+    }
   }
   // 인형몰은 '산리오 인형' 같은 두 단어 검색을 거의 못 찾아 캐릭터명만 넘깁니다.
   else if (mall.group === "doll") t = t.replace(/봉제\s*인형|봉제|쿠션\s*인형|인형|굿즈/g, " ");
@@ -1103,7 +1110,11 @@ function mallKeyword(mall, q) {
 // 한 몰에 여러 키워드(작품명 + 캐릭터명·넨도로이드)를 동시에 던져 결과를 합칩니다.
 async function collectMallKeywords(mall, keywords) {
   const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
-  const settled = await Promise.allSettled(list.map((kw) => fetchMall(mall, kw)));
+  // 결과가 많은 몰(치이카와 전문몰·가챠몰·서점)은 2~3페이지까지 이어서 받아 상품을 최대한 모읍니다.
+  const pages = Math.max(1, Math.min(3, Number(mall.pages) || 1));
+  const jobs = [];
+  for (const kw of list) for (let p = 1; p <= pages; p++) jobs.push(fetchMall(mall, kw, p));
+  const settled = await Promise.allSettled(jobs);
   const out = [];
   const seen = new Set();
   for (const r of settled) {
