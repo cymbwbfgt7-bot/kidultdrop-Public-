@@ -259,6 +259,23 @@ function lastPriceOf(txt) {
   return all.length ? num(all[all.length - 1][1]) : 0;
 }
 
+// ── 품절 상품 0건 차단 (2026-12-07 사용자 제보 IMG_5160) ──────────
+// 전문몰 목록 스킨은 품절 상품도 제목·가격이 멀쩡한 카드로 그대로 내려보내고,
+// 아이콘(alt="품절")·버튼 클래스로만 표시합니다. 그래서 '목록엔 보이는데 들어가면 품절'이 됩니다.
+// 카드 블록 안에 품절 신호가 하나라도 있으면 그 상품은 아예 만들지 않습니다.
+const SOLD_OUT_RE =
+  /품절|일시\s*품절|재고\s*없음|재고없음|판매\s*종료|판매종료|예약\s*마감|예약마감|절판|매진(?!\s*임박)|sold[\s_-]*out|out[\s_-]*of[\s_-]*stock|icon_soldout|btn_soldout|is-soldout|soldout/i;
+// 제목 자체에 품절 표기가 붙은 상품([품절]·(품절)·SOLD OUT)
+const SOLD_OUT_TITLE_RE =
+  /[[(（【]\s*(?:일시\s*)?(?:품절|판매\s*종료|재고\s*없음|sold\s*out|soldout)\s*[\])）】]|^\s*(?:sold\s*out|품절)\s*[\])\]）】]?\s*[:\-]/i;
+function soldOutSeg(seg) {
+  const s = String(seg == null ? "" : seg)
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ");
+  return SOLD_OUT_RE.test(s);
+}
+
 const ICON_IMG = /goods_icon|\/data\/icon\/|\/icon\/|prod_icons|icon_|logo|btn_|blank\.|noimage|spacer|pixel|banner|warehouse|preview/i;
 function normImg(base, u) {
   let s = String(u || "").trim();
@@ -359,6 +376,7 @@ function parseGodomall(html, base, asset, mall) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
     const win = src.slice(i, windowEnd(occ, k, 4400));
+    if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [
       /<strong class=["']item_name["'][^>]*>([\s\S]{0,220}?)<\/strong>/i,
       /<div class=["']goodsnm["'][^>]*>([\s\S]{0,260}?)<\/div>/i,
@@ -405,6 +423,7 @@ function parseMakeshop(html, base, asset) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
     const win = html.slice(i, windowEnd(occ, k, 3200));
+    if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [
       /class=["']?brandbrandname["']?[^>]*>([\s\S]{0,340}?)(?:<span class=["']?braddname|<\/font>|<\/a>)/i,
       /class=["']prod_name["'][^>]*>\s*<a[^>]*>([\s\S]{0,260}?)<\/a>/i,
@@ -454,6 +473,7 @@ function parseImweb(html, base, asset) {
   for (const { uid, i, href } of occ) {
     if (seen.has(uid)) continue;
     const win = html.slice(i, i + 2200);
+    if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [
       /class=["']sw2-card-name["'][^>]*>([\s\S]{0,260}?)<\/a>/i,
       /class=["'][^"']*\btext-bold\b[^"']*["'][^>]*>([\s\S]{0,260}?)<\/div>/i,
@@ -498,6 +518,7 @@ function parseGnuboard(html, base, asset) {
   for (const { uid, i } of occ) {
     if (seen.has(uid)) continue;
     const win = html.slice(i, i + 2200);
+    if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [/class=["']product-name["'][^>]*>\s*<a[^>]*>([\s\S]{0,260}?)<\/a>/i]);
     if (!hit) continue;
     const after = win.slice(hit.at);
@@ -529,6 +550,7 @@ function parseFirstmall(html, base, asset) {
   for (const { uid, i } of occ) {
     if (seen.has(uid)) continue;
     const win = html.slice(i, i + 2200);
+    if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [
       /href=["'][^"']*goods\/view\?no=\d+["'][^>]*>\s*<span[^>]*>([\s\S]{0,260}?)<\/span>/i
     ]);
@@ -558,6 +580,7 @@ function parseFalcon(html, base, asset) {
   for (const { uid, i } of occ) {
     if (seen.has(uid)) continue;
     const win = html.slice(i, i + 2400);
+    if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [/class=["']goods-name-text["'][^>]*>([\s\S]{0,300}?)<\/span>/i]);
     if (!hit) continue;
     const after = win.slice(hit.at);
@@ -585,6 +608,7 @@ function parseNextCard(html, base, asset) {
   for (const { uid, i } of occ) {
     if (seen.has(uid)) continue;
     const win = html.slice(i, i + 2200);
+    if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [
       /<h2[^>]*>([\s\S]{0,400}?)<\/h2>/i,
       /alt=["']([^"']{3,300})["']/i
@@ -610,6 +634,8 @@ function parseWakuru(html, base, asset) {
   const parts = String(html).split('<div class="box-card');
   for (let i = 1; i < parts.length; i++) {
     const chunk = parts[i].slice(0, 2600);
+    // 품절·오픈예정 카드도 목록에 그대로 실려 오므로 품절 신호가 있으면 건너뜁니다.
+    if (soldOutSeg(chunk)) continue;
     const hrefM = chunk.match(/href="(\/series\/([0-9a-f-]{8,})[^"]*)"/i);
     if (!hrefM) continue;
     const uid = hrefM[2];
@@ -643,6 +669,7 @@ function parseAniway(html, base, asset) {
   const parts = String(html).split('<article class="group relative min-w-0');
   for (let i = 1; i < parts.length; i++) {
     const chunk = parts[i].slice(0, 4200);
+    if (soldOutSeg(chunk)) continue;
     const hrefM = chunk.match(/href="(\/goods\/([^"?]+))/);
     if (!hrefM) continue;
     const uid = hrefM[2];
@@ -678,6 +705,7 @@ function parseMakeshopTable(html, base, asset) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
     const win = html.slice(i, windowEnd(occ, k, 2600));
+    if (soldOutSeg(win)) continue;
     const nameM = win.match(/<font color=["']#333333["'][^>]*>([\s\S]{0,240}?)<\/font>/i);
     const title = clean(nameM ? nameM[1] : "");
     if (!title || title.length < 3) continue;
@@ -708,6 +736,7 @@ function parseAladin(html, base, asset) {
     if (seen.has(uid)) continue;
     seen.add(uid);
     const win = html.slice(i, windowEnd(occ, k, 3200));
+    if (soldOutSeg(win)) continue;
     const t = win.match(/class=["']bo3["'][^>]*>([\s\S]{0,300}?)<\/a>/i);
     const title = clean(t ? t[1] : "");
     if (!title || title.length < 2) continue;
@@ -735,6 +764,7 @@ function parseKyobo(html, base, asset) {
   for (let k = 0; k < starts.length; k++) {
     const i = starts[k];
     const win = html.slice(i, starts[k + 1] || Math.min(html.length, i + 12000));
+    if (soldOutSeg(win)) continue;
     const t = win.match(/id="cmdtName_(\w+)"[^>]*>([\s\S]{0,260}?)<\/span>/);
     if (!t) continue;
     const uid = t[1];
@@ -763,6 +793,7 @@ function parseChbook(html, base, asset) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
     const win = html.slice(i, windowEnd(occ, k, 2600));
+    if (soldOutSeg(win)) continue;
     const t = win.match(/class=["']sct_txt["'][^>]*>[\s\S]{0,80}?<a[^>]*>([\s\S]{0,260}?)<\/a>/i);
     const title = clean(t ? t[1] : "");
     if (!title || title.length < 2) continue;
@@ -789,6 +820,7 @@ function parseShopify(html, base, asset) {
     const { uid, i, href } = occ[k];
     if (seen.has(uid)) continue;
     const win = html.slice(i, k + 1 < occ.length ? Math.min(occ[k + 1].i, i + 6000) : Math.min(html.length, i + 6000));
+    if (soldOutSeg(win)) continue;
     let title = "";
     for (const r of [
       /class="resource-card__title[^"]*"[^>]*>([\s\S]{0,300}?)<\/p>/i,
@@ -833,6 +865,7 @@ function parseBookland(html, base, asset) {
     const title = clean(inner);
     if (title.length < 2 || seen.has(uid)) continue;
     const win = html.slice(i, k + 1 < anchors.length ? Math.min(anchors[k + 1].i, i + 6000) : Math.min(html.length, i + 6000));
+    if (soldOutSeg(win)) continue;
     const p = win.match(/판매가[\s\S]{0,300}?([\d,]{2,})\s*원/);
     const price = p ? num(p[1]) : 0;
     if (!price) continue;
@@ -869,6 +902,7 @@ function parseKujisa(html, base, asset) {
     const uid = path.replace("/box/", "");
     if (seen.has(uid)) continue;
     const chunk = m[3];
+    if (/soldout|is-end|is-closed|매진|품절/.test(flag + chunk)) continue;
     const t = chunk.match(/<strong>([\s\S]{0,180}?)<\/strong>/);
     const title = clean(t ? t[1] : "");
     // '1회 5,000원 · 경품 10종' → 1회(한 장) 가격을 판매가로 씁니다.
@@ -924,6 +958,9 @@ function parseCafe24m(html, base, asset) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
     let win = src.slice(i, windowEnd(occ, k, 7000));
+    // 품절 카드는 제목·가격이 멀쩡하게 내려오고 아이콘(alt="품절", ico_product_soldout.gif)으로만
+    // 표시됩니다(2026-12-07 IMG_5160: 호비랜드푸치 토도아오이). 그래서 카드 안에 품절 신호가 있으면 뺍니다.
+    if (soldOutSeg(win)) continue;
     // '상품명 :', '판매가 :' 처럼 숨김 라벨을 제목에 섞지 않습니다.
     win = win.replace(/<(span|strong|em)[^>]*displaynone[^>]*>[\s\S]*?<\/\1>/gi, " ");
     win = win.replace(/<strong[^>]*class=["'][^"']*\btitle\b[^"']*["'][^>]*>[\s\S]{0,120}?<\/strong>/gi, " ");
@@ -1214,6 +1251,9 @@ async function fetchMall(mall, keyword, page) {
       : [];
     const items = raw
       .filter((x) => x.title && x.price >= (mall.min || 0) && (x.img || mall.noImg))
+      // 제목에 [품절]·SOLD OUT이 붙은 상품, 파서가 품절로 표시한 상품도 제외합니다.
+      .filter((x) => !SOLD_OUT_TITLE_RE.test(String(x.title || "")))
+      .filter((x) => !/품절|sold[\s_-]*out|soldout/i.test(String(x.soldout || "")))
       .filter(
         (x) =>
           !mall.filterKw ||
@@ -1254,7 +1294,7 @@ const RE = {
   // 레고 테마명은 레고 전문몰 검색에 그대로 잘 먹습니다.
   lego: /레고|lego|브릭|brick|미피|미니피규어|스타워즈|해리\s*포터|닌자고|테크닉|아이콘|아이디어스|스피드\s*챔피언|마인크래프트|슈퍼\s*마리오|배트맨/i,
   card: /포켓몬|유희왕|원피스\s*카드|파니니|탑스|topps|트레이딩\s*카드|\bTCG\b|부스터|카드\s*게임|스포츠\s*카드/i,
-  figure: /피규어|프라모델|프라\b|건프라|건담|넨도로이드|피그마|핫토이|반다이|반프레스토|초합금|아트토이|로봇혼|피규어라이즈|가면라이더|원피스|나루토|주술|귀멸|진격|체인소|최애|미쿠|원신|블루\s*아카이브|스타워즈|마블|어벤져스|배트맨|디씨|해리\s*포터|반지의\s*제왕|드래곤볼|스파이더맨|트랜스포머|니케|리제로|홀로라이브|우마무스메|프리렌/i,
+  figure: /피규어|프라모델|프라\b|건프라|건담|넨도로이드|피그마|핫토이|반다이|반프레스토|초합금|아트토이|로봇혼|피규어라이즈|가면라이더|원피스|나루토|주술|귀멸|진격|체인소|최애|미쿠|원신|블루\s*아카이브|스타워즈|마블|어벤져스|배트맨|디씨|해리\s*포터|반지의\s*제왕|드래곤볼|스파이더맨|트랜스포머|니케|리제로|홀로라이브|우마무스메|프리렌|조이드|zoids?|ゾイド/i,
   hobby: /프라모델|RC|드론|타미야|미니\s*4WD|취미|하비/i,
   diecast: /다이캐스트|미니카|토미카|모형차|자동차|1\s*[:/]\s*(?:18|24|43|64)|스카이라인|포르쉐|람보르기니|페라리|벤츠|BMW|제네시스|아이오닉/i,
   case: /아크릴|케이스|장식장|진열장|피규어\s*장|쇼케이스|보관함/i,

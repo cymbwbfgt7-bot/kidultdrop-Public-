@@ -67,6 +67,46 @@ function num(s) {
   return Number(String(s || "").replace(/[^\d]/g, "")) || 0;
 }
 
+// ── 품질 가드: 품절 상품·동음이의어 잡화 차단 (2026-12-07 사용자 제보) ──
+// 1) 품절: 상품명표에 [품절]·SOLD OUT이 붙은 상품, 카드 블록 어딘가에 품절 신호가 있는 상품은 버립니다.
+//    (전문몰 목록은 품절 상품도 제목·가격이 멸정하게 보이도록 내려보냅니다.)
+const SOLD_OUT_RE =
+  /품절|일시\s*품절|재고\s*없음|재고없음|판매\s*종료|판매종료|예약\s*마감|예약마감|절판|매진(?!\s*임박)|sold[\s_-]*out|out[\s_-]*of[\s_-]*stock|icon_soldout|btn_soldout|is-soldout|soldout/i;
+const SOLD_OUT_TITLE_RE =
+  /[[(（【]\s*(?:일시\s*)?(?:품절|판매\s*종료|재고\s*없음|sold\s*out|soldout)\s*[\])）】]|^\s*(?:sold\s*out|품절)\s*[\])\]）】]?\s*[:\-]/i;
+function soldOutSeg(seg) {
+  const s = String(seg == null ? "" : seg)
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ");
+  return SOLD_OUT_RE.test(s);
+}
+// 2) 동음이의어: '조이드'는 미즈노 골프 'T-ZOID'와, '원피스'는 여성 의류(원피스 드레스)와 철자가 겹칩니다.
+//    검색어가 작품명일 때는 다른 업종 상품을 서버에서 먼저 버립니다(카드 슬리브·탑로더는 그대로 통과).
+const HOMONYM_BLOCKS = [
+  {
+    // 조이드의 '아이언 콩'(Iron Kong)은 정품이므로 제외어에서 빠집니다.
+    q: /조이드|zoids?\b|ゾイド/i,
+    block: /미즈노|T[\s-]?ZOID(?!S)|골프|퍼터|페어웨이\s*우드|드라이버|아이언(?!\s*콩)|아이언\s*샤프트|샤프트/i
+  },
+  {
+    q: /원피스/i,
+    block: /막스마라|아레나|수영복|래쉬가드|비키니|롱\s*원피스|미니\s*원피스|블라우스|스커트/i,
+    // 수영복·비키니를 입은 캐릭터 피규어는 정상 상품이라 남깁니다.
+    allow: /피규어|넨도로이드|반프레스토|S\.?H\.?\s?F|프라모델|피그마|룩업|이치방쿠지|아크릴/i
+  }
+];
+function homonymBlocked(q, title) {
+  const t = String(title || "");
+  const query = String(q || "");
+  for (const rule of HOMONYM_BLOCKS) {
+    if (!rule.q.test(query) || !rule.block.test(t)) continue;
+    if (rule.allow && rule.allow.test(t)) continue;
+    return true;
+  }
+  return false;
+}
+
 // 전문몰 결과를 기존 fromFigureFarm()과 같은 카드 형태로 정규화합니다.
 function mallItem(o) {
   const price = o.price;
@@ -223,6 +263,8 @@ async function fromFigureFarm(q) {
     const chunk = parts[i];
     const pnoM = chunk.match(/detail\.php\?pno=([A-Z0-9]+)/i);
     if (!pnoM) continue;
+    // 품절 상품(카드에 soldout 표시)은 목록에서 빼 버립니다.
+    if (soldOutSeg(chunk)) continue;
     const pno = pnoM[1].toUpperCase();
     if (seen.has(pno)) continue;
     const nameM = chunk.match(/<p class="name">\s*<a[^>]*>([\s\S]*?)<\/a>/i);
@@ -234,6 +276,8 @@ async function fromFigureFarm(q) {
     seen.add(pno);
     const detailUrl = `https://www.figurefarm.net/shop/detail.php?pno=${pno}`;
     const soldout = /class="soldout"/i.test(chunk);
+    // 품절 상품은 '품절' 배지를 달아 노출하지 않고, 목록에서 아예 뺍니다.
+    if (soldout || soldOutSeg(chunk)) continue;
     items.push({
       id: `ff-${pno.toLowerCase()}`,
       cat: "figure",
@@ -279,6 +323,8 @@ async function fromGundamall(kw) {
   const seen = new Set();
   for (let i = 1; i < chunks.length; i++) {
     const chunk = chunks[i];
+    // 품절 아이콘이 있는 카드는 건너뜁니다.
+    if (soldOutSeg(chunk)) continue;
     const uidM = chunk.match(/branduid=(\d+)/);
     if (!uidM) continue;
     const uid = uidM[1];
@@ -323,6 +369,7 @@ async function fromBrickwiz(kw) {
   const seen = new Set();
   for (let i = 1; i < chunks.length; i++) {
     const chunk = chunks[i];
+    if (soldOutSeg(chunk)) continue;
     const uidM = chunk.match(/branduid=(\d+)/);
     if (!uidM) continue;
     const uid = uidM[1];
@@ -367,6 +414,7 @@ async function fromFiguremall(kw) {
   const seen = new Set();
   for (let i = 1; i < chunks.length; i++) {
     const chunk = chunks[i];
+    if (soldOutSeg(chunk)) continue;
     const uidM = chunk.match(/branduid=(\d+)/);
     if (!uidM) continue;
     const uid = uidM[1];
@@ -412,6 +460,7 @@ async function fromFigurebang(kw) {
   const seen = new Set();
   for (let i = 1; i < chunks.length; i++) {
     const chunk = chunks[i];
+    if (soldOutSeg(chunk)) continue;
     const hrefM = chunk.match(/href="([^"]*\/mall\/view\/goodsNo\/(\d+)[^"]*)"/);
     if (!hrefM) continue;
     const uid = hrefM[2];
@@ -462,7 +511,7 @@ async function collectMall(keywords, fn) {
 }
 
 const FIGURE_INTENT_RE =
-  /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|굿스마일|피그마|핫토이|마블|어벤져스|배트맨|디씨|스타워즈|봇치|미쿠|원피스|나루토|주술|귀멸|진격|체인소|최애|블루\s*아카이브|리제로|토미카|다이캐스트|미니카|자동차\s*피규어/i;
+  /피규어|프라모델|건프라|건담|넨도로이드|반프레스토|굿스마일|피그마|핫토이|마블|어벤져스|배트맨|디씨|스타워즈|봇치|미쿠|원피스|나루토|주술|귀멸|진격|체인소|최애|블루\s*아카이브|리제로|토미카|다이캐스트|미니카|자동차\s*피규어|조이드|zoids?|ゾイド/i;
 
 // 피규어 소분류 결과가 얇은 작품은 캐릭터명·넨도로이드 키워드로 한 번 더 검색합니다.
 const FIGURE_ALIAS = [
@@ -629,6 +678,10 @@ export default async function handler(req, res) {
   for (const x of pooled) {
     const key = String(x.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
     if (!key || seen.has(key) || isKnockoff(x.title) || (fandomBlocked && FANDOM_BLOCK_RE.test(String(x.title || "")))) continue;
+    // 품절 상품(제목·배지 표기)과 동음이의어 잡화(골프채·여성 의류)는 에누리·전문몰 구분 없이 버립니다.
+    if (SOLD_OUT_TITLE_RE.test(String(x.title || ""))) continue;
+    if (homonymBlocked(q, x.title)) continue;
+    if (/품절|sold[\s_-]*out/i.test(String(x.tag || "")) || (x.badges || []).some((b) => /품절|sold[\s_-]*out/i.test(String(b)))) continue;
     if (cat === "book") {
       // 만화책 탭: 일반 도서·피규어가 섞이지 않게 만화·코믹스 신호가 있는 상품만 남깁니다.
       const t = String(x.title || "");
