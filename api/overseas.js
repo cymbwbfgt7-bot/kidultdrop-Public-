@@ -45,6 +45,9 @@ const ALI_TIMEOUT_MS = Number(ENV.OVERSEAS_ALI_TIMEOUT_MS || 3800);
 const MIN_SAVE_KRW = 5000; // 이보다 적게 아끼면 추천하지 않음
 const MIN_SAVE_PCT = 10; // 10% 미만 절약도 추천하지 않음
 const FAKE_PRICE_RATIO = 0.35; // domPrice * 0.35 미만 = 가품·부속품
+// 같은 모델 후보들의 중간값 대비 이보다 싸면 '너무 좋은 가격'으로 보고 제외합니다.
+// (RTX 5070이 국내가의 절반 값에 올라온 식의 사기성 매물을 35% 바닥선만으로는 못 거릅니다.)
+const OUTLIER_RATIO = 0.55;
 const DUTY_RATIO = 0.18; // $150 초과 시 관부가세(관세 8% + 부가세 10%) 근사치
 const TAX_FREE_USD = 150; // 목록통관 한도
 
@@ -989,6 +992,20 @@ export default async function handler(req, res) {
 
   accepted.sort((a, b) => a.calc.finalKrw - b.calc.finalKrw || a.item.price - b.item.price);
 
+  // 같은 모델 후보가 3건 이상일 때, 중간값의 55%보다 싼 후보는 사기성 매물로 보고 뺍니다.
+  let finalAccepted = accepted;
+  if (accepted.length >= 3) {
+    const sorted = accepted.map((a) => a.calc.finalKrw).sort((x, y) => x - y);
+    const mid = sorted[Math.floor(sorted.length / 2)];
+    finalAccepted = accepted.filter((a) => {
+      if (a.calc.finalKrw < mid * OUTLIER_RATIO) {
+        rejects.push({ source: a.item.source, title: a.item.title, reason: "price_outlier", finalKrw: a.calc.finalKrw });
+        return false;
+      }
+      return true;
+    });
+  }
+
   const buildItem = (a) => ({
     title: a.item.title,
     mall: a.item.mall,
@@ -1007,7 +1024,7 @@ export default async function handler(req, res) {
     verifiedReason: reasonFor(a.item, parsed, a.calc, a.ship)
   });
 
-  const best = accepted[0];
+  const best = finalAccepted[0];
   const isCheaper =
     best && domPrice - best.calc.finalKrw >= MIN_SAVE_KRW && ((domPrice - best.calc.finalKrw) / domPrice) * 100 >= MIN_SAVE_PCT;
 
@@ -1027,14 +1044,14 @@ export default async function handler(req, res) {
     cheaper: !!isCheaper,
     item: isCheaper ? buildItem(best) : null,
     // 차순위 대안은 '더 싼' 경우에만, 최고 2건
-    alternatives: isCheaper ? accepted.slice(1, 3).map(buildItem).filter((x) => x.savedKrw > 0) : [],
+    alternatives: isCheaper ? finalAccepted.slice(1, 3).map(buildItem).filter((x) => x.savedKrw > 0) : [],
     sources,
     fx: { krwPerUsd: Math.round(fx.krwPerUsd * 10) / 10, krwPerJpy: Math.round(fx.krwPerJpy * 100) / 100 },
     fetchedAt: new Date().toISOString()
   };
   if (debug) {
     payload.parsed = parsed;
-    payload.accepted = accepted.map((a) => ({ source: a.item.source, title: a.item.title, finalKrw: a.calc.finalKrw }));
+    payload.accepted = finalAccepted.map((a) => ({ source: a.item.source, title: a.item.title, finalKrw: a.calc.finalKrw }));
     payload.rejects = rejects.slice(0, 120);
   }
 
