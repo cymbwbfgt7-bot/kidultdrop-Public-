@@ -2246,6 +2246,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .card:active { transform: scale(0.985); }
   #list.view-enter { animation: viewIn 0.3s var(--ease-spring); }
   @keyframes viewIn { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  /* 무한 스크롤: 아래에서 새로 이어 붙는 카드는 살짝 떠오르듯 붙습니다 */
+  @keyframes kdAppendIn { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  .prod-card.kd-append-in { animation: kdAppendIn 0.32s var(--ease-spring); }
+  .live-more-note { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 0 8px; color: var(--muted); font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .live-more-note[hidden] { display: none !important; }
+  .live-more-spin { width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: kdSpin 0.7s linear infinite; opacity: 0.75; }
+  @keyframes kdSpin { to { transform: rotate(360deg); } }
   .card-fav.pop .ic { animation: heartPop 0.32s var(--ease-spring); }
   @keyframes heartPop { 0% { transform: scale(1); } 45% { transform: scale(1.32); } 70% { transform: scale(0.95); } 100% { transform: scale(1); } }
   .modal-bg.open { animation: overlayIn 0.2s ease; }
@@ -2253,7 +2260,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .modal-bg.open .modal { animation: sheetUp 0.32s var(--ease-spring); }
   .toast { transition: opacity 0.2s ease, transform 0.26s var(--ease-spring); }
   @media (prefers-reduced-motion: reduce) {
-    #list.view-enter, .card-fav.pop .ic, .modal-bg.open, .modal-bg.open .modal { animation: none !important; }
+    #list.view-enter, .card-fav.pop .ic, .modal-bg.open, .modal-bg.open .modal, .prod-card.kd-append-in, .live-more-spin { animation: none !important; }
     .chip:active, .subchip:active, .sort-pill:active, .btn:active, .card:active { transform: none !important; }
   }
 
@@ -5421,7 +5428,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
   </section>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
-    <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;"><span data-icon="plus" data-size="15"></span><span>상품 더 보기</span></button>
+    <div id="liveMoreNote" class="live-more-note" hidden aria-live="polite"></div>
+    <div id="liveMoreSentinel" aria-hidden="true" style="width:100%;height:1px;"></div>
+    <button id="liveMoreBtn" class="btn" style="display:none;padding:11px 22px;font-weight:800;" tabindex="-1" aria-hidden="true"><span data-icon="plus" data-size="15"></span><span>상품 더 보기</span></button>
   </div>
   <div class="toast" id="toast"></div>
   <div id="usedCmpBar" class="used-cmp-bar" hidden>
@@ -8648,7 +8657,7 @@ function renderUsed() {
     void list.offsetWidth;
     list.classList.add("view-enter");
   }
-  if (entries.length > displayLimit) {
+  if (entries.length > displayLimit || (arr.length > 0 && KD_END_KEY === kdFeedKey())) {
     const more = document.getElementById("liveMoreWrap");
     if (more) more.style.display = "block";
   }
@@ -8999,6 +9008,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
   usedEnrichSeq++;
   usedResortDone = false;
   usedLoadAt = Date.now();
+  try { kdResetInfinite(); } catch (eRI2) {}
   USED_LOADING = true;
   USED_ERROR = "";
   // 새 검색어로 다시 찾을 때는 직전 검색의 상품을 남기지 않습니다(3초간 엉뚱한 옛 상품이 보이던 문제).
@@ -9638,6 +9648,7 @@ function kdBeginViewLoad(holdMs) {
   kdLoadKey = kdViewKeyNow();
   const hold = Number(holdMs) || 1600;
   kdLoadUntil = Date.now() + hold;
+  try { kdResetInfinite(); } catch (eRI) {}
   try { clearTimeout(kdLoadTimer); } catch (e) {}
   kdLoadTimer = setTimeout(() => {
     if (kdLoadKey === kdViewKeyNow()) { kdLoadKey = ""; try { render(); } catch (e) {} }
@@ -11123,6 +11134,13 @@ function kdPaintList(list, parts, emptyHtml) {
 }
 
 // 이미 그려 둔 목록 뒤에 새 카드만 이어 붙입니다(전체를 다시 그리지 않아 깜빡임이 없습니다).
+function kdMarkAppended(list, startIdx) {
+  if (!list) return;
+  for (let i = Math.max(0, startIdx | 0); i < list.children.length; i++) {
+    const el = list.children[i];
+    if (el && el.classList && el.classList.contains("prod-card")) el.classList.add("kd-append-in");
+  }
+}
 function kdListAppend(list, parts) {
   if (!list || !parts || !parts.length) return;
   const token = ++kdPaintSeq;
@@ -11133,11 +11151,13 @@ function kdListAppend(list, parts) {
     const chunk = parts.slice(at, at + 8);
     at += chunk.length;
     if (chunk.length) {
+      const start = list.children.length;
       const tmp = document.createElement("div");
       tmp.innerHTML = chunk.join("");
       const frag = document.createDocumentFragment();
       while (tmp.firstChild) frag.appendChild(tmp.firstChild);
       list.appendChild(frag);
+      kdMarkAppended(list, start);
     }
     if (at < parts.length) requestAnimationFrame(step);
     else window.__kdPaintBusy = false;
@@ -11471,11 +11491,13 @@ function render() {
     if (newParts.length) {
       // 한 번에 붙입니다(프레임 분할 중 다른 렌더가 끼어들어 카드가 사라지는 문제 방지).
       try {
+        const start = list.children.length;
         const tmp = document.createElement("div");
         tmp.innerHTML = newParts.join("");
         const frag = document.createDocumentFragment();
         while (tmp.firstChild) frag.appendChild(tmp.firstChild);
         list.appendChild(frag);
+        kdMarkAppended(list, start);
         kdImgSweep(list);
       } catch (eAp) {}
     }
@@ -11865,6 +11887,7 @@ window.kdSetFemaleMode = function (on, opts) {
   LIVE_ITEMS = [];
   USED_ITEMS = [];
   displayLimit = 20;
+  try { kdResetInfinite(); } catch (eRI0) {}
   kdResetHomePin();
   // 지도 탭 안에서는 화면을 닫거나 옮기지 않고, 뒤에서 데이터만 새 모드로 준비합니다.
   if (window.__kdMapMode) {
@@ -13990,7 +14013,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
     try { kdTrack("search", { q: String(q || "").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: hint ? "category" : "query" });
     } catch (e) {}
   }
-  if (page === 1) kdApiDropLow();
+  if (page === 1) { kdApiDropLow(); try { kdResetInfinite(); } catch (eRI1) {} }
   const myToken = page === 1 ? ++activeReqToken : activeReqToken;
   const liveHint = hint || null;
   const moreWrap = document.getElementById("liveMoreWrap");
@@ -14214,40 +14237,81 @@ async function kdLoadMoreUsed() {
     }
   } finally { usedMoreBusy = false; }
 }
+// ── 무한 스크롤 ──────────────────────────────────────────────
+// '상품 더 보기' 버튼 없이, 목록 하단 센티널이 화면 500px 앞에 닿으면
+// 다음 20개를 자동으로 이어 붙입니다. 다 불러온 화면에서는 더 요청하지 않습니다.
+var KD_END_KEY = "";
+function kdFeedKey() {
+  const qEl = document.getElementById("q");
+  const q = qEl ? String(qEl.value || "").trim() : "";
+  return usedMode
+    ? `used|${usedPlatform}|${usedSortMode}|${usedLabel || ""}|${q}`
+    : `live|${activeCat}|${activeSub}|${activeSub3}|${q}`;
+}
+function kdMoreNote(text, kind) {
+  const el = document.getElementById("liveMoreNote");
+  if (!el) return;
+  if (!text) { el.hidden = true; el.innerHTML = ""; return; }
+  el.hidden = false;
+  el.innerHTML = kind === "spin"
+    ? `<span class="live-more-spin" aria-hidden="true"></span><span>${text}</span>`
+    : `<span>${text}</span>`;
+}
+function kdResetInfinite() {
+  KD_END_KEY = "";
+  try { kdMoreNote("", 0); } catch (e) {}
+}
+function kdShownCards() {
+  const base = Number(window._lastBaseCount) || (LIVE_ITEMS.length + ITEMS.length);
+  return Math.min(base, displayLimit);
+}
 async function loadNextInfinite() {
-  if (loadingMore || activeCat === "fav") return;
+  if (activeCat === "fav") return;
+  if (loadingMore) return;
+  const feedKey = kdFeedKey();
+  if (KD_END_KEY === feedKey) return; // 이미 끝까지 봤습니다 — 아래 푸터만 남깁니다.
   if (usedMode) {
+    const usedBefore = USED_ITEMS.length;
     displayLimit += 20;
     renderUsed();
-    if (USED_ITEMS.length <= displayLimit) await kdLoadMoreUsed();
+    if (USED_ITEMS.length <= displayLimit) {
+      kdMoreNote("중고 매물을 더 불러오고 있어요…", "spin");
+      await kdLoadMoreUsed();
+    }
+    if (USED_ITEMS.length > usedBefore) { kdMoreNote("", 0); renderUsed(); }
+    else { KD_END_KEY = feedKey; kdMoreNote("마지막 매물까지 다 봤어요", 0); renderUsed(); }
     return;
   }
-  // 미리 받아 둔 다음 페이지가 있으면 즉시 붙입니다(0.05초).
+  const liveBefore = LIVE_ITEMS.length + ITEMS.length;
+  // 이미 받아 둔 다음 페이지가 있으면 즉시 붙입니다(0.05초).
   const keyNow = kdMoreKey();
   if (!document.getElementById("q").value.trim() && KD_MORE.key === keyNow && KD_MORE.items.length) {
     const batch = KD_MORE.items.splice(0, 24);
     const have = new Set(LIVE_ITEMS.map(x => x.id));
-    for (const x of batch) { if (!have.has(x.id)) { LIVE_ITEMS.push(x); have.add(x.id); } }
-    displayLimit += Math.max(20, batch.length);
-    render();
-    kdSchedulePrefetchMore(300);
-    return;
+    let pushed = 0;
+    for (const x of batch) { if (!have.has(x.id)) { LIVE_ITEMS.push(x); have.add(x.id); pushed++; } }
+    if (pushed) {
+      displayLimit += Math.max(20, pushed);
+      render();
+      kdSchedulePrefetchMore(300);
+      kdMoreNote("", 0);
+      return;
+    }
   }
+  // 이미 받아 둔 상품이 남아 있으면 그중 20개를 더 그립니다.
   if (LIVE_ITEMS.length + ITEMS.length > displayLimit) {
+    const shownBefore = kdShownCards();
     displayLimit += 20;
     render();
+    if (kdShownCards() <= shownBefore) { KD_END_KEY = feedKey; kdMoreNote("마지막 상품까지 다 봤어요", 0); }
+    else kdMoreNote("", 0);
     return;
   }
   loadingMore = true;
-  const btn = document.getElementById("liveMoreBtn");
-  if (btn) {
-    btn.innerHTML = '<span class="skel-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6;margin-right:8px;"></span><span>상품을 더 불러오고 있어요…</span>';
-    btn.disabled = true;
-  }
+  kdMoreNote("상품을 더 불러오고 있어요…", "spin");
   try {
     if (activeCat === "hot" && !document.getElementById("q").value.trim()) {
       homeMixPage++;
-      const apiBase = "";
       const slice = homePrioritySeeds().concat(homeRestSeeds()).slice(0, 8);
       const seen = new Set(LIVE_ITEMS.map(x => x.id));
       await Promise.all(slice.map(async k => {
@@ -14271,16 +14335,22 @@ async function loadNextInfinite() {
     }
   } finally {
     loadingMore = false;
-    if (btn) { btn.innerHTML = icon("plus", 15) + "<span>상품 더 보기</span>"; btn.disabled = false; }
+    if (LIVE_ITEMS.length + ITEMS.length > liveBefore) kdMoreNote("", 0);
+    else { KD_END_KEY = feedKey; kdMoreNote("마지막 상품까지 다 봤어요", 0); }
   }
 }
 
-document.getElementById("liveMoreBtn").onclick = loadNextInfinite;
+// 목록 하단 센티널이 화면 500px 앞에 들어오면 다음 20개를 자동으로 이어 붙입니다.
 if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting) loadNextInfinite();
-  }, { rootMargin: "400px" });
-  io.observe(document.getElementById("liveMoreWrap"));
+  const sentinel = document.getElementById("liveMoreSentinel");
+  if (sentinel) {
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(en => en.isIntersecting)) {
+        try { loadNextInfinite(); } catch (e) {}
+      }
+    }, { rootMargin: "500px 0px" });
+    io.observe(sentinel);
+  }
 }
 
 // 예전 베타(?beta=…) 게이트는 본서버로 풀렸습니다. 저장해 둔 여성 모드는 첫 로딩부터 적용합니다.
