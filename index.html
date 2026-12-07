@@ -4074,7 +4074,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
 
   /* ── 여성 키덜트 모드: 상단 카테고리 줄 구성 전환 ─────────────
-     최저가 → 가챠 → 피규어 → 레고 → 인형 → 데스크테리어 → 게임 → 태블릿 → 카드
+     최저가 → 가챠 → 피규어 → 인형 → 데스크테리어 → 레고 → 게임 → 태블릿 → 카드
      (컴퓨터·TV는 여성 모드에서 숨김, 기본 모드에서는 가챠·인형이 숨겨짐) */
   .chips .chip.chip-fem { display: none; }
   :root[data-mode="female"] .chips .chip.chip-fem { display: inline-flex; }
@@ -4083,9 +4083,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-mode="female"] .chips .chip[data-cat="hot"] { order: 0; }
   :root[data-mode="female"] .chips .chip[data-cat="gacha"] { order: 1; }
   :root[data-mode="female"] .chips .chip[data-cat="figure"] { order: 2; }
-  :root[data-mode="female"] .chips .chip[data-cat="lego"] { order: 3; }
-  :root[data-mode="female"] .chips .chip[data-cat="doll"] { order: 4; }
-  :root[data-mode="female"] .chips .chip[data-cat="decor"] { order: 5; }
+  :root[data-mode="female"] .chips .chip[data-cat="doll"] { order: 3; }
+  :root[data-mode="female"] .chips .chip[data-cat="decor"] { order: 4; }
+  :root[data-mode="female"] .chips .chip[data-cat="lego"] { order: 5; }
   :root[data-mode="female"] .chips .chip[data-cat="game"] { order: 6; }
   :root[data-mode="female"] .chips .chip[data-cat="tablet"] { order: 7; }
   :root[data-mode="female"] .chips .chip[data-cat="card"] { order: 8; }
@@ -10800,7 +10800,7 @@ window.openLegalModal = function(kind) {
       "1. 서비스 목적: KIDULT DROP은 '레고 · 컴퓨터 · 피규어 최저가 검색' 서비스로, 국내 쇼핑몰에 등록된 상품 가격을 몰별로 비교해 정보를 제공합니다.\n\n" +
       "2. 정보의 정확성: 표시되는 가격, 할인율, 배송비, 재고는 제휴 쇼핑몰 및 가격비교 출처의 실시간 데이터에 기반하며, 판매처 사정 및 쿠폰·카드 조건에 따라 실제 결제 금액과 다를 수 있습니다. 최종 구매 조건은 이동한 판매처 페이지에서 확인하시기 바랍니다.\n\n" +
       "3. 제휴 마케팅 고지: 본 사이트의 일부 링크는 쿠팡 파트너스, 링크프라이스 등 제휴 마케팅 링크를 포함할 수 있으며, 이를 통해 일정액의 수수료를 제공받을 수 있습니다.\n\n" +
-      "4. 면책: KIDULT DROP은 통신판매당사자가 아니며, 상품의 주문·배송·환불 등 거래 관련 의무와 책임은 각 판매 쇼핑몰에 있습니다.";
+      "4. 면책: KIDULT DROP은 통신판매당사자가 아니며, 상품의 주문·배송·환불 등 거래 관련 의무와 책임은 각 판매 쇼핑몰에 있습니다. 표시된 가격·할인율·재고·배송비는 각 판매처 사정에 따라 실시간 변동될 수 있습니다.";
   } else {
     titleEl.textContent = "개인정보처리방침";
     bodyEl.textContent =
