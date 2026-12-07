@@ -10603,6 +10603,9 @@ function render() {
       .sort((a, b) => (b.rel - a.rel) || (a.len - b.len) || (a.i - b.i))
       .map((x) => x.it);
   }
+  // 카드에 실제로 찍히는 가격(몰 배송비 포함 총액)으로 먼저 맞춰 둔 뒤에 정렬합니다.
+  // 카드를 그리는 순간에 가격을 바꾸면 낮은가격·높은가격 순서와 화면 숫자가 어깋나기 때문입니다.
+  for (const it of combined) { try { syncItemNow(it); } catch (eSN) {} }
   if (sortMode === "hot") {
     // 화면 카드에 실제로 표시되는 할인율(discountInfo 의 pct) 기준으로 정렬합니다.
     // 정가 과장 호가로 pct 가 0 인 상품이 위로 올라오면 배지 없는 카드가 먼저 보이므로,
