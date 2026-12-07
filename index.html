@@ -7803,11 +7803,13 @@ function adCandidates(excludeIds) {
   const out = [];
   NAVER_CONNECT_DROPS.forEach(d => {
     if (!d || !d.id || used.has(d.id) || !/^https?:/i.test(d.link || "")) return;
+    if (FEMALE_MODE && FEM_MALE_RE.test(String(d.title || ""))) return;
     used.add(d.id);
     out.push({ key: d.id, title: d.title, now: d.now, orig: d.orig, thumb: d.thumb, url: d.link });
   });
   ITEMS.forEach(it => {
     if (!it || !it.id || used.has(it.id)) return;
+    if (FEMALE_MODE && FEM_MALE_RE.test(String(it.title || ""))) return;
     if (!AD_CATS[it.cat] || !(Number(it.now) > 0)) return;
     const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url) : [];
     const cg = malls.find(m => /쿠팡/.test(m.name || "")) || null;
@@ -9465,6 +9467,7 @@ async function loadHomeMix() {
     LIVE_ITEMS = rehydrateLive(cached);
     moreWrap.style.display = "block";
     render();
+    try { renderTop3(); } catch (e) {}
     return;
   }
   LIVE_ITEMS = [];
