@@ -11610,7 +11610,18 @@ window.kdCalSearch = function (q) {
   try { if (window.kdTrack) window.kdTrack("cal_click", { kind: "card", q: kw.slice(0, 120), mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e) {}
   if (typeof kdTrack === "function") { try { kdTrack("search", { q: kw.slice(0, 160), cat: "", sub: "", source: "calendar" }); } catch (e) {} }
   if (window.kdCalClose) window.kdCalClose();
+  // 중·소분류로 들어가지 않고 '순수 검색 결과'로만 넘깁니다(직전 카테고리 칩·소분류 초기화).
+  try { activeCat = "hot"; activeSub = "전체"; activeSub3 = "전체"; displayLimit = 20; } catch (e0) {}
+  try { if (typeof state === "object" && state) { state.cat = "all"; state.sub = "전체"; state.sub3 = "전체"; } } catch (e1) {}
   goHomeTab();
+  try {
+    activeCat = "hot"; activeSub = "전체"; activeSub3 = "전체"; displayLimit = 20;
+    document.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("active", c.dataset.cat === "hot"); });
+    ["subchips", "subsubchips"].forEach(function (id) {
+      var box = document.getElementById(id);
+      if (box) { box.classList.remove("show"); box.innerHTML = ""; }
+    });
+  } catch (e2) {}
   var el = document.getElementById("q");
   if (el) el.value = kw;
   try { pushRecentSearch(kw); } catch (e) {}
