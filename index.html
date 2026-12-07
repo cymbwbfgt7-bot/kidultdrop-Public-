@@ -7567,6 +7567,8 @@ function getBuySignal(it) {
 const LP_SITE_CODE = "A100711201";
 const LP_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
 const LP_MERCHANTS = [
+  // 2026-12-08: api/_affiliate.js의 승인 47곳과 1:1로 맞췄습니다(클라이언트 폴백도 같은 랩 대상).
+  // slug·hosts를 여기서 바꾸면 서버(/api/detail·/api/search)와 목록이 어긋나므로 두 파일을 함께 수정하세요.
   { slug: "gmarket", hosts: ["gmarket.co.kr"] },
   { slug: "auction", hosts: ["auction.co.kr"] },
   { slug: "lotteon", hosts: ["lotteon.com"] },
@@ -7584,7 +7586,6 @@ const LP_MERCHANTS = [
   { slug: "kbbook", hosts: ["kyobobook.co.kr"] },
   { slug: "halfclub1", hosts: ["halfclub.com"] },
   { slug: "cjbrand", hosts: ["cjthemarket.com", "cjmarket.com"] },
-  // 2026-12-07 추가 (링크프라이스 승인완료 · 도메인 실측)
   { slug: "ypbooks", hosts: ["ypbooks.co.kr"] },
   { slug: "nsseshop", hosts: ["nsmall.com"] },
   { slug: "gongyoung", hosts: ["gongyoungshop.kr"] },
@@ -7595,7 +7596,26 @@ const LP_MERCHANTS = [
   { slug: "stockx", hosts: ["stockx.com"] },
   { slug: "clubclio", hosts: ["clubclio.co.kr"] },
   { slug: "naturerep", hosts: ["naturerepublic.com"] },
-  { slug: "boribori", hosts: ["boribori.co.kr"] }
+  { slug: "boribori", hosts: ["boribori.co.kr"] },
+  { slug: "wconcept", hosts: ["wconcept.co.kr"] },
+  { slug: "posty", hosts: ["posty.kr"] },
+  { slug: "arket", hosts: ["arket.com"] },
+  { slug: "smk", hosts: ["shoemarker.co.kr"] },
+  { slug: "hfashion", hosts: ["hfashionmall.com"] },
+  { slug: "farfetch", hosts: ["farfetch.com"] },
+  { slug: "hbx", hosts: ["hbx.com"] },
+  { slug: "benetton1", hosts: ["benetton.com"] },
+  { slug: "shein", hosts: ["shein.com"] },
+  { slug: "jestina", hosts: ["jestina.co.kr"] },
+  { slug: "joseph", hosts: ["joseph-fashion.com"] },
+  { slug: "antonioli", hosts: ["antonioli.eu"] },
+  { slug: "stories", hosts: ["stories.com"] },
+  { slug: "ashford1", hosts: ["ashford.com"] },
+  { slug: "charlesnk", hosts: ["charleskeith.com"] },
+  { slug: "finishline", hosts: ["finishline.com"] },
+  { slug: "operandi", hosts: ["modaoperandi.com"] },
+  { slug: "babybjorn", hosts: ["babybjorn.kr", "babybjorn.com"] },
+  { slug: "072com", hosts: ["072.com", "ttang.com"] },
 ];
 
 // 쿠팡 파트너스 (AF9289787): 상품은 공식 랜딩 URL로, 검색·기획전은 lptag 보장
