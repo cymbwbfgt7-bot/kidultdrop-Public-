@@ -143,16 +143,33 @@
     return false;
   }
 
-  function track(type, data) {
+  /* ── 중복·폭주 방지 ──────────────────────────────────────────
+     같은 이벤트가 0.7초 안에 또 들어오면 버리고(이벤트 버블링·더블탭),
+     한 세션에서 종류별 상한을 넘으면 더 보내지 않습니다. */
+  var _lastKey = "", _lastAt = 0, _caps = {};
+  var CAPS = { tab_dwell: 240, chip_click: 120, sort_click: 80, cal_click: 120, map_click: 160 };
+  function _allow(type, data) {
+    var key = type + "|" + JSON.stringify(data || {});
+    var now = Date.now();
+    if (key === _lastKey && now - _lastAt < 700) return false;
+    _lastKey = key; _lastAt = now;
+    var cap = CAPS[type];
+    if (cap) {
+      _caps[type] = (_caps[type] || 0) + 1;
+      if (_caps[type] > cap) return false;
+    }
+    return true;
+  }
+  /* 페이지가 닫히는 순간에도 살아남도록 fetch(keepalive)로 보내고,
+     급한 이벤트(체류시간)는 sendBeacon을 먼저 시도합니다. */
+  function _send(row, urgent) {
+    var body = JSON.stringify(row);
+    if (urgent && navigator.sendBeacon) {
+      try {
+        if (navigator.sendBeacon(TABLE + "?apikey=" + encodeURIComponent(SB_KEY), new Blob([body], { type: "application/json" }))) return;
+      } catch (e) {}
+    }
     try {
-      if (isBot()) return;
-      var row = {
-        event_type: type,
-        session_id: sessionId(),
-        referrer: type === "pageview" ? clip(document.referrer, 400) : null,
-        page_path: clip(location.pathname || "/", 300),
-        meta: data || null
-      };
       fetch(TABLE, {
         method: "POST",
         keepalive: true,
@@ -162,8 +179,23 @@
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
-        body: JSON.stringify(row)
+        body: body
       }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function track(type, data, urgent) {
+    try {
+      if (isBot()) return;
+      if (!_allow(type, data)) return;
+      var row = {
+        event_type: type,
+        session_id: sessionId(),
+        referrer: type === "pageview" ? clip(document.referrer, 400) : null,
+        page_path: clip(location.pathname || "/", 300),
+        meta: data || null
+      };
+      _send(row, !!urgent);
       if (window.gtag) {
         try {
           var d = data || {};
@@ -179,6 +211,58 @@
     } catch (e) {}
   }
   window.kdTrack = track;
+
+  /* ── 탭 체류시간(tab_dwell) ───────────────────────────────────
+     화면 탭: home(최저가) · used(중고) · map(지도) · cal(캘린더) · fav(찜)
+     탭을 옮기거나, 앱을 내리거나, 페이지를 닫는 순간 이전 탭에 머문 초를 남깁니다.
+     1초 미만(오클릭)과 3600초 이상(비정상)은 버립니다. */
+  function kdModeName() {
+    try {
+      var m = document.documentElement.getAttribute("data-mode");
+      if (m === "female" || m === "male") return m;
+      var ls = localStorage.getItem("kd_mode");
+      if (ls === "female" || ls === "male") return ls;
+    } catch (e) {}
+    return "male";
+  }
+  window.kdModeName = kdModeName;
+
+  var _dw = { tab: "", at: 0 };
+  function _flushDwell() {
+    if (!_dw.tab || !_dw.at) return;
+    var sec = Math.round((Date.now() - _dw.at) / 1000);
+    var tab = _dw.tab;
+    _dw.at = Date.now(); // 같은 구간을 두 번 세지 않습니다.
+    if (sec < 1 || sec >= 3600) return;
+    track("tab_dwell", { tab: tab, sec: sec, mode: kdModeName(), v: 1 }, true);
+  }
+  window.kdTabEnter = function (tab) {
+    tab = String(tab || "");
+    if (!tab || tab === _dw.tab) return;
+    _flushDwell();
+    _dw.tab = tab;
+    _dw.at = Date.now();
+  };
+  window.kdTabFlush = function () { _flushDwell(); };
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") {
+      _flushDwell();
+    } else if (_dw.tab) {
+      _dw.at = Date.now(); // 백그라운드에 있던 시간은 체류시간에서 뺍니다.
+    }
+  });
+  window.addEventListener("pagehide", function () { _flushDwell(); });
+  window.addEventListener("beforeunload", function () { _flushDwell(); });
+  function _bootTab() {
+    var t = "home", h = "";
+    try { h = String(location.hash || ""); } catch (e) {}
+    if (/used/.test(h)) t = "used";
+    else if (/fav/.test(h)) t = "fav";
+    try { window.kdTabEnter(t); } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", _bootTab, { once: true });
+  else _bootTab();
+
 
   function pick(el, attr) {
     var node = el && el.closest ? el.closest("[" + attr + "]") : null;
@@ -5093,6 +5177,17 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
 </div>
 
+<!-- 관리자 전용: 최근 24시간 방문·클릭 통계 -->
+<div class="modal-bg" id="kdStatsModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>방문 통계 · 최근 24시간</h3>
+      <button class="modal-close" type="button" onclick="document.getElementById('kdStatsModal').classList.remove('open')">닫기</button>
+    </div>
+    <div id="kdStatsBody"></div>
+  </div>
+</div>
+
 <div class="modal-bg" id="alertModal">
   <div class="modal">
     <div class="modal-head">
@@ -8470,6 +8565,7 @@ function openUsedCmp() {
     const b = e.target.closest(".used-plat");
     if (!b) return;
     usedPlatform = b.dataset.plat || "all";
+    try { if (window.kdTrack) window.kdTrack("chip_click", { cat: "used", sub: String(usedPlatform), mode: window.kdModeName ? window.kdModeName() : "male", tab: "used" }); } catch (e) {}
     // 당근은 한 번에 넉넉히(최대 40건) 보여 주고, 부족하면 자동으로 더 받아 옵니다.
     displayLimit = usedPlatform === "daangn" ? 40 : 20;
     renderUsed();
@@ -8481,6 +8577,7 @@ function openUsedCmp() {
     if (!b) return;
     usedSortMode = b.dataset.usort || "reco";
     displayLimit = 20;
+    try { if (window.kdTrack) window.kdTrack("sort_click", { sort: String(usedSortMode), mode: window.kdModeName ? window.kdModeName() : "male", tab: "used" }); } catch (e) {}
     renderUsed();
   });
   const open = document.getElementById("usedCmpOpen");
@@ -10533,6 +10630,8 @@ window.toggleChart = function(id) {
 
 function setNavActive(nav) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
+  // 탭 체류시간: 이전 탭에 머문 초를 남기고 새 탭 시계를 켭니다.
+  try { if (window.kdTabEnter) window.kdTabEnter(nav); } catch (e) {}
 }
 
 // ── 여성 키덜트 모드 전환 ───────────────────────────────
@@ -10733,7 +10832,8 @@ window.renderMeBody = function() {
     </div>
     <div class="me-list">
       <div class="me-row"><span class="t-with-ico">${icon("bulb", 15)}카테고리·몰·개선 요청</span><button type="button" id="meReqBtn">요청하기</button></div>
-      ${(window.kdIsAdmin && window.kdIsAdmin()) ? `<div class="me-row"><span class="t-with-ico">${icon("clipboard", 15)}들어온 요구사항 <b class="me-req-new" id="meReqNew" hidden>0</b></span><button type="button" id="meAdminReqBtn">보기</button></div>` : ""}
+      ${(window.kdIsAdmin && window.kdIsAdmin()) ? `<div class="me-row"><span class="t-with-ico">${icon("clipboard", 15)}들어온 요구사항 <b class="me-req-new" id="meReqNew" hidden>0</b></span><button type="button" id="meAdminReqBtn">보기</button></div>
+      <div class="me-row"><span class="t-with-ico">${icon("trend", 15)}방문 통계 (24시간)</span><button type="button" id="meAdminStatsBtn">보기</button></div>` : ""}
       <div class="me-row"><span class="t-with-ico">${icon("swap", 15)}비교함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openCompareModal()">${compareIds.length}/2 보기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("bell", 15)}목표가 알림함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()">열기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("moon", 15)}다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
@@ -10745,6 +10845,8 @@ window.renderMeBody = function() {
   if (rqBtn) rqBtn.onclick = () => { document.getElementById("meModal").classList.remove("open"); window.openReqModal(); };
   const arBtn = document.getElementById("meAdminReqBtn");
   if (arBtn) arBtn.onclick = () => { document.getElementById("meModal").classList.remove("open"); window.openAdminReqModal(); };
+  const asBtn = document.getElementById("meAdminStatsBtn");
+  if (asBtn) asBtn.onclick = () => { document.getElementById("meModal").classList.remove("open"); if (window.openKdStats) window.openKdStats(); };
   if (window.kdCountNewRequests) window.kdCountNewRequests();
   const btn = document.getElementById("meAuthBtn");
   if (btn) btn.onclick = () => {
@@ -11382,7 +11484,11 @@ function kdCalRender() {
   });
   document.addEventListener("click", function (e) {
     var b = e.target && e.target.closest ? e.target.closest("#kdCalMore") : null;
-    if (b) { e.preventDefault(); kdCalPaint(false); }
+    if (b) {
+      e.preventDefault();
+      try { if (window.kdTrack) window.kdTrack("cal_click", { kind: "more", cat: String(window.__kdCalCat || "all"), mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e) {}
+      kdCalPaint(false);
+    }
   });
 })();
 window.kdCalOpen = function () {
@@ -11428,6 +11534,7 @@ window.kdCalClose = function () {
 window.kdCalSearch = function (q) {
   var kw = String(q || "").trim();
   if (!kw) return;
+  try { if (window.kdTrack) window.kdTrack("cal_click", { kind: "card", q: kw.slice(0, 120), mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e) {}
   if (typeof kdTrack === "function") { try { kdTrack("search", { q: kw.slice(0, 160), cat: "", sub: "", source: "calendar" }); } catch (e) {} }
   if (window.kdCalClose) window.kdCalClose();
   goHomeTab();
@@ -11445,6 +11552,7 @@ document.addEventListener("click", function (e) {
   var f = e.target.closest ? e.target.closest(".kdcal-f") : null;
   if (f) {
     window.__kdCalCat = f.getAttribute("data-calcat") || "all";
+    try { if (window.kdTrack) window.kdTrack("cal_click", { kind: "filter", cat: String(window.__kdCalCat), mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e) {}
     kdCalRenderCats();
     kdCalRender();
   }
@@ -11638,6 +11746,7 @@ document.getElementById("chips").addEventListener("click", e => {
   setNavActive(usedMode ? "used" : (activeCat === "hot" ? "home" : ""));
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
+  try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: "전체", sub3: "전체", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   applyCatUI();
   renderSubchips();
   render();
@@ -11652,6 +11761,7 @@ document.getElementById("subchips").addEventListener("click", e => {
   displayLimit = 20;
   document.querySelectorAll("#subchips .subchip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
+  try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: "전체", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   renderSubchips();
   render();
   triggerCatLive();
@@ -11664,6 +11774,7 @@ document.getElementById("subsubchips").addEventListener("click", e => {
   displayLimit = 20;
   document.querySelectorAll("#subsubchips .subchip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
+  try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: String(activeSub3 || ""), mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   render();
   triggerCatLive();
 });
@@ -11750,6 +11861,7 @@ document.getElementById("budgetResetBtn").addEventListener("click", () => {
   activeMaxBudget = 0;
   minBInput.value = "";
   maxBInput.value = "";
+  try { if (window.kdTrack) window.kdTrack("sort_click", { sort: "budget_reset", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   budgetModal.classList.remove("open");
   render();
 });
@@ -11761,6 +11873,7 @@ document.getElementById("budgetApplyBtn").addEventListener("click", () => {
     activeMinBudget = activeMaxBudget;
     activeMaxBudget = tmp;
   }
+  try { if (window.kdTrack) window.kdTrack("sort_click", { sort: "budget", min: activeMinBudget, max: activeMaxBudget, mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   budgetModal.classList.remove("open");
   render();
 });
@@ -12670,6 +12783,7 @@ if (sortPillsEl) {
     if (!btn) return;
     document.getElementById("sort").value = btn.dataset.sort;
     syncPills(btn.dataset.sort);
+    try { if (window.kdTrack) window.kdTrack("sort_click", { sort: String(btn.dataset.sort || ""), mode: window.kdModeName ? window.kdModeName() : "male", tab: "home" }); } catch (e) {}
     render();
   });
 }
@@ -13534,8 +13648,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<span><b>영업</b><i>' + esc(s.hours || "방문 전 확인") + (tel ? " · " + esc(tel) : "") + '</i></span>' +
       '</div>' +
       '<div class="kdmd-acts">' +
-        '<a class="kdmd-primary" href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener">네이버지도</a>' +
-        '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener">카카오맵</a>' +
+        '<a class="kdmd-primary" href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver">네이버지도</a>' +
+        '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="카카오맵" data-cta="map_kakao">카카오맵</a>' +
         (telHref ? '<a href="tel:' + esc(telHref) + '">전화</a>' : "") +
         '<button type="button" data-kdmd-share="' + esc(s.id) + '">공유</button>' +
       '</div>';
@@ -13573,6 +13687,16 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var s = null;
     for (var i = 0; i < STORES.length; i++) if (STORES[i].id === id) s = STORES[i];
     if (!s) return;
+    try {
+      if (window.kdTrack) window.kdTrack("map_click", {
+        kind: where === "map" ? "pin" : "list",
+        store: String(s.id || "").slice(0, 40),
+        name: String(s.name || "").slice(0, 80),
+        cat: String(s.cat || "").slice(0, 20),
+        zone: String(s.zone || s.area || "").slice(0, 20),
+        mode: window.kdModeName ? window.kdModeName() : "male"
+      });
+    } catch (e) {}
     var box = $("kdMapList");
     // 목록을 다시 그려 고른 매장 카드를 맨 앞에 강조해 둡니다(40곳 밖 매장도 바로 보이게).
     renderList();
@@ -13732,6 +13856,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       state.region = b.getAttribute("data-region");
       state.zone = "전체";
       state.selected = "";
+      try { if (window.kdTrack) window.kdTrack("map_click", { kind: "filter", region: String(state.region), zone: "전체", mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e) {}
       applyFilters(true);
     });
     var zones = $("kdMapZones");
@@ -13740,6 +13865,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       if (!b) return;
       state.zone = b.getAttribute("data-zone");
       state.selected = "";
+      try { if (window.kdTrack) window.kdTrack("map_click", { kind: "filter", region: String(state.region), zone: String(state.zone), mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e) {}
       applyFilters(true);
     });
     var moreBtn = $("kdMapMore");
@@ -13753,6 +13879,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       if (!b) return;
       state.cat = b.getAttribute("data-mcat");
       state.selected = "";
+      try { if (window.kdTrack) window.kdTrack("map_click", { kind: "filter", cat: String(state.cat), mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e) {}
       applyFilters(true);
     });
     var list = $("kdMapList");
@@ -14725,6 +14852,198 @@ window.openLegalModal = function(kind) {
   }
 
   wireAdmin();
+})();
+</script>
+<script>
+/* ── 관리자용 방문·클릭 통계 (site_events 익명 이벤트 최근 24시간 집계) ──
+   개인정보·IP는 저장하지 않습니다. 세션 ID는 브라우저별 임의값입니다. */
+(function () {
+  "use strict";
+  var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
+  var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
+  var TAB_LABEL = { home: "최저가", used: "중고", map: "지도", cal: "캘린더", fav: "찜", cart: "장바구니", me: "내 정보" };
+  var busy = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function sortedPairs(obj, n) {
+    return Object.keys(obj).map(function (k) { return [k, obj[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, n || 10);
+  }
+  function section(title, inner) {
+    return '<div style="margin:0 0 16px;">' +
+      '<div style="font-size:12px;font-weight:800;color:var(--text);margin:0 0 7px;letter-spacing:-0.01em;">' + title + '</div>' +
+      inner + '</div>';
+  }
+  function barRow(name, value, pct, tail) {
+    return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;">' +
+      '<div style="flex:0 0 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);">' + esc(name) + '</div>' +
+      '<div style="flex:1;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;"><i style="display:block;height:100%;width:' + Math.max(2, Math.round(pct)) + '%;background:var(--cta);"></i></div>' +
+      '<div style="flex:0 0 auto;color:var(--muted);font-variant-numeric:tabular-nums;">' + esc(tail) + '</div>' +
+    '</div>';
+  }
+  function emptyBox(msg) {
+    return '<div style="padding:22px 8px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6;">' + msg + '</div>';
+  }
+
+  function fetchRows() {
+    var since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    var all = [], offset = 0, page = 0;
+    function step() {
+      var url = SB_URL + "/rest/v1/site_events?select=event_type,meta,session_id,created_at" +
+        "&created_at=gte." + encodeURIComponent(since) + "&order=created_at.desc&limit=1000&offset=" + offset;
+      return fetch(url, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (batch) {
+        all = all.concat(batch);
+        page += 1;
+        if (batch.length === 1000 && page < 6) { offset += 1000; return step(); }
+        return all;
+      });
+    }
+    return step();
+  }
+
+  function summarize(rows) {
+    var s = { pv: 0, sessions: {}, ev: rows.length, dwell: {}, chip: {}, sort: {}, cal: {}, map: {}, q: {}, qcat: {}, out: {}, modes: {} };
+    rows.forEach(function (r) {
+      var m = r.meta || {};
+      if (r.session_id) s.sessions[r.session_id] = 1;
+      var t = r.event_type;
+      if (t === "pageview") s.pv += 1;
+      if (m.mode) s.modes[m.mode] = (s.modes[m.mode] || 0) + 1;
+      if (t === "tab_dwell" && m.tab) {
+        var d = s.dwell[m.tab] || (s.dwell[m.tab] = { n: 0, sec: 0 });
+        d.n += 1; d.sec += Number(m.sec) || 0;
+      } else if (t === "chip_click") {
+        var k = String(m.cat || "") + (m.sub && m.sub !== "전체" ? " › " + m.sub : "") + (m.sub3 && m.sub3 !== "전체" ? " › " + m.sub3 : "");
+        s.chip[k] = (s.chip[k] || 0) + 1;
+      } else if (t === "sort_click") {
+        s.sort[m.sort || ""] = (s.sort[m.sort || ""] || 0) + 1;
+      } else if (t === "cal_click") {
+        var ck = m.kind === "filter" ? "필터 · " + (m.cat === "all" ? "전체" : m.cat || "") : (m.kind === "more" ? "더 보기" : (m.q || "카드"));
+        s.cal[ck] = (s.cal[ck] || 0) + 1;
+      } else if (t === "map_click") {
+        var mk = m.kind === "filter" ? "필터 · " + (m.region || m.cat || m.zone || "전체") : (m.name || m.store || "매장");
+        s.map[mk] = (s.map[mk] || 0) + 1;
+      } else if (t === "search") {
+        if (m.source === "query" || m.source === "calendar") {
+          var q = String(m.q || "").split(" | ")[0].trim();
+          if (q) s.q[q] = (s.q[q] || 0) + 1;
+        } else if (m.cat) {
+          s.qcat[m.cat] = (s.qcat[m.cat] || 0) + 1;
+        }
+      } else if (t === "outbound_click") {
+        var mo = m.mall || m.target_host || "기타";
+        s.out[mo] = (s.out[mo] || 0) + 1;
+      }
+    });
+    return s;
+  }
+
+  function render(rows) {
+    var b = $("kdStatsBody");
+    if (!b) return;
+    if (!rows.length) { b.innerHTML = emptyBox("최근 24시간에 쌓인 이벤트가 없습니다.<br>트래킹 배포 직후라면 잠시 뒤 다시 열어 보세요."); return; }
+    var s = summarize(rows);
+    var sessN = Object.keys(s.sessions).length;
+    var mode = sortedPairs(s.modes, 1)[0];
+    var html = "";
+
+    html += section("한눈에",
+      '<div style="display:flex;gap:6px;">' +
+        ['<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + s.pv + '</b><span style="font-size:10.5px;color:var(--muted);">페이지뷰</span></div>',
+         '<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + sessN + '</b><span style="font-size:10.5px;color:var(--muted);">방문 세션</span></div>',
+         '<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + s.ev + '</b><span style="font-size:10.5px;color:var(--muted);">이벤트</span></div>'].join("") +
+      '</div>' +
+      (mode ? '<div style="margin-top:7px;font-size:11px;color:var(--muted);">주 이용 모드: <b style="color:var(--text);">' + (mode[0] === "female" ? "여성" : "남성") + '</b></div>' : ""));
+
+    var dk = Object.keys(s.dwell);
+    if (dk.length) {
+      var maxSec = 1;
+      dk.forEach(function (k) { if (s.dwell[k].sec > maxSec) maxSec = s.dwell[k].sec; });
+      html += section("탭별 평균 체류시간 (최근 24시간)",
+        dk.sort(function (a, b2) { return s.dwell[b2].sec - s.dwell[a].sec; }).map(function (k) {
+          var d = s.dwell[k], avg = Math.round(d.sec / Math.max(1, d.n));
+          return barRow(TAB_LABEL[k] || k, d.sec, (d.sec / maxSec) * 100, avg + "초 · " + d.n + "회");
+        }).join(""));
+    } else {
+      html += section("탭별 평균 체류시간", emptyBox("아직 체류시간 데이터가 없습니다.<br>탭을 1초 이상 둘러본 뒤 다시 열어 보세요."));
+    }
+
+    var chipTop = sortedPairs(s.chip, 10);
+    html += section("많이 누른 카테고리 TOP 10",
+      chipTop.length
+        ? chipTop.map(function (p) {
+            var max = chipTop[0][1] || 1;
+            return barRow(p[0] || "(빈 값)", p[1], (p[1] / max) * 100, p[1] + "회");
+          }).join("")
+        : emptyBox("아직 카테고리 클릭 기록이 없습니다."));
+
+    var qTop = sortedPairs(s.q, 10);
+    html += section("상위 검색어 TOP 10",
+      qTop.length
+        ? qTop.map(function (p) {
+            var max = qTop[0][1] || 1;
+            return barRow(p[0], p[1], (p[1] / max) * 100, p[1] + "회");
+          }).join("")
+        : emptyBox("아직 직접 입력한 검색어가 없습니다."));
+
+    var sortTop = sortedPairs(s.sort, 6);
+    if (sortTop.length) {
+      html += section("정렬·예산 변경",
+        sortTop.map(function (p) {
+          var label = { pop: "인기순", hot: "할인율", low: "낮은가격", high: "높은가격", reco: "추천순", budget: "예산 적용", budget_reset: "예산 해제" }[p[0]] || p[0];
+          var max = sortTop[0][1] || 1;
+          return barRow(label, p[1], (p[1] / max) * 100, p[1] + "회");
+        }).join(""));
+    }
+
+    var calTop = sortedPairs(s.cal, 8), mapTop = sortedPairs(s.map, 8);
+    if (calTop.length || mapTop.length) {
+      var pair = '<div style="display:flex;gap:14px;flex-wrap:wrap;">';
+      if (calTop.length) pair += '<div style="flex:1 1 190px;min-width:0;">' + section("캘린더", calTop.slice(0, 6).map(function (p) {
+        return barRow(p[0], p[1], (p[1] / (calTop[0][1] || 1)) * 100, p[1] + "회");
+      }).join("")) + '</div>';
+      if (mapTop.length) pair += '<div style="flex:1 1 190px;min-width:0;">' + section("지도", mapTop.slice(0, 6).map(function (p) {
+        return barRow(p[0], p[1], (p[1] / (mapTop[0][1] || 1)) * 100, p[1] + "회");
+      }).join("")) + '</div>';
+      html += pair + '</div>';
+    }
+
+    var outTop = sortedPairs(s.out, 8);
+    if (outTop.length) {
+      html += section("나가는 링크(몰) TOP 8",
+        outTop.map(function (p) { return barRow(p[0], p[1], (p[1] / (outTop[0][1] || 1)) * 100, p[1] + "회"); }).join(""));
+    }
+
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">' +
+      '<span style="font-size:10.5px;color:var(--muted);">개인정보 없이 익명 세션 기준 집계입니다.</span>' +
+      '<button type="button" id="kdStatsRefresh" style="border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;font-family:inherit;">새로고침</button>' +
+    '</div>';
+    b.innerHTML = html;
+    var rf = $("kdStatsRefresh");
+    if (rf) rf.onclick = function () { window.openKdStats(); };
+  }
+
+  window.openKdStats = function () {
+    if (!(window.kdIsAdmin && window.kdIsAdmin())) return;
+    var m = $("kdStatsModal");
+    if (m) m.classList.add("open");
+    var b = $("kdStatsBody");
+    if (busy) return;
+    busy = true;
+    if (b && !b.getAttribute("data-ready")) b.innerHTML = emptyBox("집계 중…");
+    fetchRows().then(function (rows) {
+      b.setAttribute("data-ready", "1");
+      render(rows || []);
+    }).catch(function (e) {
+      if (b) b.innerHTML = emptyBox("통계를 불러오지 못했습니다.<br><span style='font-size:11px;'>" + esc(e && e.message ? e.message : e) + "</span>");
+    }).then(function () { busy = false; });
+  };
 })();
 </script>
 <script>
