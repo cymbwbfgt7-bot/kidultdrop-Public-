@@ -1,6 +1,8 @@
 notes.md
 .DS_Store
 .scratch/
+# 미니앱 동기화용 사본 폴더(페이지+백엔드만 담음)
+miniapp/
 
 # 미니앱 백엔드(공개 저장소/사이트에 올리지 않음)
 app.py
