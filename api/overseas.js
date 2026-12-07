@@ -479,6 +479,13 @@ function verifyTitle(title, parsed) {
     );
     if (!hit) return { ok: false, reason: `variant_miss:${v}`, notes };
   }
+  // ②-보강 무선 전용 기종(LIGHTSPEED·SUPERLIGHT)을 찾는데 제목이 '유선'만 말하면 다른 상품입니다.
+  // ('광속 센서' 같은 기계번역에 속아 유선 G502 X 가 무선 LIGHTSPEED 처럼 통과하던 오탐 차단)
+  if (parsed.variants.some((v) => v === "lightspeed" || v === "superlight")) {
+    const wired = /유선|有線|\bwired\b/i.test(t);
+    const wireless = /무선|無線|\bwireless\b|ワイヤレス/i.test(t);
+    if (wired && !wireless) return { ok: false, reason: "wired_for_wireless", notes };
+  }
   for (const v of ["ti", "super", "superlight", "lightspeed", "xt", "xtx", "ultra", "max", "plus", "sff"]) {
     const inTitle = new RegExp(`(^|\\s)${v}(\\s|$)`, "i").test(titleLow);
     if (inTitle && !parsed.variants.includes(v) && !parsed.variants.some((q) => q.includes(v))) {
