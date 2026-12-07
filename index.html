@@ -4738,6 +4738,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.03);
   }
   :root[data-theme="dark"] .kdc.kdc-ad { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.14); box-shadow: none; }
+  /* AD 카드는 <a>라서 브라우저 기본 링크 스타일(파란 글씨 #0000EE·밑줄)이 안으로 새지 않게 합니다. */
+  .kdc.kdc-ad, .kdc.kdc-ad:visited, .kdc.kdc-ad:hover, .kdc.kdc-ad:active, .kdc.kdc-ad:focus { color: inherit; text-decoration: none; }
   .kdc-ad-top { display: flex; align-items: flex-start; gap: 11px; }
   .kdc-ad-badge { font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 6px; background: var(--text); color: var(--bg); }
   :root[data-mode="female"] .kdc-ad-badge { background: var(--cta); color: #ffffff; }
@@ -10078,12 +10080,23 @@ function renderDetailSingleSeller(it) {
 
 window.renderDetailSingleSeller = renderDetailSingleSeller;
 
+// 카드 태그의 '78곳'은 이 상품을 파는 전체 판매처 수입니다. 상세의 몰 목록은 그중 조회된 곳만 나오므로,
+// 두 숫자를 함께 적어 '78곳을 다 비교한다'처럼 읽히지 않게 합니다.
+function detailSellerTotal(it) {
+  const m = String((it && it.tag) || "").match(/([0-9][0-9,]*)\s*곳/);
+  return m ? Number(String(m[1]).replace(/,/g, "")) || 0 : 0;
+}
+
+function mallHeadText(total, shown) {
+  return total > shown ? `전체 ${total}곳 중 최저가 비교 ${shown}곳` : `최저가 비교 · ${shown}곳`;
+}
+
 function renderDetailMalls(malls, it) {
   const headEl = document.getElementById("detailMallHead");
   const listEl = document.getElementById("detailMallList");
   const list = mallSortByTotal(filterOutlierMalls(malls));
   if (!headEl || !listEl || !list.length) return false;
-  headEl.textContent = `최저가 비교 · ${list.length}곳`;
+  headEl.textContent = mallHeadText(detailSellerTotal(it), list.length);
   listEl.innerHTML = list.map(mallRowHtml).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
   if (buyBtn) {
@@ -10809,7 +10822,7 @@ window.openDetail = function (id) {
       <div style="min-width:0;flex:1;">
         <div class="detail-tag-row">
           ${(Array.isArray(it.badges) ? it.badges : []).map(b => `<span class="src-badge${b === "해외" ? " overseas" : ""}">${esc(b)}</span>`).join("")}
-          ${it.tag ? `<span class="kidult-tag">${esc(it.tag)}</span>` : ""}
+          ${it.tag ? `<span class="kidult-tag">${esc(/곳$/.test(it.tag) ? "판매처 " + it.tag : it.tag)}</span>` : ""}
           <span class="signal ${hitTarget ? "sig-buy" : sig.cls}">${hitTarget ? "목표가 도달" : sig.label}</span>
         </div>
         <h2 class="detail-title">${esc(it.title)}</h2>
@@ -10850,7 +10863,7 @@ window.openDetail = function (id) {
     ${kdCardTipHtml(it)}
 
     <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가</span><span>총액순</span></div>
-    <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳`}</div>
+    <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : mallHeadText(detailSellerTotal(it), getMallList(it).length)}</div>
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
 
     <!-- 해외 직구 비교: /api/overseas 가 cheaper:true 일 때만 나타나고, 그 전에는 DOM에 붙지 않습니다. -->
