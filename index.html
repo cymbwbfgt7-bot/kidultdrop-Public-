@@ -7393,7 +7393,7 @@ const CARD_ACC_OK_RE = /카드\s*슬리브|포카\s*슬리브|슬리브|탑로�
 // 카드 용품 검색어에 걸린 상품인지(슬리브 예외 통과 판단)
 const CARD_ACC_KEY_RE = /카드\s*슬리브|포카\s*슬리브|탑로더|탑\s*로더|덱실드|드래곤\s*쉴드|카드\s*바인더|덱케이스|덱\s*케이스|카드\s*용품/i;
 // '탑로더' 같은 말이 우연히 들어간 가방·카메라 가방·의류는 카드 용품이 아닙니다(로우프로 탑로더 백 등).
-const CARD_ACC_NOISE_RE = /홀스터|가방|백팩|크로스백|탑로더\s*백|탑\s*로더\s*백|로우프로|lowepro|시모다|카메라\s*가방|숏슬리브|반팔|긴팔|티셔츠|오피스존|오피스\s*디포|\bA4\b|3공|D\s*링|디\s*링|리포트\s*바인더|리포트\s*파일|파일철|클리어\s*파일|서류|문서\s*보관|도큐먼트|제도판|도면|목걸이|팔찌|반지(?!\s*의\s*제왕)|귀걸이|발찌|초커|펜던트|커플링|볼캡|모자|양말|슬리퍼|에코백|지갑|우산/i;
+const CARD_ACC_NOISE_RE = /홀스터|가방|백팩|크로스백|탑로더\s*백|탑\s*로더\s*백|로우프로|lowepro|시모다|카메라\s*가방|숏슬리브|반팔|긴팔|티셔츠|오피스존|오피스\s*디포|\bA4\b|3공|D\s*링|디\s*링|리포트\s*바인더|리포트\s*파일|파일철|클리어\s*파일|서류|문서\s*보관|도큐먼트|제도판|도면/i;
 // 동음이의어 오탐: 골프채(미즈노·T-ZOID 등)와 조이드 프라모델, 아이언맨을 섞지 않습니다.
 const GOLF_NOISE_RE = /미즈노|mizuno|T[\s-]?ZOID|골프|골프채|페어웨이\s*우드|페이웨이\s*우드|유틸리티\s*우드|웨지|피칭\s*웨지|(?:^|[^가-힣])아이언(?:[^맨]|$)|(?:^|[^가-힣])드라이버(?:[^가-힣]|$)|(?:^|[^가-힣])퍼터(?:[^가-힣]|$)/i;
 function isGolfNoise(title) {
@@ -7466,8 +7466,9 @@ function isJunkAccessory(it, opts) {
   if (!(opts && opts.free) && ACCESSORY_NOISE_RE.test(title)) return true;
   // 카드 탭 오탐: 카드가 아닌 굿즈(키링·피규어·이치방쿠지 등)는 카드 목록에 넣지 않습니다. 카드 슬리브·탑로더·바인더는 예외.
   const catHint = String(activeCat || "");
-  if ((catHint === "card" || String(it.cat || "") === "card") && CARD_ACC_NOISE_RE.test(title)) return true;
-  if ((catHint === "card" || String(it.cat || "") === "card") && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return true;
+  const freeSearch = !!(opts && opts.free);
+  if (!freeSearch && (catHint === "card" || String(it.cat || "") === "card") && CARD_ACC_NOISE_RE.test(title)) return true;
+  if (!freeSearch && (catHint === "card" || String(it.cat || "") === "card") && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return true;
   if (isBaitPrice(now)) return true;
   // 직접 검색한 결과는 5천원 미만 소품도 그대로 보여 줍니다(키링·스티커 등).
   if (now < 5000 && !(opts && opts.free)) return true;
@@ -8991,8 +8992,8 @@ async function usedFetchExtra(q, force) {
       if (isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && FANDOM_BLOCK_RE.test(t))) return false;
       if (FEMALE_MODE && femNoiseTitle(t, activeCat === "pc" ? "pc" : "used")) return false;
       if (extraNoise && extraNoise.test(t)) return false;
-      if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
-      if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
+      if (!USED_QUERY && activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
+      if (!USED_QUERY && activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
       return true;
     }).map(x => Object.assign({}, x, {
       id: x.id || `ex-${x.platform}-${String(x.url || "").slice(-24)}`,
