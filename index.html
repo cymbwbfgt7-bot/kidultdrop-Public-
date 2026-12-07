@@ -4859,7 +4859,7 @@ const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니�
 // 켜면 액센트가 로즈로 바뀌며 산리오·치이카와·실바니안 같은 캐릭터 굿즈가 상위로 옵니다.
 let FEMALE_MODE = false;
 const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|지브리|보태니컬|디즈니|동물의\s*숲|동물의숲|커비|가챠|가샤폰|키링|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬/i;
-const FEM_MALE_RE = /건담|건프라|핫토이|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드/i;
+const FEM_MALE_RE = /건담|건프라|핫토이|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드|스타워즈|만달로리안|테크닉|스피드\s*챔피언|플스|ps5|\bddr[45]\b|데스크탑\s*램|모니터|키보드/i;
 const FEMALE_PRIORITY_SEEDS = ["산리오", "치이카와", "실바니안", "지브리"];
 const FEMALE_REST_SEEDS = ["젤리캣", "레고 보태니컬", "레고 디즈니", "동물의 숲", "커비", "가챠 피규어", "키링", "헬로키티", "쿠로미", "봉제인형"];
 function homePrioritySeeds() { return FEMALE_MODE ? FEMALE_PRIORITY_SEEDS : PRIORITY_SEEDS; }
@@ -4956,7 +4956,7 @@ function popRank(it) {
   if (/레고|건담|건프라|프라모델|핫토이|마블|스타워즈|스위치\s*2|플스|ps5|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
   if (KEYIDULT_BOOST_RE.test(title)) score += 16;
   if (FEMALE_MODE && FEM_KEY_RE.test(title)) score += 90;
-  if (FEMALE_MODE && FEM_MALE_RE.test(title)) score -= 70;
+  if (FEMALE_MODE && FEM_MALE_RE.test(title)) score -= 150;
   if (!FEMALE_MODE && FANDOM_DOWN_RE.test(title)) score -= 150;
   if (LOW_VALUE_RE.test(title)) score -= 90;
   // 사진이 없어 아이콘 자리표시자가 뜨는 상품은 인기순에서도 뒤로 밀어냅니다.
@@ -9496,6 +9496,8 @@ async function loadHomeMix() {
   // 2) 나머지 인기 카테고리는 뒤이어 붙인다.
   await Promise.all(homeRestSeeds().map(fetchSeed));
   if (LIVE_ITEMS.length) setLiveCache(homeKey, LIVE_ITEMS);
+  // 실시간 상품이 도착한 뒤 오늘의 핫딜 줄도 그 모드에 맞게 다시 그립니다.
+  try { renderTop3(); } catch (e) {}
 }
 
 async function runLiveMultiSearch(queries, hint) {
