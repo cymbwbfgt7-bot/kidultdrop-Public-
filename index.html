@@ -4367,9 +4367,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-price b { font-size: 14px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
   .kdc-price span { font-size: 10px; font-weight: 600; color: var(--muted); }
   .kdc-meta { margin-top: 3px; font-size: 10.5px; line-height: 1.4; font-weight: 600; color: var(--muted); }
-  .kdc-alert { margin-top: 8px; width: 100%; height: 34px; border: 0; border-radius: 10px; background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
-  .kdc-alert:active { transform: scale(0.985); }
-  .kdc-alert.on { background: var(--green-soft); color: var(--green); cursor: default; }
   /* 임박(D-3~오늘) 강조 · 기출시 구간 구분 */
   .kdc-urgent { box-shadow: inset 3px 0 0 var(--kdc-urg, #e0322f); }
   :root[data-mode="female"] .kdc-urgent { --kdc-urg: #e0568a; }
@@ -4378,24 +4375,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-sep { display: flex; align-items: center; gap: 8px; margin: 13px 2px 3px; }
   .kdcal-sep i { flex: 1 1 auto; height: 1px; background: var(--line); }
   .kdcal-sep span { flex: 0 0 auto; font-size: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--muted); }
-  /* 발매 알림 신청 시트 */
-  .calal-item { display: flex; gap: 11px; align-items: center; padding: 12px 12px 12px 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); }
-  .calal-date { flex: 0 0 48px; text-align: center; }
-  .calal-date b { display: block; font-family: "Plus Jakarta Sans", "Pretendard", sans-serif; font-size: 19px; line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; color: var(--text); }
-  .calal-date span { font-size: 10px; font-weight: 700; color: var(--muted); }
-  .calal-main { min-width: 0; }
-  .calal-title { font-size: 13.5px; line-height: 1.34; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
-  .calal-meta { margin-top: 3px; font-size: 10.5px; line-height: 1.4; font-weight: 600; color: var(--muted); }
-  .calal-label { font-size: 11.5px; font-weight: 800; color: var(--text); }
-  .calal-input { width: 100%; height: 44px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; outline: none; }
-  .calal-input:focus { border-color: var(--cta); }
-  .calal-cta { width: 100%; height: 46px; border: 0; border-radius: 13px; background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 14px; font-weight: 900; letter-spacing: -0.02em; cursor: pointer; }
-  .calal-cta:active { transform: scale(0.985); }
-  .calal-cta:disabled { opacity: 0.7; cursor: default; }
-  .calal-cta.on { background: var(--green-soft); color: var(--green); opacity: 1; }
-  .calal-note { margin: 0; font-size: 10.5px; line-height: 1.5; font-weight: 600; color: var(--muted); }
-  .calal-note.err { color: #e5493a; font-weight: 700; }
-  .calal-note.ok { color: var(--green); font-weight: 700; }
   .kdcal-note { margin: 14px 2px 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
   .kdcal-note b { color: var(--text); }
 
@@ -4567,7 +4546,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
-      <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" onclick="goFavTab()"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
+      <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" aria-label="찜한 상품" onclick="goFavTab()"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
       <button id="themeToggle" class="icon-btn" type="button" title="테마 전환"><span data-icon="sun" data-size="17"></span></button>
     </div>
   </header>
@@ -4688,7 +4667,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdcal-list" id="kdCalList"></div>
     <div class="kdcal-note">
       <b>가격·일정은 각 브랜드 공식 발표 기준(2026-12-07 확인)</b>입니다. 일본 발매 상품은 국내 입고일·가격이 다를 수 있고,<br/>
-      예고 없이 변경·연기될 수 있습니다. ‘🔔 발매 알림 받기’를 누르면 발매 당일 아침에 이메일로 알려 드려요.
+      예고 없이 변경·연기될 수 있습니다.
     </div>
   </section>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
@@ -4807,16 +4786,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
 </div>
 
-<!-- 신제품 캘린더 · 발매 알림 신청 시트 -->
-<div class="modal-bg" id="calAlertModal" onclick="if(event.target===this)closeCalAlert()">
-  <div class="modal">
-    <div class="modal-head">
-      <h3>🔔 발매 알림 받기</h3>
-      <button class="modal-close" type="button" onclick="closeCalAlert()">닫기</button>
-    </div>
-    <div id="calAlertBody"></div>
-  </div>
-</div>
 
 <div class="modal-bg" id="cartModal">
   <div class="modal">
@@ -10522,152 +10491,8 @@ function kdCalCardHtml(it) {
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
       `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(it.note || "")}</span></div>` +
       `<div class="kdc-meta">${esc(it.where || "")}</div>` +
-      kdCalAlertBtn(it) +
     `</div></article>`;
 }
-// ── 발매 알림: 카드 버튼 · 신청 시트 (Supabase user_requests 저장) ──────
-function kdCalKeyOf(it) { return String(it.search || it.title || ""); }
-function kdCalAlertSavedRaw(key) { try { return localStorage.getItem("kd_cal_alert|" + key); } catch (e) { return null; } }
-function kdCalAlertBtn(it) {
-  var key = kdCalKeyOf(it);
-  if (kdCalAlertSavedRaw(key)) return `<button type="button" class="kdc-alert on" disabled>✓ 알림 신청됨</button>`;
-  return `<button type="button" class="kdc-alert" data-cal-alert="${esc(key)}">🔔 발매 알림 받기</button>`;
-}
-function kdCalAlertEmailPrefill() {
-  var e = "";
-  try { e = String(localStorage.getItem("kd_alert_email") || ""); } catch (e0) {}
-  if (!e) { try { e = (window.sbUser && window.sbUser.email) ? String(window.sbUser.email) : ""; } catch (e1) {} }
-  return String(e || "").trim();
-}
-function kdCalFind(key) {
-  for (var i = 0; i < KD_CAL_DATA.length; i++) if (kdCalKeyOf(KD_CAL_DATA[i]) === key) return KD_CAL_DATA[i];
-  return null;
-}
-function kdCalDateText(it) {
-  var p = kdCalParse(it.d);
-  if (!p) return "";
-  if (!p.d) return p.y + "년 " + p.m + "월";
-  return p.y + "." + ("0" + p.m).slice(-2) + "." + ("0" + p.d).slice(-2) +
-    " (" + ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] + ")";
-}
-window.closeCalAlert = function () {
-  var m = document.getElementById("calAlertModal");
-  if (m) m.classList.remove("open");
-  window.__kdCalAlertKey = "";
-};
-window.kdCalAlertOpen = function (key) {
-  var it = kdCalFind(key);
-  var body = document.getElementById("calAlertBody");
-  if (!it || !body) return;
-  window.__kdCalAlertKey = key;
-  var p = kdCalParse(it.d);
-  var cat = null;
-  for (var i = 0; i < KD_CAL_CATS.length; i++) if (KD_CAL_CATS[i].id === it.cat) cat = KD_CAL_CATS[i];
-  var saved = kdCalAlertSavedRaw(key);
-  var savedEmail = "";
-  if (saved) { try { savedEmail = String((JSON.parse(saved) || {}).email || ""); } catch (e) { savedEmail = ""; } }
-  var dateMain = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
-  var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "발매일 미정";
-  var metaBits = [];
-  if (cat) metaBits.push(cat.label);
-  metaBits.push(kdCalPrice(it));
-  if (it.where) metaBits.push(it.where);
-  var noteCls = saved ? "calal-note ok" : "calal-note";
-  var noteTxt = saved
-    ? (savedEmail ? savedEmail + " 로 신청했어요. 발매 당일 아침에 알려 드려요." : "이미 신청했어요. 발매 당일 아침에 알려 드려요.")
-    : "발매 당일 아침에 이 이메일로 알려 드려요. 광고·스팸 메일은 보내지 않아요.";
-  body.innerHTML =
-    `<div class="calal-item">` +
-      `<div class="calal-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span></div>` +
-      `<div class="calal-main"><div class="calal-title">${esc(it.title)}</div>` +
-        `<div class="calal-meta">${esc(metaBits.join(" · "))}</div></div>` +
-    `</div>` +
-    `<div class="calal-label">받을 이메일</div>` +
-    `<input id="calAlertEmail" class="calal-input" type="email" inputmode="email" autocomplete="email" enterkeyhint="done" placeholder="name@example.com" value="${esc(savedEmail || kdCalAlertEmailPrefill())}">` +
-    (saved
-      ? `<button id="calAlertBtn" class="calal-cta on" type="button" disabled>✓ 알림 신청됨</button>`
-      : `<button id="calAlertBtn" class="calal-cta" type="button" onclick="kdCalAlertSend()">알림 신청하기</button>`) +
-    `<p id="calAlertNote" class="${noteCls}">${esc(noteTxt)}</p>`;
-  var em = document.getElementById("calAlertEmail");
-  if (em && !saved) em.addEventListener("keydown", function (ev) {
-    if (ev.key === "Enter") { ev.preventDefault(); window.kdCalAlertSend(); }
-  });
-  var m = document.getElementById("calAlertModal");
-  if (m) m.classList.add("open");
-};
-window.kdCalAlertSend = async function () {
-  var key = window.__kdCalAlertKey || "";
-  var it = kdCalFind(key);
-  var emailEl = document.getElementById("calAlertEmail");
-  var btn = document.getElementById("calAlertBtn");
-  var note = document.getElementById("calAlertNote");
-  var email = String((emailEl && emailEl.value) || "").trim();
-  function say(msg, cls) {
-    if (!note) return;
-    note.textContent = msg;
-    note.className = "calal-note" + (cls ? " " + cls : "");
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-    say("이메일 주소를 다시 확인해 주세요.", "err");
-    if (emailEl) emailEl.focus();
-    return;
-  }
-  if (btn) { btn.disabled = true; btn.textContent = "신청 중…"; }
-  var title = String((it && it.title) || key);
-  var when = it ? kdCalDateText(it) : "";
-  var bits = ["[발매알림] " + title + (when ? " (" + when + ")" : "") + " / " + email];
-  if (it) bits.push([kdCalPrice(it), it.where || ""].filter(Boolean).join(" · "));
-  bits.push(kdSiteUrl("?beta=1#cal"));
-  var content = bits.join("\n").slice(0, 590);
-  var payload = {
-    category: "기타",
-    content: content,
-    contact: email.slice(0, 120),
-    page_url: (location.origin + location.pathname + (location.search || "")).slice(0, 480)
-  };
-  var ok = false;
-  var inApp = false;
-  try { inApp = !!(window.kdIsMiniApp && window.kdIsMiniApp()); } catch (e) {}
-  try {
-    if (inApp) {
-      var r0 = await fetch("api/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      var j0 = null;
-      try { j0 = await r0.json(); } catch (e2) {}
-      ok = !!(r0.ok && j0 && j0.ok);
-    } else {
-      var r = await fetch("https://zqtiqbtirylxhertjqlg.supabase.co/rest/v1/user_requests", {
-        method: "POST",
-        headers: {
-          "apikey": "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74",
-          "Authorization": "Bearer sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74",
-          "Content-Type": "application/json",
-          "Prefer": "return=minimal"
-        },
-        body: JSON.stringify(payload)
-      });
-      ok = (r.status === 200 || r.status === 201 || r.status === 204);
-    }
-  } catch (e3) { ok = false; }
-  if (!ok) {
-    if (btn) { btn.disabled = false; btn.textContent = "알림 신청하기"; }
-    say("신청을 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.", "err");
-    return;
-  }
-  try { localStorage.setItem("kd_alert_email", email); } catch (e) {}
-  try {
-    localStorage.setItem("kd_cal_alert|" + key, JSON.stringify({ email: email, at: Date.now(), title: title, d: it ? it.d : "" }));
-  } catch (e) {}
-  if (window.kdTrack) { try { kdTrack("calendar_alert", { product: title.slice(0, 120), date: it ? it.d : "" }); } catch (e) {} }
-  if (btn) { btn.className = "calal-cta on"; btn.disabled = true; btn.textContent = "✓ 알림 신청됨"; }
-  say(email + " 로 신청했어요. 발매 당일 아침에 알려 드려요.", "ok");
-  try { kdCalRender(); } catch (e) {}
-  try { showToast("발매 알림을 신청했어요"); } catch (e) {}
-  setTimeout(function () { window.closeCalAlert(); }, 1400);
-};
 function kdCalRenderCats() {
   var host = document.getElementById("kdCalCats");
   if (!host) return;
@@ -10697,7 +10522,7 @@ function kdCalRender() {
   var groups = [];
   function keyOf(it) {
     var p = kdCalParse(it.d);
-    return p ? p.y + "-" + p.m : "";
+    return p ? p.y + "-" + ("0" + p.m).slice(-2) : "";
   }
   function sortRows(a, b) {
     var pa = kdCalParse(a.d) || { y: 9999, m: 99, d: 99 };
@@ -10791,19 +10616,13 @@ window.kdCalSearch = function (q) {
   try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e2) {}
 };
 
-// 캘린더 카테고리 필터·발매 알림 버튼은 한 번만 위임으로 묶습니다.
+// 캘린더 카테고리 필터는 한 번만 위임으로 묶습니다.
 document.addEventListener("click", function (e) {
   var f = e.target.closest ? e.target.closest(".kdcal-f") : null;
   if (f) {
     window.__kdCalCat = f.getAttribute("data-calcat") || "all";
     kdCalRenderCats();
     kdCalRender();
-    return;
-  }
-  var a = e.target.closest ? e.target.closest(".kdc-alert") : null;
-  if (a) {
-    e.preventDefault();
-    window.kdCalAlertOpen(a.getAttribute("data-cal-alert") || "");
   }
 });
 
