@@ -102,7 +102,8 @@ export default async function handler(req, res) {
       }
     });
     if (!resp.ok) {
-      return res.status(502).json({ ok: false, error: `upstream_${resp.status}`, malls: [] });
+      // Cloudflare Pages Functions 는 502 응답을 자체 오류 페이지로 바꿔 버려서, 의미가 같은 503 으로 내려보냅니다.
+      return res.status(503).json({ ok: false, error: `upstream_${resp.status}`, malls: [] });
     }
     const html = await resp.text();
 
