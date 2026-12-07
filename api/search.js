@@ -645,6 +645,12 @@ export default async function handler(req, res) {
     for (const g of groups) {
       const buckets = new Map();
       for (const it of g.list) {
+        // 에누리 결과는 catLabel에 업종 단어가 없어 앱이 만화책으로 분류하지 못합니다.
+        // 브랜드명은 앞에 남기고 '· 만화책'을 붙여 만화책 탭에서 보이게 합니다.
+        if (!/만화|코믹|단행본/.test(String(it.catLabel || ""))) {
+          it.catLabel = `${String(it.catLabel || "실시간 최저가").split(" · ")[0]} · 만화책`;
+          it.cat = "book";
+        }
         const k = it.source || "";
         if (!buckets.has(k)) buckets.set(k, []);
         buckets.get(k).push(it);
