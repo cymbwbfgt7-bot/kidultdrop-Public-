@@ -9501,6 +9501,8 @@ async function loadHomeMix() {
   if (myToken === activeReqToken && LIVE_ITEMS.length) render();
   // 2) 나머지 인기 카테고리는 뒤이어 붙인다.
   await Promise.all(homeRestSeeds().map(fetchSeed));
+  // 도중에 모드 전환·검색으로 교체됐으면 이 응답은 버립니다(다른 모드의 캐시를 덮어쓰지 않게).
+  if (myToken !== activeReqToken) return;
   if (LIVE_ITEMS.length) setLiveCache(homeKey, LIVE_ITEMS);
   // 실시간 상품이 도착한 뒤 오늘의 핫딜 줄도 그 모드에 맞게 다시 그립니다.
   try { renderTop3(); } catch (e) {}
