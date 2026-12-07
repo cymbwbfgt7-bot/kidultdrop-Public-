@@ -10614,13 +10614,14 @@ window.openAlertModal = function() {
 // ═════════════════════════════════════════════════════════════════════════
 function kdBeta2() { return true; }
 
+// 칩 순서: 전체 → 가챠·쿠지 → 피규어·건프라 → 게임 → 카드 → 레고 (2026-12-07 사용자 지정)
 var KD_CAL_CATS = [
   { id: "all", label: "전체", color: "#6b7280" },
-  { id: "lego", label: "레고", color: "#ef4444" },
-  { id: "figure", label: "피규어·건프라", color: "#3b82f6" },
   { id: "gacha", label: "가챠·쿠지", color: "#f59e0b" },
+  { id: "figure", label: "피규어·건프라", color: "#3b82f6" },
   { id: "game", label: "게임", color: "#10b981" },
-  { id: "card", label: "카드", color: "#8b5cf6" }
+  { id: "card", label: "카드", color: "#8b5cf6" },
+  { id: "lego", label: "레고", color: "#ef4444" }
 ];
 
 // 2026-12-07 확인 · 각 브랜드 공식 발표 기준(한국 정가 우선, 일본 발매는 yen 표기).
@@ -11051,11 +11052,8 @@ function kdCalAds(n) {
 function kdCalRenderCats() {
   var host = document.getElementById("kdCalCats");
   if (!host) return;
-  var fem = !!(window.kdFemaleMode && window.kdFemaleMode());
+  // 남녀 모드 모두 같은 순서(가챠·쿠지가 앞, 레고가 뒤)로 보여 줍니다.
   var cats = KD_CAL_CATS.slice();
-  if (fem) {
-    cats = [cats[0], cats[3], cats[1], cats[2], cats[4], cats[5]]; // 여성 모드: 가챠·쿠지를 앞으로
-  }
   var cur = window.__kdCalCat || "all";
   host.innerHTML = cats.map(function (c) {
     return `<button type="button" class="kdcal-f${c.id === cur ? " on" : ""}" data-calcat="${c.id}">${esc(c.label)}</button>`;
