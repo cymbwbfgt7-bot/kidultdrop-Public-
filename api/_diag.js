@@ -1,7 +1,7 @@
 // 임시 진단 핸들러 (배포 확인 후 제거) — 아임웹/카페24가 Cloudflare 워커 요청을 어떻게 응답하는지 확인용.
 const DESK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const MOB = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
-const ALLOW = ["lunalab.co.kr", "monstargear.co.kr", "ohbrick.com", "curumaru.store", "gonggan27.com", "saladmarket.co.kr", "toymaru.com", "brickstar.co.kr"];
+const ALLOW = ["lunalab.co.kr", "monstargear.co.kr", "ohbrick.com", "curumaru.store", "gonggan27.com", "saladmarket.co.kr", "toymaru.com", "brickstar.co.kr", "imweb.me"];
 
 export default async function handler(req, res) {
   const url = String((req.query && req.query.url) || "");
