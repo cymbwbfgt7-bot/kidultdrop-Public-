@@ -4114,15 +4114,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
 
   /* ── 여성 키덜트 모드: 상단 카테고리 줄 구성 전환 ─────────────
-     최저가 → 가챠 → 피규어 → 인형 → 데스크테리어 → 레고 → 게임 → 컴퓨터 → 태블릿 → 카드 → 만화책
+     최저가 → 피규어/인형 → 가챠 → 데스크테리어 → 레고 → 게임 → 컴퓨터 → 태블릿 → 카드 → 만화책
      (TV는 여성 모드에서 숨김, 기본 모드에서는 가챠·인형이 숨겨짐) */
   .chips .chip.chip-fem { display: none; }
   :root[data-mode="female"] .chips .chip.chip-fem { display: inline-flex; }
   :root[data-mode="female"] .chips .chip[data-cat="tv"],
   :root[data-mode="female"] .chips .chip[data-cat="doll"] { display: none; }
   :root[data-mode="female"] .chips .chip[data-cat="hot"] { order: 0; }
-  :root[data-mode="female"] .chips .chip[data-cat="gacha"] { order: 1; }
-  :root[data-mode="female"] .chips .chip[data-cat="figure"] { order: 2; }
+  :root[data-mode="female"] .chips .chip[data-cat="gacha"] { order: 2; }
+  :root[data-mode="female"] .chips .chip[data-cat="figure"] { order: 1; }
   :root[data-mode="female"] .chips .chip[data-cat="doll"] { order: 3; }
   :root[data-mode="female"] .chips .chip[data-cat="decor"] { order: 4; }
   :root[data-mode="female"] .chips .chip[data-cat="lego"] { order: 5; }
