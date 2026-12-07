@@ -1124,6 +1124,10 @@ export default async function handler(req, res) {
     payload.parsed = parsed;
     payload.accepted = finalAccepted.map((a) => ({ source: a.item.source, title: a.item.title, finalKrw: a.calc.finalKrw }));
     payload.rejects = rejects.slice(0, 120);
+    // 제휴 태그가 실제로 붙었는지 확인하는 진단(debug=1 전용). 태그 값 자체는 공개 정보입니다.
+    payload.partnerTags = { amazonJp: AMAZON_JP_TAG, ebayCampaign: EBAY_CAMPAIGN_ID };
+    const amzSample = (amzRes.items || [])[0];
+    payload.partnerSample = { amazonJp: amzSample ? amazonUrl(amzSample.id) : "" };
   }
 
   if (!debug) cacheSet(cacheKey, payload);
