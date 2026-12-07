@@ -1,0 +1,349 @@
+// kidultdrop-cache-warmer — kidultdrop.com 사전 스냅샷(D1) + 엣지 캐시 워머
+//
+// 목적: 사용자가 대분류·중분류·소분류(남/여)를 눌렀을 때, 또는 인기 중고 검색어를 첫 클릭했을 때
+//       업스트림(에누리·몰·피규어팜·당근 등)을 기다리지 않고 0.05~0.1초에 완성된 목록을 보게 한다.
+//
+// 동작
+//  - Cron: */5 * * * * (5분마다). 실행마다 "한 조각(chunk)"만 데웁니다.
+//      목록(검색 144개 · 중고 30개)을 6조각으로 나누고 5분마다 조각 번호를 하나씩 돌립니다
+//      → 30분에 전체가 한 번씩 새로 수집됩니다.
+//  - 목록은 이 파일에 박아 두지 않고 https://kidultdrop.com/data/warm-list.json 에서 읽습니다(10분 캐시).
+//    목록을 바꿀 때 워커를 다시 배포하지 않아도 됩니다(KV·현장 배포 없이 0원).
+//  - 호출은 항상 `?warm=1` 입니다. 그러면 Pages Function 이 엣지 캐시·스냅샷을 건너뛰고 새로 크롤링한 뒤,
+//    결과를 D1 `site_snapshots` 와 엣지 캐시에 다시 저장합니다. (워커는 D1 을 직접 만지지 않습니다.)
+//  - GET /warm?token=...&part=search|used|all&chunk=0..5 : 수동 즉시 워밍업(한 조각씩).
+//  - GET /status?token=... : 마지막 실행 시각·성공/실패 수·항목별 결과(JSON).
+//  - GET /list?token=... : 지금 읽고 있는 워밍업 목록(확인용).
+//
+// 비용: 0원. 워커 호출 288회/일, 서브리퀘스트 약 8,700회/일(무료 한도 10만/일의 9%).
+//       D1 행 쓰기는 페이지 Function 쪽에서 30분마다 174행(하루 약 8.4천 행, 무료 10만/일의 8%).
+
+const ORIGIN = "https://kidultdrop.com";
+const LIST_URL = ORIGIN + "/data/warm-list.json";
+const TOKEN = "kdwarm_8f31c2a7"; // 수동 실행 가드(비밀키 아님). /warm, /status, /list 에 필요.
+const CHUNKS = 6; // 5분 × 6 = 30분 주기
+const CONCURRENCY = 4; // 한 번에 4개씩(업스트림 부하 분산)
+const FETCH_TIMEOUT_MS = 12000;
+const LIST_TTL_MS = 10 * 60 * 1000; // 목록 캐시 10분
+const STATUS_KEY = "https://kd-warmer.internal/status";
+const STATUS_TTL = 60 * 60 * 24; // 24시간
+
+// 목록 파일을 못 읽어도 워머가 멈추지 않도록 두는 최소 기본값(핵심 12개).
+const DEFAULT_ENTRIES = [
+  { q: "레고 스타워즈", cat: "lego" },
+  { q: "피규어", cat: "figure" },
+  { q: "포켓몬 카드", cat: "card" },
+  { q: "유희왕 카드", cat: "card" },
+  { q: "카드 슬리브", cat: "card" },
+  { q: "그래픽카드", cat: "pc" },
+  { q: "모니터", cat: "pc" },
+  { q: "닌텐도 스위치", cat: "game" },
+  { q: "치이카와 인형", cat: "doll" },
+  { q: "가챠", cat: "gacha" },
+  { q: "젤리캣", cat: "doll" },
+  { q: "조이드", cat: "figure" }
+];
+const DEFAULT_USED = ["포켓몬카드", "포켓몬 카드", "레고", "피규어", "닌텐도 스위치", "아이패드"];
+
+let LIST_CACHE = null;
+
+async function loadList() {
+  if (LIST_CACHE && Date.now() - LIST_CACHE.at < LIST_TTL_MS) return LIST_CACHE;
+  try {
+    const res = await fetch(LIST_URL, {
+      headers: { Accept: "application/json", "User-Agent": "kd-cache-warmer/2.0 (+https://kidultdrop.com)" },
+      cf: { cacheTtl: 600, cacheEverything: true }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const entries = Array.isArray(data.entries) ? data.entries.filter((e) => e && e.q) : [];
+      if (entries.length) {
+        LIST_CACHE = {
+          at: Date.now(),
+          entries,
+          used: Array.isArray(data.used) ? data.used.filter(Boolean) : []
+        };
+        return LIST_CACHE;
+      }
+    }
+  } catch (e) {
+    /* 목록을 못 읽으면 마지막 목록/기본값으로 계속 돕니다. */
+  }
+  if (LIST_CACHE) return LIST_CACHE;
+  return { at: 0, entries: DEFAULT_ENTRIES, used: DEFAULT_USED, fallback: true };
+}
+
+function entriesOf(list, part, chunk) {
+  const all = [];
+  if (part !== "used") {
+    list.entries.forEach((e, i) => {
+      if (i % CHUNKS === chunk) all.push({ q: e.q, cat: e.cat || "", kind: "search" });
+    });
+  }
+  if (part !== "search") {
+    list.used.forEach((q, i) => {
+      if (i % CHUNKS === chunk) all.push({ q: q, cat: "", kind: "used" });
+    });
+  }
+  return all;
+}
+
+function targetUrl(entry) {
+  const u = new URL(entry.kind === "used" ? "/api/used" : "/api/search", ORIGIN);
+  u.searchParams.set("q", entry.q);
+  if (entry.kind === "used") {
+    u.searchParams.set("warm", "1");
+  } else {
+    u.searchParams.set("page", "1");
+    u.searchParams.set("cat", entry.cat || "");
+    u.searchParams.set("warm", "1");
+  }
+  return u.toString();
+}
+
+async function warmOne(entry) {
+  const url = targetUrl(entry);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+  const started = Date.now();
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      headers: {
+        "User-Agent": "kd-cache-warmer/2.0 (+https://kidultdrop.com)",
+        Accept: "application/json"
+      },
+      redirect: "follow",
+      signal: ctrl.signal
+    });
+    // 본문은 버립니다(스냅샷·엣지 캐시에는 서버가 이미 저장).
+    await res.arrayBuffer().catch(() => null);
+    const count = Number(res.headers.get("x-kd-count")) || 0;
+    const daangn = res.headers.get("x-kd-daangn");
+    const dg = daangn === null ? null : Number(daangn) || 0;
+    const ok = res.ok && count > 0 && !(entry.kind === "used" && dg === 0);
+    return {
+      kind: entry.kind,
+      q: entry.q,
+      cat: entry.cat,
+      code: res.status,
+      ms: Date.now() - started,
+      count,
+      daangn: dg,
+      cache: res.headers.get("x-kd-cache") || res.headers.get("cf-cache-status") || "",
+      src: res.headers.get("x-kd-source") || "",
+      snap: res.headers.get("x-kd-snap-age") || "",
+      ok,
+      err: ok ? "" : entry.kind === "used" && dg === 0 ? "daangn0" : "empty"
+    };
+  } catch (e) {
+    return {
+      kind: entry.kind,
+      q: entry.q,
+      cat: entry.cat,
+      code: 0,
+      ms: Date.now() - started,
+      count: 0,
+      daangn: null,
+      cache: "",
+      src: "",
+      snap: "",
+      ok: false,
+      err: String((e && e.message) || e).slice(0, 60)
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 4개씩 동시에, 나머지는 순차(업스트림 부하 분산).
+async function warmMany(entries) {
+  const out = [];
+  for (let i = 0; i < entries.length; i += CONCURRENCY) {
+    const chunk = entries.slice(i, i + CONCURRENCY);
+    const done = await Promise.all(chunk.map((e) => warmOne(e)));
+    out.push(...done);
+  }
+  return out;
+}
+
+async function readStatus() {
+  try {
+    const hit = await caches.default.match(new Request(STATUS_KEY));
+    if (hit) return await hit.json();
+  } catch (e) {
+    /* 캐시 읽기 실패는 무시 */
+  }
+  return null;
+}
+
+async function writeStatus(status) {
+  try {
+    const body = JSON.stringify(status);
+    await caches.default.put(
+      new Request(STATUS_KEY),
+      new Response(body, {
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": `public, max-age=${STATUS_TTL}`
+        }
+      })
+    );
+  } catch (e) {
+    /* 캐시 쓰기 실패는 무시(다음 실행이 다시 시도) */
+  }
+}
+
+function mergeStatus(prev, part, chunk, results, list, colo, trigger) {
+  const now = Date.now();
+  const entries = Object.assign({}, (prev && prev.entries) || {});
+  for (const r of results) {
+    entries[r.kind + ":" + r.cat + "|" + r.q] = {
+      kind: r.kind,
+      q: r.q,
+      cat: r.cat,
+      at: now,
+      code: r.code,
+      ms: r.ms,
+      count: r.count,
+      daangn: r.daangn,
+      cache: r.cache,
+      src: r.src,
+      ok: r.ok,
+      err: r.err || ""
+    };
+  }
+  const ok = results.filter((r) => r.ok).length;
+  const fail = results.length - ok;
+  return {
+    updatedAt: now,
+    updatedAtIso: new Date(now).toISOString(),
+    colo,
+    trigger,
+    lastPart: part,
+    lastChunk: chunk,
+    listSize: list.entries.length,
+    usedSize: list.used.length,
+    listFallback: !!list.fallback,
+    lastRun: {
+      part,
+      chunk,
+      total: results.length,
+      ok,
+      fail,
+      avgMs: results.length ? Math.round(results.reduce((s, r) => s + r.ms, 0) / results.length) : 0,
+      maxMs: results.reduce((m, r) => Math.max(m, r.ms), 0),
+      failures: results.filter((r) => !r.ok).slice(0, 20)
+    },
+    totals: {
+      runs: ((prev && prev.totals && prev.totals.runs) || 0) + 1,
+      ok: ((prev && prev.totals && prev.totals.ok) || 0) + ok,
+      fail: ((prev && prev.totals && prev.totals.fail) || 0) + fail
+    },
+    entries
+  };
+}
+
+async function runChunk(part, chunk, ctx, colo, trigger) {
+  const list = await loadList();
+  const items = entriesOf(list, part, chunk);
+  const results = await warmMany(items);
+  const prev = await readStatus();
+  await writeStatus(mergeStatus(prev, part, chunk, results, list, colo, trigger));
+  return { list, results };
+}
+
+function json(body, status) {
+  return new Response(JSON.stringify(body, null, 1), {
+    status: status || 200,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "access-control-allow-origin": "*"
+    }
+  });
+}
+
+function unauthorized() {
+  return new Response("unauthorized", {
+    status: 401,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+  });
+}
+
+function slotFor(timeMs) {
+  const when = new Date(timeMs);
+  return Math.floor(when.getUTCMinutes() / 5) % CHUNKS;
+}
+
+export default {
+  async scheduled(controller, env, ctx) {
+    const chunk = slotFor(controller.scheduledTime || Date.now());
+    const colo = (controller.cf && controller.cf.colo) || "";
+    ctx.waitUntil(runChunk("all", chunk, ctx, colo, "cron"));
+  },
+
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const colo = (request.cf && request.cf.colo) || "";
+    const token = url.searchParams.get("token") || "";
+
+    if (url.pathname === "/" || url.pathname === "") {
+      const list = await loadList();
+      return new Response(
+        "kidultdrop-cache-warmer v2 (사전 스냅샷)\n" +
+          "검색 " + list.entries.length + "개 · 중고 " + list.used.length + "개" +
+          (list.fallback ? " (목록 파일 못 읽음 → 기본값)" : "") +
+          " · 크론 */5 (" + CHUNKS + "조각 교대, 30분 주기)\n" +
+          "/warm?token=...&part=search|used|all&chunk=0.." + (CHUNKS - 1) + " · /status?token=... · /list?token=...\n",
+        { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } }
+      );
+    }
+
+    if (url.pathname === "/list") {
+      if (token !== TOKEN) return unauthorized();
+      const list = await loadList();
+      return json(list);
+    }
+
+    if (url.pathname === "/status") {
+      if (token !== TOKEN) return unauthorized();
+      const status = await readStatus();
+      const list = await loadList();
+      return json(
+        status || { empty: true, listSize: list.entries.length, usedSize: list.used.length, colo }
+      );
+    }
+
+    if (url.pathname === "/warm") {
+      if (token !== TOKEN) return unauthorized();
+      const part = url.searchParams.get("part") || "all";
+      if (!["search", "used", "all"].includes(part)) return json({ error: "part must be search, used or all" }, 400);
+      const chunkRaw = url.searchParams.get("chunk");
+      const chunk = chunkRaw === null ? slotFor(Date.now()) : Number(chunkRaw);
+      if (!Number.isInteger(chunk) || chunk < 0 || chunk >= CHUNKS) {
+        return json({
+          error: "chunk must be 0.." + (CHUNKS - 1),
+          hint:
+            "한 번에 50개 서브리퀘스트 제한이 있어 조각씩 돕니다. 전체는 chunk=0.." +
+            (CHUNKS - 1) +
+            " 를 차례로 호출하세요.",
+          chunks: CHUNKS
+        }, 400);
+      }
+      const { list, results } = await runChunk(part, chunk, ctx, colo, "manual");
+      return json({
+        part,
+        chunk,
+        listSize: list.entries.length,
+        usedSize: list.used.length,
+        total: results.length,
+        ok: results.filter((r) => r.ok).length,
+        next: chunk + 1 < CHUNKS ? `call /warm?token=...&part=${part}&chunk=${chunk + 1}` : "all chunks done",
+        results
+      });
+    }
+
+    return new Response("not found", { status: 404, headers: { "cache-control": "no-store" } });
+  }
+};
