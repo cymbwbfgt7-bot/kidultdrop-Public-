@@ -3091,6 +3091,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .top3-sec .sec-head { margin-bottom: 8px; align-items: baseline; }
   .sec-title, .top3-sec .sec-title { font-size: 16px; font-weight: 800; letter-spacing: -0.04em; color: var(--kd-ink); }
   .sec-title .sec-ico { display: none; }
+  .sec-title .sec-emoji { font-size: 13px; line-height: 16px; margin-left: 3px; }
   .sec-sub { font-size: 11px; color: var(--kd-sub); font-weight: 500; }
   .top3-rail { gap: 8px; padding-bottom: 2px; }
   .top3-card {
@@ -3501,34 +3502,34 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-strip { margin: 0 0 12px; padding: 10px; background: var(--kd-tile); border-radius: 12px; }
   .used-strip-cap {
     display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
-    margin: 0 0 8px; font-size: 9.5px; letter-spacing: -0.015em; line-height: 12px; color: var(--kd-sub);
+    margin: 0 0 7px; font-size: 12px; letter-spacing: -0.015em; line-height: 16px; color: var(--kd-sub);
   }
-  .used-strip-cap b { color: var(--kd-ink); font-weight: 800; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .used-strip-cap b { color: var(--kd-ink); font-weight: 800; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .used-strip-cap i { min-width: 0; font-style: normal; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
   .used-strip-cap em { font-style: normal; color: var(--kd-red); font-weight: 800; margin-right: 4px; }
   .used-strip-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; align-items: stretch; }
   .used-chip {
     position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0;
-    min-height: 47px; box-sizing: border-box;
-    padding: 7px 9px; border: 1px solid var(--kd-line); border-radius: 9px;
+    min-height: 54px; box-sizing: border-box;
+    padding: 7px 8px; border: 1px solid var(--kd-line); border-radius: 9px;
     background: var(--kd-bg); color: var(--kd-ink); text-decoration: none;
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .used-chip:active { transform: scale(0.985); }
   .used-chip-plat {
-    display: flex; align-items: center; gap: 4px; min-width: 0; height: 12px;
-    font-size: 9px; font-weight: 700; color: var(--kd-sub); line-height: 12px;
+    display: flex; align-items: center; gap: 4px; min-width: 0; height: 15px;
+    font-size: 11.5px; font-weight: 700; color: var(--kd-sub); line-height: 15px;
   }
   .used-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .used-chip-price { height: 15px; line-height: 15px; font-size: 12px; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .used-chip-price { height: 18px; line-height: 18px; font-size: clamp(12px, 3.4vw, 14px); font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .used-chip-best {
     flex: 0 0 auto; margin-left: auto; padding: 0 3px; border-radius: 3px;
-    background: #ef3f4f; color: #fff; font-size: 7.5px; font-style: normal; font-weight: 800; line-height: 1.5;
+    background: #ef3f4f; color: #fff; font-size: 8px; font-style: normal; font-weight: 800; line-height: 1.5;
   }
   .used-chip.best { border-color: #ef3f4f; background: rgba(239, 63, 79, 0.055); }
   .used-chip.best .used-chip-price { color: #e0273b; }
   .used-chip.empty { border-style: dashed; background: transparent; }
-  .used-chip.empty .used-chip-price { font-size: 10.5px; font-weight: 700; color: var(--kd-sub); letter-spacing: -0.01em; }
+  .used-chip.empty .used-chip-price { font-size: 12.5px; font-weight: 700; color: var(--kd-sub); letter-spacing: -0.01em; }
   :root[data-theme="dark"] .used-deal { background: rgba(255, 92, 106, 0.16); color: #ff97a0; }
   :root[data-theme="dark"] .used-chip.best { border-color: #ff5c6a; background: rgba(255, 92, 106, 0.10); }
   :root[data-theme="dark"] .used-chip.best .used-chip-price { color: #ff9aa3; }
@@ -3977,11 +3978,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   <section class="top3-sec">
     <div class="sec-head">
-      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘 가격 빠진 상품</div>
-      <span class="sec-sub" id="todayDropsHint">1~5위 ›</span>
+      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘의 핫딜<span class="sec-emoji" aria-hidden="true">🔥</span></div>
+      <span class="sec-sub" id="todayDropsHint">TOP 5 ›</span>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
-    <p class="top3-note" id="todayDropsNote" hidden>이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.</p>
   </section>
 
   <div class="controls">
@@ -4053,7 +4053,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       * 레고 · 컴퓨터 · 피규어 최저가를 몰별로 비교하고, 배송비를 포함한 총액순으로 보여 드립니다. 가격·판매처는 실시간 가격비교 정보 기준이며 카드·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
       * 상품명을 누르면 상세 스펙과 몰별 최저가가 열리며, 링크를 누르면 해당 판매처의 실제 상품 페이지로 이동합니다.<br />
       * 본 서비스(KIDULT DROP)는 쿠팡 파트너스 및 링크프라이스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.<br />
-      * 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+      * 이 포스팅은 쿠팡 파트너스·네이버 쇼핑 커넥트 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
       <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
         <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
         <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
@@ -5572,28 +5572,28 @@ const NAVER_CONNECT_DROPS = [
     link: "https://naver.me/5eDoOoJW", thumb: "img/drops/1.jpg"
   },
   {
-    id: "nc-logitech-g304", cat: "pc", rank: 2, brand: "로지텍",
-    title: "로지텍코리아 공식 G304 LIGHTSPEED 게이밍 마우스 블랙",
-    now: 35900, orig: 59900, mall: "로지텍공식스토어",
-    link: "https://naver.me/5yh1kCmZ", thumb: "img/drops/2.jpg"
+    id: "nc-razer-barracuda", cat: "pc", rank: 2, brand: "레이저",
+    title: "레이저코리아 바라쿠다 X PLUS 무선 게이밍 헤드셋 블랙",
+    now: 100000, orig: 159100, mall: "게이밍기어 샵",
+    link: "https://naver.me/FG3cpasA", thumb: "img/drops/2.jpg"
   },
   {
-    id: "nc-leto-jjanggu", cat: "figure", rank: 3, brand: "레토",
-    title: "레토 짱구 피규어 동물탈 세트 2탄 (6종)",
-    now: 25900, orig: 39900, mall: "레토",
-    link: "https://naver.me/5zUyH997", thumb: "img/drops/3.jpg"
+    id: "nc-a4tech-gk5", cat: "pc", rank: 3, brand: "에이투",
+    title: "에이투 GK5 8K 게이밍 기계식 키보드 (오테뮤 그레이축)",
+    now: 89900, orig: 117000, mall: "에이투스토어",
+    link: "https://naver.me/5nhUDS5F", thumb: "img/drops/3.jpg"
   },
   {
-    id: "nc-lego-40426", cat: "lego", rank: 4, brand: "LEGO",
-    title: "LEGO 40426 크리스마스 리스 트리 문 장식",
-    now: 89900, orig: 0, mall: "무엇이든 물어보샵",
-    link: "https://naver.me/5B0l5ogU", thumb: "img/drops/4.jpg"
+    id: "nc-mg-strikefreedom", cat: "figure", rank: 4, brand: "반다이",
+    title: "MG 스트라이크 프리덤 건담 (반다이 정품)",
+    now: 61900, orig: 100000, mall: "프로젝트G",
+    link: "https://naver.me/GlRQtTGM", thumb: "img/drops/4.jpg"
   },
   {
-    id: "nc-popmart-kimetsu", cat: "figure", rank: 5, brand: "팝마트",
-    title: "[팝마트] 귀멸의 칼날 배틀 시리즈 랜덤피규어",
-    now: 17000, orig: 0, mall: "팝마트코리아 공식 스토어",
-    link: "https://naver.me/xwo12Ax1", thumb: "img/drops/5.jpg"
+    id: "nc-stonehill-ms01", cat: "decor", rank: 5, brand: "스톤힐",
+    title: "스톤힐 모니터받침대 컴퓨터 메탈스탠드 MS01 400 8",
+    now: 13400, orig: 25900, mall: "스톤힐",
+    link: "https://naver.me/5HyevgaL", thumb: "img/drops/5.jpg"
   }
 ];
 function connectLinkOf(id) {
@@ -7469,24 +7469,68 @@ function adSlotHtml() {
   </div>`;
 }
 
-function adCardHtml() {
-  const adSlot = adSlotHtml();
-  if (adSlot) return adSlot;
-  const ad = ITEMS.find(x => x.id === "75453") || ITEMS.find(x => x.cat === "lego") || ITEMS[0];
+// 인피드 AD: 쿠팡 파트너스 · 네이버 쇼핑 커넥트 제휴 상품을 새로고침마다 섞어 3~4칸 노출합니다.
+// (링크프라이스는 본문 카드에 이미 많이 걸려 있어 AD 풀에서는 제외. 애드센스 승인 시 인피드 광고로 전환)
+const AD_CATS = { lego: 1, pc: 1, figure: 1, game: 1, tablet: 1, decor: 1 };
+
+function adCandidates(excludeIds) {
+  const used = new Set(excludeIds || []);
+  const out = [];
+  NAVER_CONNECT_DROPS.forEach(d => {
+    if (!d || !d.id || used.has(d.id) || !/^https?:/i.test(d.link || "")) return;
+    used.add(d.id);
+    out.push({ key: d.id, title: d.title, now: d.now, orig: d.orig, thumb: d.thumb, url: d.link });
+  });
+  ITEMS.forEach(it => {
+    if (!it || !it.id || used.has(it.id)) return;
+    if (!AD_CATS[it.cat] || !(Number(it.now) > 0)) return;
+    const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url) : [];
+    const cg = malls.find(m => /쿠팡/.test(m.name || "")) || null;
+    const raw = (cg && cg.url) || it.url || "";
+    const url = toAffiliateUrl(cg ? cg.name : "쿠팡", raw);
+    if (!/coupang\.com/i.test(url)) return;   // 쿠팡 파트너스 상품만
+    used.add(it.id);
+    out.push({ key: it.id, title: it.title, now: it.now, orig: it.orig, thumb: it.thumbUrl, url });
+  });
+  return out;
+}
+
+// 매 렌더(새로고침)마다 다른 상품이 돌아가도록 셔플
+function shuffledCopy(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function adCardsFor(visibleItems, count) {
+  if (!count || count < 1) return [];
+  const ids = (visibleItems || []).map(x => x && x.id).filter(Boolean);
+  return shuffledCopy(adCandidates(ids)).slice(0, Math.min(4, count));
+}
+
+function adCardHtml(ad) {
+  const slot = adSlotHtml();
+  if (slot) return slot;
   if (!ad) return "";
-  const raw = ad.url || (ad.malls && ad.malls[0] && ad.malls[0].url) || "https://www.coupang.com/np/search?q=%EB%A0%88%EA%B3%A0&lptag=AF9289787";
-  const url = toAffiliateUrl("", raw);
+  const now = Number(ad.now) || 0;
+  const orig = Number(ad.orig) || 0;
+  const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
   return `<article class="card ad-card" aria-label="광고">
     <div class="card-img ad-img">
-      ${ad.thumbUrl ? `<img src="${esc(ad.thumbUrl)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : cardThumb(ad, 0)}
+      ${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}
       <span class="ad-badge">AD</span>
     </div>
     <div class="card-body">
-      <div class="ad-brand">쿠팡 파트너스 · ${esc(String(ad.catLabel || "키덜트 특가").split(" · ")[0])}</div>
       <h3 class="card-title">${esc(ad.title)}</h3>
-      <div class="card-price"><span class="now">${fmt(ad.now)}</span></div>
-      <a class="ad-cta" href="${esc(url)}" target="_blank" rel="noopener sponsored" data-track-mall="AD" data-cta="ad_card">더 알아보기 ›</a>
-      <div class="ad-note">쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다.</div>
+      <div class="card-price">
+        ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
+        <span class="now">${fmt(now)}</span>
+        ${orig > now ? `<span class="orig">${fmt(orig)}</span>` : ""}
+      </div>
+      <a class="ad-cta" href="${esc(ad.url)}" target="_blank" rel="noopener sponsored" data-track-mall="AD" data-cta="ad_card">최저가 보기 ›</a>
     </div>
   </article>`;
 }
@@ -7844,10 +7888,24 @@ function render() {
   if (moreWrapEl && activeCat !== "fav") {
     moreWrapEl.style.display = (filtered.length > displayLimit || LIVE_ITEMS.length > 0) ? "block" : "none";
   }
-  let cardParts = visibleItems.map(cardHtml);
-  if (cardParts.length >= 8 && activeCat !== "fav") {
-    const ad = adCardHtml();
-    if (ad) cardParts.splice(Math.min(11, cardParts.length), 0, ad);
+  // 목록 10번째·20번째·30번째… 카드 뒤에 인피드 AD 1칸씩 (최대 4칸, 상품은 렌더마다 랜덤)
+  let cardParts = [];
+  let adCount = 0;
+  if (activeCat !== "fav" && visibleItems.length >= 8) {
+    const adEvery = 10;
+    const plan = [];
+    for (let pos = adEvery; pos <= visibleItems.length; pos += adEvery) plan.push(pos);
+    if (!plan.length) plan.push(visibleItems.length);
+    const ads = adCardsFor(visibleItems, plan.length);
+    visibleItems.forEach((it, idx) => {
+      cardParts.push(cardHtml(it));
+      if (plan.indexOf(idx + 1) !== -1 && adCount < ads.length) {
+        cardParts.push(adCardHtml(ads[adCount]));
+        adCount += 1;
+      }
+    });
+  } else {
+    cardParts = visibleItems.map(cardHtml);
   }
   if (!cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(6)];
   list.innerHTML = cardParts.join("") || `<div class="empty-box">${
@@ -7860,7 +7918,9 @@ function render() {
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
   }</div>`;
   if (ADSENSE.enabled && ADSENSE.infeedSlot) {
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+    for (let i = 0; i < Math.max(1, adCount); i++) {
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+    }
   }
   const viewKey = `${activeCat}|${activeSub}|${activeSub3}|${sortMode}`;
   if (window._viewKey !== viewKey) {
