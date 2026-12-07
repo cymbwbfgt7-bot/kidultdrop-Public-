@@ -1406,7 +1406,9 @@ async function collectMallKeywords(mall, keywords, jobCap) {
   const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
   // 결과가 많은 몰(치이카와 전문몰·가챠몰·서점)은 여러 페이지까지 받되, 키워드를 먼저 다 돌고
   // (별칭 커버리지 우선) 그 다음 페이지로 넓힙니다.
-  const pages = Math.max(1, Math.min(3, Number(mall.pages) || 1));
+  // 아임웹 몰은 Vercel 릴레이를 거치므로 1페이지까지만 받아 동시 요청을 줄입니다(36건 → 18건 수준).
+  const maxPages = mall.plat === "imweb" ? 1 : 3;
+  const pages = Math.max(1, Math.min(maxPages, Number(mall.pages) || 1));
   const MAX_JOBS = Math.max(1, Math.min(8, Number(jobCap) || 8));
   const jobs = [];
   for (let p = 1; p <= pages && jobs.length < MAX_JOBS; p++) {
