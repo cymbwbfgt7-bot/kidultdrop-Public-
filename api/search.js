@@ -191,10 +191,10 @@ function enuriQueries(q, cat) {
 // 301 을 한 번 더 타고 본문이 2.1MB(gzip 240KB)라 한국 엣지에서도 3.2초를 자주 넘겼고,
 // 넘긴 실패는 아래 Promise.allSettled 가 삼켜 `ok:true, count:0` 으로 보였습니다(cat 유무와는 무관).
 // → ① 301 을 건너뛰고 최종 주소(price.enuri.com/search)를 바로 호출하고
-//   ② 예산을 넉넉히(기본 4.6초, ENURI_TIMEOUT_MS) 주며
+//   ② 예산을 넉넉히(기본 5.6초, ENURI_TIMEOUT_MS) 주며 — 엣지 실측 4.0초 —
 //   ③ 실패한 시도는 예전 주소로 한 번 더, 그래도 모두 실패하면 사유를 throw 해 sources 에 남깁니다.
 const ENV = (typeof process !== "undefined" && process.env) || {};
-const ENURI_TIMEOUT_MS = Math.max(2500, Number(ENV.ENURI_TIMEOUT_MS || 4600));
+const ENURI_TIMEOUT_MS = Math.max(2500, Number(ENV.ENURI_TIMEOUT_MS || 5600));
 
 function enuriUrls(q, page) {
   return [
@@ -266,14 +266,26 @@ function parseEnuriHtml(html, target) {
     .filter(Boolean);
 }
 
-// 예산(기본 4.6초) 안에서 최종 주소 → 예전 주소 순서로 시도합니다.
-let enuriDiag = [];
+/**
+ * 에누리 진단 기록(debug=1 일 때만 응답에 실림). 공유 변수 대신 '검색어|페이지'로 나눠 둡니다.
+ */
+const ENURI_DIAG = new Map();
 async function fromEnuri(q, page, timeoutMs) {
   const budget = Math.max(1500, Number(timeoutMs) || ENURI_TIMEOUT_MS);
+  const diag = [];
+  try {
+    return await enuriSearch(q, page, budget, diag);
+  } finally {
+    if (ENURI_DIAG.size > 40) ENURI_DIAG.clear();
+    ENURI_DIAG.set(`${q}|${page}`, diag);
+  }
+}
+
+// 예산(기본 5.6초) 안에서 최종 주소 → 예전 주소 순서로 시도합니다.
+async function enuriSearch(q, page, budget, diag) {
   const started = Date.now();
   let lastErr = null;
   let served = false;
-  enuriDiag = [];
   for (const target of enuriUrls(q, page)) {
     const left = budget - (Date.now() - started);
     if (left < 1000) break;
@@ -282,13 +294,11 @@ async function fromEnuri(q, page, timeoutMs) {
       const html = await fetchText(target, null, left, "utf-8");
       served = true;
       const items = parseEnuriHtml(html, target);
-      // debug=1 일 때만 쓰는 진단 정보(정상 응답에는 안 나갑니다).
-      const head = String(html || "").replace(/\s+/g, " ").slice(0, 120);
-      enuriDiag.push({ url: target.slice(0, 60), ms: Date.now() - t0, len: (html || "").length, ld: /ld\+json/i.test(html || ""), items: items.length, head });
+      diag.push({ url: target.slice(0, 60), ms: Date.now() - t0, len: (html || "").length, ld: /ld\+json/i.test(html || ""), items: items.length });
       if (items.length) return items;
     } catch (e) {
       lastErr = e;
-      enuriDiag.push({ url: target.slice(0, 60), ms: Date.now() - t0, err: String((e && e.message) || e).slice(0, 60) });
+      diag.push({ url: target.slice(0, 60), ms: Date.now() - t0, err: String((e && e.message) || e).slice(0, 60) });
     }
   }
   // 페이지는 받았는데 상품이 없으면 정말 0건입니다. 모두 실패했을 때만 사유를 남깁니다.
@@ -788,6 +798,6 @@ export default async function handler(req, res) {
 
   res.setHeader("Cache-Control", "public, s-maxage=150, stale-while-revalidate=600");
   const payload = { ok: true, query: q, count: items.length, items, sources };
-  if (oneOf(String(req.query?.debug || ""), ["1"], "")) payload.enuriDiag = enuriDiag;
+  if (oneOf(String(req.query?.debug || ""), ["1"], "")) payload.enuriDiag = ENURI_DIAG.get(`${q}|${page}`) || [];
   return res.status(200).json(payload);
 }
