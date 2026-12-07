@@ -8112,6 +8112,7 @@ function render() {
     const qRaw = (document.getElementById("q").value || "").trim().toLowerCase();
     const liveList = LIVE_ITEMS.filter(it => {
       if (isJunkAccessory(it)) return false;
+      if (FEMALE_MODE && !FEM_KEY_RE.test(String(it.title || "")) && FEM_MALE_RE.test(String(it.title || ""))) return false;
       const now = Number(it.now) || 0;
       const matchCat = searchAll ||
         activeCat === "all" ||
