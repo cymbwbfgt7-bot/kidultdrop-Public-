@@ -9,6 +9,8 @@
 // payload(상품 JSON)는 내려보내지 않습니다.
 
 const SNAP_MAX_AGE_S = 45 * 60; // functions/api/[[path]].js 의 SNAP_MAX_AGE_MS 와 같은 값
+// functions/api/[[path]].js 의 SNAP_VERSION 과 같은 값. 스냅샷 kind 에 `search@v2` 처럼 붙어 있습니다.
+const SNAP_VERSION = "v2";
 
 function json(body, status) {
   return new Response(JSON.stringify(body, null, 1), {
@@ -86,7 +88,7 @@ export async function onRequest(context) {
       const binds = [];
       if (kind) {
         where.push("kind = ?" + (binds.length + 1));
-        binds.push(kind);
+        binds.push(kind.includes("@") ? kind : `${kind}@${SNAP_VERSION}`);
       }
       if (cat) {
         where.push("cat = ?" + (binds.length + 1));

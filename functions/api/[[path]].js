@@ -91,6 +91,11 @@ const NEVER_CACHE_RE = /^\/api\/(me|auth|requests|login|logout|session)(\/|$)/;
 //  id 예: `search|lego|레고 스타워즈|1`, `used|레고 스타워즈`
 //  payload 는 응답 본문 문자열 그대로라, 읽을 때 다시 조립하지 않고 그대로 내려보냅니다.
 const SNAP_KIND_BY_PATH = { "/api/search": "search", "/api/used": "used" };
+// 응답 페이로드 규격이 바뀌면 이 값을 올립니다. 스냅샷 id·kind 에 함께 들어가므로, 이전 규격으로
+// 만들어진 스냅샷은 자동으로 무시되고 새 응답만 저장됩니다.
+// (2026-12-08 v2: 제휴 누수 차단 — 몰 목록의 가격비교 원본 행 제거·미승인 몰 직결·제휴 링크 우선)
+// 이걸 올리지 않으면 예전 payload 가 최대 45분간 그대로 서빙되어 수수료 0원 링크가 계속 살아 있습니다.
+const SNAP_VERSION = "v2";
 const SNAP_MAX_AGE_MS = 45 * 60 * 1000; // 45분 넘은 스냅샷은 쓰지 않고 실시간으로 넘깁니다(워머 30분 주기 + 여유)
 const SNAP_MAX_CHARS = 900 * 1024; // D1 행 한도(1MB) 아래. 넘는 응답은 저장하지 않고 매번 실시간
 const SNAP_CC = "public, s-maxage=60, stale-while-revalidate=240";
@@ -106,14 +111,17 @@ function snapText(v) {
 }
 
 function snapshotKeyFor(path, url) {
-  const kind = SNAP_KIND_BY_PATH[path];
-  if (!kind) return null;
+  const base = SNAP_KIND_BY_PATH[path];
+  if (!base) return null;
+  // 버전을 kind 에 붙여 두면 정확한 키 조회와 띄어쓰기 변형 폴백(WHERE kind=…)이 모두
+  // 이전 규격 행을 건너뜁니다.
+  const kind = `${base}@${SNAP_VERSION}`;
   const q = snapText(url.searchParams.get("q"));
   if (!q) return null;
-  if (kind === "used") return { kind, q, cat: "", page: 0, id: `used|${q}` };
+  if (base === "used") return { kind, q, cat: "", page: 0, id: `used@${SNAP_VERSION}|${q}` };
   const cat = snapText(url.searchParams.get("cat"));
   const page = normalizeParam("page", url.searchParams.get("page"));
-  return { kind, q, cat, page: Number(page) || 1, id: `search|${cat}|${q}|${page}` };
+  return { kind, q, cat, page: Number(page) || 1, id: `search@${SNAP_VERSION}|${cat}|${q}|${page}` };
 }
 
 async function snapshotGet(env, key) {
