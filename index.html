@@ -3496,6 +3496,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     gap: 0;
     contain: layout paint style;
     contain-intrinsic-size: auto 272px;
+    content-visibility: auto;
   }
   /* 썸네일 스르륵 페이드 — 로드 완료(.loaded) 시 0 → 1 */
   #list .prod-card .card-img > img { opacity: 0; transition: opacity 0.08s linear; }
@@ -3814,6 +3815,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* ---- 중고 목록: 2열 카드 대신 당근홈처럼 1열 가로 리스트 ---- */
   #list.used-list { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; }
+  /* 중고 목록도 화면 밖 행은 레이아웃·페인트에서 건너뜁니다(수백 개 스크롤 렉 방지) */
+  #list.used-list .used-row { content-visibility: auto; contain-intrinsic-size: auto 136px; }
   .used-row { border-bottom: 1px solid var(--kd-line); }
   .used-row:last-child { border-bottom: none; }
   .used-row-in { display: flex; align-items: flex-start; gap: 10px; padding: 14px 0; }
@@ -8650,7 +8653,26 @@ function renderUsed() {
   USED_RENDERED = visible;
   USED_BY_UID = {};
   for (const e of visible) USED_BY_UID[e.uid] = e;
-  list.innerHTML = visible.map(usedCardHtml).join("") || `<div class="empty-box">${USED_ERROR ? "중고 매물을 불러오지 못했습니다.<br/>잠시 후 다시 시도해 주세요." : `‘${esc(usedLabel)}’ 중고 매물이 없습니다.<br/>다른 카테고리나 검색어로 찾아보세요.`}</div>`;
+  // 무한 스크롤로 뒤에 20개가 붙을 때는 앞쪽 행을 다시 그리지 않고 새 행만 덧붙입니다(사진·스크롤 깜빡임 방지).
+  const usedViewKey = [usedPlatform, usedSortMode, activeCat, activeSub, activeSub3, USED_QUERY || ""].join("|");
+  const rowKeys = visible.map(e => String(e.rep.platform || "") + "|" + String(e.rep.id || e.rep.url || e.rep.title || ""));
+  const prevUsedPaint = window.__usedPaint || null;
+  const usedAppend = !!prevUsedPaint && prevUsedPaint.view === usedViewKey &&
+    prevUsedPaint.keys.length > 0 && prevUsedPaint.keys.length < rowKeys.length &&
+    prevUsedPaint.keys.every((k, i) => k === rowKeys[i]);
+  if (usedAppend) {
+    const start = prevUsedPaint.keys.length;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = visible.slice(start).map(usedCardHtml).join("");
+    const frag = document.createDocumentFragment();
+    while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+    list.appendChild(frag);
+    kdMarkAppended(list, start);
+    kdImgSweep(list);
+  } else {
+    list.innerHTML = visible.map(usedCardHtml).join("") || `<div class="empty-box">${USED_ERROR ? "중고 매물을 불러오지 못했습니다.<br/>잠시 후 다시 시도해 주세요." : `‘${esc(usedLabel)}’ 중고 매물이 없습니다.<br/>다른 카테고리나 검색어로 찾아보세요.`}</div>`;
+  }
+  window.__usedPaint = { view: usedViewKey, keys: rowKeys };
   scheduleUsedEnrich();
   const viewKey = `used|${usedPlatform}|${activeCat}|${activeSub}|${activeSub3}|${usedSortMode}`;
   if (window._viewKey !== viewKey) {
@@ -8902,6 +8924,8 @@ function usedQueryList() {
 
 function usedTitleMatch(title) {
   const t = String(title || "");
+  // 사용자가 직접 검색한 결과에는 성별·카테고리 필터를 적용하지 않습니다.
+  if (USED_QUERY) return true;
   // 여성 키덜트 모드에서는 건담·그래픽카드 같은 남성 취향 매물을 목록에서 뺍니다.
   if (FEMALE_MODE && FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
   if (activeCat === "hot" || !CHIP_LABEL[activeCat]) return true;
@@ -9134,12 +9158,14 @@ function buildUsedResults(results, queries, freeQuery) {
   const clean = merged.filter((x) => {
     const t = String(x.title || "");
     const p = Number(x.price) || 0;
-    if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && FANDOM_BLOCK_RE.test(t))) return false;
-    if (FEMALE_MODE && femNoiseTitle(t, activeCat === "pc" ? "pc" : "used")) return false;
-    if (FEMALE_MODE && FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
-    if (extraNoise && extraNoise.test(t)) return false;
-    if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
-    if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
+    // 사용자가 직접 검색어를 넣었을 때는 남/여 모드 필터로 0건이 되지 않게 합니다.
+    // (여성 모드에서 '레고 스타워즈'를 검색했는데 남성 키워드라 전부 빠지던 문제)
+    if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && !freeQuery && FANDOM_BLOCK_RE.test(t))) return false;
+    if (!freeQuery && FEMALE_MODE && femNoiseTitle(t, activeCat === "pc" ? "pc" : "used")) return false;
+    if (!freeQuery && FEMALE_MODE && FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
+    if (!freeQuery && extraNoise && extraNoise.test(t)) return false;
+    if (!freeQuery && activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
+    if (!freeQuery && activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
     if (!freeQuery && !usedTitleMatch(t)) return false;
     return true;
   });
@@ -9170,6 +9196,8 @@ let USED_SUPPLEMENT_AT = {};
 let USED_SUPPLEMENTING = false;
 async function ensureUsedPlatform(p) {
   if (p !== "daangn" || USED_SUPPLEMENTING) return;
+  // 직접 검색 중에는 검색어와 무관한 기본 카테고리 매물을 섞지 않습니다.
+  if (USED_QUERY) return;
   const qs = usedQueryList().slice(0, 10);
   const key = qs.join("|");
   if (!qs.length) return;
@@ -11250,7 +11278,7 @@ function render() {
       // 모드를 바꾼 직후 남아 있던 실시간 목록(다스베이더·건담 등)이 잠깐 새여 나오지 않게
       // 합치는 순간에도 여성 모드 필터와 잡화 필터를 한 번 더 적용합니다.
       if (isJunkAccessory(x)) continue;
-      if (FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
+      if (!qRaw && FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
       combined.push(x);
     }
   }
@@ -11448,13 +11476,16 @@ function render() {
   let adCount = 0;
   let splitAt = -1;
   const idsNow = visibleItems.map(x => x.id);
-  const paintKey = [activeCat, activeSub, activeSub3, sortMode, q, usedMode ? 1 : 0,
-    compareIds.join(","), countLocal("kd_fav_"),
-    visibleItems.reduce((s, x) => s + (Number(x.now) || 0), 0)].join("|");
+  // 앞쪽 카드가 그대로인지만 따로 봅니다(가격 합계는 카드 수에 따라 달라지므로 prefix 판정에서 제외).
+  const paintHead = [activeCat, activeSub, activeSub3, sortMode, q, usedMode ? 1 : 0,
+    compareIds.join(","), countLocal("kd_fav_")].join("|");
+  const paintKey = [paintHead, visibleItems.reduce((s, x) => s + (Number(x.now) || 0), 0)].join("|");
   const prevPaint = window.__kdPaint || null;
   const sameSet = !!prevPaint && prevPaint.key === paintKey;
+  const sameHead = !!prevPaint && (!prevPaint.head || prevPaint.head === paintHead);
   // 낮은가격·높은가격은 새 상품·바뀐 가격이 앞쪽에 끼어들 수 있어, 뒤에 덧붙이지 않고 항상 전체를 다시 정렬해 그립니다.
-  const isPrefix = sameSet && sortMode !== "low" && sortMode !== "high" && prevPaint.ids.length < idsNow.length &&
+  // 그 외 정렬에서는 앞쪽 카드가 그대로면 새로 붙는 뒷부분만 그립니다(이미 보던 카드·사진 깜빡임 없음).
+  const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
   if (skelOnly) {
     cardParts = [skeletonCards(8, kdLoadingNote())];
@@ -11462,15 +11493,20 @@ function render() {
     splitAt = -1;
   } else if (activeCat !== "fav" && visibleItems.length >= 8) {
     const adEvery = 7;
-    const plan = [];
-    for (let pos = adEvery; pos <= visibleItems.length; pos += adEvery) plan.push(pos);
-    if (!plan.length) plan.push(visibleItems.length);
+    const plan = new Set();
+    for (let pos = adEvery; pos <= visibleItems.length; pos += adEvery) plan.add(pos);
+    if (!plan.size) plan.add(visibleItems.length);
+    // 앞쪽 카드가 그대로면(무한 스크롤로 뒤에 20개가 붙는 경우) 새로 붙는 부분만 만듭니다.
+    const fromIdx = isPrefix ? prevPaint.ids.length : 0;
+    const tail = fromIdx ? visibleItems.slice(fromIdx) : visibleItems;
+    const slotCount = Array.from(plan).filter(p => p > fromIdx).length;
     // 대분류·소분류·3차 소분류에 맞는 제휴 AD를 우선 채우고, 모자라면 연관 카테고리 → 목록의 다른 상품 순으로 보충합니다.
-    const ads = adCardsFor(visibleItems, plan.length, filtered);
-    visibleItems.forEach((it, idx) => {
-      if (isPrefix && idx === prevPaint.ids.length) splitAt = cardParts.length;
+    const ads = adCardsFor(tail, Math.max(1, slotCount), filtered);
+    if (isPrefix) splitAt = 0;
+    tail.forEach((it, j) => {
+      const idx = fromIdx + j;
       cardParts.push(cardHtml(it, idx));
-      if (plan.indexOf(idx + 1) !== -1 && adCount < ads.length) {
+      if (plan.has(idx + 1) && adCount < ads.length) {
         cardParts.push(adCardHtml(ads[adCount]));
         adCount += 1;
       }
@@ -11503,10 +11539,10 @@ function render() {
         kdImgSweep(list);
       } catch (eAp) {}
     }
-    window.__kdPaint = { key: paintKey, ids: idsNow };
+    window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
   } else if (!skelOnly && isPrefix && splitAt >= 0 && !window.__kdPaintBusy) {
     kdListAppend(list, cardParts.slice(splitAt));
-    window.__kdPaint = { key: paintKey, ids: idsNow };
+    window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
   } else {
     kdPaintList(list, cardParts, `<div class="empty-box">${
     activeCat === "fav"
@@ -11517,7 +11553,7 @@ function render() {
       ? `${activeSub} 상품이 아직 없어요. 다른 하위 카테고리를 눌러 보세요.`
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
   }</div>`);
-    window.__kdPaint = skelOnly ? null : { key: paintKey, ids: idsNow };
+    window.__kdPaint = skelOnly ? null : { key: paintKey, head: paintHead, ids: idsNow };
   }
   // 캐시된 썸네일은 onload 가 이미 지나가 있을 수 있어 바로 한 번 훑어 줍니다(즉시 표시).
   kdImgSweep(list);
@@ -14383,10 +14419,15 @@ async function loadNextInfinite() {
 if ("IntersectionObserver" in window) {
   const sentinel = document.getElementById("liveMoreSentinel");
   if (sentinel) {
+    // 스크롤 중 Observer가 연달아 불려도 프레임당 한 번만 처리합니다(프레임 드롭 방지).
+    let kdIoQueued = false;
     const io = new IntersectionObserver(entries => {
-      if (entries.some(en => en.isIntersecting)) {
-        try { loadNextInfinite(); } catch (e) {}
-      }
+      if (!entries.some(en => en.isIntersecting)) return;
+      if (kdIoQueued) return;
+      kdIoQueued = true;
+      const run = () => { kdIoQueued = false; try { loadNextInfinite(); } catch (e) {} };
+      if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+      else setTimeout(run, 16);
     }, { rootMargin: "500px 0px" });
     io.observe(sentinel);
   }
