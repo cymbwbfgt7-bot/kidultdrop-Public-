@@ -4214,9 +4214,97 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .kdm-list { grid-template-columns: 1fr; }
     .kdm-acts a, .kdm-acts button { height: 33px; font-size: 11px; }
   }
+  /* ── 웰컴 안내 모달 v2 (토스·무신사 감성) ───────────────────────── */
+  .kdw { position: fixed; inset: 0; z-index: 99990; font-family: inherit; letter-spacing: -0.025em; -webkit-font-smoothing: antialiased; }
+  .kdw[hidden] { display: none !important; }
+  .kdw-dim { position: absolute; inset: 0; background: rgba(15,17,21,.54); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .kdw-card { position: absolute; left: 18px; right: 18px; top: 50%; transform: translateY(-50%); max-width: 384px; margin: 0 auto; background: #fff; border-radius: 24px; padding: 24px 21px 15px; box-shadow: 0 24px 56px rgba(0,0,0,.28); animation: kdwIn .26s cubic-bezier(.2,.8,.25,1); }
+  @keyframes kdwIn { from { opacity: 0; transform: translateY(-46%) scale(.97); } to { opacity: 1; transform: translateY(-50%) scale(1); } }
+  .kdw-x { position: absolute; right: 14px; top: 14px; width: 30px; height: 30px; border-radius: 999px; border: 0; background: #f4f5f7; color: #6b7684; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .kdw-x:active { transform: scale(.94); }
+  .kdw-brand { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #8b95a1; }
+  .kdw-brand b { color: #ff4d1c; font-weight: 800; }
+  .kdw-h { margin: 9px 0 0; font-size: clamp(19px, 5.4vw, 21px); line-height: 1.3; font-weight: 800; color: #191f28; letter-spacing: -.045em; }
+  .kdw-sub { margin: 5px 0 0; font-size: 12.5px; line-height: 1.45; color: #6b7684; font-weight: 500; }
+  .kdw-list { margin: 17px 0 0; display: flex; flex-direction: column; gap: 13px; }
+  .kdw-row { display: flex; gap: 12px; align-items: center; }
+  .kdw-ico { flex: 0 0 37px; width: 37px; height: 37px; border-radius: 12px; background: #f4f5f7; color: #191f28; display: flex; align-items: center; justify-content: center; }
+  .kdw-ico.blue { background: #eff6ff; color: #2563eb; }
+  .kdw-ico.pink { background: #fff1f5; color: #e11d48; }
+  .kdw-ico.peach { background: #fff4ec; color: #f97316; }
+  .kdw-t { font-size: 13px; font-weight: 700; color: #191f28; letter-spacing: -.03em; display: flex; align-items: center; gap: 6px; line-height: 1.35; }
+  .kdw-d { margin: 2px 0 0; font-size: 11.5px; line-height: 1.4; color: #8b95a1; font-weight: 500; }
+  .kdw-beta { font-size: 9px; font-weight: 800; padding: 2px 5.5px; border-radius: 6px; background: #f2f4f6; color: #4e5968; letter-spacing: .02em; }
+  .kdw-cta { margin-top: 19px; width: 100%; height: 49px; border: 0; border-radius: 14px; background: #191f28; color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; }
+  .kdw-cta:active { transform: scale(.985); }
+  .kdw-foot { margin-top: 5px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .kdw-g { border: 0; background: transparent; color: #8b95a1; font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px 2px; cursor: pointer; }
+  .kdw-bar { width: 1px; height: 10px; background: #e5e8eb; }
+  body.kdw-lock { overflow: hidden; }
+  @media (max-height: 640px) {
+    .kdw-card { padding-top: 20px; }
+    .kdw-list { gap: 9px; margin-top: 12px; }
+    .kdw-h { font-size: 18.5px; }
+    .kdw-cta { margin-top: 14px; height: 46px; }
+  }
 </style>
 </head>
 <body>
+<div class="kdw" id="kdw" hidden>
+  <div class="kdw-dim" data-kdw-close></div>
+  <div class="kdw-card" role="dialog" aria-modal="true" aria-labelledby="kdwTitle">
+    <button class="kdw-x" type="button" data-kdw-close aria-label="닫기">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="kdw-brand">KIDULT DROP<b>.</b></div>
+    <h2 class="kdw-h" id="kdwTitle">배송비 포함한 진짜 최저가,<br>오프라인 성지까지 한 번에</h2>
+    <p class="kdw-sub">놓치기 쉬운 키덜트 굿즈 시세를 한눈에 비교해요.</p>
+    <div class="kdw-list">
+      <div class="kdw-row">
+        <div class="kdw-ico blue" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </div>
+        <div>
+          <div class="kdw-t">900여 몰 · 중고 3사 실구매가 비교</div>
+          <div class="kdw-d">배송비까지 더한 총액으로 가장 싼 곳을 찾아요</div>
+        </div>
+      </div>
+      <div class="kdw-row">
+        <div class="kdw-ico pink" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="2.5" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <div class="kdw-t">상단 토글로 남성 · 여성 모드 0.1초 전환</div>
+          <div class="kdw-d">레고·PC부터 가챠·치이카와·산리오까지 딱 맞게</div>
+        </div>
+      </div>
+      <div class="kdw-row">
+        <div class="kdw-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        </div>
+        <div>
+          <div class="kdw-t">전국 722곳 오프라인 매장 지도 <span class="kdw-beta">BETA</span></div>
+          <div class="kdw-d">영업시간·전화·네이버/카카오 길찾기 바로 연결</div>
+        </div>
+      </div>
+      <div class="kdw-row">
+        <div class="kdw-ico peach" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        </div>
+        <div>
+          <div class="kdw-t">함께 만드는 참여형 키덜트 플랫폼</div>
+          <div class="kdw-d">원하는 몰·기능·매장 건의하시면 바로 개선해요</div>
+        </div>
+      </div>
+    </div>
+    <button class="kdw-cta" type="button" data-kdw-close>시작하기</button>
+    <div class="kdw-foot">
+      <button class="kdw-g" type="button" data-kdw-remember>오늘 하루 보지 않기</button>
+      <span class="kdw-bar" aria-hidden="true"></span>
+      <button class="kdw-g" type="button" data-kdw-close>닫기</button>
+    </div>
+  </div>
+</div>
 <div class="wrap">
   <div class="topbar">
   <header>
@@ -5064,7 +5152,11 @@ const FEM_HW_NOISE_RE = /올레드|OLED|QLED|나노셀|텔레비전|\bTV\b|TV\s*
 const FEM_SPORT_CARD_RE = /\bNBA\b|파니니|panini|\bMLB\b|\bKBO\b|\bEPL\b|프리미어\s*리그|탑스|topps|프리즘|유희왕|yu-?gi-?oh|\bOCG\b|매직\s*더\s*개더링|\bMTG\b|디지몬|원피스\s*카드|스포츠\s*카드|농구\s*카드|야구\s*카드|축구\s*카드/i;
 const FEM_DAILY_NOISE_RE = /휴지|화장지|롤티슈|물티슈|키친타올|티슈|\d+\s*롤|세제|섬유유연제|기저귀|생리대|샴푸|바디워시|치약|마스크|양말|팬티|속옷|잠옷|의류|후드티|맨투맨|티셔츠|수건|타월|르꼬끄|골드라벨|프리미엄\s*레드|뽑아쓰는|차량용|목쿠션|배기\s*팬츠|팬츠|레깅스|운동화|스니커즈|샌들|슬리퍼|크록스|클로그|부츠|장화|콰트로포르테|서스펜션|스윙\s*암|브레이크\s*패드|엔진오일|머플러|타이어|범퍼|사이드미러|자동차\s*부품|정품\s*부품/i;
 // 휴지·생필품 '세트'는 상품명에 휴지·티슈가 없어도(예: 마이티슈 '헬로키티 큐티세트') 여성 모드에서 차단합니다.
-const FEM_BASIC_GOODS_RE = /큐티\s*세트|프리미엄\s*세트|마이티슈|모나리자|깨끗한나라|크리넥스|잘풀리는집|미용\s*티슈|곽\s*티슈|롤\s*휴지|3\s*겹|천연\s*펄프|엠보싱|화장지|키친\s*타올|두루마리/i;
+const FEM_BASIC_GOODS_RE = /큐티\s*세트|프리미엄\s*세트|마이티슈|모나리자|깨끗한나라|크리넥스|잘풀리는집|미용\s*티슈|곽\s*티슈|롤\s*휴지|3\s*겹|천연\s*펄프|엠보싱|화장지|키친\s*타올|두루마리|아이티씨|핑크리본|블루세트|핑크세트|그린세트|퍼플세트|골드세트|실버세트|롤휴지|물티슈|곽티슈/i;
+// 번역투 중국 직구 잡화·의류 — 여성 최저가·인기순 상단에서 크게 감점합니다(제외는 하지 않음).
+const FEM_TRANSLATION_JUNK_RE = /장갑|카와이|만화\s*애니메이션|플러시\s*장갑|크로스백|백팩|슬리퍼|양말|잠옷|파자마|모자|우산|에코백|필통|수첩/i;
+// 캐릭터 브랜드라도 '세트'만 있고 굿즈 형태가 전혀 없으면 생활용품(휴지 등)으로 봅니다.
+const FEM_GOODS_KEEP_RE = /인형|피규어|키링|키홀더|마스코트|봉제|가챠|쿠지|레고|블록|파우치|무드등|케이스|텀블러|접시|가방|스티커|아크릴/i;
 // '데코·코디·세트'처럼 넓은 단어는 생필품 맥락(휴지·티슈·롤·펄프·겹)에서만 막습니다 — 데스크테리어 '데코' 상품은 살립니다.
 const FEM_BASIC_CTX_RE = /휴지|티슈|곽|롤|펄프|겹|엠보싱|생필품|주방|욕실|화장실/i;
 // 생필품이어도 캐릭터 굿즈 형태(티슈케이스·케이스·홀더·무드등 등)면 여성 모드에 남깁니다.
@@ -5082,8 +5174,10 @@ function femNoiseTitle(title, cat) {
   if (cat !== "pc" && FEM_HW_NOISE_RE.test(t) && !(FEM_KEY_RE.test(t) || /파스텔|감성|무드|큐트|러블리/i.test(t))) return true;
   if (FEM_SPORT_CARD_RE.test(t)) return true;
   if (FEM_DAILY_NOISE_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
-  // 휴지·생필품 세트(마이티슈 큐티세트·프리미엄 세트 등)는 휴지·티슈 단어가 없어도 차단합니다.
+  // 휴지·생필품 세트(마이티슈 큐티세트·프리미엄 세트·헬로키티 핑크리본 블루세트 등)는 휴지·티슈 단어가 없어도 차단합니다.
   if (FEM_BASIC_GOODS_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
+  // 헬로키티·산리오 브랜드라도 '세트'만 있고 인형·피규어·키링·가챠 등 굿즈 형태가 없으면 생활용품으로 차단합니다.
+  if (/(헬로키티|산리오|마이멜로디|쿠로미|시나모롤|포차코)/i.test(t) && /세트/.test(t) && !FEM_GOODS_KEEP_RE.test(t)) return true;
   if (/데코|코디/i.test(t) && FEM_BASIC_CTX_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
   return false;
 }
@@ -5280,7 +5374,7 @@ function kdImgFail(img) {
     const list = card && card.parentElement;
     if (card && list && list.id === "list") {
       const idx = [...list.children].indexOf(card);
-      if (idx >= 0 && idx < 6) list.appendChild(card);
+      if (idx >= 0 && idx < (FEMALE_MODE ? 20 : 6)) list.appendChild(card);
     }
   } catch (e) {}
 }
@@ -5365,7 +5459,10 @@ function popRank(it) {
   if (!FEMALE_MODE && FANDOM_DOWN_RE.test(title)) score -= 150;
   if (LOW_VALUE_RE.test(title)) score -= 90;
   // 사진이 없어 아이콘 자리표시자가 뜨는 상품은 인기순에서도 뒤로 밀어냅니다.
-  if (!hasRealImage(it)) score -= 220;
+  // 여성 모드에서는 이미지 없는·깨진 카드가 상단 20칸에 절대 끼지 않도록 사실상 배제(-999)합니다.
+  if (!hasRealImage(it)) score -= (FEMALE_MODE ? 999 : 220);
+  // 번역투 중국 직구 잠화·의류(장갑·카와이·크로스백·파자마 등)는 여성 최저가·인기순 상단에서 크게 감점합니다.
+  if (FEMALE_MODE && FEM_TRANSLATION_JUNK_RE.test(title)) score -= 500;
   if (now > 0 && now < 8000) score -= 40;
   if (it._jitter === undefined) it._jitter = Math.random() * 12;
   score += it._jitter;
@@ -8767,13 +8864,21 @@ function render() {
   // (낮은가격·높은가격·할인율은 숫자 순서를 그대로 유지)
   if ((sortMode === "default" || sortMode === "pop") && (activeCat === "hot" || activeCat === "all") && !q && combined.length > 2) {
     if (FEMALE_MODE) {
-      // 여성 인기순: 상단 20칸을 킬러템(치이카와·산리오·블루록·젤리캣·실바니안·팝마트·가챠)으로 먼저 채움
+      // 여성 인기순: 상단 20칸을 킬러템(치이카와·산리오·블루록·젤리캣·실바니안·팝마트·가챠)으로 먼저 채움.
+      // 실사진이 있고 번역투 직구 잡화가 아닌 상품만 앞에 두고, 이미지 없음·잠화는 맨 뒤로 보냅니다.
+      const clean = [], dirty = [];
+      combined.forEach(x => {
+        const t = String(x.title || "");
+        (hasRealImage(x) && !FEM_TRANSLATION_JUNK_RE.test(t) ? clean : dirty).push(x);
+      });
       const feat = [], rest = [];
-      combined.forEach(x => (FEM_FEATURED_RE.test(String(x.title || "")) ? feat : rest).push(x));
+      clean.forEach(x => (FEM_FEATURED_RE.test(String(x.title || "")) ? feat : rest).push(x));
       // 상단 20칸은 점수순 — 마스코트·키링·털인형이 먼저, 다마고치·전자기기는 뒤로.
-      const head = feat.slice().sort((a, b) => popRank(b) - popRank(a)).slice(0, Math.min(20, feat.length));
-      const headIds = new Set(head.map(x => x.id));
-      combined = head.concat(feat.filter(x => !headIds.has(x.id))).concat(rest);
+      const byPop = (a, b) => popRank(b) - popRank(a);
+      feat.sort(byPop);
+      rest.sort(byPop);
+      dirty.sort(byPop);
+      combined = feat.concat(rest).concat(dirty);
     } else {
       const ranked = homeDiverseTop(combined, POP_SHUFFLE_POOL);
       const head = shuffleHomeTop(ranked.slice(0, POP_SHUFFLE_POOL));
@@ -12191,6 +12296,43 @@ window.openLegalModal = function(kind) {
   }
 
   wireAdmin();
+})();
+</script>
+<script>
+// 웰컴 안내 모달 v2 — 최초 접속 시 1회 노출, '오늘 하루 보지 않기'는 날짜(YYYY-MM-DD)로 기록합니다.
+(function initWelcomeV2() {
+  var el = document.getElementById("kdw");
+  if (!el) return;
+  var KEY = "kdw_welcome_hide_v2";
+  function today() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  var search = "", hash = "";
+  try { search = String(location.search || ""); hash = String(location.hash || ""); } catch (e) {}
+  // 공유·검수·딥링크 진입(?beta=… ?mode=… ?cat=… ?store=…, #used·#fav·#access_token=)에는 방해하지 않습니다.
+  var deep = /[?&](beta|mode|cat|sub|store|map|p)=/.test(search) ||
+    /^#(used|fav)\b/.test(hash) || /access_token=/.test(hash);
+  if (deep) return;
+  try { if (localStorage.getItem(KEY) === today()) return; } catch (e) {}
+  el.hidden = false;
+  document.body.classList.add("kdw-lock");
+  function close(remember) {
+    if (remember) { try { localStorage.setItem(KEY, today()); } catch (e) {} }
+    el.hidden = true;
+    document.body.classList.remove("kdw-lock");
+  }
+  el.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest("[data-kdw-remember]")) { close(true); return; }
+    if (t.closest("[data-kdw-close]")) close(false);
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && !el.hidden) close(false);
+  });
 })();
 </script>
 </body>
