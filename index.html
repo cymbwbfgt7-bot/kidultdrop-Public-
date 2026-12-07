@@ -4729,9 +4729,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-past { opacity: 0.78; }
   /* 카드가 많아도 스크롤이 끊기지 않게 화면 밖 카드는 건너뛰고 그립니다. */
   .kdcal-list .kdc { content-visibility: auto; contain-intrinsic-size: auto 92px; }
-  .kdc-go-on { cursor: pointer; }
-  .kdc-go { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
-  .kdc-meta .kdc-go:not(:first-child) { margin-left: 9px; padding-left: 9px; border-left: 1px solid var(--line); }
   /* 캘린더 인피드 AD — 일반 캘린더 카드와 확실히 구분: 회색 바탕 + 실선 테두리 + 꽉 찬 최저가 버튼(지도 AD와 동일 톤) */
   .kdc.kdc-ad {
     display: block;
@@ -5209,8 +5206,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .bottom-nav .nav-btn[data-nav="used"].active .nav-ico-solid { display: flex; opacity: 1; }
 
   /* ── 캘린더 카드: 사전예약(제휴) 1:1 매칭 버튼 ─────────────────────────
-     매칭된 카드만 '사전예약 바로가기 →'(가격 표시)를 보여 주고,
-     미매칭 카드는 기존 '시리즈 최저가 보기 →'를 그대로 씁니다. */
+     실제 사전예약 링크가 매칭된 카드만 '사전예약 바로가기 →'(가격 표시)를 보여 줍니다.
+     매칭이 없는 카드는 버튼 없이 정보만 보여 줍니다(2026-12-08: '시리즈 최저가 보기' 제거). */
   .kdc-pre { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 0 10px; height: 33px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); text-decoration: none; }
   .kdc-pre:active { transform: scale(0.995); }
   .kdc-pre-won { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
@@ -12513,7 +12510,7 @@ var KD_CAL_DATA = [];
 // ── 캘린더 사전예약(제휴) 1:1 매칭 — 2026-12-07 에누리 가격비교 실측 ──────────
 // work_calendar_preorder.json: KD_CAL_DATA 219건 중 35건을 몰 상품과 1:1 대조(별칭 포함 68키).
 // p = 그 몰의 실측 판매가(배송비 별도) · u = 링크프라이스 제휴 딥링크(302 실측 완료).
-// 매칭된 카드는 '사전예약 바로가기'(제휴)를, 나머지는 기존 '시리즈 최저가 보기'를 보여 줍니다.
+// 매칭된 카드만 '사전예약 바로가기'(제휴)를 보여 주고, 나머지 카드는 버튼 없이 정보만 보여 줍니다.
 var KD_CAL_PRE = [];
 
 // 캘린더·사전예약 데이터 비동기 로드(이전에는 index.html 안에 인라인 95KB였습니다).
@@ -12526,7 +12523,9 @@ var KD_CAL_PRE = [];
     try { if (typeof kdCalRenderUpcoming === "function") kdCalRenderUpcoming(); } catch (e) {}
   }
   try {
-    fetch("/data/calendar.json", { cache: "force-cache" })
+    // 전날 캐시를 그대로 쓰면 당일 발매 카드가 빠진 채로 보이므로, KST 날짜를 쿼리로 붙여 매일 새로 받습니다.
+    var _kdCalV = (function () { var t = new Date(Date.now() + 9 * 3600 * 1000); return t.getUTCFullYear() + ("0" + (t.getUTCMonth() + 1)).slice(-2) + ("0" + t.getUTCDate()).slice(-2); })();
+    fetch("/data/calendar.json?v=" + _kdCalV, { cache: "no-cache" })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(apply)
       .catch(function(){});
@@ -12585,7 +12584,7 @@ function kdCalDayDiff(iso) {
 function kdCalDday(iso) {
   var n = kdCalDayDiff(iso);
   if (n === null) return { text: "월중", cls: "" };
-  if (n === 0) return { text: "오늘", cls: "today" };
+  if (n === 0) return { text: "오늘 발매", cls: "today" };
   if (n > 0) return { text: "D-" + n, cls: n <= 3 ? "soon" : "" };
   return { text: "D+" + (-n), cls: "past" };
 }
@@ -12593,7 +12592,7 @@ function kdCalStatus(iso) {
   var n = kdCalDayDiff(iso);
   var p = kdCalParse(iso);
   if (p && !p.d) return { text: "예정", cls: "up" };
-  if (n !== null && n <= 0) return { text: n === 0 ? "오늘 출시" : "출시", cls: "done" };
+  if (n !== null && n <= 0) return { text: n === 0 ? "오늘 발매" : "발매", cls: "done" };
   return { text: "예정", cls: "up" };
 }
 function kdCalPrice(it) {
@@ -12661,54 +12660,6 @@ function kdCalThumb(it) {
   }
   return `<span class="kdc-thumb ph">${kdCalPhSvg(it.cat)}</span>`;
 }
-// 캘린더 카드에서 국내 쇼핑 검색이 확실한 '시리즈 키워드'만 돌려줍니다.
-// 일본 한정 쿠지·가챠처럼 국내에서 엉뚱한 상품이 뜨는 항목은 null(클릭 이동 없음).
-function kdCalSeriesQuery(it) {
-  var t = String((it && it.title) || "");
-  var cat = it && it.cat;
-  function has(re) { return re.test(t); }
-  if (cat === "lego" || /^레고/.test(t)) {
-    if (has(/스타워즈|스톰트루퍼|다스베이더|새로운 희망|아카데미/)) return "레고 스타워즈";
-    if (has(/테크닉/)) return "레고 테크닉";
-    if (has(/마블|어벤져스|스파이더맨|아이언맨|닥터 스트레인지|왓 이프/)) return "레고 마블";
-    if (has(/배트맨|조커|아캄|수퍼맨|슈퍼맨/)) return "레고 배트맨";
-    if (has(/닌자고|로이드|라스\b/)) return "레고 닌자고";
-    if (has(/마리오|루이지|요시|쿠파/)) return "레고 슈퍼마리오";
-    if (has(/해리|드레이코|해그리드|호그와트/)) return "레고 해리포터";
-    if (has(/반지의 제왕/)) return "레고 반지의 제왕";
-    if (has(/프렌즈|하트레이크|우정 파티/)) return "레고 프렌즈";
-    if (has(/F1|레이스 카|Ferrari|McLaren|Red Bull|Mercedes|Aston|Williams|Alpine|Haas|Audi|Cadillac/)) return "레고 스피드 챔피언";
-    if (has(/꽃|난초|부케|정원/)) return "레고 꽃";
-    if (has(/미니피겨|피겨/)) return "레고 미니피규어";
-    if (has(/월아트|포스터|로고/)) return "레고 아트";
-    return "레고";
-  }
-  if (cat === "game") {
-    var g = t.replace(/\s*\(Nintendo Switch 2\)\s*/gi, "").replace(/\s+/g, " ").trim();
-    return g ? g + " 스위치" : null;
-  }
-  if (cat === "card") {
-    if (/포켓몬/.test(t)) return "포켓몬 카드";
-    if (/원피스/.test(t)) return "원피스 카드";
-    if (/유희왕/.test(t)) return "유희왕 카드";
-    return null;
-  }
-  if (cat === "figure") {
-    if (/포켓몬 플라모/.test(t)) return "포켓몬 프라모델";
-    if (/HG|MG|RG|PG|MGEX|MGSD|FULL MECHANICS|30M[PMSF]|GUNDAM ASSEMBLE|건담|건프라/.test(t)) return "건프라";
-    return t.replace(/\s*\([^)]*\)\s*$/, "").trim() || null;
-  }
-  if (cat === "gacha") {
-    if (/치이카와/.test(t)) return "치이카와 인형";
-    if (/산리오|마이멜로디|쿠로미/.test(t)) return "산리오 키링";
-    if (/실바니안/.test(t)) return "실바니안 패밀리";
-    if (/포켓몬/.test(t)) return "포켓몬 봉제인형";
-    if (/짱구/.test(t)) return "짱구 굿즈";
-    if (/디즈니|미키|프린세스/.test(t)) return "디즈니 굿즈";
-    return null;   // 일본 한정 쿠지·가챠: 국내 검색 시 엉뚱한 상품 위험 → 이동 없음
-  }
-  return null;
-}
 function kdCalCardHtml(it) {
   var st = kdCalStatus(it.d);
   var dd = kdCalDday(it.d);
@@ -12721,13 +12672,13 @@ function kdCalCardHtml(it) {
   for (var i = 0; i < KD_CAL_CATS.length; i++) if (KD_CAL_CATS[i].id === it.cat) cat = KD_CAL_CATS[i];
   var dateMain = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
   var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "일정 미정";
-  var q = kdCalSeriesQuery(it);
-  var pre = kdCalPre(it);            // 사전예약 1:1 매칭(제휴) — 있으면 시리즈 검색 대신 이 버튼을 씁니다.
+  // '시리즈 최저가 보기' 버튼은 없앴습니다 — 실제 1:1 사전예약(제휴) 링크가 있는 상품에만 버튼을 띄웁니다.
+  var pre = kdCalPre(it);
   var noteText = kdCalNoteText(it);
   var whereText = kdCalWhereText(it);
   // where가 note에 이미 들어 있으면(예: 한국닌텐도 발매 확정 + 한국닌텐도) 한 번만 보여족니다.
   if (whereText && noteText && noteText.toLowerCase().indexOf(whereText.toLowerCase()) >= 0) whereText = "";
-  return `<article class="kdc${urgent ? " kdc-urgent" : ""}${past ? " kdc-past" : ""}${q ? " kdc-go-on" : ""}" data-cal-id="${esc(it.search || it.title)}"${q ? ` data-cal-q="${esc(q)}" role="button" tabindex="0"` : ""}>` +
+  return `<article class="kdc${urgent ? " kdc-urgent" : ""}${past ? " kdc-past" : ""}" data-cal-id="${esc(it.search || it.title)}">` +
     `<div class="kdc-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span><em class="kdc-dday ${dd.cls}">${esc(ddText)}</em></div>` +
     `<div class="kdc-main">` +
       `<div class="kdc-tags"><span class="kdc-status ${st.cls}">${st.text}</span>` +
@@ -12736,7 +12687,7 @@ function kdCalCardHtml(it) {
       `</div>` +
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
       `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(noteText)}</span></div>` +
-      `<div class="kdc-meta">${esc(whereText)}${(!pre && q) ? `<span class="kdc-go">시리즈 최저가 보기 →</span>` : ""}</div>` +
+      `<div class="kdc-meta">${esc(whereText)}</div>` +
       (pre ? `<a class="kdc-pre" href="${esc(pre.u)}" target="_blank" rel="noopener sponsored" data-track-product="${esc(it.title)}" data-track-mall="${esc(pre.m)}" data-cta="cal_preorder" aria-label="${esc(pre.m)} 사전예약 제휴 링크 · ${esc(fmt(pre.p))}"><span class="kdc-pre-won"><span class="kdc-pre-mall">${esc(pre.m)}</span><b class="kdc-pre-price">${esc(fmt(pre.p))}</b></span><span class="kdc-pre-go">사전예약 바로가기 →</span></a>` : "") +
     `</div>` + kdCalThumb(it) + `</article>`;
 }
@@ -12913,20 +12864,29 @@ function kdCalRender() {
   window.__kdCalTotalCards = cardIdx;
   kdCalPaint(true);
 }
-// 카드(시리즈 최저가 링크가 있는 카드) 클릭 → 국내 최저가 검색으로 이동
+// 자정(KST)이 지나 날짜가 바뀌면 목록을 다시 그립니다.
+// → 당일 발매 카드는 그날 23:59까지 '오늘 발매'로 남고, 다음 날 0시에 캘린더에서 빠집니다.
+//   (탭을 켜 둔 채로 날짜가 넘어가도 어제 카드가 '오늘 발매'로 남아 있지 않게)
+function kdCalDayKey() {
+  var t = kdCalToday();
+  return t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+}
+window.kdCalTick = function () {
+  var k = kdCalDayKey();
+  var prev = window.__kdCalDayKey || "";
+  window.__kdCalDayKey = k;
+  if (!prev || prev === k) return;
+  if (!window.__kdCalMode) return;   // 다른 탭을 보고 있으면 kdCalOpen()이 어차피 새로 그립니다.
+  try { kdCalRenderCats(); kdCalRender(); } catch (e) {}
+};
+try {
+  window.__kdCalDayKey = kdCalDayKey();
+  setInterval(function () { try { window.kdCalTick(); } catch (e) {} }, 30000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { try { window.kdCalTick(); } catch (e) {} } });
+  window.addEventListener("focus", function () { try { window.kdCalTick(); } catch (e) {} });
+} catch (e) {}
+// 카드 클릭: 사전예약(제휴) 버튼만 실제 링크로 나가고, 카드 본문을 눌러도 검색으로 이동하지 않습니다.
 (function () {
-  // ▸ '시리즈 최저가 보기 →'를 눌렀을 때만 검색으로 이동합니다(카드 본문·사진 클릭은 이동 없음).
-  function pick(target, force) {
-    if (!target || !target.closest) return;
-    if (target.closest(".kdc-ad")) return;
-    // 사전예약(제휴) 버튼은 실제 링크로 바로 나가고, 시리즈 검색으로 보내지 않습니다.
-    if (target.closest(".kdc-pre")) return;
-    if (!force && !target.closest(".kdc-go")) return;
-    var card = target.closest(".kdc[data-cal-q]");
-    if (!card) return;
-    var q = card.getAttribute("data-cal-q");
-    if (q && window.kdCalSearch) window.kdCalSearch(q);
-  }
   document.addEventListener("click", function (e) {
     if (!document.getElementById("kdCal")) return;
     // 상품 사진을 누르면 검색으로 넘어가지 않고 그 사진만 크게 띄웁니다.
@@ -12942,7 +12902,6 @@ function kdCalRender() {
       }
       return;
     }
-    pick(e.target);
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -12950,7 +12909,6 @@ function kdCalRender() {
       e.preventDefault();
       var preA = e.target.querySelector("a.kdc-pre");
       if (preA && preA.href) { preA.click(); return; }   // 사전예약 카드는 Enter로도 제휴 링크
-      pick(e.target, true);
     }
   });
   document.addEventListener("click", function (e) {
