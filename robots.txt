@@ -5,4 +5,4 @@ Allow: /
 User-agent: Yeti
 Allow: /
 
-Sitemap: https://kidultdrop.pages.dev/sitemap.xml
+Sitemap: https://kidultdrop.com/sitemap.xml
