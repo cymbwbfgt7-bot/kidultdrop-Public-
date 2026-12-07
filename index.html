@@ -3677,27 +3677,46 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ali-price em { font-style: normal; font-size: 9.5px; color: var(--muted); }
   .ali-note { margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
 
-  /* 헤더 알림 버튼(정렬 줄에서 이동) */
-  #alertHeadBtn .cmp-num { font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800; }
+  /* ===== 2026-12-07 UI 간격·정렬 정돈 ===== */
+  /* 헤더 우측 아이콘(비교·알림·테마): 크기·간격 균일, 0건일 때 숫자 숨김 */
+  .head-actions { gap: 8px; }
+  #cmpHeadBtn, #alertHeadBtn, #themeToggle { width: 34px; height: 34px; min-width: 34px; padding: 0; gap: 0; }
+  #alertHeadBtn { position: relative; }
+  #alertHeadBtn .cmp-num { display: none; }
   #alertHeadBtn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  #alertHeadBtn.on .cmp-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    position: absolute; top: -4px; right: -4px; min-width: 15px; height: 15px;
+    padding: 0 4px; border-radius: 999px; background: var(--sale); color: #fff;
+    font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 800; line-height: 1;
+  }
 
-  /* 정렬 줄: 정렬 탭과 예산 버튼의 세로 중앙 일치 */
-  .list-meta { align-items: center; }
-  .list-meta #sortPills { display: inline-flex; align-items: center; gap: 2px; flex-wrap: nowrap; min-width: 0; }
-  .list-meta #usedSortPills { gap: 2px; flex-wrap: nowrap; min-width: 0; }
+  /* 대분류 탭: 위아래 여백 대칭 */
+  #chips .chip { padding-top: 12px; padding-bottom: 12px; }
+
+  /* 중분류 알약 줄: 카테고리 구분선 위아래 여백 균일 */
+  .subchips.show { padding: 12px 0 12px; gap: 8px; }
+
+  /* 정렬 줄: 위아래 여백 대칭 + 버튼 사이 충분한 간격 */
+  .list-meta { align-items: center; gap: 12px; padding: 12px 0 12px; margin: 0 0 10px; }
+  .list-meta.no-sort { padding-top: 0; margin-top: 10px; }
+  .list-meta #sortPills { display: inline-flex; align-items: center; gap: 18px; flex-wrap: nowrap; min-width: 0; }
+  .list-meta #usedSortPills { gap: 18px; flex-wrap: nowrap; min-width: 0; }
   .list-meta #sortPills .sort-pill,
   .list-meta #usedSortPills .sort-pill,
   .list-meta .budget-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 30px;
+    height: 28px;
     line-height: 1;
     padding-top: 0;
     padding-bottom: 0;
   }
-  /* 대분류 카테고리 줄: 위아래 여백을 같게 해 구분선 사이 정중앙에 오도록 */
-  #chips .chip { padding-top: 10px; padding-bottom: 10px; }
+  .list-meta .sort-pill.active::after { bottom: 1px; }
+
+  /* 카드 그리드: 가로·세로 간격 통일 */
+  #list.grid { gap: 14px; }
 </style>
 </head>
 <body>
