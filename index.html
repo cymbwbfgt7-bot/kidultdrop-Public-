@@ -11353,7 +11353,7 @@ function render() {
       if (seenIds.has(x.id)) continue;
       // 모드를 바꾼 직후 남아 있던 실시간 목록(다스베이더·건담 등)이 잠깐 새여 나오지 않게
       // 합치는 순간에도 여성 모드 필터와 잡화 필터를 한 번 더 적용합니다.
-      if (isJunkAccessory(x)) continue;
+      if (isJunkAccessory(x, { free: !!qRaw })) continue;
       if (!qRaw && FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
       combined.push(x);
     }
