@@ -144,7 +144,7 @@
         try {
           var d = data || {};
           if (type === "outbound_click") {
-            gtag("event", "outbound_click", { product_name: d.product || "", mall_name: d.mall || "", link_domain: d.target_host || "" });
+            gtag("event", "outbound_click", { product_name: d.product || "", mall_name: d.mall || "", link_domain: d.target_host || "", cta: d.cta || "" });
           } else if (type === "item_view") {
             gtag("event", "view_item", { item_name: d.product || "", item_id: String(d.id || ""), value: Number(d.price) || 0, currency: "KRW" });
           } else if (type === "search") {
@@ -175,7 +175,8 @@
         product: clip(pick(a, "data-track-product"), 160),
         mall: clip(a.getAttribute("data-track-mall") || mallOf(u), 40),
         target_host: clip(u.hostname, 80),
-        href: clip(u.href, 300)
+        href: clip(u.href, 300),
+        cta: clip(a.getAttribute("data-cta") || "other", 24)
       });
     } catch (e) {}
   }, true);
@@ -252,6 +253,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     padding: 0;
     background: var(--bg);
     color: var(--text);
+    max-width: 100%;
+    /* 어떤 스크롤 줄도 페이지 전체를 옆으로 밀지 않게 한다(넘침은 각 컨테이너 안에서만). */
+    overflow-x: clip;
     font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.015em;
@@ -2133,7 +2137,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .ad-slot .adsbygoogle { display: block; min-height: 220px; }
 
-  .fav-head { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 2px 12px; }
+  .fav-head { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 12px; }
   .fav-head strong { color: var(--accent); }
 
   /* 비교 독 & 카드 비교 버튼 */
@@ -2606,7 +2610,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* ---- 3초 간편로그인 ---- */
   #authBg .modal {
     border-radius: 20px 20px 0 0;
-    padding: 0 20px calc(26px + env(safe-area-inset-bottom));
+    padding: 0 16px calc(26px + env(safe-area-inset-bottom));
   }
   #authBg .modal-head { position: absolute; top: 6px; right: 10px; padding: 0; z-index: 3; display: flex; justify-content: flex-end; border-bottom: none; }
   #authBg .modal-head h3 { display: none; }
@@ -2877,7 +2881,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .nav-btn.active { color: var(--text); }
 
   /* 바텀시트 */
-  .modal { border: none; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
+  .modal { border: none; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
   .modal-bg { background: rgba(25, 31, 40, 0.45); }
   .modal-head h2, .modal-head h3 { font-size: 18px; letter-spacing: -0.03em; }
   .modal-close { border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 600; }
@@ -3155,11 +3159,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #list .prod-card .card-fav, #list .prod-card .card-fav.on {
     top: 5px; right: 5px;
     width: 28px; height: 28px;
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.92);
     color: #6b7280;
     opacity: 1;
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
   }
   :root[data-theme="dark"] #list .prod-card .card-fav, :root[data-theme="dark"] #list .prod-card .card-fav.on {
     background: rgba(38, 38, 46, 0.72); color: #b0b8c1;
@@ -3175,7 +3177,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     padding: 0 8px 0 6px;
     display: inline-flex; align-items: center; gap: 3px;
     border: 1px solid rgba(17, 24, 39, 0.07); border-radius: 999px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.95);
     color: var(--kd-mid);
     font-family: inherit;
     font-size: 10px;
@@ -3185,8 +3187,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     cursor: pointer;
     padding-bottom: 1px;
     box-shadow: 0 1px 4px rgba(17, 24, 39, 0.08);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
   }
   :root[data-theme="dark"] #list .prod-card .card-cmp-ico { background: rgba(38, 38, 46, 0.86); color: #c9d1d9; border-color: rgba(255, 255, 255, 0.08); }
   :root[data-theme="dark"] #list .prod-card .card-cmp-ico.on { background: var(--kd-ink); color: var(--kd-bg); border-color: transparent; }
@@ -3275,6 +3275,19 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-theme="dark"] .bottom-nav { background: #1c1c22; box-shadow: 0 -1px 0 var(--kd-line), 0 -10px 24px rgba(0, 0, 0, 0.4); }
   .nav-btn { color: var(--kd-sub); }
   .nav-btn.active { color: var(--kd-ink); }
+  /* 활성 탭은 아이콘 뒤에 은은한 알약 하이라이트 (레이아웃 안 밀리는 box-shadow 방식) */
+  .nav-btn .nav-ico, .nav-btn .nav-ico-wrap { border-radius: 9px; transition: background 0.18s ease, box-shadow 0.18s ease; }
+  .nav-btn.active .nav-ico, .nav-btn.active .nav-ico-wrap {
+    background: var(--kd-chip);
+    box-shadow: 0 0 0 6px var(--kd-chip);
+  }
+  :root[data-theme="dark"] .nav-btn.active .nav-ico,
+  :root[data-theme="dark"] .nav-btn.active .nav-ico-wrap { background: rgba(255, 255, 255, 0.09); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.09); }
+  /* 아이콘 선 굵기·비율 통일 (헤더 18px · 하단 탭 22px · 카드 16px) */
+  .head-actions .icon-btn .ic { width: 18px; height: 18px; stroke-width: 1.7; }
+  .nav-btn .nav-ico .ic { width: 22px; height: 22px; stroke-width: 1.7; }
+  #list .prod-card .card-fav .ic { width: 17px; height: 17px; stroke-width: 1.7; }
+  #list .prod-card .card-cmp-ico .ic { width: 14px; height: 14px; stroke-width: 1.7; }
 
   /* =====================================================================
      2026.12.06 · 무신사·KREAM풍 워드마크 헤더 + 좌측 기준선(16px) 통일
@@ -3311,8 +3324,14 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     margin: 0 -16px;
     padding: 10px 20px 0 16px;
     scroll-padding-inline: 16px 20px;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent 100%);
+  }
+  /* 스크롤해서 앞 알약이 왼쪽 끝에 걸릴 때는 왼쪽도 부드럽게 페이드 */
+  #chips.left-fade { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px); mask-image: linear-gradient(90deg, transparent 0, #000 26px); }
+  #subchips.left-fade, #subsubchips.left-fade {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 40px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 40px), transparent 100%);
   }
   #subchips.show { gap: 6px; padding-top: 11px; padding-bottom: 0; }
   #subsubchips.show { gap: 6px; padding-top: 9px; padding-bottom: 1px; }
@@ -3381,12 +3400,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .chips { gap: 22px; }
 
-  /* ---- 중고 상단 카드: 중분류 알약과 간격 확보 + 내부 패딩 정리 ---- */
+  /* ---- 중고 상단 필터: 중분류 알약과 같은 줄·같은 16px 시작선 ---- */
   .used-bar {
-    margin: 14px 0 0;
-    padding: 12px 14px 14px;
-    border-radius: 18px;
-    gap: 10px;
+    margin: 10px 0 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    gap: 8px;
   }
   .used-top { gap: 8px; }
   .used-plat { padding: 6px 11px; font-size: 11px; }
@@ -3476,28 +3498,29 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     font-size: 9.5px; font-weight: 800; letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  .used-strip { margin: 0 0 12px; padding: 8px 8px 9px; background: var(--kd-tile); border-radius: 12px; }
+  .used-strip { margin: 0 0 12px; padding: 10px; background: var(--kd-tile); border-radius: 12px; }
   .used-strip-cap {
     display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
-    margin: 0 1px 6px; font-size: 9.5px; letter-spacing: -0.015em; line-height: 1.2; color: var(--kd-sub);
+    margin: 0 0 8px; font-size: 9.5px; letter-spacing: -0.015em; line-height: 12px; color: var(--kd-sub);
   }
   .used-strip-cap b { color: var(--kd-ink); font-weight: 800; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .used-strip-cap i { font-style: normal; font-weight: 700; white-space: nowrap; flex: 0 0 auto; }
+  .used-strip-cap i { min-width: 0; font-style: normal; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
   .used-strip-cap em { font-style: normal; color: var(--kd-red); font-weight: 800; margin-right: 4px; }
-  .used-strip-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+  .used-strip-chips { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; align-items: stretch; }
   .used-chip {
-    position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0;
-    padding: 6px 8px 7px; border: 1px solid var(--kd-line); border-radius: 9px;
+    position: relative; display: flex; flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 0;
+    min-height: 47px; box-sizing: border-box;
+    padding: 7px 9px; border: 1px solid var(--kd-line); border-radius: 9px;
     background: var(--kd-bg); color: var(--kd-ink); text-decoration: none;
     transition: transform 0.15s ease, border-color 0.15s ease;
   }
   .used-chip:active { transform: scale(0.985); }
   .used-chip-plat {
-    display: flex; align-items: center; gap: 4px; min-width: 0;
-    font-size: 9px; font-weight: 700; color: var(--kd-sub); line-height: 1.2;
+    display: flex; align-items: center; gap: 4px; min-width: 0; height: 12px;
+    font-size: 9px; font-weight: 700; color: var(--kd-sub); line-height: 12px;
   }
   .used-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .used-chip-price { font-size: 12px; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .used-chip-price { height: 15px; line-height: 15px; font-size: 12px; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .used-chip-best {
     flex: 0 0 auto; margin-left: auto; padding: 0 3px; border-radius: 3px;
     background: #ef3f4f; color: #fff; font-size: 7.5px; font-style: normal; font-weight: 800; line-height: 1.5;
@@ -3505,7 +3528,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-chip.best { border-color: #ef3f4f; background: rgba(239, 63, 79, 0.055); }
   .used-chip.best .used-chip-price { color: #e0273b; }
   .used-chip.empty { border-style: dashed; background: transparent; }
-  .used-chip.empty .used-chip-price { font-size: 10px; font-weight: 700; color: var(--kd-sub); letter-spacing: -0.01em; }
+  .used-chip.empty .used-chip-price { font-size: 10.5px; font-weight: 700; color: var(--kd-sub); letter-spacing: -0.01em; }
   :root[data-theme="dark"] .used-deal { background: rgba(255, 92, 106, 0.16); color: #ff97a0; }
   :root[data-theme="dark"] .used-chip.best { border-color: #ff5c6a; background: rgba(255, 92, 106, 0.10); }
   :root[data-theme="dark"] .used-chip.best .used-chip-price { color: #ff9aa3; }
@@ -3570,9 +3593,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     border: 1px solid var(--kd-line);
     border-radius: 999px;
     padding: 6px 8px;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(18px) saturate(1.25);
-    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+    background: rgba(255, 255, 255, 0.97);
     box-shadow: 0 8px 28px rgba(23, 31, 40, 0.14);
   }
   :root[data-theme="dark"] .bottom-nav {
@@ -3695,8 +3716,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #chips .chip { padding-top: 12px; padding-bottom: 12px; }
 
   /* 중분류 알약 줄: 카테고리 구분선 위아래 여백 균일 */
-  .subchips.show { padding: 12px 0 12px; gap: 8px; }
-  #subchips.show, #subsubchips.show { padding: 12px 0 12px; gap: 8px; }
+  /* 좌우 여백은 위(대분류·정렬줄)와 같은 16px 기준선 — [전체] 알약이 화면 끝에 붙지 않게 */
+  .subchips.show { padding: 12px 20px 12px 16px; gap: 8px; }
+  #subchips.show, #subsubchips.show { padding: 12px 20px 12px 16px; gap: 8px; }
   #subchips .subchip, #subsubchips .subchip { margin-right: 0; }
 
   /* 정렬 줄: 위아래 여백 대칭 + 버튼 사이 충분한 간격 */
@@ -3719,6 +3741,204 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* 카드 그리드: 가로·세로 간격 통일 */
   #list.grid { gap: 14px; }
+
+  /* ===== 2026-12-07: 오늘 가격 빠진 상품 TOP5 · 최저가 직행 · 목표가 알림함 ===== */
+  /* 메인 컨테이너는 화면 폭을 넘지 않는다. 가로 스크롤은 각 줄(.top3-rail·#chips·#subchips) 안에서만. */
+  .wrap, .controls, .top3-sec { max-width: 100%; min-width: 0; }
+
+  /* --- 오늘 가격 빠진 상품: 1~5위, 한 화면에 2장씩 스냅 --- */
+  .top3-sec .sec-head { min-width: 0; }
+  .top3-sec .sec-sub { flex: 0 0 auto; margin-left: auto; padding-left: 8px; white-space: nowrap; }
+  .top3-rail {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 8px;
+    padding: 0 0 2px;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+  }
+  /* 스크롤 힌트는 섹션 제목의 '1~5위 ›'로만 준다. 카드 끝을 잘라 내는 페이드는 쓰지 않는다. */
+  .top3-sec .top3-card {
+    flex: 0 0 calc((100% - 8px) / 2);
+    width: calc((100% - 8px) / 2);
+    min-width: 0;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
+  .top3-card .thumb { flex: 0 0 auto; }
+  .top3-meta { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .top3-name {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .top3-price { min-width: 0; overflow: hidden; }
+  .top3-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .top3-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 4px;
+    min-width: 0;
+  }
+  .top3-mall {
+    min-width: 0;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--kd-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .top3-go {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--kd-red);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .top3-go .ic { width: 11px; height: 11px; stroke-width: 2.4; }
+  /* 네이버 쇼핑 커넥트 상품: 누른 순간 바로 제휘 링크로 이동하는 카드 */
+  .top3-card.nc { text-decoration: none; color: var(--kd-ink); }
+  .top3-card.nc:active { transform: scale(0.98); }
+  .top3-card.nc .thumb { background: #fff; overflow: hidden; }
+  .top3-card.nc .thumb img { width: 100%; height: 100%; object-fit: contain; padding: 2px; box-sizing: border-box; }
+  .top3-card.nc .top3-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    line-height: 1.32;
+    min-height: 2.64em;
+  }
+  .top3-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); letter-spacing: -0.02em; }
+  .top3-note[hidden] { display: none; }
+
+  /* --- 상품 카드: 배송 안내 줄에 '최저가 →' 직행 링크(카드 클릭→상세는 그대로) --- */
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 7px;
+    margin-top: 7px;
+    min-height: 13px;
+    min-width: 0;
+  }
+  .card-foot .card-ship { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #list .prod-card .card-foot .card-ship { margin-top: 0; }
+  .card-go {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--kd-red);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .card-go .ic { width: 10px; height: 10px; stroke-width: 2.4; }
+
+  /* --- 목표가 알림함: 도달 항목 강조 + 최저가로 바로 사러가기 --- */
+  #alertList { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .alert-sum {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .alert-sum b { color: var(--kd-red); font-weight: 800; }
+  .alert-row {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    min-width: 0;
+  }
+  .alert-row.hit { border-color: rgba(240, 68, 82, 0.3); background: rgba(240, 68, 82, 0.07); }
+  .alert-main { display: flex; align-items: flex-start; gap: 8px; min-width: 0; cursor: pointer; }
+  .alert-text { min-width: 0; flex: 1 1 auto; }
+  .alert-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .alert-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .alert-line b { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800; color: var(--text); }
+  .alert-line b.now { color: var(--text); }
+  .alert-row.hit .alert-line b.now { color: var(--kd-red); }
+  .alert-line .gap { font-weight: 600; }
+  .alert-hit-chip {
+    flex: 0 0 auto;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--kd-red);
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .alert-acts { display: flex; align-items: center; gap: 6px; }
+  .alert-buy {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--kd-ink);
+    color: var(--kd-bg);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .alert-buy .ic { width: 14px; height: 14px; flex: 0 0 auto; }
+  .alert-buy.hot { background: var(--kd-red); color: #fff; }
+  .alert-buy:active { transform: scale(0.98); }
+  .alert-rm2 {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -3758,8 +3978,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <section class="top3-sec">
     <div class="sec-head">
       <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘 가격 빠진 상품</div>
+      <span class="sec-sub" id="todayDropsHint">1~5위 ›</span>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
+    <p class="top3-note" id="todayDropsNote" hidden>이 포스팅은 네이버 쇼핑 커넥트 활동의 일환으로, 판매 발생 시 수수료를 제공받습니다.</p>
   </section>
 
   <div class="controls">
@@ -4532,6 +4754,27 @@ function kdImgFail(img) {
   } catch (e) {}
 }
 
+// 3~10만원대 꿀딜 가중치: 전환이 빠른 생활권 가격대를 상위에 섞고,
+// 500만원대 초고가 TV·장비만 상단을 도배하지 않게 한다.
+const KIDULT_SWEET_LO = 30000;
+const KIDULT_SWEET_HI = 100000;
+// 인기순 상위 풀 크기(새로고침마다 이 풀 안에서 순서를 섞는다)
+const POP_SHUFFLE_POOL = 30;
+function popShuffleKey(it) {
+  if (it._shuf === undefined) it._shuf = Math.random();
+  return it._shuf;
+}
+function isSweetPrice(now) { const v = Number(now) || 0; return v >= KIDULT_SWEET_LO && v <= KIDULT_SWEET_HI; }
+function priceBandBonus(now) {
+  const v = Number(now) || 0;
+  if (!v) return 0;
+  if (v >= KIDULT_SWEET_LO && v <= KIDULT_SWEET_HI) return 40;
+  if (v > KIDULT_SWEET_HI && v <= 300000) return 16;
+  if (v >= 2000000) return -30;
+  if (v >= 1000000) return -14;
+  return 0;
+}
+
 function popRank(it) {
   const now = Number(it.now) || 0;
   const deal = discountInfo(it);
@@ -4557,6 +4800,7 @@ function popRank(it) {
   else score -= 55; // 할인 배지가 없는 정가 상품은 인기순에서도 위로 오지 않게
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
+  score += priceBandBonus(now);
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 12;
   if (/레고|건담|건프라|프라모델|핫토이|마블|스타워즈|스위치\s*2|플스|ps5|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
   if (KEYIDULT_BOOST_RE.test(title)) score += 16;
@@ -5308,26 +5552,163 @@ document.addEventListener("pointercancel", () => {
   document.querySelectorAll('.chart-box[data-dragging="1"]').forEach(b => delete b.dataset.dragging);
 });
 
+// ---- 오늘 가격 빠진 상품: 1~5위 레일 ----
+// 네이버 쇼핑 커넥트 참여 상품이 확정되면 아래 표에 상품 id → 커넥트 딜링크만 넣으면
+// 상단 카드·목표가 알림함·상세가 모두 그 링크를 우선 사용합니다.
+// (비어 있으면 지금처럼 배송비 포함 최저가 몰의 제휴 딜링크로 자동 대체됩니다.)
+const TODAY_DROPS_LIMIT = 5;
+const NAVER_CONNECT_LINKS = {
+  // 예) "75453": { link: "https://...", productId: "", mall: "네이버" },
+};
+
+// ---- 네이버 쇼핑 커넥트 참여 상품 (오늘 가격 빠진 상품 1~5위) ----
+// 발급된 제휘 링크를 그대로 넣으면 카드·순위·클릭 추적이 함께 연결됩니다.
+// 상품이 바뀌면 이 배열만 교체하세요. (비어 있으면 자동 선정 상품으로 돌아갑니다)
+const NAVER_CONNECT_DROPS = [
+  {
+    id: "nc-glorious-modelo2", cat: "pc", rank: 1, brand: "글로리어스",
+    title: "글로리어스 MODEL O 2 8K PRO 무선 게이밍 마우스 (화이트)",
+    now: 79000, orig: 189000, mall: "글로리어스 코리아",
+    link: "https://naver.me/5eDoOoJW", thumb: "img/drops/1.jpg"
+  },
+  {
+    id: "nc-logitech-g304", cat: "pc", rank: 2, brand: "로지텍",
+    title: "로지텍코리아 공식 G304 LIGHTSPEED 게이밍 마우스 블랙",
+    now: 35900, orig: 59900, mall: "로지텍공식스토어",
+    link: "https://naver.me/5yh1kCmZ", thumb: "img/drops/2.jpg"
+  },
+  {
+    id: "nc-leto-jjanggu", cat: "figure", rank: 3, brand: "레토",
+    title: "레토 짱구 피규어 동물탈 세트 2탄 (6종)",
+    now: 25900, orig: 39900, mall: "레토",
+    link: "https://naver.me/5zUyH997", thumb: "img/drops/3.jpg"
+  },
+  {
+    id: "nc-lego-40426", cat: "lego", rank: 4, brand: "LEGO",
+    title: "LEGO 40426 크리스마스 리스 트리 문 장식",
+    now: 89900, orig: 0, mall: "무엇이든 물어보샵",
+    link: "https://naver.me/5B0l5ogU", thumb: "img/drops/4.jpg"
+  },
+  {
+    id: "nc-popmart-kimetsu", cat: "figure", rank: 5, brand: "팝마트",
+    title: "[팝마트] 귀멸의 칼날 배틀 시리즈 랜덤피규어",
+    now: 17000, orig: 0, mall: "팝마트코리아 공식 스토어",
+    link: "https://naver.me/xwo12Ax1", thumb: "img/drops/5.jpg"
+  }
+];
+function connectLinkOf(id) {
+  const v = NAVER_CONNECT_LINKS[String(id)];
+  if (!v) return "";
+  const link = typeof v === "string" ? v : (v.link || v.url || "");
+  return /^https?:\/\//i.test(link) ? link : "";
+}
+// 카드·알림함·상세가 함께 쓰는 '지금 사러 갈 곳' — 네이버 커넥트 > 배송비 포함 최저가 몰 제휘 링크
+function dropBuyTarget(it) {
+  const item = it || {};
+  const naver = connectLinkOf(item.id);
+  if (naver) return { url: naver, mall: "네이버", naver: true, total: Number(item.now) || 0 };
+  const t = cardBuyTarget(item);
+  const malls = Array.isArray(item.malls) ? item.malls.filter(m => m && m.url && Number(m.price) > 0) : [];
+  const best = malls.length ? mallSortByTotal(malls)[0] : null;
+  return {
+    url: t && t.url ? t.url : "",
+    mall: (t && t.name) || (best && best.name) || "",
+    naver: false,
+    total: best ? (Number(best.price) || 0) + mallFee(best.delivery) : (Number(item.now) || 0)
+  };
+}
+
+// 오늘 가격 빠진 상품 선정: 할인폭 + 가격대 + 카테고리 가중으로 점수를 매기고,
+// 3~10만원대 꿀딜(레고·키보드·마우스·카드·피규어)이 최소 3개까지는 섞이게 한다.
+const TOPDROP_MID_CATS = { lego: 1, figure: 1, card: 1, pc: 1 };
+function todayDropScore(it) {
+  const now = Number(it.now) || 0;
+  const pct = discountInfo(it).pct;
+  let s = Math.min(pct, 60) * 1.5;
+  s += priceBandBonus(now);
+  if (TOPDROP_MID_CATS[it.cat]) s += 8;
+  if (it.hot) s += 6;
+  s += Math.min(Math.max(popRank(it), 0), 90) * 0.18;
+  return s;
+}
+function pickTodayDrops(limit) {
+  const n = Math.max(1, Number(limit) || 5);
+  const rows = ITEMS
+    .filter(it => it && it.id && Number(it.now) > 0)
+    .map(it => ({ it, now: Number(it.now) || 0, score: todayDropScore(it) }))
+    .sort((a, b) => b.score - a.score);
+  const picked = [];
+  // 1) 3~10만원대 꿀딜을 먼저 최대 3개 확보
+  rows.filter(r => isSweetPrice(r.now)).slice(0, Math.min(3, n)).forEach(r => picked.push(r));
+  // 2) 남은 자리는 점수 순으로 채움
+  for (const r of rows) {
+    if (picked.length >= n) break;
+    if (picked.indexOf(r) === -1) picked.push(r);
+  }
+  return picked.sort((a, b) => b.score - a.score).slice(0, n).map(r => r.it);
+}
+
+function ncDropCardHtml(d, idx) {
+  const now = Number(d.now) || 0;
+  const orig = Number(d.orig) || 0;
+  const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
+  const mall = d.mall || "네이버 쇼핑커넥트";
+  return `
+    <a class="top3-card nc" href="${esc(d.link)}" target="_blank" rel="noopener sponsored"
+      data-cta="today_drop" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
+      aria-label="${esc(d.title)} — 네이버 제휴 최저가로 이동">
+      <span class="top3-rank">${idx + 1}위</span>
+      <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" /></div>
+      <div class="top3-meta">
+        <div class="top3-name">${esc(d.title)}</div>
+        <div class="top3-price">
+          ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : ""}
+          <span class="top3-now">${fmt(now)}</span>
+        </div>
+        <div class="top3-foot">
+          <span class="top3-mall">${esc(mall)}</span>
+          <span class="top3-go">사러가기${icon("arrowRight", 11)}</span>
+        </div>
+      </div>
+    </a>`;
+}
+
 function renderTop3() {
-  const top3 = [...ITEMS]
-    .map(it => ({ it, pct: discountInfo(it).pct }))
-    .sort((a, b) => (b.pct - a.pct) || (popRank(b.it) - popRank(a.it)))
-    .slice(0, 3)
-    .map(x => x.it);
-  document.getElementById("top3Rail").innerHTML = top3.map((it, idx) => {
+  const rail = document.getElementById("top3Rail");
+  if (!rail) return;
+  const note = document.getElementById("todayDropsNote");
+  // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
+  if (NAVER_CONNECT_DROPS.length) {
+    rail.innerHTML = NAVER_CONNECT_DROPS.slice(0, TODAY_DROPS_LIMIT).map(ncDropCardHtml).join("");
+    if (note) note.hidden = false;
+    return;
+  }
+  if (note) note.hidden = true;
+  const top = pickTodayDrops(TODAY_DROPS_LIMIT);
+  rail.innerHTML = top.map((it, idx) => {
     const pct = discountInfo(it).pct;
+    const buy = dropBuyTarget(it);
+    const mall = buy.naver ? "네이버" : (buy.mall || "최저가");
+    const hasGo = /^https?:/i.test(buy.url || "");
     return `
-      <button class="top3-card" type="button" onclick="openDetail('${it.id}')">
+      <div class="top3-card" role="button" tabindex="0" data-rank="${idx + 1}" data-item-id="${esc(it.id)}" data-naver-connect="${buy.naver ? 1 : 0}"
+        onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
         <span class="top3-rank">${idx + 1}위</span>
         ${makeThumb(it, true)}
         <div class="top3-meta">
-          <div class="top3-name">${it.title}</div>
+          <div class="top3-name">${esc(it.title)}</div>
           <div class="top3-price">
-            <span class="top3-pct">${pct}%</span>
+            ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : ""}
             <span class="top3-now">${fmt(it.now)}</span>
           </div>
+          <div class="top3-foot">
+            <span class="top3-mall">${esc(mall)}</span>
+            ${hasGo ? `<a class="top3-go" href="${esc(buy.url)}" target="_blank" rel="noopener sponsored"
+              data-track-product="${esc(it.title)}" data-track-mall="${esc(mall)}" data-cta="today_drop"
+              onclick="event.stopPropagation()">최저가${icon("arrowRight", 11)}</a>` : ""}
+          </div>
         </div>
-      </button>
+      </div>
     `;
   }).join("");
 }
@@ -5734,6 +6115,14 @@ function usedMatchCandidates(entry) {
     by[x.platform].push(x);
   }
   for (const p of Object.keys(by)) by[p].sort((a, b) => a.price - b.price);
+  // 카드 본문에 보이는 대표 매물의 플랫폼은 같은 가격을 보여 준다.
+  // (다른 동일상품 매물이 더 싸도, 카드 가격과 시세 칸이 어깋나지 않게 대표 매물을 기준으로 사용)
+  const own = by[rep.platform];
+  if (own && own.length) {
+    const i = own.findIndex(x => x.id === rep.id);
+    if (i > 0) own.splice(i, 1);
+    if (i !== 0) own.unshift(rep);
+  }
   return by;
 }
 
@@ -5746,6 +6135,37 @@ function usedPlatformCount(entry) {
   const n = usedPlatformPicks(entry).filter(p => p.item).length;
   entry._cmpN = n;
   return n;
+}
+
+// 예약금·미끼 매물 보정: 같은 검색 안에서 시세 중앙값보다 터무니없이 싼 고가 품목은
+// 목록에서 빼거나 뒤로 내린다. (예: RTX 5080 10,000원 = 예약금·미끼 매물)
+const USED_HIGH_VALUE_RE = /그래픽카드|지포스|rtx|gtx|라데온|라이젠|스레드리퍼|맥북|아이패드|갤럭시\s*탭|스위치|플스|ps5|아이폰|레고|핫토이|건담|피규어|모니터|oled|에어팟|미러리스|카메라/i;
+function usedBaitAdjust(list) {
+  const items = Array.isArray(list) ? list : [];
+  if (items.length < 4) return items;
+  // 같은 종류(그래픽카드·레고·게임기…) 안에서 시세를 비교한다.
+  const buckets = new Map();
+  for (const x of items) {
+    const cls = usedClass(x);
+    if (!buckets.has(cls)) buckets.set(cls, []);
+    buckets.get(cls).push(x);
+  }
+  const drop = new Set();
+  const demote = new Set();
+  for (const [, group] of buckets) {
+    const prices = group.map(x => Number(x.price) || 0).filter(p => p >= 3000).sort((a, b) => a - b);
+    if (prices.length < 3) continue;
+    const med = usedMedian(prices);
+    if (!med || med < 30000) continue;
+    for (const x of group) {
+      const p = Number(x.price) || 0;
+      if (!USED_HIGH_VALUE_RE.test(String(x.title || ""))) continue;
+      if (p < med * 0.08) drop.add(x);           // 예약금·미끼 가격 → 제외
+      else if (p < med * 0.22) demote.add(x);    // 의심 → 후순위
+    }
+  }
+  if (!drop.size && !demote.size) return items;
+  return items.filter(x => !drop.has(x) && !demote.has(x)).concat(items.filter(x => demote.has(x)));
 }
 
 function usedTrimPrices(list) {
@@ -5882,7 +6302,7 @@ function renderUsed() {
     list.innerHTML = usedSkeletonHtml();
     return;
   }
-  const arr = USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform);
+  const arr = usedBaitAdjust(USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform));
   const built = buildUsedGroups(arr);
   let entries = built.groups.map(g => ({ group: g, rep: g.rep, _cmpN: new Set(g.items.map(x => x.platform)).size }));
   for (const x of arr) if (!built.taken.has(x.id)) entries.push({ group: null, rep: x, _cmpN: 1 });
@@ -6256,6 +6676,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
       const digits = String(queries[0] || "").replace(/[^\d]/g, "");
       picked = digits ? clean.filter(x => String(x.title || "").replace(/[^\d]/g, "").includes(digits)) : clean;
     }
+    picked = usedBaitAdjust(picked);
     const out = [];
     const titles = new Set();
     for (const x of picked) {
@@ -6454,7 +6875,7 @@ function renderCartUI() {
           <div class="cart-item-price">${fmt(it.now)}${discountInfo(it).base === "orig" ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
         </div>
         <div class="cart-item-acts">
-          <a class="cart-link" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url))}" data-track-product="${esc(it.title)}" data-track-mall="장바구니" target="_blank" rel="noopener">구매</a>
+          <a class="cart-link" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url))}" data-track-product="${esc(it.title)}" data-track-mall="장바구니" data-cta="cart_buy" target="_blank" rel="noopener">구매</a>
           <button class="cart-del" type="button" onclick="toggleCart('${jsq(it.id)}')">삭제</button>
         </div>
       </div>
@@ -6528,7 +6949,7 @@ function mallRowHtml(m, idx) {
   const best = idx === 0;
   const ship = mallShipLabel(m.delivery);
   return `
-    <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" data-track-mall="${esc(m.name)}" target="_blank" rel="noopener">
+    <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" data-track-mall="${esc(m.name)}" data-cta="mall_row" target="_blank" rel="noopener">
       <span class="mall-meta">
         <span class="mall-name">${best ? icon("trophy", 13) : ""}${esc(m.name)}</span>
         <span class="mall-ship">${esc(ship)}</span>
@@ -6597,7 +7018,7 @@ function renderDetailMalls(malls, it) {
   headEl.textContent = `최저가 비교 · ${list.length}곳`;
   listEl.innerHTML = list.map(mallRowHtml).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
-  if (buyBtn) buyBtn.href = list[0].url;
+  if (buyBtn) buyBtn.href = toAffiliateUrl(list[0].name, list[0].url);
   // 실시간 몰 목록(배송비 포함)이 도착하면 카드·모달 상단가·'배송비 포함 실구매가'도 같은 값으로 맞춥니다.
   if (it) {
     it.malls = malls;
@@ -6615,6 +7036,7 @@ function renderDetailMalls(malls, it) {
       const totalEl = document.getElementById("detailBestTotal");
       if (totalEl) totalEl.textContent = fmt(bestTotal || nowV);
       updateCardPrice(it);
+      if (Number(localStorage.getItem("kd_target_" + it.id) || 0) > 0) renderAlertBadge();
     }
     const noteEl = document.getElementById("detailShipNote");
     if (noteEl) noteEl.innerHTML = shipNoteHtml(parseDelivery(best.delivery));
@@ -6723,13 +7145,13 @@ function renderAliOffers(data) {
     const kw = String(data.keyword || "").trim();
     if (!kw) return;
     const q = encodeURIComponent(kw.replace(/\s+/g, "-"));
-    listEl.innerHTML = `<a class="ali-row" href="${esc(toAffiliateUrl("", `https://ko.aliexpress.com/w/wholesale-${q}.html`))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스"><span class="ali-meta"><span class="ali-title">알리익스프레스에서 '${esc(kw)}' 찾기</span><span class="ali-sub">해외직구 · 상품가 기준</span></span><strong>${icon("arrowRight", 15)}</strong></a>`;
+    listEl.innerHTML = `<a class="ali-row" href="${esc(toAffiliateUrl("", `https://ko.aliexpress.com/w/wholesale-${q}.html`))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스" data-cta="ali_row"><span class="ali-meta"><span class="ali-title">알리익스프레스에서 '${esc(kw)}' 찾기</span><span class="ali-sub">해외직구 · 상품가 기준</span></span><strong>${icon("arrowRight", 15)}</strong></a>`;
     wrap.hidden = false;
     return;
   }
   headEl.textContent = data.match === "category" ? "같은 카테고리 인기" : "상품가 기준";
   listEl.innerHTML = items.map((a) => `
-    <a class="ali-row" href="${esc(aliItemUrl(a))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스">
+    <a class="ali-row" href="${esc(aliItemUrl(a))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스" data-cta="ali_row">
       ${a.thumb ? `<img class="ali-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" decoding="async" />` : ""}
       <span class="ali-meta">
         <span class="ali-title">${esc(String(a.title || "").slice(0, 72))}</span>
@@ -6889,7 +7311,7 @@ window.openDetail = function (id) {
     </div>
 
     <div class="detail-cta">
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" data-track-product="${esc(it.title)}" data-track-mall="최저가 바로가기" target="_blank" rel="noopener"><span>최저가 바로 사러가기</span>${icon("arrowRight", 18)}</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(dropBuyTarget(it).url || toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(dropBuyTarget(it).mall || "최저가 바로가기")}" data-cta="detail_buy" target="_blank" rel="noopener sponsored"><span>최저가 바로 사러가기</span>${icon("arrowRight", 18)}</a>
       <div class="detail-actions">
         <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
@@ -6995,7 +7417,7 @@ window.openCompareModal = function() {
     </table>
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button class="btn" style="flex:0 0 auto;" onclick="clearCompare()">초기화</button>
-      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", cheaper.sourceUrl || cheaper.url))}" data-track-product="${esc(cheaper.title)}" data-track-mall="비교 구매" target="_blank" rel="noopener">${esc("더 싼 " + (cheaper.id === a.id ? "A" : "B"))} 상품 구매 ${icon("arrowRight", 15)}</a>
+      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", cheaper.sourceUrl || cheaper.url))}" data-track-product="${esc(cheaper.title)}" data-track-mall="비교 구매" data-cta="compare_buy" target="_blank" rel="noopener">${esc("더 싼 " + (cheaper.id === a.id ? "A" : "B"))} 상품 구매 ${icon("arrowRight", 15)}</a>
     </div>`;
   document.getElementById("cmpModal").classList.add("open");
 };
@@ -7063,7 +7485,7 @@ function adCardHtml() {
       <div class="ad-brand">쿠팡 파트너스 · ${esc(String(ad.catLabel || "키덜트 특가").split(" · ")[0])}</div>
       <h3 class="card-title">${esc(ad.title)}</h3>
       <div class="card-price"><span class="now">${fmt(ad.now)}</span></div>
-      <a class="ad-cta" href="${esc(url)}" target="_blank" rel="noopener sponsored" data-track-mall="AD">더 알아보기 ›</a>
+      <a class="ad-cta" href="${esc(url)}" target="_blank" rel="noopener sponsored" data-track-mall="AD" data-cta="ad_card">더 알아보기 ›</a>
       <div class="ad-note">쿠팡 파트너스 활동의 일환으로 수수료를 제공받습니다.</div>
     </div>
   </article>`;
@@ -7078,13 +7500,14 @@ function cardBuyTarget(it) {
   return { url: toAffiliateUrl("", it.sourceUrl || it.url || "#"), name: "", delivery: "" };
 }
 
-// 카드 하단 혜택 포인트: 확인된 배송 조건만 표기하고, 모르면 '배송비 포함'으로 중립 표기
+// 카드 하단 배송 한 줄: 확인된 배송 조건만 표기하고, 모르면 아무 문구도 쓰지 않는다.
+// (예전에는 '배송비 미확인'을 회색으로 찍어 신뢰감을 떨어뜨렸다. 미확인·무료·금액 모두 여기서 결정)
 function shipPoint(it) {
   const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && Number(m.price) > 0) : [];
-  if (!malls.length) return { text: "배송비 미확인", kind: "plain" };
+  if (!malls.length) return { text: "", kind: "unknown" };
   const best = mallSortByTotal(malls)[0];
   const d = parseDelivery(best.delivery);
-  if (!d.known) return { text: "배송비 미확인", kind: "plain" };
+  if (!d.known) return { text: "", kind: "unknown" };
   // 카드 가격이 '배송비 포함 총액'임을 알 수 있게 표기합니다.
   if (d.fee > 0) return { text: `배송비 ${d.fee.toLocaleString("ko-KR")}원 포함`, kind: "plain" };
   if (d.conditional) return { text: "조건부 무료", kind: "plain" };
@@ -7133,7 +7556,12 @@ function updateCardPrice(it) {
     const nowEl = card.querySelector(".card-price .now");
     if (nowEl && price) nowEl.textContent = fmt(price);
     const shipEl = card.querySelector(".card-ship");
-    if (shipEl && !shipEl.classList.contains("hit")) shipEl.textContent = ship.text;
+    if (shipEl && !shipEl.classList.contains("hit")) {
+      shipEl.textContent = ship.text;
+      shipEl.classList.toggle("dim", !ship.text);
+      if (ship.text) shipEl.removeAttribute("aria-hidden");
+      else shipEl.setAttribute("aria-hidden", "true");
+    }
   });
 }
 
@@ -7165,12 +7593,20 @@ function cardHtml(it, idx) {
   const ship = shipPoint(it);
   const brand = cardBrandOf(it);
   const hasOrig = plausible && orig > now;
-  // 사진 아래 한 줄: 목표가 달성 > 배송 안내 (가격 위치는 상세 모달에서 보여 줍니다)
-  const sub = hit
-    ? `<div class="card-ship hit">목표가 달성</div>`
-    : ship.kind === "plain" && ship.text === "배송비 포함"
-      ? `<div class="card-ship dim" aria-hidden="true">&nbsp;</div>`
-      : `<div class="card-ship">${esc(ship.text)}</div>`;
+  const buy = dropBuyTarget(it);
+  const buyMall = buy.naver ? "네이버" : (buy.mall || "최저가");
+  const hasGo = /^https?:/i.test(buy.url || "");
+  // 사진 아래 한 줄: 목표가 달성 > 확인된 배송 안내(미확인은 빈칸) + 최저가 직행 링크
+  const sub = `
+    <div class="card-foot">
+      ${hit
+        ? `<div class="card-ship hit">목표가 달성</div>`
+        : `<div class="card-ship${ship.text ? "" : " dim"}"${ship.text ? "" : ' aria-hidden="true"'}>${esc(ship.text)}</div>`}
+      ${hasGo ? `<a class="card-go" href="${esc(buy.url)}" target="_blank" rel="noopener sponsored"
+        data-track-product="${esc(it.title)}" data-track-mall="${esc(buyMall)}" data-cta="card_buy"
+        aria-label="${esc(it.title)} 최저가로 바로 사러가기"
+        onclick="event.stopPropagation()">최저가${icon("arrowRight", 10)}</a>` : ""}
+    </div>`;
   return `
     <article class="card prod-card${hit ? " target-hit" : ""}" data-item-id="${esc(it.id)}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
       <div class="card-img">
@@ -7359,6 +7795,21 @@ function render() {
     }
     combined = deduped;
   }
+  // 인기순 기본 화면은 새로고침마다 상위 풀이 랜덤하게 섞입니다.
+  // (낮은가격·높은가격·할인율은 숫자 순서를 그대로 유지)
+  if ((sortMode === "default" || sortMode === "pop") && !q && combined.length > 2) {
+    const base = combined.slice(0, POP_SHUFFLE_POOL);
+    const baseIds = new Set(base.map(x => x.id));
+    // 3~10만원대 꿀딜은 인기 점수가 낮아도 풀에 함께 넣어 상단에 섞이게 한다.
+    const sweet = combined.filter(x => isSweetPrice(x.now) && !baseIds.has(x.id)).slice(0, 6);
+    const pool = base.concat(sweet);
+    const poolIds = new Set(pool.map(x => x.id));
+    const head = pool
+      .map((it, i) => ({ it, i, r: popShuffleKey(it) }))
+      .sort((a, b) => (a.r - b.r) || (a.i - b.i))
+      .map(x => x.it);
+    combined = head.concat(combined.filter(x => !poolIds.has(x.id)));
+  }
   filtered = combined;
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
@@ -7422,6 +7873,7 @@ function render() {
   renderCartUI();
   renderCmpBtn();
   renderNavBadges();
+  renderAlertBadge();
   const favCountEl = document.getElementById("favCount");
   if (favCountEl) favCountEl.textContent = countLocal("kd_fav_");
 }
@@ -7540,7 +7992,19 @@ window.applyTargetInput = function(id) {
   openDetail(id);
 };
 
-function renderAlertUI() {
+// 현재가: 몰 목록의 '배송비 포함 실구매가'를 우선 쓰고, 카드에 보이는 값과 다르면 카드 값을 따른다.
+function currentTotalOf(it) {
+  if (!it) return 0;
+  const now = Number(it.now) || 0;
+  const info = mallPriceInfo(it);
+  if (info && info.bestTotal > 0) {
+    if (!now) return info.bestTotal;
+    if (info.bestTotal <= now * 1.2 && info.bestTotal >= now * 0.8) return info.bestTotal;
+  }
+  return now;
+}
+
+function alertEntries() {
   const entries = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -7549,34 +8013,78 @@ function renderAlertUI() {
     const val = Number(localStorage.getItem(k) || 0);
     if (!val) continue;
     const it = findItem(id);
-    entries.push({ id, val, it });
+    const now = currentTotalOf(it);
+    entries.push({ id, val, it, now, hit: !!it && now > 0 && now <= val });
   }
+  // 도달한 항목을 위로, 그다음 목표가에 가까운 순서
+  entries.sort((a, b) => (b.hit - a.hit) || ((a.now - a.val) - (b.now - b.val)));
+  return entries;
+}
+
+function renderAlertBadge() {
+  const entries = alertEntries();
+  const hits = entries.filter(e => e.hit).length;
   const btn = document.getElementById("alertHeadBtn");
   if (btn) {
-    btn.innerHTML = `${icon("bell", 17)}<span class="cmp-num" id="alertCount">${entries.length}</span>`;
-    btn.classList.toggle("on", entries.length > 0);
+    btn.innerHTML = `${icon("bell", 17)}<span class="cmp-num" id="alertCount">${hits}</span>`;
+    btn.classList.toggle("on", hits > 0);
+    btn.setAttribute("aria-label", hits > 0 ? `목표가에 도달한 상품 ${hits}개` : "내 목표가 알림함");
+    btn.title = entries.length ? `목표가 알림 ${entries.length}개 · 도달 ${hits}개` : "내 목표가 알림함";
   }
+  return entries;
+}
+
+function alertRowHtml({ id, val, it, now, hit }) {
+  if (!it) {
+    return `
+      <div class="alert-row">
+        <div class="alert-main">
+          <div class="alert-text">
+            <div class="alert-title">상품 #${esc(id)}</div>
+            <div class="alert-line"><span class="gap">목표</span><b>${fmt(val)}</b></div>
+          </div>
+        </div>
+        <div class="alert-acts">
+          <button class="alert-rm2" type="button" onclick="setTarget('${jsq(id)}', '')">해제</button>
+        </div>
+      </div>`;
+  }
+  const buy = dropBuyTarget(it);
+  const mall = buy.naver ? "네이버" : (buy.mall || "최저가");
+  const hasGo = /^https?:/i.test(buy.url || "");
+  const fillPct = val > 0 ? Math.min(100, Math.round((val / Math.max(now, 1)) * 100)) : 0;
+  const line = hit
+    ? `<div class="alert-line"><span class="gap">현재</span><b class="now">${fmt(now)}</b><span class="gap">· 목표</span><b>${fmt(val)}</b></div>`
+    : `<div class="alert-line"><span class="gap">현재</span><b class="now">${fmt(now)}</b><span class="gap">· 목표</span><b>${fmt(val)}</b><span class="gap">· ${fmt(Math.max(0, now - val))} 남음</span></div>`;
+  return `
+    <div class="alert-row${hit ? " hit" : ""}" data-item-id="${esc(id)}" data-fill="${fillPct}">
+      <div class="alert-main" onclick="document.getElementById('alertModal').classList.remove('open');openDetail('${jsq(id)}')">
+        <div class="alert-text">
+          <div class="alert-title">${esc(it.title)}</div>
+          ${line}
+        </div>
+        ${hit ? `<span class="alert-hit-chip">도달</span>` : ""}
+      </div>
+      <div class="alert-acts">
+        ${hasGo ? `<a class="alert-buy${hit ? " hot" : ""}" href="${esc(buy.url)}" target="_blank" rel="noopener sponsored"
+          data-track-product="${esc(it.title)}" data-track-mall="${esc(mall)}" data-cta="alarm_buy"
+          onclick="event.stopPropagation();document.getElementById('alertModal').classList.remove('open')">최저가로 바로 사러가기${icon("arrowRight", 14)}</a>` : `<span class="alert-buy" style="opacity:.5;">최저가 링크 확인 중</span>`}
+        <button class="alert-rm2" type="button" onclick="event.stopPropagation();setTarget('${jsq(id)}', '')">해제</button>
+      </div>
+    </div>`;
+}
+
+function renderAlertUI() {
+  const entries = renderAlertBadge();
   const listEl = document.getElementById("alertList");
   if (!listEl) return;
   if (!entries.length) {
     listEl.innerHTML = `<div style="text-align:center;color:var(--muted);padding:26px 0;font-size:13px;">설정하신 목표가 알림이 없습니다.<br/>상품 상세에서 -5%, -10% 버튼을 눌러 보세요.</div>`;
     return;
   }
-  listEl.innerHTML = entries.map(({ id, val, it }) => {
-    if (!it) {
-      return `<div class="cart-item"><div><strong>상품 #${id}</strong><div class="cart-item-price">목표가 ${fmt(val)}</div></div><button class="cart-rm" onclick="setTarget('${id}', '')">해제</button></div>`;
-    }
-    const hit = it.now <= val;
-    return `
-      <div class="cart-item">
-        <div style="min-width:0;flex:1;">
-          <div style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${it.title}</div>
-          <div class="cart-item-price">현재 ${fmt(it.now)} · 목표 ${fmt(val)} ${hit ? '<span style="color:var(--green);margin-left:4px;font-weight:800;">도달</span>' : `(${fmt(it.now - val)} 남음)`}</div>
-        </div>
-        <button class="cart-rm" onclick="setTarget('${id}', '')">해제</button>
-      </div>
-    `;
-  }).join("");
+  const hits = entries.filter(e => e.hit).length;
+  const sum = `<div class="alert-sum"><span>목표가 알림 <b>${entries.length}</b>개</span><span>${hits ? `도달 <b>${hits}</b>개` : "아직 도달 전"}</span></div>`;
+  listEl.innerHTML = sum + entries.map(alertRowHtml).join("");
 }
 
 window.setTarget = function(id, val) {
@@ -7803,8 +8311,14 @@ function updateChipsHint() {
   if (!el || !wrap) return;
   const remain = el.scrollWidth - el.clientWidth - Math.max(0, el.scrollLeft);
   wrap.classList.toggle("more", remain > 8);
+  el.classList.toggle("left-fade", el.scrollLeft > 4);
 }
 document.getElementById("chips").addEventListener("scroll", updateChipsHint, { passive: true });
+// 중분류·소분류 알약 줄도 스크롤 상태에 따라 왼쪽 페이드를 켠다.
+["subchips", "subsubchips"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("scroll", () => el.classList.toggle("left-fade", el.scrollLeft > 4), { passive: true });
+});
 document.getElementById("chipsMore").addEventListener("click", () => {
   const el = document.getElementById("chips");
   el.scrollBy({ left: Math.max(140, Math.round(el.clientWidth * 0.72)), behavior: "smooth" });
