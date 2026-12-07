@@ -10,6 +10,7 @@
 //   스냅샷에 없는 상품만 실시간 조회합니다.
 // - 레고·피규어 호환/비정품(조립 블록, MOC, 넨도로이드 카피 등)은 _ali.js 필터에서 전부 제외합니다.
 import { toAliExpressUrl } from "./_affiliate.js";
+import { harden, methodAllowed, cleanText, intIn, publicError } from "./_security.js";
 import { parseAliSearchHtml, filterAliItems, dedupeAliItems, isAliBlocked, aliQueryFromTitle, aliCategoryFor, ALI_CAT_QUERY } from "./_ali.js";
 import { ALI_SNAPSHOT } from "./ali-data.js";
 
@@ -89,14 +90,12 @@ async function fetchAliLive(keyword, timeoutMs = 5000) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(200).end();
+  harden(res);
+  if (!methodAllowed(req, res, ["GET"])) return;
 
-  const title = String((req.query && req.query.q) || "").trim().slice(0, 160);
-  const cat = String((req.query && req.query.cat) || "").trim();
-  const limit = Math.max(1, Math.min(Number((req.query && req.query.limit) || 3) || 3, 6));
+  const title = cleanText((req.query && req.query.q), 80);
+  const cat = cleanText((req.query && req.query.cat), 20);
+  const limit = intIn((req.query && req.query.limit), 1, 6, 3);
   if (!title) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
 
   // 레고·피규어 호환/비정품 상품명은 알리에서도 찾지 않습니다(사이트 정책).

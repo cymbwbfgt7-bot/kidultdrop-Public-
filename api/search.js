@@ -1,5 +1,6 @@
 import { toAffiliateUrl } from "./_affiliate.js";
 import { searchMalls } from "./malls.js";
+import { harden, methodAllowed, cleanText, intIn, oneOf, publicError } from "./_security.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -479,14 +480,12 @@ function isKnockoff(title) {
 const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잠망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(200).end();
+  harden(res);
+  if (!methodAllowed(req, res, ["GET"])) return;
 
-  const q = String(req.query?.q || "").trim().slice(0, 80);
-  const page = Math.max(1, parseInt(req.query?.page || "1", 10) || 1);
-  const cat = String(req.query?.cat || "");
+  const q = cleanText(req.query?.q, 80);
+  const page = intIn(req.query?.page, 1, 20, 1);
+  const cat = oneOf(String(req.query?.cat || ""), ["lego", "pc", "tablet", "tv", "game", "figure", "card", "decor"], "");
   if (!q) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
 
   const explicitFigureWord = /피규어|넨도로이드|프라모델|건프라|핫토이|피그마|아트토이/.test(q);
@@ -509,7 +508,7 @@ export default async function handler(req, res) {
           results[key] = items;
         })
         .catch((err) => {
-          sources[key] = { ok: false, count: 0, error: String(err?.message || err).slice(0, 100) };
+          sources[key] = { ok: false, count: 0, error: publicError(err) };
           results[key] = [];
         })
     );

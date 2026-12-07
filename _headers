@@ -1,0 +1,24 @@
+# Cloudflare Pages 보안 헤더
+# - 페이지(HTML/정적 자산) 전역 보안 헤더와 CSP
+# - CSP는 현재 쓰는 스크립트·폰트·Supabase·애드센스·외부 상품 이미지가 깨지지 않도록 허용 목록으로 맞춰져 있습니다.
+#   (외부 상품 사진은 판매처 CDN이 제각각이라 img-src 는 https: 전체를 허용합니다.)
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Permitted-Cross-Domain-Policies: none
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.adtrafficquality.google https://www.google.com https://www.gstatic.com https://adservice.google.com https://fundingchoicesmessages.google.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com https://unpkg.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.supabase.co https://kidultdrop-kr-lake.vercel.app https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' blob:
+
+# API 응답: HTML로 해석되지 않게 하고, 캐시·리퍼러를 막습니다.
+/api/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
+# 서비스 워커가 HTML로 캐시되지 않게 합니다.
+/sw.js
+  Content-Type: application/javascript; charset=utf-8

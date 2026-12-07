@@ -1,4 +1,5 @@
 import { toAffiliateUrl, merchantSlugForName, toCoupangUrl, toAliExpressUrl } from "./_affiliate.js";
+import { harden, methodAllowed, publicError } from "./_security.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -86,12 +87,10 @@ function median(nums) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(200).end();
+  harden(res);
+  if (!methodAllowed(req, res, ["GET"])) return;
 
-  const sku = String(req.query?.sku || "").replace(/[^0-9]/g, "");
+  const sku = String(req.query?.sku || "").replace(/[^0-9]/g, "").slice(0, 12);
   if (!sku) return res.status(400).json({ ok: false, error: "missing_sku", malls: [] });
 
   try {
@@ -177,6 +176,6 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
     return res.status(200).json({ ok: true, sku, description, malls, sourceUrl: target });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err?.message || "detail_failed", malls: [] });
+    return res.status(500).json({ ok: false, error: publicError(err), malls: [] });
   }
 }

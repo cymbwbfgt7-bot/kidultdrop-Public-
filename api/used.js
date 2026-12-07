@@ -3,6 +3,7 @@
 // - 중고나라: 공개 검색 HTML 의 상품 카드
 // - 번개장터: 공개 검색 JSON API (api.bunjang.co.kr/api/search/v8/pw/product/specs/keyword)
 // 특정 플랫폼이 응답하지 않으면 가짜 데이터를 만들지 않고 platforms 상태로 정직하게 알립니다.
+import { harden, methodAllowed, cleanText, publicError } from "./_security.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -163,12 +164,10 @@ async function fromBunjang(q) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(200).end();
+  harden(res);
+  if (!methodAllowed(req, res, ["GET"])) return;
 
-  const q = String((req.query && req.query.q) || "").trim().slice(0, 60);
+  const q = cleanText(req.query && req.query.q, 60);
   if (!q) {
     return res.status(400).json({ ok: false, error: "missing_query", items: [], platforms: {} });
   }
@@ -189,7 +188,7 @@ export default async function handler(req, res) {
       platforms[key] = { ok: true, count: r.value.items.length };
     } else {
       const err = r.status === "rejected" ? String((r.reason && r.reason.message) || r.reason) : "empty";
-      platforms[key] = { ok: false, count: 0, error: err.slice(0, 120) };
+      platforms[key] = { ok: false, count: 0, error: err === "empty" ? "empty" : publicError(r.reason) };
     }
   });
 

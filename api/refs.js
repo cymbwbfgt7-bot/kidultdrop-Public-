@@ -2,6 +2,7 @@
 // 카드 겉면 할인율이 최고가(단종·웃돈 호가) 기준으로 부풀려지던 문제를 고치기 위해,
 // 가격비교처 상품 페이지에 있는 판매처별 가격을 읽어 중앙값을 계산합니다.
 // (할인율은 이 중앙값을 기준가로 쓰고, 값이 없으면 정가·최고가를 보수적으로만 씁니다.)
+import { harden, methodAllowed } from "./_security.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -69,16 +70,14 @@ function refFromHtml(html) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(200).end();
+  harden(res);
+  if (!methodAllowed(req, res, ["GET"])) return;
 
   const skus = Array.from(
     new Set(
       String(req.query?.skus || "")
         .split(",")
-        .map((s) => String(s).replace(/[^0-9]/g, ""))
+        .map((s) => String(s).replace(/[^0-9]/g, "").slice(0, 12))
         .filter(Boolean)
     )
   ).slice(0, MAX_SKUS);
