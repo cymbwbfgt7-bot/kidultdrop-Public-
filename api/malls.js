@@ -1177,8 +1177,13 @@ async function fetchMallHtml(mall, url, timeoutMs) {
         }
       }
       const left2 = timeoutMs - (Date.now() - started);
-      if (left2 < 800) throw err;
-      return fetchText(url, left2, mall.enc);
+      // 릴레이가 상태 코드를 돌려준 경우(relay_…)에는 직접 호출해도 429이므로 폴백하지 않고 원인을 남깁니다.
+      if (left2 < 800 || /^relay_/.test(msg)) throw err;
+      try {
+        return await fetchText(url, left2, mall.enc);
+      } catch (dirErr) {
+        throw new Error(`${msg}|direct_${String((dirErr && dirErr.message) || dirErr)}`);
+      }
     }
   }
   return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
