@@ -14407,6 +14407,17 @@ function kdMoreNote(text, kind) {
     ? `<span class="live-more-spin" aria-hidden="true"></span><span>${text}</span>`
     : `<span>${text}</span>`;
 }
+// 목록이 바닥에 닿아 있는데 화면 변화가 없어 Observer가 다시 안 불릴 때, 한 번 더 이어서 시도합니다.
+function kdKickIfAtBottom() {
+  setTimeout(function () {
+    try {
+      const s = document.getElementById("liveMoreSentinel");
+      if (!s) return;
+      const r = s.getBoundingClientRect();
+      if (r.top < (window.innerHeight || 0) + 520 && !loadingMore && KD_END_KEY !== kdFeedKey()) loadNextInfinite();
+    } catch (e) {}
+  }, 450);
+}
 function kdResetInfinite() {
   KD_END_KEY = "";
   usedMoreEmptyRuns = 0;
@@ -14449,7 +14460,7 @@ async function loadNextInfinite() {
     // 한 번 걸러졌다고 바로 끝내지 않습니다(다른 플랫폼·카테고리만 온 경우가 있음).
     // 연속 2회(검색어 6개) 새 매물이 없을 때만 진짜 끝으로 봅니다.
     usedMoreEmptyRuns += 1;
-    if (usedMoreEmptyRuns < 2) return;
+    if (usedMoreEmptyRuns < 2) { kdKickIfAtBottom(); return; }
     KD_END_KEY = feedKey;
     kdMoreNote("마지막 매물까지 다 봤어요", 0);
     renderUsed();
