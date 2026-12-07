@@ -18,13 +18,15 @@ import usedHandler from "../../api/used.js";
 import aliHandler from "../../api/ali.js";
 import refsHandler from "../../api/refs.js";
 import detailHandler from "../../api/detail.js";
+import overseasHandler from "../../api/overseas.js";
 
 const ROUTES = {
   "/api/search": searchHandler,
   "/api/used": usedHandler,
   "/api/ali": aliHandler,
   "/api/refs": refsHandler,
-  "/api/detail": detailHandler
+  "/api/detail": detailHandler,
+  "/api/overseas": overseasHandler
 };
 
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
@@ -63,6 +65,14 @@ const CACHE_RULES = {
     fresh: 600,
     stale: 1800,
     cc: "public, s-maxage=600, stale-while-revalidate=1800"
+  },
+  // 해외 직구 검증: 알리·아마존JP·이베이 3곳을 조회하므로 캐시가 중요합니다.
+  // 가격은 분 단위로 크게 안 바뀌므로 15분 신선 + 30분 SWR.
+  "/api/overseas": {
+    params: ["q", "domPrice", "cat"],
+    fresh: 900,
+    stale: 1800,
+    cc: "public, s-maxage=900, stale-while-revalidate=1800"
   }
 };
 
