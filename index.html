@@ -7214,6 +7214,16 @@ function discountInfo(it) {
 // '마스코트'의 '코트'가 아우터로 오인되어 인형·마스코트 매물이 전부 사라지던 문제 — 마스코트는 제외합니다.
 const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|(?:^|[^가-힣])코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
 
+// 레고 탭에 섞여 들어온 카드(포켓몬·파니니·PSA 등) 판별 — 몰 이름에 '레고'가 들어가도(보레고)
+// 상품이 카드면 레고 탭에서 뺍니다. 레고 탭 상품은 제목에 레고/블록/세트번호가 있어야 합니다.
+const CARD_TITLE_RE = /포켓몬\s*카드|파니니|panini|\bpsa\b|유희왕|원피스\s*카드|탑로더|탑\s*로더|슬리브|스포츠\s*카드|\btcg\b|부스터|카드게임|부스터팩|콘텐더스|옵틱|프리즘|스타디움\s*클럽/i;
+function isLegoTitle(title) {
+  const t = String(title || "");
+  if (!t) return false;
+  if (CARD_TITLE_RE.test(t) && !/레고|lego/i.test(t)) return false;
+  return /레고|lego|블록|brick|\b(?:10|21|40|60|70|75|76)\d{3}\b/i.test(t);
+}
+
 // 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
 const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|컬렉션\s*파일|파일\s*세트|도색|니퍼|퍼티|퍼즐|피규어|이치방\s*쿠지|제일복권|쿠지\s*피규어/i;
 // 카드 탭에서도 정상 상품으로 남기는 카드 용품(슬리브·탑로더·덱케이스·바인더) — CARD_NOISE_RE 의 예외
@@ -11018,6 +11028,7 @@ function render() {
     // 캐릭터·포켓몬·보태니컬·디즈니 쪽만 남깁니다('컴퓨터' 탭은 예외).
     if (!isFavView && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
     if (activeCat === "book" && !isBookItem(it)) return false;
+    if (activeCat === "lego" && !isLegoTitle(it.title)) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
@@ -11036,6 +11047,7 @@ function render() {
       if (isJunkAccessory(it)) return false;
       if (FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (activeCat === "book" && !isBookItem(it)) return false;
+      if (activeCat === "lego" && !isLegoTitle(it.title)) return false;
       // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
       if (activeCat === "card" && CARD_ACC_NOISE_RE.test(String(it.title || ""))) return false;
       if (activeCat === "card" && CARD_NOISE_RE.test(String(it.title || "")) && !CARD_ACC_OK_RE.test(String(it.title || ""))) return false;
@@ -11283,7 +11295,17 @@ function render() {
     const prevIds = new Set(prevPaint ? prevPaint.ids : []);
     const newParts = [];
     visibleItems.forEach((it, idx) => { if (!prevIds.has(it.id)) newParts.push(cardHtml(it, idx)); });
-    if (newParts.length) kdListAppend(list, newParts);
+    if (newParts.length) {
+      // 한 번에 붙입니다(프레임 분할 중 다른 렌더가 끼어들어 카드가 사라지는 문제 방지).
+      try {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = newParts.join("");
+        const frag = document.createDocumentFragment();
+        while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+        list.appendChild(frag);
+        kdImgSweep(list);
+      } catch (eAp) {}
+    }
     window.__kdPaint = { key: paintKey, ids: idsNow };
   } else if (!skelOnly && isPrefix && splitAt >= 0 && !window.__kdPaintBusy) {
     kdListAppend(list, cardParts.slice(splitAt));
@@ -13536,6 +13558,8 @@ let kdApiActive = 0;
 const kdApiHi = [];
 const kdApiLo = [];
 const KD_API_MAX = 2;
+// 화면 전환이 생기면 대기 중인 프리페치(낮은 우선순위)는 버려 새 탭 요청이 바로 나가게 합니다.
+function kdApiDropLow() { try { kdApiLo.length = 0; kdApiMem = kdApiMem; } catch (e) {} }
 function kdApiPump() {
   while (kdApiActive < KD_API_MAX) {
     const job = kdApiHi.length ? kdApiHi.shift() : (kdApiLo.length ? kdApiLo.shift() : null);
@@ -13875,6 +13899,7 @@ function normalizeLiveItem(x, hint, ctx) {
 
 async function loadHomeMix() {
   const myToken = ++activeReqToken;
+  kdApiDropLow();
   const moreWrap = document.getElementById("liveMoreWrap");
   liveQuery = "";
   livePage = 1;
@@ -13930,6 +13955,7 @@ async function runLiveMultiSearch(queries, hint) {
     } catch (e) {}
   }
   const myToken = ++activeReqToken;
+  kdApiDropLow();
   const moreWrap = document.getElementById("liveMoreWrap");
   const cacheKey = "multi:" + list.join("|");
   liveQuery = list[0];
@@ -13990,6 +14016,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
     try { kdTrack("search", { q: String(q || "").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: hint ? "category" : "query" });
     } catch (e) {}
   }
+  if (page === 1) kdApiDropLow();
   const myToken = page === 1 ? ++activeReqToken : activeReqToken;
   const liveHint = hint || null;
   const moreWrap = document.getElementById("liveMoreWrap");
