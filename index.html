@@ -4355,9 +4355,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-price b { font-size: 14px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
   .kdc-price span { font-size: 10px; font-weight: 600; color: var(--muted); }
   .kdc-meta { margin-top: 3px; font-size: 10.5px; line-height: 1.4; font-weight: 600; color: var(--muted); }
-  .kdc-search { margin-top: 8px; width: 100%; height: 34px; border: 0; border-radius: 10px; background: var(--text); color: var(--bg); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
-  .kdc-search .ic { width: 13px; height: 13px; }
-  .kdc-search:active { transform: scale(0.985); }
   .kdcal-note { margin: 14px 2px 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
   .kdcal-note b { color: var(--text); }
 
@@ -4651,7 +4648,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdcal-list" id="kdCalList"></div>
     <div class="kdcal-note">
       <b>가격·일정은 각 브랜드 공식 발표 기준(2026-12-07 확인)</b>입니다. 일본 발매 상품은 국내 입고일·가격이 다를 수 있고,<br/>
-      예고 없이 변경·연기될 수 있습니다. ‘최저가 검색하기’를 누르면 같은 상품명으로 키덜트드롭 최저가를 바로 찾아드려요.
+      예고 없이 변경·연기될 수 있습니다.
     </div>
   </section>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
@@ -10389,7 +10386,6 @@ function kdCalCardHtml(it) {
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
       `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(it.note || "")}</span></div>` +
       `<div class="kdc-meta">${esc(it.where || "")}</div>` +
-      `<button type="button" class="kdc-search" data-cal-search="${esc(it.search || it.title)}">최저가 검색하기 ${icon("arrowRight", 13)}</button>` +
     `</div></article>`;
 }
 function kdCalRenderCats() {
@@ -10500,19 +10496,13 @@ window.kdCalSearch = function (q) {
   try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e2) {}
 };
 
-// 필터·최저가 검색 버튼은 한 번만 위임으로 묶습니다.
+// 카테고리 필터는 한 번만 위임으로 묶습니다.
 document.addEventListener("click", function (e) {
   var f = e.target.closest ? e.target.closest(".kdcal-f") : null;
   if (f) {
     window.__kdCalCat = f.getAttribute("data-calcat") || "all";
     kdCalRenderCats();
     kdCalRender();
-    return;
-  }
-  var s = e.target.closest ? e.target.closest(".kdc-search") : null;
-  if (s) {
-    e.preventDefault();
-    window.kdCalSearch(s.getAttribute("data-cal-search") || "");
   }
 });
 
