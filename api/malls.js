@@ -1,9 +1,13 @@
-// 신규 국내 전문몰 61곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
+// 신규 국내 전문몰 67곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
 // - 플랫폼 공통 파서 5종(고도몰·메이크샵·아임웹·퍼스트몰·영카트) + 특화 파서(팰콘샵·미르TCG·알라딘·교보문고·청혜도서·쇼피파이)
 // - 2026-12-07 추가: 쿠지·가챠·인형 전문몰 9곳(와쿠루·애니웨이·헬로수미코·쿠루마루·테디아일랜드·
 //   토이트론·토이랜드·명품인형토탈샵·애니메이트) — 검증 기록 work/kujiprobe/REPORT.md
 // - 2026-12-07 2차: 만화책(알라딘·교보문고·코믹존·오하요79·청혜도서), 캐릭터 인형(매니어리틀·익명상점·덕질),
 //   보드게임(게임아카이브·보드게임즈·데블다이스), TCG(리안TCG) — 검증 기록 work/brickdrop/.scratch
+// - 2026-12-07 3차(전 카테고리 재발굴): 게임투바이(게임 타이틀·고도몰)·보드게임몰(고도몰)·공간27(보드게임·아임웹)·
+//   루나랩(모니터암·아임웹)·몬스타기어(커스텀 키보드·아임웹)·쿠지사(이치방쿠지·제일복권) — 검증 기록 work/mallprobe2/REPORT.md
+//   ※ 쿠지사는 카탈로그가 검색어를 무시해 제목 필터(filterKw)로 거르고, 가격은 카드의 '1회 N원'(한 장 가격)입니다.
+//     상세(/box/…)는 서버 HTML에 가격이 없고 클라이언트에서 그려져 목록가와의 기계적 교차검증은 불가했습니다.
 // - 검색 의도에 맞는 관련 몰 최대 12곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 타임아웃 + 120초 캐시)
 // - 상품 카드 목록 HTML만 파싱합니다. 상세 페이지는 부르지 않습니다.
 
@@ -59,13 +63,30 @@ export const MALLS = [
   // ── 데스크테리어·모니터암 ──────────────────────────────────
   { key: "camelmountmall", label: "카멜마운트", base: "https://camelmountmall.com", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
   { key: "nsan", slow: 1, timeout: 3600, label: "엔산마운트", base: "https://nsan.co.kr", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
+  // 2026-12-07 3차 발굴: 루나랩(모니터암·데스크 자사몰, 아임웹 SSR 카드)
+  { key: "lunalab", slow: 1, label: "루나랩", base: "https://lunalab.co.kr", plat: "imweb", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
 
   // ── 게이밍기어 ─────────────────────────────────────────────
   { key: "ypgaminggear", label: "와이피게이밍기어", base: "https://ypgaminggear.com", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
+  {
+    // 2026-12-07 3차 발굴: 몬스타기어(커스텀 키보드·키캡·주변기기 자사몰, 아임웹 SSR 카드)
+    key: "monstargear",
+    slow: 1,
+    label: "몬스타기어",
+    base: "https://monstargear.co.kr",
+    plat: "imweb",
+    group: "keyboard",
+    enc: "utf-8",
+    tail: "커스텀 키보드",
+    cat: "pc",
+    min: 3000
+  },
 
   // ── 게임·콘솔 타이틀 ───────────────────────────────────────
   { key: "gamemol", label: "게임몰", base: "https://gamemol.co.kr", plat: "godo", group: "game", enc: "utf-8", tail: "게임 타이틀", cat: "game", min: 3000 },
   { key: "ps4you", label: "플스포유", base: "https://ps4you.co.kr", plat: "godo", group: "game", enc: "utf-8", tail: "게임 타이틀", cat: "game", min: 3000 },
+  // 2026-12-07 3차 발굴: 게임투바이(플레이스테이션 인증판매점, 고도몰)
+  { key: "game2buy", slow: 1, label: "게임투바이", base: "https://www.game2buy.co.kr", plat: "godo", group: "game", enc: "utf-8", tail: "게임 타이틀", cat: "game", min: 3000 },
 
   // ── 트레이딩 카드(TCG) ─────────────────────────────────────
   { key: "cardmania2021", label: "카드매니아", base: "https://cardmania2021.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
@@ -82,6 +103,9 @@ export const MALLS = [
   { key: "wakuru", label: "와쿠루", base: "https://wakuru.app", plat: "wakuru", group: "gacha", enc: "utf-8", tail: "가챠·쿠지", cat: "gacha", min: 500 },
   { key: "aniway", slow: 1, label: "애니웨이", base: "https://aniway.kr", plat: "aniway", group: "gacha", enc: "utf-8", tail: "쿠지·굿즈", cat: "gacha", min: 500 },
   { key: "hellosumiko", pages: 3, label: "헬로수미코", base: "https://www.hellosumiko.com", plat: "godo", group: "gacha", enc: "utf-8", tail: "캡슐토이", cat: "gacha", min: 500 },
+  // 2026-12-07 3차 발굴: 쿠지사(국내 이치방쿠지·제일복권 온라인 전문몰).
+  // 목록이 검색어를 무시하는 카탈로그(/products, 333종)라 제목으로 검색어를 걸러 씁니다(filterKw).
+  { key: "kujisa", slow: 1, label: "쿠지사", base: "https://kujisa.com", plat: "kujisa", group: "gacha", enc: "utf-8", tail: "이치방쿠지·제일복권", cat: "gacha", min: 500, filterKw: 1 },
 
   // ── 인형·봉제 ──────────────────────────────────────────────
   { key: "curumaru", pages: 3, label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
@@ -114,6 +138,9 @@ export const MALLS = [
   { key: "gamearc", label: "게임아카이브", base: "https://www.gamearc.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
   { key: "boardgamez", label: "보드게임즈", base: "https://www.boardgamez.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
   { key: "devildice", label: "데블다이스", base: "https://www.devildice.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  // 2026-12-07 3차 발굴: 보드게임몰(고도몰·http만 응답) · 공간27(아임웹 보드게임·교구몰)
+  { key: "boardgamemall", slow: 1, label: "보드게임몰", base: "http://www.boardgamemall.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  { key: "gonggan27", slow: 1, label: "공간27", base: "https://www.gonggan27.com", plat: "imweb", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
 
   // ── 트레이딩 카드(쇼피파이) ─────────────────────────────────
   { key: "riantcg", slow: 1, label: "리안TCG", base: "https://riantcg.com", plat: "shopify", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "드래곤볼"] }
@@ -753,6 +780,42 @@ function parseBookland(html, base, asset) {
   return out;
 }
 
+// 쿠지사 — 국내 이치방쿠지(제일복권) 온라인 전문몰. 자체 SSR 카탈로그(/products)에
+// 작품명·1회 가격이 그대로 있습니다: <a class="kuji-card is-live" href="/box/S257"> …
+//   <strong>작품명</strong> … <b>1회 5,000원 · 경품 10종</b>
+// 검색어를 서버가 무시하므로(항상 333종), 제목 필터는 fetchMall에서 filterKw로 걸립니다.
+function parseKujisa(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /<a class="kuji-card([^"]*)" href="(\/box\/[A-Za-z0-9]+)">([\s\S]{0,1400}?)<\/a>/g;
+  let m;
+  while ((m = re.exec(String(html)))) {
+    const flag = m[1] || "";
+    const path = m[2];
+    const uid = path.replace("/box/", "");
+    if (seen.has(uid)) continue;
+    const chunk = m[3];
+    const t = chunk.match(/<strong>([\s\S]{0,180}?)<\/strong>/);
+    const title = clean(t ? t[1] : "");
+    // '1회 5,000원 · 경품 10종' → 1회(한 장) 가격을 판매가로 씁니다.
+    const p = chunk.match(/1회\s*([\d,]{3,})\s*원/);
+    const price = p ? num(p[1]) : 0;
+    const imgM = chunk.match(/<img[^>]+src="([^"]+)"/i);
+    const img = normImg(asset, imgM ? imgM[1] : "");
+    if (!title || !price || !img) continue;
+    seen.add(uid);
+    out.push({
+      uid,
+      title,
+      price,
+      img,
+      url: `${base}${path}`,
+      soldout: /soldout|is-end|is-closed|매진/.test(flag + chunk) ? "품절" : ""
+    });
+  }
+  return out;
+}
+
 const PARSERS = {
   godo: parseGodomall,
   makeshop: parseMakeshop,
@@ -768,7 +831,8 @@ const PARSERS = {
   kyobo: parseKyobo,
   chbook: parseChbook,
   bookland: parseBookland,
-  shopify: parseShopify
+  shopify: parseShopify,
+  kujisa: parseKujisa
 };
 
 function searchUrl(mall, q, page) {
@@ -804,6 +868,9 @@ function searchUrl(mall, q, page) {
       return `${mall.base}/blshop/ez/mall.php3?query=search&keyword=${e}`;
     case "shopify":
       return `${mall.base}/search?q=${e}&type=product`;
+    case "kujisa":
+      // 쿠지사는 검색 파라미터가 없어 전체 카탈로그를 받고 제목으로 걸러 씁니다.
+      return `${mall.base}/products`;
     default:
       return `${mall.base}/search?keyword=${e}`;
   }
@@ -894,8 +961,22 @@ async function fetchMall(mall, keyword, page) {
     const timeoutMs = mall.timeout || (mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
     const html = await fetchText(searchUrl(mall, keyword, pg), timeoutMs, mall.enc);
     const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
+    // 검색어를 무시하는 몰(쿠지사 등)은 제목에 검색어가 들어간 상품만 남깁니다.
+    // '쿠지·가챠·캡슐토이' 같은 분류어만 들어온 경우에는 카탈로그 전체가 답이라 거르지 않습니다.
+    const kwTokens = mall.filterKw
+      ? String(keyword || "")
+          .replace(/쿠지|이치방쿠지|제일복권|가챠|가샤폰|캡슐\s*토이|캡슐토이|인형|키링|마스코트|굿즈|피규어/g, " ")
+          .split(/[\s,·]+/)
+          .filter((t) => t.length >= 2)
+      : [];
     const items = raw
       .filter((x) => x.title && x.price >= (mall.min || 0) && (x.img || mall.noImg))
+      .filter(
+        (x) =>
+          !mall.filterKw ||
+          !kwTokens.length ||
+          kwTokens.some((t) => String(x.title).toLowerCase().includes(t.toLowerCase()))
+      )
       .slice(0, 40)
       .map((x) => mallItem(mall, mall.secure && /^http:\/\//.test(x.img) ? { ...x, img: x.img.replace(/^http:/, "https:") } : x));
     cacheSet(ck, items);
@@ -1132,7 +1213,10 @@ async function collectMallKeywords(mall, keywords) {
 // 캐릭터 검색은 같은 작품의 다른 이름(하치와레·우사기·모몽가…)으로도 몰을 조회해 결과를 넓힙니다.
 // (치이카와 인형몰은 이름 별로 상품이 나뉘여 있어 한 키워드만 던지면 20건에서 끊깁니다.)
 const CHAR_ALIAS = [
-  [/치이카와|먼작귀|ちいかわ/i, ["하치와레", "우사기", "모몽가"]],
+  // 치이카와는 국내 정식 명칭 '먼작귀'로 등록된 물량이 많아 두 이름을 함께 물어봅니다.
+  [/치이카와|먼작귀|ちいかわ/i, ["먼작귀", "하치와레", "우사기", "모몽가"]],
+  // 쿠지·이치방쿠지 ↔ 제일복권(국내 정식 명칭)
+  [/이치방\s*쿠지|이치방쿠지|이치방|제일복권|쿠지/i, ["제일복권", "이치방쿠지"]],
   [/산리오/i, ["헬로키티", "시나모롤", "마이멜로디"]],
   [/젤리캣|jellycat/i, ["jellycat"]],
   [/포켓몬|피카츄/i, ["피카츄"]],
@@ -1150,7 +1234,10 @@ function aliasKeywords(mall, q) {
   const hit = CHAR_ALIAS.find(([re]) => re.test(t));
   if (!hit) return [];
   // 피규어몰은 몰 수가 많아 이름 확장을 하나로 줄입니다(요청 수·지연 관리).
-  return mall.group === "figure" ? hit[1].slice(0, 1) : hit[1].slice(0, 3);
+  if (mall.group === "figure") return hit[1].slice(0, 1);
+  // 쿠지·가챠몰은 '제일복권' 한 이름만 더 물어도 충분합니다(페이지 수와 곱해져 요청이 늘어남).
+  if (mall.group === "gacha") return hit[1].slice(0, 1);
+  return hit[1].slice(0, 3);
 }
 
 // q: 사용자 검색어, cat: 앱의 활성 카테고리, page: 1일 때만 전문몰을 호출합니다.

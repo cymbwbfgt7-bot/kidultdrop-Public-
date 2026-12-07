@@ -116,22 +116,31 @@ function badgesFromTitle(title, base) {
 // 캐릭터 검색어는 같은 작품의 다른 이름으로도 에누리를 한 번 더 조회해 결과를 넓힙니다.
 // (치이카와는 '하치와레·우사기·모몽가'로 상품명이 나뉘여 있어 한 번에 40건에서 끊깁니다.)
 const ENURI_ALIAS = [
-  [/치이카와|먼작귀|ちいかわ/i, "하치와레"],
-  [/젤리캣|jellycat/i, "jellycat"],
-  [/산리오/i, "헬로키티"],
-  [/포켓몬|피카츄/i, "피카츄"],
-  [/원피스/i, "루피"],
-  [/주술회전/i, "고죠"],
-  [/귀멸/i, "탄지로"],
-  [/하이큐/i, "히나타"]
+  // 치이카와는 오픈마켓에 정식 한국명 '먼작귀'로 등록된 물량이 훨씬 많습니다(인형·키링·마스코트).
+  [/치이카와|먼작귀|ちいかわ/i, ["먼작귀", "먼작귀 인형", "먼작귀 마스코트", "하치와레"]],
+  [/젤리캣|jellycat/i, ["jellycat"]],
+  [/산리오/i, ["헬로키티"]],
+  [/포켓몬|피카츄/i, ["피카츄"]],
+  [/원피스/i, ["루피"]],
+  [/주술회전/i, ["고죠"]],
+  [/귀멸/i, ["탄지로"]],
+  [/하이큐/i, ["히나타"]],
+  // 쿠지·이치방쿠지는 국내 정식 명칭이 '제일복권'이라 두 이름을 함께 조회합니다.
+  [/이치방\s*쿠지|이치방쿠지|이치방|제일복권/i, ["제일복권", "이치방쿠지", "제일복권 피규어"]]
 ];
 function enuriQueries(q, cat) {
   const list = [q];
-  if (cat === "doll" || cat === "gacha" || cat === "figure" || !cat) {
+  const kuji = /이치방|제일복권|쿠지/i.test(q);
+  if (kuji || cat === "doll" || cat === "gacha" || cat === "figure" || !cat) {
     const hit = ENURI_ALIAS.find(([re]) => re.test(q));
-    if (hit && hit[1] !== q) list.push(hit[1]);
+    if (hit) {
+      for (const alt of [].concat(hit[1])) {
+        const a = String(alt || "").trim();
+        if (a && a !== q && !list.some((x) => x.replace(/\s+/g, "") === a.replace(/\s+/g, ""))) list.push(a);
+      }
+    }
   }
-  return list;
+  return list.slice(0, 4);
 }
 
 // 에누리 가격비교: schema.org ItemList(JSON-LD)
@@ -563,7 +572,7 @@ export default async function handler(req, res) {
     }
     return out;
   });
-  // 신규 전문몰 39곳(레고·피규어·다이캐스트·케이스·키보드·데스크·게임·카드) — 의도에 맞는 최대 8곳만 병렬 호출
+  // 신규 전문몰 67곳(레고·피규어·다이캐스트·케이스·키보드·데스크·게임·보드게임·카드·가챠·쿠지·인형·만화) — 의도에 맞는 최대 12곳만 병렬 호출
   add("malls", () =>
     searchMalls({ q, cat, page }).then((r) => {
       for (const [k, v] of Object.entries(r.sources || {})) sources[k] = v;
