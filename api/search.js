@@ -291,10 +291,10 @@ async function enuriSearch(q, page, budget, diag) {
     if (left < 1000) break;
     const t0 = Date.now();
     try {
-      const html = await fetchText(target, null, left, "utf-8");
+      const got = await fetchEnuriHtml(target, left);
       served = true;
-      const items = parseEnuriHtml(html, target);
-      diag.push({ url: target.slice(0, 60), ms: Date.now() - t0, len: (html || "").length, ld: /ld\+json/i.test(html || ""), items: items.length });
+      const items = parseEnuriHtml(got.html, target);
+      diag.push({ url: target.slice(0, 60), ms: Date.now() - t0, bytes: got.bytes, gz: got.gz, len: got.html.length, ld: /ld\+json/i.test(got.html), items: items.length });
       if (items.length) return items;
     } catch (e) {
       lastErr = e;
@@ -304,6 +304,41 @@ async function enuriSearch(q, page, budget, diag) {
   // 페이지는 받았는데 상품이 없으면 정말 0건입니다. 모두 실패했을 때만 사유를 남깁니다.
   if (!served && lastErr) throw lastErr;
   return [];
+}
+
+// 에누리 HTML은 2.1MB인데 gzip으로는 240KB입니다. 엣지 런타임이 압축을 요청하지 않으면
+// 본문을 그대로 받느라 4초 가까이 걸려 예산을 넘깁니다. Accept-Encoding 을 명시해 받고
+// 압축된 채로 왔으면(gzip 매직바이트) DecompressionStream 으로 풉니다. (2026-12-07 실측 기반)
+async function fetchEnuriHtml(url, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => {
+    try {
+      ctrl.abort();
+    } catch (e) {}
+  }, timeoutMs);
+  try {
+    const r = await fetch(url, {
+      headers: {
+        "User-Agent": UA,
+        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Encoding": "gzip"
+      },
+      redirect: "follow",
+      signal: ctrl.signal
+    });
+    if (!r.ok) throw new Error(`upstream_${r.status}`);
+    let buf = new Uint8Array(await r.arrayBuffer());
+    const gz = buf.length > 2 && buf[0] === 0x1f && buf[1] === 0x8b;
+    if (gz) {
+      if (typeof DecompressionStream !== "function") throw new Error("gzip_unsupported");
+      const inflated = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+      buf = new Uint8Array(await new Response(inflated).arrayBuffer());
+    }
+    return { html: decodeText(buf, "utf-8"), bytes: buf.length, gz };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // 피규어팜: 국내 피규어·프라 전문몰. 공개 검색 HTML(상품 카드)을 파싱합니다.
