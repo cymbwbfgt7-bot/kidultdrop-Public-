@@ -10179,6 +10179,11 @@ if ("IntersectionObserver" in window) {
   try { document.documentElement.setAttribute("data-beta", "1"); } catch (e) {}
   let saved = "male";
   try { saved = localStorage.getItem("kd_mode") || "male"; } catch (e) {}
+  // 공유·검수용 링크: ?mode=female / ?mode=male 로 바로 그 모드를 열 수 있습니다.
+  try {
+    const mq = String(new URLSearchParams(location.search).get("mode") || "").toLowerCase();
+    if (mq === "female" || mq === "male") saved = mq;
+  } catch (e2) {}
   if (saved === "female" && window.kdSetFemaleMode) window.kdSetFemaleMode(true);
 })();
 
@@ -10909,7 +10914,7 @@ renderAlertUI();
         // 공유 링크(?beta=map&store=kd_xxxx)로 열면 그 매장 상세 카드가 바로 뜼니다.
         var shareId = "";
         try { shareId = String(new URLSearchParams(location.search).get("store") || "").trim(); } catch (e5) {}
-        if (shareId) setTimeout(function () { if (window.__kdMapMode) selectStore(shareId); }, 260);
+        if (shareId) selectStore(shareId);
       });
     });
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
