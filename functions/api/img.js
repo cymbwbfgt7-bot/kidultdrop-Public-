@@ -1,0 +1,298 @@
+// 외부 이미지 경량화 프록시 — GET /api/img?url=<인코딩한 이미지 주소>&w=420&q=80
+//
+// 개인 전문몰·외부 쇼핑몰의 원본 사진은 2~5MB짜리 고해상도인 경우가 많아 목록이 늦게 뜹니다.
+// 이 엔드포인트는 Cloudflare Image Resizing(cf.image)으로 420px·품질 80·자동 포맷(WebP/AVIF)으로
+// 줄여서 24시간 캐시해 내려보냅니다. Image Resizing 을 쓸 수 없는 환경(플랜/설정)에서는 원본을
+// 그대로 캐시 프록시로 흘려보내(폴백) 이미지가 깨지지 않게 합니다.
+//
+// 보안(SSRF 방어·오픈 프록시 방지):
+//  - http/https 만, 기본 포트(80/443)만
+//  - 사설·예약 IP(10/8 · 172.16/12 · 192.168/16 · 127/8 · 169.254/16 · 100.64/10 · 0/8 · 224/4 이상),
+//    localhost·*.local·*.internal·메타데이터 호스트, 숫자만 있는 호스트(10진 표기 IP) 차단
+//  - 자기 자신(/api/)을 부르는 재귀 차단
+//  - 응답이 image/* 가 아니면(HTML·스크립트 등) 415 — 오픈 프록시로 악용되지 않게
+//  - SVG(image/svg+xml)는 우리 도메인에서 스크립트가 돌 수 있어 거부
+//  - IP당 분당 요청 수 제한, CSP sandbox 로 이미지 외 동작 차단
+
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const MAX_URL_LEN = 2048;
+const FETCH_MS = 8000;
+const MAX_BYTES = 12 * 1024 * 1024; // 폴백(원본 스트리밍) 상한
+const IMG_CC = "public, max-age=86400";
+const IMG_CACHE_TTL_S = 86400;
+const RATE_LIMIT = 300; // 분당 IP당 요청 수
+
+const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "content-security-policy": "default-src 'none'; sandbox"
+};
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, OPTIONS",
+  "access-control-allow-headers": "Content-Type, Accept"
+};
+
+const BLOCKED_HOSTS = new Set([
+  "localhost",
+  "localhost.localdomain",
+  "metadata",
+  "metadata.google.internal",
+  "metadata.goog",
+  "instance-data",
+  "kubernetes.default",
+  "kubernetes.default.svc"
+]);
+
+function json(status, payload, extra) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: Object.assign(
+      { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      SECURITY_HEADERS,
+      CORS,
+      extra || {}
+    )
+  });
+}
+
+// 사설·예약 대역 IPv4 리터럴이면 true. (IP 리터럴이 아니면 null)
+function privateIPv4(host) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!m) return null;
+  const p = m.slice(1).map(Number);
+  if (p.some((n) => n > 255)) return true;
+  const [a, b, c] = p;
+  if (a === 0 || a === 10 || a === 127) return true; // 0/8 · 사설 · 루프백
+  if (a === 169 && b === 254) return true; // 링크로컬(클라우드 메타데이터 169.254.169.254)
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return true; // 문서·예약
+  if (a === 198 && (b === 18 || b === 19)) return true; // 벤치마크
+  if (a >= 224) return true; // 멀티캐스트·브로드캐스트·예약
+  return false;
+}
+
+// 허용할 수 있는 이미지 출처인지 검사합니다. 통과하면 정규화된 URL, 아니면 {error}.
+function safeTarget(raw, selfOrigin) {
+  const s = String(raw == null ? "" : raw).trim();
+  if (!s || s.length > MAX_URL_LEN) return { error: "missing_url" };
+  let u;
+  try {
+    u = new URL(s);
+  } catch (e) {
+    return { error: "bad_url" };
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "bad_scheme" };
+  if (u.username || u.password) return { error: "bad_url" };
+  if (u.port && u.port !== "80" && u.port !== "443") return { error: "bad_port" };
+
+  let host = u.hostname.toLowerCase().replace(/\.$/, "");
+  if (host.startsWith("[") && host.endsWith("]")) host = host.slice(1, -1); // IPv6 리터럴
+  if (!host) return { error: "bad_host" };
+  if (BLOCKED_HOSTS.has(host)) return { error: "blocked_host" };
+  if (/\.(localhost|local|internal|localdomain|home\.arpa)$/.test(host)) return { error: "blocked_host" };
+  if (/^(localhost|127\.|0\.|169\.254\.|\[?::1\]?$)/.test(host)) return { error: "blocked_host" };
+  // IPv6 리터럴은 공인 주소 판별이 까다로워 전부 막습니다(이미지 CDN 용도로 쓸 일이 없음).
+  if (host.includes(":")) return { error: "blocked_host" };
+  if (host.indexOf(".") === -1) return { error: "blocked_host" }; // 단일 라벨(내부망)·숫자 10진 IP
+  const priv = privateIPv4(host);
+  if (priv === true) return { error: "blocked_host" };
+  if (priv === null && /^[\d.]+$/.test(host)) return { error: "blocked_host" };
+  // 우리 사이트 API 를 다시 부르는 재귀 요청 차단
+  if (selfOrigin && u.origin === selfOrigin && /^\/api\//.test(u.pathname)) return { error: "self_url" };
+  if (!u.pathname || u.pathname === "/") return { error: "bad_url" };
+
+  return { url: u };
+}
+
+function intIn(value, min, max, fallback) {
+  const n = parseInt(String(value == null ? "" : value), 10);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+// 클라이언트가 받을 수 있는 포맷(캐시 키 분리용) — AVIF 를 못 읽는 브라우저에 AVIF 를 주지 않습니다.
+function formatClass(accept) {
+  const a = String(accept || "").toLowerCase();
+  if (a.includes("image/avif")) return "avif";
+  if (a.includes("image/webp")) return "webp";
+  return "any";
+}
+
+// isolate 단위 IP 레이트리밋(래퍼 functions/api/[[path]].js 와 같은 방식).
+const HITS = new Map();
+function rateLimited(ip) {
+  if (!ip) return false;
+  const now = Date.now();
+  const slot = Math.floor(now / 60000);
+  const cur = HITS.get(ip);
+  if (!cur || cur.slot !== slot) {
+    if (HITS.size > 5000) HITS.clear();
+    HITS.set(ip, { slot, n: 1 });
+    return false;
+  }
+  cur.n += 1;
+  return cur.n > RATE_LIMIT;
+}
+
+async function fetchUpstream(target, cf) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_MS);
+  try {
+    const init = {
+      headers: {
+        "User-Agent": UA,
+        Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8"
+      },
+      redirect: "follow",
+      signal: ctrl.signal
+    };
+    if (cf) init.cf = cf;
+    return await fetch(target, init);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function imageResponse(upstream, extra) {
+  const ct = String(upstream.headers.get("content-type") || "").toLowerCase();
+  const headers = new Headers();
+  headers.set("content-type", ct || "application/octet-stream");
+  headers.set("cache-control", IMG_CC);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
+  headers.set("vary", "Accept");
+  for (const [k, v] of Object.entries(extra || {})) headers.set(k, v);
+  const len = upstream.headers.get("content-length");
+  if (len) headers.set("content-length", len);
+  return new Response(upstream.body, { status: 200, headers });
+}
+
+export async function onRequest(context) {
+  const { request } = context;
+  const url = new URL(request.url);
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: Object.assign({}, SECURITY_HEADERS, CORS) });
+  }
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return json(405, { ok: false, error: "method_not_allowed" }, { allow: "GET, HEAD, OPTIONS" });
+  }
+
+  const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "";
+  if (rateLimited(ip)) {
+    return json(429, { ok: false, error: "too_many_requests" }, { "retry-after": "30" });
+  }
+
+  const checked = safeTarget(url.searchParams.get("url"), url.origin);
+  if (!checked.url) {
+    return json(checked.error === "missing_url" ? 400 : 403, { ok: false, error: checked.error }, {
+      usage: "/api/img?url=<이미지 주소>&w=420&q=80"
+    });
+  }
+  const target = checked.url;
+  const w = intIn(url.searchParams.get("w") || url.searchParams.get("width"), 32, 1600, 420);
+  const q = intIn(url.searchParams.get("q") || url.searchParams.get("quality"), 40, 95, 80);
+  const wantResize = String(url.searchParams.get("resize") || "") !== "0";
+  const fmt = formatClass(request.headers.get("accept"));
+
+  // 엣지 캐시: 같은 원본·같은 폭·같은 지원 포맷이면 업스트림을 다시 부르지 않습니다(0.01초대).
+  const keyUrl =
+    `${url.origin}/__kd_img?u=${encodeURIComponent(target.href)}&w=${w}&q=${q}&f=${fmt}` +
+    (wantResize ? "" : "&r=0");
+  const cacheKey = new Request(keyUrl, { method: "GET" });
+  const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
+  const cacheable = request.method === "GET";
+  if (cacheable && cache) {
+    try {
+      const hit = await cache.match(cacheKey);
+      if (hit) {
+        const out = new Response(hit.body, hit);
+        out.headers.set("x-kd-img-cache", "HIT");
+        return out;
+      }
+    } catch (e) {
+      /* 캐시 조회 실패는 그대로 새로 받습니다. */
+    }
+  }
+
+  let upstream = null;
+  let resized = false;
+
+  if (wantResize) {
+    try {
+      const r = await fetchUpstream(target.href, {
+        image: { width: w, fit: "scale-down", quality: q, format: "auto" }
+      });
+      // cf-resized: err=... 는 리사이징 실패(플랜·설정·형식) — 본문은 원본이므로 폴백으로 씁니다.
+      const resizeErr = String(r.headers.get("cf-resized") || "");
+      if (r.ok && !/^err=/i.test(resizeErr)) {
+        upstream = r;
+        resized = true;
+      } else if (r.ok) {
+        upstream = r;
+      }
+    } catch (e) {
+      upstream = null;
+    }
+  }
+  if (!upstream) {
+    try {
+      upstream = await fetchUpstream(target.href, null);
+    } catch (e) {
+      return json(502, { ok: false, error: "upstream_error" });
+    }
+  }
+  if (!upstream.ok) {
+    return json(502, { ok: false, error: "upstream_error" }, { "x-kd-img-upstream": String(upstream.status) });
+  }
+
+  const ct = String(upstream.headers.get("content-type") || "").toLowerCase();
+  if (!ct.startsWith("image/")) {
+    // HTML·스크립트를 우리 도메인에서 내보내면 오픈 프록시·XSS 가 되므로 거부합니다.
+    try {
+      if (upstream.body) await upstream.body.cancel();
+    } catch (e) {
+      /* 본문 정리 실패는 무시 */
+    }
+    return json(415, { ok: false, error: "not_an_image" });
+  }
+  if (ct.startsWith("image/svg")) {
+    // SVG 는 스크립트를 품을 수 있어 우리 도메인에서 내보내지 않습니다.
+    return json(415, { ok: false, error: "unsupported_format" });
+  }
+  const declared = Number(upstream.headers.get("content-length")) || 0;
+  if (declared > MAX_BYTES) {
+    try {
+      if (upstream.body) await upstream.body.cancel();
+    } catch (e) {}
+    return json(413, { ok: false, error: "image_too_large" }, { "x-kd-img-bytes": String(declared) });
+  }
+
+  const out = imageResponse(upstream, {
+    "x-kd-img": resized ? "resized" : "original",
+    "x-kd-img-host": target.hostname,
+    "x-kd-img-cache": cacheable && cache ? "MISS" : "OFF"
+  });
+
+  if (cacheable && cache) {
+    try {
+      const copy = new Response(out.clone().body, out);
+      copy.headers.set("cache-control", `public, max-age=${IMG_CACHE_TTL_S}`);
+      const put = cache.put(cacheKey, copy).catch(() => {});
+      if (typeof context.waitUntil === "function") context.waitUntil(put);
+    } catch (e) {
+      /* 캐시 저장 실패는 응답에 영향 없음 */
+    }
+  }
+
+  if (request.method === "HEAD") {
+    return new Response(null, { status: 200, headers: out.headers });
+  }
+  return out;
+}

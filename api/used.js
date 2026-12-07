@@ -87,6 +87,15 @@ const DG_REFRESH_MS = 3 * 60 * 1000; // 3분 지나면 뒤에서 갱신
 const DG_EMPTY_RETRY_MS = 60 * 1000; // 실패가 거푸지면 1분은 쉬어 갑니다(상류 부담 방지)
 const DAANGN_RETRY_WAIT_MS = 8200; // 첫 시도가 짧게 빗나간 뒤 다시 잡을 때의 예산
 
+/* ── fast=1 (0.3초 선노출) ───────────────────────────────────────────────────
+ * 처음 보는 검색어는 당근 서버 렌더(4.3~5.0초)를 기다려야 해서 중고 탭이 그만큼 멈춥니다.
+ * fast=1 은 그 기다림을 없애고, 중고나라·번개장터(0.3~0.6초)와 이미 받아 둔 당근(last-good)만
+ * 곧바로 돌려준 뒤 당근 수집은 응답 뒤(waitUntil)로 넘깁니다. 프런트는 3초 뒤 일반
+ * /api/used 로 한 번 더 불러 당근만 합류시키면 됩니다(그때는 당근이 last-good 에 있어 즉시).
+ */
+const FAST_JOBS_MS = 1200; // fast=1 에서 중고나라·번개장터를 기다려 주는 상한(보통 0.3~0.6초)
+const FAST_DAANGN_FRESH_MS = 60 * 1000; // 1분 안에 받은 당근이면 fast=1 에서도 갱신을 걸지 않습니다.
+
 function parseDaangnHtml(html) {
   const blocks = [...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
   const items = [];
@@ -297,6 +306,66 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// 잡 결과(중고나라·번개장터)와 당근 항목을 하나의 응답 형태로 묶습니다.
+//  settled : jobs 와 같은 순서. {status:"fulfilled", value} | {status:"rejected", reason} | undefined(아직 수집 중)
+function composePayload(opts) {
+  const keys = opts.keys || [];
+  const settled = opts.settled || [];
+  const daangnItems = Array.isArray(opts.daangnItems) ? opts.daangnItems : [];
+
+  const items = [];
+  const platforms = {};
+  keys.forEach((key, i) => {
+    const r = settled[i];
+    if (r && r.status === "fulfilled" && r.value && Array.isArray(r.value.items)) {
+      items.push(...r.value.items);
+      platforms[key] = { ok: true, count: r.value.items.length };
+    } else if (r) {
+      const err = r.status === "rejected" ? String((r.reason && r.reason.message) || r.reason) : "empty";
+      platforms[key] = { ok: false, count: 0, error: err === "empty" ? "empty" : publicError(r.reason) };
+    } else {
+      platforms[key] = { ok: false, count: 0, error: "pending" };
+    }
+  });
+
+  // 같은 플랫폼 안에서는 낮은 가격순, 플랫폼 순서는 당근·중고나라·번개장터.
+  const order = { daangn: 0, joongna: 1, bunjang: 2 };
+  const isSane = (x) =>
+    x && x.price >= 3000 && x.price <= 50000000 &&
+    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title);
+  const sane = items.filter(isSane);
+  const saneDg = daangnItems.filter(isSane);
+  if (saneDg.length) {
+    const seen = new Set(sane.map((x) => x.id));
+    for (const x of saneDg) {
+      if (seen.has(x.id)) continue;
+      seen.add(x.id);
+      sane.push(x);
+    }
+  }
+
+  sane.sort((a, b) => (order[a.platform] - order[b.platform]) || (a.price - b.price));
+
+  platforms.daangn = { ok: saneDg.length > 0, count: saneDg.length };
+  if (opts.daangnVia) platforms.daangn.via = opts.daangnVia;
+  if (opts.daangnWaitMs) platforms.daangn.waitMs = opts.daangnWaitMs;
+  if (opts.daangnQueued) platforms.daangn.queued = true;
+  if (!opts.hadDaangn && !saneDg.length) platforms.daangn.error = "collecting";
+  for (const key of ["joongna", "bunjang"]) {
+    if (platforms[key] && platforms[key].ok) platforms[key].count = sane.filter((x) => x.platform === key).length;
+  }
+
+  const payload = {
+    ok: true,
+    query: opts.q,
+    count: sane.length,
+    items: sane,
+    platforms,
+    fetchedAt: new Date().toISOString()
+  };
+  return { payload, saneDg };
+}
+
 async function fromJoongna(q) {
   const url = `https://web.joongna.com/search/${encodeURIComponent(q)}`;
   const html = await fetchText(url, null, 2500);
@@ -434,6 +503,10 @@ export default async function handler(req, res) {
   const useFallback = isCloudflareRuntime(req);
   const mode = useFallback ? "cf" : "direct";
   const only = String((req.query && req.query.only) || "").toLowerCase();
+  // fast=1: 당근을 기다리지 않고 0.3초 안에 먼저 보여 줍니다(0.3초 선노출).
+  const wantFast = ["1", "true", "yes", "on"].includes(
+    String((req.query && req.query.fast) || "").toLowerCase()
+  );
 
   // Vercel 핸들러의 당근 전용 수집 경로 (Cloudflare 의 폴백이 부릅니다).
   // 다른 플랫폼은 건너뛰고, 뒤에서 돌지 않고 여기서 끝까지 받아 돌려줍니다.
@@ -475,6 +548,75 @@ export default async function handler(req, res) {
     { key: "joongna", run: () => fromJoongna(q) },
     { key: "bunjang", run: () => fromBunjang(q) }
   ];
+
+  // ── fast=1: 처음 보는 검색어도 0.3초에 먼저 보여 줍니다 ─────────────────────
+  // 당근(서버 렌더 4.3~5.0초)을 기다리지 않고, 중고나라·번개장터(0.3~0.6초)와 이미 받아 둔
+  // 당근 last-good 만 즉시 돌려줍니다. 당근 수집은 응답을 보낸 뒤 이어서 진행되므로,
+  // 프런트가 3초 뒤 일반 /api/used 로 다시 부르면 당근이 합류한 완성본을 받습니다.
+  if (wantFast) {
+    const fastStarted = Date.now();
+    const dgHit = await dgGet(q);
+    const fastDgItems = dgHit && Array.isArray(dgHit.items) ? dgHit.items.slice() : [];
+    const dgAge = fastDgItems.length ? Date.now() - dgHit.at : Infinity;
+    const miss = dgMissInfo(q);
+    const dgBackOff = !fastDgItems.length && miss.n >= 2 && Date.now() - miss.at < DG_EMPTY_RETRY_MS;
+    let daangnQueued = false;
+    // 갱신은 응답을 막지 않고 뒤에서 시작합니다(waitUntil). 1분 안에 받아 둔 당근이면 건너뜁니다.
+    if (dgAge >= FAST_DAANGN_FRESH_MS && !dgBackOff) {
+      keepRunning(dgRefresh(q, mode));
+      daangnQueued = true;
+    }
+
+    const settled = new Array(jobs.length);
+    const done = Promise.allSettled(
+      jobs.map((j, i) =>
+        Promise.resolve()
+          .then(() => j.run())
+          .then(
+            (v) => {
+              settled[i] = { status: "fulfilled", value: v };
+              return v;
+            },
+            (e) => {
+              settled[i] = { status: "rejected", reason: e };
+              throw e;
+            }
+          )
+      )
+    );
+    const timedOut = await Promise.race([done.then(() => false), sleep(FAST_JOBS_MS).then(() => true)]);
+    if (timedOut) keepRunning(done); // 늦는 쪽은 응답 뒤에 마저 받아 둡니다(다음 요청부터 캐시로).
+
+    const composed = composePayload({
+      q,
+      keys: jobs.map((j) => j.key),
+      settled,
+      daangnItems: fastDgItems,
+      daangnVia: fastDgItems.length ? "last-good" : "",
+      daangnQueued,
+      hadDaangn: !!dgHit,
+      daangnWaitMs: Date.now() - fastStarted
+    });
+    const fastPayload = composed.payload;
+    const fastDegraded = composed.saneDg.length === 0;
+    res.setHeader("x-kd-fast", "1");
+    res.setHeader("x-kd-count", String(fastPayload.count));
+    res.setHeader("x-kd-daangn", String(composed.saneDg.length));
+    if (!fastDegraded) {
+      memSet(q, fastPayload);
+      await edgePut(q, fastPayload);
+      res.setHeader("Cache-Control", USED_CC);
+      res.setHeader("x-kd-source", "used-fast");
+    } else {
+      // 당근이 아직 비어 있으므로 이 응답은 불완전합니다 — 90초~8분 캐시에 굳지 않게 저장하지 않습니다.
+      res.setHeader("x-kd-degraded", "1");
+      res.setHeader("x-kd-fresh", "0");
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("x-kd-source", "used-fast-collecting");
+    }
+    return res.status(200).json(fastPayload);
+  }
+
   // 당근을 기다리는 동안 나머지 두 곳도 동시에 받아 둡니다(냉간 응답 시간 단축).
   const jobsPromise = Promise.allSettled(jobs.map((j) => j.run()));
 
@@ -517,62 +659,23 @@ export default async function handler(req, res) {
 
   const settled = await jobsPromise;
 
-  const items = [];
-  const platforms = {};
-  settled.forEach((r, i) => {
-    const key = jobs[i].key;
-    if (r.status === "fulfilled" && r.value && Array.isArray(r.value.items)) {
-      items.push(...r.value.items);
-      platforms[key] = { ok: true, count: r.value.items.length };
-    } else {
-      const err = r.status === "rejected" ? String((r.reason && r.reason.message) || r.reason) : "empty";
-      platforms[key] = { ok: false, count: 0, error: err === "empty" ? "empty" : publicError(r.reason) };
-    }
+  const composed = composePayload({
+    q,
+    keys: jobs.map((j) => j.key),
+    settled,
+    daangnItems,
+    daangnVia,
+    daangnWaitMs,
+    hadDaangn: !!dgHit
   });
-
-  // 같은 플랫폼 안에서는 낮은 가격순, 플랫폼 순서는 당근·중고나라·번개장터.
-  const order = { daangn: 0, joongna: 1, bunjang: 2 };
-  const isSane = (x) =>
-    x && x.price >= 3000 && x.price <= 50000000 &&
-    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title);
-  const sane = items.filter(isSane);
-  const saneDg = daangnItems.filter(isSane);
-  if (saneDg.length) {
-    const seen = new Set(sane.map((x) => x.id));
-    for (const x of saneDg) {
-      if (seen.has(x.id)) continue;
-      seen.add(x.id);
-      sane.push(x);
-    }
-  }
-
-  sane.sort((a, b) => (order[a.platform] - order[b.platform]) || (a.price - b.price));
-
-  platforms.daangn = {
-    ok: saneDg.length > 0,
-    count: saneDg.length
-  };
-  if (daangnVia) platforms.daangn.via = daangnVia;
-  if (daangnWaitMs) platforms.daangn.waitMs = daangnWaitMs;
-  if (!dgHit && !saneDg.length) platforms.daangn.error = "collecting";
-  for (const key of ["joongna", "bunjang"]) {
-    if (platforms[key] && platforms[key].ok) platforms[key].count = sane.filter((x) => x.platform === key).length;
-  }
-
-  const payload = {
-    ok: true,
-    query: q,
-    count: sane.length,
-    items: sane,
-    platforms,
-    fetchedAt: new Date().toISOString()
-  };
+  const payload = composed.payload;
+  const saneDg = composed.saneDg;
 
   // 당근이 비어 있으면 이 응답은 '불완전'합니다. 90초~8분 캐시에 넣어 두면 그동안 계속 0건으로
   // 보이므로(당근 0건이 오래 굳는 문제) 엣지 캐시·스냅샷에 **절대 저장하지 않고** x-kd-degraded 로
   // 표시합니다. 래퍼(functions/api/[[path]].js)가 이 표시를 보고 캐시 저장을 건너뜁니다.
   const degraded = saneDg.length === 0;
-  res.setHeader("x-kd-count", String(sane.length));
+  res.setHeader("x-kd-count", String(payload.count));
   res.setHeader("x-kd-daangn", String(saneDg.length));
   if (!degraded) {
     memSet(q, payload);
