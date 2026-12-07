@@ -64,8 +64,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="KIDULT DROP" />
-<link rel="apple-touch-icon" href="icon.svg" />
-<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<link rel="icon" href="assets/favicon-64.png" type="image/png" sizes="64x64" />
+<link rel="icon" href="assets/icon-192.png" type="image/png" sizes="192x192" />
 <title>키덜트드롭 · 레고 · 피규어 · 카드 최저가</title>
 <!-- 방문자 분석: 익명 세션 ID만 사용, 개인정보·IP 수집 없음 -->
 <script>
@@ -2684,7 +2685,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #authBg .modal::before { margin-top: 11px; }
   .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 0 20px; }
   .auth-logo { width: 58px; height: 58px; border-radius: 18px; background: transparent; display: grid; place-items: center; box-shadow: none; }
-  .auth-logo svg { width: 58px; height: 58px; display: block; }
+  .auth-logo svg, .auth-logo .auth-logo-img { width: 58px; height: 58px; display: block; border-radius: 17px; }
+  .auth-logo .auth-logo-img { object-fit: cover; box-shadow: 0 6px 18px rgba(17, 24, 39, 0.18); }
   .auth-title { margin: 6px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.04em; text-align: center; line-height: 1.35; color: var(--text); }
   .auth-desc { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); text-align: center; font-weight: 500; }
   .auth-social { display: flex; flex-direction: column; gap: 8px; }
@@ -4420,6 +4422,22 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .modal-bg .modal { max-height: calc(100dvh - 24px); }
     #authBg .modal { border-radius: 24px; }
   }
+
+  /* ── 로그인 모달: 로고·간격을 줄여 첫 화면에 로그인 버튼까지 모두 보이게 ── */
+  #authBg .modal { max-height: calc(100dvh - 12px); }
+  #authBg .auth-brand { padding: 12px 0 10px; gap: 7px; }
+  #authBg .auth-logo, #authBg .auth-logo .auth-logo-img { width: 52px; height: 52px; border-radius: 15px; }
+  #authBg .auth-title { font-size: 19px; margin-top: 2px; }
+  #authBg .auth-desc { font-size: 11.5px; line-height: 1.5; }
+  #authBg .auth-social { gap: 7px; }
+  #authBg .auth-btn { height: 48px; font-size: 14px; }
+  #authBg .auth-more { margin: -2px 0; }
+  #authBg .auth-form { gap: 7px; }
+  #authBg .auth-form input { height: 44px; }
+  #authBg .auth-submit { height: 46px; }
+  #authBg .auth-mini button { height: 38px; }
+  #authBg .auth-terms { font-size: 10px; line-height: 1.4; margin-top: -2px; }
+  #authBg .auth-keep { margin: 0 1px; }
 
   /* ── 여성 모드: 선택된 알약 칩(.on/.active)은 예외 없이 핑크(--cta)로 ──────
      중분류(치이카와 등)·중고 플랫폼(당근)·지도 지역(서울/홍대)·캘린더 필터까지 통일. */
@@ -13169,7 +13187,7 @@ window.openLegalModal = function(kind) {
     /\.(pages\.dev|vercel\.app|github\.io|netlify\.app)$/i.test(String(location.hostname || ""));
   const isMiniApp = !isWebOrigin;
   const WEB_URL = "https://kidultdrop-kr.vercel.app";
-  const KD_MARK = '<svg viewBox="0 0 120 120" width="58" height="58" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#111111"/><g fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 38V82"/><path d="M52 38 33 60l19 22"/><path d="M58 38v44"/><path d="M58 38h4a22 22 0 0 1 0 44h-4"/></g><circle cx="95" cy="82" r="5.5" fill="#f04452"/></svg>';
+  const KD_MARK = '<img class="auth-logo-img" src="assets/kd-logo-glass.png" width="58" height="58" alt="KIDULT DROP" decoding="async" />';
 
   // 3초 간편로그인 셸: KD 로고 · 타이틀 · 카카오/구글 풀와이드 버튼
   function authShell(opts) {
