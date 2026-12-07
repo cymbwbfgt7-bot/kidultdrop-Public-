@@ -147,7 +147,7 @@
      같은 이벤트가 0.7초 안에 또 들어오면 버리고(이벤트 버블링·더블탭),
      한 세션에서 종류별 상한을 넘으면 더 보내지 않습니다. */
   var _lastKey = "", _lastAt = 0, _caps = {};
-  var CAPS = { tab_dwell: 240, chip_click: 120, sort_click: 80, cal_click: 120, map_click: 160 };
+  var CAPS = { tab_dwell: 240, chip_click: 120, sort_click: 80, cal_click: 120, map_click: 160, search: 60, cat_seed: 140, client_error: 20 };
   function _allow(type, data) {
     var key = type + "|" + JSON.stringify(data || {});
     var now = Date.now();
@@ -187,6 +187,17 @@
   function track(type, data, urgent) {
     try {
       if (isBot()) return;
+      // 검색어 어뷰징 방어: 같은 세션에서 같은 검색어는 1회만 전송합니다(연타·뒤로가기 도배 차단).
+      if (type === "search") {
+        var qk = String((data && data.q) || "").toLowerCase().replace(/\s+/g, " ").trim();
+        if (!qk) return;
+        var seenQ = null;
+        try { seenQ = JSON.parse(sessionStorage.getItem("kd_sq_seen") || "{}") || {}; } catch (eSq) { seenQ = {}; }
+        if (seenQ[qk]) return;
+        seenQ[qk] = 1;
+        if (Object.keys(seenQ).length > 120) { seenQ = {}; seenQ[qk] = 1; }
+        try { sessionStorage.setItem("kd_sq_seen", JSON.stringify(seenQ)); } catch (eSq2) {}
+      }
       if (!_allow(type, data)) return;
       var row = {
         event_type: type,
@@ -211,6 +222,68 @@
     } catch (e) {}
   }
   window.kdTrack = track;
+
+  /* ── 프론트 자동 오류 감지기 (client_error) ────────────────────────
+     JS 오류·미처리 예외·/api/ 500·네트워크 실패·화면 최종 0건을 자동으로
+     site_events(event_type: client_error)에 남깁니다. 세션당 같은 메시지 1회. */
+  var _errSent = {};
+  function kdClientError(kind, message, extra) {
+    try {
+      if (isBot()) return;
+      var msg = clip(String(message == null ? "" : message), 300);
+      if (!msg) return;
+      var key = String(kind) + "|" + msg;
+      if (_errSent[key]) return;
+      _errSent[key] = 1;
+      var data = { kind: String(kind || "js"), msg: msg };
+      if (extra) { for (var k in extra) { if (extra[k] != null) data[k] = extra[k]; } }
+      try { data.mode = document.documentElement.getAttribute("data-mode") || "male"; } catch (eM) {}
+      _send({
+        event_type: "client_error",
+        session_id: sessionId(),
+        referrer: null,
+        page_path: clip(location.pathname || "/", 300),
+        meta: data
+      }, true);
+    } catch (e) {}
+  }
+  window.kdClientError = kdClientError;
+  // 화면이 완전히 빈 경우(대분류·소분류 최종 0건) — render() 가 호출합니다.
+  window.kdReportEmpty = function (cat, sub) {
+    var c = String(cat || "");
+    var s = String(sub || "");
+    kdClientError("empty", "0건 " + (c || "?") + (s && s !== "전체" ? " · " + s : ""), { cat: c, sub: s });
+  };
+  window.addEventListener("error", function (ev) {
+    if (!ev) return;
+    var src = ev.filename ? String(ev.filename).split("/").pop() : "";
+    kdClientError("js", String(ev.message || "script error") + (src ? " @" + src + ":" + (ev.lineno || 0) : ""));
+  });
+  window.addEventListener("unhandledrejection", function (ev) {
+    var r = ev && ev.reason;
+    var m = (r && (r.message || r)) || "unhandled rejection";
+    kdClientError("promise", String(m));
+  });
+  // /api/ 500 · 네트워크 실패 감지(요청 자체는 그대로 흐르게 둡니다).
+  (function () {
+    if (!window.fetch) return;
+    var of = window.fetch;
+    window.fetch = function (input, init) {
+      var url = "";
+      try { url = typeof input === "string" ? input : (input && input.url) || ""; } catch (eU) {}
+      var p = of.apply(this, arguments);
+      try {
+        if (/\/api\//.test(url)) {
+          p.then(function (r) {
+            if (r && r.status >= 500) kdClientError("api", "HTTP " + r.status + " " + String(url).split("?")[0].slice(0, 120));
+          }, function () {
+            kdClientError("api_net", "네트워크 실패 " + String(url).split("?")[0].slice(0, 120));
+          });
+        }
+      } catch (eP) {}
+      return p;
+    };
+  })();
 
   /* ── 탭 체류시간(tab_dwell) ───────────────────────────────────
      화면 탭: home(최저가) · used(중고) · map(지도) · cal(캘린더) · fav(찜)
@@ -2466,11 +2539,24 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
 
   /* 스켈레톤 */
-  .skel-card { padding: 0; overflow: hidden; }
-  .skel-img { aspect-ratio: 1; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
-  .skel-line { height: 10px; margin: 10px 11px 0; border-radius: 4px; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
+  /* 스켈레톤: 6~8칸 고정 1:1 타일 + 좌→우 쉬머(무신사·KREAM식 로딩) */
+  .skel-card { padding: 0; overflow: hidden; background: transparent; border: none; box-shadow: none; contain: layout paint style; pointer-events: none; }
+  .skel-img, .skel-line { position: relative; overflow: hidden; background: var(--surface-2); animation: skelPulse 1.1s ease-in-out infinite; }
+  .skel-img { aspect-ratio: 1 / 1; width: 100%; border-radius: 14px; }
+  .skel-line { height: 10px; margin: 9px 2px 0; border-radius: 4px; }
   .skel-line.short { width: 62%; }
-  .skel-line.tiny { width: 40%; height: 8px; margin-bottom: 12px; }
+  .skel-line.tiny { width: 40%; height: 8px; margin-bottom: 10px; }
+  .skel-img::after, .skel-line::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 80%);
+    transform: translateX(-100%);
+    animation: skelShimmer 1.3s ease-in-out infinite;
+  }
+  :root[data-theme="dark"] .skel-img::after, :root[data-theme="dark"] .skel-line::after {
+    background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0) 80%);
+  }
+  @keyframes skelShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { .skel-img::after, .skel-line::after { animation: none; } }
   @keyframes skelPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
   /* =====================================================================
@@ -3362,8 +3448,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     overflow: visible;
     padding: 0;
     gap: 0;
+    contain: layout paint style;
     contain-intrinsic-size: auto 272px;
   }
+  /* 썸네일 스르륵 페이드 — 로드 완료(.loaded) 시 0 → 1 */
+  #list .prod-card .card-img > img { opacity: 0; transition: opacity 0.38s ease; }
+  #list .prod-card .card-img > img.loaded { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #list .prod-card .card-img > img { transition: none; } }
   #list .card.prod-card:hover { transform: none; border: none; box-shadow: none; }
   #list .card.prod-card:active { transform: scale(0.975); }
   #list .prod-card .card-img,
@@ -5456,10 +5547,10 @@ const SUBCATS = {
     "플레이스테이션", "듀얼센스", "Xbox", "스팀덱/UMPC", "게임 타이틀"
   ],
   figure: [
-    "전체", "애니", "미소녀", "마블/DC", "건담", "자동차", "장식장·케이스"
+    "전체", "애니", "미소녀", "마블/DC", "건담", "조이드", "자동차", "장식장·케이스"
   ],
   card: [
-    "전체", "포켓몬", "유희왕", "원피스", "스포츠카드"
+    "전체", "포켓몬", "유희왕", "원피스", "스포츠카드", "슬리브·용품"
   ],
   decor: [
     "전체", "모니터암·거치대", "데스크 조명", "데스크매트·정리", "스피커·오디오"
@@ -5966,7 +6057,7 @@ function countLocal(prefix) {
 }
 
 // ---- 잡다한 부속품 필터 ----
-const ACCESSORY_WORDS = ["보호필름", "필름", "케이스", "스티커", "거치대", "케이블", "파우치", "스트랩", "키캡", "커버", "클리너", "마우스패드", "장패드", "젠더", "브라켓", "홀더", "먼지필터", "나사", "교체용", "호환품", "리필", "소모품", "니퍼", "커터칼", "먹선펜", "서페이서", "사포", "접착제", "도색", "에어브러시", "데칼"];
+const ACCESSORY_WORDS = ["보호필름", "필름", "케이스", "스티커", "거치대", "케이블", "파우치", "스트랩", "키캡", "커버", "클리너", "마우스패드", "장패드", "젠더", "브라켓", "홀더", "먼지필터", "나사", "교체용", "호환품", "리필", "소모품", "니퍼", "커터칼", "먹선펜", "서페이서", "사포", "접착제", "도색", "에어브러시", "데칼", "슬리브"];
 // 남자 키덜트 구매 전환이 높은 키워드에 상단 가산점
 const HOT_KEYWORDS = [
   { re: /스타워즈|스타\s*워즈/i, w: 30 },
@@ -5979,6 +6070,10 @@ const HOT_KEYWORDS = [
   { re: /ps5|플레이스테이션\s*5|플스\s*5/i, w: 20 },
   { re: /핫토이/i, w: 24 },
   { re: /건프라|건담|프라모델|반다이|\brg\b|\bmg\b/i, w: 22 },
+  // 조이드(코토부키야·타카라토미) 정품 프라모델 — 골프 T-ZOID 는 isGolfNoise 가 먼저 걸러 냅니다.
+  { re: /조이드|zoids|코토부키야|타카라토미/i, w: 20 },
+  // 카드 슬리브·탑로더·덱케이스 (카드 탭 '슬리브·용품')
+  { re: /카드\s*슬리브|포카\s*슬리브|탑로더|탑\s*로더|덱케이스|덱\s*케이스|드래곤\s*쉴드|카드\s*바인더/i, w: 14 },
   { re: /원피스|드래곤볼|루피|귀멸|나루토|마블|아이언맨/i, w: 16 },
   { re: /y700|게이밍\s*태블릿|리전\s*탭|legion\s*y/i, w: 18 },
   { re: /올레드|oled/i, w: 14 },
@@ -6062,8 +6157,8 @@ function femBlockedItem(it, cat) {
   if (cat !== "pc" && !FEM_KEY_RE.test(t) && (FEM_MALE_RE.test(t) || (it && it.cat === "pc"))) return true;
   // 여성 모드 '최저가'·'전체' 피드는 여성 취향 키워드가 있는 상품만 남깁니다(남성 카탈로그 혼입 방지).
   if ((cat === "hot" || cat === "all") && !FEM_KEY_RE.test(t)) return true;
-  // 여성 모드 카드 탭은 포켓몬·산리오 등 캐릭터 카드 위주로만 보여 줍니다.
-  if (cat === "card" && !FEM_KEY_RE.test(t)) return true;
+  // 여성 모드 카드 탭은 포켓몬·산리오 등 캐릭터 카드 위주로만 보여 줍니다(카드 슬리브·탑로더 같은 카드 용품은 예외).
+  if (cat === "card" && !FEM_KEY_RE.test(t) && !CARD_ACC_OK_RE.test(t)) return true;
   return false;
 }
 // 만화책 탭: 책·만화책·코믹스·단행본·전권 상품만 남기고 피규어·가챠·완구는 뺍니다.
@@ -6111,7 +6206,7 @@ const FEMALE_SUBCATS = {
   lego: ["전체", "보태니컬", "디즈니", "프렌즈", "동물의 숲", "포켓몬", "해리포터", "인테리어"],
   gacha: ["전체", "캡슐토이", "가샤폰", "이치방쿠지", "팝마트", "랜덤피규어"],
   figure: ["전체", "치이카와", "실바니안", "애니캐릭터", "산리오", "가나디", "젤리캣", "팝마트", "라부부", "크라이베이비", "몬치치", "미피", "봉제인형", "키링"],
-  card: ["전체", "포켓몬", "산리오", "치이카와", "디즈니 로르카나", "포토카드", "파샤코레", "웨하스"],
+  card: ["전체", "포켓몬", "산리오", "치이카와", "디즈니 로르카나", "포토카드", "파샤코레", "웨하스", "슬리브·용품"],
   book: ["전체", "하이큐", "은혼", "주술회전", "귀멸의 칼날", "블루록", "스파이패밀리", "명탐정 코난", "최애의 아이", "나츠메 우인장"],
   pc: ["전체", "키보드", "마우스", "노트북", "모니터", "액세서리"]
 };
@@ -6207,15 +6302,40 @@ const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|�
 
 // 실제 상품 사진이 있는지 — 사진 없는 상품은 첫 화면에서 빈 사이트처럼 보이므로 후순위로 보냅니다.
 // (_noimg: 사진 URL은 있지만 실제 로딩에 실패한 상품. kdImgFail 이 표시합니다.)
+// 몰이 내려주는 'No image' 빈 그림(하프클럽·에누리 등의 noimg.gif)은 사진이 없는 것으로 봅니다.
+const NO_IMAGE_URL_RE = /no[\s_-]?image|noimg|img[\s_-]?none|default[\s_-]?(?:img|image)|(?:^|[\/_.-])none\.(?:gif|jpe?g|png|webp)|blank\.(?:gif|png)|spacer\.gif|placeholder[\s_-]?img/i;
+function isNoImageUrl(u) {
+  const s = String(u == null ? "" : u).trim();
+  if (!s) return false;
+  return NO_IMAGE_URL_RE.test(s);
+}
 function hasRealImage(it) {
   if (!it || it._noimg) return false;
-  return !!(String(it.thumbUrl || "").trim() || String(it.img || "").trim());
+  const u = String(it.thumbUrl || it.img || "").trim();
+  if (!u) return false;
+  if (isNoImageUrl(u)) return false;
+  return true;
 }
 
 // 사진 로딩 실패: 아이콘 자리표시자만 남기고 카드를 목록 뒤로 보냅니다.
 function markNoImg(id) {
   const it = allItems().find(x => x.id === id);
   if (it) it._noimg = true;
+}
+
+// 썸네일 페이드: 로드가 끝난 이미지만 opacity 0 → 1 (.loaded)
+function kdImgLoad(img) {
+  try { if (img && img.classList) img.classList.add("loaded"); } catch (e) {}
+}
+// 캐시된 이미지는 onload 가 이미 지나갔을 수 있어, 그린 직후 한 번 훑어 줍니다.
+function kdImgSweep(root) {
+  try {
+    const box = root || document.getElementById("list");
+    if (!box) return;
+    box.querySelectorAll(".prod-card .card-img img").forEach(img => {
+      if (img.complete && img.naturalWidth > 0) kdImgLoad(img);
+    });
+  } catch (e) {}
 }
 
 function kdImgFail(img) {
@@ -6327,6 +6447,8 @@ function popRank(it) {
 // 실시간 상품을 제목·브랜드 키워드로 실제 카테고리/하위 카테고리에 배정한다.
 function subOfCat(cat, t) {
   if (cat === "card") {
+    // 카드 용품(슬리브·탑로더·덱케이스·바인더)은 작품 카드보다 먼저 전용 소분류로 보냅니다.
+    if (/슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더/.test(t)) return "슬리브·용품";
     if (/유희왕|yu-?gi-?oh|블랙\s*매지션|푸른\s*눈의\s*백룡|엑조디아/.test(t)) return "유희왕";
     if (/포켓몬|pokemon|피카츄|리자몽|뮤츠|이브이|꼬부기|파이리|잠만보|테라스탈/.test(t)) return "포켓몬";
     if (/원피스|one\s*piece|루피|샹크스/.test(t)) return "원피스";
@@ -6393,6 +6515,7 @@ function subOfCat(cat, t) {
     return "게임 타이틀";
   }
   if (cat === "figure") {
+    if (/조이드|zoids|코토부키야/i.test(t)) return "조이드";
     if (/건프라|프라모델|건담|gundam|\b(?:rg|mg|hg|pg)\b/.test(t)) return "건담";
     if (/스타워즈|star\s*wars|다스\s*베이더|만달로리안|스톰트루퍼|클론\s*트루퍼|제다이|요다|카일로\s*렌|보바\s*펫|한\s*솔로|블랙\s*시리즈/.test(t)) return "스타워즈";
     if (/마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|핫토이|hot\s*toys|울버린|데드풀|디씨|dc\s*코믹스|\bdc\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/.test(t)) return "마블/DC";
@@ -6439,6 +6562,10 @@ function classifyLive(x) {
     return { cat: "tablet", sub: subOfCat("tablet", t), confident: true };
   }
   // 트레이딩 카드(포켓몬·유희왕·원피스·스포츠)는 피규어/게임과 따로 분류합니다.
+  // 카드 용품(슬리브·탑로더·덱케이스·바인더)도 카드 탭의 '슬리브·용품'으로 모읍니다.
+  if (/카드\s*슬리브|포카\s*슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더/.test(t)) {
+    return { cat: "card", sub: "슬리브·용품", confident: true };
+  }
   if (/포켓몬\s*카드|포켓몬\s*TCG|유희왕|원피스\s*카드|원피스\s*TCG|파니니|탑스\s*카드|\btopps\b|스포츠\s*카드|트레이딩\s*카드|부스터\s*박스|부스터\s*팩|\bTCG\b|카드게임|\bPSA\s*\d/.test(t)) {
     return { cat: "card", sub: subOfCat("card", t), confident: true };
   }
@@ -6506,6 +6633,7 @@ const SUB_MATCH = {
   "figure|마블/DC": /마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|블랙\s*위도우|호크아이|핫토이|핫토이즈|울버린|데드풀|타노스|디씨|DC\s*코믹스|\bDC\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/i,
   "figure|스타워즈": /스타워즈|star\s*wars|다스\s*베이더|만달로리안|스톰트루퍼|클론\s*트루퍼|제다이|요다|카일로\s*렌|보바\s*펫|한\s*솔로|블랙\s*시리즈/i,
   "figure|건담": /건담|건프라|프라모델|gunpla|gundam|메탈\s*로봇혼|하이\s*그레이드|마스터\s*그레이드|퍼펙트\s*그레이드|리얼\s*그레이드/i,
+  "figure|조이드": /조이드|zoids|코토부키야|타카라토미|\bHMM\b/i,
   "figure|자동차": /토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824]|1\s*[:/]\s*64|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠|BMW|테슬라/i,
   "figure|장식장·케이스": /장식장|진열장|아크릴|쇼케이스|보관함|유리장|피규어\s*장/i,
   "card|포켓몬": /포켓몬|pokemon|피카추|리자몽|뮤츠|이브이|꼬부기|파이리|테라스탈|잠만보/i,
@@ -6518,6 +6646,7 @@ const SUB_MATCH = {
   "card|포토카드": /포토카드|photocard/i,
   "card|파샤코레": /파샤|ぱしゃこれ|pashacore/i,
   "card|웨하스": /웨하스|wafer/i,
+  "card|슬리브·용품": /슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|바인더|플레이\s*매트|카드\s*용품|포카\s*슬리브/i,
   "decor|모니터암·거치대": /모니터암|모니터\s*거치대|듀얼\s*모니터|거치대|모니터\s*스탠드/i,
   "decor|데스크 조명": /조명|스탠드|램프|무드등|LED/i,
   "decor|데스크매트·정리": /데스크매트|데스크\s*패드|매트|정리함|케이블\s*정리|수납/i,
@@ -6531,8 +6660,8 @@ const SUB_MATCH = {
   "game|스팀덱/UMPC": /스팀덱|steam\s*deck|umpc/i,
   "game|게임 타이틀": /한글판|타이틀|게임/i,
   "tablet|게이밍 태블릿": /y700|리전\s*탭|legion\s*y|게이밍\s*태블릿/i,
-  "tablet|아이패드 프로/에어": /아이패드|ipad/i,
-  "tablet|아이패드 미니": /미니|mini/i,
+  "tablet|아이패드 프로/에어": /아이패드\s*(?:프로|에어|프로\s*\d|에어\s*\d|\d+세대)|ipad\s*(?:pro|air)|(?:아이패드|ipad)(?![^]*?(?:미니|mini))/i,
+  "tablet|아이패드 미니": /아이패드\s*미니|ipad\s*mini/i,
   "tablet|갤럭시 탭": /갤럭시\s*탭|galaxy\s*tab/i,
   "tablet|펜슬/액세서리": /펜슬|pencil/i,
   "tv|OLED TV": /올레드|oled/i,
@@ -6558,6 +6687,13 @@ const SUB_MATCH = {
 };
 function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
+  // 태블릿: '아이패드 프로/에어'와 '아이패드 미니'를 완전히 분리합니다(미니가 프로/에어에 섞이지 않게).
+  if (cat === "tablet") {
+    const tt = String(it.title || "");
+    const miniTab = /아이패드\s*미니|ipad\s*mini|미니\s*\d|mini\s*\d/i.test(tt);
+    if (sub === "아이패드 미니") return miniTab;
+    if (sub === "아이패드 프로/에어") return /아이패드|ipad/i.test(tt) && !miniTab;
+  }
   // '캡슐토이' 하위 칩에는 이치방쿠지·제일복권이 섞이지 않게 — 실제 가챠·가샤폰·캡슐토이만.
   if (cat === "gacha" && sub === "캡슐토이") {
     const gt = String(it.title || "");
@@ -6878,7 +7014,22 @@ function discountInfo(it) {
 const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|(?:^|[^가-힣])코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
 
 // 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
-const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|컬렉션\s*파일|파일\s*세트|도색|니퍼|퍼티|퍼즐|피규어/i;
+const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|컬렉션\s*파일|파일\s*세트|도색|니퍼|퍼티|퍼즐|피규어|이치방\s*쿠지|제일복권|쿠지\s*피규어/i;
+// 카드 탭에서도 정상 상품으로 남기는 카드 용품(슬리브·탑로더·덱케이스·바인더) — CARD_NOISE_RE 의 예외
+const CARD_ACC_OK_RE = /카드\s*슬리브|포카\s*슬리브|슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|바인더|플레이\s*매트|컬렉션\s*파일|카드\s*보관|카드\s*케이스/i;
+// 카드 용품 검색어에 걸린 상품인지(슬리브 예외 통과 판단)
+const CARD_ACC_KEY_RE = /카드\s*슬리브|포카\s*슬리브|탑로더|탑\s*로더|덱실드|드래곤\s*쉴드|카드\s*바인더|덱케이스|덱\s*케이스|카드\s*용품/i;
+// 동음이의어 오탐: 골프채(미즈노·T-ZOID 등)와 조이드 프라모델, 아이언맨을 섞지 않습니다.
+const GOLF_NOISE_RE = /미즈노|mizuno|T[\s-]?ZOID|골프|골프채|페어웨이\s*우드|페이웨이\s*우드|유틸리티\s*우드|웨지|피칭\s*웨지|(?:^|[^가-힣])아이언(?:[^맨]|$)|(?:^|[^가-힣])드라이버(?:[^가-힣]|$)|(?:^|[^가-힣])퍼터(?:[^가-힣]|$)/i;
+function isGolfNoise(title) {
+  const t = String(title || "");
+  if (!t) return false;
+  if (!GOLF_NOISE_RE.test(t)) return false;
+  // 아이언맨·골프 없는 '조이드' 정품 프라모델은 살립니다.
+  if (/아이언\s*맨|iron\s*man/i.test(t) && !/골프|퍼터|페어웨이|드라이버/i.test(t)) return false;
+  if (/조이드|zoids/i.test(t) && !/T[\s-]?ZOID|골프/i.test(t)) return false;
+  return true;
+}
 
 function isKnockoffTitle(title) {
   const t = String(title || "");
@@ -6925,13 +7076,20 @@ function isJunkAccessory(it) {
   if (!title.trim() || now <= 0) return true;
   // 옷·수영복·패션 잡화는 카드·피규어·만화책 어느 탭에도 넣지 않습니다(원피스/막스마라/아레나 수영복 오탐).
   if (isApparelNoise(title)) return true;
+  // 골프채·조이드 동음이의어 오탐(미즈노 아이언·T-ZOID 드라이버 등)은 어느 탭에도 넣지 않습니다.
+  if (isGolfNoise(title)) return true;
   if (isKnockoffTitle(title)) return true;
   if (!FEMALE_MODE && FANDOM_BLOCK_RE.test(title)) return true;
   if (FEMALE_MODE && femNoiseTitle(title, activeCat === "pc" ? "pc" : "live")) return true;
+  // 카드 탭 오탐: 카드가 아닌 굿즈(키링·피규어·이치방쿠지 등)는 카드 목록에 넣지 않습니다. 카드 슬리브·탑로더·바인더는 예외.
+  const catHint = String(activeCat || "");
+  if ((catHint === "card" || String(it.cat || "") === "card") && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return true;
   if (isBaitPrice(now)) return true;
   if (now < 5000) return true;
   // 공구·도색·소모품은 가격과 무관하게 제외합니다.
   if (/니퍼|커터|먹선|서페이서|사포|접착제|에어브러|에어브러시|도색|데칼|리필|소모품|교체용|보호필름|클리너|퍼티/.test(title)) return true;
+  // 카드 슬리브·탑로더·덱케이스처럼 '케이스'가 들어간 카드 용품은 부속품이 아니라 상품입니다(카드 탭·카드 용품 키워드일 때만 예외).
+  if ((String(activeCat || "") === "card" || CARD_ACC_KEY_RE.test(title)) && CARD_ACC_OK_RE.test(title)) return false;
   // 레고·피규어·게임 타이틀은 부속품 워드가 제목에 있어도 상품일 확률이 높아 가격 기준으로만 거른다.
   const cat = String(it.cat || "live");
   const accessoryCat = cat === "live" || cat === "pc" || cat === "tablet" || cat === "tv" || cat === "figure" || cat === "game";
@@ -6965,10 +7123,12 @@ function thumbBlock(it, cls) {
 
 function cardThumb(it, idx) {
   const icon = CAT_SVG[iconCat(it)] || CAT_SVG.lego;
-  const src = it.thumbUrl || it.img || "";
+  const raw = String(it.thumbUrl || it.img || "").trim();
+  // 몰의 'No image' 빈 그림은 사진이 아닙니다 — 카테고리 아이콘 타일로 보여 줍니다.
+  const src = raw && !isNoImageUrl(raw) ? raw : "";
   // 첫 7장만 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
   const eager = Number(idx) < 7;
-  return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onerror="kdImgFail(this)" />` : ""}`;
+  return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onload="kdImgLoad(this)" onerror="kdImgFail(this)" />` : ""}`;
 }
 
 // 배송비 문구를 해석합니다.
@@ -9099,6 +9259,29 @@ function findItem(id) {
   return ITEMS.find(x => x.id === key) || LIVE_ITEMS.find(x => x.id === key) || getMetaItem(key);
 }
 
+// ── 보기 전환 로딩(스켈레톤) ─────────────────────────────────────
+// 탭·소분류를 바꾸면 6~8칸 스켈레톤을 0ms로 먼저 깔고, 첫 데이터가 도착하면
+// 자연스럽게 실제 카드로 교체합니다(빈 화면·1~2개만 덜렁 뜨는 현상 방지).
+let kdLoadKey = "";
+let kdLoadUntil = 0;
+let kdLoadTimer = 0;
+function kdViewKeyNow() {
+  const sEl = document.getElementById("sort");
+  return `${activeCat}|${activeSub}|${activeSub3}|${sEl ? sEl.value : ""}`;
+}
+function kdBeginViewLoad(holdMs) {
+  kdLoadKey = kdViewKeyNow();
+  const hold = Number(holdMs) || 1600;
+  kdLoadUntil = Date.now() + hold;
+  try { clearTimeout(kdLoadTimer); } catch (e) {}
+  kdLoadTimer = setTimeout(() => {
+    if (kdLoadKey === kdViewKeyNow()) { kdLoadKey = ""; try { render(); } catch (e) {} }
+  }, hold + 60);
+}
+// 홈(최저가) 첫 화면 상단 1~8위는 뒤늦게 도착한 시드로 밀어내지 않습니다(Append-Only).
+let kdHomePin = { key: "", ids: [] };
+function kdResetHomePin() { kdHomePin = { key: "", ids: [] }; }
+
 // '상품 더 보기'·'실시간 최저가 새로고침'은 최저가·중고 목록에서만 보입니다.
 function kdSyncListChrome() {
   const liveListTab = !usedMode && !window.__kdMapMode && !window.__kdCalMode && activeCat !== "fav";
@@ -10573,6 +10756,8 @@ function render() {
       if (isJunkAccessory(it)) return false;
       if (FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (activeCat === "book" && !isBookItem(it)) return false;
+      // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
+      if (activeCat === "card" && CARD_NOISE_RE.test(String(it.title || "")) && !CARD_ACC_OK_RE.test(String(it.title || ""))) return false;
       const now = Number(it.now) || 0;
       const matchCat = searchAll ||
         activeCat === "all" ||
@@ -10674,6 +10859,23 @@ function render() {
       combined = head.concat(ranked.slice(POP_SHUFFLE_POOL));
     }
   }
+  // ── 홈 상단 고정(Append-Only) ────────────────────────────────
+  // 첫 렌더에서 그려진 상단 1~8위는 REST_SEEDS 가 뒤늦게 도착해도 그대로 두고,
+  // 새 상품은 아래쪽에만 조용히 덧붙입니다(가격순·할인율에서는 재정렬).
+  const homePinOn = !q && (activeCat === "hot" || activeCat === "all") && (sortMode === "default" || sortMode === "pop");
+  if (!homePinOn) {
+    kdHomePin = { key: "", ids: [] };
+  } else if (kdHomePin.key !== "home") {
+    kdHomePin.key = "home";
+    kdHomePin.ids = combined.slice(0, 8).map(x => x.id);
+  } else if (kdHomePin.ids.length) {
+    const byId = new Map(combined.map(x => [x.id, x]));
+    const head = kdHomePin.ids.map(id => byId.get(id)).filter(Boolean);
+    if (head.length) {
+      const hs = new Set(head.map(x => x.id));
+      combined = head.concat(combined.filter(x => !hs.has(x.id)));
+    }
+  }
   filtered = combined;
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
@@ -10696,6 +10898,10 @@ function render() {
   }
 
   const visibleItems = filtered.slice(0, displayLimit);
+  // 보기 전환 직후: 데이터가 6장 미만이면 스켈레톤만 보여 주다가, 첫 묶음이 오면 교체합니다.
+  const holdView = !!kdLoadKey && kdLoadKey === kdViewKeyNow() && Date.now() < kdLoadUntil && !usedMode && activeCat !== "fav";
+  const skelOnly = holdView && visibleItems.length < 6;
+  if (skelOnly && metaEl) metaEl.innerHTML = '상품을 불러오는 중…';
   // 할인율·검색 화면에서는 실제 판매처 중앙값을 받아 할인율 기준을 바로잡습니다.
   // 화면(카테고리·정렬·검색어)마다 확인 예산을 따로 둡니다. 예전에는 인기순과 할인율이
   // 'home' 예산을 같이 써서, 할인율 탭을 열 때는 예산이 이미 바닥나 있어
@@ -10724,7 +10930,11 @@ function render() {
   // 낮은가격·높은가격은 새 상품·바뀐 가격이 앞쪽에 끼어들 수 있어, 뒤에 덧붙이지 않고 항상 전체를 다시 정렬해 그립니다.
   const isPrefix = sameSet && sortMode !== "low" && sortMode !== "high" && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
-  if (activeCat !== "fav" && visibleItems.length >= 8) {
+  if (skelOnly) {
+    cardParts = [skeletonCards(8)];
+    adCount = 0;
+    splitAt = -1;
+  } else if (activeCat !== "fav" && visibleItems.length >= 8) {
     const adEvery = 7;
     const plan = [];
     for (let pos = adEvery; pos <= visibleItems.length; pos += adEvery) plan.push(pos);
@@ -10742,10 +10952,10 @@ function render() {
   } else {
     cardParts = visibleItems.map((it, idx) => cardHtml(it, idx));
   }
-  if (!cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(6)];
-  if (sameSet && prevPaint.ids.length === idsNow.length && splitAt < 0) {
+  if (!skelOnly && !cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(8)];
+  if (!skelOnly && sameSet && prevPaint.ids.length === idsNow.length && splitAt < 0) {
     // 내용·필터가 그대로면 다시 그리지 않습니다(같은 목록을 반복해서 갈아엎지 않음).
-  } else if (isPrefix && splitAt >= 0 && !window.__kdPaintBusy) {
+  } else if (!skelOnly && isPrefix && splitAt >= 0 && !window.__kdPaintBusy) {
     kdListAppend(list, cardParts.slice(splitAt));
     window.__kdPaint = { key: paintKey, ids: idsNow };
   } else {
@@ -10758,7 +10968,12 @@ function render() {
       ? `${activeSub} 상품이 아직 없어요. 다른 하위 카테고리를 눌러 보세요.`
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
   }</div>`);
-    window.__kdPaint = { key: paintKey, ids: idsNow };
+    window.__kdPaint = skelOnly ? null : { key: paintKey, ids: idsNow };
+  }
+  // 캐시된 썸네일은 onload 가 이미 지나가 있을 수 있어 바로 한 번 훑어 줍니다(스르륵 페이드).
+  kdImgSweep(list);
+  if (!skelOnly && !filtered.length && !liveBusy && activeCat !== "fav" && !q && window.kdReportEmpty) {
+    try { window.kdReportEmpty(activeCat, activeSub); } catch (eEmp) {}
   }
   if (ADSENSE.enabled && ADSENSE.infeedSlot) {
     for (let i = 0; i < Math.max(1, adCount); i++) {
@@ -10766,7 +10981,9 @@ function render() {
     }
   }
   const viewKey = `${activeCat}|${activeSub}|${activeSub3}|${sortMode}`;
-  if (window._viewKey !== viewKey) {
+  const wasSkel = !!window._kdSkelShown;
+  window._kdSkelShown = skelOnly;
+  if (window._viewKey !== viewKey || (wasSkel && !skelOnly)) {
     window._viewKey = viewKey;
     list.classList.remove("view-enter");
     void list.offsetWidth;
@@ -10785,6 +11002,7 @@ function render() {
   setTimeout(kdResortDom, 360);
   setTimeout(kdResortDom, 1100);
   setTimeout(kdResortDom, 2000);
+  setTimeout(() => { try { kdImgSweep(list); } catch (eSw) {} }, 320);
 }
 
 // 낮은가격·높은가격순일 때, 화면에 찍힌 가격 기준으로 카드 위치를 맞춤니다(광고 카드는 제자리).
@@ -11107,6 +11325,7 @@ window.kdSetFemaleMode = function (on, opts) {
   LIVE_ITEMS = [];
   USED_ITEMS = [];
   displayLimit = 20;
+  kdResetHomePin();
   // 지도 탭 안에서는 화면을 닫거나 옮기지 않고, 뒤에서 데이터만 새 모드로 준비합니다.
   if (window.__kdMapMode) {
     activeCat = "hot";
@@ -11150,6 +11369,7 @@ window.goFavTab = function() {
   const qElFav = document.getElementById("q");
   if (qElFav) { qElFav.value = ""; try { qElFav.blur(); } catch (e) {} }
   liveQuery = "";
+  kdLoadKey = "";
   const dropFav = document.getElementById("searchDrop");
   if (dropFav) dropFav.hidden = true;
   document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
@@ -11211,10 +11431,11 @@ window.goHomeTab = function() {
   usedToken++;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   activeCat = "hot";
-  activeCat = "hot";
   activeSub = "전체";
   activeSub3 = "전체";
   displayLimit = 20;
+  kdResetHomePin();
+  kdBeginViewLoad(900);
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
   setNavActive("home");
   applyCatUI();
@@ -12235,6 +12456,8 @@ document.getElementById("chips").addEventListener("click", e => {
   activeSub = "전체";
   activeSub3 = "전체";
   displayLimit = 20;
+  try { if (btn.dataset.cat === "hot") kdResetHomePin(); } catch (eHP) {}
+  kdBeginViewLoad();
   try { history.replaceState(null, "", usedMode ? "#used" : location.pathname + location.search); } catch (e) {}
   setNavActive(usedMode ? "used" : (activeCat === "hot" ? "home" : ""));
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
@@ -12252,6 +12475,7 @@ document.getElementById("subchips").addEventListener("click", e => {
   activeSub = btn.dataset.sub;
   activeSub3 = "전체";
   displayLimit = 20;
+  kdBeginViewLoad();
   document.querySelectorAll("#subchips .subchip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: "전체", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
@@ -12265,6 +12489,7 @@ document.getElementById("subsubchips").addEventListener("click", e => {
   if (!btn) return;
   activeSub3 = btn.dataset.sub3;
   displayLimit = 20;
+  kdBeginViewLoad();
   document.querySelectorAll("#subsubchips .subchip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: String(activeSub3 || ""), mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
@@ -12653,8 +12878,8 @@ const SUB_QUERY = {
   },
   tablet: {
     "게이밍 태블릿": ["Y700", "리전 Y700", "게이밍 태블릿"],
-    "아이패드 프로/에어": ["아이패드", "아이패드 에어"],
-    "아이패드 미니": "아이패드 미니",
+    "아이패드 프로/에어": ["아이패드 프로", "아이패드 에어", "아이패드 프로 11"],
+    "아이패드 미니": ["아이패드 미니", "아이패드 미니 7"],
     "갤럭시 탭": ["갤럭시 탭", "갤럭시 탭 S10"],
     "펜슬/액세서리": ["애플펜슬", "갤럭시 탭 펜"]
   },
@@ -12714,6 +12939,7 @@ const SUB_QUERY = {
     "마블/DC": ["마블 피규어", "배트맨 피규어", "핫토이"],
     스타워즈: ["스타워즈 피규어", "핫토이 스타워즈", "블랙시리즈"],
     건담: ["건담 프라모델", "건프라", "MG 건담"],
+    조이드: ["코토부키야 조이드", "타카라토미 조이드", "조이드 프라모델"],
     자동차: ["토미카", "다이캐스트", "미니카"],
     "장식장·케이스": ["피규어 장식장", "레고 진열장", "아크릴 케이스"]
   },
@@ -12727,7 +12953,8 @@ const SUB_QUERY = {
     포켓몬: ["포켓몬 카드"],
     유희왕: ["유희왕 카드"],
     원피스: ["원피스 카드게임", "원피스 TCG 부스터"],
-    스포츠카드: ["파니니 카드"]
+    스포츠카드: ["파니니 카드"],
+    "슬리브·용품": ["카드 슬리브", "포카 슬리브", "탑로더", "드래곤쉴드", "덱케이스", "바인더"]
   }
 };
 
@@ -12772,7 +12999,7 @@ const CAT_MULTI = {
   tablet: ["태블릿PC", "아이패드"],
   tv: ["4K TV", "올레드 TV"],
   game: ["닌텐도 스위치", "PS5", "게임 타이틀"],
-  figure: ["피규어", "건담 프라모델", "마블 피규어"],
+  figure: ["피규어", "건담 프라모델", "마블 피규어", "조이드"],
   lego: ["레고 스타워즈", "레고 테크닉", "레고 닌자고", "레고 마인크래프트"],
   card: ["포켓몬 카드", "유희왕 카드", "원피스 카드게임", "파니니 카드"],
   decor: ["모니터암", "데스크 조명", "데스크매트"],
@@ -12901,25 +13128,36 @@ function apiMemSet(k, data) {
   if (API_MEM.size >= API_MEM_MAX) API_MEM.clear();
   API_MEM.set(k, { t: Date.now(), data });
 }
-async function apiSearchJson(q, page, cat) {
+async function apiSearchJson(q, page, cat, tryN) {
   const key = "q=" + String(q || "") + "&p=" + (page || 1) + "&c=" + String(cat || "");
   const hit = apiMemGet(key);
   if (hit) return hit;
-  const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&page=${page || 1}&cat=${encodeURIComponent(cat || "")}`);
-  if (!r || !r.ok) return null;
-  const data = await r.json();
-  if (data && Array.isArray(data.items)) apiMemSet(key, data);
+  let r = null;
+  try {
+    r = await fetch(`/api/search?q=${encodeURIComponent(q)}&page=${page || 1}&cat=${encodeURIComponent(cat || "")}`);
+  } catch (e) { r = null; }
+  // 시드 타임아웃·빈 응답은 1회 자동 재시도(같은 소분류가 0건으로 굳는 문제 방지).
+  const n = Number(tryN) || 0;
+  if (!r || !r.ok) {
+    if (n < 1) { await new Promise(res => setTimeout(res, 420)); return apiSearchJson(q, page, cat, n + 1); }
+    return null;
+  }
+  let data = null;
+  try { data = await r.json(); } catch (e2) { data = null; }
+  if (data && Array.isArray(data.items) && data.items.length) { apiMemSet(key, data); return data; }
+  if (n < 1) { await new Promise(res => setTimeout(res, 420)); return apiSearchJson(q, page, cat, n + 1); }
   return data;
 }
 
-// 대분류를 열면 가장 많이 누르는 소분류 2~3개만 백그라운드에서 미리 데워 둡니다(워커 부하 최소화: 1페이지 1회·순차).
+// 대분류를 열면 그 대분류의 **모든 소분류**를 백그라운드에서 순차로 미리 데워 둡니다(클릭 시 즉시 표시).
+// 예전에는 상위 2~3개만 데워서 나머지 소분류를 누르면 빈 화면이 길게 남았습니다.
 const PREFETCH_TOP_SUBS = {
   pc: ["그래픽카드", "모니터"],
   tablet: ["아이패드 프로/에어", "갤럭시 탭"],
   tv: ["OLED TV", "4K 가성비 TV"],
   game: ["닌텐도 스위치", "플레이스테이션"],
-  figure: ["애니", "미소녀"],
-  card: ["포켓몬", "유희왕"],
+  figure: ["애니", "미소녀", "조이드"],
+  card: ["포켓몬", "유희왕", "슬리브·용품"],
   decor: ["모니터암·거치대", "데스크 조명"],
   gacha: ["캡슐토이", "이치방쿠지"],
   doll: ["젤리캣", "산리오"],
@@ -12941,18 +13179,22 @@ function prefetchSubs(cat) {
   if (!cat || cat === "fav" || cat === "hot" || PREFETCH_DONE[pkey]) return;
   const all = (FEMALE_MODE && FEMALE_SUBCATS[cat]) || SUBCATS[cat];
   if (!all || all.length < 2) return;
-  const picks = (PREFETCH_TOP_SUBS[cat] || all.slice(1, 3)).filter(s => all.indexOf(s) >= 0).slice(0, 3);
-  if (!picks.length) return;
+  const rest = all.filter(s => s && s !== "전체");
+  if (!rest.length) return;
+  // 상위 소분류를 먼저, 그 다음 나머지 전부 — 1페이지 1회씩 순차로.
+  const prio = (PREFETCH_TOP_SUBS[cat] || []).filter(s => rest.indexOf(s) >= 0);
+  const picks = prio.concat(rest.filter(s => prio.indexOf(s) < 0));
   PREFETCH_DONE[pkey] = true;
   let i = 0;
   const next = () => {
-    if (i >= picks.length || activeCat !== cat) return;   // 사용자가 다른 대분류로 옮기면 중단
+    if (i >= picks.length) return;
+    // 다른 대분류로 옮겨도 나머지 소분류 워밍업은 계속합니다(돌아왔을 때 바로 뜨도록).
     const qs = subSearchQueries(cat, picks[i++]);
     const q = qs && qs.length ? qs[0] : "";
     if (q) apiSearchJson(q, 1, cat).catch(() => {});
-    setTimeout(next, 1200);
+    setTimeout(next, 650);
   };
-  setTimeout(next, 1200);
+  setTimeout(next, 500);
 }
 
 // 하위 카테고리 직접 조회(hint)로 들어온 결과에서 걸러 낼 명백한 액세서리/부속품 단어
@@ -13030,12 +13272,13 @@ function searchQueries(q) {
 // '네이플스' 안의 '플스'처럼 짧은 낱말이 다른 단어에 섮여 걸리지 않도록 직접 적습니다.
 const SEARCH_KIDULT_RE = new RegExp(
   [
-    "레고|lego|브릭|블록|미니피규어|프라모델|건프라|건담|피규어|넨도로이드|피그마|핫토이|반다이|토미카|다이캐스트",
+    "레고|lego|브릭|블록|미니피규어|프라모델|건프라|건담|조이드|코토부키야|피규어|넨도로이드|피그마|핫토이|반다이|토미카|다이캐스트",
     "그래픽카드|지포스|rtx|라데온|라이젠|메인보드|\\bssd\\b|nvme|키보드|기계식|키캡|마우스|헤드셋|모니터|노트북",
     "닌텐도|스위치\\s*2|플레이스테이션|ps[45]|\\bxbox\\b|듀얼센스|조이콘|게임\\s*타이틀",
     "올레드|oled|qled|스탠바이미|사운드바|프로젝터",
     "태블릿|아이패드|ipad|갤럭시\\s*탭",
     "포켓몬\\s*카드|유희왕|\\btcg\\b|트레이딩\\s*카드|부스터\\s*(박스|팩)",
+    "카드\\s*슬리브|포카\\s*슬리브|탑로더|드래곤\\s*쉴드|덱케이스|카드\\s*바인더|카드\\s*용품",
     "장식장|진열장|모니터암|데스크\\s*(매트|패드|조명)|아크릴\\s*케이스"
   ].join("|"),
   "i"
@@ -13086,13 +13329,13 @@ function normalizeLiveItem(x, hint, ctx) {
     const subTokens = hintSub.split("/").map(s => s.trim()).filter(Boolean);
     const wantsAccessory = subTokens.some(t => /액세서리|부속|케이블|거치대/.test(t));
     if (!wantsAccessory) {
-      const hitAcc = HINT_ACCESSORY_WORDS.some(
+      const hitAcc = !CARD_ACC_OK_RE.test(title) && HINT_ACCESSORY_WORDS.some(
         w => title.includes(w) && !subTokens.some(t => t.includes(w) || w.includes(t))
       );
       if (hitAcc && now < 30000) return false;
     }
     if (hintCat === "figure" && FIGURE_NOISE_RE.test(title)) return false;
-    if (hintCat === "card" && CARD_NOISE_RE.test(title)) return false;
+    if (hintCat === "card" && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return false;
     const clsHint = classifyLive(x);
     // 여성 모드의 인형·가챠·데스크테리어 탭: 검색어가 제목에 그대로 있는 상품은
     // 자동 분류가 달라도(예: 젤리캣 → figure) 그 탭에 남겨 둡니다.
@@ -13207,9 +13450,8 @@ async function loadHomeMix() {
   const seen = new Set();
   const fetchSeed = async (k) => {
     try {
-      const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=1`);
-      if (!r.ok) return;
-      const data = await r.json();
+      // 시드 응답이 0건·실패면 apiSearchJson 이 1회 자동 재시도합니다.
+      const data = await apiSearchJson(k, 1, "");
       if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
       let changed = false;
       for (const x of data.items) {
@@ -13241,7 +13483,7 @@ async function runLiveMultiSearch(queries, hint) {
   const list = (Array.isArray(queries) ? queries : [queries]).map(q => String(q || "").trim()).filter(Boolean);
   if (!list.length) return;
   if (window.kdTrack) {
-    try { kdTrack("search", { q: list.join(" | ").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: "category" });
+    try { kdTrack("cat_seed", { qs: list.slice(0, 8), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: "category" });
     } catch (e) {}
   }
   const myToken = ++activeReqToken;
@@ -13254,6 +13496,7 @@ async function runLiveMultiSearch(queries, hint) {
     LIVE_ITEMS = kdCleanLiveList(rehydrateLive(cached, hint), (hint && hint.cat) || activeCat);
     moreWrap.style.display = LIVE_ITEMS.length >= 15 ? "block" : "none";
     liveBusy = false;
+    kdLoadKey = "";
     render();
     return;
   }
@@ -13315,6 +13558,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
       livePage = 2;
       moreWrap.style.display = cached.length >= 15 ? "block" : "none";
       liveBusy = false;
+      kdLoadKey = "";
       render();
       return;
     }
@@ -13390,6 +13634,7 @@ if (location.protocol.startsWith("http")) {
     psb.style.cursor = "pointer";
     psb.addEventListener("click", (e) => {
       e.preventDefault();
+      kdResetHomePin();
       if (liveQuery) runLiveSearch(liveQuery, 1);
       else triggerCatLive();
       showToast("실시간 최저가를 다시 불러왔습니다");
@@ -13430,9 +13675,7 @@ async function loadNextInfinite() {
       const seen = new Set(LIVE_ITEMS.map(x => x.id));
       await Promise.all(slice.map(async k => {
         try {
-          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(k)}&page=${homeMixPage}`);
-          if (!r.ok) return;
-          const d = await r.json();
+          const d = await apiSearchJson(k, homeMixPage, "");
           if (!d || !Array.isArray(d.items)) return;
           let changed = false;
           for (const x of d.items) {
@@ -13505,6 +13748,7 @@ renderAlertUI();
     activeCat = c;
     activeSub = s && (SUBCATS[c] || []).includes(s) ? s : "전체";
     displayLimit = 20;
+    kdBeginViewLoad();
     document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.cat === c));
     renderSubchips();
     render();
@@ -15777,7 +16021,7 @@ window.openLegalModal = function(kind) {
   }
 
   function summarize(rows) {
-    var s = { pv: 0, sessions: {}, ev: rows.length, dwell: {}, chip: {}, sort: {}, cal: {}, map: {}, q: {}, qcat: {}, out: {}, modes: {} };
+    var s = { pv: 0, sessions: {}, ev: rows.length, dwell: {}, chip: {}, sort: {}, cal: {}, map: {}, qsess: {}, qcat: {}, out: {}, modes: {}, err: {} };
     rows.forEach(function (r) {
       var m = r.meta || {};
       if (r.session_id) s.sessions[r.session_id] = 1;
@@ -15799,12 +16043,25 @@ window.openLegalModal = function(kind) {
         var mk = m.kind === "filter" ? "필터 · " + (m.region || catLabel(m.cat) || m.zone || "전체") : (m.name || m.store || "매장");
         s.map[mk] = (s.map[mk] || 0) + 1;
       } else if (t === "search") {
+        // 직접 입력·캘린더 검색만 '검색어'로 집계하고, 카테고리 시드 검색은 분류 집계로 보냅니다.
         if (m.source === "query" || m.source === "calendar") {
           var q = String(m.q || "").split(" | ")[0].trim();
-          if (q) s.q[q] = (s.q[q] || 0) + 1;
+          if (q) {
+            if (!s.qsess[q]) s.qsess[q] = {};
+            s.qsess[q][r.session_id || "?"] = 1;
+          }
         } else if (m.cat) {
           s.qcat[m.cat] = (s.qcat[m.cat] || 0) + 1;
         }
+      } else if (t === "cat_seed") {
+        // 대분류 다중 시드(‘A | B | C’)는 검색어 순위에 넣지 않고 분류 집계로만 남깁니다.
+        var sc = String(m.cat || "기타");
+        s.qcat[sc] = (s.qcat[sc] || 0) + 1;
+      } else if (t === "client_error") {
+        var ek = String(m.kind || "js") + " · " + String(m.msg || "").slice(0, 90);
+        var eo = s.err[ek] || (s.err[ek] = { n: 0, sess: {} });
+        eo.n += 1;
+        eo.sess[r.session_id || "?"] = 1;
       } else if (t === "outbound_click") {
         var mo = m.mall || m.target_host || "기타";
         s.out[mo] = (s.out[mo] || 0) + 1;
@@ -15820,6 +16077,26 @@ window.openLegalModal = function(kind) {
     var s = summarize(rows);
     var sessN = Object.keys(s.sessions).length;
     var html = "";
+
+    // ── 자동 감지 오류(최근 24시간) — 최상단 요약 ────────────────
+    var errKeys = Object.keys(s.err || {});
+    if (errKeys.length) {
+      var errRows = errKeys.map(function (k) { return [k, s.err[k]]; })
+        .sort(function (a, b) { return (Object.keys(b[1].sess).length - Object.keys(a[1].sess).length) || (b[1].n - a[1].n); })
+        .slice(0, 8);
+      var maxE = 1;
+      errRows.forEach(function (p) { var n = Object.keys(p[1].sess).length; if (n > maxE) maxE = n; });
+      var totalE = 0, sessE = {};
+      errKeys.forEach(function (k) { totalE += s.err[k].n; Object.keys(s.err[k].sess).forEach(function (x) { sessE[x] = 1; }); });
+      html += section("자동 감지 오류 (최근 24시간)",
+        '<div style="font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.5;">' +
+          '총 ' + totalE.toLocaleString("ko-KR") + '건 · 영향 세션 ' + Object.keys(sessE).length + '개 · 종류 ' + errKeys.length + '개</div>' +
+        errRows.map(function (p) {
+          return barRow(p[0], p[1].n, (Object.keys(p[1].sess).length / maxE) * 100, p[1].n + "건 / " + Object.keys(p[1].sess).length + "세션");
+        }).join(""));
+    } else {
+      html += section("자동 감지 오류 (최근 24시간)", emptyBox("감지된 오류가 없습니다.<br>JS 오류·API 500·빈 화면(0건) 기준으로 자동 기록됩니다."));
+    }
 
     html += section("한눈에",
       '<div style="display:flex;gap:6px;">' +
@@ -15873,12 +16150,13 @@ window.openLegalModal = function(kind) {
           }).join("")
         : emptyBox("아직 카테고리 클릭 기록이 없습니다."));
 
-    var qTop = sortedPairs(s.q, 10);
-    html += section("상위 검색어 TOP 10",
+    var qTop = Object.keys(s.qsess || {}).map(function (k) { return [k, Object.keys(s.qsess[k]).length]; })
+      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
+    html += section("상위 검색어 TOP 10 (고유 세션 기준 · 같은 사람이 여러 번 쳐도 1회)",
       qTop.length
         ? qTop.map(function (p) {
             var max = qTop[0][1] || 1;
-            return barRow(p[0], p[1], (p[1] / max) * 100, p[1] + "회");
+            return barRow(p[0], p[1], (p[1] / max) * 100, p[1] + "명");
           }).join("")
         : emptyBox("아직 직접 입력한 검색어가 없습니다."));
 
