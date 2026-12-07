@@ -13969,16 +13969,17 @@ function normalizeLiveItem(x, hint, ctx) {
         ? searchQueryHit(x, String(ctx.qRaw || q).toLowerCase(), normQuery(q), "")
         : false;
       if (!hitQuery) return false;
-      if (!SEARCH_KIDULT_RE.test(title)) return false;
+      // 제목에 검색어가 그대로 있으면 키덜트 신호 사전에 없어도 보여 줍니다(예: '산리오' 인형·키링).
+      if (!SEARCH_KIDULT_RE.test(title) && !hitQuery) return false;
       if (SEARCH_OFFTOPIC_RE.test(title)) return false;
       x.cat = guessCat(title);
       x.sub = "";
-      if (isJunkAccessory(x)) return false;
+      if (isJunkAccessory(x, { free: true })) return false;
     } else {
       x.cat = cls.cat;
       x.sub = cls.sub;
       if (cls.cat === "card" && CARD_NOISE_RE.test(title)) return false;
-      if (isJunkAccessory(x)) return false;
+      if (isJunkAccessory(x, { free: !!(ctx && ctx.q) })) return false;
       // 대분류(하위 '전체')로 검색한 결과는 서버에 그 카테고리로 요청한 것이므로
       // 자동 분류가 달라도(포켓몬 카드 → 잡화/피규어 등) 그 탭에 넣어 줍니다.
       // (예전에는 카드·레고 탭에 실시간 상품이 하나도 안 붙었습니다.)
