@@ -5285,6 +5285,31 @@ function shuffleHomeTop(pool) {
     const k = arr.findIndex((x, idx) => idx > i && homeCatOf(x) !== b);
     if (k > i) { const t = arr[i]; arr[i] = arr[k]; arr[k] = t; }
   }
+  return ensureGroupSpread(arr, 20);
+}
+// 상위 20칸 안에 풀에 있는 카테고리가 빠짐없이 한 번씩은 보이게 자리를 바꿉니다.
+// (데스크테리어·카드처럼 물량이 적은 카테고리가 섞기에서 밀려나지 않도록)
+function ensureGroupSpread(arr, win) {
+  const limit = Math.min(win, arr.length);
+  const poolSize = Math.min(POP_SHUFFLE_POOL, arr.length);
+  const inHead = new Set();
+  for (let i = 0; i < limit; i++) inHead.add(homeCatOf(arr[i]));
+  const inPool = new Set();
+  for (let i = 0; i < poolSize; i++) inPool.add(homeCatOf(arr[i]));
+  for (const g of inPool) {
+    if (inHead.has(g)) continue;
+    const j = arr.findIndex((x, idx) => idx >= limit && idx < poolSize && homeCatOf(x) === g);
+    if (j < 0) continue;
+    for (let i = limit - 1; i >= 0; i--) {
+      const c = homeCatOf(arr[i]);
+      let same = 0;
+      for (let k = 0; k < limit; k++) if (homeCatOf(arr[k]) === c) same++;
+      if (same < 2) continue;
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+      inHead.add(g);
+      break;
+    }
+  }
   return arr;
 }
 
