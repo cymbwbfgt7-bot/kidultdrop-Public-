@@ -13141,9 +13141,12 @@ function normalizeLiveItem(x, hint, ctx) {
       // 대분류(하위 '전체')로 검색한 결과는 서버에 그 카테고리로 요청한 것이므로
       // 자동 분류가 달라도(포켓몬 카드 → 잡화/피규어 등) 그 탭에 넣어 줍니다.
       // (예전에는 카드·레고 탭에 실시간 상품이 하나도 안 붙었습니다.)
+      // 단, 제목이 다른 카테고리 키워드와 확실히 맞으면 그 카테고리를 지켜 줍니다(피규어 탭에 카드가 새지 않게).
       if (hintCat && hintCat !== "hot" && hintCat !== "all" && hintCat !== "fav") {
-        x.cat = hintCat;
-        x.sub = "";
+        const ownRe = USED_CAT_TITLE_RE[hintCat];
+        const clsOwn = cls.cat === hintCat || !cls.confident;
+        const titleOwn = !ownRe || ownRe.test(title);
+        if (clsOwn || titleOwn) { x.cat = hintCat; x.sub = ""; }
       }
     }
   }
