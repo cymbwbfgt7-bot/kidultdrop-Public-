@@ -11488,6 +11488,7 @@ function render() {
   // 그 외 정렬에서는 앞쪽 카드가 그대로면 새로 붙는 뒷부분만 그립니다(이미 보던 카드·사진 깜빡임 없음).
   const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
+  try { window.__kdPaintDbg = { sameSet: sameSet, sameHead: sameHead, isPrefix: isPrefix, prevLen: prevPaint ? prevPaint.ids.length : -1, nowLen: idsNow.length, head: paintHead, prevHead: prevPaint ? (prevPaint.head || "") : "" }; } catch (eDbg) {}
   if (skelOnly) {
     cardParts = [skeletonCards(8, kdLoadingNote())];
     adCount = 0;
