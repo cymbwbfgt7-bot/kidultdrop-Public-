@@ -633,7 +633,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     border: 1px solid var(--line);
   }
   .thumb.sm { width: 58px; height: 58px; border-radius: 10px; }
-  .thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; box-sizing: border-box; display: block; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center; background: #fff; padding: 0; box-sizing: border-box; display: block; }
   .thumb svg { width: 38px; height: 38px; }
   .thumb.sm svg { width: 30px; height: 30px; }
   .thumb-code {
@@ -1651,8 +1651,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    padding: 7%;
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
     background: #fff;
     z-index: 2;
     display: block;
@@ -3467,11 +3468,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #list .prod-card .card-img > svg { width: 36%; height: 36%; opacity: 0.16; }
   #list .prod-card .card-img > img {
     box-sizing: border-box;
-    object-fit: contain;
-    padding: 6%;
+    object-fit: cover;
+    object-position: center;
+    padding: 0;
     background: transparent;
     border-radius: 14px;
   }
+  :root[data-theme="dark"] #list .prod-card .card-img > img { filter: brightness(0.94); }
   #list .prod-card .disc-badge {
     top: 8px; left: 8px;
     background: #ffffff;
@@ -4153,7 +4156,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .top3-card.nc { text-decoration: none; color: var(--kd-ink); }
   .top3-card.nc:active { transform: scale(0.98); }
   .top3-card.nc .thumb { background: #fff; overflow: hidden; }
-  .top3-card.nc .thumb img { width: 100%; height: 100%; object-fit: contain; padding: 2px; box-sizing: border-box; }
+  .top3-card.nc .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center; padding: 0; box-sizing: border-box; }
   .top3-card.nc .top3-name {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -6318,6 +6321,23 @@ function hasRealImage(it) {
   return true;
 }
 
+// 썸네일 경량화: 네이버 쇼핑/CDN 이미지는 ?type=f400 으로 400px급만 받아 로딩을 크게 줄입니다.
+// (실패하는 도메인이 있으면 여기 목록에서 빼면 됩니다. 경로는 그대로 두고 쿼리만 바꿉니다.)
+const IMG_RESIZE_HOST_RE = /(?:^|\.)(?:pstatic\.net|phinf\.naver\.com)$/i;
+function optImgUrl(u) {
+  const s = String(u == null ? "" : u).trim();
+  if (!s) return s;
+  try {
+    const url = new URL(s, location.href);
+    if (!IMG_RESIZE_HOST_RE.test(url.hostname)) return s;
+    const t = url.searchParams.get("type");
+    if (!t) { url.searchParams.set("type", "f400"); return url.toString(); }
+    const m = String(t).match(/^f(\d{2,4})(?:_\d+)?$/i);
+    if (m && Number(m[1]) > 400) { url.searchParams.set("type", "f400"); return url.toString(); }
+    return s;
+  } catch (e) { return s; }
+}
+
 // 사진 로딩 실패: 아이콘 자리표시자만 남기고 카드를 목록 뒤로 보냅니다.
 function markNoImg(id) {
   const it = allItems().find(x => x.id === id);
@@ -6408,6 +6428,8 @@ function popRank(it) {
   else if (disc >= 3) score += 4;
   // 그래픽카드는 물량이 많아 같은 점수라도 상단을 도배하지 않게 살짝 눌러 줍니다.
   if (/그래픽카드|지포스|geforce|라데온|rtx\s*\d{4}/i.test(title)) score -= 24;
+  // 구형 사무용 그래픽카드(GT710·GT730·GT1030·GTX750·GTX1050 등)·DDR3 카드는 홈 상단에 올리지 않습니다.
+  if (/GT\s*(?:610|710|730|1030)|GTX\s*(?:750|950|960|1050)|RX\s*(?:550|560)|\bDDR3\b/i.test(title)) score -= 80;
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   score += priceBandBonus(now);
@@ -7118,7 +7140,7 @@ function iconCat(it) {
 
 function thumbBlock(it, cls) {
   const icon = CAT_SVG[iconCat(it)] || CAT_SVG.lego;
-  const src = it.thumbUrl || it.img || "";
+  const src = optImgUrl(it.thumbUrl || it.img || "");
   return `<div class="${cls}">${icon}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}</div>`;
 }
 
@@ -7126,9 +7148,9 @@ function cardThumb(it, idx) {
   const icon = CAT_SVG[iconCat(it)] || CAT_SVG.lego;
   const raw = String(it.thumbUrl || it.img || "").trim();
   // 몰의 'No image' 빈 그림은 사진이 아닙니다 — 카테고리 아이콘 타일로 보여 줍니다.
-  const src = raw && !isNoImageUrl(raw) ? raw : "";
-  // 첫 7장만 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
-  const eager = Number(idx) < 7;
+  const src = raw && !isNoImageUrl(raw) ? optImgUrl(raw) : "";
+  // 첫 8장만 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
+  const eager = Number(idx) < 8;
   return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onload="kdImgLoad(this)" onerror="kdImgFail(this)" />` : ""}`;
 }
 
@@ -13314,6 +13336,10 @@ function searchQueryHit(it, qRaw, qNorm, activeQ) {
 function normalizeLiveItem(x, hint, ctx) {
   if (!x || !x.id || !x.title) return false;
   if (!Number(x.now) || Number(x.now) <= 0) return false;
+  // 몰의 'No image' 빈 그림(noimg.gif 등)은 사진이 아니므로 버리고 카테고리 아이콘 타일로 보여 줍니다.
+  if (x.thumbUrl && isNoImageUrl(x.thumbUrl)) { x.thumbUrl = ""; x._noimg = true; }
+  if (x.img && isNoImageUrl(x.img)) x.img = "";
+  if (x.thumbUrl) x.thumbUrl = optImgUrl(x.thumbUrl);
   const now = Number(x.now) || 0;
   const title = String(x.title || "");
   // 숫자 모델번호 검색은 그 번호가 독립된 낱말로 있는 상품만 보여 줍니다.
