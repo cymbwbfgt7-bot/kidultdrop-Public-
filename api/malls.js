@@ -4,10 +4,10 @@
 //   토이트론·토이랜드·명품인형토탈샵·애니메이트) — 검증 기록 work/kujiprobe/REPORT.md
 // - 2026-12-07 2차: 만화책(알라딘·교보문고·코믹존·오하요79·청혜도서), 캐릭터 인형(매니어리틀·익명상점·덕질),
 //   보드게임(게임아카이브·보드게임즈·데블다이스), TCG(리안TCG) — 검증 기록 work/brickdrop/.scratch
-// - 2026-12-07 4차(재도전 + 신규 16곳): 카페24 JS 챌린지로 막혔던 몰을 **모바일 UA + m.도메인**으로 뚫었습니다
+// - 2026-12-07 4차(재도전 + 신규 18곳): 카페24 JS 챌린지로 막혔던 몰을 **모바일 UA + m.도메인**으로 뚫었습니다
 //   (cafe24m 파서: 샐러드마켓·키니나루·토이마루·매니아하우스·래빗츠·팝업몬스터·히어로타임·레인몰·TCG박스·
-//    보드엠·행복한바오밥·로터스프로그·MTS게임즈·글모아·브릭스타). 그 밖에 건담몰·건담시티(makeshop EUC-KR),
-//   제닉스(godo), 팝콘에듀(godo)를 추가했습니다. 검증 기록 work/brickdrop/.scratch/probe4
+//    보드엠·행복한바오밥·로터스프로그·MTS게임즈·글모아·브릭스타). 그 밖에 건담몰·건담시티(메이크샵 EUC-KR),
+//   제닉스(고도몰)를 추가했습니다. 검증 기록 work/brickdrop/.scratch/probe4
 // - 2026-12-07 3차(전 카테고리 재발굴): 게임투바이(게임 타이틀·고도몰)·보드게임몰(고도몰)·공간27(보드게임·아임웹)·
 //   루나랩(모니터암·아임웹)·몬스타기어(커스텀 키보드·아임웹)·쿠지사(이치방쿠지·제일복권) — 검증 기록 work/mallprobe2/REPORT.md
 //   ※ 쿠지사는 카탈로그가 검색어를 무시해 제목 필터(filterKw)로 거르고, 가격은 카드의 '1회 N원'(한 장 가격)입니다.
@@ -51,8 +51,8 @@ export const MALLS = [
   { key: "hobbyyama", slow: 1, label: "하비야마", base: "https://hobbyyama.com", plat: "gnuboard", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "minimania", label: "미니마니아", base: "https://minimania.co.kr", plat: "makeshop", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "rabbits", slow: 1, timeout: 4000, label: "래빗츠컴퍼니", base: "https://rabbits.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
-  { key: "toymaru", slow: 1, label: "토이마루", base: "https://toymaru.com", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어·식완", cat: "figure", min: 3000 },
-  { key: "maniahouse", slow: 1, label: "매니아하우스", base: "https://maniahouse.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "toymaru", slow: 1, timeout: 3800, label: "토이마루", base: "https://toymaru.com", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어·식완", cat: "figure", min: 3000 },
+  { key: "maniahouse", slow: 1, timeout: 3800, label: "매니아하우스", base: "https://maniahouse.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "herotime", slow: 1, timeout: 4000, label: "히어로타임", base: "https://herotime.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "popmon", slow: 1, label: "팝업몬스터", base: "https://popmon.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "figuregallery", slow: 1, label: "피규어갤러리", base: "https://figuregallery.co.kr", plat: "makeshop", group: "figure", enc: "euc-kr", tail: "피규어", cat: "figure", min: 3000 },
@@ -151,7 +151,7 @@ export const MALLS = [
   { key: "chbook", pages: 2, label: "청혜도서", base: "https://chbook.kr", plat: "chbook", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
   { key: "bookland", slow: 1, label: "만화북랜드", base: "https://www.booklandkorea.co.kr", plat: "bookland", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
   // 2026-12-07 4차: 글모아 중고서점(중고만화·희귀절판, 카페24 모바일 카드)
-  { key: "glmoabook", slow: 1, label: "글모아", base: "https://glmoabook.com", plat: "cafe24m", mobile: 1, group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
+  { key: "glmoabook", slow: 1, timeout: 3800, label: "글모아", base: "https://glmoabook.com", plat: "cafe24m", mobile: 1, group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
 
   // ── 보드게임 ──────────────────────────────────────────────
   { key: "gamearc", label: "게임아카이브", base: "https://www.gamearc.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
@@ -166,7 +166,7 @@ export const MALLS = [
   { key: "happybaobab", slow: 1, label: "행복한바오밥", base: "https://happybaobab.com", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
   { key: "lotusfroggames", slow: 1, label: "로터스프로그", base: "https://lotusfroggames.co.kr", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
   { key: "mtsgames", slow: 1, label: "MTS게임즈", base: "https://mtsgames.kr", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
-  { key: "popcone", slow: 1, timeout: 4500, label: "팝콘에듀", base: "https://www.popcone.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  // 팝콘에듀(고도몰)는 서버 응답이 5초를 넘어 매번 타임아웃(0건)이면서 보드게임 조회 전체를 4.5초로 끌어올려 제외했습니다.
 
   // ── 트레이딩 카드(쇼피파이) ─────────────────────────────────
   { key: "riantcg", slow: 1, label: "리안TCG", base: "https://riantcg.com", plat: "shopify", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "드래곤볼"] },
