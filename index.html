@@ -5329,6 +5329,13 @@ function popRank(it) {
   // 피규어/인형 탭 노출 순서: 치이카와 → 실바니안 → 애니캐릭터(지브리·넨도로이드 등).
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가|산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|블루록|blue\s*lock/i.test(title)) score += 120;
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가/i.test(title)) score += 105;
+  // '진짜 귀여운 굿즈'(마스코트·키링·털인형·백참)를 위로, 다마고치·전자기기·가챠 머신은 아래로.
+  if (FEMALE_MODE) {
+    const plush = /마스코트|키링|키홀더|인형|누이|털인형|백참|봉제|쿠션|스트랩|피규어/i.test(title);
+    if (plush) score += 70;
+    if (plush && now >= 8000 && now <= 35000) score += 45;
+    if (/다마고치|가챠\s*머신|랜덤\s*박스|블라인드\s*박스|게임기|태블릿|노트북|전자사전/i.test(title)) score -= 90;
+  }
   else if (FEMALE_MODE && /실바니안|sylvanian/i.test(title)) score += 85;
   else if (FEMALE_MODE && /지브리|ghibli|토토로|넨도로이드|nendoroid|룩업|q\s*posket|큐포스켓|하츠네|미쿠|봇치|최애의\s*아이|프리렌|주술회전|귀멸|원신|블루\s*아카이브|스파이\s*패밀리|하이큐|카드캡터|세일러문|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이/i.test(title)) score += 65;
   if (FEMALE_MODE && FEM_MALE_RE.test(title)) score -= 150;
@@ -8661,7 +8668,8 @@ function render() {
       // 여성 인기순: 상단 20칸을 킬러템(치이카와·산리오·블루록·젤리캣·실바니안·팝마트·가챠)으로 먼저 채움
       const feat = [], rest = [];
       combined.forEach(x => (FEM_FEATURED_RE.test(String(x.title || "")) ? feat : rest).push(x));
-      const head = shuffledCopy(feat).slice(0, Math.min(20, feat.length));
+      // 상단 20칸은 점수순 — 마스코트·키링·털인형이 먼저, 다마고치·전자기기는 뒤로.
+      const head = feat.slice().sort((a, b) => popRank(b) - popRank(a)).slice(0, Math.min(20, feat.length));
       const headIds = new Set(head.map(x => x.id));
       combined = head.concat(feat.filter(x => !headIds.has(x.id))).concat(rest);
     } else {
