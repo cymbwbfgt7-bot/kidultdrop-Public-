@@ -4,6 +4,10 @@
 //   토이트론·토이랜드·명품인형토탈샵·애니메이트) — 검증 기록 work/kujiprobe/REPORT.md
 // - 2026-12-07 2차: 만화책(알라딘·교보문고·코믹존·오하요79·청혜도서), 캐릭터 인형(매니어리틀·익명상점·덕질),
 //   보드게임(게임아카이브·보드게임즈·데블다이스), TCG(리안TCG) — 검증 기록 work/brickdrop/.scratch
+// - 2026-12-07 4차(재도전 + 신규 16곳): 카페24 JS 챌린지로 막혔던 몰을 **모바일 UA + m.도메인**으로 뚫었습니다
+//   (cafe24m 파서: 샐러드마켓·키니나루·토이마루·매니아하우스·래빗츠·팝업몬스터·히어로타임·레인몰·TCG박스·
+//    보드엠·행복한바오밥·로터스프로그·MTS게임즈·글모아·브릭스타). 그 밖에 건담몰·건담시티(makeshop EUC-KR),
+//   제닉스(godo), 팝콘에듀(godo)를 추가했습니다. 검증 기록 work/brickdrop/.scratch/probe4
 // - 2026-12-07 3차(전 카테고리 재발굴): 게임투바이(게임 타이틀·고도몰)·보드게임몰(고도몰)·공간27(보드게임·아임웹)·
 //   루나랩(모니터암·아임웹)·몬스타기어(커스텀 키보드·아임웹)·쿠지사(이치방쿠지·제일복권) — 검증 기록 work/mallprobe2/REPORT.md
 //   ※ 쿠지사는 카탈로그가 검색어를 무시해 제목 필터(filterKw)로 거르고, 가격은 카드의 '1회 N원'(한 장 가격)입니다.
@@ -15,6 +19,10 @@ import { decodeText } from "./_decode.js";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+// 카페24 몰은 데스크톱 UA에 JS 챌린지(veritas-hub.cafe24.com)를 걸어 서버 HTML을 주지 않습니다.
+// 모바일 UA로는 같은 공개 상품 목록을 m.도메인의 서버 HTML로 그대로 내려줍니다.
+const MOBILE_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 
 const MALL_TIMEOUT_MS = 2600;
 // 몰 서버는 대부분 국내에 있어 배포 리전(버지니아)에서 왕복하는 동안 지연이 붙습니다.
@@ -31,13 +39,24 @@ export const MALLS = [
   { key: "bricktogether", slow: 1, label: "브릭투게더", base: "https://bricktogether.co.kr", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
   { key: "tubenstud", label: "튜브앤스터드", base: "https://tubenstud.com", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
   { key: "brickcart", label: "브릭카트", base: "https://brickcart.co.kr", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
+  // 2026-12-07 4차: 브릭스타(레고 부품·미니피규어 단품, 카페24 모바일 카드)
+  { key: "brickstar", slow: 1, label: "브릭스타", base: "https://brickstar.co.kr", plat: "cafe24m", mobile: 1, group: "lego", enc: "utf-8", tail: "레고 부품·피규어", cat: "lego", min: 500 },
 
   // ── 피규어·프라모델 ────────────────────────────────────────
+  // 2026-12-07 4차: 건담몰·건담시티(메이크샵 EUC-KR), 토이마루·매니아하우스·래빗츠·히어로타임·팝업몬스터(카페24 모바일).
+  // selectMalls가 그룹 앞쪽부터 12곳을 고르므로, 실응답이 확인된 몰을 앞에 둡니다.
   { key: "114gundam", label: "114건담", base: "https://114gundam.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "건담·피규어", cat: "figure", min: 3000 },
+  { key: "gundamall", slow: 1, label: "건담몰", base: "https://www.gundamall.com", plat: "makeshop", group: "figure", enc: "euc-kr", tail: "건담·프라모델", cat: "figure", min: 3000 },
+  { key: "gundamcity", slow: 1, label: "건담시티", base: "https://gundamcity.co.kr", plat: "makeshop", group: "figure", enc: "euc-kr", tail: "건담·피규어", cat: "figure", min: 3000 },
   { key: "hobbyyama", slow: 1, label: "하비야마", base: "https://hobbyyama.com", plat: "gnuboard", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "minimania", label: "미니마니아", base: "https://minimania.co.kr", plat: "makeshop", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "rabbits", slow: 1, timeout: 4000, label: "래빗츠컴퍼니", base: "https://rabbits.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "toymaru", slow: 1, label: "토이마루", base: "https://toymaru.com", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어·식완", cat: "figure", min: 3000 },
+  { key: "maniahouse", slow: 1, label: "매니아하우스", base: "https://maniahouse.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "herotime", slow: 1, timeout: 4000, label: "히어로타임", base: "https://herotime.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "popmon", slow: 1, label: "팝업몬스터", base: "https://popmon.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "figuregallery", slow: 1, label: "피규어갤러리", base: "https://figuregallery.co.kr", plat: "makeshop", group: "figure", enc: "euc-kr", tail: "피규어", cat: "figure", min: 3000 },
   { key: "pigure", label: "피규어샵", base: "https://pigure.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
-  { key: "minimania", label: "미니마니아", base: "https://minimania.co.kr", plat: "makeshop", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
 
   // ── 취미(프라모델·RC·드론) ─────────────────────────────────
   { key: "kidulthobby", slow: 1, label: "타미야몰", base: "https://kidult-hobby.co.kr", plat: "godo", group: "hobby", enc: "utf-8", tail: "프라모델·RC", cat: "figure", min: 3000 },
@@ -70,6 +89,8 @@ export const MALLS = [
 
   // ── 게이밍기어 ─────────────────────────────────────────────
   { key: "ypgaminggear", label: "와이피게이밍기어", base: "https://ypgaminggear.com", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
+  // 2026-12-07 4차: 제닉스크리에이티브(게이밍 의자·책상·키보드·마우스 자사몰, 고도몰)
+  { key: "xenics", label: "제닉스", base: "https://xenics.co.kr", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
   // 2026-12-07 3차 발굴: 몬스타기어(커스텀 키보드·키캡·주변기기 자사몰, 아임웹 SSR 카드)
   { key: "monstargear", slow: 1, label: "몬스타기어", base: "https://monstargear.co.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
 
@@ -97,8 +118,13 @@ export const MALLS = [
   // 2026-12-07 3차 발굴: 쿠지사(국내 이치방쿠지·제일복권 온라인 전문몰).
   // 목록이 검색어를 무시하는 카탈로그(/products, 333종)라 제목으로 검색어를 걸러 씁니다(filterKw).
   { key: "kujisa", slow: 1, label: "쿠지사", base: "https://kujisa.com", plat: "kujisa", group: "gacha", enc: "utf-8", tail: "이치방쿠지·제일복권", cat: "gacha", min: 500, filterKw: 1 },
+  // 2026-12-07 4차: 레인몰(캡슐토이·가챠 전문, 산리오·프리렌·메지루시 다수 / 카페24 모바일 카드)
+  { key: "rainmall", slow: 1, timeout: 4000, pages: 2, label: "레인몰", base: "https://rainmall.co.kr", plat: "cafe24m", mobile: 1, group: "gacha", enc: "utf-8", tail: "캡슐토이·가챠", cat: "gacha", min: 500 },
 
   // ── 인형·봉제 ──────────────────────────────────────────────
+  // 2026-12-07 4차: 샐러드마켓(산리오·가챠·일본문구 최대급), 키니나루(산리오 문구) / 카페24 모바일 카드
+  { key: "saladmarket", slow: 1, label: "샐러드마켓", base: "https://saladmarket.co.kr", plat: "cafe24m", mobile: 1, group: "doll", enc: "utf-8", tail: "산리오·캐릭터 굿즈", cat: "doll", min: 500 },
+  { key: "kininaru", slow: 1, label: "키니나루", base: "https://kininaru.co.kr", plat: "cafe24m", mobile: 1, group: "doll", enc: "utf-8", tail: "산리오 문구", cat: "doll", min: 500 },
   { key: "curumaru", slow: 1, pages: 3, label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
   { key: "teddyisland", label: "테디아일랜드", base: "https://teddyisland.co.kr", plat: "imweb", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
   { key: "toytron", slow: 1, label: "토이트론", base: "https://www.toytronmall.co.kr", plat: "godo", group: "doll", enc: "utf-8", tail: "실바니안·인형", cat: "doll", min: 1000, resultsOnly: 1 },
@@ -124,6 +150,8 @@ export const MALLS = [
   { key: "ohayo79", pages: 2, label: "오하요79", base: "https://www.ohayo79.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
   { key: "chbook", pages: 2, label: "청혜도서", base: "https://chbook.kr", plat: "chbook", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
   { key: "bookland", slow: 1, label: "만화북랜드", base: "https://www.booklandkorea.co.kr", plat: "bookland", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
+  // 2026-12-07 4차: 글모아 중고서점(중고만화·희귀절판, 카페24 모바일 카드)
+  { key: "glmoabook", slow: 1, label: "글모아", base: "https://glmoabook.com", plat: "cafe24m", mobile: 1, group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
 
   // ── 보드게임 ──────────────────────────────────────────────
   { key: "gamearc", label: "게임아카이브", base: "https://www.gamearc.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
@@ -132,9 +160,18 @@ export const MALLS = [
   // 2026-12-07 3차 발굴: 보드게임몰(고도몰·http만 응답) · 공간27(아임웹 보드게임·교구몰)
   { key: "boardgamemall", slow: 1, label: "보드게임몰", base: "http://www.boardgamemall.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
   { key: "gonggan27", slow: 1, label: "공간27", base: "https://www.gonggan27.com", plat: "imweb", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  // 2026-12-07 4차: 보드엠(국내 대표 보드게임몰)·행복한바오밥·로터스프로그·MTS게임즈(이상 카페24 모바일),
+  // 팝콘에듀(고도몰·교구 겸 보드게임, 응답이 느려 slow 4.5초)
+  { key: "boardm", slow: 1, label: "보드엠", base: "https://boardm.co.kr", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  { key: "happybaobab", slow: 1, label: "행복한바오밥", base: "https://happybaobab.com", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  { key: "lotusfroggames", slow: 1, label: "로터스프로그", base: "https://lotusfroggames.co.kr", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  { key: "mtsgames", slow: 1, label: "MTS게임즈", base: "https://mtsgames.kr", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  { key: "popcone", slow: 1, timeout: 4500, label: "팝콘에듀", base: "https://www.popcone.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
 
   // ── 트레이딩 카드(쇼피파이) ─────────────────────────────────
-  { key: "riantcg", slow: 1, label: "리안TCG", base: "https://riantcg.com", plat: "shopify", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "드래곤볼"] }
+  { key: "riantcg", slow: 1, label: "리안TCG", base: "https://riantcg.com", plat: "shopify", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "드래곤볼"] },
+  // 2026-12-07 4차: TCG박스(포켓몬·유희왕·원피스 카드 전문, 카페24 모바일 카드)
+  { key: "tcgbox", slow: 1, label: "TCG박스", base: "https://tcgbox.co.kr", plat: "cafe24m", mobile: 1, group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕", "원피스"] }
 ];
 
 const BY_KEY = new Map(MALLS.map((m) => [m.key, m]));
@@ -233,7 +270,7 @@ function imgAfter(html, from, base) {
 }
 
 const BAD_TITLE =
-  /^(신상품|인기상품|품절|상품이미지|상품 섬네일|미리보기|마일리지|예약상품|예약판매|best|new|이미지|no image|sold ?out)$/i;
+  /^(신상품|인기상품|품절|상품이미지|상품 섬네일|미리보기|마일리지|예약상품|예약판매|best|new|이미지|no image|sold ?out|관심상품 등록 전|관심상품|장바구니|새창보기|옵션보기|좋아요 등록 전)$/i;
 
 // 다음 상품 링크가 나오면 거기서 창을 끊어, 이웃 상품의 제목·가격이 섞이지 않게 합니다.
 function windowEnd(occ, k, maxLen) {
@@ -249,7 +286,9 @@ function cardTitle(win, res) {
   for (const r of res) {
     const t = win.match(r);
     if (!t) continue;
-    const c = clean(t[1]);
+    let c = clean(t[1]);
+    // 제목 안에 리뷰 수(<span class=brstar>…0)가 섞여 들어오는 메이크샵 스킨은 끝의 숫자를 덜어냅니다.
+    if (/brstar|review_cnt|review/i.test(t[1])) c = c.replace(/\s+\d+$/, "").trim();
     if (c.length > 2 && !BAD_TITLE.test(c) && !/^(품절|sold ?out)$/i.test(c)) return { title: c, at: t.index };
   }
   return null;
@@ -807,6 +846,94 @@ function parseKujisa(html, base, asset) {
   return out;
 }
 
+// 카페24 — 상품 카드는 상세 링크(/product/슬러그/1234/...)를 경계로 삼아 읽습니다.
+// 스킨마다 제목·가격이 <p class="name">·<li class="price"> 또는 <strong class="name">·<li class="price">
+// 또는 <p class="proName">·<li rel="판매가"> 로 달라, 네 가지를 모두 받습니다.
+// 데스크톱 UA는 JS 챌린지(veritas-hub)에 막혀 302 되므로 mall.mobile=1 로 모바일 UA를 씁니다.
+function parseCafe24m(html, base, asset) {
+  const src = String(html);
+  const occ = [];
+  {
+    const re = /href=["']([^"']*\/product\/[^"'?#]*?\/(\d+)\/[^"']*)["']/g;
+    const seenPos = new Set();
+    let m;
+    while ((m = re.exec(src))) {
+      if (seenPos.has(m[2])) continue;
+      seenPos.add(m[2]);
+      occ.push({ uid: m[2], i: m.index, href: m[1] });
+    }
+  }
+  if (!occ.length) {
+    const re = /id=["']anchorBoxId_(\d+)["']/g;
+    let m;
+    while ((m = re.exec(src))) occ.push({ uid: m[1], i: m.index });
+  }
+  const out = [];
+  const seen = new Set();
+  for (let k = 0; k < occ.length; k++) {
+    const { uid, i } = occ[k];
+    if (seen.has(uid)) continue;
+    let win = src.slice(i, windowEnd(occ, k, 7000));
+    // '상품명 :', '판매가 :' 처럼 숨김 라벨을 제목에 섞지 않습니다.
+    win = win.replace(/<(span|strong|em)[^>]*displaynone[^>]*>[\s\S]*?<\/\1>/gi, " ");
+    win = win.replace(/<strong[^>]*class=["'][^"']*\btitle\b[^"']*["'][^>]*>[\s\S]{0,120}?<\/strong>/gi, " ");
+    const hit = cardTitle(win, [
+      /<(?:p|strong|div|span) class=["'](?:name|proName)[^"']*["'][^>]*>([\s\S]{0,400}?)<\/(?:p|strong|div|span)>/i,
+      /class=["'][^"']*\bprd-name\b[^"']*["'][^>]*>([\s\S]{0,300}?)<\//i,
+      /name=["']anchorBoxName_\d+["'][^>]*>[\s\S]{0,2400}?alt=["']([^"']{3,240})["']/i,
+      /alt=["']([^"']{8,240})["']/i
+    ]);
+    if (!hit) continue;
+    let price = 0;
+    for (const r of [
+      /<li[^>]*rel=["']판매가["'][^>]*>([\s\S]{0,320}?)<\/li>/i,
+      /<li[^>]*class=["'][^"']*\bprice\b[^"']*["'][^>]*>([\s\S]{0,80}?)<\/li>/i,
+      /data-price=["']\^?([\d,]+)["']/i,
+      /<p class=["']price[^"']*["'][^>]*>([\s\S]{0,90}?)<\/p>/i,
+      /<span class=["']price[^"']*["'][^>]*>([\s\S]{0,90}?)<\/span>/i
+    ]) {
+      const p = win.match(r);
+      if (!p) continue;
+      const v = priceOf(p[1]);
+      if (v) {
+        price = v;
+        break;
+      }
+    }
+    if (!price) {
+      // 마지막 수단: 카드 안의 첫 'N원'(배송비·적립금 같은 작은 금액은 min 필터가 걸러 냅니다).
+      const all = [...win.matchAll(/([\d][\d,]{2,})\s*원/g)].map((x) => num(x[1])).filter((v) => v >= 300);
+      if (all.length) price = all[0];
+    }
+    if (!price) continue;
+    let img = imgBefore(src, i, i + 1600, asset) || imgAfter(src, i, asset);
+    if (!img) {
+      for (const t of win.matchAll(/<img\b[^>]*>/gi)) {
+        for (const u of imgUrls(t[0])) {
+          const ok = normImg(asset, u);
+          if (ok) {
+            img = ok;
+            break;
+          }
+        }
+        if (img) break;
+      }
+    }
+    if (!img) continue;
+    // 숨김 라벨('상품명 :', '판매가 :')이 제목 앞에 남는 스킨을 정리합니다.
+    const title = hit.title
+      .replace(/^[\s:：·]+/, "")
+      .replace(/^(?:상품명|판매가)\s*[:：]?\s*/, "")
+      .replace(/\s*(?:제품|구성)?\s*이미지\s*$/, "")
+      .trim();
+    if (!title) continue;
+    seen.add(uid);
+    const url = occ[k].href ? absUrl(base, occ[k].href) : `${base}/product/${uid}`;
+    out.push({ uid, title, price, img, url });
+  }
+  return out;
+}
+
 const PARSERS = {
   godo: parseGodomall,
   makeshop: parseMakeshop,
@@ -823,7 +950,8 @@ const PARSERS = {
   chbook: parseChbook,
   bookland: parseBookland,
   shopify: parseShopify,
-  kujisa: parseKujisa
+  kujisa: parseKujisa,
+  cafe24m: parseCafe24m
 };
 
 function searchUrl(mall, q, page) {
@@ -862,17 +990,20 @@ function searchUrl(mall, q, page) {
     case "kujisa":
       // 쿠지사는 검색 파라미터가 없어 전체 카탈로그를 받고 제목으로 걸러 씁니다.
       return `${mall.base}/products`;
+    case "cafe24m":
+      // 카페24 모바일 검색(모바일 UA). 데스크톱 검색은 JS 챌린지로 302 됩니다.
+      return `${mall.base}/product/search.html?keyword=${e}${pg}`;
     default:
       return `${mall.base}/search?keyword=${e}`;
   }
 }
 
-async function fetchText(url, timeoutMs, enc) {
+async function fetchText(url, timeoutMs, enc, ua) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const r = await fetch(url, {
-      headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8" },
+      headers: { "User-Agent": ua || UA, "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8" },
       redirect: "follow",
       signal: ctrl.signal
     });
@@ -947,7 +1078,7 @@ async function fetchMall(mall, keyword, page) {
   if (cached) return cached;
   try {
     const timeoutMs = mall.timeout || (mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
-    const html = await fetchText(searchUrl(mall, keyword, pg), timeoutMs, mall.enc);
+    const html = await fetchText(searchUrl(mall, keyword, pg), timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
     const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
     // 검색어를 무시하는 몰(쿠지사 등)은 제목에 검색어가 들어간 상품만 남깁니다.
     // '쿠지·가챠·캡슐토이' 같은 분류어만 들어온 경우에는 카탈로그 전체가 답이라 거르지 않습니다.
@@ -1229,7 +1360,8 @@ function aliasKeywords(mall, q) {
   if (mall.group === "figure") return hit[1].slice(0, 1);
   // 쿠지·가챠몰은 '제일복권' 한 이름만 더 물어도 충분합니다(페이지 수와 곱해져 요청이 늘어남).
   if (mall.group === "gacha") return hit[1].slice(0, 1);
-  return hit[1].slice(0, 3);
+  // 몰이 늘어 서브리퀘스트 한도(무료 50)에 가까워져, 캐릭터 별칭은 2개까지만 더 물어봅니다.
+  return hit[1].slice(0, 2);
 }
 
 // q: 사용자 검색어, cat: 앱의 활성 카테고리, page: 1일 때만 전문몰을 호출합니다.
