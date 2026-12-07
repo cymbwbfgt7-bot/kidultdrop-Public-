@@ -6276,7 +6276,7 @@ const FEMALE_SUB_QUERY = {
   "gacha|랜덤피규어": ["팝마트 라부부", "블라인드 박스", "크라이베이비"],
   "gacha|이치방쿠지": ["이치방쿠지", "쿠지 피규어"],
   "figure|치이카와": ["치이카와 인형", "치이카와 키링", "치이카와 마스코트", "치이카와 피규어", "하치와레 인형", "우사기 인형", "모몬가 인형", "쿠리만쥬", "치이카와 굿즈"],
-  "figure|실바니안": ["실바니안 패밀리"],
+  "figure|실바니안": ["실바니안", "실바니안 패밀리"],
   "figure|애니캐릭터": ["넨도로이드", "룩업 피규어", "Q posket", "지브리 피규어", "스파이패밀리 아냐", "장송의 프리렌 피규어", "하이큐 피규어", "은혼 피규어", "주술회전 피규어", "귀멸의 칼날 피규어", "블루록 피규어", "문호 스트레이독스", "도쿄 리벤저스 피규어", "명탐정 코난 피규어", "사카모토 데이즈", "진격의 거인 피규어", "헌터헌터 피규어", "최애의 아이 피규어", "나츠메 우인장", "앙스타 굿즈", "프로세카 굿즈", "하츠네 미쿠 피규어", "카드캡터 사쿠라", "세일러문 피규어"],
   "figure|산리오": ["산리오 피규어", "시나모롤 인형", "쿠로미 인형"],
   "figure|가나디": ["가나디 인형", "가나디 키링", "가나디"],
@@ -7051,6 +7051,8 @@ function isGolfNoise(title) {
   // 아이언맨·골프 없는 '조이드' 정품 프라모델은 살립니다.
   if (/아이언\s*맨|iron\s*man/i.test(t) && !/골프|퍼터|페어웨이|드라이버/i.test(t)) return false;
   if (/조이드|zoids/i.test(t) && !/T[\s-]?ZOID|골프/i.test(t)) return false;
+  // 닌텐도·스위치·조이콘용 '마리오 골프' 같은 게임·게임용품은 골프채가 아닙니다.
+  if (/닌텐도|스위치|조이콘|joy-?con|마리오\s*골프|mario\s*golf/i.test(t) && !/페이웨이|페어웨이|퍼터|미즈노/i.test(t)) return false;
   return true;
 }
 
@@ -12891,14 +12893,14 @@ const SUB_QUERY = {
     CPU: ["라이젠 CPU", "인텔 CPU"],
     메인보드: ["메인보드 B650", "메인보드 Z790"],
     램: ["DDR5 32GB", "DDR5 16GB"],
-    SSD: ["NVMe SSD 1TB", "NVMe SSD 2TB"],
+    SSD: ["NVMe SSD 1TB", "NVMe SSD 2TB", "SSD 1TB"],
     파워: ["파워서플라이 850W", "파워서플라이 750W"],
     쿨러: ["CPU 쿨러", "수랭 쿨러"],
     케이스: ["컴퓨터 케이스", "미니타워 케이스"],
     키보드: ["기계식 키보드", "무선 키보드"],
     마우스: ["게이밍 마우스", "무선 마우스"],
     헤드셋: ["게이밍 헤드셋", "무선 헤드셋"],
-    노트북: ["게이밍 노트북", "LG 그램"]
+    노트북: ["게이밍 노트북", "노트북", "LG 그램"]
   },
   tablet: {
     "게이밍 태블릿": ["Y700", "리전 Y700", "게이밍 태블릿"],
@@ -12909,18 +12911,18 @@ const SUB_QUERY = {
   },
   tv: {
     "OLED TV": ["LG 올레드 TV", "OLED TV"],
-    "게이밍 TV": ["게이밍 TV 144Hz", "TV 120Hz"],
-    "이동식/스탠바이미": ["스탠바이미", "이동식 TV"],
-    "4K 가성비 TV": ["4K TV", "UHD TV"],
+    "게이밍 TV": ["게이밍 TV 144Hz", "게이밍 TV", "TV 120Hz"],
+    "이동식/스탠바이미": ["스탠바이미", "LG 스탠바이미", "이동식 TV"],
+    "4K 가성비 TV": ["4K TV", "UHD TV", "TV"],
     사운드바: ["사운드바", "TV 사운드바"]
   },
   game: {
     "닌텐도 스위치": ["닌텐도 스위치", "스위치 게임팩"],
-    "스위치 2": ["닌텐도 스위치 2", "스위치2 액세서리"],
+    "스위치 2": ["닌텐도 스위치 2", "스위치 2", "닌텐도 스위치"],
     "조이콘/프로콘": ["조이콘", "프로콘"],
     "플레이스테이션": ["PS5", "플레이스테이션 5"],
     "듀얼센스": ["듀얼센스", "PS5 컨트롤러"],
-    Xbox: ["Xbox 시리즈", "Xbox 컨트롤러"],
+    Xbox: ["Xbox", "Xbox 시리즈", "엑스박스"],
     "스팀덱/UMPC": ["스팀덱", "UMPC"],
     "게임 타이틀": ["스위치 게임", "PS5 게임"]
   },
@@ -12971,7 +12973,7 @@ const SUB_QUERY = {
     "모니터암·거치대": ["모니터암", "듀얼 모니터암", "모니터 거치대"],
     "데스크 조명": ["데스크 조명", "LED 스탠드", "RGB 데스크 조명"],
     "데스크매트·정리": ["데스크매트", "데스크 정리함", "케이블 정리"],
-    "스피커·오디오": ["데스크 스피커", "블루투스 스피커", "PC 스피커"]
+    "스피커·오디오": ["데스크 스피커", "PC 스피커", "블루투스 스피커"]
   },
   card: {
     포켓몬: ["포켓몬 카드"],
@@ -13160,8 +13162,8 @@ async function apiSearchJson(q, page, cat, tryN) {
   try {
     r = await fetch(`/api/search?q=${encodeURIComponent(q)}&page=${page || 1}&cat=${encodeURIComponent(cat || "")}`);
   } catch (e) { r = null; }
-  // 시드 타임아웃·빈 응답은 1회 자동 재시도(같은 소분류가 0건으로 굳는 문제 방지).
   const n = Number(tryN) || 0;
+  // 시드 타임아웃·빈 응답은 1회 자동 재시도(같은 소분류가 0건으로 굳는 문제 방지).
   if (!r || !r.ok) {
     if (n < 1) { await new Promise(res => setTimeout(res, 420)); return apiSearchJson(q, page, cat, n + 1); }
     return null;
@@ -13169,6 +13171,13 @@ async function apiSearchJson(q, page, cat, tryN) {
   let data = null;
   try { data = await r.json(); } catch (e2) { data = null; }
   if (data && Array.isArray(data.items) && data.items.length) { apiMemSet(key, data); return data; }
+  // 0건이면 카테고리 필터(cat) 때문에 통째로 비는 경우가 있어(cat=tv·game 등) cat 없이 한 번 더 시도합니다.
+  // 결과의 카테고리는 normalizeLiveItem 이 화면의 hint 로 다시 정합니다.
+  if (cat && n < 2) {
+    await new Promise(res => setTimeout(res, 260));
+    const d2 = await apiSearchJson(q, page, "", n + 1);
+    if (d2 && Array.isArray(d2.items) && d2.items.length) return d2;
+  }
   if (n < 1) { await new Promise(res => setTimeout(res, 420)); return apiSearchJson(q, page, cat, n + 1); }
   return data;
 }
@@ -13544,10 +13553,12 @@ async function runLiveMultiSearch(queries, hint) {
     if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
   }
   let added = 0;
+  // 첫 검색어만 2페이지까지, 나머지 검색어는 1페이지씩(워커·원본몰 몰림 방지).
+  const plan = list.map((q, i) => (i === 0 ? [1, 2] : [1]));
   await Promise.all(
-    list.map(async (q) => {
+    list.map(async (q, qi) => {
       await Promise.all(
-        [1, 2].map(async (pg) => {
+        plan[qi].map(async (pg) => {
           try {
             const data = await apiSearchJson(q, pg, (hint && hint.cat) || activeCat || "");
             if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
