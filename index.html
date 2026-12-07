@@ -5117,6 +5117,49 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .bottom-nav .nav-btn[data-nav="used"] .nav-ico-line .ic { stroke-width: 1.75; }
   .bottom-nav .nav-btn[data-nav="used"].active .nav-ico-line { display: flex; opacity: 0; }
   .bottom-nav .nav-btn[data-nav="used"].active .nav-ico-solid { display: flex; opacity: 1; }
+
+  /* ── 캘린더 카드: 사전예약(제휴) 1:1 매칭 버튼 ─────────────────────────
+     매칭된 카드만 '사전예약 바로가기 →'(가격 표시)를 보여 주고,
+     미매칭 카드는 기존 '시리즈 최저가 보기 →'를 그대로 씁니다. */
+  .kdc-pre { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 0 10px; height: 33px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); text-decoration: none; }
+  .kdc-pre:active { transform: scale(0.995); }
+  .kdc-pre-won { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+  .kdc-pre-mall { font-size: 9.5px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdc-pre-price { font-size: 12px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kdc-pre-go { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+
+  /* ── 상세 모달: 해외 직구 비교 박스 ──────────────────────────────────
+     사용자 요청: "우리 앱 디자인(Pretendard·얇은 테두리·CSS 변수)과 이질감 없이 똑같이".
+     그래서 새 색·새 폰트 없이 상세 모달 변수만 씁니다(다크/라이트/여성 핑크 자동 호환).
+     cheaper:true 이고 item이 있을 때만 .show 로 나타나고, 그 전에는 완전히 숨겨 둡니다. */
+  #detailOverseas { display: none; }
+  #detailOverseas.show { display: block; animation: kdOvsIn 0.22s ease-out; }
+  @keyframes kdOvsIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .ovs { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 13px 13px 12px; }
+  .ovs-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .ovs-title { font-size: 13px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.35; color: var(--text); }
+  .ovs-title b { color: var(--sale); font-variant-numeric: tabular-nums; }
+  .ovs-badge { flex: 0 0 auto; margin-top: 1px; padding: 2.5px 7px; border-radius: 999px; background: var(--sale-soft); color: var(--sale); font-size: 10px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .ovs-cmp { display: grid; grid-template-columns: 1fr 1fr; margin: 11px 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+  .ovs-cell { padding: 10px 11px 9px; min-width: 0; }
+  .ovs-cell + .ovs-cell { border-left: 1px solid var(--line); }
+  .ovs-lab { display: block; font-size: 10.5px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ovs-price { display: block; margin-top: 2px; font-size: 15px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+  .ovs-cell.win .ovs-price { color: var(--sale); }
+  .ovs-sub { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: var(--muted); }
+  .ovs-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 9px; }
+  .ovs-chip { padding: 2.5px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: -0.01em; }
+  .ovs-cta { display: flex; align-items: center; justify-content: center; gap: 5px; height: 42px; border-radius: 10px; background: var(--cta); color: var(--cta-text); font-size: 13px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; }
+  .ovs-cta:active { transform: scale(0.99); }
+  .ovs-alt { margin-top: 7px; font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: center; }
+  .ovs-alt b { font-weight: 800; color: var(--text); }
+  .ovs-help { display: block; width: 100%; margin-top: 9px; padding: 8px 0 0; border: 0; border-top: 1px solid var(--line); background: none; font-family: inherit; font-size: 10.5px; font-weight: 600; color: var(--muted); text-align: center; cursor: pointer; }
+  .ovs-help::after { content: " ⌄"; font-size: 9px; }
+  .ovs-help[aria-expanded="true"]::after { content: " ⌃"; }
+  .ovs-help-body { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+  .ovs-help-body b { color: var(--text); font-weight: 700; }
+  .ovs-help-body a { color: var(--accent); font-weight: 800; text-decoration: underline; }
+  .ovs-note { margin-top: 6px; font-size: 9.5px; line-height: 1.45; color: var(--muted); text-align: center; }
 </style>
 </head>
 <body>
@@ -10032,6 +10075,73 @@ window.applyTargetMail = async function (id) {
 };
 
 
+// ── 상세 모달: 해외 직구 1:1 비교 (GET /api/overseas) ───────────────────────
+// 비동기(non-blocking)로 붙입니다. cheaper:true 이고 item이 있을 때만 박스를 켜고,
+// 대기 중·cheaper:false 에서는 DOM에 아무것도 남기지 않아 기존 모달과 100% 동일합니다.
+var KD_OVS_CACHE = new Map();
+var KD_OVS_SEQ = 0;
+window.kdOvsHelp = function (btn) {
+  var n = btn && btn.nextElementSibling;
+  if (!n) return;
+  var open = n.hasAttribute("hidden");
+  if (open) n.removeAttribute("hidden"); else n.setAttribute("hidden", "");
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+};
+window.kdOvsTrack = function (a) {
+  try { if (window.kdTrack) kdTrack("outbound", { source: "overseas", mall: (a && a.getAttribute("data-track-mall")) || "" }); } catch (e) {}
+};
+function kdOverseasBox(it, domPrice) {
+  var box = document.getElementById("detailOverseas");
+  if (!box) return;
+  var seq = ++KD_OVS_SEQ;                    // 모달을 다시 열면 이전 응답은 버립니다.
+  box.className = "";
+  box.innerHTML = "";
+  var price = Math.round(Number(domPrice) || 0);
+  var q = String((it && it.title) || "").replace(/\s+/g, " ").trim().slice(0, 90);
+  if (!q || price <= 0) return;
+  if (!/^https?:$/.test(location.protocol)) return;   // 로컬 파일로 열면 상대경로 API가 없습니다.
+
+  function paint(data) {
+    if (seq !== KD_OVS_SEQ) return;
+    var host = document.getElementById("detailOverseas");
+    if (!host || !data || !data.cheaper || !data.item) return;
+    var x = data.item;
+    var alt = (Array.isArray(data.alternatives) && data.alternatives[0]) || null;
+    var chips = ["배대지 없음", x.taxFree ? "관부가세 0원" : "관부가세 포함", x.etaText || "직배송"];
+    host.innerHTML =
+      `<div class="ovs">` +
+        `<div class="ovs-head"><span class="ovs-title">해외 직구하면 <b>${esc(fmt(x.savedKrw))}</b> 더 싸요</span>` +
+          `<span class="ovs-badge">${Number(x.savedPct) || 0}% 절약</span></div>` +
+        `<div class="ovs-cmp">` +
+          `<div class="ovs-cell"><span class="ovs-lab">국내 최저가</span><b class="ovs-price">${esc(fmt(price))}</b><span class="ovs-sub">배송비 포함</span></div>` +
+          `<div class="ovs-cell win"><span class="ovs-lab">${esc(x.mall)} 직배송</span><b class="ovs-price">${esc(fmt(x.finalKrw))}</b><span class="ovs-sub">배송비·관세 ${Number(x.taxKrw) === 0 ? "0원" : esc(fmt(x.taxKrw))} 포함</span></div>` +
+        `</div>` +
+        `<div class="ovs-chips">${chips.map(function (c) { return `<span class="ovs-chip">${esc(c)}</span>`; }).join("")}</div>` +
+        `<a class="ovs-cta" href="${esc(safeUrl(x.url || ""))}" target="_blank" rel="noopener sponsored" data-track-product="${esc(it.title)}" data-track-mall="${esc(x.mall)}" data-cta="overseas_buy" onclick="kdOvsTrack(this)">${esc(x.mall)}에서 ${esc(fmt(x.finalKrw))} 직구 →</a>` +
+        (alt ? `<div class="ovs-alt">다른 후보 · ${esc(alt.mall)} <b>${esc(fmt(alt.finalKrw))}</b></div>` : "") +
+        `<button class="ovs-help" type="button" onclick="kdOvsHelp(this)" aria-expanded="false">직구 처음이세요?</button>` +
+        `<div class="ovs-help-body" hidden>개인통관고유부호(PCCC)가 필요해요. 관세청 <a href="https://unipass.customs.go.kr" target="_blank" rel="noopener">유니패스</a>에서 무료로 발급(보통 1~2일) 받은 뒤 결제할 때 넣으면 돼요. 배대지 없이 그 몰에서 한국까지 바로 보내 줍니다.</div>` +
+        `<div class="ovs-note">해외 가격은 조회 시점 환율·재고 기준이에요. 결제 전 ${esc(x.mall)}에서 최종 금액을 확인하세요.</div>` +
+      `</div>`;
+    host.className = "show";
+  }
+
+  var key = q + "|" + price + "|" + String((it && it.cat) || "");
+  if (KD_OVS_CACHE.has(key)) { paint(KD_OVS_CACHE.get(key)); return; }
+  var url = "/api/overseas?q=" + encodeURIComponent(q) + "&domPrice=" + encodeURIComponent(price) + "&cat=" + encodeURIComponent((it && it.cat) || "");
+  var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 9000) : 0;
+  fetch(url, ctrl ? { signal: ctrl.signal, headers: { Accept: "application/json" } } : { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (timer) clearTimeout(timer);
+      if (!data || !data.ok) return;
+      KD_OVS_CACHE.set(key, data);
+      paint(data);
+    })
+    .catch(function () { if (timer) clearTimeout(timer); });
+}
+
 window.openDetail = function (id) {
   const it = findItem(id);
   if (!it) { showToast("상품 정보를 찾을 수 없습니다"); return; }
@@ -10137,6 +10247,9 @@ window.openDetail = function (id) {
     <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳`}</div>
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
 
+    <!-- 해외 직구 비교: /api/overseas 가 cheaper:true 일 때만 나타나고, 그 전에는 DOM에 붙지 않습니다. -->
+    <div id="detailOverseas"></div>
+
     <div id="detailAliWrap" class="ali-wrap" hidden>
       <div class="ali-head"><span class="ali-badge">해외직구 참고가</span><span id="detailAliHead">알리익스프레스</span></div>
       <div id="detailAliList" class="ali-list"></div>
@@ -10159,6 +10272,7 @@ window.openDetail = function (id) {
   `;
   document.getElementById("detailModal").classList.add("open");
   loadAliOffers(it);
+  kdOverseasBox(it, bestTotal || Number(it.now) || 0);
 
   if (isLive && /^\d+$/.test(sku) && location.protocol.startsWith("http")) {
     const cachedMalls = DETAIL_CACHE.get(sku);
@@ -11793,6 +11907,70 @@ var KD_CAL_DATA = [
   { d: "2027-06", cat: "gacha", title: "이치방쿠지 에반게리온 신극장판: Q", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 6월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10877/5f991196-4c3b-42f9-88b3-4ca352b2aea9.webp", search: "에반게리온 신극장판: Q", src: "https://1kuji.com/products/eva21" }
 ];
 
+// ── 캘린더 사전예약(제휴) 1:1 매칭 — 2026-12-07 에누리 가격비교 실측 ──────────
+// work_calendar_preorder.json: KD_CAL_DATA 219건 중 35건을 몰 상품과 1:1 대조(별칭 포함 68키).
+// p = 그 몰의 실측 판매가(배송비 별도) · u = 링크프라이스 제휴 딥링크(302 실측 완료).
+// 매칭된 카드는 '사전예약 바로가기'(제휴)를, 나머지는 기존 '시리즈 최저가 보기'를 보여 줍니다.
+var KD_CAL_PRE = [
+  {t:"레고 마블 스카이라인", m:"G마켓", p:149900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4915472317"},
+  {t:"레고 조커 월아트 만화 표지", m:"G마켓", p:249900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4915471587"},
+  {t:"레고 마리오의 토관 점프!", m:"G마켓", p:13900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679835"},
+  {t:"레고 마리오와 레이스", m:"G마켓", p:21900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679776"},
+  {t:"레고 마리오의 해변 어드벤처", m:"G마켓", p:29900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679702"},
+  {t:"레고 루이지 vs. 쿠파주니어", m:"G마켓", p:43900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679645"},
+  {t:"레고 요시와 마리오 하우스", m:"G마켓", p:59900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679571"},
+  {t:"레고 쿠파의 좌충우돌 레이스", m:"G마켓", p:89900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679520"},
+  {t:"레고 파이어마리오와 쿠파 성", m:"G마켓", p:149900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679424"},
+  {t:"레고 파이어루이지와 엉금엉금의 요새 배틀", m:"G마켓", p:43900, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4919679361"},
+  {t:"레고 Ferrari SF-26 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261574301%3FsitmNo%3DLI5002261574301_1"},
+  {t:"레고 Oracle Red Bull Racing RB22 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261510301%3FsitmNo%3DLI5002261510301_1"},
+  {t:"레고 McLaren Mastercard MCL40 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261571301%3FsitmNo%3DLI5002261571301_1"},
+  {t:"레고 Mercedes-AMG PETRONAS W17 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261573301%3FsitmNo%3DLI5002261573301_1"},
+  {t:"레고 Aston Martin Aramco AMR26 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261570301%3FsitmNo%3DLI5002261570301_1"},
+  {t:"레고 Atlassian Williams FW48 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261568301%3FsitmNo%3DLI5002261568301_1"},
+  {t:"레고 Visa Cash App RB VCARB 03 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261513301%3FsitmNo%3DLI5002261513301_1"},
+  {t:"레고 BWT Alpine A526 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261566301%3FsitmNo%3DLI5002261566301_1"},
+  {t:"레고 TGR Haas VF-26 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261563301%3FsitmNo%3DLI5002261563301_1"},
+  {t:"레고 Audi Revolut F1® Team R26 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261551301%3FsitmNo%3DLI5002261551301_1"},
+  {t:"레고 Cadillac MAC-26 F1® 레이스 카", m:"롯데ON", p:41270, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLI5002261535301%3FsitmNo%3DLI5002261535301_1"},
+  {t:"30MP 아리스 (메이드) — 블루 아카이브", m:"G마켓", p:100500, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4870926270"},
+  {t:"HG 1/144 건담 헬릭스", m:"G마켓", p:60300, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4907984440"},
+  {t:"30MF 네크로스 메피스트", m:"G마켓", p:39780, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4921524397"},
+  {t:"30MS 토오사카 린", m:"G마켓", p:87300, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4868862545"},
+  {t:"MGEX 1/100 마이티 스트라이크 프리덤 건담", m:"롯데ON", p:438810, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2761071397%3FsitmNo%3DLO2761071397_2761071398"},
+  {t:"MGSD 더블오라이저", m:"G마켓", p:162450, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4860282054"},
+  {t:"HG 1/100 VF-1J 발키리(이치죠 히카루 기)", m:"G마켓", p:74700, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4915464439"},
+  {t:"30MM 1/144 bEXM-C33S 볼파노바 커스텀(고기동형)", m:"옥션", p:32840, u:"https://lpweb.kr/click.php?m=auction&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF726877895"},
+  {t:"30MM 1/144 bEXM-40 노바르브(고기동형)", m:"옥션", p:30280, u:"https://lpweb.kr/click.php?m=auction&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF726877855"},
+  {t:"30MM ARMORED CORE VI 슈나이더 나흐트라이어/40E 듀얼네이처", m:"G마켓", p:70920, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4895324965"},
+  {t:"원피스 카드 스타트 덱 사막의 왕녀와 해적들【ST-37】", m:"롯데ON", p:55410, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2797779532%3FsitmNo%3DLO2797779532_2797779533"},
+  {t:"원피스 카드 스타트 덱 바로크 웍스【ST-38】", m:"롯데ON", p:55400, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2797779174%3FsitmNo%3DLO2797779174_2797779175"},
+  {t:"원피스 카드 EB-06 EAST BLUE", m:"롯데ON", p:118710, u:"https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLO2828227717%3FsitmNo%3DLO2828227717_2828227718"},
+  {t:"유희왕 TAG FORCE GX (Nintendo Switch 2)", m:"G마켓", p:60800, u:"https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4922643846"}
+];
+// 캘린더 카드의 title/search → KD_CAL_PRE 인덱스 (같은 상품의 두 표기를 모두 연결)
+var KD_CAL_PRE_MAP = {
+    "레고 마블 스카이라인":0, "레고 조커 월아트 만화 표지":1, "조커 월아트 만화 표지":1, "레고 마리오의 토관 점프!":2, "마리오의 토관 점프!":2, "레고 마리오와 레이스":3,
+    "마리오와 레이스":3, "레고 마리오의 해변 어드벤처":4, "마리오의 해변 어드벤처":4, "레고 루이지 vs. 쿠파주니어":5, "루이지 vs. 쿠파주니어":5, "레고 요시와 마리오 하우스":6,
+    "요시와 마리오 하우스":6, "레고 쿠파의 좌충우돌 레이스":7, "쿠파의 좌충우돌 레이스":7, "레고 파이어마리오와 쿠파 성":8, "파이어마리오와 쿠파 성":8, "레고 파이어루이지와 엉금엉금의 요새 배틀":9,
+    "파이어루이지와 엉금엉금의 요새 배틀":9, "레고 Ferrari SF-26 F1® 레이스 카":10, "Ferrari SF-26 F1® 레이스 카":10, "레고 Oracle Red Bull Racing RB22 F1® 레이스 카":11, "Oracle Red Bull Racing RB22 F1® 레이스 카":11, "레고 McLaren Mastercard MCL40 F1® 레이스 카":12,
+    "McLaren Mastercard MCL40 F1® 레이스 카":12, "레고 Mercedes-AMG PETRONAS W17 F1® 레이스 카":13, "Mercedes-AMG PETRONAS W17 F1® 레이스 카":13, "레고 Aston Martin Aramco AMR26 F1® 레이스 카":14, "Aston Martin Aramco AMR26 F1® 레이스 카":14, "레고 Atlassian Williams FW48 F1® 레이스 카":15,
+    "Atlassian Williams FW48 F1® 레이스 카":15, "레고 Visa Cash App RB VCARB 03 F1® 레이스 카":16, "Visa Cash App RB VCARB 03 F1® 레이스 카":16, "레고 BWT Alpine A526 F1® 레이스 카":17, "BWT Alpine A526 F1® 레이스 카":17, "레고 TGR Haas VF-26 F1® 레이스 카":18,
+    "TGR Haas VF-26 F1® 레이스 카":18, "레고 Audi Revolut F1® Team R26 레이스 카":19, "Audi Revolut F1® Team R26 레이스 카":19, "레고 Cadillac MAC-26 F1® 레이스 카":20, "Cadillac MAC-26 F1® 레이스 카":20, "30MP 아리스 (메이드) — 블루 아카이브":21,
+    "30MP 아리스 메이드":21, "HG 1/144 건담 헬릭스":22, "HG 건담 헬릭스":22, "30MF 네크로스 메피스트":23, "네크로스 메피스트":23, "30MS 토오사카 린":24,
+    "토오사카 린":24, "MGEX 1/100 마이티 스트라이크 프리덤 건담":25, "MGEX 마이티 스트라이크 프리덤 건담":25, "MGSD 더블오라이저":26, "HG 1/100 VF-1J 발키리(이치죠 히카루 기)":27, "1/100 VF-1J 발키리(이치죠 히카루 기)":27,
+    "30MM 1/144 bEXM-C33S 볼파노바 커스텀(고기동형)":28, "1/144 bEXM-C33S 볼파노바 커스텀(고기동형)":28, "30MM 1/144 bEXM-40 노바르브(고기동형)":29, "1/144 bEXM-40 노바르브(고기동형)":29, "30MM ARMORED CORE VI 슈나이더 나흐트라이어/40E 듀얼네이처":30, "ARMORED CORE VI 슈나이더 나흐트라이어/40E 듀얼네이처":30,
+    "원피스 카드 스타트 덱 사막의 왕녀와 해적들【ST-37】":31, "스타트 덱 사막의 왕녀와 해적들":31, "원피스 카드 스타트 덱 바로크 웍스【ST-38】":32, "스타트 덱 바로크 웍스":32, "원피스 카드 EB-06 EAST BLUE":33, "원피스 카드 EAST BLUE EB-06":33,
+    "유희왕 TAG FORCE GX (Nintendo Switch 2)":34, "유희왕 TAG FORCE GX 스위치2":34
+};
+function kdCalPre(it) {
+  if (!it) return null;
+  var i = KD_CAL_PRE_MAP[it.title];
+  if (i === undefined && it.search) i = KD_CAL_PRE_MAP[it.search];
+  if (i === undefined) return null;
+  return KD_CAL_PRE[i] || null;
+}
+
 // 캘린더의 '오늘'은 항상 한국 시간(KST) 기준입니다.
 function kdCalToday() {
   var k = new Date(Date.now() + 9 * 3600 * 1000);
@@ -11960,6 +12138,7 @@ function kdCalCardHtml(it) {
   var dateMain = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
   var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "일정 미정";
   var q = kdCalSeriesQuery(it);
+  var pre = kdCalPre(it);            // 사전예약 1:1 매칭(제휴) — 있으면 시리즈 검색 대신 이 버튼을 씁니다.
   var noteText = kdCalNoteText(it);
   var whereText = kdCalWhereText(it);
   // where가 note에 이미 들어 있으면(예: 한국닌텐도 발매 확정 + 한국닌텐도) 한 번만 보여족니다.
@@ -11973,7 +12152,8 @@ function kdCalCardHtml(it) {
       `</div>` +
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
       `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(noteText)}</span></div>` +
-      `<div class="kdc-meta">${esc(whereText)}${q ? `<span class="kdc-go">시리즈 최저가 보기 →</span>` : ""}</div>` +
+      `<div class="kdc-meta">${esc(whereText)}${(!pre && q) ? `<span class="kdc-go">시리즈 최저가 보기 →</span>` : ""}</div>` +
+      (pre ? `<a class="kdc-pre" href="${esc(pre.u)}" target="_blank" rel="noopener sponsored" data-track-product="${esc(it.title)}" data-track-mall="${esc(pre.m)}" data-cta="cal_preorder" aria-label="${esc(pre.m)} 사전예약 제휴 링크 · ${esc(fmt(pre.p))}"><span class="kdc-pre-won"><span class="kdc-pre-mall">${esc(pre.m)}</span><b class="kdc-pre-price">${esc(fmt(pre.p))}</b></span><span class="kdc-pre-go">사전예약 바로가기 →</span></a>` : "") +
     `</div>` + kdCalThumb(it) + `</article>`;
 }
 // 캘린더 인피드 AD — 캘린더 카드와 같은 모양(날짜 칸 대신 AD 뱃지 + 오른쪽 썸네일).
@@ -12155,6 +12335,8 @@ function kdCalRender() {
   function pick(target, force) {
     if (!target || !target.closest) return;
     if (target.closest(".kdc-ad")) return;
+    // 사전예약(제휴) 버튼은 실제 링크로 바로 나가고, 시리즈 검색으로 보내지 않습니다.
+    if (target.closest(".kdc-pre")) return;
     if (!force && !target.closest(".kdc-go")) return;
     var card = target.closest(".kdc[data-cal-q]");
     if (!card) return;
@@ -12182,6 +12364,8 @@ function kdCalRender() {
     if (e.key !== "Enter" && e.key !== " ") return;
     if (e.target && e.target.classList && e.target.classList.contains("kdc")) {
       e.preventDefault();
+      var preA = e.target.querySelector("a.kdc-pre");
+      if (preA && preA.href) { preA.click(); return; }   // 사전예약 카드는 Enter로도 제휴 링크
       pick(e.target, true);
     }
   });
