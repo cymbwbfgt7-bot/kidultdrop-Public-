@@ -11208,6 +11208,13 @@ function render() {
         if (activeCat === "book" && !isBookItem(x)) continue;
         const catOk = activeCat === "figure" && FEMALE_MODE ? (x.cat === "figure" || x.cat === "doll") : x.cat === activeCat;
         if (!catOk) continue;
+        // 하위 탭이 있으면 그 탭에 맞는 상품만 채웁니다(엉뚱한 상품으로 채우지 않음).
+        if (activeSub && activeSub !== "전체") {
+          const rel = matchesSub(x, activeCat, activeSub, activeSub3) ||
+            String(activeSub).split("/").some(tk => tk && String(x.title || "").includes(tk));
+          if (!rel) continue;
+        }
+        if (activeCat === "card" && activeSub === "슬리브·용품" && !CARD_ACC_OK_RE.test(String(x.title || ""))) continue;
         have.add(x.id);
         combined.push(x);
       }
