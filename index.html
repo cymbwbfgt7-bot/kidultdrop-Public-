@@ -8631,13 +8631,17 @@ function renderUsed() {
   const usedBuildKey = [usedPlatform, usedSortMode, activeCat, activeSub, activeSub3, USED_QUERY || "",
     USED_ITEMS.length, (USED_ITEMS[0] && USED_ITEMS[0].id) || ""].join("|");
   let entries;
+  let arr;
+  let built;
   const usedBuildCache = window.__usedBuildCache;
   if (usedBuildCache && usedBuildCache.key === usedBuildKey) {
     entries = usedBuildCache.entries;
+    arr = usedBuildCache.arr || [];
+    built = usedBuildCache.built || { groups: [], taken: new Set() };
     window.__usedEntryCount = entries.length;
   } else {
-    const arr = usedBaitAdjust(USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform));
-    const built = buildUsedGroups(arr);
+    arr = usedBaitAdjust(USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform));
+    built = buildUsedGroups(arr);
     entries = built.groups.map(g => ({ group: g, rep: g.rep, _cmpN: new Set(g.items.map(x => x.platform)).size }));
     for (const x of arr) if (!built.taken.has(x.id)) entries.push({ group: null, rep: x, _cmpN: 1 });
     if (usedSortMode === "low") entries.sort((a, b) => a.rep.price - b.rep.price);
@@ -8646,7 +8650,7 @@ function renderUsed() {
     for (const e of entries) e.deal = usedDealFor(e, arr);
     let uidSeq = 0;
     for (const e of entries) e.uid = "u" + (uidSeq++);
-    try { window.__usedBuildCache = { key: usedBuildKey, entries: entries }; } catch (eUC) {}
+    try { window.__usedBuildCache = { key: usedBuildKey, entries: entries, arr: arr, built: built }; } catch (eUC) {}
     window.__usedEntryCount = entries.length;
   }
   // 무한 스크롤 판단 기준: 플랫폼 필터까지 끝난 뒤 실제로 그릴 수 있는 매물 수
