@@ -14286,6 +14286,7 @@ async function kdLoadMoreUsed() {
   return addedTotal;
 }
 // 중고 목록의 무한 스크롤 기준: 플랫폼 필터까지 끝난 뒤 실제로 그릴 수 있는 매물 수
+let usedMoreEmptyRuns = 0;
 function kdUsedTotal() { return Number(window.__usedEntryCount) || 0; }
 function kdUsedShown() { return Math.min(kdUsedTotal(), displayLimit); }
 // 버퍼가 바닥나기 전에 다음 매물을 조용히 채워 둡니다(스크롤이 끊기지 않게).
@@ -14317,6 +14318,7 @@ function kdMoreNote(text, kind) {
 }
 function kdResetInfinite() {
   KD_END_KEY = "";
+  usedMoreEmptyRuns = 0;
   try { kdMoreNote("", 0); } catch (e) {}
 }
 function kdShownCards() {
@@ -14348,10 +14350,15 @@ async function loadNextInfinite() {
     }
     // 보여 준 매물을 다 그렸는데도 다음이 필요합니다 → 백그라운드에서 더 받아 옵니다.
     kdMoreNote("중고 매물을 더 불러오고 있어요…", "spin");
-    const fetched = await kdLoadMoreUsed();
+    await kdLoadMoreUsed();
     kdMoreNote("", 0);
     renderUsed();
-    if (fetched > 0 || kdUsedShown() > shownAfter) return;
+    // 방금 받은 매물이 지금 탭(플랫폼·카테고리)에 맞아 목록이 늘었으면 계속 갑니다.
+    if (kdUsedTotal() > totalAfter || kdUsedShown() > shownAfter) { usedMoreEmptyRuns = 0; return; }
+    // 한 번 걸러졌다고 바로 끝내지 않습니다(다른 플랫폼·카테고리만 온 경우가 있음).
+    // 연속 2회(검색어 6개) 새 매물이 없을 때만 진짜 끝으로 봅니다.
+    usedMoreEmptyRuns += 1;
+    if (usedMoreEmptyRuns < 2) return;
     KD_END_KEY = feedKey;
     kdMoreNote("마지막 매물까지 다 봤어요", 0);
     renderUsed();
