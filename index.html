@@ -10425,9 +10425,17 @@ var KD_CAL_DATA = [
   { d: "2027-05-20", cat: "game", title: "페르소나 4 리바이벌 (Nintendo Switch 2)", note: "일본 5/20 발매 · 가격 미정", where: "일본 세가 · 5/20 발매", tag: "일본", search: "페르소나 4 리바이벌 스위치2" }
 ];
 
+// 캘린더의 '오늘'은 항상 한국 시간(KST) 기준입니다.
 function kdCalToday() {
-  var n = new Date();
-  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  var k = new Date(Date.now() + 9 * 3600 * 1000);
+  return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
+}
+// 발매일이 오늘(KST)보다 지난 상품은 캘린더에서 뺍니다.
+function kdCalUpcoming(it, today) {
+  var p = kdCalParse(it && it.d);
+  if (!p) return false;
+  if (!p.d) return p.y > today.getFullYear() || (p.y === today.getFullYear() && p.m >= today.getMonth() + 1);
+  return new Date(p.y, p.m - 1, p.d) >= today;
 }
 function kdCalParse(d) {
   var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(d || ""));
@@ -10510,12 +10518,15 @@ function kdCalRender() {
   if (!host) return;
   var cat = window.__kdCalCat || "all";
   var fem = !!(window.kdFemaleMode && window.kdFemaleMode());
-  var rows = KD_CAL_DATA.filter(function (it) { return cat === "all" || it.cat === cat; });
+  // 이미 출시된 상품은 목록·건수에서 제외하고 앞으로 나올 일정만 보여 줍니다.
+  var todayKST = kdCalToday();
+  var upcoming = KD_CAL_DATA.filter(function (it) { return kdCalUpcoming(it, todayKST); });
+  var rows = upcoming.filter(function (it) { return cat === "all" || it.cat === cat; });
   var countEl = document.getElementById("kdCalCount");
-  if (countEl) countEl.textContent = String(KD_CAL_DATA.length);
+  if (countEl) countEl.textContent = String(upcoming.length);
   var rangeEl = document.getElementById("kdCalRange");
   if (rangeEl) {
-    var months = KD_CAL_DATA.map(function (x) { return String(x.d || "").slice(0, 7); }).filter(Boolean).sort();
+    var months = upcoming.map(function (x) { return String(x.d || "").slice(0, 7); }).filter(Boolean).sort();
     if (months.length) rangeEl.textContent = kdCalMonthLabel(months[0] + "-01") + " ~ " + kdCalMonthLabel(months[months.length - 1] + "-01");
   }
   var groups = [];
@@ -10553,16 +10564,8 @@ function kdCalRender() {
     return;
   }
   host.innerHTML = groups.map(function (g) {
-    var parts = [`<div class="kdcal-mhead"><b>${esc(g.label)}</b><span>${g.sub ? esc(g.sub) + " · " : ""}${g.rows.length}건</span></div>`];
-    var upcoming = g.rows.filter(function (it) { var n = kdCalDayDiff(it.d); return n === null || n >= 0; });
-    var released = g.rows.filter(function (it) { var n = kdCalDayDiff(it.d); return n !== null && n < 0; });
-    upcoming.forEach(function (it) { parts.push(kdCalCardHtml(it)); });
-    if (released.length) {
-      released.sort(function (a, b) { return (kdCalDayDiff(b.d) || 0) - (kdCalDayDiff(a.d) || 0); });
-      parts.push(`<div class="kdcal-sep"><i></i><span>이미 출시됨</span><i></i></div>`);
-      released.forEach(function (it) { parts.push(kdCalCardHtml(it)); });
-    }
-    return parts.join("");
+    return `<div class="kdcal-mhead"><b>${esc(g.label)}</b><span>${g.sub ? esc(g.sub) + " · " : ""}${g.rows.length}건</span></div>` +
+      g.rows.map(kdCalCardHtml).join("");
   }).join("");
 }
 window.kdCalOpen = function () {
