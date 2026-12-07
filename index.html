@@ -10721,7 +10721,8 @@ function render() {
     visibleItems.reduce((s, x) => s + (Number(x.now) || 0), 0)].join("|");
   const prevPaint = window.__kdPaint || null;
   const sameSet = !!prevPaint && prevPaint.key === paintKey;
-  const isPrefix = sameSet && prevPaint.ids.length < idsNow.length &&
+  // 낮은가격·높은가격은 새 상품·바뀐 가격이 앞쪽에 끼어들 수 있어, 뒤에 덧붙이지 않고 항상 전체를 다시 정렬해 그립니다.
+  const isPrefix = sameSet && sortMode !== "low" && sortMode !== "high" && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
   if (activeCat !== "fav" && visibleItems.length >= 8) {
     const adEvery = 7;
