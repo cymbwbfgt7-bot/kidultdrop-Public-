@@ -6048,7 +6048,7 @@ function getBuySignal(it) {
 // ---- 링크프라이스 제휴 딥링크 (사이트 코드 A100711201 / 키덜트드롭) ----
 // 형식 검증(2026-12-06, ac.linkprice.net 딥링크 변환기 + curl 302 확인):
 //   https://lpweb.kr/click.php?m={머천트}&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu={encodeURIComponent(목적지 URL)}
-// 승인 완료된 13곳만 감싸고, 미승인(11번가·SSG·네이버·레고·애플·에누리 등)은 원본 그대로 두며,
+// 승인 완료된 머천트만 감싸고, 미승인(11번가·SSG·네이버·레고·애플·에누리 등)은 원본 그대로 두며,
 // 쿠팡 파트너스와 알리익스프레스 어필리에이트는 각자의 추적 형식으로 먼저 변환한다.
 const LP_SITE_CODE = "A100711201";
 const LP_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
@@ -6069,7 +6069,19 @@ const LP_MERCHANTS = [
   { slug: "yes24", hosts: ["yes24.com"] },
   { slug: "kbbook", hosts: ["kyobobook.co.kr"] },
   { slug: "halfclub1", hosts: ["halfclub.com"] },
-  { slug: "cjbrand", hosts: ["cjthemarket.com", "cjmarket.com"] }
+  { slug: "cjbrand", hosts: ["cjthemarket.com", "cjmarket.com"] },
+  // 2026-12-07 추가 (링크프라이스 승인완료 · 도메인 실측)
+  { slug: "ypbooks", hosts: ["ypbooks.co.kr"] },
+  { slug: "nsseshop", hosts: ["nsmall.com"] },
+  { slug: "gongyoung", hosts: ["gongyoungshop.kr"] },
+  { slug: "thirtymall", hosts: ["thirtymall.com"] },
+  { slug: "newper", hosts: ["newpermarket.com", "newper.co.kr"] },
+  { slug: "eyoumall", hosts: ["eyoumall.co.kr"] },
+  { slug: "shockzkr", hosts: ["shokz.co.kr", "shokz.com"] },
+  { slug: "stockx", hosts: ["stockx.com"] },
+  { slug: "clubclio", hosts: ["clubclio.co.kr"] },
+  { slug: "naturerep", hosts: ["naturerepublic.com"] },
+  { slug: "boribori", hosts: ["boribori.co.kr"] }
 ];
 
 // 쿠팡 파트너스 (AF9289787): 상품은 공식 랜딩 URL로, 검색·기획전은 lptag 보장

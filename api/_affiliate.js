@@ -47,7 +47,19 @@ const MERCHANTS = [
   { slug: "yes24", hosts: ["yes24.com"], names: ["예스이십사", "예스24", "yes24"] },
   { slug: "kbbook", hosts: ["kyobobook.co.kr"], names: ["인터넷교보문고", "교보문고", "kbbook"] },
   { slug: "halfclub1", hosts: ["halfclub.com"], names: ["하프클럽", "halfclub"] },
-  { slug: "cjbrand", hosts: ["cjthemarket.com", "cjmarket.com"], names: ["cj더마켓", "cj the market"] }
+  { slug: "cjbrand", hosts: ["cjthemarket.com", "cjmarket.com"], names: ["cj더마켓", "cj the market"] },
+  // 2026-12-07 전수 재확인 후 추가 (승인완료 · 딥링크 302 실측)
+  { slug: "ypbooks", hosts: ["ypbooks.co.kr"], names: ["영풍문고", "인터넷영풍문고", "ypbooks"] },
+  { slug: "nsseshop", hosts: ["nsmall.com"], names: ["ns홈쇼핑", "nsseshop"] },
+  { slug: "gongyoung", hosts: ["gongyoungshop.kr"], names: ["공영홈쇼핑", "gongyoung"] },
+  { slug: "thirtymall", hosts: ["thirtymall.com"], names: ["떠리몰", "thirtymall"] },
+  { slug: "newper", hosts: ["newpermarket.com", "newper.co.kr"], names: ["뉴퍼마켓", "newper"] },
+  { slug: "eyoumall", hosts: ["eyoumall.co.kr"], names: ["이유몰", "eyoumall"] },
+  { slug: "shockzkr", hosts: ["shokz.co.kr", "shokz.com"], names: ["샥즈", "샥즈코리아", "shokz"] },
+  { slug: "stockx", hosts: ["stockx.com"], names: ["스탁엑스", "stockx"] },
+  { slug: "clubclio", hosts: ["clubclio.co.kr"], names: ["클럽클리오", "클리오", "clubclio"] },
+  { slug: "naturerep", hosts: ["naturerepublic.com"], names: ["네이처리퍼블릭", "naturerepublic"] },
+  { slug: "boribori", hosts: ["boribori.co.kr"], names: ["보리보리", "boribori"] }
 ];
 
 function parseHost(url) {
