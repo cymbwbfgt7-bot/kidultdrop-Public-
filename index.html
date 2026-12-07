@@ -10922,12 +10922,12 @@ renderAlertUI();
     for (var i = 0; i < STORES.length; i++) if (STORES[i].id === id) s = STORES[i];
     if (!s) return;
     var box = $("kdMapList");
+    // 목록을 다시 그려 고른 매장 카드를 맨 앞에 강조해 둡니다(40곳 밖 매장도 바로 보이게).
+    renderList();
     var card = box ? box.querySelector('.kdm-card[data-store="' + id + '"]') : null;
     Array.prototype.forEach.call(document.querySelectorAll("#kdMapList .kdm-card"), function (el) {
       el.classList.toggle("on", el.getAttribute("data-store") === id);
     });
-    // 고른 매장은 목록 맨 위로 올려, 목록을 내려가도 강조된 카드가 먼저 보이게 합니다.
-    if (box && card && box.firstElementChild !== card) box.insertBefore(card, box.firstElementChild);
     openDetail(s);
     if (state.map) {
       state.map.setView([s.lat, s.lng], Math.max(state.map.getZoom(), 16), { animate: true });
