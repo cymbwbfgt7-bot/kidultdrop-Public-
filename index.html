@@ -6970,6 +6970,8 @@ function matchesSub(it, cat, sub, sub3) {
     // 소프트 탭: 기기·주변기기는 무조건 제외하고 실물 게임만 남깁니다.
     if (GAME_SOFT_MATCH3[sub3]) {
       if (GAME_HW_NOISE_RE.test(t3)) return false;
+      // 본체 번들(마리오 카트 월드 세트·스칼렛 바이올렛 에디션 등)은 20만원 이상이라 소프트에서 뺍니다.
+      if ((Number(it.now) || 0) >= 200000) return false;
       return GAME_SOFT_MATCH3[sub3](t3);
     }
     // 본체 탭: 본체 기기만.
@@ -7304,7 +7306,7 @@ function discountInfo(it) {
 
 // 피규어 탭에서 함께 섞여 들어오는 의류·게임·카드·굿즈류
 // '마스코트'의 '코트'가 아우터로 오인되어 인형·마스코트 매물이 전부 사라지던 문제 — 마스코트는 제외합니다.
-const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|(?:^|[^가-힣])코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
+const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|(?:^|[^가-힣])코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|switch|nintendo|게임\s*타이틀|게임\s*칩|게임칩|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모|XBOX|엑스박스|플레이스테이션|히노카미|혈풍담|카트리지|디스크\s*게임|단행본|전권|만화책|코믹스|박스\s*세트/i;
 
 // 레고 탭에 섞여 들어온 카드(포켓몬·파니니·PSA 등) 판별 — 몰 이름에 '레고'가 들어가도(보레고)
 // 상품이 카드면 레고 탭에서 뺍니다. 레고 탭 상품은 제목에 레고/블록/세트번호가 있어야 합니다.
@@ -11178,6 +11180,8 @@ function render() {
     if (!q && !isFavView && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
     // 카테고리 탭에서만 거르고, 직접 검색어를 넣었을 때는 그대로 보여 줍니다.
     if (!q && activeCat === "book" && !isBookItem(it)) return false;
+    // 피규어 탭에는 게임칩·만화책이 절대 섞이지 않게(직접 검색 전에는 전부 차단).
+    if (!q && activeCat === "figure" && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
     if (!q && activeCat === "lego" && !isLegoTitle(it.title)) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
@@ -11197,6 +11201,7 @@ function render() {
       if (isJunkAccessory(it, { free: !!qRaw })) return false;
       if (!qRaw && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (!qRaw && activeCat === "book" && !isBookItem(it)) return false;
+      if (!qRaw && activeCat === "figure" && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
       if (!qRaw && activeCat === "lego" && !isLegoTitle(it.title)) return false;
       // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
       if (activeCat === "card" && CARD_ACC_NOISE_RE.test(String(it.title || ""))) return false;
