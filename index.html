@@ -277,7 +277,11 @@
         if (/\/api\//.test(url)) {
           p.then(function (r) {
             if (r && r.status >= 500) kdClientError("api", "HTTP " + r.status + " " + String(url).split("?")[0].slice(0, 120));
-          }, function () {
+          }, function (err) {
+            // 탭을 바꿔 요청을 스스로 취소한 경우(AbortError)는 오류가 아니라 정상 동작입니다.
+            var nm = String((err && err.name) || "");
+            var ms = String((err && err.message) || "");
+            if (nm === "AbortError" || /aborted|abort/i.test(ms)) return;
             kdClientError("api_net", "네트워크 실패 " + String(url).split("?")[0].slice(0, 120));
           });
         }
@@ -13518,12 +13522,12 @@ function apiMemSet(k, data) {
   if (API_MEM.size >= API_MEM_MAX) API_MEM.clear();
   API_MEM.set(k, { t: Date.now(), data });
 }
-// /api/search 요청은 한 번에 3개까지만 동시에 보냅니다.
+// /api/search 요청은 한 번에 2개까지만 동시에 보냅니다.
 // (여러 소분류·프리페치가 몰리면 워커가 원본몰 응답을 다 받기 전에 빈 결과를 돌려줘 탭이 0건이 되던 문제)
 let kdApiActive = 0;
 const kdApiHi = [];
 const kdApiLo = [];
-const KD_API_MAX = 3;
+const KD_API_MAX = 2;
 function kdApiPump() {
   while (kdApiActive < KD_API_MAX) {
     const job = kdApiHi.length ? kdApiHi.shift() : (kdApiLo.length ? kdApiLo.shift() : null);
@@ -13552,7 +13556,11 @@ async function apiSearchJson(q, page, cat, tryN, low) {
   const n = Number(tryN) || 0;
   // 시드 타임아웃·빈 응답은 1회 자동 재시도(같은 소분류가 0건으로 굳는 문제 방지).
   if (!r || !r.ok) {
-    if (n < 1) { await new Promise(res => setTimeout(res, 420)); return apiSearchJson(q, page, cat, n + 1, low); }
+    const throttled = !!r && (r.status === 429 || r.status === 503);
+    if (n < (throttled ? 2 : 1)) {
+      await new Promise(res => setTimeout(res, throttled ? 900 + n * 900 : 420));
+      return apiSearchJson(q, page, cat, n + 1, low);
+    }
     return null;
   }
   let data = null;
