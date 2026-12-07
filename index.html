@@ -7415,6 +7415,9 @@ function isJunkAccessory(it, opts) {
   if (now < 5000) return true;
   // 공구·도색·소모품은 가격과 무관하게 제외합니다.
   if (/니퍼|커터|먹선|서페이서|사포|접착제|에어브러|에어브러시|도색|데칼|리필|소모품|교체용|보호필름|클리너|퍼티/.test(title)) return true;
+  // 사용자가 직접 검색한 결과는 '부속품 단어 + 낮은 가격' 휴리스틱으로 지우지 않습니다.
+  // (예: 남성 모드에서 '산리오'를 검색했을 때 키링·스티커가 전부 걸러져 0건이 되던 문제)
+  if (opts && opts.free) return false;
   // 카드 슬리브·탑로더·덱케이스처럼 '케이스'가 들어간 카드 용품은 부속품이 아니라 상품입니다(카드 탭·카드 용품 키워드일 때만 예외).
   if ((String(activeCat || "") === "card" || CARD_ACC_KEY_RE.test(title)) && CARD_ACC_OK_RE.test(title)) return false;
   // 레고·피규어·게임 타이틀은 부속품 워드가 제목에 있어도 상품일 확률이 높아 가격 기준으로만 거른다.
