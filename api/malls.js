@@ -1400,15 +1400,20 @@ function mallKeyword(mall, q) {
 }
 
 // 한 몰에 여러 키워드(작품명 + 캐릭터명·넨도로이드)를 동시에 던져 결과를 합칩니다.
-async function collectMallKeywords(mall, keywords) {
+// jobCap: 이 몰에 허용된 최대 요청 수. Cloudflare Workers 서브리퀘스트 한도(무료 50)를 넘지 않도록
+// searchMalls가 전체 예산을 몰 수로 나눠 넘깁니다.
+async function collectMallKeywords(mall, keywords, jobCap) {
   const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
-  // 결과가 많은 몰(치이카와 전문몰·가챠몰·서점)은 2~3페이지까지 이어서 받아 상품을 최대한 모읍니다.
-  // 단 Cloudflare Workers는 호출 1회당 서브리퀘스트 한도(무료 50)가 있어, 몰당 요청은 8건까지만 보냅니다.
+  // 결과가 많은 몰(치이카와 전문몰·가챠몰·서점)은 여러 페이지까지 받되, 키워드를 먼저 다 돌고
+  // (별칭 커버리지 우선) 그 다음 페이지로 넓힙니다.
   const pages = Math.max(1, Math.min(3, Number(mall.pages) || 1));
-  const MAX_JOBS = 8;
+  const MAX_JOBS = Math.max(1, Math.min(8, Number(jobCap) || 8));
   const jobs = [];
-  for (const kw of list) {
-    for (let p = 1; p <= pages && jobs.length < MAX_JOBS; p++) jobs.push(fetchMall(mall, kw, p));
+  for (let p = 1; p <= pages && jobs.length < MAX_JOBS; p++) {
+    for (const kw of list) {
+      if (jobs.length >= MAX_JOBS) break;
+      jobs.push(fetchMall(mall, kw, p));
+    }
   }
   const settled = await Promise.allSettled(jobs);
   const out = [];
@@ -1480,15 +1485,18 @@ export async function searchMalls({ q, cat, page }) {
       const base = mallKeyword(m, q);
       const keys = [base].concat(aliasKeywords(m, q).map((a) => mallKeyword(m, a)));
       // 페이지를 여러 장 받는 몰은 키워드를 2개로 줄입니다(요청 수 = 키워드 × 페이지).
-      // 아임웹 몰은 Vercel 릴레이를 거치므로 왕복이 길어, 키워드 2개로 제한해 3.2초 안에 들어오게 합니다.
+      // 아임웹 몰은 Vercel 릴레이를 거치므로 왕복이 길어, 키워드 2개로 제한해 3.1초 안에 들어오게 합니다.
       const cap = (Number(m.pages) || 1) > 1 ? 3 : m.plat === "imweb" ? 2 : 4;
       return [m.key, Array.from(new Set(keys.filter(Boolean))).slice(0, cap)];
     })
   );
+  // 몰 요청 예산: 전체 38건을 몰 수로 나눕니다. 13곳이면 2건씩, 9곳이면 4건씩.
+  // (에누리·기타 수집기 몫까지 더해 무료 Workers 서브리퀘스트 한도 50 안에 들어옵니다.)
+  const mallBudget = Math.max(2, Math.min(8, Math.floor(38 / picked.length)));
   await Promise.allSettled(
     picked.map(async (mall) => {
       try {
-        const items = await collectMallKeywords(mall, perMall.get(mall.key) || [q]);
+        const items = await collectMallKeywords(mall, perMall.get(mall.key) || [q], mallBudget);
         results[mall.key] = items;
         sources[mall.key] = { ok: true, count: items.length, mall: mall.label };
       } catch (err) {
