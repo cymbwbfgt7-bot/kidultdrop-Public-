@@ -10802,7 +10802,14 @@ function kdResortDom() {
   };
   const want = cards.slice().sort((a, b) => sm === "low" ? priceOf(a) - priceOf(b) : priceOf(b) - priceOf(a));
   if (want.every((el, i) => el === cards[i])) return;
-  want.forEach((el, i) => { if (cards[i] && cards[i] !== el) list.insertBefore(el, cards[i]); });
+  // 광고 칸은 제자리에 두고, 상품 칸만 가격순으로 갈아 끼웁니다.
+  let k = 0;
+  const frag = document.createDocumentFragment();
+  Array.from(list.children).forEach(node => {
+    const isProd = node.classList && node.classList.contains("prod-card");
+    frag.appendChild(isProd ? want[k++] : node);
+  });
+  list.appendChild(frag);
 }
 
 function syncDetailActionBtns(id) {
