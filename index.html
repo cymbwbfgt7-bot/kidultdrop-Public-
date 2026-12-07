@@ -2285,11 +2285,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .used-sum-title { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 800; margin-bottom: 6px; }
   .used-sum-title span { font-size: 10px; color: var(--muted); font-weight: 600; }
   .used-sum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-  .used-sum-cell { background: var(--surface-2); border-radius: 11px; padding: 8px; min-width: 0; }
+  .used-sum-cell { background: var(--surface-2); border-radius: 11px; padding: 8px; min-width: 0; overflow: hidden; }
   .used-sum-cell.down { opacity: 0.55; }
   .used-sum-name { font-size: 9.5px; font-weight: 800; color: var(--muted); display: flex; align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .used-sum-name .used-dot { width: 5px; height: 5px; }
-  .used-sum-min { font-size: 12.5px; font-weight: 800; margin-top: 3px; font-family: "JetBrains Mono", Pretendard, monospace; letter-spacing: -0.03em; }
+  .used-sum-min { font-size: 12.5px; font-weight: 800; margin-top: 3px; font-family: "JetBrains Mono", Pretendard, monospace; letter-spacing: -0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 좁은 화면에서 3사 시세 숫자가 칸을 넘지 않게 */
+  @media (max-width: 380px) { .used-sum-min { font-size: 11.5px; letter-spacing: -0.04em; } .used-sum-name { font-size: 8.5px; } }
   .used-sum-sub { font-size: 9px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .used-status { display: none; font-size: 10.5px; color: var(--amber); line-height: 1.5; }
   .used-status.show { display: block; }
@@ -3454,8 +3456,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     contain-intrinsic-size: auto 272px;
   }
   /* 썸네일 스르륵 페이드 — 로드 완료(.loaded) 시 0 → 1 */
-  #list .prod-card .card-img > img { opacity: 0; transition: opacity 0.38s ease; }
+  #list .prod-card .card-img > img { opacity: 0; transition: opacity 0.08s linear; }
   #list .prod-card .card-img > img.loaded { opacity: 1; }
+  /* 이미 캐시에 있어 즉시 뜨는 사진은 페이드 없이 바로 표시합니다(체감 0ms). */
+  #list .prod-card .card-img > img.instant { opacity: 1; transition: none; }
   @media (prefers-reduced-motion: reduce) { #list .prod-card .card-img > img { transition: none; } }
   #list .card.prod-card:hover { transform: none; border: none; box-shadow: none; }
   #list .card.prod-card:active { transform: scale(0.975); }
@@ -3600,6 +3604,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #list .used-card .card-img, #list .ad-card .card-img,
   :root[data-theme="light"] #list .used-card .card-img, :root[data-theme="light"] #list .ad-card .card-img { border-radius: 14px; background: var(--kd-tile); }
   /* 일반 상품 카드와 동일하게 정사각형을 꽉 채웁니다(contain+여백 → cover+0). */
+  #list .used-card .card-img > img.loaded, #list .ad-card .card-img > img.loaded,
+  #list .used-card .card-img > img.instant, #list .ad-card .card-img > img.instant { opacity: 1; transition: none; }
   #list .used-card .card-img > img, #list .ad-card .card-img > img {
     box-sizing: border-box;
     width: 100%; height: 100%;
@@ -6163,6 +6169,10 @@ const FEM_BASIC_GOODS_RE = /큐티\s*세트|프리미엄\s*세트|마이티슈|�
 const FEM_TRANSLATION_JUNK_RE = /장갑|카와이|만화\s*애니메이션|플러시\s*장갑|크로스백|백팩|슬리퍼|양말|잠옷|파자마|모자|우산|에코백|필통|수첩/i;
 // 캐릭터 브랜드라도 '세트'만 있고 굿즈 형태가 전혀 없으면 생활용품(휴지 등)으로 봅니다.
 const FEM_GOODS_KEEP_RE = /인형|피규어|키링|키홀더|마스코트|봉제|가챠|쿠지|레고|블록|파우치|무드등|케이스|텀블러|접시|가방|스티커|아크릴/i;
+// 화장품·뷰티는 키덜트 상품이 아니므로 광고·상품 목록 어디에도 넣지 않습니다.
+const COSMETIC_NOISE_RE = /핸드크림|립밤|립스틱|립글로스|립\s*케어|바디워시|바디로션|로션|샴푸|컨디셔너|선크림|선스프레이|선케어|클렌징|화장품|마스크팩|에센스|세럼|토너|향수|퍼퓸|핸드워시|비누|치약|네일|매니큐어|아이섀도|파운데이션|쿠션\s*팩트|미스트|보습크림|수분크림|아이크림|앰플|클렌저|바디크림|헤어\s*에센스|트리트먼트/i;
+// 여성 모드 광고는 여성 굿즈(캐릭터 인형·가챠·쿠지·키링 등)만 노출합니다.
+const FEM_AD_GOODS_RE = /치이카와|산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린|실바니안|라부부|젤리캣|팝마트|크라이베이비|가챠|가샤폰|쿠지|인형|봉제|키링|키홀더|마스코트|미피|디즈니|지브리|블루록|넨도로이드|아크릴\s*스탠드|포토카드|파샤코레|웨하스|다마고치|티니핑|몬치치|카드캡터|세일러문/i;
 // '데코·코디·세트'처럼 넓은 단어는 생필품 맥락(휴지·티슈·롤·펄프·겹)에서만 막습니다 — 데스크테리어 '데코' 상품은 살립니다.
 const FEM_BASIC_CTX_RE = /휴지|티슈|곽|롤|펄프|겹|엠보싱|생필품|주방|욕실|화장실/i;
 // 생필품이어도 캐릭터 굿즈 형태(티슈케이스·케이스·홀더·무드등 등)면 여성 모드에 남깁니다.
@@ -6401,7 +6411,116 @@ function markNoImg(id) {
 
 // 썸네일 페이드: 로드가 끝난 이미지만 opacity 0 → 1 (.loaded)
 function kdImgLoad(img) {
-  try { if (img && img.classList) img.classList.add("loaded"); } catch (e) {}
+  try {
+    if (!img || !img.classList) return;
+    // 이미 브라우저 캐시에서 바로 뜬 사진이면 페이드 없이 0ms에 표시합니다.
+    if (img.complete && img.naturalWidth > 0) {
+      img.classList.add("instant");
+      img.classList.remove("loaded");
+      return;
+    }
+    img.classList.add("loaded");
+  } catch (e) {}
+}
+// ── 같은 상품 병합 키 ────────────────────────────────────────────────
+// 판매처 대괄호 태그([온누리북스]·[무료배송]·[국내정품] 등), 홍보 수식어, 띄어쓰기·특수문자만 지웁니다.
+// 모델번호(75375)·용량(256GB)·권수(1-23권)·유선/무선 같은 스펙 글자·숫자는 그대로 남겨
+// 서로 다른 상품이 한 카드로 합쳐지지 않게 합니다.
+const KD_TAG_PROMO_RE = /정품|공식|국내|무료|당일|최저가|특가|세일|할인|새상품|새제품|미개봉|미사용|신품|리퍼|직송|발송|배송|사은품|이벤트|쿠폰|한정\s*수량|재고|판매처|업체/;
+const KD_FILLER_RE = /(?:정품|정식품|정식|공식|국내정품|국내발송|국내|당일발송|당일|무료배송|무료|업체직송|사은품|최저가|특가|할인|세일|새상품|새제품|미개봉|미사용|신품|리퍼)/g;
+function kdMergeNorm(it) {
+  let t = String((it && it.title) || "");
+  if (!t) return "";
+  // 0) 이 상품을 파는 몰 이름(예: 온누리북스·아이북스)이 제목 앞뒤에 붙어 있으면 지웁니다.
+  try {
+    const names = Array.isArray(it.malls) ? it.malls.map(m => String((m && m.name) || "").trim()).filter(Boolean) : [];
+    const extra = String(it.source || it.tag || "").trim();
+    if (extra && extra.length <= 16) names.push(extra);
+    names.forEach(function (nm) {
+      if (!nm || nm.length < 2) return;
+      const esc = nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      t = t.replace(new RegExp("[\\[(（【]?\\s*" + esc + "\\s*[\\])）】]?", "g"), " ");
+    });
+  } catch (e0) {}
+  // 1) 맨 앞 판매처 태그([온누리북스]·(주)아이북스 등) — 숫자가 든 태그는 모델 표기라 남깁니다.
+  let prev = null;
+  while (prev !== t) {
+    prev = t;
+    t = t.replace(/^\s*[[(（【]([^\])）】]{1,24})[\])）】]\s*/, function (m, b) {
+      const body = String(b || "").trim();
+      if (!body || /\d/.test(body)) return m;
+      if (/레고|건담|피규어|카드|세트|박스|만화|프라모델/.test(body)) return m;
+      return "";
+    });
+  }
+  // 2) 제목 중간의 홍보 태그([무료배송]·[국내정품]·[당일발송] 등)만 제거
+  t = t.replace(/[[(（【]([^\])）】]{1,24})[\])）】]/g, function (m, b) {
+    const body = String(b || "").trim();
+    if (!body) return " ";
+    if (/\d/.test(body)) return m;
+    if (KD_TAG_PROMO_RE.test(body)) return " ";
+    return m;
+  });
+  // 3) 홍보 수식어 제거
+  t = t.replace(KD_FILLER_RE, " ");
+  // 4) 책은 판형·구성 수식어를 지워도 권수·작품명은 그대로 남깁니다.
+  t = t.replace(/라이트\s*노블|라이트노벨/g, "라노벨");
+  if (/만화|코믹|단행본|라노벨|노벨|전권|전집/.test(t)) {
+    t = t.replace(/코믹스|코믹|단행본|만화\s*책|만화책|만화|합본|완결|전권|전집|박스\s*세트|박스|세트|스티커|브로마이드|한정판|초판/g, " ");
+    t = t.replace(/(^|\s)책(?=\s|$)/g, " ");
+  }
+  return t.replace(/\s+/g, " ").trim();
+}
+// 같은 상품인지 판단하는 최종 키: 판매처·수식어·띄어쓰기·특수문자를 모두 지운 문자열.
+function kdMergeKey(it) {
+  const n = kdMergeNorm(it);
+  if (!n) return "";
+  return n.toLowerCase().replace(/[\s\-_·ㆍ.,:;/\\'"~!@#$%^&*+=|<>?]+/g, "").slice(0, 90);
+}
+// 병합 판단용 토큰: 숫자(모델·권수·용량)와 글자를 나눠 담습니다.
+function kdKeyParts(it) {
+  const k = kdMergeKey(it);
+  const norm = kdMergeNorm(it).toLowerCase();
+  // 단어 단위로 나눠(띄어쓰기 유지) 토큰을 만들고, 숫자는 따로 모읍니다.
+  const toks = [];
+  (norm.match(/[0-9]+|[a-z가-힣]+/g) || []).forEach(function (w) { toks.push(w); });
+  const nums = Array.from(new Set(toks.filter(function (t) { return /^[0-9]+$/.test(t); }))).sort(function (a, b) { return Number(a) - Number(b); }).join(",");
+  return { k: k, set: new Set(toks), nums: nums };
+}
+// 판매처만 다른 같은 상품: 몰 목록을 합쳐 상세에서 가격 비교가 되게 합니다.
+function kdMergeMalls(into, from) {
+  try {
+    if (!into.malls || !Array.isArray(into.malls)) into.malls = [];
+    const has = new Set(into.malls.map(m => String((m && m.name) || "")));
+    (Array.isArray(from.malls) ? from.malls : []).forEach(m => {
+      if (!m || !m.name || !m.url || !(Number(m.price) > 0)) return;
+      const name = String(m.name);
+      if (has.has(name)) return;
+      has.add(name);
+      into.malls.push(m);
+    });
+    if (typeof syncItemNow === "function") syncItemNow(into);
+  } catch (e) {}
+}
+
+// 곧 보일 상위 카드 썸네일을 미리 브라우저 이미지 캐시에 올려, 탭·소분류를 바꿔도 사진이 즉시 뜨게 합니다.
+var kdThumbPrefetched = {};
+function kdPrefetchThumbs(items, max) {
+  try {
+    var n = Math.min(Number(max) || 10, (items || []).length);
+    for (var i = 0; i < n; i++) {
+      var it = items[i];
+      var raw = String((it && (it.thumbUrl || it.img)) || "").trim();
+      if (!raw || isNoImageUrl(raw)) continue;
+      var src = optImgUrl(raw);
+      if (!src || kdThumbPrefetched[src]) continue;
+      kdThumbPrefetched[src] = 1;
+      var im = new Image();
+      im.decoding = "async";
+      im.fetchPriority = "low";
+      im.src = src;
+    }
+  } catch (e) {}
 }
 // 캐시된 이미지는 onload 가 이미 지나갔을 수 있어, 그린 직후 한 번 훑어 줍니다.
 function kdImgSweep(root) {
@@ -7158,6 +7277,8 @@ function isJunkAccessory(it) {
   if (!title.trim() || now <= 0) return true;
   // 옷·수영복·패션 잡화는 카드·피규어·만화책 어느 탭에도 넣지 않습니다(원피스/막스마라/아레나 수영복 오탐).
   if (isApparelNoise(title)) return true;
+  // 화장품·뷰티(핸드크림·샴푸 등)는 키덜트 상품이 아니므로 어느 탭에도 넣지 않습니다.
+  if (COSMETIC_NOISE_RE.test(title)) return true;
   // 골프채·조이드 동음이의어 오탐(미즈노 아이언·T-ZOID 드라이버 등)은 어느 탭에도 넣지 않습니다.
   if (isGolfNoise(title)) return true;
   if (isKnockoffTitle(title)) return true;
@@ -7209,8 +7330,8 @@ function cardThumb(it, idx) {
   const raw = String(it.thumbUrl || it.img || "").trim();
   // 몰의 'No image' 빈 그림은 사진이 아닙니다 — 카테고리 아이콘 타일로 보여 줍니다.
   const src = raw && !isNoImageUrl(raw) ? optImgUrl(raw) : "";
-  // 첫 8장만 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
-  const eager = Number(idx) < 8;
+  // 첫 12장은 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
+  const eager = Number(idx) < 12;
   return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onload="kdImgLoad(this)" onerror="kdImgFail(this)" />` : ""}`;
 }
 
@@ -10477,7 +10598,8 @@ function adCandidates(excludeIds, opts) {
   function add(c) {
     if (!c || !c.key || used.has(c.key)) return;
     const title = String(c.title || "");
-    if (FEMALE_MODE && !FEM_KEY_RE.test(title)) return;
+    if (COSMETIC_NOISE_RE.test(title)) return;   // 화장품·뷰티 광고 제외
+    if (FEMALE_MODE && !FEM_AD_GOODS_RE.test(title)) return;   // 여성 모드: 여성 굿즈만
     // 번역투·생활용품(장갑·카와이 플러시 등) AD가 섞이지 않게 합니다.
     if (FEMALE_MODE && FEM_TRANSLATION_JUNK_RE.test(title) && !FEM_GOODS_KEEP_RE.test(title)) return;
     // '굿즈'라는 말이 붙어도 옷·잡화 AD는 여성 화면에 어울리지 않아 뺍니다.
@@ -10970,14 +11092,34 @@ function render() {
       .sort((a, b) => (b.img - a.img) || (a.i - b.i))
       .map(x => x.it);
   }
-  // 같은 상품이 여러 소스(정적 목록·실시간·재조회)에서 중복으로 잡히면 한 번만 보여 줍니다.
+  // 같은 상품이 여러 소스(정적 목록·실시간·재조회)에서 중복으로 잡히면 한 번만 보여 주고,
+  // 판매처만 다른 같은 상품이면 몰 목록을 합쳐 상세의 '몰별 최저가'에서 가격을 비교하게 합니다.
   {
-    const seenTitle = new Set();
+    const byKey = new Map();     // 정규화 키 → 대표 상품
+    const groups = [];           // 부분집합 매칭용(토큰 집합)
     const deduped = [];
     for (const x of combined) {
-      const tk = String(x.title || "").replace(/\s+/g, "").slice(0, 70);
-      if (tk && seenTitle.has(tk)) continue;
-      if (tk) seenTitle.add(tk);
+      const p = kdKeyParts(x);
+      if (!p.k) { deduped.push(x); continue; }
+      let keep = byKey.get(p.k);
+      if (!keep) {
+        // 판매처명·홍보문구·약칭만 덧붙은 같은 상품(예: '귀칼'·'만화책'·발행사)은
+        // 숫자(모델번호·권수·용량)가 완전히 같고 한쪽 토큰이 다른 쪽에 모두 들어 있을 때만 합칩니다.
+        for (let gi = 0; gi < groups.length; gi++) {
+          const g = groups[gi];
+          if (g.nums !== p.nums) continue;
+          if (Math.abs(g.set.size - p.set.size) > 3) continue;
+          const small = g.set.size <= p.set.size ? g.set : p.set;
+          const big = small === g.set ? p.set : g.set;
+          if (small.size < 3) continue;
+          let all = true;
+          for (const t of small) { if (!big.has(t)) { all = false; break; } }
+          if (all) { keep = g.item; break; }
+        }
+      }
+      if (keep) { kdMergeMalls(keep, x); continue; }
+      byKey.set(p.k, x);
+      groups.push({ item: x, set: p.set, nums: p.nums });
       deduped.push(x);
     }
     combined = deduped;
@@ -11126,8 +11268,10 @@ function render() {
   }</div>`);
     window.__kdPaint = skelOnly ? null : { key: paintKey, ids: idsNow };
   }
-  // 캐시된 썸네일은 onload 가 이미 지나가 있을 수 있어 바로 한 번 훑어 줍니다(스르륵 페이드).
+  // 캐시된 썸네일은 onload 가 이미 지나가 있을 수 있어 바로 한 번 훑어 줍니다(즉시 표시).
   kdImgSweep(list);
+  // 다음에 누를 탭·소분류에서도 사진이 바로 뜨도록 상위 10장 썸네일을 미리 받아 둡니다.
+  if (!skelOnly) kdPrefetchThumbs(visibleItems, 10);
   if (!skelOnly && !filtered.length && !liveBusy && activeCat !== "fav" && !q && window.kdReportEmpty) {
     try { window.kdReportEmpty(activeCat, activeSub); } catch (eEmp) {}
   }
@@ -14049,7 +14193,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   var KUJI_RE = /쿠지|복권|이치방쿠지/;
   var TECH_RE = /전자|키보드|타건|컴퓨터|게이밍기어|일렉트로|용산|테크노마트/;
   var DATA_URL = "data/stores.json";
-  var LIST_PAGE = 40;     // 목록은 한 번에 40곳만(500곳 대비)
+  var LIST_PAGE = 28;     // 목록은 한 번에 28곳만 그리고, 스크롤하면 이어서 붙입니다(1,014곳 DOM 절감)
   var CLUSTER_PX = 58;    // 줌 15 미만에서는 화면 격자 58px 단위로 묶어 숫자 배지
   var STORES = [];        // data/stores.json 에서 불러온 실제 매장 목록
   var STORES_READY = false;
@@ -14166,6 +14310,39 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     });
   }
 
+  // 홈에 머무는 유휴 시간에 매장 데이터(618KB)를 미리 받아 둡니다.
+  // 지도 탭을 누르면 네트워크 대기 없이 바로 그려지고, 첫 진입 체감이 0ms대가 됩니다.
+  var storesPrefetch = null;
+  function prefetchStores() {
+    if (STORES_READY || storesPrefetch) return;
+    var run = function () {
+      if (STORES_READY || storesPrefetch) return;
+      try {
+        storesPrefetch = fetch(DATA_URL, { cache: "default", priority: "low" })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      } catch (e) { storesPrefetch = null; }
+    };
+    try {
+      if (window.requestIdleCallback) { window.requestIdleCallback(run, { timeout: 1600 }); return; }
+    } catch (e2) {}
+    setTimeout(run, 1200);
+  }
+  window.kdPrefetchStores = prefetchStores;
+
+  // 지도 엔진(MapLibre ~1MB)도 홈 유휴 시간에 미리 받아 둡니다.
+  // 지도 탭을 누르면 스크립트 다운로드·파싱 대기가 없어 첫 화면이 바로 뜹니다.
+  function prefetchMapEngine() {
+    var run = function () {
+      try { ensureMapLibre(function () {}); } catch (e) {}
+    };
+    try {
+      if (window.requestIdleCallback) { window.requestIdleCallback(run, { timeout: 2600 }); return; }
+    } catch (e2) {}
+    setTimeout(run, 1800);
+  }
+  window.kdPrefetchMapEngine = prefetchMapEngine;
+
   function loadStores(cb) {
     if (STORES_READY) { cb(STORES.length > 0, false); return; }
     var done = false;
@@ -14183,11 +14360,16 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       STORES_READY = true;
       cb(STORES.length > 0, fromJson);
     }
+    function fetchJson() {
+      try {
+        return fetch(DATA_URL, { cache: "no-cache" })
+          .then(function (r) { return r.ok ? r.json() : null; });
+      } catch (e) { return Promise.resolve(null); }
+    }
+    // 프리페치가 이미 돌고 있으면 그 응답을 그대로 씁니다(중복 다운로드 없음).
+    var p = storesPrefetch ? storesPrefetch.then(function (j) { return j || fetchJson(); }) : fetchJson();
     try {
-      fetch(DATA_URL, { cache: "no-cache" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { finish(j, true); })
-        .catch(function () { finish(null, false); });
+      p.then(function (j) { finish(j, true); }).catch(function () { finish(null, false); });
     } catch (e) { finish(null, false); }
     setTimeout(function () { finish(null, false); }, 4500);
   }
@@ -14336,8 +14518,11 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     '</article>';
   }
 
+  var mapAdCache = { key: "", list: null };
+
   function renderList() {
     var list = visibleStores();
+    state.listTotal = list.length;
     // 고른 매장은 목록에서도 항상 맨 위에 강조해 둡니다.
     if (state.selected) {
       var si = -1;
@@ -14351,8 +14536,14 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       // 매장 5곳마다 제휴 AD 1칸씩 — '매장 더 보기'로 목록이 늘어도 끝까지 이어집니다.
       try {
         var adEvery = 5;
-        var slots = Math.floor(shown.length / adEvery);
-        var ads = (slots > 0 && typeof window.adCardsFor === "function") ? (window.adCardsFor(shown, slots) || []) : [];
+        var needAds = Math.min(48, Math.ceil(list.length / adEvery));
+        var adKey = state.region + "|" + state.zone + "|" + state.cat + "|" + state.query;
+        if (mapAdCache.key !== adKey) { mapAdCache = { key: adKey, list: null }; }
+        if (needAds > 0 && !mapAdCache.list && typeof window.adCardsFor === "function") {
+          // 필터가 바뀜 때만 AD 풀을 한 번 만듭니다(더 보기·매장 선택 때는 재사용).
+          mapAdCache.list = window.adCardsFor(list.slice(0, 240), needAds) || [];
+        }
+        var ads = mapAdCache.list || [];
         if (ads.length) {
           var withAds = [];
           var adIdx = 0;
@@ -14387,16 +14578,21 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     }
   }
 
+  var maplibreWaiters = [];
   function ensureMapLibre(cb) {
     if (window.maplibregl && window.maplibregl.Map) return cb(true);
     if (maplibreState === 3) return cb(false);
+    // 이미 받는 중이면(홈 유휴 프리로드 등) 줄을 서고, 끝날 때 한꺼번에 깨웁니다(중복 다운로드 방지).
+    if (maplibreState === 1) { if (cb) maplibreWaiters.push(cb); return; }
     maplibreState = 1;
+    if (cb) maplibreWaiters.push(cb);
     var done = false;
     var finish = function (ok) {
       if (done) return;
       done = true;
       maplibreState = ok ? 2 : 3;
-      cb(ok);
+      var ws = maplibreWaiters.splice(0);
+      ws.forEach(function (fn) { try { fn(ok); } catch (e) {} });
     };
     try {
       var css = document.createElement("link");
@@ -14639,6 +14835,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (map.__kdLabelTimer) clearTimeout(map.__kdLabelTimer);
     map.__kdLabelTimer = setTimeout(function () {
       map.__kdLabelTimer = 0;
+      ensureStoreLayers(map);   // 테마 전환으로 스타일이 갈아 끼워져도 핀 레이어는 다시 얹습니다.
+      refreshSelectedPin();
       ensureTransitLayers(map);
       koreanizeStyle(map);
       tuneDarkStyle(map);   // styledata가 여러 번 와도 같은 값을 다시 쓸 뿐이라 안전합니다.
@@ -14665,17 +14863,52 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         scrollZoom: false, renderWorldCopies: false, fadeDuration: 120
       });
     } catch (e) { return false; }
-    map.on("style.load", function () { ensureTransitLayers(map); koreanizeStyle(map); tuneDarkStyle(map); patchLabelsSoon(map); });
+    map.on("style.load", function () {
+      // setStyle(테마 전환) 뒤에는 이미지·레이어가 초기화되므로 핀 이미지부터 다시 등록합니다.
+      map.__kdPinImages = false;
+      ensurePinImages(map);
+      ensureStoreLayers(map);
+      refreshSelectedPin(true);
+      ensureTransitLayers(map);
+      koreanizeStyle(map);
+      tuneDarkStyle(map);
+      patchLabelsSoon(map);
+    });
     map.on("styledata", function () { patchLabelsSoon(map); });
     try { map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: true }), "bottom-right"); } catch (e4) {}
-    map.on("zoomend", function () { drawMarkers(false); });
-    // 이동이 끝나면 화면 픽셀 기준 클러스터를 다시 묶습니다.
-    map.on("moveend", function () {
-      if (drawTimer) clearTimeout(drawTimer);
-      drawTimer = setTimeout(function () { drawTimer = null; drawMarkers(false); }, 90);
+    // 핀·묶음 클릭(벡터 레이어) — 매장은 상세 카드, 묶음은 그 일대를 확대합니다.
+    map.on("click", "kd_pin", function (e) {
+      var f = e.features && e.features[0];
+      if (f && f.properties && f.properties.id) selectStore(f.properties.id, "map");
     });
-    // 지도 빈 곳을 누르면 선택한 매장 상세 카드를 닫습니다.
-    map.on("click", function () { if (state.selected) closeDetail(); });
+    map.on("click", "kd_cluster", function (e) {
+      var f = e.features && e.features[0];
+      if (!f) return;
+      var p = f.properties || {};
+      var c = (f.geometry && f.geometry.coordinates) || [126.99, 37.532];
+      var src = null;
+      try { src = map.getSource(STORE_SRC); } catch (e1) {}
+      if (src && p.cluster_id != null && src.getClusterExpansionZoom) {
+        src.getClusterExpansionZoom(p.cluster_id, function (err, z) {
+          if (err) return;
+          try { map.easeTo({ center: c, zoom: Math.min(17, z), duration: 360 }); } catch (e2) {}
+        });
+      } else {
+        try { map.easeTo({ center: c, zoom: Math.min(17, map.getZoom() + 2), duration: 360 }); } catch (e3) {}
+      }
+      if (state.selected) closeDetail();
+    });
+    ["kd_pin", "kd_cluster"].forEach(function (id) {
+      map.on("mouseenter", id, function () { try { map.getCanvas().style.cursor = "pointer"; } catch (e1) {} });
+      map.on("mouseleave", id, function () { try { map.getCanvas().style.cursor = ""; } catch (e2) {} });
+    });
+    // 지도 빈 곳을 누르면 선택한 매장 상세 카드를 닫습니다(핀·묶음을 눌렀을 때는 그대로).
+    map.on("click", function (e) {
+      var hit = null;
+      try { hit = map.queryRenderedFeatures(e.point, { layers: ["kd_pin", "kd_cluster"] }); } catch (e0) {}
+      if (hit && hit.length) return;
+      if (state.selected) closeDetail();
+    });
     state.map = map;
     try { window.kdMap = map; } catch (e5) {}   // 디버깅·확장용 핸들
     // 테마를 바꾸면 벡터 스타일도 라이트 ↔ 다크로 교체합니다.
@@ -14692,20 +14925,215 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     return true;
   }
 
-  function pinElement(s, sel, label) {
-    var el = document.createElement("div");
-    el.className = "kd-pin-wrap" + (sel ? " on" : "") + (label ? " has-label" : "");
-    el.title = s.name;
-    var pin = document.createElement("span");
-    pin.className = "kd-pin";
-    pin.style.setProperty("--pin", CAT_COLOR[s.cat] || "#6b7280");
-    pin.appendChild(document.createElement("i"));
-    el.appendChild(pin);
-    var lb = document.createElement("span");
-    lb.className = "kd-pin-label";
-    lb.textContent = s.name;
-    el.appendChild(lb);
-    return el;
+  // ── 지도 핀·클러스터: DOM 마커 대신 GeoJSON 레이어(벡터)로 그립니다 ─────────
+  // 예전에는 필터·이동마다 1,014곳을 project()해 DOM 핀/클러스터를 전부 지웠다 다시 만들었습니다.
+  // 지금은 데이터는 필터가 바뀔 때만 setData 로 갈아 끼우고, 묶음(클러스터)과 이동·확대는
+  // MapLibre 슈퍼클러스터가 처리합니다(칩 전환·드래그 때 메인 스레드 작업이 거의 없습니다).
+  var STORE_SRC = "kd-stores";
+  var PIN_CATS = ["lego", "figure", "game", "card", "gacha", "kuji", "tech"];
+  var PIN_ICON = ["match", ["get", "cat"]]
+    .concat(PIN_CATS.reduce(function (a, c) { return a.concat([c, "kd-pin-" + c]); }, []))
+    .concat(["kd-pin-all"]);
+  var storeDataKey = "";
+
+  // 핀 모양(흰 원 + 가운데 색 점 + 꼬리)을 캔버스에 한 번만 그려 이미지로 등록합니다.
+  function pinCanvas(color) {
+    var w = 28, h = 34, dpr = 3;
+    var cv = document.createElement("canvas");
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var x = cv.getContext("2d");
+    if (!x) return null;
+    x.scale(dpr, dpr);
+    x.save();
+    x.translate(14, 24.5);
+    x.rotate(Math.PI / 4);
+    x.fillStyle = "#ffffff";
+    x.strokeStyle = "rgba(17,19,24,0.12)";
+    x.lineWidth = 1;
+    x.fillRect(-4.4, -4.4, 8.8, 8.8);
+    x.strokeRect(-4.4, -4.4, 8.8, 8.8);
+    x.restore();
+    x.save();
+    x.shadowColor = "rgba(17,19,24,0.22)";
+    x.shadowBlur = 3.2;
+    x.shadowOffsetY = 1.6;
+    x.beginPath();
+    x.arc(14, 13, 12.6, 0, Math.PI * 2);
+    x.fillStyle = "#ffffff";
+    x.fill();
+    x.restore();
+    x.beginPath();
+    x.arc(14, 13, 12.6, 0, Math.PI * 2);
+    x.strokeStyle = "rgba(17,19,24,0.12)";
+    x.lineWidth = 1;
+    x.stroke();
+    x.beginPath();
+    x.arc(14, 13, 7.4, 0, Math.PI * 2);
+    x.fillStyle = color;
+    x.fill();
+    return cv;
+  }
+
+  function ensurePinImages(map) {
+    if (!map || map.__kdPinImages) return;
+    map.__kdPinImages = true;
+    var add = function (id, color) {
+      try {
+        var cv = pinCanvas(color);
+        if (!cv) return;
+        map.addImage(id, cv.getContext("2d").getImageData(0, 0, cv.width, cv.height), { pixelRatio: 3 });
+      } catch (e) {}
+    };
+    PIN_CATS.forEach(function (c) { add("kd-pin-" + c, CAT_COLOR[c] || "#6b7280"); });
+    add("kd-pin-all", "#6b7280");
+  }
+
+  // 스타일(라이트↔다크)이 새로 올라올 때마다 소스·레이어를 다시 얹습니다. 이미 있으면 그대로 둡니다.
+  function ensureStoreLayers(map) {
+    if (!map || !map.getStyle) return false;
+    var style = null;
+    try { style = map.getStyle(); } catch (e0) { style = null; }
+    if (!style || !style.layers) return false;
+    var light = !isDark();
+    if (map.getSource(STORE_SRC)) {
+      // 앞선 시도에서 일부 레이어만 얹혔으면 나머지를 이어서 채웁니다.
+      storeLayerFill(map, light);
+      return true;
+    }
+    try {
+      ensurePinImages(map);
+      map.addSource(STORE_SRC, {
+        type: "geojson",
+        data: state.features || { type: "FeatureCollection", features: [] },
+        cluster: true,
+        clusterRadius: CLUSTER_PX,
+        clusterMaxZoom: 14   // 줌 15부터는 개별 핀(기존 동작과 동일)
+      });
+    } catch (e1) { return false; }
+    var empty = "\u0000";
+    storeLayerFill(map, light);
+    return true;
+  }
+
+  function storeLayerFill(map, light) {
+    var empty = "\u0000";
+    var add = function (layer) {
+      try { if (!map.getLayer(layer.id)) map.addLayer(layer); } catch (e) {}
+    };
+    do {
+      add({
+        id: "kd_cluster",
+        type: "circle",
+        source: STORE_SRC,
+        filter: ["has", "point_count"],
+        paint: {
+          "circle-color": light ? "rgba(29,32,38,0.92)" : "rgba(240,242,246,0.95)",
+          "circle-radius": ["step", ["get", "point_count"], 16.5, 10, 18.5, 100, 21.5],
+          "circle-stroke-color": light ? "rgba(255,255,255,0.62)" : "rgba(30,33,40,0.55)",
+          "circle-stroke-width": 3
+        }
+      });
+      add({
+        id: "kd_cluster_count",
+        type: "symbol",
+        source: STORE_SRC,
+        filter: ["has", "point_count"],
+        layout: {
+          "text-field": ["get", "point_count_abbreviated"],
+          "text-font": ["Noto Sans Regular"],
+          "text-size": 11.5,
+          "text-allow-overlap": true,
+          "text-ignore-placement": true
+        },
+        paint: { "text-color": light ? "#ffffff" : "#16181d" }
+      });
+      add({
+        id: "kd_pin",
+        type: "symbol",
+        source: STORE_SRC,
+        filter: ["!", ["has", "point_count"]],
+        layout: {
+          "icon-image": PIN_ICON,
+          "icon-anchor": "bottom",
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 6, 0.62, 11, 0.82, 15, 1, 18, 1.06],
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true
+        }
+      });
+      add({
+        id: "kd_pin_selected",
+        type: "symbol",
+        source: STORE_SRC,
+        filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], state.selected || empty]],
+        layout: {
+          "icon-image": PIN_ICON,
+          "icon-anchor": "bottom",
+          "icon-size": ["interpolate", ["linear"], ["zoom"], 6, 0.9, 15, 1.2, 18, 1.28],
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true
+        }
+      });
+      add({
+        id: "kd_pin_label",
+        type: "symbol",
+        source: STORE_SRC,
+        minzoom: 15,
+        filter: ["!", ["has", "point_count"]],
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": ["Noto Sans Regular"],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 15, 10.5, 18, 11.5],
+          "text-anchor": "left",
+          "text-offset": [1.05, -0.85],
+          "text-max-width": 9,
+          "text-optional": true,
+          "text-padding": 4
+        },
+        paint: {
+          "text-color": light ? "#1b1d23" : "#f2f4f7",
+          "text-halo-color": light ? "#ffffff" : "#16181d",
+          "text-halo-width": 2.4,
+          "text-halo-blur": 0.2
+        }
+      });
+      add({
+        id: "kd_pin_label_sel",
+        type: "symbol",
+        source: STORE_SRC,
+        filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], state.selected || empty]],
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": ["Noto Sans Regular"],
+          "text-size": 11.5,
+          "text-anchor": "left",
+          "text-offset": [1.15, -1.05],
+          "text-max-width": 9,
+          "text-allow-overlap": true,
+          "text-ignore-placement": true
+        },
+        paint: {
+          "text-color": light ? "#111318" : "#ffffff",
+          "text-halo-color": light ? "#ffffff" : "#16181d",
+          "text-halo-width": 2.8,
+          "text-halo-blur": 0.2
+        }
+      });
+    } while (false);
+  }
+
+  var selPinKey = null;
+  function refreshSelectedPin(force) {
+    if (!state.map) return;
+    var sel = state.selected || "\u0000";
+    if (!force && sel === selPinKey) return;   // 같은 값을 다시 setFilter 하면 styledata 가 반복됩니다
+    selPinKey = sel;
+    ["kd_pin_selected", "kd_pin_label_sel"].forEach(function (id) {
+      try {
+        if (state.map.getLayer(id)) {
+          state.map.setFilter(id, ["all", ["!", ["has", "point_count"]], ["==", ["get", "id"], sel]]);
+        }
+      } catch (e) {}
+    });
   }
 
   // 수도권 매장만 기준으로 화면을 맞춥니다(부산까지 넣으면 지도가 너무 멀어져 핀이 뭉침).
@@ -14717,7 +15145,6 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var target = (state.region === "전체" && near.length) ? near : list;
     target = target.filter(function (s) { return isFinite(s.lat) && isFinite(s.lng); });
     if (!target.length) return;
-    // 한 곳만 있을 때는 그 매장 주변을, 여러 곳이면 전부 보이도록 맞춥니다.
     if (target.length === 1) {
       state.map.jumpTo({ center: [target[0].lng, target[0].lat], zoom: 15 });
       return;
@@ -14727,107 +15154,33 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     state.map.fitBounds(b, { padding: 46, maxZoom: 15, duration: 0 });
   }
 
-  function addPin(s, label) {
-    var sel = state.selected === s.id;
-    var el = pinElement(s, sel, label);
-    el.addEventListener("click", function (ev) {
-      if (ev && ev.stopPropagation) ev.stopPropagation();
-      selectStore(s.id);
+  function storeFeatures() {
+    return visibleStores().filter(function (s) {
+      return isFinite(s.lat) && isFinite(s.lng);
+    }).map(function (s, i) {
+      return {
+        type: "Feature",
+        properties: { id: s.id, name: s.name || "", cat: s.cat || "", rank: i },
+        geometry: { type: "Point", coordinates: [s.lng, s.lat] }
+      };
     });
-    var m = new maplibregl.Marker({ element: el, anchor: "bottom" })
-      .setLngLat([s.lng, s.lat])
-      .addTo(state.map);
-    state.markers[s.id] = m;
-  }
-
-  function addCluster(group) {
-    var lat = 0, lng = 0;
-    group.forEach(function (s) { lat += s.lat; lng += s.lng; });
-    lat /= group.length; lng /= group.length;
-    var el = document.createElement("div");
-    el.className = "kd-cluster-wrap";
-    el.title = group.length + "곳";
-    var span = document.createElement("span");
-    span.className = "kd-cluster";
-    span.textContent = String(group.length);
-    el.appendChild(span);
-    el.addEventListener("click", function (ev) {
-      if (ev && ev.stopPropagation) ev.stopPropagation();
-      if (!state.map) return;
-      if (group.length <= 10) {
-        var b = new maplibregl.LngLatBounds();
-        group.forEach(function (s) { b.extend([s.lng, s.lat]); });
-        state.map.fitBounds(b, { padding: 60, maxZoom: 16, duration: 450 });
-      } else {
-        state.map.easeTo({ center: [lng, lat], zoom: Math.min(16, state.map.getZoom() + 2), duration: 450 });
-      }
-      if (state.selected) closeDetail();
-    });
-    var m = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([lng, lat]).addTo(state.map);
-    state.clusters.push(m);
-  }
-
-  function clearMarkers() {
-    for (var k in state.markers) {
-      if (!Object.prototype.hasOwnProperty.call(state.markers, k)) continue;
-      try { state.markers[k].remove(); } catch (e) {}
-    }
-    state.markers = {};
-    (state.clusters || []).forEach(function (m) { try { m.remove(); } catch (e) {} });
-    state.clusters = [];
   }
 
   function drawMarkers(fit) {
     if (!state.map) return;
-    clearMarkers();
-    var list = visibleStores().filter(function (s) { return isFinite(s.lat) && isFinite(s.lng); });
-    var zoom = state.map.getZoom();
-    // 네이버 지도처럼 확대(줌 15↑)하거나 매장을 고르면 핀 옆에 이름 라벨을 붙입니다(겹치면 숨김).
-    var wantLabels = zoom >= 15;
-    var placedLabels = [];
-    var labelCap = 14;
-    function canLabel(s) {
-      var isSel = state.selected === s.id;
-      if (!wantLabels && !isSel) return false;
-      var p = state.map.project([s.lng, s.lat]);
-      var w = Math.min(150, 20 + String(s.name || "").length * 7);
-      var box = { x: p.x + 11, y: p.y - 32, w: w, h: 21 };
-      if (!isSel) {
-        if (placedLabels.length >= labelCap) return false;
-        for (var i = 0; i < placedLabels.length; i++) {
-          var b = placedLabels[i];
-          if (box.x < b.x + b.w && box.x + box.w > b.x && box.y < b.y + b.h && box.y + box.h > b.y) return false;
-        }
+    var key = state.region + "|" + state.zone + "|" + state.cat + "|" + state.query;
+    if (key !== storeDataKey) {
+      storeDataKey = key;
+      state.features = { type: "FeatureCollection", features: storeFeatures() };
+      var src = null;
+      try { src = state.map.getSource(STORE_SRC); } catch (e) {}
+      if (src) {
+        try { src.setData(state.features); } catch (e2) {}
+      } else {
+        ensureStoreLayers(state.map);   // 스타일이 아직 안 올라왔으면 style.load 에서 다시 얹습니다
       }
-      placedLabels.push(box);
-      return true;
     }
-    // 확대했거나 매장이 적으면 개별 핀, 아니면 화면 격자로 묶어 숫자 배지(클러스터링)
-    if (zoom >= 15 || list.length <= 10) {
-      list.forEach(function (s) { addPin(s, canLabel(s)); });
-    } else {
-      // 화면 픽셀 기준 거리 클러스터링 — 격자 방식과 달리 배지끼리 겹치지 않습니다.
-      var groups = [];
-      list.forEach(function (s) {
-        var p = state.map.project([s.lng, s.lat]);
-        for (var i = 0; i < groups.length; i++) {
-          var g = groups[i];
-          var dx = p.x - g.cx, dy = p.y - g.cy;
-          if (dx * dx + dy * dy < CLUSTER_PX * CLUSTER_PX) {
-            g.n++;
-            g.cx += (p.x - g.cx) / g.n;
-            g.cy += (p.y - g.cy) / g.n;
-            g.items.push(s);
-            return;
-          }
-        }
-        groups.push({ cx: p.x, cy: p.y, n: 1, items: [s] });
-      });
-      groups.forEach(function (g) {
-        if (g.items.length === 1) addPin(g.items[0], canLabel(g.items[0]));
-        else addCluster(g.items);
-      });
-    }
+    refreshSelectedPin();
     if (fit) fitToVisible();
   }
 
@@ -15099,6 +15452,22 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       state.listShown += LIST_PAGE;
       renderList();
     });
+    // 목록 하단이 화면에 들어오면 다음 28곳을 자동으로 붙입니다(더 보기 버튼은 그대로 둡니다).
+    var moreWrap = document.querySelector(".kdmap-more-wrap");
+    if (moreWrap && window.IntersectionObserver && !moreWrap.__kdIO) {
+      var autoIO = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (!entries[i].isIntersecting) continue;
+          var btn = $("kdMapMore");
+          if (!btn || btn.hidden) return;
+          if (state.listShown >= (state.listTotal || 0)) return;
+          state.listShown += LIST_PAGE;
+          renderList();
+        }
+      }, { rootMargin: "600px 0px" });
+      autoIO.observe(moreWrap);
+      moreWrap.__kdIO = autoIO;
+    }
     var cats = $("kdMapCats");
     if (cats) cats.addEventListener("click", function (e) {
       var b = e.target.closest("[data-mcat]");
@@ -15220,6 +15589,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     }
 
     wire();
+
+    // 홈에 머무는 동안 매장 데이터·지도 엔진을 미리 받아 둡니다(지도 탭 첫 진입 대기 0ms).
+    prefetchStores();
+    prefetchMapEngine();
 
     // 저장된 모드에 맞춰 토글 표시만 맞춥니다(첫 로딩은 이미 그 모드로 시작).
     if (window.kdFemaleMode && window.kdFemaleMode() && window.kdSetFemaleMode) window.kdSetFemaleMode(true);
@@ -15470,7 +15843,7 @@ window.openLegalModal = function(kind) {
     KD_WEB_HOSTS.indexOf(String(location.hostname || "").toLowerCase()) >= 0 ||
     /\.(pages\.dev|vercel\.app|github\.io|netlify\.app)$/i.test(String(location.hostname || ""));
   const isMiniApp = !isWebOrigin;
-  const WEB_URL = "https://kidultdrop-kr.vercel.app";
+  const WEB_URL = "https://kidultdrop.com";
   const KD_MARK = '<img class="auth-logo-img" src="assets/kd-logo-glass.png" width="58" height="58" alt="KIDULT DROP" decoding="async" />';
 
   // 3초 간편로그인 셸: KD 로고 · 타이틀 · 카카오/구글 풀와이드 버튼
@@ -15580,7 +15953,7 @@ window.openLegalModal = function(kind) {
         const startOAuth = (provider) => {
           if (provider === "kakao") {
             // 카카오 콜백은 vercel.app과 pages.dev 양쪽에 있으므로 같은 호스트로 받고, 그 외 호스트는 메인 도메인을 씁니다.
-            const sameHost = location.hostname.includes("vercel.app") || /\.pages\.dev$/.test(location.hostname);
+            const sameHost = location.hostname.includes("vercel.app") || /\.pages\.dev$/.test(location.hostname) || location.hostname === "kidultdrop.com" || location.hostname === "www.kidultdrop.com";
             const cbHost = sameHost ? location.origin : WEB_URL;
             const cb = encodeURIComponent(cbHost + "/api/kakao-callback");
             const st = encodeURIComponent(location.origin + location.pathname);
