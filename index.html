@@ -5189,6 +5189,8 @@ function femLegoNoise(title) {
 }
 // 여성 모드 인기순·핫딜 상단을 채우는 킬러 아이템(치이카와·산리오·블루록·젤리캣·실바니안·팝마트·레고 플라워).
 const FEM_FEATURED_RE = /치이카와|ちいかわ|하치와레|우사기|모몬가|쿠리만쥬|젤리캣|산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|실바니안|팝마트|라부부|크라이베이비|블루록|blue\s*lock|하이큐|넨도로이드|룩업|레고\s*(?:보태니컬|플라워|꽃다발|디즈니)|가챠|캡슐/i;
+// 여성 인기순 상단 1~20위를 채우는 '수집형 굿즈' 핵심 키워드 — 인형·마스코트·키링·피규어·가챠·쿠지·레고·미니어처.
+const FEM_CORE_GOODS_RE = /인형|마스코트|키링|키홀더|피규어|가챠|가샤|쿠지|레고|미니어처|봉제|백참|누이|아크릴\s*스탠드|클리어\s*파일|쿠션/i;
 // 여성 '오늘의 핫딜' TOP5 티어 — 가방에 달거나 방에 두는 킬러템 순서
 const FEM_HOT_TIERS = [
   /치이카와|ちいかわ|하치와레|우사기|모몬가|쿠리만쥬/i,
@@ -6495,6 +6497,7 @@ function pickTodayDrops(limit, list) {
     const clean = src.filter(it => {
       const t = String(it.title || "");
       if (femNoiseTitle(t, "drop")) return false;
+      if (FEM_TRANSLATION_JUNK_RE.test(t)) return false;
       if (FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
       return true;
     });
@@ -8871,14 +8874,21 @@ function render() {
         const t = String(x.title || "");
         (hasRealImage(x) && !FEM_TRANSLATION_JUNK_RE.test(t) ? clean : dirty).push(x);
       });
-      const feat = [], rest = [];
-      clean.forEach(x => (FEM_FEATURED_RE.test(String(x.title || "")) ? feat : rest).push(x));
-      // 상단 20칸은 점수순 — 마스코트·키링·털인형이 먼저, 다마고치·전자기기는 뒤로.
+      // 1~20위는 수집형 굿즈(인형·마스코트·키링·피규어·가챠·쿠지·레고·미니어처)부터,
+      // 그다음 캐릭터 굿즈, 그다음 기타 — 이미지 없음·번역투 잡화는 맨 뒤로.
+      const core = [], feat = [], rest = [];
+      clean.forEach(x => {
+        const t = String(x.title || "");
+        if (FEM_CORE_GOODS_RE.test(t)) core.push(x);
+        else if (FEM_FEATURED_RE.test(t)) feat.push(x);
+        else rest.push(x);
+      });
       const byPop = (a, b) => popRank(b) - popRank(a);
+      core.sort(byPop);
       feat.sort(byPop);
       rest.sort(byPop);
       dirty.sort(byPop);
-      combined = feat.concat(rest).concat(dirty);
+      combined = core.concat(feat).concat(rest).concat(dirty);
     } else {
       const ranked = homeDiverseTop(combined, POP_SHUFFLE_POOL);
       const head = shuffleHomeTop(ranked.slice(0, POP_SHUFFLE_POOL));
@@ -10911,10 +10921,22 @@ renderAlertUI();
     var box = $("kdMapList");
     if (box) {
       var parts = shown.map(cardHtml);
-      // 3번째 매장 카드 아래에 제휴 AD 1~2칸 — 목록 스크롤 시에만 보입니다.
+      // 매장 4~5곳마다 제휴 AD 1칸씩만 분산 배치(3·8·13번째 매장 아래) — AD가 두 칸 연속 붙지 않게 합니다.
       try {
-        var ads = (typeof window.adCardsFor === "function" && shown.length >= 4) ? (window.adCardsFor(shown, 2) || []) : [];
-        if (ads.length) parts.splice(Math.min(parts.length, 3), 0, ads.map(kdAdCardHtml).join(""));
+        var ads = (typeof window.adCardsFor === "function" && shown.length >= 4) ? (window.adCardsFor(shown, 3) || []) : [];
+        if (ads.length) {
+          var withAds = [];
+          var adIdx = 0;
+          for (var ci = 0; ci < parts.length; ci++) {
+            withAds.push(parts[ci]);
+            var pos = ci + 1;
+            if ((pos === 3 || pos === 8 || pos === 13) && ads[adIdx]) {
+              withAds.push(kdAdCardHtml(ads[adIdx]));
+              adIdx += 1;
+            }
+          }
+          parts = withAds;
+        }
       } catch (eAd) {}
       var box2 = box;
       box2.innerHTML = parts.join("") || ('<div class="empty-box">' + (state.query ? "‘" + esc(state.query) + "’에 맞는 매장이 없어요. 다른 이름·지역으로 찾아보세요." : "조건에 맞는 매장이 없어요. 다른 지역·장르를 눌러 보세요.") + '</div>');
