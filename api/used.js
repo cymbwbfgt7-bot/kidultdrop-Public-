@@ -410,6 +410,22 @@ export default async function handler(req, res) {
   harden(res);
   if (!methodAllowed(req, res, ["GET"])) return;
 
+  // Workers/Pages 런타임은 응답을 보낸 뒤에도 작업을 이어갈 수 있게 waitUntil 을 줍니다.
+  // 당근 수집은 응답을 붙잡지 않고 뒤에서 끝까지 마무리해 다음 요청부터 채워진 결과를 쓰게 합니다.
+  const waitUntil = typeof req.waitUntil === "function" ? req.waitUntil : null;
+  const keepRunning = (task) => {
+    const safe = Promise.resolve(task).catch(() => {});
+    if (waitUntil) {
+      try {
+        waitUntil(safe);
+        return;
+      } catch (e) {
+        /* waitUntil 미지원 런타임은 그냥 흘려 보냅니다. */
+      }
+    }
+    safe.catch(() => {});
+  };
+
   const q = cleanText(req.query && req.query.q, 60);
   if (!q) {
     return res.status(400).json({ ok: false, error: "missing_query", items: [], platforms: {} });
@@ -451,6 +467,7 @@ export default async function handler(req, res) {
   if (cached) {
     if (!memGet(q)) memSet(q, cached);
     res.setHeader("Cache-Control", USED_CC);
+    res.setHeader("x-kd-count", String(cached.count || (cached.items || []).length || 0));
     return res.status(200).json(cached);
   }
 
@@ -474,15 +491,19 @@ export default async function handler(req, res) {
   if (!dgFresh && !dgBackOff) {
     const task = dgRefresh(q, mode);
     if (daangnItems.length) {
-      // 보여 줄 결과가 이미 있으므로 기다리지 않습니다. 갱신은 이어서 진행됩니다.
-      task.catch(() => {});
+      // 보여 줄 결과가 이미 있으므로 기다리지 않습니다. 갱신은 응답을 보낸 뒤에도 이어서 진행합니다.
+      keepRunning(task);
+    } else if (miss.n >= 1) {
+      // 이 검색어로 이미 한 번 기다려 봤습니다(10분 안). 또 5.6초를 붙잡으면 중고 탭이 계속 멈추므로,
+      // 지금 있는 결과로 곧바로 응답하고 당근 수집은 뒤에서 마저 합니다. 채워지면 다음 요청부터 완성본입니다.
+      keepRunning(task);
     } else {
-      // 처음 보는 검색어는 5.6초까지 기다립니다(당근 서버 렌더 4.3~5.0초). 짧게 빗나간 뒤의 재시도는 7.6초까지.
-      // (당근 검색 페이지 서버 렌더 자체가 3.5~5.0초라, 이 시간을 넘기면 기다려도 소용없습니다.)
-      const waitMs = miss.n >= 1 ? DAANGN_RETRY_WAIT_MS : DAANGN_WAIT_MS;
+      // 처음 보는 검색어만 5.6초까지 기다립니다(당근 서버 렌더 4.3~5.0초를 거의 다 덮습니다).
+      const waitMs = DAANGN_WAIT_MS;
       const started = Date.now();
       const got = await Promise.race([task, sleep(waitMs).then(() => null)]);
       daangnWaitMs = Date.now() - started;
+      if (!got) keepRunning(task); // 응답 뒤에도 수집이 끝까지 진행되어 다음 요청이 채워진 결과를 받습니다.
       task.catch(() => {});
       if (got && Array.isArray(got.items) && got.items.length) {
         daangnItems = got.items;
