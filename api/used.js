@@ -63,16 +63,34 @@ async function fetchText(url, headers, timeoutMs) {
   }
 }
 
-async function fromDaangn(q) {
-  const url = `https://www.daangn.com/kr/buy-sell/s/?search=${encodeURIComponent(q)}`;
-  // 당근 검색 HTML은 400KB가 넘어 4초 안팎이 걸립니다. 끊지 않고 받되, 응답을 끌지 않게 4초에서 자릅니다.
-  const html = await fetchText(url, null, 4000);
-  const blocks = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
+/* ── 당근마켓 ────────────────────────────────────────────────────────────────
+ * 2026-12-07 원인:
+ *  1) 당근이 검색 주소를 /kr/buy-sell/s/?search= → /kr/search/buy-sell/?q= 로 바꿨습니다.
+ *     옛 주소는 301 로 넘겨 주는데 그 왕복이 한 번 더 붙어 예산을 갉아먹었습니다.
+ *  2) 새 검색 페이지는 서버 렌더(schema.org ItemList JSON-LD)에 4.3~5.0초가 걸립니다.
+ *     (x-envoy-upstream-service-time ≈ 4.3초 — 어느 지역에서 부르든 비슷한 고정 비용)
+ *     4초 예산으로는 항상 끊겨 'upstream_error', 4.5초 폴백 예산도 늘 아슬아슬했습니다.
+ *  그래서 "그 자리에서 기다려 받는" 대신 "마지막 정상 결과를 들고 있다가 뒤에서 갱신"으로 바꿉니다.
+ *   - 마지막 정상 결과(last-good)는 엣지 캐시(Cloudflare Cache API)/인메모리에 6시간 보관
+ *   - 3분이 지나면 응답을 막지 않고(이미 보여 줄 결과가 있으면) 뒤에서 갱신
+ *   - 처음 보는 검색어만 최대 3.8초 기다리고, 그 뒤에는 응답을 보낸 뒤 이어서 받아 채웁니다
+ *   - 수집에 실패해도 마지막 정상 결과를 지우지 않습니다(0건으로 증발 금지)
+ */
+const DAANGN_SEARCH_URL = (q) => `https://www.daangn.com/kr/search/buy-sell/?q=${encodeURIComponent(q)}`;
+const DAANGN_FETCH_MS = 6500; // 수집 예산 — 서버 렌더 4.3~5.0초 + 여유
+const DAANGN_WAIT_MS = 4600; // 사용자 응답을 붙잡아 둘 수 있는 최대 시간(하드 타임아웃)
+const DG_SERVE_MS = 6 * 60 * 60 * 1000; // 마지막 정상 결과 보관(서빙) 6시간
+const DG_REFRESH_MS = 3 * 60 * 1000; // 3분 지나면 뒤에서 갱신
+const DG_EMPTY_RETRY_MS = 60 * 1000; // "정말 0건"으로 확인되면 1분은 다시 부르지 않음
+
+function parseDaangnHtml(html) {
+  const blocks = [...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
   const items = [];
+  const seen = new Set();
   for (const b of blocks) {
     let data;
     try { data = JSON.parse(b[1]); } catch (e) { continue; }
-    const list = Array.isArray(data.itemListElement) ? data.itemListElement : [];
+    const list = Array.isArray(data && data.itemListElement) ? data.itemListElement : [];
     for (const entry of list) {
       const it = (entry && entry.item) || {};
       const price = Number((it.offers && it.offers.price) || 0);
@@ -80,8 +98,11 @@ async function fromDaangn(q) {
       if (!title || !price || price < 1000) continue;
       const link = String(it.url || "");
       if (!link.includes("daangn.com")) continue;
+      const id = "dd-" + (link.split("/").filter(Boolean).pop() || "").replace(/[?#].*$/, "");
+      if (seen.has(id)) continue;
+      seen.add(id);
       items.push({
-        id: "dd-" + link.split("/").filter(Boolean).pop(),
+        id,
         platform: "daangn",
         title,
         price,
@@ -92,7 +113,168 @@ async function fromDaangn(q) {
       });
     }
   }
-  return { platform: "daangn", items };
+  return items;
+}
+
+async function fromDaangn(q, timeoutMs) {
+  const html = await fetchText(DAANGN_SEARCH_URL(q), null, timeoutMs || DAANGN_FETCH_MS);
+  return { platform: "daangn", items: parseDaangnHtml(html), via: "direct" };
+}
+
+// Cloudflare Workers(키덜트드롭 Pages)에서는 daangn.com 이 IP 차단되어 당근 결과가 늘 0건입니다.
+// 기존 Vercel 배포(kidultdrop-kr.vercel.app)는 당근이 정상 수집되므로, Workers 환경에서는
+// 같은 검색어의 당근 결과를 Vercel API에서 받아옵니다. (Vercel 자신은 이 경로를 타지 않아 재귀 호출이 없습니다.)
+const DAANGN_FALLBACK_BASE = "https://kidultdrop-kr.vercel.app/api/used";
+const DAANGN_FALLBACK_MS = 8000;
+const DAANGN_ONLY_WAIT_MS = 6800; // Vercel 의 당근 전용 수집이 스스로 기다리는 시간(폴백 예산 안쪽)
+
+function isCloudflareRuntime(req) {
+  const h = (req && req.headers) || {};
+  return !!(h["cf-ray"] || h["cf-connecting-ip"] || h["CF-Ray"] || h["CF-Connecting-IP"]);
+}
+
+async function fromDaangnViaVercel(q, timeoutMs) {
+  // only=daangn&warm=1: Vercel 핸들러가 다른 두 플랫폼은 건너뛰고 당근만 (기다려서) 채워 돌려줍니다.
+  const text = await fetchText(
+    `${DAANGN_FALLBACK_BASE}?q=${encodeURIComponent(q)}&only=daangn&warm=1`,
+    { Accept: "application/json" },
+    timeoutMs || DAANGN_FALLBACK_MS
+  );
+  const data = JSON.parse(text);
+  const rows = data && Array.isArray(data.items) ? data.items : [];
+  const seen = new Set();
+  const items = [];
+  for (const x of rows) {
+    if (!x || x.platform !== "daangn") continue;
+    const title = clean(x.title);
+    const price = Number(x.price) || 0;
+    const url = String(x.url || "");
+    if (!title || !price || !/^https?:/i.test(url)) continue;
+    const id = String(x.id || "dd-" + (url.split("/").filter(Boolean).pop() || ""));
+    if (seen.has(id)) continue;
+    seen.add(id);
+    items.push({
+      id,
+      platform: "daangn",
+      title,
+      price,
+      thumb: String(x.thumb || x.image || ""),
+      region: clean(x.region),
+      status: "중고",
+      url
+    });
+  }
+  return { platform: "daangn", items, via: "vercel" };
+}
+
+/* ── 당근 last-good 저장소 ───────────────────────────────────────────────────
+ * 응답을 기다리지 않고도 당근 매물이 사라지지 않도록, 성공한 수집 결과만 따로 보관합니다.
+ *  - isolate 메모리(DG): 즉시 조회
+ *  - 엣지 캐시(Cache API): isolate 가 새로 뜨거나 다른 colo 로 가도 살아남음(6시간)
+ *  - 0건 응답은 저장하지 않습니다(일시 장애로 매물이 증발하는 걸 막기 위해).
+ */
+const DG = new Map();
+const DG_INFLIGHT = new Map();
+
+function dgCacheUrl(q) {
+  return "https://kidultdrop.com/__kd_daangn?q=" + encodeURIComponent(q);
+}
+
+async function dgGet(q) {
+  const hit = DG.get(q);
+  if (hit && Array.isArray(hit.items) && Date.now() - hit.at < DG_SERVE_MS) return hit;
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      const r = await caches.default.match(new Request(dgCacheUrl(q)));
+      if (r) {
+        const d = await r.json();
+        if (d && Array.isArray(d.items) && d.items.length) {
+          const rec = { items: d.items, at: Number(d.at) || 0, checkedAt: 0 };
+          DG.set(q, rec);
+          return rec;
+        }
+      }
+    }
+  } catch (e) { /* 캐시 조회 실패는 무시하고 새로 받습니다. */ }
+  return hit && Array.isArray(hit.items) ? hit : null;
+}
+
+async function dgPut(q, items) {
+  if (!items || !items.length) return;
+  const rec = { items, at: Date.now(), checkedAt: Date.now() };
+  DG.set(q, rec);
+  if (DG.size > 300) {
+    // 가장 오래된 항목부터 정리합니다.
+    const oldest = [...DG.entries()].sort((a, b) => a[1].at - b[1].at)[0];
+    if (oldest) DG.delete(oldest[0]);
+  }
+  try {
+    if (typeof caches !== "undefined" && caches.default) {
+      await caches.default.put(
+        new Request(dgCacheUrl(q)),
+        new Response(JSON.stringify({ items, at: rec.at }), {
+          headers: {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "public, max-age=" + Math.floor(DG_SERVE_MS / 1000)
+          }
+        })
+      );
+    }
+  } catch (e) { /* 저장 실패는 서비스에 영향 없음 */ }
+}
+
+function dgMarkEmpty(q) {
+  const prev = DG.get(q);
+  DG.set(q, { items: (prev && prev.items) || [], at: (prev && prev.at) || 0, checkedAt: Date.now() });
+}
+
+// 동시에 여러 요청이 와도 당근은 한 번만 부릅니다. (응답을 기다리지 않는 요청이 만든
+// 이 promise 를, 뒤이은 waitUntil 갱신 요청이 이어받아 끝까지 완료합니다.)
+function dgRefresh(q, mode) {
+  const running = DG_INFLIGHT.get(q);
+  if (running) return running;
+  const task = (async () => {
+    const attempts = [];
+    if (mode === "cf") {
+      // Workers 는 당근 IP 차단 가능성이 있어 Vercel 을 주 경로로 두고, 직접 조회는 병행 시도만 합니다.
+      attempts.push(fromDaangn(q, DAANGN_FETCH_MS).catch((e) => ({ platform: "daangn", items: [], via: "direct", error: publicError(e) })));
+      attempts.push(fromDaangnViaVercel(q, DAANGN_FALLBACK_MS).catch((e) => ({ platform: "daangn", items: [], via: "vercel", error: publicError(e) })));
+    } else {
+      attempts.push(fromDaangn(q, DAANGN_FETCH_MS).catch((e) => ({ platform: "daangn", items: [], via: "direct", error: publicError(e) })));
+    }
+    // 먼저 '채워진' 결과가 오는 쪽을 씁니다. 둘 다 비면 마지막 결과(오류 포함)를 돌려줍니다.
+    const out = await firstFilled(attempts);
+    if (out && Array.isArray(out.items) && out.items.length) await dgPut(q, out.items);
+    else dgMarkEmpty(q);
+    return out || { platform: "daangn", items: [], via: "none", error: "empty" };
+  })().finally(() => {
+    DG_INFLIGHT.delete(q);
+  });
+  DG_INFLIGHT.set(q, task);
+  task.catch(() => {});
+  return task;
+}
+
+function firstFilled(promises) {
+  return new Promise((resolve) => {
+    let pending = promises.length;
+    let last = null;
+    if (!pending) return resolve(null);
+    for (const p of promises) {
+      p.then((r) => {
+        if (r && Array.isArray(r.items) && r.items.length) return resolve(r);
+        last = r || last;
+        if (--pending === 0) resolve(last);
+      }).catch((e) => {
+        last = last || { platform: "daangn", items: [], error: publicError(e) };
+        if (--pending === 0) resolve(last);
+      });
+    }
+  });
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 async function fromJoongna(q) {
@@ -132,42 +314,6 @@ async function fromJoongna(q) {
   return { platform: "joongna", items };
 }
 
-// Cloudflare Workers(키덜트드롭 Pages)에서는 daangn.com 이 IP 차단되어 당근 결과가 늘 0건입니다.
-// 기존 Vercel 배포(kidultdrop-kr.vercel.app)는 당근이 정상 수집되므로, Workers 환경에서만
-// 같은 검색어의 당근 결과를 Vercel API에서 받아와 합칩니다. (Vercel 자신은 이 경로를 타지 않아 재귀 호출이 없습니다.)
-const DAANGN_FALLBACK_BASE = "https://kidultdrop-kr.vercel.app/api/used";
-
-function isCloudflareRuntime(req) {
-  const h = (req && req.headers) || {};
-  return !!(h["cf-ray"] || h["cf-connecting-ip"] || h["CF-Ray"] || h["CF-Connecting-IP"]);
-}
-
-async function fromDaangnFallback(q) {
-  // 예전에는 6초씩 최대 2회(=최악 12초)를 기다렸습니다. 한 번 늦으면 두 번째도 늦는 경우가 대부분이라
-  // 재시도를 걷어내고 한 번만, 4.5초 예산으로 부릅니다(당근 HTML 자체가 4초 안팎).
-  // 그 사이 다른 두 플랫폼은 이미 결과를 냈으므로, 실패해도 platforms 상태로 정직하게 알립니다.
-  const text = await fetchText(
-    `${DAANGN_FALLBACK_BASE}?q=${encodeURIComponent(q)}`,
-    { Accept: "application/json" },
-    4500
-  );
-  const data = JSON.parse(text);
-  const rows = data && Array.isArray(data.items) ? data.items : [];
-  const items = rows
-    .filter((x) => x && x.platform === "daangn" && x.title && Number(x.price) > 0 && /^https?:/i.test(String(x.url || "")))
-    .map((x) => ({
-      id: String(x.id || "dd-" + String(x.url).split("/").filter(Boolean).pop()),
-      platform: "daangn",
-      title: clean(x.title),
-      price: Number(x.price) || 0,
-      thumb: String(x.thumb || x.image || ""),
-      region: clean(x.region),
-      status: "중고",
-      url: String(x.url)
-    }));
-  return { platform: "daangn", items };
-}
-
 async function fromBunjang(q) {
   const url =
     "https://api.bunjang.co.kr/api/search/v8/pw/product/specs/keyword?q=" +
@@ -203,7 +349,7 @@ async function fromBunjang(q) {
   return { platform: "bunjang", items };
 }
 
-// 3~5분 캐시 — 탭을 오가거나 같은 검색어를 다시 볼 때 0.1초대에 응답합니다.
+// 90초 캐시 — 탭을 오가거나 같은 검색어를 다시 볼 때 0.1초대에 응답합니다.
 // (인메모리 + Cloudflare Cache API 둘 다 사용)
 const MEM = new Map();
 const MEM_TTL = 90000; // 엣지 캐시(fresh 90초)와 같은 주기로 맞춥니다.
@@ -249,6 +395,38 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: "missing_query", items: [], platforms: {} });
   }
 
+  const useFallback = isCloudflareRuntime(req);
+  const mode = useFallback ? "cf" : "direct";
+  const only = String((req.query && req.query.only) || "").toLowerCase();
+
+  // Vercel 핸들러의 당근 전용 수집 경로 (Cloudflare 의 폴백이 부릅니다).
+  // 다른 플랫폼은 건너뛰고, 뒤에서 돌지 않고 여기서 끝까지 받아 돌려줍니다.
+  // 이 경로는 Vercel 에서만 쓰이므로, Cloudflare 헤더가 섞여 있어도 직접 수집을 씁니다(자기 호출 방지).
+  if (only === "daangn") {
+    const hit = await dgGet(q);
+    const fresh = hit && hit.items && hit.items.length && Date.now() - hit.at < DG_REFRESH_MS;
+    let out = fresh ? { items: hit.items, via: "last-good" } : null;
+    if (!out) {
+      out = await Promise.race([
+        dgRefresh(q, "direct"),
+        sleep(DAANGN_ONLY_WAIT_MS).then(() => null)
+      ]);
+      if (!out || !out.items || !out.items.length) {
+        out = hit && hit.items && hit.items.length ? { items: hit.items, via: "last-good" } : (out || { items: [], via: "none" });
+      }
+    }
+    const items = Array.isArray(out.items) ? out.items : [];
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({
+      ok: true,
+      query: q,
+      count: items.length,
+      items,
+      platforms: { daangn: { ok: items.length > 0, count: items.length, via: out.via || "none" } },
+      fetchedAt: new Date().toISOString()
+    });
+  }
+
   const cached = memGet(q) || (await edgeGet(q));
   if (cached) {
     if (!memGet(q)) memSet(q, cached);
@@ -256,27 +434,43 @@ export default async function handler(req, res) {
     return res.status(200).json(cached);
   }
 
-  // Workers에서는 당근이 IP 차단되므로 처음부터 Vercel의 당근 수집을 병렬로 부릅니다(헛돌지 않게).
-  const useFallback = isCloudflareRuntime(req);
   const jobs = [
     { key: "joongna", run: () => fromJoongna(q) },
     { key: "bunjang", run: () => fromBunjang(q) }
   ];
-  if (useFallback) jobs.push({ key: "daangn_fallback", run: () => fromDaangnFallback(q) });
-  else jobs.push({ key: "daangn", run: () => fromDaangn(q) });
-  // 예전에는 실패한 플랫폼을 곧바로 한 번 더 불렀는데(.catch(() => j.run())), 타임아웃으로 끊긴 요청을
-  // 다시 부르면 대기 시간이 그대로 2배가 됩니다. 재시도 없이 병렬 1회로만 모읍니다.
+
+  // 당근: 마지막 정상 결과를 먼저 쓰고, 오래됐으면 뒤에서 갱신합니다.
+  const dgHit = await dgGet(q);
+  let daangnItems = dgHit && Array.isArray(dgHit.items) ? dgHit.items.slice() : [];
+  let daangnVia = daangnItems.length ? "last-good" : "";
+  const dgFresh = dgHit && daangnItems.length && Date.now() - dgHit.at < DG_REFRESH_MS;
+  const dgCheckedRecently = dgHit && dgHit.checkedAt && Date.now() - dgHit.checkedAt < DG_EMPTY_RETRY_MS;
+  let daangnWaitMs = 0;
+
+  if (!dgFresh && !dgCheckedRecently) {
+    const task = dgRefresh(q, mode);
+    if (daangnItems.length) {
+      // 보여 줄 결과가 이미 있으므로 기다리지 않습니다. 갱신은 이어서 진행됩니다.
+      task.catch(() => {});
+    } else {
+      // 처음 보는 검색어만 잠깐 기다립니다(하드 타임아웃 4.6초). 넘기면 응답을 먼저 보냅니다.
+      const started = Date.now();
+      const got = await Promise.race([task, sleep(DAANGN_WAIT_MS).then(() => null)]);
+      daangnWaitMs = Date.now() - started;
+      task.catch(() => {});
+      if (got && Array.isArray(got.items) && got.items.length) {
+        daangnItems = got.items;
+        daangnVia = got.via || "fresh";
+      }
+    }
+  }
+
   const settled = await Promise.allSettled(jobs.map((j) => j.run()));
 
   const items = [];
   const platforms = {};
-  let fallbackItems = [];
   settled.forEach((r, i) => {
     const key = jobs[i].key;
-    if (key === "daangn_fallback") {
-      if (r.status === "fulfilled" && r.value && Array.isArray(r.value.items)) fallbackItems = r.value.items;
-      return;
-    }
     if (r.status === "fulfilled" && r.value && Array.isArray(r.value.items)) {
       items.push(...r.value.items);
       platforms[key] = { ok: true, count: r.value.items.length };
@@ -291,32 +485,28 @@ export default async function handler(req, res) {
   const isSane = (x) =>
     x && x.price >= 3000 && x.price <= 50000000 &&
     !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title);
-  let sane = items.filter(isSane);
-
-  // 당근이 0건이면 Vercel에서 받은 당근 결과로 채웁니다(중복 아이디 제외).
-  let daangnFromFallback = false;
-  if (useFallback && !sane.some((x) => x.platform === "daangn")) {
-    const fb = fallbackItems.filter(isSane);
-    if (fb.length) {
-      const seen = new Set(sane.map((x) => x.id));
-      for (const x of fb) {
-        if (seen.has(x.id)) continue;
-        seen.add(x.id);
-        sane.push(x);
-      }
-      daangnFromFallback = true;
-    }
-    if (!platforms.daangn) platforms.daangn = { ok: true, count: 0 };
-    if (daangnFromFallback) {
-      platforms.daangn.ok = true;
-      platforms.daangn.fallback = "vercel";
-      delete platforms.daangn.error;
+  const sane = items.filter(isSane);
+  const saneDg = daangnItems.filter(isSane);
+  if (saneDg.length) {
+    const seen = new Set(sane.map((x) => x.id));
+    for (const x of saneDg) {
+      if (seen.has(x.id)) continue;
+      seen.add(x.id);
+      sane.push(x);
     }
   }
 
   sane.sort((a, b) => (order[a.platform] - order[b.platform]) || (a.price - b.price));
-  for (const key of Object.keys(platforms)) {
-    if (platforms[key].ok) platforms[key].count = sane.filter(x => x.platform === key).length;
+
+  platforms.daangn = {
+    ok: saneDg.length > 0,
+    count: saneDg.length
+  };
+  if (daangnVia) platforms.daangn.via = daangnVia;
+  if (daangnWaitMs) platforms.daangn.waitMs = daangnWaitMs;
+  if (!dgHit && !saneDg.length) platforms.daangn.error = "collecting";
+  for (const key of ["joongna", "bunjang"]) {
+    if (platforms[key] && platforms[key].ok) platforms[key].count = sane.filter((x) => x.platform === key).length;
   }
 
   const payload = {
@@ -327,11 +517,17 @@ export default async function handler(req, res) {
     platforms,
     fetchedAt: new Date().toISOString()
   };
-  memSet(q, payload);
-  await edgePut(q, payload);
-  // 당근이 비어 3사 중 2곳만 찬 응답은 30초만 믿습니다(곧 다시 받아 당근을 채우기 위해).
-  const degraded = useFallback && !(platforms.daangn && platforms.daangn.count);
-  if (degraded) res.setHeader("x-kd-fresh", "30");
-  res.setHeader("Cache-Control", USED_CC);
+
+  // 당근이 비어 있으면 이 응답은 '불완전'입니다. 90초~8분 캐시에 넣어 두면 그동안 계속
+  // 0건으로 보이므로 캐시하지 않고, 엣지에도 5초만 믿게(x-kd-fresh: 5) 해 곧 다시 채웁니다.
+  const degraded = saneDg.length === 0;
+  if (!degraded) {
+    memSet(q, payload);
+    await edgePut(q, payload);
+    res.setHeader("Cache-Control", USED_CC);
+  } else {
+    res.setHeader("x-kd-fresh", "5");
+    res.setHeader("Cache-Control", "public, s-maxage=5, stale-while-revalidate=60");
+  }
   return res.status(200).json(payload);
 }
