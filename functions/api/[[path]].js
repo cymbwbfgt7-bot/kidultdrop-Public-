@@ -8,6 +8,13 @@
 // (stale-while-revalidate)으로 바꿨습니다. 냉간(첫 검색)만 업스트림을 기다리고, 이후 같은 검색은
 // 갱신 직후가 아니어도 0.05~0.1초에 응답합니다.
 //
+// 2026-12-07 (3차, 사전 스냅샷): 카테고리(대분류·중분류·소분류) 검색어는 미리 수집해 둔 완성 JSON
+// (D1 site_snapshots)으로 0.05~0.1초에 돌려줍니다. 사용자가 직접 타이핑한 처음 보는 검색어만 실시간
+// 크롤링을 타고, 그 결과도 스냅샷에 저장되어 다음 방문부터는 즉시 뜹니다.
+//   · 순서: 엣지 캐시(fresh) → D1 스냅샷 → 실시간 크롤링(그리고 그 결과를 D1+엣지에 저장)
+//   · 워머(kidultdrop-cache-warmer)는 ?warm=1 로 캐시·스냅샷을 건너뛰고 새로 크롤링해 스냅샷을 갱신합니다.
+//   · 당근이 0건인 불완전한 /api/used 응답(x-kd-degraded: 1)은 엣지 캐시에 절대 저장하지 않습니다.
+//
 // 보안/계약은 기존 프록시와 동일하게 유지합니다:
 // - 허용된 API 경로만 실행, GET/HEAD 만 허용(검색 API는 모두 조회용)
 // - 모든 응답에 nosniff / no-referrer / frame 차단 헤더 + CORS
@@ -78,6 +85,121 @@ const CACHE_RULES = {
 
 // 개인화·인증 응답은 어떤 경우에도 캐시하지 않습니다(현재 라우트에 없지만, 나중에 추가돼도 안전하게).
 const NEVER_CACHE_RE = /^\/api\/(me|auth|requests|login|logout|session)(\/|$)/;
+
+// ── 사전 스냅샷(D1) ────────────────────────────────────────
+// /api/search · /api/used 의 완성 JSON 을 D1 `site_snapshots` 에 보관합니다.
+//  id 예: `search|lego|레고 스타워즈|1`, `used|레고 스타워즈`
+//  payload 는 응답 본문 문자열 그대로라, 읽을 때 다시 조립하지 않고 그대로 내려보냅니다.
+const SNAP_KIND_BY_PATH = { "/api/search": "search", "/api/used": "used" };
+const SNAP_MAX_AGE_MS = 45 * 60 * 1000; // 45분 넘은 스냅샷은 쓰지 않고 실시간으로 넘깁니다(워머 30분 주기 + 여유)
+const SNAP_MAX_CHARS = 900 * 1024; // D1 행 한도(1MB) 아래. 넘는 응답은 저장하지 않고 매번 실시간
+const SNAP_CC = "public, s-maxage=60, stale-while-revalidate=240";
+
+function snapText(v) {
+  let s = String(v == null ? "" : v);
+  try {
+    s = s.normalize("NFC");
+  } catch (e) {
+    /* normalize 미지원 런타임은 그대로 */
+  }
+  return s.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function snapshotKeyFor(path, url) {
+  const kind = SNAP_KIND_BY_PATH[path];
+  if (!kind) return null;
+  const q = snapText(url.searchParams.get("q"));
+  if (!q) return null;
+  if (kind === "used") return { kind, q, cat: "", page: 0, id: `used|${q}` };
+  const cat = snapText(url.searchParams.get("cat"));
+  const page = normalizeParam("page", url.searchParams.get("page"));
+  return { kind, q, cat, page: Number(page) || 1, id: `search|${cat}|${q}|${page}` };
+}
+
+async function snapshotGet(env, key) {
+  const db = env && env.SNAPSHOTS;
+  if (!db || !key) return null;
+  const fresh = Date.now() - SNAP_MAX_AGE_MS;
+  try {
+    const row = await db
+      .prepare("SELECT payload, count, updated_at FROM site_snapshots WHERE id = ?1 AND updated_at >= ?2")
+      .bind(key.id, fresh)
+      .first();
+    if (row && typeof row.payload === "string" && row.payload) {
+      return { payload: row.payload, count: Number(row.count) || 0, age: Date.now() - Number(row.updated_at || 0) };
+    }
+    // 같은 말의 띄어쓰기 차이(`포켓몬카드` ↔ `포켓몬 카드`)는 같은 검색으로 보고, 정확한 키가 없을 때만
+    // 공백을 뺀 키로 한 번 더 찾습니다. → 사용자가 타자한 그대로의 인기 검색어도 첫 클릭부터 즉시 뜹니다.
+    const alt = await db
+      .prepare(
+        "SELECT payload, count, updated_at FROM site_snapshots " +
+          "WHERE kind = ?1 AND replace(q, ' ', '') = ?2 AND updated_at >= ?3 " +
+          "ORDER BY updated_at DESC LIMIT 1"
+      )
+      .bind(key.kind, key.q.replace(/ /g, ""), fresh)
+      .first();
+    if (alt && typeof alt.payload === "string" && alt.payload) {
+      return {
+        payload: alt.payload,
+        count: Number(alt.count) || 0,
+        age: Date.now() - Number(alt.updated_at || 0),
+        variant: true
+      };
+    }
+    return null;
+  } catch (e) {
+    return null; // 스냅샷을 못 읽으면 평소처럼 실시간/엣지 캐시로 갑니다.
+  }
+}
+
+function snapshotResponse(snap, method) {
+  const headers = new Headers();
+  headers.set("content-type", "application/json; charset=utf-8");
+  headers.set("cache-control", SNAP_CC);
+  headers.set("x-kd-source", "snapshot");
+  headers.set("x-kd-snap-age", String(Math.round(snap.age / 1000)));
+  headers.set("x-kd-count", String(snap.count));
+  headers.set("x-kd-cache", "SNAPSHOT");
+  if (snap.variant) headers.set("x-kd-snap-variant", "1");
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
+  return new Response(method === "HEAD" ? null : snap.payload, { status: 200, headers });
+}
+
+async function snapshotStore(env, path, url, response) {
+  const db = env && env.SNAPSHOTS;
+  if (!db) return;
+  const key = snapshotKeyFor(path, url);
+  if (!key) return;
+  if (response.headers.get("x-kd-degraded") === "1") return;
+  let text;
+  let data;
+  try {
+    text = await response.clone().text();
+    data = JSON.parse(text);
+  } catch (e) {
+    return;
+  }
+  if (!data || data.ok === false) return;
+  const count = Number(data.count) || 0;
+  if (!(count > 0)) return; // 0건은 저장하지 않습니다(일시 장애가 굳는 걸 막기 위해).
+  // 중고는 당근이 비어 있으면 불완전한 응답이므로 저장하지 않고, 기존 스냅샷을 그대로 둡니다.
+  if (path === "/api/used" && !(data.platforms && data.platforms.daangn && data.platforms.daangn.count > 0)) return;
+  if (text.length > SNAP_MAX_CHARS) return;
+  const ms = Number(response.headers.get("x-kd-ms")) || 0;
+  try {
+    await db
+      .prepare(
+        "INSERT INTO site_snapshots (id, kind, cat, q, page, payload, count, bytes, source_ms, updated_at) " +
+          "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) " +
+          "ON CONFLICT(id) DO UPDATE SET kind=?2, cat=?3, q=?4, page=?5, payload=?6, count=?7, bytes=?8, source_ms=?9, updated_at=?10"
+      )
+      .bind(key.id, key.kind, key.cat, key.q, key.page, text, count, text.length, ms, Date.now())
+      .run();
+  } catch (e) {
+    /* 저장 실패는 서비스에 영향 없음(다음 요청이 다시 시도) */
+  }
+}
 
 function cacheRuleFor(path) {
   if (NEVER_CACHE_RE.test(path)) return null;
@@ -165,15 +287,16 @@ async function cacheMatch(key) {
 // 같은 키를 동시에 여러 요청이 갱신하지 않도록 isolate 안에서 1회만 돌립니다.
 const REFRESHING = new Set();
 
-function revalidateInBackground(context, key, handler, request, query, rule) {
+function revalidateInBackground(context, key, handler, request, query, rule, env) {
   const id = key.url;
   if (REFRESHING.has(id)) return Promise.resolve();
   REFRESHING.add(id);
   return (async () => {
     try {
-      const res = await runHandler(handler, request, query);
-      if (res && res.status === 200) {
+      const res = await runHandler(handler, request, query, context.waitUntil.bind(context));
+      if (res && res.status === 200 && res.headers.get("x-kd-degraded") !== "1") {
         await caches.default.put(key, prepareForStore(res, rule));
+        await snapshotStore(env, new URL(key.url).pathname, new URL(key.url), res.clone());
       }
     } catch (e) {
       /* 갱신 실패는 다음 요청이 다시 시도합니다(옛 응답은 stale 구간까지 계속 서비스). */
@@ -281,12 +404,15 @@ function makeRes() {
   return res;
 }
 
-async function runHandler(handler, request, query) {
+async function runHandler(handler, request, query, waitUntil) {
   const res = makeRes();
   // 핸들러는 GET 만 허용하므로, HEAD 는 GET 으로 실행하고 본문만 비워 돌려줍니다.
   const method = request.method === "HEAD" ? "GET" : request.method;
   try {
-    await handler({ method, query, headers: Object.fromEntries(request.headers) }, res);
+    await handler(
+      { method, query, headers: Object.fromEntries(request.headers), waitUntil: waitUntil || null },
+      res
+    );
   } catch (err) {
     // 내부 오류 원문(스택·업스트림 메시지)은 클라이언트로 내보내지 않습니다.
     return json(500, { ok: false, error: "internal_error" });
@@ -324,13 +450,18 @@ export async function onRequest(context) {
     if (!(k in query)) query[k] = v;
   }
 
+  // 워머·점검용: warm=1 이면 엣지 캐시와 스냅샷을 모두 건너뛰고 지금 새로 크롤링합니다.
+  // (그 결과가 다시 엣지 캐시·D1 스냅샷에 저장되므로, 워머는 이것만 부르면 됩니다.)
+  const warm = ["1", "true", "yes"].includes(String(url.searchParams.get("warm") || "").toLowerCase());
+
   const rule = cacheRuleFor(path);
   const cacheable = !!rule && request.method === "GET";
   const cacheKey = cacheable ? cacheKeyFor(url, path, rule) : null;
 
-  if (cacheable) {
+  if (cacheable && !warm) {
     const hit = await cacheMatch(cacheKey);
-    if (hit) {
+    // 당근이 비어 있던 불완전한 옛 응답(x-kd-degraded)은 캐시에 있는 척하지 않고 새로 받습니다.
+    if (hit && hit.headers.get("x-kd-degraded") !== "1") {
       const fresh = freshSeconds(hit, rule);
       const age = ageSeconds(hit);
       if (age < fresh) {
@@ -338,7 +469,7 @@ export async function onRequest(context) {
       }
       if (age < fresh + rule.stale) {
         // 만료됐지만 SWR 구간: 옛 응답을 즉시 주고, 갱신은 응답을 보낸 뒤에 합니다.
-        context.waitUntil(revalidateInBackground(context, cacheKey, handler, request, query, rule));
+        context.waitUntil(revalidateInBackground(context, cacheKey, handler, request, query, rule, context.env));
         return deliverFromCache(hit, rule, "STALE", age);
       }
       // SWR 구간까지 지난 응답은 쓰지 않고 아래에서 새로 계산합니다.
@@ -350,16 +481,35 @@ export async function onRequest(context) {
     return json(429, { ok: false, error: "too_many_requests" }, { "retry-after": "30" });
   }
 
-  const response = await runHandler(handler, request, query);
+  // 엣지 캐시가 비었거나 만료됐을 때: 미리 수집해 둔 완성 JSON 스냅샷(D1)을 먼저 씁니다.
+  //  → 다른 콜로(지역)에서 처음 온 방문자도, 오래 안 본 검색어도 0.05~0.1초 안에 뜹니다.
+  if (!warm) {
+    const snapKey = snapshotKeyFor(path, url);
+    if (snapKey) {
+      const snap = await snapshotGet(context.env, snapKey);
+      if (snap) return snapshotResponse(snap, request.method);
+    }
+  }
+
+  const startedAt = Date.now();
+  const response = await runHandler(handler, request, query, context.waitUntil.bind(context));
+  const elapsed = Date.now() - startedAt;
+
   if (cacheable && cacheKey && response.status === 200) {
-    try {
-      context.waitUntil(caches.default.put(cacheKey, prepareForStore(response, rule)).catch(() => {}));
-    } catch (e) {
-      /* 캐시 저장 실패는 응답에 영향을 주지 않습니다. */
+    // 불완전한 응답(당근 0건 · 0건)은 엣지 캐시에도 스냅샷에도 저장하지 않습니다.
+    const degraded = response.headers.get("x-kd-degraded") === "1";
+    if (!degraded) {
+      try {
+        context.waitUntil(caches.default.put(cacheKey, prepareForStore(response, rule)).catch(() => {}));
+      } catch (e) {
+        /* 캐시 저장 실패는 응답에 영향을 주지 않습니다. */
+      }
+      context.waitUntil(snapshotStore(context.env, path, url, response.clone()));
     }
   }
   if (!cacheable) return response;
   const out = new Response(response.body, response);
   out.headers.set("x-kd-cache", "MISS");
+  out.headers.set("x-kd-ms", String(elapsed));
   return out;
 }

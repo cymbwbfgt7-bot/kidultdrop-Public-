@@ -834,5 +834,14 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "public, s-maxage=150, stale-while-revalidate=600");
   const payload = { ok: true, query: q, count: items.length, items, sources };
   if (oneOf(String(req.query?.debug || ""), ["1"], "")) payload.enuriDiag = ENURI_DIAG.get(`${q}|${page}`) || [];
+  res.setHeader("x-kd-count", String(items.length));
+  // 0건은 "정말 없다"보다 업스트림이 잠깐 빈 응답을 준 경우가 훨씬 많습니다.
+  // 이걸 150초~12분 캐시·스냅샷에 넣어 두면 그동안 탭이 계속 0건으로 보이므로(탭 전환 0건),
+  // 불완전한 응답으로 표시해 캐시·스냅샷에 저장하지 않고 다음 요청이 곷바로 다시 크롤링합니다.
+  if (!items.length) {
+    res.setHeader("x-kd-degraded", "1");
+    res.setHeader("x-kd-fresh", "0");
+    res.setHeader("Cache-Control", "no-store");
+  }
   return res.status(200).json(payload);
 }

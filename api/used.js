@@ -77,12 +77,15 @@ async function fetchText(url, headers, timeoutMs) {
  *   - 수집에 실패해도 마지막 정상 결과를 지우지 않습니다(0건으로 증발 금지)
  */
 const DAANGN_SEARCH_URL = (q) => `https://www.daangn.com/kr/search/buy-sell/?q=${encodeURIComponent(q)}`;
-const DAANGN_FETCH_MS = 6500; // 수집 예산 — 서버 렌더 4.3~5.0초 + 여유
-const DAANGN_WAIT_MS = 4600; // 사용자 응답을 붙잡아 둘 수 있는 최대 시간(하드 타임아웃)
+const DAANGN_FETCH_MS = 7500; // 수집 예산 — 서버 렌더 4.3~5.0초 + 여유
+// 사용자 응답을 붙잡아 둘 수 있는 시간. 4.6초일 때는 당근 서버 렌더(4.3~5.0초)가 늘 살짝 늦어
+// '당근 0건(collecting)'으로 돌려주는 일이 많았다(중고 탭 4.5초 멈춤 + 당근 빈 목록).
+// 5.6초로 늘려 대부분의 냉간 첫 검색도 당근을 채워서 돌려줍니다(인기 검색어 30종은 스냅샷으로 즉시).
+const DAANGN_WAIT_MS = 5600;
 const DG_SERVE_MS = 6 * 60 * 60 * 1000; // 마지막 정상 결과 보관(서빙) 6시간
 const DG_REFRESH_MS = 3 * 60 * 1000; // 3분 지나면 뒤에서 갱신
 const DG_EMPTY_RETRY_MS = 60 * 1000; // 실패가 거푸지면 1분은 쉬어 갑니다(상류 부담 방지)
-const DAANGN_RETRY_WAIT_MS = 7600; // 첫 시도가 짧게 빗나간 뒤 다시 잡을 때의 예산
+const DAANGN_RETRY_WAIT_MS = 8200; // 첫 시도가 짧게 빗나간 뒤 다시 잡을 때의 예산
 
 function parseDaangnHtml(html) {
   const blocks = [...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
@@ -229,7 +232,7 @@ function dgMarkEmpty(q) {
   DG.set(q, { items: (prev && prev.items) || [], at: (prev && prev.at) || 0, checkedAt: Date.now() });
 }
 
-// 연속 실패 횟수 — 첫 시도는 4.6초만 기다리고, 바로 다음 시도는 7.6초까지 기다립니다.
+// 연속 실패 횟수 — 첫 시도는 5.6초, 바로 다음 시도는 7.6초까지 기다립니다.
 // (그 다음부터는 1분 쉬어 상류를 두들기지 않습니다.)
 const DG_MISS = new Map();
 function dgMissInfo(q) {
@@ -474,7 +477,7 @@ export default async function handler(req, res) {
       // 보여 줄 결과가 이미 있으므로 기다리지 않습니다. 갱신은 이어서 진행됩니다.
       task.catch(() => {});
     } else {
-      // 처음 보는 검색어는 잠깐(4.6초)만 기다립니다. 짧게 빗나간 뒤의 재시도는 7.6초까지.
+      // 처음 보는 검색어는 5.6초까지 기다립니다(당근 서버 렌더 4.3~5.0초). 짧게 빗나간 뒤의 재시도는 7.6초까지.
       // (당근 검색 페이지 서버 렌더 자체가 3.5~5.0초라, 이 시간을 넘기면 기다려도 소용없습니다.)
       const waitMs = miss.n >= 1 ? DAANGN_RETRY_WAIT_MS : DAANGN_WAIT_MS;
       const started = Date.now();
@@ -544,16 +547,22 @@ export default async function handler(req, res) {
     fetchedAt: new Date().toISOString()
   };
 
-  // 당근이 비어 있으면 이 응답은 '불완전'입니다. 90초~8분 캐시에 넣어 두면 그동안 계속
-  // 0건으로 보이므로 캐시하지 않고, 엣지에도 5초만 믿게(x-kd-fresh: 5) 해 곧 다시 채웁니다.
+  // 당근이 비어 있으면 이 응답은 '불완전'합니다. 90초~8분 캐시에 넣어 두면 그동안 계속 0건으로
+  // 보이므로(당근 0건이 오래 굳는 문제) 엣지 캐시·스냅샷에 **절대 저장하지 않고** x-kd-degraded 로
+  // 표시합니다. 래퍼(functions/api/[[path]].js)가 이 표시를 보고 캐시 저장을 건너뜁니다.
   const degraded = saneDg.length === 0;
+  res.setHeader("x-kd-count", String(sane.length));
+  res.setHeader("x-kd-daangn", String(saneDg.length));
   if (!degraded) {
     memSet(q, payload);
     await edgePut(q, payload);
     res.setHeader("Cache-Control", USED_CC);
+    res.setHeader("x-kd-source", "used-live");
   } else {
-    res.setHeader("x-kd-fresh", "5");
-    res.setHeader("Cache-Control", "public, s-maxage=5, stale-while-revalidate=60");
+    res.setHeader("x-kd-degraded", "1");
+    res.setHeader("x-kd-fresh", "0");
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("x-kd-source", "used-collecting");
   }
   return res.status(200).json(payload);
 }
