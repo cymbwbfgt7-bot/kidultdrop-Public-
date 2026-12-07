@@ -239,7 +239,7 @@ async function edgePut(q, payload) {
     await caches.default.put(
       new Request(cacheUrl(q)),
       new Response(JSON.stringify(payload), {
-        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=240" }
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, s-maxage=120, stale-while-revalidate=300" }
       })
     );
   } catch (e) {}
@@ -257,7 +257,7 @@ export default async function handler(req, res) {
   const cached = memGet(q) || (await edgeGet(q));
   if (cached) {
     if (!memGet(q)) memSet(q, cached);
-    res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=600");
+    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
     return res.status(200).json(cached);
   }
 
@@ -332,6 +332,6 @@ export default async function handler(req, res) {
   };
   memSet(q, payload);
   await edgePut(q, payload);
-  res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
   return res.status(200).json(payload);
 }

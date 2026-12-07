@@ -681,6 +681,6 @@ export default async function handler(req, res) {
     }
   }
 
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
   return res.status(200).json({ ok: true, query: q, count: items.length, items, sources });
 }

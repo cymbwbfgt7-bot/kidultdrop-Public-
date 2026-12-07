@@ -14,18 +14,35 @@ import usedHandler from "../../api/used.js";
 import aliHandler from "../../api/ali.js";
 import refsHandler from "../../api/refs.js";
 import detailHandler from "../../api/detail.js";
-import diagHandler from "../../api/_diag.js";
 
 const ROUTES = {
   "/api/search": searchHandler,
   "/api/used": usedHandler,
   "/api/ali": aliHandler,
   "/api/refs": refsHandler,
-  "/api/detail": detailHandler,
-  "/api/diag": diagHandler
+  "/api/detail": detailHandler
 };
 
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
+
+// ── 엣지 캐시 ───────────────────────────────────────────────
+// 같은 검색어가 다시 들어오면 워커·몰 호출 없이 Cloudflare 캐시에서 즉시 돌려줍니다.
+// (몰 가격은 분 단위로만 바뀌므로 120초면 충분하고, 만료 뒤 300초는 옛 응답을 먼저 주면서 뒤에서 갱신합니다.)
+const CACHE_PATHS = new Set(["/api/search", "/api/used", "/api/detail"]);
+const EDGE_CACHE_CONTROL = "public, s-maxage=120, stale-while-revalidate=300";
+
+// 검색어 표기 차이(대소문자·중복 공백·앞뒤 공백)로 캐시가 갈리지 않게 키를 정규화합니다.
+// 핸들러가 실제로 읽는 파라미터(q·cat·page·sku)만 키에 넣어, 엉뚱한 값이 섞이지 않게 합니다.
+function cacheKeyFor(url, path) {
+  const q = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const cat = (url.searchParams.get("cat") || "").trim().toLowerCase();
+  const page = (url.searchParams.get("page") || "1").trim();
+  const sku = (url.searchParams.get("sku") || "").replace(/[^0-9]/g, "").slice(0, 12);
+  return new Request(
+    `${url.origin}${path}?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}&page=${encodeURIComponent(page)}&sku=${sku}`,
+    { method: "GET" }
+  );
+}
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -142,6 +159,22 @@ export async function onRequest(context) {
     return json(404, { ok: false, error: "not_found" });
   }
 
+  const cacheable = CACHE_PATHS.has(path) && request.method === "GET";
+  let cacheKey = null;
+  if (cacheable) {
+    cacheKey = cacheKeyFor(url, path);
+    try {
+      const hit = await caches.default.match(cacheKey);
+      if (hit) {
+        const out = new Response(hit.body, hit);
+        out.headers.set("x-kd-cache", "HIT");
+        return out;
+      }
+    } catch (e) {
+      /* 캐시 조회 실패는 무시하고 평소대로 처리합니다. */
+    }
+  }
+
   const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "";
   if (rateLimited(ip)) {
     return json(429, { ok: false, error: "too_many_requests" }, { "retry-after": "30" });
@@ -162,5 +195,19 @@ export async function onRequest(context) {
     // 내부 오류 원문(스택·업스트림 메시지)은 클라이언트로 내보내지 않습니다.
     return json(500, { ok: false, error: "internal_error" });
   }
-  return res.toResponse(request.method);
+  const response = res.toResponse(request.method);
+  if (cacheable && cacheKey && response.status === 200) {
+    try {
+      const store = new Response(response.clone().body, response);
+      store.headers.set("Cache-Control", EDGE_CACHE_CONTROL);
+      store.headers.set("x-kd-cache", "MISS");
+      context.waitUntil(caches.default.put(cacheKey, store).catch(() => {}));
+    } catch (e) {
+      /* 캐시 저장 실패는 응답에 영향을 주지 않습니다. */
+    }
+  }
+  if (!cacheable) return response;
+  const out = new Response(response.body, response);
+  out.headers.set("x-kd-cache", "MISS");
+  return out;
 }
