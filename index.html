@@ -4527,7 +4527,8 @@ const SUBCATS = {
     "전체", "젤리캣", "실바니안", "치이카와", "산리오", "봉제인형"
   ],
   book: [
-    "전체", "전권·세트", "단행본"
+    "전체", "원피스", "주술회전", "귀멸의 칼날", "진격의 거인", "슬램덩크",
+    "드래곤볼", "체인소맨", "나루토"
   ]
 };
 
@@ -5035,7 +5036,7 @@ const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니�
 // 기본은 지금의 남성 취향 큐레이션입니다. 베타에서만 토글이 생기고,
 // 켜면 액센트가 로즈로 바뀌며 산리오·치이카와·실바니안 같은 캐릭터 굿즈가 상위로 옵니다.
 let FEMALE_MODE = false;
-const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|몬치치|지브리|보태니컬|디즈니|큐포스켓|동물의\s*숲|동물의숲|커비|가챠|가샤폰|팝마트|라부부|크라이베이비|넨도로이드|키링|백참|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|미피|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬|포켓몬|pok[eé]mon|피카츄|이부이|티니핑|로지텍|오로라|MX\s*Keys|AULA|렉슨|G715|G705|포카드|포토카드|파샤코레|웨하스|로르카나|하이큐|귀멸|주술회전|프리렌/i;
+const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|몬치치|지브리|보태니컬|디즈니|큐포스켓|동물의\s*숲|동물의숲|커비|가챠|가샤폰|팝마트|라부부|크라이베이비|넨도로이드|키링|백참|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|미피|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬|포켓몬|pok[eé]mon|피카츄|이부이|티니핑|로지텍|오로라|MX\s*Keys|AULA|렉슨|G715|G705|포카드|포토카드|파샤코레|웨하스|로르카나|하이큐|귀멸|주술회전|프리렌|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이|카드캡터|세일러문|스파이\s*패밀리/i;
 const FEM_MALE_RE = /건담|건프라|프라모델|핫토이|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드|스타워즈|만달로리안|테크닉|스피드\s*챔피언|플스|ps5|\bddr[45]\b|데스크탑\s*램|모니터|키보드|마블|어벤져스|아이언맨|스파이더맨|배트맨|조커|(?<![A-Za-z])DC(?![A-Za-z])|에반게리온|트랜스포머|드래곤볼|원피스|나루토|블리치|가면라이더|울트라맨/i;
 // 여성 모드 목록에서 빼는 노이즈 — TV·PC부품·스포츠 카드·생필품/의류.
 // 단, 사용자가 '컴퓨터' 탭을 직접 고른 경우에는 PC부품을 막지 않습니다.
@@ -5071,9 +5072,20 @@ function femBlockedItem(it, cat) {
   if (femNoiseTitle(t, cat)) return true;
   if (cat === "lego" && femLegoNoise(t)) return true;
   if (cat !== "pc" && !FEM_KEY_RE.test(t) && (FEM_MALE_RE.test(t) || (it && it.cat === "pc"))) return true;
+  // 여성 모드 '최저가'·'전체' 피드는 여성 취향 키워드가 있는 상품만 남깁니다(남성 카탈로그 혼입 방지).
+  if ((cat === "hot" || cat === "all") && !FEM_KEY_RE.test(t)) return true;
   // 여성 모드 카드 탭은 포켓몬·산리오 등 캐릭터 카드 위주로만 보여 줍니다.
   if (cat === "card" && !FEM_KEY_RE.test(t)) return true;
   return false;
+}
+// 만화책 탭: 책·만화책·코믹스·단행본·전권 상품만 남기고 피규어·가챠·완구는 뺍니다.
+const BOOK_OK_RE = /만화|코믹|단행본|전권|세트|도서|소설|북|책|권/;
+const BOOK_NOISE_RE = /피규어|가챠|가샤|프라모델|건프라|건담|인형|완구|레고|블럭|아크릴|키링|스탠드/i;
+function isBookItem(it) {
+  const t = String((it && it.title) || "");
+  if (!t) return false;
+  if (BOOK_NOISE_RE.test(t)) return false;
+  return BOOK_OK_RE.test(t);
 }
 // 인형·가챠 탭에 섞여 드는 의류·잡화·가전은 걸러 냅니다(몬치치 콜라보 옷·가방 등).
 const FEM_APPAREL_RE = /내의|티셔츠|맨투맨|후드|니트|원피스|셔츠|팬츠|자켓|코트|가디건|슬리브|가방|백팩|비치백|런치백|파우치|지갑|양말|모자|신발|핸디팬|선풍기|넥쿨러|쿨러|가습기|공기청정|화장품|립밤|립스틱|립\s*앤|치크|크림|로션|샴푸|향수|우산|텀블러|머그|카드\s*포켓|폰케이스|이불|침구|타월|수건|헤어롤|캐리어|장패드/i;
@@ -5112,6 +5124,7 @@ const FEMALE_SUBCATS = {
   gacha: ["전체", "캡슐토이", "가샤폰", "이치방쿠지", "팝마트", "랜덤피규어"],
   figure: ["전체", "치이카와", "실바니안", "애니캐릭터", "산리오", "젤리캣", "팝마트", "라부부", "크라이베이비", "몬치치", "미피", "봉제인형", "키링"],
   card: ["전체", "포켓몬", "산리오", "치이카와", "디즈니 로르카나", "포토카드", "파샤코레", "웨하스"],
+  book: ["전체", "하이큐", "은혼", "주술회전", "귀멸의 칼날", "블루록", "스파이패밀리", "명탐정 코난", "최애의 아이", "나츠메 우인장"],
   pc: ["전체", "키보드", "마우스", "노트북", "모니터", "액세서리"]
 };
 // 여성 모드 '애니캐릭터' 작품별 소분류 매처
@@ -5465,6 +5478,21 @@ const SUB_MATCH = {
   "lego|포켓몬": /포켓몬|pok[eé]mon|피카츄|이부이|꼬부기|파이리|잠만보|뮤츠|리자몽/i,
   "lego|인테리어": /인테리어|아이콘|아이디어|아트|아키텍처|architecture|모듈러|빌딩/i,
   "pc|액세서리": /액세서리|케이스|파우치|거치대|받침|허브|케이블/i,
+  "book|원피스": /원피스|one\s*piece/i,
+  "book|주술회전": /주술회전|고죠/i,
+  "book|귀멸의 칼날": /귀멸/i,
+  "book|진격의 거인": /진격의\s*거인/i,
+  "book|슬램덩크": /슬램덩크/i,
+  "book|드래곤볼": /드래곤볼|드래곤\s*볼/i,
+  "book|체인소맨": /체인소\s*맨|체인소맨/i,
+  "book|나루토": /나루토/i,
+  "book|하이큐": /하이큐/i,
+  "book|은혼": /은혼/i,
+  "book|블루록": /블루록|blue\s*lock/i,
+  "book|스파이패밀리": /스파이\s*패밀리/i,
+  "book|명탐정 코난": /명탐정\s*코난|코난/i,
+  "book|최애의 아이": /최애의\s*아이/i,
+  "book|나츠메 우인장": /나츠메/i,
   "gacha|캡슐토이": /가챠|가샤|캡슐/i,
   "gacha|가샤폰": /가샤폰|가샤|캡슐/i,
   "gacha|이치방쿠지": /이치방\s*쿠지|제일복권|쿠지/i,
@@ -6281,13 +6309,27 @@ function todayDropScore(it) {
   s += priceBandBonus(now);
   if (TOPDROP_MID_CATS[it.cat]) s += 8;
   if (it.hot) s += 6;
+  // 여성 모드에서는 가챠·캐릭터 인형·산리오 라인이 오늘의 핫딜 상단에 오도록.
+  if (FEMALE_MODE && /가챠|가샤|캡슐|블라인드|라부부|크라이베이비|팝마트|치이카와|산리오|실바니안|젤리캣|지브리|포켓몬/i.test(String(it.title || ""))) s += 28;
   s += Math.min(Math.max(popRank(it), 0), 90) * 0.18;
   return s;
 }
 function pickTodayDrops(limit, list) {
   const n = Math.max(1, Number(limit) || 5);
-  const rows = (Array.isArray(list) && list.length ? list : ITEMS)
-    .filter(it => it && it.id && Number(it.now) > 0)
+  let src = (Array.isArray(list) && list.length ? list : ITEMS)
+    .filter(it => it && it.id && Number(it.now) > 0);
+  // 여성 모드 핫딜: 스포츠카드·가전·남성 취향 상품은 빼고, 여성 키워드 상품을 우선 채웁니다.
+  if (FEMALE_MODE) {
+    const clean = src.filter(it => {
+      const t = String(it.title || "");
+      if (femNoiseTitle(t, "drop")) return false;
+      if (FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
+      return true;
+    });
+    const keyed = clean.filter(it => FEM_KEY_RE.test(String(it.title || "")));
+    src = keyed.length >= 3 ? keyed : clean;
+  }
+  const rows = src
     .map(it => ({ it, now: Number(it.now) || 0, score: todayDropScore(it) }))
     .sort((a, b) => b.score - a.score);
   const picked = [];
@@ -8496,6 +8538,7 @@ function render() {
     // 여성 모드: TV·PC부품·스포츠 카드·생필품 노이즈와 남성 취향 라인은 목록에서 빼고
     // 캐릭터·포켓몬·보태니컬·디즈니 쪽만 남깁니다('컴퓨터' 탭은 예외).
     if (FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
+    if (activeCat === "book" && !isBookItem(it)) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
@@ -8513,6 +8556,7 @@ function render() {
     const liveList = LIVE_ITEMS.filter(it => {
       if (isJunkAccessory(it)) return false;
       if (FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
+      if (activeCat === "book" && !isBookItem(it)) return false;
       const now = Number(it.now) || 0;
       const matchCat = searchAll ||
         activeCat === "all" ||
@@ -9502,8 +9546,21 @@ const SUB_QUERY = {
     봉제인형: ["봉제인형", "애니 인형"]
   },
   book: {
-    "전권·세트": ["만화 전권", "만화책 세트"],
-    "단행본": ["만화 단행본", "코믹스"]
+    "원피스": ["원피스 만화책", "원피스 단행본", "원피스 세트"],
+    "주술회전": ["주술회전 만화책", "주술회전 단행본", "주술회전 세트"],
+    "귀멸의 칼날": ["귀멸의 칼날 만화책", "귀멸의 칼날 단행본", "귀멸의 칼날 세트"],
+    "진격의 거인": ["진격의 거인 만화책", "진격의 거인 단행본", "진격의 거인 세트"],
+    "슬램덩크": ["슬램덩크 만화책", "슬램덩크 세트"],
+    "드래곤볼": ["드래곤볼 만화책", "드래곤볼 단행본", "드래곤볼 세트"],
+    "체인소맨": ["체인소맨 만화책", "체인소맨 단행본"],
+    "나루토": ["나루토 만화책", "나루토 단행본", "나루토 세트"],
+    "하이큐": ["하이큐 만화책", "하이큐 단행본", "하이큐 세트"],
+    "은혼": ["은혼 만화책", "은혼 단행본"],
+    "블루록": ["블루록 만화책", "블루록 단행본"],
+    "스파이패밀리": ["스파이패밀리 만화책", "스파이패밀리 단행본"],
+    "명탐정 코난": ["명탐정 코난 만화책", "명탐정 코난 단행본"],
+    "최애의 아이": ["최애의 아이 만화책", "최애의 아이 단행본"],
+    "나츠메 우인장": ["나츠메 우인장 만화책", "나츠메 우인장 단행본"]
   },
   pc: {
     모니터: ["게이밍 모니터", "QHD 모니터", "4K 모니터"],
