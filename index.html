@@ -13879,8 +13879,30 @@ function updateListMeta() {
 
 
 // 실시간 목록에서 잡화·여성 모드 차단 상품을 한 번 더 걸러 냅니다(캐시·이전 모드 잔여 목록 방어).
+// 같은 작품(시리즈) 이름만 보고 묶는 키 — 가게 이름·홍보문구를 지운 제목 앞 4글자.
+function kdSeriesKey(x) {
+  try {
+    const n = String(kdMergeNorm(x) || (x && x.title) || "").replace(/[^가-힣A-Za-z0-9]/g, "").toLowerCase();
+    return n.slice(0, 4);
+  } catch (e) {
+    return String((x && x.title) || "").replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 4);
+  }
+}
 function kdCleanLiveList(list, cat, free) {
-  return (list || []).filter(x => x && !isJunkAccessory(x, { free: !!free }) && !(FEMALE_MODE && !free && femBlockedItem(x, cat || activeCat)));
+  const out = (list || []).filter(x => x && !isJunkAccessory(x, { free: !!free }) && !(FEMALE_MODE && !free && femBlockedItem(x, cat || activeCat)));
+  // 만화책 탭은 한 작품(예: 귀멸의 칼날) 세트가 화면을 다 채우지 않게 작품당 최대 3개만 남기고
+  // 나머지 작품을 먼저 보여 줍니다(목록 자체는 충분히 많을 때만 — 40개 이상).
+  if (!free && (cat || activeCat) === "book" && out.length >= 40) {
+    const CAP = 3, cnt = new Map(), kept = [], rest = [];
+    for (const x of out) {
+      const k = kdSeriesKey(x);
+      const n = cnt.get(k) || 0;
+      if (n >= CAP) { rest.push(x); continue; }
+      cnt.set(k, n + 1); kept.push(x);
+    }
+    return kept.concat(rest);
+  }
+  return out;
 }
 function rehydrateLive(list, hint, ctx) {
   const out = [];
