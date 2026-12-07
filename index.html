@@ -11057,6 +11057,46 @@ function cardHtml(it, idx) {
   `;
 }
 
+// 스크롤 중 가격만 갱신됐을 때: 카드 300장을 다시 만들지 않고 숫자만 바꿔 끼웁니다(렉·사진 깜빡임 방지).
+function kdPatchCardPrices(items) {
+  const list = document.getElementById("list");
+  if (!list || !items || !items.length) return 0;
+  const byId = new Map();
+  for (const el of list.querySelectorAll(".prod-card[data-item-id]")) byId.set(el.getAttribute("data-item-id"), el);
+  let changed = 0;
+  for (const it of items) {
+    const el = byId.get(String(it.id));
+    if (!el) continue;
+    try { syncItemNow(it); } catch (eSN2) {}
+    const nowTxt = fmt(Number(it.now) || 0);
+    const nowEl = el.querySelector(".card-price .now");
+    if (nowEl && nowEl.textContent !== nowTxt) { nowEl.textContent = nowTxt; changed++; }
+    const priceBox = el.querySelector(".card-price");
+    const deal = discountInfo(it);
+    const pct = deal.pct;
+    const pctEl = priceBox ? priceBox.querySelector(".pct") : null;
+    if (pct > 0) {
+      if (!pctEl && priceBox) { priceBox.insertAdjacentHTML("afterbegin", `<span class="pct">${pct}%</span>`); changed++; }
+      else if (pctEl && pctEl.textContent !== pct + "%") { pctEl.textContent = pct + "%"; changed++; }
+    } else if (pctEl) { pctEl.remove(); changed++; }
+    const origEl = el.querySelector(".card-orig");
+    if (origEl) {
+      const hasOrig = deal.base === "orig" && Number(it.orig) > Number(it.now);
+      const origTxt = hasOrig ? fmt(Number(it.orig) || 0) : "";
+      if (origEl.textContent !== origTxt) { origEl.textContent = origTxt; changed++; }
+    }
+    const target = targetOf(it.id);
+    const hit = target > 0 && Number(it.now) <= target;
+    if (hit && !el.classList.contains("target-hit")) {
+      el.classList.add("target-hit");
+      const shipEl = el.querySelector(".card-ship");
+      if (shipEl) { shipEl.textContent = "목표가 달성"; shipEl.classList.add("hit"); }
+      changed++;
+    }
+  }
+  return changed;
+}
+
 function kdLoadingNote() {
   const qEl = document.getElementById("q");
   const qv = qEl ? String(qEl.value || "").trim() : "";
@@ -11489,7 +11529,12 @@ function render() {
   const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
   try { window.__kdPaintDbg = { sameSet: sameSet, sameHead: sameHead, isPrefix: isPrefix, prevLen: prevPaint ? prevPaint.ids.length : -1, nowLen: idsNow.length, head: paintHead, prevHead: prevPaint ? (prevPaint.head || "") : "" }; } catch (eDbg) {}
-  if (skelOnly) {
+  const sameIds = !!prevPaint && prevPaint.ids.length === idsNow.length && prevPaint.ids.every((id, i) => idsNow[i] === id);
+  if (!skelOnly && sameHead && sameIds && !sameSet) {
+    // 같은 목록인데 가격만 갱신됨 → 전체 다시 그리기 대신 숫자만 바꿉니다.
+    try { kdPatchCardPrices(visibleItems); } catch (ePP) {}
+    window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
+  } else if (skelOnly) {
     cardParts = [skeletonCards(8, kdLoadingNote())];
     adCount = 0;
     splitAt = -1;
