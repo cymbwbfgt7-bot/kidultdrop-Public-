@@ -6923,6 +6923,8 @@ function isJunkAccessory(it) {
   const now = Number(it.now) || 0;
   const title = String(it.title || "");
   if (!title.trim() || now <= 0) return true;
+  // 옷·수영복·패션 잡화는 카드·피규어·만화책 어느 탭에도 넣지 않습니다(원피스/막스마라/아레나 수영복 오탐).
+  if (isApparelNoise(title)) return true;
   if (isKnockoffTitle(title)) return true;
   if (!FEMALE_MODE && FANDOM_BLOCK_RE.test(title)) return true;
   if (FEMALE_MODE && femNoiseTitle(title, activeCat === "pc" ? "pc" : "live")) return true;
@@ -12683,7 +12685,7 @@ const SUB_QUERY = {
   card: {
     포켓몬: ["포켓몬 카드"],
     유희왕: ["유희왕 카드"],
-    원피스: ["원피스 카드"],
+    원피스: ["원피스 카드게임", "원피스 TCG 부스터"],
     스포츠카드: ["파니니 카드"]
   }
 };
@@ -12710,6 +12712,20 @@ function subQueries(cat, sub, sub3) {
 }
 
 // 대분류 '전체' 탭은 여러 키워드를 섞어 보여 준다.
+// 옷·수영복·패션 잡화 — '원피스'(One Piece) 검색에 여성복 '원피스'가 섞여 드는 오탐을 막기 위한 공통 차단어.
+// 브랜드명(막스마라·아레나 수영)도 포함합니다. 맨 '원피스'는 TCG·만화 키워드가 있을 때만 통과시킵니다.
+const APPAREL_NOISE_RE = /수영복|비키니|모노키니|래쉬가드|U\s*백|원피스\s*수영복|롱\s*원피스|미니\s*원피스|카라\s*원피스|셔츠\s*원피스|니트\s*원피스|셔링|쉬폰|린넨|플레어|민소매|블라우스|스커트|슬럭스|청바지|데님\s*팬츠|레깅스|브래지어|속옷|브라\s*팬티|팬티|잠옷|파자마|여성복|아동복|여성의류|의류|막스마라|아레나\s*(?:수영|스포츠|여성)|(?:^|[^가-힣])(?:가디건|자켓|재킷|코트|패딩)(?![가-힣])/i;
+// '원피스' 상품이 TCG·만화·피규어로 확인되는 키워드(있으면 통과)
+const ONEPIECE_OK_RE = /원피스\s*(?:카드|TCG|부스터|박스|덱|스타트|피규어|프라모델|만화|단행본|전집)|\b(?:OP|OPK|EB|ST)-?\d{2}\b|루피|조로|나미|상디|쵸파|에이스|샹크스|TCG|트레이딩\s*카드|만화|단행본|코믹스|전집|피규어|넨도로이드/i;
+function isApparelNoise(title) {
+  const t = String(title || "");
+  if (!t) return false;
+  if (APPAREL_NOISE_RE.test(t)) return true;
+  // TCG·만화·피규어 키워드가 전혀 없는 단순 '원피스'(드레스) 상품은 키덜트 상품이 아닙니다.
+  if (/원피스/.test(t) && !ONEPIECE_OK_RE.test(t)) return true;
+  return false;
+}
+// 대분류 '전체' 탭은 여러 키워드를 섞어 보여 준다.
 const CAT_MULTI = {
   pc: ["그래픽카드", "모니터", "CPU"],
   tablet: ["태블릿PC", "아이패드"],
@@ -12717,7 +12733,7 @@ const CAT_MULTI = {
   game: ["닌텐도 스위치", "PS5", "게임 타이틀"],
   figure: ["피규어", "건담 프라모델", "마블 피규어"],
   lego: ["레고 스타워즈", "레고 테크닉", "레고 닌자고", "레고 마인크래프트"],
-  card: ["포켓몬 카드", "유희왕 카드", "원피스 카드", "파니니 카드"],
+  card: ["포켓몬 카드", "유희왕 카드", "원피스 카드게임", "파니니 카드"],
   decor: ["모니터암", "데스크 조명", "데스크매트"],
   gacha: ["가챠", "캡슐토이", "이치방쿠지", "랜덤피규어"],
   doll: ["젤리캣", "실바니안", "봉제인형", "치이카와 인형"],
