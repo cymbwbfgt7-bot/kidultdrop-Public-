@@ -99,7 +99,7 @@ export const MALLS = [
   { key: "kujisa", slow: 1, label: "쿠지사", base: "https://kujisa.com", plat: "kujisa", group: "gacha", enc: "utf-8", tail: "이치방쿠지·제일복권", cat: "gacha", min: 500, filterKw: 1 },
 
   // ── 인형·봉제 ──────────────────────────────────────────────
-  { key: "curumaru", pages: 3, label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
+  { key: "curumaru", slow: 1, pages: 3, label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
   { key: "teddyisland", label: "테디아일랜드", base: "https://teddyisland.co.kr", plat: "imweb", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
   { key: "toytron", slow: 1, label: "토이트론", base: "https://www.toytronmall.co.kr", plat: "godo", group: "doll", enc: "utf-8", tail: "실바니안·인형", cat: "doll", min: 1000, resultsOnly: 1 },
   { key: "gotoyland", label: "토이랜드", base: "http://gotoyland.co.kr", plat: "makeshop", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
@@ -1245,7 +1245,9 @@ export async function searchMalls({ q, cat, page }) {
     picked.map((m) => {
       const base = mallKeyword(m, q);
       const keys = [base].concat(aliasKeywords(m, q).map((a) => mallKeyword(m, a)));
-      return [m.key, Array.from(new Set(keys.filter(Boolean))).slice(0, 4)];
+      // 페이지를 여러 장 받는 몰은 키워드를 2개로 줄입니다(요청 수 = 키워드 × 페이지).
+      const cap = (Number(m.pages) || 1) > 1 ? 3 : 4;
+      return [m.key, Array.from(new Set(keys.filter(Boolean))).slice(0, cap)];
     })
   );
   await Promise.allSettled(
