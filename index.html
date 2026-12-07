@@ -3999,6 +3999,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdm-acts .kdm-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
   .kdm-acts a:active, .kdm-acts button:active { transform: scale(0.98); }
   .chip .chip-beta { margin-left: 4px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; padding: 1.5px 4px; border-radius: 4px; background: var(--cta); color: var(--cta-text); vertical-align: 1px; }
+
+  /* 중고 탭: 상단 카테고리 줄(구분선)과 '전체·당근·중고나라·번개장터' 알약이 붙어 보이지 않게 여백을 확보 */
+  :root.used-mode .controls { margin-bottom: 12px; }
+  :root.used-mode .used-bar { margin: 12px 0 0; padding-top: 2px; }
+  :root.used-mode .used-plats { padding-top: 1px; }
+  @media (max-width: 560px) {
+    :root.used-mode .controls { margin-bottom: 12px; }
+    :root.used-mode .used-bar { margin: 14px 0 0; padding-top: 3px; }
+  }
   @media (min-width: 900px) {
     .kdmap-canvas { height: 440px; }
   }
