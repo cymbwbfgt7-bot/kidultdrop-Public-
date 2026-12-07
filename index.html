@@ -3676,6 +3676,26 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ali-price strong { font-size: 13px; }
   .ali-price em { font-style: normal; font-size: 9.5px; color: var(--muted); }
   .ali-note { margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+
+  /* 헤더 알림 버튼(정렬 줄에서 이동) */
+  #alertHeadBtn .cmp-num { font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800; }
+  #alertHeadBtn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* 정렬 줄: 정렬 탭과 예산 버튼의 세로 중앙 일치 */
+  .list-meta { align-items: center; }
+  .list-meta #sortPills,
+  .list-meta #usedSortPills { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; min-width: 0; }
+  .list-meta #sortPills .sort-pill,
+  .list-meta #usedSortPills .sort-pill,
+  .list-meta .budget-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    line-height: 1;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 </style>
 </head>
 <body>
@@ -3687,6 +3707,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
+      <button id="alertHeadBtn" class="icon-btn" type="button" title="내 목표가 알림함"><span data-icon="bell" data-size="17"></span><span class="cmp-num" id="alertCount">0</span></button>
       <button id="themeToggle" class="icon-btn" type="button" title="테마 전환"><span data-icon="sun" data-size="17"></span></button>
     </div>
   </header>
@@ -3765,7 +3786,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <span id="listMetaText" style="display:none;"></span>
     <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
-      <button class="budget-btn" id="alertHeadBtn" type="button" style="padding:6px 9px;font-size:11px;" title="내 목표가 알림함"><span data-icon="bell" data-size="13"></span><span id="alertCount">0</span></button>
       <button class="budget-btn" id="budgetOpenBtn" type="button" style="padding:6px 9px;font-size:11px;"><span data-icon="wallet" data-size="13"></span><span id="budgetBtnLabel">예산</span><span data-icon="chevron" data-size="12"></span></button>
     </div>
   </div>
@@ -7510,7 +7530,7 @@ function renderAlertUI() {
   }
   const btn = document.getElementById("alertHeadBtn");
   if (btn) {
-    btn.innerHTML = `${icon("bell", 13)}<span>${entries.length}</span>`;
+    btn.innerHTML = `${icon("bell", 17)}<span class="cmp-num" id="alertCount">${entries.length}</span>`;
     btn.classList.toggle("on", entries.length > 0);
   }
   const listEl = document.getElementById("alertList");
