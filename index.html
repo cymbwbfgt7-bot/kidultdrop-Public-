@@ -1292,6 +1292,77 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     font-size: 14px;
     font-weight: 800;
   }
+  /* ── 장바구니 묶음배송 최저가 ─────────────────────────────── */
+  #cartBundle:empty { display: none; }
+  .kd-bundle {
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--accent-soft), transparent 84%), var(--surface);
+    border-radius: 12px;
+    padding: 12px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .kd-bundle-head { display: flex; align-items: center; gap: 8px; }
+  .kd-bundle-ico {
+    width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 15px; background: var(--accent-soft);
+  }
+  .kd-bundle-head-txt { min-width: 0; }
+  .kd-bundle-head-txt strong { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .kd-bundle-head-txt span { display: block; font-size: 10.8px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .kd-bundle-opt { border-top: 1px dashed var(--line); padding-top: 9px; }
+  .kd-bundle-opt:first-of-type { border-top: 0; padding-top: 0; }
+  .kd-bundle-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kd-bundle-mall { font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .kd-bundle-mall small { font-weight: 600; color: var(--muted); font-size: 10.5px; margin-left: 5px; }
+  .kd-bundle-save {
+    font-family: "JetBrains Mono", Pretendard, monospace; font-size: 12.5px; font-weight: 800;
+    color: var(--green); white-space: nowrap;
+  }
+  .kd-bundle-save.flat { color: var(--muted); font-size: 11.5px; }
+  .kd-bundle-sub { font-size: 10.8px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .kd-bundle-more {
+    border: 1px solid var(--line); background: var(--surface); color: var(--text);
+    font-family: inherit; font-size: 10.8px; font-weight: 700; border-radius: 7px;
+    padding: 5px 9px; cursor: pointer; white-space: nowrap;
+  }
+  .kd-bundle-more:active { transform: scale(0.97); }
+  .kd-bundle-items { display: none; margin-top: 7px; flex-direction: column; gap: 4px; }
+  .kd-bundle-items.open { display: flex; }
+  .kd-bundle-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 9px; background: var(--surface-2); border-radius: 7px;
+    text-decoration: none; color: var(--text);
+  }
+  .kd-bundle-item span { font-size: 11px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kd-bundle-item b { font-size: 11px; font-family: "JetBrains Mono", monospace; color: var(--accent); white-space: nowrap; }
+  .kd-bundle-note { font-size: 10px; color: var(--muted); line-height: 1.5; }
+
+  /* ── 고단가 상품 카드·간편결제 할인 팁 ───────────────────── */
+  .kd-cardtip {
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 12px; background: var(--surface);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .kd-cardtip-head { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .kd-cardtip-tag {
+    margin-left: auto; font-size: 10px; font-weight: 800; color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px; padding: 3px 8px; white-space: nowrap;
+  }
+  .kd-cardtip-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .kd-cardtip-list li { font-size: 11px; line-height: 1.45; color: var(--text); }
+  .kd-cardtip-list li b { font-weight: 800; }
+  .kd-cardtip-list li em { font-style: normal; color: var(--muted); }
+  .kd-cardtip-malls { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kd-cardtip-chip {
+    display: inline-flex; align-items: center; gap: 3px; text-decoration: none;
+    font-size: 10.5px; font-weight: 700; padding: 5px 9px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--text);
+  }
+  .kd-cardtip-chip svg { opacity: 0.6; }
+  .kd-cardtip-note { font-size: 10px; color: var(--muted); line-height: 1.5; }
+
   .footer-bar { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; text-align: center; }
   .btn-add {
     display: block;
@@ -5306,6 +5377,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <h3>장바구니</h3>
       <button class="modal-close" id="cartCloseBtn" type="button">닫기</button>
     </div>
+    <div id="cartBundle"></div>
     <div id="cartList"></div>
     <div class="cart-summary" id="cartSummary"></div>
   </div>
@@ -8740,6 +8812,200 @@ function renderNavBadges() {
   if (cb) { cb.textContent = cartN > 99 ? "99+" : String(cartN); cb.hidden = cartN === 0; }
 }
 
+// ── 장바구니 묶음배송 최저가 ─────────────────────────────────────
+// 같은 몰(쿠팡·네이버·G마켓·옥션·11번가·SSG·롯데온·교보·예스24·하이마트)에서
+// 여러 상품을 한 번에 사면 배송비가 1회만 나가는 점을 계산해 보여 줍니다.
+// 배송비를 모르는 상품은 기본 3,000원(국내 택배 기본요금)으로 계산하고, 화면에 '예상'임을 밝힙니다.
+const KD_SHIP_BASE_FEE = 3000;
+const KD_MALL_ALIASES = [
+  ["쿠팡", /쿠팡/],
+  ["네이버", /네이버/],
+  ["G마켓", /지마켓|g마켓|gmarket/i],
+  ["옥션", /옥션|auction/i],
+  ["11번가", /11번가|11st/i],
+  ["SSG", /ssg|쓱닷컴|이마트몰/i],
+  ["롯데온", /롯데온|lotteon|롯데마트|토이저러스/i],
+  ["교보문고", /교보/],
+  ["예스24", /예스\s*24|yes24/i],
+  ["하이마트", /하이마트/i]
+];
+function kdMallKey(name) {
+  const n = String(name || "");
+  for (const pair of KD_MALL_ALIASES) if (pair[1].test(n)) return pair[0];
+  return "";
+}
+// 판매처별 배송비(1건 기준). '무료'는 0원, 금액이 적힌 값은 그 금액,
+// 조건부 무료·미확인은 기본 3,000원으로 계산합니다.
+function kdShipFeeOf(mall) {
+  const d = parseDelivery(mall && mall.delivery);
+  if (!d.known || d.conditional) return KD_SHIP_BASE_FEE;
+  return Math.max(0, Number(d.fee) || 0);
+}
+// 이 상품을 가장 싸게 사는 총액(상품가+배송비). 상세 화면과 같이 호가 이상치는 빼고 봅니다.
+function kdCleanMalls(item) {
+  return filterOutlierMalls(Array.isArray(item && item.malls) ? item.malls : []);
+}
+function kdBestOf(item) {
+  const opts = kdCleanMalls(item).filter(m => m && Number(m.price) > 0);
+  let best = null;
+  opts.forEach(m => {
+    const t = Number(m.price) + kdShipFeeOf(m);
+    if (!best || t < best.total) best = { total: t, price: Number(m.price) };
+  });
+  const fallback = Number(item && item.now) || 0;
+  return best || { total: fallback, price: fallback };
+}
+function kdBestTotalOf(item) {
+  return kdBestOf(item).total;
+}
+function kdBundlePlans(items) {
+  const groups = new Map();
+  (Array.isArray(items) ? items : []).forEach(it => {
+    if (!it || !it.id) return;
+    kdCleanMalls(it).forEach(m => {
+      if (!m || !(Number(m.price) > 0)) return;
+      const key = kdMallKey(m.name);
+      if (!key) return;
+      const g = groups.get(key) || new Map();
+      const prev = g.get(it.id);
+      if (!prev || Number(m.price) < Number(prev.mall.price)) g.set(it.id, { item: it, mall: m, fee: kdShipFeeOf(m) });
+      groups.set(key, g);
+    });
+  });
+  const plans = [];
+  groups.forEach((g, key) => {
+    if (g.size < 2) return;
+    const rows = Array.from(g.values());
+    const prodSum = rows.reduce((s, r) => s + Number(r.mall.price || 0), 0);
+    const indivShip = rows.reduce((s, r) => s + r.fee, 0);
+    const bundleShip = Math.max.apply(null, rows.map(r => r.fee));
+    const bundleTotal = prodSum + bundleShip;
+    const indivTotal = rows.reduce((s, r) => s + kdBestTotalOf(r.item), 0);
+    const indivProd = rows.reduce((s, r) => s + kdBestOf(r.item).price, 0);
+    plans.push({
+      key: key,
+      rows: rows,
+      prodSum: prodSum,
+      indivShip: indivShip,
+      bundleShip: bundleShip,
+      bundleTotal: bundleTotal,
+      indivTotal: indivTotal,
+      indivProd: indivProd,
+      shipSave: indivShip - bundleShip,
+      net: bundleTotal - indivTotal // 음수면 묶음이 더 쌈
+    });
+  });
+  plans.sort((a, b) => a.net - b.net || b.rows.length - a.rows.length || a.bundleTotal - b.bundleTotal);
+  return plans;
+}
+function kdBundleHtml(items) {
+  const list = Array.isArray(items) ? items : [];
+  if (list.length < 2) return "";
+  const plans = kdBundlePlans(list);
+  if (!plans.length) {
+    return `<div class="kd-bundle">
+      <div class="kd-bundle-head"><span class="kd-bundle-ico">🚚</span><div class="kd-bundle-head-txt"><strong>묶음배송 최저가</strong><span>같은 몰에서 함께 담으면 배송비가 1회만 나가요</span></div></div>
+      <div class="kd-bundle-note">담은 ${list.length}개 상품의 판매처 정보가 아직 모자라 절감액은 계산하지 못했어요. 상품 상세에서 판매처를 한 번 열면 같은 몰 묶음 계산이 여기에 표시됩니다.</div>
+    </div>`;
+  }
+  // 총액이 가장 유리한 몰을 보여 주고(금액이 똑같은 몰은 한 번만), 배송비 절감액은 따로 계산해 함께 적습니다.
+  const win = [];
+  plans.forEach(p => { if (p.net < 0 && win.length < 2 && !win.some(w => w.net === p.net)) win.push(p); });
+  const shown = win.length ? win : plans.slice(0, 1);
+  const bestPlan = plans[0];
+  const optHtml = shown.map((p, i) => {
+    const badge = p.net < 0 ? `-${fmt(-p.net)}` : (p.net === 0 ? "개별 구매와 동일" : `+${fmt(p.net)}`);
+    const shipTxt = p.shipSave > 0
+      ? `배송비 ${fmt(p.indivShip)} → ${p.bundleShip > 0 ? fmt(p.bundleShip) : "0원"}`
+      : `배송비 ${p.bundleShip > 0 ? fmt(p.bundleShip) + " 1회" : "0원"}`;
+    const diff = p.prodSum - p.indivProd;
+    const sub = `${shipTxt} · 상품 ${fmt(p.prodSum)}${diff ? ` (개별 최저가 대비 ${diff > 0 ? "+" : "-"}${fmt(Math.abs(diff))})` : ""}`; 
+    const rowsHtml = p.rows.map(r =>
+      `<a class="kd-bundle-item" href="${esc(safeUrl(toAffiliateUrl(r.mall.name, r.mall.url)))}" data-track-product="${esc(r.item.title)}" data-track-mall="${esc(r.mall.name)}" data-cta="bundle_item" target="_blank" rel="noopener sponsored"><span>${esc(r.item.title)}</span><b>${fmt(r.mall.price)}</b></a>`
+    ).join("");
+    return `<div class="kd-bundle-opt">
+      <div class="kd-bundle-line">
+        <span class="kd-bundle-mall">${esc(p.key)}<small>${p.rows.length === list.length ? p.rows.length + "개 묶음" : p.rows.length + "/" + list.length + "개 묶음"}</small></span>
+        <span class="kd-bundle-save${p.net < 0 ? "" : " flat"}">${badge}</span>
+      </div>
+      <div class="kd-bundle-sub">${sub}</div>
+      <div class="kd-bundle-line" style="margin-top:6px;">
+        <button class="kd-bundle-more" type="button" onclick="kdBundleToggle(${i})">${p.rows.length}개 링크 보기 ▾</button>
+      </div>
+      <div class="kd-bundle-items" id="kdBundleItems${i}">${rowsHtml}</div>
+    </div>`;
+  }).join("");
+  const headNote = bestPlan.net < 0
+    ? `${bestPlan.key}에서 ${bestPlan.rows.length}개를 한 번에 사면 배송비 ${fmt(bestPlan.shipSave)}까지 아껴요`
+    : (bestPlan.shipSave > 0
+      ? `배송비는 최대 ${fmt(bestPlan.shipSave)} 아끼지만 상품가가 더 비싸요`
+      : "지금은 상품마다 가장 싼 몰이 달라, 묶어도 배송비 이득이 크지 않아요");
+  const footNote = bestPlan.net < 0
+    ? "배송비는 판매처 공개 정보 기준 예상치예요. 무료배송 기준·판매자별 정책에 따라 결제 전 금액이 달라질 수 있습니다."
+    : "같은 몰에서 한 번에 받으면 택배를 한 번만 받아 편해요. 배송비는 판매처 정책에 따라 달라질 수 있습니다.";
+  const others = plans.filter(p => shown.indexOf(p) < 0);
+  const otherTxt = others.length
+    ? (others.every(p => p.net === bestPlan.net)
+      ? `같은 조건으로 ${others.slice(0, 4).map(p => esc(p.key)).join(" · ")}에서도 살 수 있어요`
+      : `다른 몰: ${others.slice(0, 4).map(p => `${esc(p.key)}(${p.net < 0 ? "-" + fmt(-p.net) : "+" + fmt(p.net)})`).join(" · ")}`)
+    : "";
+  return `<div class="kd-bundle">
+    <div class="kd-bundle-head"><span class="kd-bundle-ico">🚚</span><div class="kd-bundle-head-txt"><strong>묶음배송 최저가</strong><span>${headNote}</span></div></div>
+    ${optHtml}
+    ${otherTxt ? `<div class="kd-bundle-sub">${otherTxt}</div>` : ""}
+    <div class="kd-bundle-note">${footNote}</div>
+  </div>`;
+}
+window.kdBundleToggle = function(i) {
+  const el = document.getElementById("kdBundleItems" + i);
+  if (!el) return;
+  const open = el.classList.toggle("open");
+  const opt = el.parentElement;
+  const btn = opt ? opt.querySelector(".kd-bundle-more") : null;
+  if (btn) btn.textContent = open ? "접기 ▴" : el.children.length + "개 링크 보기 ▾";
+};
+
+// ── 고단가 상품 카드·간편결제 할인 팁 (30만 원 이상) ─────────────
+const KD_CARD_TIP_MIN = 300000;
+const KD_CARD_TIP_HINTS = {
+  "쿠팡": "쿠페이머니 적립 + 제휴카드 청구할인",
+  "네이버": "네이버페이 포인트 적립",
+  "G마켓": "스마일페이·카드사 할인",
+  "옥션": "스마일페이·카드사 할인",
+  "11번가": "카드사 즉시·청구할인",
+  "SSG": "SSG머니·카드사 할인",
+  "롯데온": "롯데카드·L.POINT 적립",
+  "하이마트": "카드사 무이자·즉시할인",
+  "교보문고": "카드사 할인·포인트 적립",
+  "예스24": "카드사 할인·포인트 적립"
+};
+function kdCardTipHtml(it) {
+  const now = Number(it && it.now) || 0;
+  if (!it || now < KD_CARD_TIP_MIN) return "";
+  const malls = (Array.isArray(it.malls) && it.malls.length ? it.malls : getMallList(it))
+    .filter(m => m && m.url && kdMallKey(m.name));
+  const seen = new Set();
+  const chips = malls.filter(m => {
+    const k = kdMallKey(m.name);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, 4).map(m => {
+    const key = kdMallKey(m.name);
+    return `<a class="kd-cardtip-chip" href="${esc(safeUrl(toAffiliateUrl(m.name, m.url)))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(m.name)}" data-cta="cardtip_mall" target="_blank" rel="noopener sponsored" title="${esc(key + " · " + (KD_CARD_TIP_HINTS[key] || "카드 혜택 확인"))}">${esc(key)} ${fmt(m.price)} ${icon("arrowRight", 11)}</a>`;
+  }).join("");
+  return `<div class="kd-cardtip">
+    <div class="kd-cardtip-head"><span>💳</span><span>카드·간편결제 추가 할인 팁</span><span class="kd-cardtip-tag">30만 원 이상</span></div>
+    <ul class="kd-cardtip-list">
+      <li><b>카드사 즉시·청구할인</b> <em>결제창에서 자동 적용되는 경우가 많아요. 할인 전·후 금액을 꼭 비교하세요.</em></li>
+      <li><b>간편결제 적립</b> <em>쿠페이머니·네이버페이·토스페이 등 결제수단별 적립률이 달라요. 실적·한도 조건도 함께 확인하세요.</em></li>
+      <li><b>무이자 할부</b> <em>30만 원 이상은 카드사 6~12개월 무이자 행사가 자주 열립니다(대상 카드·기간 확인).</em></li>
+    </ul>
+    ${chips ? `<div class="kd-cardtip-malls">${chips}</div>` : ""}
+    <div class="kd-cardtip-note">혜택은 카드사·판매처·기간별로 달라지고 키덜트드롭이 할인액을 보장하지 않아요. 결제 전 결제창에서 최종 금액을 확인하세요.</div>
+  </div>`;
+}
+
 function cartItemsAll() {
   return allItems().filter(it => it && it.id && isInCart(it.id));
 }
@@ -8750,6 +9016,9 @@ function renderCartUI() {
   const total = cartItems.reduce((s, it) => s + (Number(it.now) || 0), 0);
   const origTotal = cartItems.reduce((s, it) => s + (Number(it.orig) || Number(it.now) || 0), 0);
   const save = Math.max(0, origTotal - total);
+
+  const bundleEl = document.getElementById("cartBundle");
+  if (bundleEl) bundleEl.innerHTML = kdBundleHtml(cartItems);
 
   const listEl = document.getElementById("cartList");
   if (listEl) {
@@ -9643,6 +9912,8 @@ window.openDetail = function (id) {
     </div>` : ""}
 
     ${makeTargetBox(it)}
+
+    ${kdCardTipHtml(it)}
 
     <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가</span><span>총액순</span></div>
     <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : `판매처 ${getMallList(it).length}곳`}</div>
