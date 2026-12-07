@@ -6517,7 +6517,7 @@ let usedDetailEntry = null;
 let USED_QUERY = ""; // 지금 화면에 보이는 자유 검색어(""). 카테고리 목록일 때는 빈 문자열
 
 function usedApiBase() {
-  return location.hostname.includes("vercel.app") || location.protocol === "file:" ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  return location.hostname.includes("vercel.app") || location.protocol === "file:" ? "" : "https://kidultdrop-kr.vercel.app";
 }
 
 function renderUsedBar() {
@@ -8009,7 +8009,7 @@ function loadAliOffers(it) {
   if (cached) { renderAliOffers(cached); return; }
 
   function apiFallback() {
-    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr.vercel.app";
     fetch(`${apiBase}/api/ali?q=${encodeURIComponent(title)}&cat=${encodeURIComponent(String(it.cat || ""))}&limit=3`)
       .then((r) => r.json())
       .then((data) => {
@@ -8158,7 +8158,7 @@ window.openDetail = function (id) {
       renderDetailMalls(cachedMalls, it);
       return;
     }
-    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr.vercel.app";
     fetch(`${apiBase}/api/detail?sku=${encodeURIComponent(sku)}`)
       .then(r => r.json())
       .then(data => {
@@ -8548,7 +8548,7 @@ function primeRefs(items, scope, quota) {
   REF_BUSY = true;
   REF_QUOTA.set(key, left - skus.length);
   skus.forEach(s => REF_TRIED.add(s));
-  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr.vercel.app";
   fetch(`${apiBase}/api/refs?skus=${skus.join(",")}`)
     .then(r => r.json())
     .then(data => {
@@ -10103,7 +10103,7 @@ async function loadHomeMix() {
   }
   LIVE_ITEMS = [];
   moreWrap.style.display = "none";
-  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr.vercel.app";
   const seen = new Set();
   const fetchSeed = async (k) => {
     try {
@@ -10164,7 +10164,7 @@ async function runLiveMultiSearch(queries, hint) {
   moreWrap.style.display = keep.length >= 15 ? "block" : "none";
   liveBusy = !keep.length;
   render();
-  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+  const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr.vercel.app";
   const seen = new Set();
   for (const x of LIVE_ITEMS) {
     if (x && x.id) seen.add(x.id);
@@ -10229,7 +10229,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
     render();
   }
   try {
-    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+    const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr.vercel.app";
     const pagesToFetch = page === 1 ? [1, 2] : [page];    if (page === 1) livePage = 2;
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
     for (const x of LIVE_ITEMS) if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
@@ -10328,7 +10328,7 @@ async function loadNextInfinite() {
   try {
     if (activeCat === "hot" && !document.getElementById("q").value.trim()) {
       homeMixPage++;
-      const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
+      const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr.vercel.app";
       const slice = homePrioritySeeds().concat(homeRestSeeds()).slice(0, 8);
       const seen = new Set(LIVE_ITEMS.map(x => x.id));
       await Promise.all(slice.map(async k => {
@@ -11533,7 +11533,7 @@ window.openLegalModal = function(kind) {
   }
 
   const isMiniApp = !location.hostname.includes("vercel.app") && !location.hostname.includes("github.io") && !/\.pages\.dev$/.test(location.hostname) && location.hostname !== "localhost";
-  const WEB_URL = "https://kidultdrop-kr-lake.vercel.app";
+  const WEB_URL = "https://kidultdrop-kr.vercel.app";
   const KD_MARK = '<svg viewBox="0 0 120 120" width="58" height="58" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#111111"/><g fill="none" stroke="#ffffff" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 38V82"/><path d="M52 38 33 60l19 22"/><path d="M58 38v44"/><path d="M58 38h4a22 22 0 0 1 0 44h-4"/></g><circle cx="95" cy="82" r="5.5" fill="#f04452"/></svg>';
 
   // 3초 간편로그인 셸: KD 로고 · 타이틀 · 카카오/구글 풀와이드 버튼
