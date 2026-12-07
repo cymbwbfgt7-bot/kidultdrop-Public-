@@ -156,7 +156,9 @@ async function fromEnuri(q, page) {
     .map((entry) => {
       const it = entry.item || {};
       const offers = it.offers || {};
-      const low = Number(offers.lowPrice) || 0;
+      // 대부분은 AggregateOffer(lowPrice/highPrice)지만, 단일 판매처 상품은 Offer.price 만 옵니다.
+      // (쿠지·한정판처럼 판매처가 한 곳인 결과가 통째로 사라지지 않게 price 를 함께 읽습니다.)
+      const low = Number(offers.lowPrice) || Number(offers.price) || 0;
       const rawHigh = Number(offers.highPrice) || low;
       // 최저가의 1.35배를 넘는 고점은 단종·웃돈 호가로 보고 버립니다.
       const high = rawHigh > low * 2.0 ? low : rawHigh;
