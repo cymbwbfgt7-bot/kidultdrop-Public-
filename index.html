@@ -10308,10 +10308,11 @@ function updateCardPrice(it) {
   if (!it || !it.id) return;
   const price = Number(it.now) || 0;
   const ship = shipPoint(it);
+  let changed = false;
   document.querySelectorAll(".card[data-item-id]").forEach(card => {
     if (card.dataset.itemId !== String(it.id)) return;
     const nowEl = card.querySelector(".card-price .now");
-    if (nowEl && price) nowEl.textContent = fmt(price);
+    if (nowEl && price && nowEl.textContent !== fmt(price)) { nowEl.textContent = fmt(price); changed = true; }
     const shipEl = card.querySelector(".card-ship");
     if (shipEl && !shipEl.classList.contains("hit")) {
       shipEl.textContent = ship.text;
@@ -10320,6 +10321,12 @@ function updateCardPrice(it) {
       else shipEl.setAttribute("aria-hidden", "true");
     }
   });
+  // 낮은가격·높은가격순에서 가격이 바뀌면 카드 순서가 어긋납니다 — 한 번 다시 정렬해 그립니다.
+  if (changed) {
+    const sortEl = document.getElementById("sort");
+    const sm = sortEl ? sortEl.value : "";
+    if ((sm === "low" || sm === "high") && typeof scheduleRender === "function") scheduleRender();
+  }
 }
 
 // 카드 위 작은 몰·브랜드 한 줄 (토스·네이버처럼 사진 아래 첫 줄)
