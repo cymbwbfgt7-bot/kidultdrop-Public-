@@ -8627,16 +8627,28 @@ function renderUsed() {
     list.innerHTML = usedSkeletonHtml();
     return;
   }
-  const arr = usedBaitAdjust(USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform));
-  const built = buildUsedGroups(arr);
-  let entries = built.groups.map(g => ({ group: g, rep: g.rep, _cmpN: new Set(g.items.map(x => x.platform)).size }));
-  for (const x of arr) if (!built.taken.has(x.id)) entries.push({ group: null, rep: x, _cmpN: 1 });
-  if (usedSortMode === "low") entries.sort((a, b) => a.rep.price - b.rep.price);
-  else if (usedSortMode === "high") entries.sort((a, b) => b.rep.price - a.rep.price);
-  else entries = diversifyEntries(entries);
-  for (const e of entries) e.deal = usedDealFor(e, arr);
-  let uidSeq = 0;
-  for (const e of entries) e.uid = "u" + (uidSeq++);
+  // 같은 데이터·같은 정렬이면 묶음·할인 계산 결과를 재사용합니다(수백 건을 매번 다시 묶지 않게).
+  const usedBuildKey = [usedPlatform, usedSortMode, activeCat, activeSub, activeSub3, USED_QUERY || "",
+    USED_ITEMS.length, (USED_ITEMS[0] && USED_ITEMS[0].id) || ""].join("|");
+  let entries;
+  const usedBuildCache = window.__usedBuildCache;
+  if (usedBuildCache && usedBuildCache.key === usedBuildKey) {
+    entries = usedBuildCache.entries;
+    window.__usedEntryCount = entries.length;
+  } else {
+    const arr = usedBaitAdjust(USED_ITEMS.filter(x => usedPlatform === "all" || x.platform === usedPlatform));
+    const built = buildUsedGroups(arr);
+    entries = built.groups.map(g => ({ group: g, rep: g.rep, _cmpN: new Set(g.items.map(x => x.platform)).size }));
+    for (const x of arr) if (!built.taken.has(x.id)) entries.push({ group: null, rep: x, _cmpN: 1 });
+    if (usedSortMode === "low") entries.sort((a, b) => a.rep.price - b.rep.price);
+    else if (usedSortMode === "high") entries.sort((a, b) => b.rep.price - a.rep.price);
+    else entries = diversifyEntries(entries);
+    for (const e of entries) e.deal = usedDealFor(e, arr);
+    let uidSeq = 0;
+    for (const e of entries) e.uid = "u" + (uidSeq++);
+    try { window.__usedBuildCache = { key: usedBuildKey, entries: entries }; } catch (eUC) {}
+    window.__usedEntryCount = entries.length;
+  }
   // 무한 스크롤 판단 기준: 플랫폼 필터까지 끝난 뒤 실제로 그릴 수 있는 매물 수
   window.__usedEntryCount = entries.length;
   if (metaEl) {
