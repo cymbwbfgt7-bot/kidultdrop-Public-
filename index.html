@@ -9736,6 +9736,18 @@ if ("IntersectionObserver" in window) {
   io.observe(document.getElementById("liveMoreWrap"));
 }
 
+// 베타(?beta=…)로 들어오고 지난번에 여성 모드를 켜 두었다면, 첫 로딩부터 그 큐레이션으로 시작합니다.
+(function initBetaMode() {
+  let params;
+  try { params = new URLSearchParams(location.search); } catch (e) { return; }
+  const raw = String(params.get("beta") || "").trim().toLowerCase();
+  if (!raw || raw === "0" || raw === "false" || raw === "off") return;
+  document.documentElement.setAttribute("data-beta", "1");
+  let saved = "male";
+  try { saved = localStorage.getItem("kd_mode") || "male"; } catch (e) {}
+  if (saved === "female" && window.kdSetFemaleMode) window.kdSetFemaleMode(true);
+})();
+
 hydrateIcons();
 renderTop3();
 render();
@@ -10195,10 +10207,8 @@ renderAlertUI();
     }
     wire();
 
-    // 지난번에 켜 둔 모드가 있으면 이어서
-    var saved = "male";
-    try { saved = localStorage.getItem("kd_mode") || "male"; } catch (e) {}
-    if (saved === "female" && window.kdSetFemaleMode) window.kdSetFemaleMode(true, { reload: true });
+    // 저장된 모드에 맞춰 토글 표시만 맞춥니다(첫 로딩은 이미 그 모드로 시작).
+    if (window.kdFemaleMode && window.kdFemaleMode() && window.kdSetFemaleMode) window.kdSetFemaleMode(true);
 
     // ?beta=map 으로 들어오면 지도를 바로 연다. (탭을 눌러 닫았다 다시 열 수도 있음)
     if (wantMap) setTimeout(openMap, 60);
