@@ -4041,6 +4041,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmap.open { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   /* 지도 탭에서는 상품 카테고리 줄(최저가·레고·컴퓨터…)도 숨겨 지도를 넓게 씁니다. */
   :root.map-mode .controls { display: none; }
+  /* 지도·캘린더는 서로 배타적입니다. 탭을 오갈 때 이전 화면이 아래에 붙어 스크롤되지 않게 이중 안전장치. */
+  html.map-mode #kdCal { display: none !important; }
+  html.cal-mode #kdMap { display: none !important; }
   /* 지도 탭에서는 상품 '더 보기'가 필요 없습니다. (매장 더 보기만 유지) */
   #kdMap.open ~ #liveMoreWrap { display: none !important; }
   .kdmap-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 0 10px; }
@@ -13046,6 +13049,11 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   function openMap() {
     var section = $("kdMap");
     if (!section) return;
+    // 캘린더 탭을 본 뒤 지도로 넘어오면 캘린더(#kdCal.open · cal-mode)가 아래에 붙어 같이 스크롤되던 버그가 있어,
+    // 지도에 들어올 때 캘린더를 무조건 닫습니다.
+    if (window.kdCalClose) window.kdCalClose();
+    try { document.documentElement.classList.remove("cal-mode"); } catch (eCalOff) {}
+    var calSec = $("kdCal"); if (calSec) calSec.classList.remove("open");
     window.__kdMapMode = true;
     try { document.documentElement.classList.add("map-mode"); } catch (e0) {}
     section.classList.add("open");
