@@ -113,6 +113,27 @@ function badgesFromTitle(title, base) {
   return Array.from(new Set(out));
 }
 
+// 캐릭터 검색어는 같은 작품의 다른 이름으로도 에누리를 한 번 더 조회해 결과를 넓힙니다.
+// (치이카와는 '하치와레·우사기·모몽가'로 상품명이 나뉘여 있어 한 번에 40건에서 끊깁니다.)
+const ENURI_ALIAS = [
+  [/치이카와|먼작귀|ちいかわ/i, "하치와레"],
+  [/젤리캣|jellycat/i, "jellycat"],
+  [/산리오/i, "헬로키티"],
+  [/포켓몬|피카츄/i, "피카츄"],
+  [/원피스/i, "루피"],
+  [/주술회전/i, "고죠"],
+  [/귀멸/i, "탄지로"],
+  [/하이큐/i, "히나타"]
+];
+function enuriQueries(q, cat) {
+  const list = [q];
+  if (cat === "doll" || cat === "gacha" || cat === "figure" || !cat) {
+    const hit = ENURI_ALIAS.find(([re]) => re.test(q));
+    if (hit && hit[1] !== q) list.push(hit[1]);
+  }
+  return list;
+}
+
 // 에누리 가격비교: schema.org ItemList(JSON-LD)
 async function fromEnuri(q, page) {
   const target = `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}&page=${page}`;
@@ -478,6 +499,13 @@ function isKnockoff(title) {
 }
 
 const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잠망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
+// 만화책 판별 — 제목에 이런 말이 있으면 만화·코믹스·단행본으로 봅니다.
+const BOOK_TITLE_RE = /만화|코믹|코믹스|단행본|전권|완결|웹툰|코믹\s*북|라이트\s*노벨|그래픽\s*노블|コミック|漫画|manga|comic|원작|애니메/i;
+// 만화 전문몰(중고만화·만화서점) — 제목에 '만화'가 없어도 만화책으로 인정합니다.
+const BOOK_COMIC_SOURCES = new Set(["comiczone", "ohayo79", "chbook", "bookland"]);
+// 만화책 탭에서 걸러 낼 일반 도서·학습서·전공서(제목 기준).
+const BOOK_NOISE_RE = /수험서|문제집|참고서|교과서|자격증|토익|토플|텝스|수능|논술|전공서|대학교재|논문|학위논문|비평|해설서|지도서|교사용/;
+const BOOK_INTENT_RE = /만화책|만화\s*책|코믹스|코믹\s*북|만화\s*단행본|단행본|전권|완결판|신장재편판|웹툰|라이트\s*노벨|그래픽\s*노블|コミック|漫画/i;
 // 여성 키덜트(가챠·쿠지·인형) 검색어는 캐릭터명 자체가 상품명이라 위 차단 목록에 걸립니다.
 // 앱은 모드별로 이미 한 번 더 거르므로(index.html FANDOM_BLOCK_RE), 서버에서는 이 검색만 예외로 둡니다.
 const FEM_QUERY_RE = /산리오|치이카와|먼작귀|몬치치|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|한교동|젤리캣|실바니안|인형|봉제|가챠|가샤|캡슐|쿠지|이치방|제일복권|키링|마스코트|아크릴\s*스탠드|디즈니|미피|커비|동물의\s*숲/i;
@@ -488,15 +516,17 @@ export default async function handler(req, res) {
 
   const q = cleanText(req.query?.q, 80);
   const page = intIn(req.query?.page, 1, 20, 1);
-  const cat = oneOf(String(req.query?.cat || ""), ["lego", "pc", "tablet", "tv", "game", "figure", "card", "decor", "gacha", "doll"], "");
+  const cat = oneOf(String(req.query?.cat || ""), ["lego", "pc", "tablet", "tv", "game", "figure", "card", "decor", "gacha", "doll", "book"], "");
   if (!q) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
 
   const explicitFigureWord = /피규어|넨도로이드|프라모델|건프라|핫토이|피그마|아트토이/.test(q);
   // 레고 탭에서는 명시적인 피규어 단어가 있을 때만 피규어 전문몰을 호출해 불필요한 요청을 줄입니다.
   // 카드(TCG) 탭은 원피스·포켓몬 카드게임을 취급하는 피규어몰까지 함께 조회해야 상품이 모입니다.
   const wantCardMall = cat === "card" || /포켓몬\s*카드|유희왕|원피스\s*카드|파니니|트레이딩\s*카드|\bTCG\b/i.test(q);
-  const wantFigureMall = cat === "figure" || (cat === "lego" ? explicitFigureWord : FIGURE_INTENT_RE.test(q));
-  const wantLegoMall = cat === "lego" || /레고|lego|브릭|brick|미니피규어|미피/i.test(q);
+  // 만화책 탭(cat=book)과 '만화책/코믹스/단행본' 검색만 서점·중고만화 전문몰을 부릅니다.
+  const wantBookMall = cat === "book" || (!cat && BOOK_INTENT_RE.test(q));
+  const wantFigureMall = cat !== "book" && (cat === "figure" || (cat === "lego" ? explicitFigureWord : FIGURE_INTENT_RE.test(q)));
+  const wantLegoMall = cat !== "book" && (cat === "lego" || /레고|lego|브릭|brick|미니피규어|미피/i.test(q));
   const keywords = figureKeywords(q, page);
   const legoKeywords = [q];
 
@@ -517,7 +547,22 @@ export default async function handler(req, res) {
     );
   };
 
-  add("enuri", () => fromEnuri(q, page));
+  add("enuri", async () => {
+    const list = enuriQueries(q, cat);
+    const settled = await Promise.allSettled(list.map((k) => fromEnuri(k, page)));
+    const out = [];
+    const seen = new Set();
+    for (const r of settled) {
+      if (r.status !== "fulfilled" || !Array.isArray(r.value)) continue;
+      for (const it of r.value) {
+        const key = String(it && it.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push(it);
+      }
+    }
+    return out;
+  });
   // 신규 전문몰 39곳(레고·피규어·다이캐스트·케이스·키보드·데스크·게임·카드) — 의도에 맞는 최대 8곳만 병렬 호출
   add("malls", () =>
     searchMalls({ q, cat, page }).then((r) => {
@@ -546,7 +591,9 @@ export default async function handler(req, res) {
 
   // 카드 탭은 카드 전문몰(TCG)을 앞세우고, 가챠·인형 탭은 쿠지·가챠·인형 전문몰을 앞세웁니다.
   const order =
-    cat === "card"
+    cat === "book"
+      ? ["malls", "enuri"]
+      : cat === "card"
       ? ["malls", "figurefarm", "gundamall", "figuremall", "figurebang", "enuri"]
       : cat === "gacha" || cat === "doll"
       ? ["malls", "enuri", "figurefarm", "gundamall", "figuremall", "figurebang"]
@@ -561,14 +608,59 @@ export default async function handler(req, res) {
 
   // 제목 기준 중복 제거 후, 전문몰 상품을 앞에 두어 작품별 피규어가 먼저 보이게 합니다.
   // 가챠·인형 탭에서는 산리오·치이카와 같은 캐릭터명이 정상 상품명이므로 팬덤 차단을 건너뜁니다.
-  const fandomBlocked = !(cat === "gacha" || cat === "doll" || FEM_QUERY_RE.test(q));
+  const fandomBlocked = !(cat === "gacha" || cat === "doll" || cat === "book" || FEM_QUERY_RE.test(q));
   const seen = new Set();
   const items = [];
+  const scored = [];
   for (const x of pooled) {
     const key = String(x.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
     if (!key || seen.has(key) || isKnockoff(x.title) || (fandomBlocked && FANDOM_BLOCK_RE.test(String(x.title || "")))) continue;
+    if (cat === "book") {
+      // 만화책 탭: 일반 도서·피규어가 섞이지 않게 만화·코믹스 신호가 있는 상품만 남깁니다.
+      const t = String(x.title || "");
+      let score = 0;
+      if (BOOK_TITLE_RE.test(t)) score += 3;
+      // 중고만화·만화 전문몰(코믹존·오하요79·청혜도서)은 제목에 '만화'가 없어도 만화책입니다.
+      if (x.source && BOOK_COMIC_SOURCES.has(x.source)) score += 2;
+      if (/(\d+)\s*권|vol\.?\s*\d+|\s\d{1,3}\s*$|시즌\s*\d/i.test(t)) score += 1;
+      if (BOOK_NOISE_RE.test(t)) score -= 4;
+      if (score <= 0) continue;
+      seen.add(key);
+      scored.push({ x, score });
+      continue;
+    }
     seen.add(key);
     items.push(x);
+  }
+  if (scored.length) {
+    // 만화·코믹스·전권 신호가 강한 상품을 앞에 두되, 같은 점수대에서는 판매처를 번갈아 놓아
+    // 한 몰(예: 오하요79) 상품이 화면을 독점하지 않게 합니다.
+    scored.sort((a, b) => b.score - a.score);
+    const groups = [];
+    for (const s of scored) {
+      const last = groups[groups.length - 1];
+      if (last && last.score === s.score) last.list.push(s.x);
+      else groups.push({ score: s.score, list: [s.x] });
+    }
+    for (const g of groups) {
+      const buckets = new Map();
+      for (const it of g.list) {
+        const k = it.source || "";
+        if (!buckets.has(k)) buckets.set(k, []);
+        buckets.get(k).push(it);
+      }
+      const lists = [...buckets.values()];
+      let added = true;
+      for (let round = 0; added; round++) {
+        added = false;
+        for (const l of lists) {
+          if (round < l.length) {
+            items.push(l[round]);
+            added = true;
+          }
+        }
+      }
+    }
   }
 
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");

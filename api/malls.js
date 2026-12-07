@@ -1,8 +1,10 @@
-// 신규 국내 전문몰 48곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
-// - 플랫폼 공통 파서 5종(고도몰·메이크샵·아임웹·퍼스트몰·영카트) + 특화 파서(팰콘샵·미르TCG)
+// 신규 국내 전문몰 70곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
+// - 플랫폼 공통 파서 5종(고도몰·메이크샵·아임웹·퍼스트몰·영카트) + 특화 파서(팰콘샵·미르TCG·알라딘·교보문고·청혜도서·쇼피파이)
 // - 2026-12-07 추가: 쿠지·가챠·인형 전문몰 9곳(와쿠루·애니웨이·헬로수미코·쿠루마루·테디아일랜드·
 //   토이트론·토이랜드·명품인형토탈샵·애니메이트) — 검증 기록 work/kujiprobe/REPORT.md
-// - 검색 의도에 맞는 관련 몰 최대 8곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 타임아웃 + 120초 캐시)
+// - 2026-12-07 2차: 만화책(알라딘·교보문고·코믹존·오하요79·청혜도서), 캐릭터 인형(매니어리틀·익명상점·덕질),
+//   보드게임(게임아카이브·보드게임즈·데블다이스), TCG(리안TCG) — 검증 기록 work/brickdrop/.scratch
+// - 검색 의도에 맞는 관련 몰 최대 12곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 타임아웃 + 120초 캐시)
 // - 상품 카드 목록 HTML만 파싱합니다. 상세 페이지는 부르지 않습니다.
 
 const UA =
@@ -88,8 +90,33 @@ export const MALLS = [
   { key: "gotoyland", label: "토이랜드", base: "http://gotoyland.co.kr", plat: "makeshop", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
   { key: "dollstore", label: "명품인형토탈샵", base: "https://www.dollstore.co.kr", plat: "makeshop_table", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
 
-  // ── 캐릭터 굿즈(애니메이트) ────────────────────────────────
-  { key: "animate", slow: 1, label: "애니메이트", base: "https://www.animate-onlineshop.co.kr", plat: "godo", group: "character", enc: "utf-8", tail: "캐릭터 굿즈", cat: "figure", min: 1000, resultsOnly: 1, secure: 1 }
+  // ── 캐릭터 굿즈(애니메이트·덕질) ───────────────────────────
+  { key: "animate", slow: 1, label: "애니메이트", base: "https://www.animate-onlineshop.co.kr", plat: "godo", group: "character", enc: "utf-8", tail: "캐릭터 굿즈", cat: "figure", min: 1000, resultsOnly: 1, secure: 1 },
+  // 2026-12-07 2차 발굴(고도몰): 굿즈·인형옷·응원 키트. 상품 카드가 서버 HTML에 그대로 있습니다.
+  { key: "duckzill", label: "덕질", base: "https://shop.duckzill.com", plat: "godo", group: "character", enc: "utf-8", tail: "캐릭터 굿즈", cat: "figure", min: 1000 },
+
+  // ── 인형·봉제(2차) ────────────────────────────────────────
+  // 매니어리틀(마블·스타워즈·산리오 봉제인형/키링, 아임웹), 익명상점(자체 캐릭터 인형/키링, 고도몰)
+  { key: "manyalittle", label: "매니어리틀", base: "https://manyalittle.co.kr", plat: "imweb", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
+  { key: "ikmyeong", label: "익명상점", base: "https://www.ikmyeongshop.com", plat: "godo", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
+
+  // ── 만화책·서점 (cat=book) ────────────────────────────────
+  // 회원 요청으로 신설한 '만화책' 탭용. 목록 HTML에 제목·가격·직링크가 그대로 있는 곳만 넣었습니다.
+  // 교보문고는 상품 이미지가 JS로 지연 로딩돼(서버 HTML에 URL 없음) 이미지 없이 카드만 만듭니다(noImg).
+  { key: "aladin", label: "알라딘", base: "https://www.aladin.co.kr", plat: "aladin", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
+  { key: "kyobo", slow: 1, timeout: 3600, label: "교보문고", base: "https://search.kyobobook.co.kr", plat: "kyobo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000, noImg: 1 },
+  { key: "comiczone", label: "코믹존", base: "https://comiczone.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
+  { key: "ohayo79", label: "오하요79", base: "https://www.ohayo79.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
+  { key: "chbook", label: "청혜도서", base: "https://chbook.kr", plat: "chbook", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
+  { key: "bookland", slow: 1, label: "만화북랜드", base: "https://www.booklandkorea.co.kr", plat: "bookland", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
+
+  // ── 보드게임 ──────────────────────────────────────────────
+  { key: "gamearc", label: "게임아카이브", base: "https://www.gamearc.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  { key: "boardgamez", label: "보드게임즈", base: "https://www.boardgamez.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+  { key: "devildice", label: "데블다이스", base: "https://www.devildice.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
+
+  // ── 트레이딩 카드(쇼피파이) ─────────────────────────────────
+  { key: "riantcg", slow: 1, label: "리안TCG", base: "https://riantcg.com", plat: "shopify", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "드래곤볼"] }
 ];
 
 const BY_KEY = new Map(MALLS.map((m) => [m.key, m]));
@@ -567,6 +594,165 @@ function parseMakeshopTable(html, base, asset) {
   return out;
 }
 
+// 알라딘 — 통합검색 결과(신간+중고). 제목 class="bo3", 판매가 class="ss_p2" > <em>15,300원</em>.
+function parseAladin(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /wproduct\.aspx\?ItemId=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (let k = 0; k < occ.length; k++) {
+    const { uid, i } = occ[k];
+    if (seen.has(uid)) continue;
+    seen.add(uid);
+    const win = html.slice(i, windowEnd(occ, k, 3200));
+    const t = win.match(/class=["']bo3["'][^>]*>([\s\S]{0,300}?)<\/a>/i);
+    const title = clean(t ? t[1] : "");
+    if (!title || title.length < 2) continue;
+    // 판매가(할인가)가 있으면 그 값을, 없으면 정가를 씁니다.
+    let price = 0;
+    const p = win.match(/class=["']ss_p2["'][^>]*>\s*<em>\s*([\d,]+)\s*원/i);
+    if (p) price = num(p[1]);
+    if (!price) price = priceOf(win);
+    if (!price) continue;
+    const img = imgBefore(html, i, i + 900, asset) || imgAfter(html, i, asset);
+    out.push({ uid, title, price, img, url: `https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=${uid}` });
+  }
+  return out;
+}
+
+// 교보문고 — 검색결과 <li class="prod_item">. 제목 id="cmdtName_<PID>", 판매가 class="price" > <span class="val">.
+// 상품 이미지는 JS 지연 로딩이라 서버 HTML에 URL이 없습니다(noImg 몰).
+function parseKyobo(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const starts = [];
+  const re = /<li class="prod_item"/g;
+  let m;
+  while ((m = re.exec(html))) starts.push(m.index);
+  for (let k = 0; k < starts.length; k++) {
+    const i = starts[k];
+    const win = html.slice(i, starts[k + 1] || Math.min(html.length, i + 12000));
+    const t = win.match(/id="cmdtName_(\w+)"[^>]*>([\s\S]{0,260}?)<\/span>/);
+    if (!t) continue;
+    const uid = t[1];
+    if (seen.has(uid)) continue;
+    const title = clean(t[2]);
+    if (!title || title.length < 2) continue;
+    const p = win.match(/class="price">\s*<span class="val">([\d,]+)<\/span>/);
+    let price = p ? num(p[1]) : 0;
+    if (!price) price = priceOf(win);
+    if (!price) continue;
+    seen.add(uid);
+    out.push({ uid, title, price, img: "", url: `https://product.kyobobook.co.kr/detail/${uid}` });
+  }
+  return out;
+}
+
+// 청혜도서(중고만화 전문, 영카트 구형 스킨) — 상품 링크는 shop/item.php?it_id=, 제목 div.sct_txt, 가격 div.sct_cost.
+function parseChbook(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /shop\/item\.php\?it_id=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (let k = 0; k < occ.length; k++) {
+    const { uid, i } = occ[k];
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, windowEnd(occ, k, 2600));
+    const t = win.match(/class=["']sct_txt["'][^>]*>[\s\S]{0,80}?<a[^>]*>([\s\S]{0,260}?)<\/a>/i);
+    const title = clean(t ? t[1] : "");
+    if (!title || title.length < 2) continue;
+    const p = win.match(/class=["']sct_cost["'][^>]*>([\s\S]{0,120}?)<\/div>/i);
+    const price = p ? priceOf(p[1]) : 0;
+    if (!price) continue;
+    const img = imgBefore(html, i, i + 400, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title, price, img, url: `https://chbook.kr/shop/item.php?it_id=${uid}` });
+  }
+  return out;
+}
+
+// 쇼피파이 — /products/{handle} 카드. 가격은 ₩190,000 표기.
+function parseShopify(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /href=["']([^"']*?\/products\/([^"'?#/]+)[^"']*)["']/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[2], i: m.index, href: m[1] });
+  for (let k = 0; k < occ.length; k++) {
+    const { uid, i, href } = occ[k];
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, k + 1 < occ.length ? Math.min(occ[k + 1].i, i + 6000) : Math.min(html.length, i + 6000));
+    let title = "";
+    for (const r of [
+      /class="resource-card__title[^"]*"[^>]*>([\s\S]{0,300}?)<\/p>/i,
+      /class="visually-hidden"[^>]*>\s*([^<>]{2,240}?)\s*<\/span>/i,
+      /class="[^"]*product-card__title[^"]*"[^>]*>([\s\S]{0,300}?)</i,
+      /alt="([^"]{2,200})"/i
+    ]) {
+      const t = win.match(r);
+      if (t) {
+        const c = clean(t[1]);
+        if (c.length > 2 && !BAD_TITLE.test(c)) {
+          title = c;
+          break;
+        }
+      }
+    }
+    if (!title) continue;
+    let price = 0;
+    const won = [...win.matchAll(/₩\s*([\d,]{3,})/g)].map((x) => num(x[1])).filter((v) => v >= 500);
+    if (won.length) price = won[0];
+    if (!price) {
+      const p = win.match(/"price"\s*:\s*"?(\d{4,})/);
+      if (p) price = num(p[1]) > 1000000 ? Math.round(num(p[1]) / 100) : num(p[1]);
+    }
+    if (!price) continue;
+    const img = imgBefore(html, i, i + 800, asset) || imgAfter(html, i, asset);
+    seen.add(uid);
+    out.push({ uid, title, price, img, url: absUrl(base, href) });
+  }
+  return out;
+}
+// 만화북랜드(중고만화, EZ몰) — 상세 링크 ./mall.php3?query=view&no=, 제목은 앵커 안쪽, 판매가는 '판매가 <FONT><B>6,000원'.
+function parseBookland(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const anchors = [];
+  const re = /<A\s+HREF=['"]\.\/mall\.php3\?query=view&no=(\d+)['"][^>]*>([\s\S]*?)<\/A>/gi;
+  let m;
+  while ((m = re.exec(html))) anchors.push({ uid: m[1], i: m.index, inner: m[2] });
+  for (let k = 0; k < anchors.length; k++) {
+    const { uid, i, inner } = anchors[k];
+    const title = clean(inner);
+    if (title.length < 2 || seen.has(uid)) continue;
+    const win = html.slice(i, k + 1 < anchors.length ? Math.min(anchors[k + 1].i, i + 6000) : Math.min(html.length, i + 6000));
+    const p = win.match(/판매가[\s\S]{0,300}?([\d,]{2,})\s*원/);
+    const price = p ? num(p[1]) : 0;
+    if (!price) continue;
+    // 상품 사진은 제목 앵커 앞쪽(upload/bookland/…)에 있습니다.
+    let img = "";
+    const seg = html.slice(Math.max(0, i - 3000), i);
+    const imgs = [...seg.matchAll(/<img[^>]+src=['"]([^'"]+)['"]/gi)];
+    for (let n = imgs.length - 1; n >= 0; n--) {
+      const u = normImg(asset, imgs[n][1]);
+      if (u && /upload\/bookland/.test(u)) {
+        img = u;
+        break;
+      }
+    }
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title, price, img, url: `${base}/blshop/ez/mall.php3?query=view&no=${uid}` });
+  }
+  return out;
+}
+
 const PARSERS = {
   godo: parseGodomall,
   makeshop: parseMakeshop,
@@ -577,7 +763,12 @@ const PARSERS = {
   next: parseNextCard,
   wakuru: parseWakuru,
   aniway: parseAniway,
-  makeshop_table: parseMakeshopTable
+  makeshop_table: parseMakeshopTable,
+  aladin: parseAladin,
+  kyobo: parseKyobo,
+  chbook: parseChbook,
+  bookland: parseBookland,
+  shopify: parseShopify
 };
 
 function searchUrl(mall, q) {
@@ -602,6 +793,16 @@ function searchUrl(mall, q) {
       return `${mall.base}/search?q=${e}`;
     case "aniway":
       return `${mall.base}/search?keyword=${e}`;
+    case "aladin":
+      return `${mall.base}/search/wsearchresult.aspx?SearchTarget=All&SearchWord=${e}`;
+    case "kyobo":
+      return `${mall.base}/search?keyword=${e}`;
+    case "chbook":
+      return `${mall.base}/shop/search.php?sca=it_name&q=${e}`;
+    case "bookland":
+      return `${mall.base}/blshop/ez/mall.php3?query=search&keyword=${e}`;
+    case "shopify":
+      return `${mall.base}/search?q=${e}&type=product`;
     default:
       return `${mall.base}/search?keyword=${e}`;
   }
@@ -656,12 +857,13 @@ function mallItem(mall, o) {
     id: `mn-${mall.key}-${o.uid}`,
     cat: mall.cat,
     sub: "",
+    // 카테고리 라벨에 업종 단어를 넣어 앱의 자동 분류(classifyLive)가 만화책·인형으로 인식하게 합니다.
     catLabel: `${mall.label} · ${mall.tail}`,
     code: String(o.uid).slice(-6),
     tag: "",
     badges: Array.from(new Set(badges)).slice(0, 2),
     title,
-    thumbUrl: o.img,
+    thumbUrl: o.img || "",
     release: mall.label,
     summary: `${mall.label} 실시간 판매가`,
     specs: [
@@ -691,8 +893,8 @@ async function fetchMall(mall, keyword) {
     const html = await fetchText(searchUrl(mall, keyword), timeoutMs, mall.enc);
     const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
     const items = raw
-      .filter((x) => x.title && x.price >= (mall.min || 0) && x.img)
-      .slice(0, 20)
+      .filter((x) => x.title && x.price >= (mall.min || 0) && (x.img || mall.noImg))
+      .slice(0, 40)
       .map((x) => mallItem(mall, mall.secure && /^http:\/\//.test(x.img) ? { ...x, img: x.img.replace(/^http:/, "https:") } : x));
     cacheSet(ck, items);
     return items;
@@ -717,7 +919,9 @@ const GROUPS = {
   card: MALLS.filter((m) => m.group === "card"),
   gacha: MALLS.filter((m) => m.group === "gacha"),
   doll: MALLS.filter((m) => m.group === "doll"),
-  character: MALLS.filter((m) => m.group === "character")
+  character: MALLS.filter((m) => m.group === "character"),
+  book: MALLS.filter((m) => m.group === "book"),
+  board: MALLS.filter((m) => m.group === "board")
 };
 
 const RE = {
@@ -735,7 +939,11 @@ const RE = {
   // 쿠지·가챠·인형은 "모르는 몰"이 아니라 여성 키덜트 탭의 주력 키워드입니다.
   gacha: /가챠|가샤|캡슐\s*토이|캡슐토이|쿠지|이치방|제일복권|랜덤\s*(?:피규어|박스)|블라인드\s*박스|뽑기/i,
   doll: /인형|봉제|누이|젤리캣|실바니안|치이카와|먼작귀|몬치치|산리오|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|한교동|커비|디즈니|미피|동물의\s*숲|마스코트|키링/i,
-  character: /굿즈|캐릭터|애니|아크릴|스탠드\s*피규어|넨도로이드/i
+  character: /굿즈|캐릭터|애니|아크릴|스탠드\s*피규어|넨도로이드/i,
+  // 만화책 탭 — 서적 키워드가 들어오면 서점 전문몰을 부릅니다.
+  book: /만화책|만화\s*책|만화|코믹스?|코믹\s*북|단행본|전권|완결판|신장재편판|웹툰|라이트\s*노벨|그래픽\s*노블|コミック|漫画|comic|manga/i,
+  // 보드게임 — 게임 탭/카드 탭에서 보드게임을 찾을 때만 보드게임 전문몰을 부릅니다.
+  board: /보드\s*게임|보드게임|카드\s*게임|카드게임|파티\s*게임|전략\s*게임|추리\s*게임|확장팩|보드엠|딕싯|스플렌더|카탄|젬블로/i
 };
 
 function groupOrder(q, cat) {
@@ -763,8 +971,21 @@ function groupOrder(q, cat) {
       push("doll");
       if (RE.character.test(t)) push("character");
       break;
+    case "book":
+      // 만화책 탭은 서점·중고만화 전문몰만 부릅니다(피규어·레고 몰 제외).
+      push("book");
+      break;
     case "card":
       push("card");
+      break;   
+    case "game":
+      // '보드게임'은 보드게임 전문몰만, 콘솔 타이틀은 게임몰만 부릅니다.
+      if (RE.board.test(t)) {
+        push("board");
+        if (/PS5|PS4|플스|플레이스테이션|닌텐도|스위치|XBOX|한글판|게임\s*타이틀/i.test(t)) push("game");
+      } else {
+        push("game");
+      }
       break;
     case "pc":
       if (RE.keyboard.test(t)) push("keyboard");
@@ -782,9 +1003,6 @@ function groupOrder(q, cat) {
       if (RE.keyboard.test(t)) push("keyboard");
       push("desk");
       break;
-    case "game":
-      push("game");
-      break;
     case "tablet":
     case "tv":
       break;
@@ -792,12 +1010,14 @@ function groupOrder(q, cat) {
       break;
   }
   // 앱에서 카테고리를 이미 고른 경우(레고·피규어·카드 등)에는 그 분야 몰만 부릅니다.
-  const fixedCat = ["lego", "figure", "card", "pc", "decor", "game", "gacha", "doll"].includes(cat);
+  const fixedCat = ["lego", "figure", "card", "pc", "decor", "game", "gacha", "doll", "book"].includes(cat);
   if (!fixedCat) {
     if (RE.card.test(t)) push("card");
     if (RE.lego.test(t)) push("lego");
     if (RE.gacha.test(t)) push("gacha");
     if (RE.doll.test(t)) push("doll");
+    if (RE.book.test(t)) push("book");
+    if (RE.board.test(t)) push("board");
     if (RE.case.test(t)) push("case");
     if (RE.keyboard.test(t)) push("keyboard");
     if (RE.desk.test(t)) push("desk");
@@ -827,17 +1047,19 @@ function orderCardMalls(q) {
   return list.sort((a, b) => score(b) - score(a));
 }
 
-// 그룹을 번갈아 뽑아 한쪽 분야에 몰리지 않게 최대 8곳을 고릅니다.
+// 그룹을 번갈아 뽑아 한쪽 분야에 몰리지 않게 최대 12곳을 고릅니다.
+// (2026-12-07: 8곳 → 12곳. 만화책·가챠·인형처럼 전문몰이 많은 분야에서 결과가 잘리지 않게 확장)
 export function selectMalls(q, cat) {
   const order = groupOrder(q, cat);
   if (!order.length) return [];
   const pools = order.map((g) => (g === "card" ? orderCardMalls(q) : (GROUPS[g] || []).slice()));
   const picked = [];
   const seen = new Set();
-  for (let round = 0; round < 8 && picked.length < 8; round++) {
+  const LIMIT = 12;
+  for (let round = 0; round < LIMIT && picked.length < LIMIT; round++) {
     let added = false;
     for (const pool of pools) {
-      if (picked.length >= 8) break;
+      if (picked.length >= LIMIT) break;
       const m = pool[round];
       if (!m || seen.has(m.key)) continue;
       seen.add(m.key);
@@ -867,10 +1089,18 @@ function mallKeyword(mall, q) {
   // 인형몰은 '산리오 인형' 같은 두 단어 검색을 거의 못 찾아 캐릭터명만 넘깁니다.
   else if (mall.group === "doll") t = t.replace(/봉제\s*인형|봉제|쿠션\s*인형|인형|굿즈/g, " ");
   else if (mall.group === "character") t = t.replace(/굿즈|캐릭터/g, " ");
+  else if (mall.group === "book") {
+    // 만화책몰은 '만화책/단행본/코믹스' 같은 분류어를 덜어내고 작품명만 넘깁니다.
+    // (알라딘·교보는 '만화 book'으로, 코믹존·오하요79·청혜도서는 '만화'로 물어야 상품이 나옵니다.)
+    t = t.replace(/만화\s*책|만화책|코믹\s*북|코믹북|코믹스|단행본|전권|완결판|신장편집판|웹툰|라이트\s*노벨|그래픽\s*노블|책|세트|전집/g, " ");
+    t = t.replace(/\s+/g, " ").trim();
+    if (t.length < 2) return mall.plat === "aladin" ? "만화 단행본" : "만화";
+  } else if (mall.group === "board") t = t.replace(/보드\s*게임|보드게임|카드\s*게임|카드게임|파티\s*게임/g, " ");
   t = t.replace(/\s+/g, " ").trim();
   return t.length >= 2 ? t : String(q || "").trim();
 }
 
+// 한 몰에 여러 키워드(작품명 + 캐릭터명·넨도로이드)를 동시에 던져 결과를 합칩니다.
 async function collectMallKeywords(mall, keywords) {
   const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
   const settled = await Promise.allSettled(list.map((kw) => fetchMall(mall, kw)));
@@ -888,6 +1118,30 @@ async function collectMallKeywords(mall, keywords) {
 }
 
 // ── 진입점 ──────────────────────────────────────────────────
+// 캐릭터 검색은 같은 작품의 다른 이름(하치와레·우사기·모몽가…)으로도 몰을 조회해 결과를 넓힙니다.
+// (치이카와 인형몰은 이름 별로 상품이 나뉘여 있어 한 키워드만 던지면 20건에서 끊깁니다.)
+const CHAR_ALIAS = [
+  [/치이카와|먼작귀|ちいかわ/i, ["하치와레", "우사기", "모몽가"]],
+  [/산리오/i, ["헬로키티", "시나모롤", "마이멜로디"]],
+  [/젤리캣|jellycat/i, ["jellycat"]],
+  [/포켓몬|피카츄/i, ["피카츄"]],
+  [/스누피|피너츠/i, ["스누피"]],
+  [/원피스/i, ["루피"]],
+  [/주술회전/i, ["고죠"]],
+  [/귀멸/i, ["탄지로"]],
+  [/프리렌/i, ["프리렌"]],
+  [/하이큐/i, ["히나타"]]
+];
+
+function aliasKeywords(mall, q) {
+  if (!["doll", "gacha", "character", "figure"].includes(mall.group)) return [];
+  const t = String(q || "");
+  const hit = CHAR_ALIAS.find(([re]) => re.test(t));
+  if (!hit) return [];
+  // 피규어몰은 몰 수가 많아 이름 확장을 하나로 줄입니다(요청 수·지연 관리).
+  return mall.group === "figure" ? hit[1].slice(0, 1) : hit[1].slice(0, 3);
+}
+
 // q: 사용자 검색어, cat: 앱의 활성 카테고리, page: 1일 때만 전문몰을 호출합니다.
 export async function searchMalls({ q, cat, page }) {
   const picked = selectMalls(q, cat);
@@ -897,11 +1151,17 @@ export async function searchMalls({ q, cat, page }) {
   // 1페이지에서만 전문몰을 호출합니다(2페이지부터는 같은 목록이라 중복 호출을 막습니다).
   if (page !== 1) return { items: [], sources };
 
-  const perMall = new Map(picked.map((m) => [m.key, mallKeyword(m, q)]));
+  const perMall = new Map(
+    picked.map((m) => {
+      const base = mallKeyword(m, q);
+      const keys = [base].concat(aliasKeywords(m, q).map((a) => mallKeyword(m, a)));
+      return [m.key, Array.from(new Set(keys.filter(Boolean))).slice(0, 4)];
+    })
+  );
   await Promise.allSettled(
     picked.map(async (mall) => {
       try {
-        const items = await collectMallKeywords(mall, [perMall.get(mall.key) || q]);
+        const items = await collectMallKeywords(mall, perMall.get(mall.key) || [q]);
         results[mall.key] = items;
         sources[mall.key] = { ok: true, count: items.length, mall: mall.label };
       } catch (err) {
