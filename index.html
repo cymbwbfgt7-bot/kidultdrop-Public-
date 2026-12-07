@@ -11467,6 +11467,20 @@ function render() {
       combined = head.concat(combined.filter(x => !hs.has(x.id)));
     }
   }
+  // 스크롤로 더 보는 중에는 이미 보이던 카드 순서를 그대로 두고, 새 상품은 아래에만 붙입니다.
+  // (가격·인기 점수가 뒤늦게 갱신되며 카드가 위아래로 튀거나 300장을 다시 그리던 문제 방지)
+  try {
+    const prevIds = (window.__kdPaint && window.__kdPaint.ids) || null;
+    if (prevIds && prevIds.length && (window.scrollY || 0) > 80 && !q && activeCat !== "fav") {
+      const ord = new Map();
+      prevIds.forEach((id, i) => ord.set(id, i));
+      const head = [];
+      const tail = [];
+      for (const x of combined) (ord.has(x.id) ? head : tail).push(x);
+      head.sort((a, b) => ord.get(a.id) - ord.get(b.id));
+      combined = head.concat(tail);
+    }
+  } catch (eOrd) {}
   filtered = combined;
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
