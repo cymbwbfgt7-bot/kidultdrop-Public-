@@ -2,7 +2,7 @@
  "updated_at": "2026-12-07",
  "source": "Kakao Local·Google Maps 장소 검색 + 수기 검수 + OSM 역지오코딩(주소 한글화)",
  "note": "전국 키덜트 오프라인 매장(가챠·피규어·쿠지·레고·게임·전자기기·카드). 영업시간·좌표는 지도 제공자 기준이라 방문 전 확인 권장.",
- "count": 1353,
+ "count": 1346,
  "stores": [
   {
    "id": "kd_b32572e78f",
@@ -668,25 +668,6 @@
    "url": "",
    "note": "코엑스몰 B1 대형 팝마트. 라부부·디무 등 인기 시리즈 재고가 자주 풀린다.",
    "desc": "코엑스몰 B1 대형 팝마트. 라부부·디무 등 인기 시리즈 재고가 자주 풀린다."
-  },
-  {
-   "id": "kd_7068886af0",
-   "name": "팝마트 코엑스몰점",
-   "region": "서울",
-   "area": "서울",
-   "zone": "강남·역삼",
-   "area_detail": "강남·역삼",
-   "cat": "figure",
-   "genre": "character",
-   "addr": "서울 강남구 영동대로 513",
-   "place": "B1층",
-   "hours": "월 11:00~21:00 · 화 11:00~21:00 · 수 11:00~21:00",
-   "tel": "02-6002-6601",
-   "lat": 37.512521,
-   "lng": 127.058819,
-   "url": "https://maps.google.com/?cid=10030442961553711348&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-   "note": "캐릭터·굿즈, 구글 평점 3.7",
-   "desc": "캐릭터·굿즈, 구글 평점 3.7"
   },
   {
    "id": "kd_35e096c5cb",
@@ -2494,25 +2475,6 @@
    "tel": "02-2153-0659"
   },
   {
-   "id": "kd_dfae4da61b",
-   "name": "레고스토어 명동",
-   "region": "서울",
-   "area": "서울",
-   "zone": "명동·을지로",
-   "area_detail": "명동·을지로",
-   "cat": "lego",
-   "genre": "lego",
-   "addr": "서울 중구 남대문로 81",
-   "place": "",
-   "hours": "",
-   "tel": "",
-   "lat": 37.564547,
-   "lng": 126.981663,
-   "url": "https://maps.google.com/?cid=17068597690372627832&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-   "note": "레고·브릭 전문, 구글 평점 5",
-   "desc": "레고·브릭 전문, 구글 평점 5"
-  },
-  {
    "id": "lego-myeongdong",
    "name": "레고스토어 명동 롯데 영플라자",
    "region": "서울",
@@ -4242,25 +4204,6 @@
    "desc": "더현대 서울 5층 레고 공식 매장. 체험형 전시와 아이콘 라인이 강하다."
   },
   {
-   "id": "kd_8e52d4366e",
-   "name": "레고스토어 여의도",
-   "region": "서울",
-   "area": "서울",
-   "zone": "영등포·여의도",
-   "area_detail": "영등포·여의도",
-   "cat": "lego",
-   "genre": "lego",
-   "addr": "서울 영등포구 여의대로 108",
-   "place": "",
-   "hours": "",
-   "tel": "",
-   "lat": 37.525456,
-   "lng": 126.928307,
-   "url": "https://maps.google.com/?cid=7282767349834714138&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-   "note": "레고·브릭 전문, 구글 평점 4.8",
-   "desc": "레고·브릭 전문, 구글 평점 4.8"
-  },
-  {
    "id": "lego-yeongdeungpo",
    "name": "레고스토어 영등포 타임스퀘어",
    "region": "서울",
@@ -4601,25 +4544,6 @@
    "url": "",
    "note": "국내 최대 규모 레고 공식 스토어. 스타워즈·테크닉 신제품과 한정판이 먼저 풀리고 픽어브릭·미니피규어 교환 코너도 있다.",
    "desc": "국내 최대 규모 레고 공식 스토어. 스타워즈·테크닉 신제품과 한정판이 먼저 풀리고 픽어브릭·미니피규어 교환 코너도 있다."
-  },
-  {
-   "id": "kd_c939878b08",
-   "name": "레고스토어 아이파크몰 용산",
-   "region": "서울",
-   "area": "서울",
-   "zone": "용산",
-   "area_detail": "용산",
-   "cat": "lego",
-   "genre": "lego",
-   "addr": "서울 용산구 한강대로23길 55",
-   "place": "6층",
-   "hours": "월 10:30~20:30 · 화 10:30~20:30 · 수 10:30~20:30",
-   "tel": "02-2012-1501",
-   "lat": 37.528939,
-   "lng": 126.964502,
-   "url": "https://maps.google.com/?cid=1774666465849728809&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-   "note": "레고·브릭 전문, 구글 평점 4.9",
-   "desc": "레고·브릭 전문, 구글 평점 4.9"
   },
   {
    "id": "kd_aad7a8bc94",
@@ -6406,25 +6330,6 @@
    "desc": "가챠·캡슐토이",
    "area_detail": "홍대·연남·합정",
    "tel": ""
-  },
-  {
-   "id": "kd_623ce1e384",
-   "name": "가챠오션 홍대",
-   "region": "서울",
-   "area": "서울",
-   "zone": "홍대·연남·합정",
-   "area_detail": "홍대·연남·합정",
-   "cat": "gacha",
-   "genre": "gacha",
-   "addr": "서울 마포구 어울마당로 134",
-   "place": "3층",
-   "hours": "매일 10:00~00:00",
-   "tel": "010-4953-6352",
-   "lat": 37.555923,
-   "lng": 126.924846,
-   "url": "https://maps.google.com/?cid=9698085799614258186&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-   "note": "가챠·캡슐토이, 구글 평점 3",
-   "desc": "가챠·캡슐토이, 구글 평점 3"
   },
   {
    "id": "kd_71432327a0",
@@ -16421,25 +16326,6 @@
    "desc": "유희왕·원피스 공인 매장. 양정역 근처에서 대회가 자주 열린다."
   },
   {
-   "id": "kd_4ba4eb1c23",
-   "name": "가챠샵",
-   "region": "부산",
-   "area": "부산",
-   "zone": "서면·부전",
-   "cat": "gacha",
-   "genre": "gacha",
-   "addr": "부산 부산진구 중앙대로702번길 23",
-   "place": "",
-   "hours": "",
-   "lat": 35.155434,
-   "lng": 129.060504,
-   "url": "https://maps.google.com/?cid=14252016229128327981&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-   "note": "가챠·캡슐토이, 구글 평점 5",
-   "desc": "가챠·캡슐토이, 구글 평점 5",
-   "area_detail": "서면·부전",
-   "tel": ""
-  },
-  {
    "id": "kd_31065cf47b",
    "name": "가챠오션 서면점",
    "region": "부산",
@@ -24950,25 +24836,6 @@
    "url": "https://maps.google.com/?cid=8298769041304834609&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
    "note": "게임·보드게임, 구글 평점 3.2",
    "desc": "게임·보드게임, 구글 평점 3.2"
-  },
-  {
-   "id": "kd_5e4e5bfa3f",
-   "name": "몬스터보드게임카페 창원상남점",
-   "region": "경남",
-   "area": "경남",
-   "zone": "창원",
-   "area_detail": "창원",
-   "cat": "game",
-   "genre": "game",
-   "addr": "경남 창원시 성산구 마디미로9번길",
-   "place": "3 층",
-   "hours": "",
-   "tel": "",
-   "lat": 35.223342,
-   "lng": 128.685594,
-   "url": "https://maps.google.com/?cid=24430720118684978&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-   "note": "게임·보드게임",
-   "desc": "게임·보드게임"
   },
   {
    "id": "kd_7f3b8bb0f3",
