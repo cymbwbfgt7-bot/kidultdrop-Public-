@@ -3599,7 +3599,18 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   #list .card.used-card, #list .card.ad-card { box-shadow: none; border: none; background: transparent; }
   #list .used-card .card-img, #list .ad-card .card-img,
   :root[data-theme="light"] #list .used-card .card-img, :root[data-theme="light"] #list .ad-card .card-img { border-radius: 14px; background: var(--kd-tile); }
-  #list .used-card .card-img > img, #list .ad-card .card-img > img { background: transparent; object-fit: contain; padding: 6%; border-radius: 14px; }
+  /* 일반 상품 카드와 동일하게 정사각형을 꽉 채웁니다(contain+여백 → cover+0). */
+  #list .used-card .card-img > img, #list .ad-card .card-img > img {
+    box-sizing: border-box;
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center;
+    padding: 0;
+    display: block;
+    background: transparent;
+    border-radius: 14px;
+  }
+  :root[data-theme="dark"] #list .used-card .card-img > img,
+  :root[data-theme="dark"] #list .ad-card .card-img > img { filter: brightness(0.94); }
   #list .used-card .card-body, #list .ad-card .card-body { padding: 9px 2px 2px; }
   #list .used-card .used-title, #list .ad-card .card-title { font-size: 13px; font-weight: 500; color: var(--kd-ink); }
 
