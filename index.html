@@ -11061,8 +11061,9 @@ function render() {
     // 여성 모드: TV·PC부품·스포츠 카드·생필품 노이즈와 남성 취향 라인은 목록에서 빼고
     // 캐릭터·포켓몬·보태니컬·디즈니 쪽만 남깁니다('컴퓨터' 탭은 예외).
     if (!isFavView && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
-    if (activeCat === "book" && !isBookItem(it)) return false;
-    if (activeCat === "lego" && !isLegoTitle(it.title)) return false;
+    // 카테고리 탭에서만 거르고, 직접 검색어를 넣었을 때는 그대로 보여 줍니다.
+    if (!q && activeCat === "book" && !isBookItem(it)) return false;
+    if (!q && activeCat === "lego" && !isLegoTitle(it.title)) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
@@ -11080,8 +11081,8 @@ function render() {
     const liveList = LIVE_ITEMS.filter(it => {
       if (isJunkAccessory(it)) return false;
       if (FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
-      if (activeCat === "book" && !isBookItem(it)) return false;
-      if (activeCat === "lego" && !isLegoTitle(it.title)) return false;
+      if (!qRaw && activeCat === "book" && !isBookItem(it)) return false;
+      if (!qRaw && activeCat === "lego" && !isLegoTitle(it.title)) return false;
       // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
       if (activeCat === "card" && CARD_ACC_NOISE_RE.test(String(it.title || ""))) return false;
       if (activeCat === "card" && CARD_NOISE_RE.test(String(it.title || "")) && !CARD_ACC_OK_RE.test(String(it.title || ""))) return false;
