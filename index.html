@@ -8617,6 +8617,8 @@ window.kdSetFemaleMode = function (on, opts) {
     document.querySelectorAll(".chips .chip").forEach(function (c) { c.classList.toggle("active", c.dataset.cat === "hot"); });
     try { applyCatUI(); renderSubchips(); } catch (e2) {}
   }
+  var qPh = document.getElementById("q");
+  if (qPh && !usedMode) qPh.placeholder = FEMALE_MODE ? "산리오 · 가챠 · 인형 최저가 검색" : "레고 · 컴퓨터 · 피규어 최저가 검색";
   const btn = document.getElementById("femToggle");
   if (btn) {
     btn.classList.toggle("on", FEMALE_MODE);
@@ -8903,7 +8905,8 @@ function applyCatUI() {
   const favHead = document.getElementById("favHead");
   if (favHead) favHead.hidden = !isFav;
   const qEl = document.getElementById("q");
-  if (qEl) qEl.placeholder = isUsed ? "당근 · 중고나라 · 번개장터 중고 최저가 검색" : "레고 · 컴퓨터 · 피규어 최저가 검색";
+  if (qEl) qEl.placeholder = isUsed ? "당근 · 중고나라 · 번개장터 중고 최저가 검색"
+    : (FEMALE_MODE ? "산리오 · 가챠 · 인형 최저가 검색" : "레고 · 컴퓨터 · 피규어 최저가 검색");
   const cmpBar = document.getElementById("usedCmpBar");
   if (cmpBar && !isUsed) cmpBar.hidden = true;
   const cmpDock = document.getElementById("cmpDock");
