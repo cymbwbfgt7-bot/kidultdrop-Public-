@@ -13481,10 +13481,12 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (!map || !isDark()) return 0;
     if (map.getLayer("kd_subway_line") && map.getLayer("kd_station_label")) return 0;
     var n = 0;
-    var add = function (layer) {
+    // before: 그 레이어 '앞'(아래)에 넣습니다. MapLibre는 스타일 배열의 앞쪽 심볼에 배치 우선권을 주므로,
+    // 역명은 도로명(highway_name_*)보다 먼저 배치되게 넣어야 이름이 잘리지 않습니다.
+    var add = function (layer, before) {
       try {
         if (map.getLayer(layer.id)) return;
-        map.addLayer(layer);
+        map.addLayer(layer, before && map.getLayer(before) ? before : undefined);
         n++;
       } catch (e) {}
     };
@@ -13536,6 +13538,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       }
     });
     // 3) 역 이름 — z12부터 주요역(rank≤2), z14부터 모든 역
+    var labelBefore = map.getLayer("highway_name_other") ? "highway_name_other" : undefined;
     add({
       id: "kd_station_label_major",
       type: "symbol",
@@ -13561,7 +13564,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         "text-halo-width": 1.7,
         "text-halo-blur": 0.4
       }
-    });
+    }, labelBefore);
     add({
       id: "kd_station_label",
       type: "symbol",
@@ -13586,7 +13589,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         "text-halo-width": 1.7,
         "text-halo-blur": 0.4
       }
-    });
+    }, labelBefore);
     return n;
   }
 
