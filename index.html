@@ -11064,7 +11064,12 @@ renderAlertUI();
     renderList();
     drawMarkers(true);
   }
-  window.kdMapSearch = mapSearch;
+  // 입력할 때마다 722곳 목록·핀을 다시 그리면 버벅이므로 140ms 디바운스로 묶습니다.
+  var mapSearchTimer = null;
+  window.kdMapSearch = function (v) {
+    if (mapSearchTimer) clearTimeout(mapSearchTimer);
+    mapSearchTimer = setTimeout(function () { mapSearchTimer = null; mapSearch(v); }, 140);
+  };
 
   function openMap() {
     var section = $("kdMap");
