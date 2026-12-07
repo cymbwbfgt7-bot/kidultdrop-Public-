@@ -455,6 +455,8 @@ export default async function handler(req, res) {
     { key: "joongna", run: () => fromJoongna(q) },
     { key: "bunjang", run: () => fromBunjang(q) }
   ];
+  // 당근을 기다리는 동안 나머지 두 곳도 동시에 받아 둡니다(냉간 응답 시간 단축).
+  const jobsPromise = Promise.allSettled(jobs.map((j) => j.run()));
 
   // 당근: 마지막 정상 결과를 먼저 쓰고, 오래됐으면 뒤에서 갱신합니다.
   const dgHit = await dgGet(q);
@@ -489,7 +491,7 @@ export default async function handler(req, res) {
     }
   }
 
-  const settled = await Promise.allSettled(jobs.map((j) => j.run()));
+  const settled = await jobsPromise;
 
   const items = [];
   const platforms = {};
