@@ -10247,16 +10247,43 @@ renderAlertUI();
     return out;
   }
 
+  // 시·도 칩은 매장이 많은 순(선택된 장르 기준), ‘전체’는 항상 맨 앞.
+  function regionOrder() {
+    var counts = {};
+    STORES.forEach(function (s) {
+      if (!catMatch(s, state.cat)) return;
+      counts[s.area] = (counts[s.area] || 0) + 1;
+    });
+    return REGIONS.filter(function (n) { return n !== "전체"; }).sort(function (a, b) {
+      var d = (counts[b] || 0) - (counts[a] || 0);
+      return d !== 0 ? d : REGIONS.indexOf(a) - REGIONS.indexOf(b);
+    });
+  }
+
+  // 세부 동네 칩도 해당 시·도(및 장르) 안에서 매장이 많은 순으로 내림차순.
+  function zoneOrder(area) {
+    var counts = {};
+    STORES.forEach(function (s) {
+      if (area !== "전체" && s.area !== area) return;
+      if (!catMatch(s, state.cat)) return;
+      var z = s.zone || s.area;
+      counts[z] = (counts[z] || 0) + 1;
+    });
+    return zonesFor(area).slice().sort(function (a, b) {
+      return (counts[b] || 0) - (counts[a] || 0);
+    });
+  }
+
   function renderFilters() {
     var r = $("kdMapRegions");
     if (r) {
-      r.innerHTML = REGIONS.map(function (name) {
+      r.innerHTML = ["전체"].concat(regionOrder()).map(function (name) {
         return '<button type="button" class="kdmap-f' + (state.region === name ? " on" : "") + '" data-region="' + esc(name) + '">' + esc(name) + "</button>";
       }).join("");
     }
     var z = $("kdMapZones");
     if (z) {
-      var zones = state.region === "전체" ? [] : zonesFor(state.region);
+      var zones = state.region === "전체" ? [] : zoneOrder(state.region);
       if (zones.length > 1) {
         z.hidden = false;
         z.innerHTML = ["전체"].concat(zones).map(function (name) {
