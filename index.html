@@ -11262,8 +11262,21 @@ function render() {
   const isFavView = activeCat === "fav";
   // 검색어를 직접 넣은 경우에는 카테고리·하위 탭에 묶지 않고 전체에서 찾습니다.
   // (레고 탭에서 'AULA F87'을 찾으면 0건이 되던 문제)
+  // 같은 화면·같은 데이터면 필터·정렬 결과를 재사용합니다(20개 붙일 때마다 1,700개를 다시 거르지 않게).
+  const kdFCacheKey = [activeCat, activeSub, activeSub3, sortMode,
+    String((document.getElementById("q") || {}).value || "").trim(),
+    FEMALE_MODE ? 1 : 0, LIVE_ITEMS.length, ITEMS.length,
+    (LIVE_ITEMS[0] && LIVE_ITEMS[0].id) || "", countLocal("kd_fav_"),
+    activeMinBudget, activeMaxBudget].join("|");
+  const kdFCache = window.__kdFilteredCache;
+  let filtered = null;
+  let hotCnt = 0;
+  if (kdFCache && kdFCache.key === kdFCacheKey && kdFCache.list && !usedMode) {
+    filtered = kdFCache.list;
+    hotCnt = kdFCache.hot || 0;
+  } else {
   const searchAll = !!q && (activeCat === "all" || activeCat === "hot");
-  let filtered = pool.filter(it => {
+  filtered = pool.filter(it => {
     if (!it || !it.id) return false;
     const now = Number(it.now) || 0;
     if (activeCat === "fav" && !isFaved(it.id)) return false;
@@ -11289,7 +11302,7 @@ function render() {
   });
 
   const popScore = popRank;
-  const hotCnt = filtered.filter(x => x.hot).length;
+  hotCnt = filtered.filter(x => x.hot).length;
   let combined = [...filtered];
   if (activeCat !== "fav") {
     const qRaw = (document.getElementById("q").value || "").trim().toLowerCase();
@@ -11482,6 +11495,8 @@ function render() {
     }
   } catch (eOrd) {}
   filtered = combined;
+  try { window.__kdFilteredCache = { key: kdFCacheKey, list: filtered, hot: hotCnt }; } catch (eC) {}
+  }
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
   const metaEl = document.getElementById("listMetaText");
