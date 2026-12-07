@@ -8633,6 +8633,8 @@ function renderUsed() {
   for (const e of entries) e.deal = usedDealFor(e, arr);
   let uidSeq = 0;
   for (const e of entries) e.uid = "u" + (uidSeq++);
+  // 무한 스크롤 판단 기준: 플랫폼 필터까지 끝난 뒤 실제로 그릴 수 있는 매물 수
+  window.__usedEntryCount = entries.length;
   if (metaEl) {
     const scope = USED_PLATFORMS[usedPlatform] ? USED_PLATFORMS[usedPlatform].full : "3사";
     if (USED_LOADING) {
@@ -14210,12 +14212,18 @@ async function kdLoadMoreCategory() {
 }
 // 중고 탭에서 '상품 더 보기': 아직 안 쓴 검색어로 3사 매물을 더 받아 아래에 붙입니다.
 async function kdLoadMoreUsed() {
-  if (usedMoreBusy) return;
+  if (usedMoreBusy) return 0;
+  // 검색어로 찾는 중에는 카테고리용 잡다한 검색어 풀을 돌리지 않습니다
+  // (검색 결과에 관계없는 매물이 섞이는 문제). 같은 검색의 3사 매물을 이미 다 보여 준 상태면 그대로 끝냅니다.
+  if (USED_QUERY) return 0;
   usedMoreBusy = true;
+  let addedTotal = 0;
   try {
     const pool = (FEMALE_MODE ? FEMALE_USED_QUERIES : USED_EXTRA_QUERIES).slice();
     const have = new Set(USED_ITEMS.map(x => x.platform + "|" + (x.id || x.url || x.title)));
-    for (let i = 0; i < pool.length; i++) {
+    // 한 번에 너무 많이(10개 검색어) 돌리면 다음 스크롤이 오래 기다리므로 3개씩만 시도합니다.
+    const tries = Math.min(3, pool.length);
+    for (let i = 0; i < tries; i++) {
       const q = pool[(usedMorePage + i) % pool.length];
       usedMorePage++;
       try {
@@ -14226,16 +14234,29 @@ async function kdLoadMoreUsed() {
         let added = 0;
         for (const x of rows) {
           if (!x || !x.title || !(Number(x.price) > 0)) continue;
+          // 지금 보고 있는 카테고리·소분류에 맞는 매물만 붙입니다(엉뚱한 카테고리 유입 차단).
+          try { if (!usedTitleMatch(x.title)) continue; } catch (eTM) {}
           const k = String(x.platform || "") + "|" + (x.id || x.url || x.title);
           if (have.has(k)) continue;
           have.add(k);
           USED_ITEMS.push(Object.assign({}, x, { price: Number(x.price) || 0 }));
           added++;
         }
-        if (added) { renderUsed(); break; }
+        if (added) { addedTotal += added; renderUsed(); break; }
       } catch (e) {}
     }
   } finally { usedMoreBusy = false; }
+  return addedTotal;
+}
+// 중고 목록의 무한 스크롤 기준: 플랫폼 필터까지 끝난 뒤 실제로 그릴 수 있는 매물 수
+function kdUsedTotal() { return Number(window.__usedEntryCount) || 0; }
+function kdUsedShown() { return Math.min(kdUsedTotal(), displayLimit); }
+// 버퍼가 바닥나기 전에 다음 매물을 조용히 채워 둡니다(스크롤이 끊기지 않게).
+let usedPrefetching = false;
+async function kdPrefetchUsedMore() {
+  if (usedPrefetching || usedMoreBusy || USED_QUERY) return;
+  usedPrefetching = true;
+  try { await kdLoadMoreUsed(); } catch (e) {} finally { usedPrefetching = false; }
 }
 // ── 무한 스크롤 ──────────────────────────────────────────────
 // '상품 더 보기' 버튼 없이, 목록 하단 센티널이 화면 500px 앞에 닿으면
@@ -14271,15 +14292,33 @@ async function loadNextInfinite() {
   const feedKey = kdFeedKey();
   if (KD_END_KEY === feedKey) return; // 이미 끝까지 봤습니다 — 아래 푸터만 남깁니다.
   if (usedMode) {
-    const usedBefore = USED_ITEMS.length;
+    loadingMore = true; // IO가 여러 번 들어와도 한 번만 처리합니다.
+    try {
+    // 지금 그려 둔(플랫폼 필터까지 통과한) 매물 수를 기준으로 판단합니다.
+    // USED_ITEMS 전체 길이가 아니라 '화면에 보여 준 매물'이 남았는지가 기준입니다.
+    const shownBefore = kdUsedShown();
+    const totalBefore = kdUsedTotal();
     displayLimit += 20;
     renderUsed();
-    if (USED_ITEMS.length <= displayLimit) {
-      kdMoreNote("중고 매물을 더 불러오고 있어요…", "spin");
-      await kdLoadMoreUsed();
+    const shownAfter = kdUsedShown();
+    const totalAfter = kdUsedTotal();
+    // 아직 화면에 안 보여 준 매물이 남아 있었다 → 방금 20개를 더 그렸으니 실패가 아닙니다.
+    if (shownAfter > shownBefore) {
+      kdMoreNote("", 0);
+      // 버퍼가 거의 바닥이면 다음 스크롤이 즉시 이어지도록 뒤에서 미리 받아 둡니다.
+      if (totalAfter > 0 && totalAfter - shownAfter <= 8) kdPrefetchUsedMore();
+      return;
     }
-    if (USED_ITEMS.length > usedBefore) { kdMoreNote("", 0); renderUsed(); }
-    else { KD_END_KEY = feedKey; kdMoreNote("마지막 매물까지 다 봤어요", 0); renderUsed(); }
+    // 보여 준 매물을 다 그렸는데도 다음이 필요합니다 → 백그라운드에서 더 받아 옵니다.
+    kdMoreNote("중고 매물을 더 불러오고 있어요…", "spin");
+    const fetched = await kdLoadMoreUsed();
+    kdMoreNote("", 0);
+    renderUsed();
+    if (fetched > 0 || kdUsedShown() > shownAfter) return;
+    KD_END_KEY = feedKey;
+    kdMoreNote("마지막 매물까지 다 봤어요", 0);
+    renderUsed();
+    } finally { loadingMore = false; }
     return;
   }
   const liveBefore = LIVE_ITEMS.length + ITEMS.length;
