@@ -55,8 +55,8 @@ const MALL_TIMEOUT_MS = 2500;
 // (2026-12-07: 3.5초 예외 10곳을 3.2초로 조여, 냉간 검색 응답의 꼬리를 0.3초 줄였습니다.)
 // 모든 몰은 Promise.allSettled 로 병렬 호출되므로 전체 응답 시간은 '가장 느린 한 곳'이 됩니다.
 const SLOW_TIMEOUT_MS = 3000;
-// 아임웹은 Vercel 릴레이를 한 번 거치므로 왕복이 한 번 더 붙습니다. 3.2초 상한 안에서만 기다립니다.
-const IMWEB_TIMEOUT_MS = 3200;
+// 아임웹은 Vercel 릴레이를 한 번 거치므로 왕복이 한 번 더 붙습니다. 3.2초 상한을 넘지 않게 3.1초까지만 기다립니다.
+const IMWEB_TIMEOUT_MS = 3100;
 const MEM_TTL = 120000;
 
 export const MALLS = [
@@ -1135,7 +1135,7 @@ async function fetchMallHtml(mall, url, timeoutMs) {
     const started = Date.now();
     try {
       const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
-      return await fetchText(relayUrl, Math.min(3100, timeoutMs), mall.enc, UA);
+      return await fetchText(relayUrl, Math.min(3000, timeoutMs), mall.enc, UA);
     } catch (err) {
       const left = timeoutMs - (Date.now() - started);
       if (left < 800) throw err;
