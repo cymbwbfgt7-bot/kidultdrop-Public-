@@ -478,6 +478,9 @@ function isKnockoff(title) {
 }
 
 const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잠망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소/i;
+// 여성 키덜트(가챠·쿠지·인형) 검색어는 캐릭터명 자체가 상품명이라 위 차단 목록에 걸립니다.
+// 앱은 모드별로 이미 한 번 더 거르므로(index.html FANDOM_BLOCK_RE), 서버에서는 이 검색만 예외로 둡니다.
+const FEM_QUERY_RE = /산리오|치이카와|먼작귀|몬치치|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|한교동|젤리캣|실바니안|인형|봉제|가챠|가샤|캡슐|쿠지|이치방|제일복권|키링|마스코트|아크릴\s*스탠드|디즈니|미피|커비|동물의\s*숲/i;
 
 export default async function handler(req, res) {
   harden(res);
@@ -485,7 +488,7 @@ export default async function handler(req, res) {
 
   const q = cleanText(req.query?.q, 80);
   const page = intIn(req.query?.page, 1, 20, 1);
-  const cat = oneOf(String(req.query?.cat || ""), ["lego", "pc", "tablet", "tv", "game", "figure", "card", "decor"], "");
+  const cat = oneOf(String(req.query?.cat || ""), ["lego", "pc", "tablet", "tv", "game", "figure", "card", "decor", "gacha", "doll"], "");
   if (!q) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
 
   const explicitFigureWord = /피규어|넨도로이드|프라모델|건프라|핫토이|피그마|아트토이/.test(q);
@@ -541,10 +544,12 @@ export default async function handler(req, res) {
 
   await Promise.allSettled(tasks);
 
-  // 카드 탭은 카드 전문몰(TCG)을 앞세우고, 그 외에는 기존 전문몰 다음에 신규 몰을 붙입니다.
+  // 카드 탭은 카드 전문몰(TCG)을 앞세우고, 가챠·인형 탭은 쿠지·가챠·인형 전문몰을 앞세웁니다.
   const order =
     cat === "card"
       ? ["malls", "figurefarm", "gundamall", "figuremall", "figurebang", "enuri"]
+      : cat === "gacha" || cat === "doll"
+      ? ["malls", "enuri", "figurefarm", "gundamall", "figuremall", "figurebang"]
       : wantLegoMall
       ? ["brickwiz", "figurefarm", "gundamall", "figuremall", "figurebang", "malls", "enuri"]
       : ["figurefarm", "gundamall", "figuremall", "figurebang", "malls", "enuri"];
@@ -555,11 +560,13 @@ export default async function handler(req, res) {
   }
 
   // 제목 기준 중복 제거 후, 전문몰 상품을 앞에 두어 작품별 피규어가 먼저 보이게 합니다.
+  // 가챠·인형 탭에서는 산리오·치이카와 같은 캐릭터명이 정상 상품명이므로 팬덤 차단을 건너뜁니다.
+  const fandomBlocked = !(cat === "gacha" || cat === "doll" || FEM_QUERY_RE.test(q));
   const seen = new Set();
   const items = [];
   for (const x of pooled) {
     const key = String(x.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
-    if (!key || seen.has(key) || isKnockoff(x.title) || FANDOM_BLOCK_RE.test(String(x.title || ""))) continue;
+    if (!key || seen.has(key) || isKnockoff(x.title) || (fandomBlocked && FANDOM_BLOCK_RE.test(String(x.title || "")))) continue;
     seen.add(key);
     items.push(x);
   }

@@ -1,5 +1,7 @@
-// 신규 국내 전문몰 39곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
+// 신규 국내 전문몰 48곳 연동 (2026-12-06 발굴·검증: work/mallprobe/REPORT_EXTRA.md, REPORT_CARDS.md)
 // - 플랫폼 공통 파서 5종(고도몰·메이크샵·아임웹·퍼스트몰·영카트) + 특화 파서(팰콘샵·미르TCG)
+// - 2026-12-07 추가: 쿠지·가챠·인형 전문몰 9곳(와쿠루·애니웨이·헬로수미코·쿠루마루·테디아일랜드·
+//   토이트론·토이랜드·명품인형토탈샵·애니메이트) — 검증 기록 work/kujiprobe/REPORT.md
 // - 검색 의도에 맞는 관련 몰 최대 8곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 타임아웃 + 120초 캐시)
 // - 상품 카드 목록 HTML만 파싱합니다. 상세 페이지는 부르지 않습니다.
 
@@ -71,7 +73,23 @@ export const MALLS = [
   { key: "adorenaline", label: "아드레날린코리아", base: "https://adorenaline.me", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "mirtcg", slow: 1, label: "미르TCG", base: "https://mirtcg.com", plat: "next", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
   { key: "hobbykorea", label: "하비코리아", base: "https://hobbykorea.com", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["스포츠카드"] },
-  { key: "hobbykoreaglobal", label: "하비코리아 글로벌", base: "https://hobbykoreaglobal.com", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["스포츠카드"] }
+  { key: "hobbykoreaglobal", label: "하비코리아 글로벌", base: "https://hobbykoreaglobal.com", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["스포츠카드"] },
+
+  // ── 쿠지·가챠 (여성 키덜트) ────────────────────────────────
+  // 2026-12-07 발굴·검증(work/kujiprobe): 상품 카드가 서버 HTML에 그대로 있어야만 넣었습니다.
+  { key: "wakuru", label: "와쿠루", base: "https://wakuru.app", plat: "wakuru", group: "gacha", enc: "utf-8", tail: "가챠·쿠지", cat: "gacha", min: 500 },
+  { key: "aniway", slow: 1, label: "애니웨이", base: "https://aniway.kr", plat: "aniway", group: "gacha", enc: "utf-8", tail: "쿠지·굿즈", cat: "gacha", min: 500 },
+  { key: "hellosumiko", label: "헬로수미코", base: "https://www.hellosumiko.com", plat: "godo", group: "gacha", enc: "utf-8", tail: "캡슐토이", cat: "gacha", min: 500 },
+
+  // ── 인형·봉제 ──────────────────────────────────────────────
+  { key: "curumaru", label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
+  { key: "teddyisland", label: "테디아일랜드", base: "https://teddyisland.co.kr", plat: "imweb", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
+  { key: "toytron", slow: 1, label: "토이트론", base: "https://www.toytronmall.co.kr", plat: "godo", group: "doll", enc: "utf-8", tail: "실바니안·인형", cat: "doll", min: 1000, resultsOnly: 1 },
+  { key: "gotoyland", label: "토이랜드", base: "http://gotoyland.co.kr", plat: "makeshop", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
+  { key: "dollstore", label: "명품인형토탈샵", base: "https://www.dollstore.co.kr", plat: "makeshop_table", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
+
+  // ── 캐릭터 굿즈(애니메이트) ────────────────────────────────
+  { key: "animate", slow: 1, label: "애니메이트", base: "https://www.animate-onlineshop.co.kr", plat: "godo", group: "character", enc: "utf-8", tail: "캐릭터 굿즈", cat: "figure", min: 1000, resultsOnly: 1, secure: 1 }
 ];
 
 const BY_KEY = new Map(MALLS.map((m) => [m.key, m]));
@@ -193,18 +211,26 @@ function cardTitle(win, res) {
 }
 
 // ── 플랫폼별 파서 ───────────────────────────────────────────
+// 검색 결과가 0건일 때도 머리말의 '추천상품' 박스가 상품 카드처럼 보이는 스킨이 있습니다.
+// resultsOnly 몰은 결과 목록 컨테이너 뒤쪽만 파싱해 엉뚱한 추천 상품이 섞이지 않게 합니다.
+function resultBody(html) {
+  const i = String(html).indexOf("goods_list_cont");
+  return i > 0 ? html.slice(i) : html;
+}
+
 // 고도몰(NHN커머스) — goodsNo= 링크. 스킨이 여러 가지라 제목/가격만 클래스로 찾습니다.
-function parseGodomall(html, base, asset) {
+function parseGodomall(html, base, asset, mall) {
   const out = [];
   const seen = new Set();
+  const src = mall && mall.resultsOnly ? resultBody(html) : html;
   const re = /goods_view\.php\?goodsNo=(\d+)/g;
   let m;
   const occ = [];
-  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  while ((m = re.exec(src))) occ.push({ uid: m[1], i: m.index });
   for (let k = 0; k < occ.length; k++) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
-    const win = html.slice(i, windowEnd(occ, k, 4400));
+    const win = src.slice(i, windowEnd(occ, k, 4400));
     const hit = cardTitle(win, [
       /<strong class=["']item_name["'][^>]*>([\s\S]{0,220}?)<\/strong>/i,
       /<div class=["']goodsnm["'][^>]*>([\s\S]{0,260}?)<\/div>/i,
@@ -231,7 +257,7 @@ function parseGodomall(html, base, asset) {
     }
     if (!price) price = priceOf(after);
     if (!price) continue;
-    const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
+    const img = imgBefore(src, i, i + hit.at, asset) || imgAfter(src, i, asset);
     if (!img) continue;
     seen.add(uid);
     out.push({ uid, title: hit.title, price, img, url: `${base}/goods/goods_view.php?goodsNo=${uid}` });
@@ -449,6 +475,98 @@ function parseNextCard(html, base, asset) {
   return out;
 }
 
+// 와쿠루 — 온라인 가챠·쿠지(SvelteKit SSR). /series/{uuid} 카드에 이름·1회 가격이 그대로 있습니다.
+function parseWakuru(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const parts = String(html).split('<div class="box-card');
+  for (let i = 1; i < parts.length; i++) {
+    const chunk = parts[i].slice(0, 2600);
+    const hrefM = chunk.match(/href="(\/series\/([0-9a-f-]{8,})[^"]*)"/i);
+    if (!hrefM) continue;
+    const uid = hrefM[2];
+    if (seen.has(uid)) continue;
+    const nameM = chunk.match(/<p class="name[^"]*"[^>]*>([\s\S]{0,220}?)<\/p>/i);
+    const priceM = chunk.match(/<p class="price[^"]*"[^>]*>([\s\S]{0,40}?)<\/p>/i);
+    const imgM = chunk.match(/<img[^>]+src="([^"]+)"/i);
+    const title = clean(nameM ? nameM[1] : chunk.match(/<img[^>]+alt="([^"]+)"/i)?.[1] || "");
+    const price = priceOf(priceM ? priceM[1] : "");
+    if (!title || !price) continue;
+    const img = normImg(asset, imgM ? imgM[1] : "");
+    if (!img) continue;
+    seen.add(uid);
+    out.push({
+      uid,
+      title,
+      price,
+      img,
+      url: `${base}/series/${uid}`,
+      soldout: /품절/.test(chunk) ? "품절" : "",
+      reserve: /오픈\s*예정|OPEN/i.test(chunk) && !/판매\s*중/.test(chunk) ? "예약" : ""
+    });
+  }
+  return out;
+}
+
+// 애니웨이 — 쿠지·가챠·굿즈(Next.js SSR). <article> 카드에 /goods/... 직링크와 가격이 있습니다.
+function parseAniway(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const parts = String(html).split('<article class="group relative min-w-0');
+  for (let i = 1; i < parts.length; i++) {
+    const chunk = parts[i].slice(0, 4200);
+    const hrefM = chunk.match(/href="(\/goods\/([^"?]+))/);
+    if (!hrefM) continue;
+    const uid = hrefM[2];
+    if (seen.has(uid)) continue;
+    const nameM =
+      chunk.match(/<p class="font-semibold text-slate-950[^"]*"[^>]*>([\s\S]{0,320}?)<\/p>/i) ||
+      chunk.match(/<img[^>]+alt="([^"]{2,200})"/i);
+    const priceM =
+      chunk.match(/<p class="[^"]*text-base font-black[^"]*"[^>]*>\s*([\d,]{3,})\s*원\s*<\/p>/i) ||
+      chunk.match(/([\d,]{3,})\s*원/);
+    const imgM = chunk.match(/<img[^>]+src="([^"]+)"/i);
+    const title = clean(nameM ? nameM[1] : "");
+    const price = priceM ? num(priceM[1]) : 0;
+    if (!title || !price) continue;
+    const img = normImg(asset, imgM ? imgM[1] : "");
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title, price, img, url: `${base}/goods/${uid}`, soldout: /품절/.test(chunk) ? "품절" : "" });
+  }
+  return out;
+}
+
+// 명품인형토탈샵 — 메이크샵 구형 테이블 스킨(제목은 <font color="#333333">, 판매가는 첫 금액).
+// 기본 parseMakeshop은 prd-name/brandbrandname 클래스를 찾기 때문에 이 스킨을 읽지 못합니다.
+function parseMakeshopTable(html, base, asset) {
+  const out = [];
+  const seen = new Set();
+  const re = /shopdetail\.html\?branduid=(\d+)/g;
+  let m;
+  const occ = [];
+  while ((m = re.exec(html))) occ.push({ uid: m[1], i: m.index });
+  for (let k = 0; k < occ.length; k++) {
+    const { uid, i } = occ[k];
+    if (seen.has(uid)) continue;
+    const win = html.slice(i, windowEnd(occ, k, 2600));
+    const nameM = win.match(/<font color=["']#333333["'][^>]*>([\s\S]{0,240}?)<\/font>/i);
+    const title = clean(nameM ? nameM[1] : "");
+    if (!title || title.length < 3) continue;
+    const after = win.slice(nameM.index || 0);
+    // 판매가는 <b><font color="#FF6600"> 블록 안에 있고, 그 사이에 공백·줄바꿈이 많아 여유를 둡니다.
+    // (블록이 없으면 적립금 같은 다른 금액을 집을 수 있어 그 행은 건너뜁니다.)
+    const priceM = after.match(/<font color=["']#FF6600["'][^>]*>([\s\S]{0,300}?)<\/font>/i);
+    const price = priceM ? priceOf(priceM[1]) : 0;
+    if (!price) continue;
+    const img = imgBefore(html, i, i + 600, asset) || imgAfter(html, i, asset);
+    if (!img) continue;
+    seen.add(uid);
+    out.push({ uid, title, price, img, url: `${base}/shop/shopdetail.html?branduid=${uid}` });
+  }
+  return out;
+}
+
 const PARSERS = {
   godo: parseGodomall,
   makeshop: parseMakeshop,
@@ -456,7 +574,10 @@ const PARSERS = {
   gnuboard: parseGnuboard,
   firstmall: parseFirstmall,
   falcon: parseFalcon,
-  next: parseNextCard
+  next: parseNextCard,
+  wakuru: parseWakuru,
+  aniway: parseAniway,
+  makeshop_table: parseMakeshopTable
 };
 
 function searchUrl(mall, q) {
@@ -465,6 +586,7 @@ function searchUrl(mall, q) {
     case "godo":
       return `${mall.base}/goods/goods_search.php?keyword=${e}`;
     case "makeshop":
+    case "makeshop_table":
       return `${mall.base}/shop/shopbrand.html?search=${e}`;
     case "imweb":
       return `${mall.base}/search?keyword=${e}`;
@@ -476,6 +598,10 @@ function searchUrl(mall, q) {
       return `${mall.base}/shop/goods/goods_search.php?sword=${e}&searched=Y&skey=all`;
     case "next":
       return `${mall.base}/ko/search?q=${e}`;
+    case "wakuru":
+      return `${mall.base}/search?q=${e}`;
+    case "aniway":
+      return `${mall.base}/search?keyword=${e}`;
     default:
       return `${mall.base}/search?keyword=${e}`;
   }
@@ -524,6 +650,7 @@ function mallItem(mall, o) {
   const badges = [];
   if (/^\s*\[?(?:일본판|북미판|해외)\]?/.test(title)) badges.push("해외");
   else if (/^\s*\[?(?:예약|예약판매|출시예정)/.test(title)) badges.push("예약");
+  if (o.reserve === "예약") badges.push("예약");
   if (/품절|sold ?out/i.test(o.soldout || "")) badges.push("품절");
   return {
     id: `mn-${mall.key}-${o.uid}`,
@@ -562,11 +689,11 @@ async function fetchMall(mall, keyword) {
   try {
     const timeoutMs = mall.timeout || (mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
     const html = await fetchText(searchUrl(mall, keyword), timeoutMs, mall.enc);
-    const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base) || [];
+    const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
     const items = raw
       .filter((x) => x.title && x.price >= (mall.min || 0) && x.img)
       .slice(0, 20)
-      .map((x) => mallItem(mall, x));
+      .map((x) => mallItem(mall, mall.secure && /^http:\/\//.test(x.img) ? { ...x, img: x.img.replace(/^http:/, "https:") } : x));
     cacheSet(ck, items);
     return items;
   } catch (err) {
@@ -587,7 +714,10 @@ const GROUPS = {
   desk: MALLS.filter((m) => m.group === "desk"),
   gear: MALLS.filter((m) => m.group === "gear"),
   game: MALLS.filter((m) => m.group === "game"),
-  card: MALLS.filter((m) => m.group === "card")
+  card: MALLS.filter((m) => m.group === "card"),
+  gacha: MALLS.filter((m) => m.group === "gacha"),
+  doll: MALLS.filter((m) => m.group === "doll"),
+  character: MALLS.filter((m) => m.group === "character")
 };
 
 const RE = {
@@ -601,7 +731,11 @@ const RE = {
   keyboard: /키보드|키캡|스테빌|보강판|하우징|스위치\s*팩|축\s*교체|윤활/i,
   desk: /모니터\s*암|모니터암|모니터\s*거치대|데스크\s*매트|데스크\s*패드|데스크\s*조명|케이블\s*정리/i,
   gear: /마우스|마우스피트|게이밍|헤드셋|이어폰|패드|의자/i,
-  game: /게임|타이틀|PS5|PS4|플스|플레이스테이션|닌텐도|스위치|스팀|한글판|XBOX/i
+  game: /게임|타이틀|PS5|PS4|플스|플레이스테이션|닌텐도|스위치|스팀|한글판|XBOX/i,
+  // 쿠지·가챠·인형은 "모르는 몰"이 아니라 여성 키덜트 탭의 주력 키워드입니다.
+  gacha: /가챠|가샤|캡슐\s*토이|캡슐토이|쿠지|이치방|제일복권|랜덤\s*(?:피규어|박스)|블라인드\s*박스|뽑기/i,
+  doll: /인형|봉제|누이|젤리캣|실바니안|치이카와|먼작귀|몬치치|산리오|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|한교동|커비|디즈니|미피|동물의\s*숲|마스코트|키링/i,
+  character: /굿즈|캐릭터|애니|아크릴|스탠드\s*피규어|넨도로이드/i
 };
 
 function groupOrder(q, cat) {
@@ -618,6 +752,16 @@ function groupOrder(q, cat) {
       if (RE.diecast.test(t)) push("diecast");
       push("figure");
       push("hobby");
+      if (RE.character.test(t)) push("character");
+      break;
+    case "gacha":
+      push("gacha");
+      if (RE.doll.test(t)) push("doll");
+      break;
+    case "doll":
+      if (RE.gacha.test(t)) push("gacha");
+      push("doll");
+      if (RE.character.test(t)) push("character");
       break;
     case "card":
       push("card");
@@ -648,16 +792,19 @@ function groupOrder(q, cat) {
       break;
   }
   // 앱에서 카테고리를 이미 고른 경우(레고·피규어·카드 등)에는 그 분야 몰만 부릅니다.
-  const fixedCat = ["lego", "figure", "card", "pc", "decor", "game"].includes(cat);
+  const fixedCat = ["lego", "figure", "card", "pc", "decor", "game", "gacha", "doll"].includes(cat);
   if (!fixedCat) {
     if (RE.card.test(t)) push("card");
     if (RE.lego.test(t)) push("lego");
+    if (RE.gacha.test(t)) push("gacha");
+    if (RE.doll.test(t)) push("doll");
     if (RE.case.test(t)) push("case");
     if (RE.keyboard.test(t)) push("keyboard");
     if (RE.desk.test(t)) push("desk");
     if (RE.gear.test(t)) push("gear");
     if (RE.diecast.test(t)) push("diecast");
     if (RE.figure.test(t)) push("figure");
+    if (RE.character.test(t)) push("character");
     if (RE.hobby.test(t)) push("hobby");
     if (RE.game.test(t)) push("game");
   }
@@ -710,6 +857,16 @@ function mallKeyword(mall, q) {
   else if (mall.group === "figure") t = t.replace(/피규어|프라모델|건프라|넨도로이드|프라(?=\s|$)/g, " ");
   else if (mall.group === "keyboard") t = t.replace(/커스텀/g, " ");
   else if (mall.group === "case") t = t.replace(/아크릴/g, " ");
+  else if (mall.group === "gacha") {
+    const kuji = /쿠지|이치방|제일복권/.test(t);
+    t = t.replace(/가챠|가샤폰|캡슐\s*토이|캡슐토이|이치방\s*쿠지|이치방|제일복권|쿠지/g, " ");
+    t = t.replace(/\s+/g, " ").trim();
+    // '이치방쿠지'처럼 뽑기 종류만 적힌 검색은 몰에도 '쿠지'로 물어야 상품이 나옵니다.
+    if (t.length < 2) return kuji ? "쿠지" : "가챠";
+  }
+  // 인형몰은 '산리오 인형' 같은 두 단어 검색을 거의 못 찾아 캐릭터명만 넘깁니다.
+  else if (mall.group === "doll") t = t.replace(/봉제\s*인형|봉제|쿠션\s*인형|인형|굿즈/g, " ");
+  else if (mall.group === "character") t = t.replace(/굿즈|캐릭터/g, " ");
   t = t.replace(/\s+/g, " ").trim();
   return t.length >= 2 ? t : String(q || "").trim();
 }
