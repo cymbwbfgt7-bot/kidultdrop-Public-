@@ -267,21 +267,28 @@ function parseEnuriHtml(html, target) {
 }
 
 // 예산(기본 4.6초) 안에서 최종 주소 → 예전 주소 순서로 시도합니다.
+let enuriDiag = [];
 async function fromEnuri(q, page, timeoutMs) {
   const budget = Math.max(1500, Number(timeoutMs) || ENURI_TIMEOUT_MS);
   const started = Date.now();
   let lastErr = null;
   let served = false;
+  enuriDiag = [];
   for (const target of enuriUrls(q, page)) {
     const left = budget - (Date.now() - started);
     if (left < 1000) break;
+    const t0 = Date.now();
     try {
       const html = await fetchText(target, null, left, "utf-8");
       served = true;
       const items = parseEnuriHtml(html, target);
+      // debug=1 일 때만 쓰는 진단 정보(정상 응답에는 안 나갑니다).
+      const head = String(html || "").replace(/\s+/g, " ").slice(0, 120);
+      enuriDiag.push({ url: target.slice(0, 60), ms: Date.now() - t0, len: (html || "").length, ld: /ld\+json/i.test(html || ""), items: items.length, head });
       if (items.length) return items;
     } catch (e) {
       lastErr = e;
+      enuriDiag.push({ url: target.slice(0, 60), ms: Date.now() - t0, err: String((e && e.message) || e).slice(0, 60) });
     }
   }
   // 페이지는 받았는데 상품이 없으면 정말 0건입니다. 모두 실패했을 때만 사유를 남깁니다.
@@ -665,7 +672,7 @@ export default async function handler(req, res) {
     // 모두 실패했으면(타임아웃·차단) 0건을 '정상'으로 감추지 않고 사유를 남깁니다.
     if (!out.length && settled.length && settled.every((r) => r.status === "rejected")) {
       const reason = settled[0].reason;
-      throw new Error("enuri_failed:" + String((reason && reason.message) || reason || "unknown").slice(0, 80));
+      throw reason instanceof Error ? reason : new Error(String(reason || "unknown"));
     }
     return out;
   });
@@ -780,5 +787,7 @@ export default async function handler(req, res) {
   }
 
   res.setHeader("Cache-Control", "public, s-maxage=150, stale-while-revalidate=600");
-  return res.status(200).json({ ok: true, query: q, count: items.length, items, sources });
+  const payload = { ok: true, query: q, count: items.length, items, sources };
+  if (oneOf(String(req.query?.debug || ""), ["1"], "")) payload.enuriDiag = enuriDiag;
+  return res.status(200).json(payload);
 }
