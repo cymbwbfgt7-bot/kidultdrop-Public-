@@ -3683,8 +3683,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* 정렬 줄: 정렬 탭과 예산 버튼의 세로 중앙 일치 */
   .list-meta { align-items: center; }
-  .list-meta #sortPills,
-  .list-meta #usedSortPills { display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; min-width: 0; }
+  .list-meta #sortPills { display: inline-flex; align-items: center; gap: 2px; flex-wrap: nowrap; min-width: 0; }
+  .list-meta #usedSortPills { gap: 2px; flex-wrap: nowrap; min-width: 0; }
   .list-meta #sortPills .sort-pill,
   .list-meta #usedSortPills .sort-pill,
   .list-meta .budget-btn {
@@ -3696,6 +3696,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     padding-top: 0;
     padding-bottom: 0;
   }
+  /* 대분류 카테고리 줄: 위아래 여백을 같게 해 구분선 사이 정중앙에 오도록 */
+  #chips .chip { padding-top: 10px; padding-bottom: 10px; }
 </style>
 </head>
 <body>
