@@ -1,9 +1,9 @@
 // 외부 이미지 경량화 프록시 — GET /api/img?url=<인코딩한 이미지 주소>&w=420&q=80
 //
-// 개인 전문몰·외부 쇼핑몰의 원본 사진은 2~5MB짜리 고해상도인 경우가 많아 목록이 늦게 뜹니다.
-// 이 엔드포인트는 Cloudflare Image Resizing(cf.image)으로 420px·품질 80·자동 포맷(WebP/AVIF)으로
-// 줄여서 24시간 캐시해 내려보냅니다. Image Resizing 을 쓸 수 없는 환경(플랜/설정)에서는 원본을
-// 그대로 캐시 프록시로 흘려보내(폴백) 이미지가 깨지지 않게 합니다.
+// 기본은 업스트림을 **한 번만** 받아 그대로 스트리밍하고 24시간 엣지 캐시합니다(첫 바이트까지 가장 짧음).
+// 원본이 큰 개인 전문몰은 `?resize=1`을 붙이면 Cloudflare Image Resizing(cf.image)으로 w·q 만큼 줄여 받습니다.
+// (2026-12-08: 무료 플랜에서 1차 리사이징 시도 → 실패 → 원본 재요청의 이중 왕복이 3초 지연의 원인이었습니다.
+//  그래서 리사이징은 명시 요청 시에만 시도하고, 실패하면 재요청 없이 원본을 그대로 흘려보냅니다.)
 //
 // 보안(SSRF 방어·오픈 프록시 방지):
 //  - http/https 만, 기본 포트(80/443)만
@@ -18,8 +18,8 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 const MAX_URL_LEN = 2048;
-const FETCH_MS = 8000;
-const MAX_BYTES = 12 * 1024 * 1024; // 폴백(원본 스트리밍) 상한
+const FETCH_MS = 5000;
+const MAX_BYTES = 16 * 1024 * 1024; // 원본 스트리밍 상한
 const IMG_CC = "public, max-age=86400";
 const IMG_CACHE_TTL_S = 86400;
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
@@ -139,7 +139,7 @@ function rateLimited(ip) {
   return cur.n > RATE_LIMIT;
 }
 
-async function fetchUpstream(target, cf) {
+async function fetchUpstream(target, cfExtra) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_MS);
   try {
@@ -147,13 +147,16 @@ async function fetchUpstream(target, cf) {
       headers: {
         "User-Agent": UA,
         Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8"
+        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+        // 쿠팡 CDN·일부 쇼핑몰은 Referer가 없으면 403을 돌려줍니다 → 원본 사이트 주소를 붙입니다.
+        Referer: target.origin + "/"
       },
       redirect: "follow",
-      signal: ctrl.signal
+      signal: ctrl.signal,
+      // 엣지에서 24시간 캐시(같은 주소는 업스트림을 다시 부르지 않음).
+      cf: Object.assign({ cacheEverything: true, cacheTtl: IMG_CACHE_TTL_S }, cfExtra || {})
     };
-    if (cf) init.cf = cf;
-    return await fetch(target, init);
+    return await fetch(target.href, init);
   } finally {
     clearTimeout(timer);
   }
@@ -198,13 +201,12 @@ export async function onRequest(context) {
   const target = checked.url;
   const w = intIn(url.searchParams.get("w") || url.searchParams.get("width"), 32, 1600, 420);
   const q = intIn(url.searchParams.get("q") || url.searchParams.get("quality"), 40, 95, 80);
-  const wantResize = String(url.searchParams.get("resize") || "") !== "0";
+  const wantResize = String(url.searchParams.get("resize") || "") === "1";
   const fmt = formatClass(request.headers.get("accept"));
 
   // 엣지 캐시: 같은 원본·같은 폭·같은 지원 포맷이면 업스트림을 다시 부르지 않습니다(0.01초대).
   const keyUrl =
-    `${url.origin}/__kd_img?u=${encodeURIComponent(target.href)}&w=${w}&q=${q}&f=${fmt}` +
-    (wantResize ? "" : "&r=0");
+    `${url.origin}/__kd_img?u=${encodeURIComponent(target.href)}&w=${w}&q=${q}&f=${fmt}&r=${wantResize ? 1 : 0}&v=2`;
   const cacheKey = new Request(keyUrl, { method: "GET" });
   const cache = typeof caches !== "undefined" && caches.default ? caches.default : null;
   const cacheable = request.method === "GET";
@@ -224,18 +226,17 @@ export async function onRequest(context) {
   let upstream = null;
   let resized = false;
 
+  // 리사이징은 `?resize=1` 명시 요청에서만 1회 시도합니다(이중 왕복 · 3초 지연 방지).
+  // 실패하거나 리사이징을 못 쓰는 플랜이면 같은 응답의 본문(원본)을 그대로 씁니다 — 재요청 없음.
   if (wantResize) {
     try {
-      const r = await fetchUpstream(target.href, {
+      const r = await fetchUpstream(target, {
         image: { width: w, fit: "scale-down", quality: q, format: "auto" }
       });
-      // cf-resized: err=... 는 리사이징 실패(플랜·설정·형식) — 본문은 원본이므로 폴백으로 씁니다.
-      const resizeErr = String(r.headers.get("cf-resized") || "");
-      if (r.ok && !/^err=/i.test(resizeErr)) {
-        upstream = r;
-        resized = true;
-      } else if (r.ok) {
-        upstream = r;
+      if (r) {
+        const resizeErr = String(r.headers.get("cf-resized") || "");
+        resized = r.ok && !/^err=/i.test(resizeErr);
+        if (r.ok) upstream = r;
       }
     } catch (e) {
       upstream = null;
@@ -243,12 +244,18 @@ export async function onRequest(context) {
   }
   if (!upstream) {
     try {
-      upstream = await fetchUpstream(target.href, null);
+      upstream = await fetchUpstream(target, null);
     } catch (e) {
-      return json(502, { ok: false, error: "upstream_error" });
+      const aborted = e && (e.name === "AbortError" || /abort/i.test(String(e.message || "")));
+      return json(aborted ? 504 : 502, { ok: false, error: aborted ? "upstream_timeout" : "upstream_error" });
     }
   }
   if (!upstream.ok) {
+    try {
+      if (upstream.body) await upstream.body.cancel();
+    } catch (e) {
+      /* 본문 정리 실패는 무시 */
+    }
     return json(502, { ok: false, error: "upstream_error" }, { "x-kd-img-upstream": String(upstream.status) });
   }
 

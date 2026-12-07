@@ -6486,22 +6486,34 @@ function hasRealImage(it) {
 // 썸네일 경량화: 네이버 쇼핑/CDN 이미지는 ?type=f400 으로 400px급만 받아 로딩을 크게 줄입니다.
 // (실패하는 도메인이 있으면 여기 목록에서 빼면 됩니다. 경로는 그대로 두고 쿼리만 바꿉니다.)
 const IMG_RESIZE_HOST_RE = /(?:^|\.)(?:pstatic\.net|phinf\.naver\.com)$/i;
+// 이미 자체 CDN에서 300~500px 썸네일을 내려주고 응답이 빠른 대형몰·CDN.
+// 실측(2026-12-08, kidultdrop.com): 이 호스트들은 /api/img 프록시 평균 3.0초 vs 직접 로드 평균 0.3초였습니다.
+// 여기 있는 호스트는 프록시를 거치지 않고 브라우저가 직접 받습니다(https 원본만 — http는 혼합 콘텐츠 차단).
+// 느리거나 깨지는 호스트가 보이면 이 목록에서 빼면 다시 프록시로 갑니다.
+const IMG_DIRECT_HOST_RE = /(?:^|\.)(?:pstatic\.net|coupangcdn\.com|enuri\.info|enuri\.com|imweb\.me|esmplus\.com|gmarket\.co\.kr|gmarket\.com|auction\.co\.kr|lotteon\.com|ssgcdn\.com|11st\.co\.kr|011st\.com|cloudfront\.net|amazonaws\.com|shopify\.com|shopifycdn\.com|lego\.com|amiami\.com|cafe24cdn\.net|nhncommerce\.com|aliexpress-media\.com|1kuji\.com|bunjang\.co\.kr)$/i;
+function isDirectImgHost(host) {
+  const h = String(host || "").toLowerCase();
+  return IMG_DIRECT_HOST_RE.test(h) || /(?:^|\.)bandai[\w-]*\.(?:co\.jp|com|kr|net)$/i.test(h);
+}
 function optImgUrl(u) {
   const s = String(u == null ? "" : u).trim();
   if (!s) return s;
   try {
     const url = new URL(s, location.href);
-    // 외부 일반 쇼핑몰·CDN의 대용량 원본은 /api/img 경량 프록시(약 420px)로 받습니다.
-    // (네이버 CDN처럼 type=f400 으로 이미 작아지는 곳은 기존 방식을 그대로 씁니다.)
-    if (/^https?:$/.test(url.protocol) && url.origin !== location.origin && !IMG_RESIZE_HOST_RE.test(url.hostname) && !/^\/api\/img/.test(url.pathname)) {
-      return "/api/img?url=" + encodeURIComponent(url.toString());
+    // 네이버 CDN은 쿼리만 type=f400 으로 바꿔 400px급을 직접 받습니다(프록시 불필요).
+    if (IMG_RESIZE_HOST_RE.test(url.hostname)) {
+      const t = url.searchParams.get("type");
+      if (!t) { url.searchParams.set("type", "f400"); return url.toString(); }
+      const m = String(t).match(/^f(\d{2,4})(?:_\d+)?$/i);
+      if (m && Number(m[1]) > 400) { url.searchParams.set("type", "f400"); return url.toString(); }
+      return s;
     }
-    if (!IMG_RESIZE_HOST_RE.test(url.hostname)) return s;
-    const t = url.searchParams.get("type");
-    if (!t) { url.searchParams.set("type", "f400"); return url.toString(); }
-    const m = String(t).match(/^f(\d{2,4})(?:_\d+)?$/i);
-    if (m && Number(m[1]) > 400) { url.searchParams.set("type", "f400"); return url.toString(); }
-    return s;
+    if (!/^https?:$/.test(url.protocol) || url.origin === location.origin) return s;
+    if (/^\/api\/img/.test(url.pathname)) return s;
+    // 빠른 대형 CDN은 https면 원본 그대로 직접 로드(가장 빠른 경로).
+    if (url.protocol === "https:" && isDirectImgHost(url.hostname)) return s;
+    // 그 밖의 개인 전문몰·http 원본만 /api/img 경량 프록시로 받습니다.
+    return "/api/img?url=" + encodeURIComponent(url.toString());
   } catch (e) { return s; }
 }
 
@@ -7497,10 +7509,12 @@ function cardThumb(it, idx) {
   const raw = String(it.thumbUrl || it.img || "").trim();
   // 몰의 'No image' 빈 그림은 사진이 아닙니다 — 카테고리 아이콘 타일로 보여 줍니다.
   const src = raw && !isNoImageUrl(raw) ? optImgUrl(raw) : "";
-  // /api/img 프록시가 502를 돌려주면 kdImgFail이 이 원본 URL로 1회 재시도합니다.
-  const fb = src && /^\/api\/img\?/.test(src) ? raw : "";
-  // 첫 12장은 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
-  const eager = Number(idx) < 12;
+  // 폴백: 프록시로 받은 사진이 502면 원본을, 직접 받은 사진이 깨지면(핫링크 403 등) /api/img를 딱 1회 시도합니다.
+  const fb = !src ? ""
+    : /^\/api\/img\?/.test(src) ? raw
+    : (/^https?:\/\//i.test(src) ? "/api/img?url=" + encodeURIComponent(src) : "");
+  // 첫 8장은 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
+  const eager = Number(idx) < 8;
   return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" data-fb="${esc(fb)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onload="kdImgLoad(this)" onerror="kdImgFail(this)" />` : ""}`;
 }
 
