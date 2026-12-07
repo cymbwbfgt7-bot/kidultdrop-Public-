@@ -15,20 +15,14 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <script>
-/* 비공개 베타(?beta=1) 게이트 — 캘린더 탭·찜 컬렉션 트래커는 이 플래그가 있을 때만 보입니다.
-   일반 방문자('/')에게는 절대 노출하지 않습니다. (localStorage 'kd_beta_cal=1'은 수동 테스트용) */
+/* 정식 오픈(2026-12-07) — 예전 비공개 베타(?beta=1) 게이트를 모두 걷어냈습니다.
+   지도·캘린더·내 찜 시세가 일반 방문자('/')에게도 그대로 보입니다. */
 (function () {
-  var on = false;
   try {
-    var raw = String(new URLSearchParams(location.search).get("beta") || "").toLowerCase();
-    var parts = raw.split(/[^a-z0-9]+/).filter(Boolean);
-    if (parts.indexOf("1") >= 0 || parts.indexOf("cal") >= 0 || parts.indexOf("calendar") >= 0 || parts.indexOf("all") >= 0) on = true;
-    if (!on && localStorage.getItem("kd_beta_cal") === "1") on = true;
+    document.documentElement.setAttribute("data-cal", "1");
+    document.documentElement.setAttribute("data-beta", "1");
   } catch (e) {}
-  if (on) {
-    try { document.documentElement.setAttribute("data-cal", "1"); } catch (e2) {}
-    window.__kdCalBeta = true;
-  }
+  window.__kdCalBeta = true;
 })();
 </script>
 <meta name="description" content="키덜트드롭(KIDULT DROP) - 국내 최초 키덜트 전용 온라인몰·중고 3사 통합 가격비교. 레고·피규어·카드 최저가를 배송비 포함 총액으로 비교하고, 찜·목표가 알림·장바구니까지 한 번에 관리하는 키덜트 최저가 트래커." />
@@ -1281,22 +1275,25 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     width: calc(100% - 20px);
     max-width: 460px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 2px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
     padding: 6px;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+    box-sizing: border-box;
+    overflow: hidden;
     z-index: 70;
   }
   @media (max-width: 560px) {
     .bottom-nav {
       left: 0;
+      right: 0;
       transform: none;
       bottom: 0;
       width: 100%;
-      max-width: none;
+      max-width: 100%;
       border-radius: 16px 16px 0 0;
       border-left: none;
       border-right: none;
@@ -1321,6 +1318,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     padding: 6px 2px 5px;
     border-radius: 12px;
     cursor: pointer;
+    min-width: 0;
+    width: auto;
+    box-sizing: border-box;
+    overflow: hidden;
     transition: color 0.15s ease, background 0.15s ease;
   }
   .nav-btn .nav-ico { font-size: 18px; line-height: 1; }
@@ -1339,12 +1340,24 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .bottom-nav .nav-btn > span:last-child { white-space: nowrap; }
     .nav-hot { right: -14px; font-size: 6px; }
   }
-  /* 베타(?beta=1 / ?beta=map)에서만 하단 탭바에 '지도'가 한 칸 붙습니다. 일반 방문자에게는 지도·캘린더가 없는 4칸 */
-  .bottom-nav .nav-btn.nav-map { display: none; }
-  :root[data-beta="1"] .bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  :root[data-beta="1"] .bottom-nav .nav-btn.nav-map { display: flex; }
-  @media (max-width: 380px) {
-    :root[data-beta="1"] .bottom-nav .nav-btn { font-size: 9px; letter-spacing: -0.045em; }
+  /* 정식 오픈(2026-12-07): 지도·캘린더를 포함한 6칸이 일반 '/'에서도 항상 보입니다. */
+  .bottom-nav .nav-btn.nav-map,
+  .bottom-nav .nav-btn.nav-cal { display: flex; }
+  .bottom-nav .nav-btn > span:not(.nav-ico):not(.nav-ico-wrap) {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  @media (max-width: 430px) {
+    .bottom-nav .nav-btn { font-size: 9px; letter-spacing: -0.045em; gap: 1px; }
+    .bottom-nav .nav-btn .nav-ico .ic { width: 20px; height: 20px; }
+  }
+  @media (max-width: 360px) {
+    .bottom-nav .nav-btn { font-size: 8.2px; letter-spacing: -0.06em; }
+    .bottom-nav .nav-btn > span:last-child { letter-spacing: -0.06em; }
   }
   .nav-badge {
     position: absolute;
@@ -4309,18 +4322,16 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .kdw-cta { margin-top: 14px; height: 46px; }
   }
 
-  /* ── 하단바: 베타(?beta=1)에서 '캘린더'가 한 칸 붙어 6칸 (찜은 상단 헤더로 이동) ── */
-  .bottom-nav .nav-btn.nav-cal { display: none; }
-  :root[data-cal="1"] .bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  :root[data-cal="1"] .bottom-nav .nav-btn.nav-cal { display: flex; }
-  :root[data-cal="1"] .bottom-nav .nav-btn > span:not(.nav-ico):not(.nav-ico-wrap) { white-space: nowrap; }
+  /* ── 하단바: 정식 오픈으로 '캘린더'까지 6칸 고정 (찜은 상단 헤더로 이동) ── */
+  .bottom-nav .nav-btn.nav-cal { display: flex; }
+  .bottom-nav .nav-btn > span:not(.nav-ico):not(.nav-ico-wrap) { white-space: nowrap; }
   @media (max-width: 430px) {
-    :root[data-cal="1"] .bottom-nav .nav-btn { font-size: 9px; letter-spacing: -0.055em; padding: 6px 0 5px; gap: 1px; }
-    :root[data-cal="1"] .bottom-nav .nav-btn .nav-ico .ic { width: 19px; height: 19px; }
-    :root[data-cal="1"] .nav-hot { right: -12px; font-size: 5.5px; }
+    .bottom-nav .nav-btn { font-size: 9px; letter-spacing: -0.055em; padding: 6px 0 5px; gap: 1px; }
+    .bottom-nav .nav-btn .nav-ico .ic { width: 19px; height: 19px; }
+    .nav-hot { right: -12px; font-size: 5.5px; }
   }
   @media (max-width: 360px) {
-    :root[data-cal="1"] .bottom-nav .nav-btn { font-size: 8.2px; letter-spacing: -0.06em; }
+    .bottom-nav .nav-btn { font-size: 8.2px; letter-spacing: -0.06em; }
   }
 
   /* ── 신제품 발매 · 재입고 오픈런 캘린더 (Beta) ───────────────────────── */
@@ -4380,6 +4391,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .kdc-thumb.ph { background: var(--surface-2); }
   .kdc-thumb.ph b { font-size: 23px; line-height: 1; opacity: .85; }
+  .kdc-ph-ico { display: flex; align-items: center; justify-content: center; color: #9ca3af; }
+  .kdc-ph-ico svg { width: 26px; height: 26px; }
+  :root[data-theme="dark"] .kdc-ph-ico { color: #71717a; }
   .kdcal-note { margin: 14px 2px 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
   .kdcal-note b { color: var(--text); }
 
@@ -4480,6 +4494,142 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-mode="female"] .chip.active .ic { color: var(--cta) !important; }
   :root[data-mode="female"] .sort-pill.active { background: transparent !important; color: var(--cta) !important; box-shadow: none !important; }
   :root[data-mode="female"] .list-meta .sort-pill.active::after { background: var(--cta) !important; }
+
+  /* =====================================================================
+     2026-12-07 · 정식 오픈 UI 마감
+     하단 6칸 고정 · 헤더 3종 정렬 · 섹션 제목 여백 · 핫딜 카드 높이 통일
+     ===================================================================== */
+  /* 가로 넘침으로 페이지가 밀리거나(줌아웃) 탭바가 짤리는 일을 원천 차단 */
+  html, body { overflow-x: clip; }
+  html { scroll-padding-top: 118px; }
+
+  /* ---- 하단 탭: 지도·캘린더 포함 6칸 고정, 활성 탭도 크기 변화 없음 ---- */
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  @media (max-width: 560px) {
+    .bottom-nav {
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      transform: none !important;
+      margin: 0;
+    }
+  }
+  .bottom-nav .nav-btn {
+    min-width: 0;
+    width: auto;
+    overflow: hidden;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .bottom-nav .nav-btn > span:not(.nav-ico):not(.nav-ico-wrap) {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  /* 활성/누름 상태는 색·배경만. scale·translate·링 확장으로 칸을 밀지 않는다. */
+  .bottom-nav .nav-btn.active,
+  .bottom-nav .nav-btn:active { transform: none; }
+  .bottom-nav .nav-btn:active { opacity: .78; }
+  .bottom-nav .nav-btn.active .nav-ico,
+  .bottom-nav .nav-btn.active .nav-ico-wrap {
+    animation: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  .bottom-nav .nav-hot { pointer-events: none; }
+
+  /* ---- 헤더 우측 3종(♡ 찜 · 모드 토글 · 다크모드): 높이·정렬·간격·캡슐 톤 통일 ---- */
+  .topbar .head-actions,
+  .topbar .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+  }
+  .topbar .head-actions > button {
+    flex: 0 0 auto;
+    height: 36px;
+    min-height: 36px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    line-height: 1;
+  }
+  #headFavBtn, #themeToggle { width: 36px; min-width: 36px; }
+  #headFavBtn .ic, #themeToggle .ic { width: 18px; height: 18px; stroke-width: 1.7; }
+  #headFavBtn.on { color: #f04452; border-color: rgba(240, 68, 82, 0.38); }
+  .topbar .head-actions #femToggle.fem-switch {
+    flex: 0 0 auto;
+    width: 86px;
+    height: 36px;
+    min-height: 36px;
+    padding: 3px;
+    box-sizing: border-box;
+  }
+  #femToggle .fem-opt .ic { width: 18px; height: 18px; stroke-width: 1.7; }
+  @media (max-width: 380px) {
+    #femToggle.fem-switch { width: 78px; }
+  }
+  /* 찜 배지: 이탤릭(<i>) 제거 + 정원 정중앙 정렬 */
+  .head-fav-badge {
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    min-width: 16px;
+    height: 16px;
+    box-sizing: border-box;
+    transform: none;
+    top: -2px;
+    right: -2px;
+    box-shadow: 0 0 0 2px var(--kd-bg);
+  }
+  /* 비교함 버튼은 모바일 헤더 폭을 넘기므로 숨깁니다(비교는 카드·하단 독에서 그대로). */
+  @media (max-width: 520px) { #cmpHeadBtn { display: none !important; } }
+
+  /* ---- 탭 전환 시 섹션 제목이 sticky 헤더 밑에 반쯤 걸리지 않게 ---- */
+  .kdmap-head, .kdcal-head { padding-top: 12px; }
+  .kdmap, .kdcal, .fav-head { scroll-margin-top: 116px; }
+  .fav-head { padding-top: 10px; }
+
+  /* ---- 오늘의 핫딜 카드: 남/여 모드 모두 같은 높이 (제목 2줄 고정) ---- */
+  .top3-card { align-items: stretch; }
+  .top3-card .thumb { align-self: flex-start; }
+  .top3-card .top3-meta { display: flex; flex-direction: column; height: 100%; }
+  .top3-card .top3-name,
+  .top3-card.nc .top3-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow: hidden;
+    line-height: 1.33;
+    min-height: 2.66em;
+    max-height: 2.66em;
+    margin-bottom: 5px;
+  }
+  .top3-card .top3-foot { margin-top: auto; min-height: 15px; }
 </style>
 </head>
 <body>
@@ -4516,7 +4666,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         </div>
         <div>
-          <div class="kdw-t">전국 1,000곳+ 오프라인 매장 지도 <span class="kdw-beta">BETA</span></div>
+          <div class="kdw-t">전국 1,000곳+ 오프라인 매장 지도</div>
           <div class="kdw-d">영업시간·전화·네이버/카카오 길찾기 바로 연결</div>
         </div>
       </div>
@@ -4635,11 +4785,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div id="favTracker" class="fav-tracker" hidden></div>
   <div id="favHead" class="fav-head" hidden>찜한 상품 <strong id="favCount">0</strong>개</div>
   <div class="grid" id="list"></div>
-  <!-- 오프라인 성지 지도(Beta) — URL에 ?beta=map 이 있을 때만 열립니다. 일반 방문자에게는 숨김 -->
+  <!-- 오프라인 성지 지도 — 정식 오픈(하단 '지도' 탭 / ?beta=map&store=… 딥링크 모두 지원) -->
   <section class="kdmap" id="kdMap" aria-label="오프라인 키덜트 매장 지도">
     <div class="kdmap-head">
       <div>
-        <div class="kdmap-title">오프라인 성지<span class="kdmap-beta">BETA</span></div>
+        <div class="kdmap-title">오프라인 성지</div>
         <p class="kdmap-sub">전국 키덜트 오프라인 매장 <b id="kdMapCount">0</b>곳 · 지도에서 골라 보세요</p>
       </div>
       <button class="kdmap-report" id="kdMapReport" type="button">매장 제보</button>
@@ -4655,11 +4805,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdm-list" id="kdMapList"></div>
     <div class="kdmap-more-wrap"><button class="kdmap-more" id="kdMapMore" type="button" hidden>매장 더 보기</button></div>
   </section>
-  <!-- 신제품 발매 · 재입고 오픈런 캘린더(Beta) — ?beta=1 이거나 localStorage(kd_beta_cal=1)일 때만 열립니다. -->
+  <!-- 신제품 발매 · 재입고 오픈런 캘린더 — 정식 오픈(하단 '캘린더' 탭에서 항상 열립니다) -->
   <section class="kdcal" id="kdCal" aria-label="신제품 발매 캘린더">
     <div class="kdcal-head">
       <div>
-        <div class="kdcal-title">신제품 캘린더<span class="kdcal-beta">BETA</span></div>
+        <div class="kdcal-title">신제품 캘린더</div>
         <p class="kdcal-sub"><span id="kdCalRange">2026년 12월 ~ 2027년 5월</span> 주요 발매 <b id="kdCalCount">0</b>건 · 오픈런 준비</p>
       </div>
     </div>
@@ -10111,8 +10261,8 @@ function setNavActive(nav) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
 }
 
-// ── 여성 키덜트 모드 전환 (Beta) ───────────────────────────────
-// 베타(?beta=1 / ?beta=map)에서만 토글 버튼이 생기고, 일반 방문자 화면에는 없습니다.
+// ── 여성 키덜트 모드 전환 ───────────────────────────────
+// 상단 [남성 | 여성] 토글로 전환합니다. 정식 오픈 이후 모든 방문자에게 노출됩니다.
 window.kdSetFemaleMode = function (on, opts) {
   FEMALE_MODE = !!on;
   try { document.documentElement.setAttribute("data-mode", FEMALE_MODE ? "female" : "male"); } catch (e) {}
@@ -10205,7 +10355,7 @@ window.goFavTab = function() {
   applyCatUI();
   renderSubchips();
   render();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 };
 
 window.goUsedTab = function() {
@@ -10235,7 +10385,7 @@ window.goUsedTab = function() {
   if (typeof updateChipsHint === "function") updateChipsHint();
   render();
   triggerCatLive();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 };
 
 window.goHomeFromLogo = function() {
@@ -10270,7 +10420,7 @@ window.goHomeTab = function() {
   render();
   triggerCatLive();
   try { kdMaybePrefetchUsed(700); } catch (ePFh) {}
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "auto" });
 };
 
 window.openMeModal = function() {
@@ -10343,9 +10493,9 @@ window.openAlertModal = function() {
 };
 
 // ═════════════════════════════════════════════════════════════════════════
-// 비공개 베타(?beta=1) — ① 신제품 발매 · 재입고 오픈런 캘린더
+// ① 신제품 발매 · 재입고 오픈런 캘린더 (2026-12-07 정식 오픈)
 // ═════════════════════════════════════════════════════════════════════════
-function kdBeta2() { return document.documentElement.getAttribute("data-cal") === "1"; }
+function kdBeta2() { return true; }
 
 var KD_CAL_CATS = [
   { id: "all", label: "전체", color: "#6b7280" },
@@ -10481,12 +10631,29 @@ function kdCalMonthLabel(iso) {
   if (!p) return "";
   return p.y + "년 " + p.m + "월";
 }
+// 이미지가 없거나 로드에 실패하면 컬러 이모지 대신 UI 톤에 맞는 모노톤 선(線) 아이콘으로 대체합니다.
+var KD_CAL_ICONS = {
+  lego: "<rect x='4.5' y='8' width='15' height='11' rx='2'/><path d='M8 8V6.4a1.4 1.4 0 0 1 2.8 0V8M13.2 8V6.4a1.4 1.4 0 0 1 2.8 0V8'/><path d='M4.5 13h15'/>",
+  figure: "<circle cx='12' cy='7.6' r='3.1'/><path d='M6.8 20.5v-2.3a3.1 3.1 0 0 1 3.1-3.1h4.2a3.1 3.1 0 0 1 3.1 3.1v2.3'/><path d='M9.6 5.2 10.4 3.4M14.4 5.2 13.6 3.4'/>",
+  gacha: "<rect x='4.5' y='9.8' width='15' height='10' rx='2'/><path d='M3.2 9.8h17.6M12 9.8v10'/><path d='M12 9.8S9.7 4.6 7.7 5.7 9.1 9.8 12 9.8ZM12 9.8s2.3-5.2 4.3-4.1S14.9 9.8 12 9.8Z'/>",
+  game: "<rect x='3' y='8.2' width='18' height='9.4' rx='4.7'/><path d='M7.4 11v4.2M5.3 13.1h4.2'/><circle cx='16.4' cy='12' r='.9'/><circle cx='18.3' cy='14.2' r='.9'/>",
+  card: "<rect x='4.2' y='6' width='11.6' height='15' rx='2'/><path d='M8 6V4.2a1.8 1.8 0 0 1 1.8-1.8h8a1.8 1.8 0 0 1 1.8 1.8v11a1.8 1.8 0 0 1-1.8 1.8h-2'/>"
+};
+function kdCalPhSvg(cat) {
+  return "<span class='kdc-ph-ico'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' " +
+    "stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>" + (KD_CAL_ICONS[cat] || KD_CAL_ICONS.gacha) + "</svg></span>";
+}
+window.kdCalThumbFail = function (img) {
+  var box = img && img.parentNode;
+  if (!box) return;
+  box.className = "kdc-thumb ph";
+  box.innerHTML = kdCalPhSvg(img.getAttribute("data-cat") || "");
+};
 function kdCalThumb(it) {
-  var emoji = { lego: "🧱", figure: "🤖", gacha: "🎁", game: "🎮", card: "🃏" }[it.cat] || "🛍️";
   if (it.img) {
-    return `<span class="kdc-thumb"><img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.className='kdc-thumb ph';this.parentNode.innerHTML='<b>${emoji}</b>';"></span>`;
+    return `<span class="kdc-thumb"><img src="${esc(it.img)}" alt="" data-cat="${esc(it.cat || "")}" loading="lazy" referrerpolicy="no-referrer" onerror="kdCalThumbFail(this)"></span>`;
   }
-  return `<span class="kdc-thumb ph"><b>${emoji}</b></span>`;
+  return `<span class="kdc-thumb ph">${kdCalPhSvg(it.cat)}</span>`;
 }
 function kdCalCardHtml(it) {
   var st = kdCalStatus(it.d);
@@ -10546,31 +10713,33 @@ function kdCalRender() {
     var p = kdCalParse(it.d);
     return p ? p.y + "-" + ("0" + p.m).slice(-2) : "";
   }
+  function femRank(it) {
+    // 여성 모드에서 같은 날짜 안의 순서만 자연스럽게: 가챠·쿠지 → 산리오/치이카와/실바니안 → 나머지
+    var t = String(it.title || "");
+    if (it.cat === "gacha") return 0;
+    if (/산리오|치이카와|실바니안/.test(t)) return 1;
+    if (it.cat === "doll") return 1;
+    return 2;
+  }
   function sortRows(a, b) {
     var pa = kdCalParse(a.d) || { y: 9999, m: 99, d: 99 };
     var pb = kdCalParse(b.d) || { y: 9999, m: 99, d: 99 };
     if (pa.y !== pb.y) return pa.y - pb.y;
     if (pa.m !== pb.m) return pa.m - pb.m;
     if (pa.d !== pb.d) return (pa.d || 99) - (pb.d || 99);
+    if (fem) {
+      var ra = femRank(a), rb = femRank(b);
+      if (ra !== rb) return ra - rb;
+    }
     return String(a.title).localeCompare(String(b.title));
   }
-  if (fem && cat === "all") {
-    var feat = rows.filter(function (it) { return it.feat; }).sort(sortRows);
-    if (feat.length) groups.push({ label: "산리오 · 치이카와 · 실바니안", sub: "여성 키덜트 인기", rows: feat });
-    var rest = rows.filter(function (it) { return !it.feat; });
-    var keys = [];
-    rest.forEach(function (it) { var k = keyOf(it); if (keys.indexOf(k) < 0) keys.push(k); });
-    keys.sort().forEach(function (k) {
-      groups.push({ label: kdCalMonthLabel(k + "-01"), sub: "", rows: rest.filter(function (it) { return keyOf(it) === k; }).sort(sortRows) });
-    });
-  } else {
-    var all = rows.slice().sort(sortRows);
-    var keys2 = [];
-    all.forEach(function (it) { var k = keyOf(it); if (keys2.indexOf(k) < 0) keys2.push(k); });
-    keys2.sort().forEach(function (k) {
-      groups.push({ label: kdCalMonthLabel(k + "-01"), sub: "", rows: all.filter(function (it) { return keyOf(it) === k; }) });
-    });
-  }
+  // 남녀 모드 모두 월별 날짜순으로만 쭉 이어서 보여 줍니다(별도 인기 그룹 없음).
+  var all = rows.slice().sort(sortRows);
+  var monthKeys = [];
+  all.forEach(function (it) { var k = keyOf(it); if (monthKeys.indexOf(k) < 0) monthKeys.push(k); });
+  monthKeys.sort().forEach(function (k) {
+    groups.push({ label: kdCalMonthLabel(k + "-01"), sub: "", rows: all.filter(function (it) { return keyOf(it) === k; }) });
+  });
   if (!groups.length) {
     host.innerHTML = `<div class="empty-box" style="padding:28px 0;text-align:center;">해당 카테고리의 발매 일정이 없습니다.</div>`;
     return;
@@ -10584,6 +10753,9 @@ window.kdCalOpen = function () {
   if (!kdBeta2()) return;
   if (window.kdCloseMap) window.kdCloseMap();
   window.__kdCalMode = true;
+  // 탭을 옮겨 와도 검색창 문구가 지난 탭(중고·지도) 것으로 남지 않게 상품 검색으로 되돌립니다.
+  var qCal = document.getElementById("q");
+  if (qCal) qCal.placeholder = (window.kdFemaleMode && window.kdFemaleMode()) ? "산리오 · 가챠 · 인형 최저가 검색" : "레고 · 컴퓨터 · 피규어 최저가 검색";
   try { document.documentElement.classList.add("cal-mode"); } catch (e) {}
   var sec = document.getElementById("kdCal"); if (sec) sec.classList.add("open");
   var top3 = document.querySelector(".top3-sec"); if (top3) top3.style.display = "none";
@@ -10600,7 +10772,9 @@ window.kdCalOpen = function () {
   if (typeof kdSyncListChrome === "function") kdSyncListChrome();
   kdCalRenderCats();
   kdCalRender();
-  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e3) {}
+  try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e3) {}
+  // 렌더 직후 높이가 바뀌며 iOS Safari가 살짝 남겨 두는 스크롤도 확실히 맨 위로
+  setTimeout(function () { try { window.scrollTo(0, 0); } catch (e4) {} }, 80);
 };
 window.kdCalClose = function () {
   if (!window.__kdCalMode) return;
@@ -10627,7 +10801,7 @@ window.kdCalSearch = function (q) {
   try { closeSearchDrop(); } catch (e) {}
   runLiveSearch(kw, 1);
   if (typeof showToast === "function") showToast("‘" + kw + "’ 최저가를 찾고 있어요");
-  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e2) {}
+  try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e2) {}
 };
 
 // 캘린더 카테고리 필터는 한 번만 위임으로 묶습니다.
@@ -10641,7 +10815,7 @@ document.addEventListener("click", function (e) {
 });
 
 // ═════════════════════════════════════════════════════════════════════════
-// 비공개 베타(?beta=1) — ② 내 찜 · 컬렉션 시세 트래커
+// ── 찜 · 컬렉션 시세 트래커 (정식 오픈)
 // ═════════════════════════════════════════════════════════════════════════
 function kdLowOf(it) {
   try {
@@ -10723,7 +10897,7 @@ function renderFavTracker() {
   else if (!d) pnl = `<div class="ft-pnl dim">담았을 때와 가격 동일 (실시간 새로고침으로 변동 확인)</div>`;
   else if (d < 0) pnl = `<div class="ft-pnl down">담았을 때보다 ▼ ${fmt(Math.abs(d))} (${pct}%) 빠졌어요</div>`;
   else pnl = `<div class="ft-pnl up">담았을 때보다 ▲ ${fmt(d)} (+${pct}%) 올랐어요</div>`;
-  box.innerHTML = `<div class="ft-head"><div class="ft-title">내 찜 시세 <span class="ft-beta">BETA</span></div>` +
+  box.innerHTML = `<div class="ft-head"><div class="ft-title">내 찜 시세</div>` +
     `<button type="button" class="ft-refresh" id="ftRefresh">${icon("refresh", 11)}새로고침</button></div>` +
     `<div class="ft-total"><b>${fmt(nowSum)}</b><span>지금 최저가 합계</span></div>` +
     pnl +
@@ -10802,12 +10976,12 @@ document.getElementById("bottomNav").addEventListener("click", e => {
   if (nav === "home") return goHomeTab();
   if (nav === "used") return goUsedTab();
   if (nav === "map") {
-    if (window.__kdMapMode) { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e2) {} return; }
+    if (window.__kdMapMode) { try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e2) {} return; }
     if (window.kdOpenMap) return window.kdOpenMap();
     return;
   }
   if (nav === "cal") {
-    if (window.__kdCalMode) { try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e3) {} return; }
+    if (window.__kdCalMode) { try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e3) {} return; }
     if (window.kdCalOpen) return window.kdCalOpen();
     return;
   }
@@ -12875,7 +13049,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         if (shareId) selectStore(shareId);
       });
     });
-    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+    try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
+    setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) {} }, 80);
   }
 
   function closeMap() {
