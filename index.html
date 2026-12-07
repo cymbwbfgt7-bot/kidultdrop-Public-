@@ -5062,6 +5062,10 @@ const FEM_MALE_RE = /건담|건프라|프라모델|핫토이|그래픽카드|지
 const FEM_HW_NOISE_RE = /올레드|OLED|QLED|나노셀|텔레비전|\bTV\b|TV\s*(?:거치|스탠드|받침)|그래픽카드|지포스|\bRTX\b|\bGTX\b|라데온|라이젠|인텔\s*코어|메인보드|파워서플라이|파워\s*서플라이|모니터암|모니터\s*받침|데스크탑\s*본체|컴퓨터\s*본체|게이밍\s*노트북|G\s*PRO|래피드\s*트리거/i;
 const FEM_SPORT_CARD_RE = /\bNBA\b|파니니|panini|\bMLB\b|\bKBO\b|\bEPL\b|프리미어\s*리그|탑스|topps|프리즘|유희왕|yu-?gi-?oh|\bOCG\b|매직\s*더\s*개더링|\bMTG\b|디지몬|원피스\s*카드|스포츠\s*카드|농구\s*카드|야구\s*카드|축구\s*카드/i;
 const FEM_DAILY_NOISE_RE = /휴지|화장지|롤티슈|물티슈|키친타올|티슈|\d+\s*롤|세제|섬유유연제|기저귀|생리대|샴푸|바디워시|치약|마스크|양말|팬티|속옷|잠옷|의류|후드티|맨투맨|티셔츠|수건|타월|르꼬끄|골드라벨|프리미엄\s*레드|뽑아쓰는|차량용|목쿠션|배기\s*팬츠|팬츠|레깅스|운동화|스니커즈|샌들|슬리퍼|크록스|클로그|부츠|장화|콰트로포르테|서스펜션|스윙\s*암|브레이크\s*패드|엔진오일|머플러|타이어|범퍼|사이드미러|자동차\s*부품|정품\s*부품/i;
+// 휴지·생필품 '세트'는 상품명에 휴지·티슈가 없어도(예: 마이티슈 '헬로키티 큐티세트') 여성 모드에서 차단합니다.
+const FEM_BASIC_GOODS_RE = /큐티\s*세트|프리미엄\s*세트|마이티슈|모나리자|깨끗한나라|크리넥스|잘풀리는집|미용\s*티슈|곽\s*티슈|롤\s*휴지|3\s*겹|천연\s*펄프|엠보싱|화장지|키친\s*타올|두루마리/i;
+// '데코·코디·세트'처럼 넓은 단어는 생필품 맥락(휴지·티슈·롤·펄프·겹)에서만 막습니다 — 데스크테리어 '데코' 상품은 살립니다.
+const FEM_BASIC_CTX_RE = /휴지|티슈|곽|롤|펄프|겹|엠보싱|생필품|주방|욕실|화장실/i;
 // 생필품이어도 캐릭터 굿즈 형태(티슈케이스·케이스·홀더·무드등 등)면 여성 모드에 남깁니다.
 const FEM_NOISE_KEEP_RE = /케이스|커버|홀더|디스펜서|장식|소품|피규어|인형|키링|키홀더|스티커|무드등|미니어처|굿즈|오브제/i;
 // 여성 모드 레고 탭: 남성 취향 라인은 빼고 보태니컬·디즈니·프렌즈·동물의 숲·포켓몬·해리포터·인테리어 위주로.
@@ -5077,6 +5081,9 @@ function femNoiseTitle(title, cat) {
   if (cat !== "pc" && FEM_HW_NOISE_RE.test(t) && !(FEM_KEY_RE.test(t) || /파스텔|감성|무드|큐트|러블리/i.test(t))) return true;
   if (FEM_SPORT_CARD_RE.test(t)) return true;
   if (FEM_DAILY_NOISE_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
+  // 휴지·생필품 세트(마이티슈 큐티세트·프리미엄 세트 등)는 휴지·티슈 단어가 없어도 차단합니다.
+  if (FEM_BASIC_GOODS_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
+  if (/데코|코디/i.test(t) && FEM_BASIC_CTX_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
   return false;
 }
 // 여성 모드 레고 탭에서 남성 취향 세트를 걸러 냅니다.
@@ -5342,6 +5349,8 @@ function popRank(it) {
   // 피규어/인형 탭 노출 순서: 치이카와 → 실바니안 → 애니캐릭터(지브리·넨도로이드 등).
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가|산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|블루록|blue\s*lock/i.test(title)) score += 120;
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가/i.test(title)) score += 105;
+  // 인기순 최상단: 산리오(헬로키티·쿠로미·시나모롤·포차코 등)와 먼작귀(치이카와) 굿즈를 가장 먼저 — 썸네일이 실제로 있는 상품만.
+  if (FEMALE_MODE && hasRealImage(it) && /산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|폼폼푸린|리락쿠마|치이카와|ちいかわ|하치와레|우사기|모몬가|모몽가|쿠리만쥬|먼작귀/i.test(title)) score += 260;
   // '진짜 귀여운 굿즈'(마스코트·키링·털인형·백참)를 위로, 다마고치·전자기기·가챠 머신은 아래로.
   if (FEMALE_MODE) {
     const plush = /마스코트|키링|키홀더|인형|누이|털인형|백참|봉제|쿠션|스트랩|피규어/i.test(title);
@@ -6189,9 +6198,20 @@ function getMallList(it) {
   ].map(m => ({ ...m, url: toAffiliateUrl(m.name, m.url) })).sort((a, b) => a.price - b.price);
 }
 
+// 핫딜 줄에서 썸네일이 깨진 상품은 후보에서 빼고 다음 상품으로 다시 채웁니다.
+const KD_BAD_HOT = new Set();
+function kdHotThumbFail(img) {
+  try {
+    const id = String(img.getAttribute("data-pid") || "");
+    if (id) KD_BAD_HOT.add(id);
+    const card = img.closest(".top3-card");
+    if (card) card.style.display = "none";
+    if (id && typeof renderTop3 === "function") setTimeout(renderTop3, 80);
+  } catch (e) {}
+}
 function makeThumb(it, sm = false) {
   if (it.thumbUrl) {
-    return `<div class="thumb ${sm ? 'sm' : ''}"><img src="${it.thumbUrl}" alt="${it.title}" loading="lazy" decoding="async" /></div>`;
+    return `<div class="thumb ${sm ? 'sm' : ''}"><img src="${esc(it.thumbUrl)}" alt="${esc(it.title)}" data-pid="${esc(it.id)}" loading="lazy" decoding="async" onerror="kdHotThumbFail(this)" /></div>`;
   }
   return `
     <div class="thumb ${sm ? 'sm' : ''}">
@@ -6422,7 +6442,7 @@ function ncDropCardHtml(d, idx) {
       data-cta="today_drop" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
       aria-label="${esc(d.title)} — 네이버 제휴 최저가로 이동">
       <span class="top3-rank">${idx + 1}위</span>
-      <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" /></div>
+      <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" data-pid="${esc(d.id)}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" onerror="kdHotThumbFail(this)" /></div>
       <div class="top3-meta">
         <div class="top3-name">${esc(d.title)}</div>
         <div class="top3-price">
@@ -6444,12 +6464,13 @@ function renderTop3() {
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
   // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
   if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
-    rail.innerHTML = NAVER_CONNECT_DROPS.slice(0, TODAY_DROPS_LIMIT).map(ncDropCardHtml).join("");
+    rail.innerHTML = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id)).slice(0, TODAY_DROPS_LIMIT).map(ncDropCardHtml).join("");
     if (note) note.hidden = false;
     return;
   }
   if (note) note.hidden = true;
-  const top = pickTodayDrops(TODAY_DROPS_LIMIT, FEMALE_MODE ? allItems() : null);
+  const hotBase = (FEMALE_MODE ? allItems() : ITEMS).filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")));
+  const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null);
   rail.innerHTML = top.map((it, idx) => {
     const pct = discountInfo(it).pct;
     const buy = dropBuyTarget(it);
@@ -8302,34 +8323,81 @@ function adSlotHtml() {
   </div>`;
 }
 
-// 인피드 AD: 쿠팡 파트너스 · 네이버 쇼핑 커넥트 제휴 상품을 새로고침마다 섞어 3~4칸 노출합니다.
+// 인피드 AD: 쿠팡 파트너스 · 네이버 쇼핑 커넥트 제휴 상품을 고른 대분류·소분류·3차 소분류에 맞춰 섞습니다.
 // (링크프라이스는 본문 카드에 이미 많이 걸려 있어 AD 풀에서는 제외. 애드센스 승인 시 인피드 광고로 전환)
-const AD_CATS = { lego: 1, pc: 1, figure: 1, game: 1, tablet: 1, decor: 1 };
+const AD_CATS = { lego: 1, pc: 1, figure: 1, gacha: 1, game: 1, tablet: 1, decor: 1, card: 1, book: 1 };
+// 고른 카테고리의 AD가 모자랄 때 2차로 채우는 연관 카테고리
+const AD_CAT_RELATED = {
+  lego: ["figure", "gacha", "decor"],
+  pc: ["tablet", "game", "decor"],
+  figure: ["gacha", "doll", "lego"],
+  gacha: ["figure", "doll", "card"],
+  game: ["pc", "tablet", "figure"],
+  tablet: ["pc", "game", "decor"],
+  decor: ["pc", "figure", "lego"],
+  card: ["figure", "game", "book"],
+  book: ["card", "figure"]
+};
 
-function adCandidates(excludeIds) {
+function adUrlFor(item) {
+  const malls = Array.isArray(item.malls) ? item.malls.filter(m => m && m.url) : [];
+  const cg = malls.find(m => /쿠팡/.test(m.name || "")) || malls[0] || null;
+  const raw = (cg && cg.url) || item.url || item.link || "";
+  if (!/^https?:/i.test(raw)) return "";
+  return toAffiliateUrl(cg ? cg.name : "", raw);
+}
+
+// AD 후보를 우선순위 버킷으로 모읍니다.
+// 0: 3차 소분류(작품) 일치 · 1: 소분류 일치 · 2: 같은 대분류 · 3: 연관 대분류 · 4: 그 외
+function adCandidates(excludeIds, opts) {
+  const o = opts || {};
+  const cat = o.cat || activeCat;
+  const sub = o.sub !== undefined ? o.sub : activeSub;
+  const sub3 = o.sub3 !== undefined ? o.sub3 : activeSub3;
   const used = new Set(excludeIds || []);
-  const out = [];
+  const buckets = [[], [], [], [], []];
+  const wide = !cat || cat === "hot" || cat === "all" || cat === "fav";
+  const hasSub = !!sub && sub !== "전체";
+  const rel = new Set(AD_CAT_RELATED[cat] || []);
+  function add(c) {
+    if (!c || !c.key || used.has(c.key)) return;
+    const title = String(c.title || "");
+    if (FEMALE_MODE && !FEM_KEY_RE.test(title)) return;
+    if (FEMALE_MODE && femNoiseTitle(title, cat === "pc" ? "pc" : "ad")) return;
+    used.add(c.key);
+    let rank = 4;
+    if (!wide) {
+      const ccat = c.cat || "";
+      if (hasSub) {
+        if (sub3 && sub3 !== "전체" && matchesSub({ title: title, sub: c.sub }, cat, sub, sub3)) rank = 0;
+        else if (matchesSub({ title: title, sub: c.sub }, cat, sub, "전체")) rank = 1;
+      }
+      if (rank === 4) {
+        if (ccat === cat) rank = 2;
+        else if (rel.has(ccat)) rank = 3;
+      }
+    }
+    buckets[rank].push(c);
+  }
   NAVER_CONNECT_DROPS.forEach(d => {
-    if (!d || !d.id || used.has(d.id) || !/^https?:/i.test(d.link || "")) return;
-    if (FEMALE_MODE && femNoiseTitle(String(d.title || ""), "ad")) return;
-    if (FEMALE_MODE && !FEM_KEY_RE.test(String(d.title || ""))) return;
-    used.add(d.id);
-    out.push({ key: d.id, title: d.title, now: d.now, orig: d.orig, thumb: d.thumb, url: d.link });
+    if (!d || !d.id || !/^https?:/i.test(d.link || "")) return;
+    add({ key: d.id, title: d.title, now: d.now, orig: d.orig, thumb: d.thumb, url: d.link, cat: d.cat });
   });
   ITEMS.forEach(it => {
     if (!it || !it.id || used.has(it.id)) return;
-    if (FEMALE_MODE && femNoiseTitle(String(it.title || ""), activeCat === "pc" ? "pc" : "ad")) return;
-    if (FEMALE_MODE && !FEM_KEY_RE.test(String(it.title || ""))) return;
     if (!AD_CATS[it.cat] || !(Number(it.now) > 0)) return;
-    const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url) : [];
-    const cg = malls.find(m => /쿠팡/.test(m.name || "")) || null;
-    const raw = (cg && cg.url) || it.url || "";
-    const url = toAffiliateUrl(cg ? cg.name : "쿠팡", raw);
-    if (!/coupang\.com/i.test(url)) return;   // 쿠팡 파트너스 상품만
-    used.add(it.id);
-    out.push({ key: it.id, title: it.title, now: it.now, orig: it.orig, thumb: it.thumbUrl, url });
+    const url = adUrlFor(it);
+    if (!/coupang\.com/i.test(url)) return;   // 시드 상품은 쿠팡 파트너스 상품만
+    add({ key: it.id, title: it.title, now: it.now, orig: it.orig, thumb: it.thumbUrl || it.thumb, url: url, cat: it.cat, sub: it.sub });
   });
-  return out;
+  (o.pool || []).forEach(it => {
+    if (!it || !it.id || used.has(it.id)) return;
+    if (!(Number(it.now) > 0)) return;
+    const url = adUrlFor(it);
+    if (!url) return;
+    add({ key: it.id, title: it.title, now: it.now, orig: it.orig, thumb: it.thumbUrl || it.thumb, url: url, cat: it.cat || cat, sub: it.sub });
+  });
+  return buckets;
 }
 
 // 매 렌더(새로고침)마다 다른 상품이 돌아가도록 셔플
@@ -8342,10 +8410,18 @@ function shuffledCopy(list) {
   return a;
 }
 
-function adCardsFor(visibleItems, count) {
+function adCardsFor(visibleItems, count, pool) {
   if (!count || count < 1) return [];
   const ids = (visibleItems || []).map(x => x && x.id).filter(Boolean);
-  return shuffledCopy(adCandidates(ids)).slice(0, Math.min(7, count));
+  const buckets = adCandidates(ids, { pool: pool || [] });
+  const limit = Math.min(7, count);
+  const out = [];
+  for (const b of buckets) {
+    if (!b.length) continue;
+    out.push.apply(out, shuffledCopy(b));
+    if (out.length >= limit) break;
+  }
+  return out.slice(0, limit);
 }
 
 function adCardHtml(ad) {
@@ -8745,26 +8821,8 @@ function render() {
     const plan = [];
     for (let pos = adEvery; pos <= visibleItems.length; pos += adEvery) plan.push(pos);
     if (!plan.length) plan.push(visibleItems.length);
-    let ads = adCardsFor(visibleItems, plan.length);
-    // 제휴 AD 풀(ITEMS·네이버 커넥트)이 얇으면, 같은 화면에서 아직 접히지 않은 목록 상품들로
-    // 칸을 채웁니다(화면에 이미 보이는 상품은 제외). 그래야 7칸마다 AD가 실제로 붙습니다.
-    if (ads.length < plan.length) {
-      const shownIds = new Set(visibleItems.map(x => x && x.id).filter(Boolean));
-      const haveIds = new Set(ads.map(a => a.key));
-      const extra = [];
-      for (const it of filtered) {
-        if (ads.length + extra.length >= plan.length) break;
-        if (!it || !it.id || shownIds.has(it.id) || haveIds.has(it.id)) continue;
-        if (!(Number(it.now) > 0)) continue;
-        const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url) : [];
-        const best = malls.find(m => /쿠팡/.test(m.name || "")) || malls[0] || null;
-        const raw = (best && best.url) || it.url || "";
-        if (!/^https?:/i.test(raw)) continue;
-        haveIds.add(it.id);
-        extra.push({ key: it.id, title: it.title, now: it.now, orig: it.orig, thumb: it.thumbUrl || it.thumb, url: toAffiliateUrl(best ? best.name : "", raw) });
-      }
-      ads = ads.concat(shuffledCopy(extra));
-    }
+    // 대분류·소분류·3차 소분류에 맞는 제휴 AD를 우선 채우고, 모자라면 연관 카테고리 → 목록의 다른 상품 순으로 보충합니다.
+    const ads = adCardsFor(visibleItems, plan.length, filtered);
     visibleItems.forEach((it, idx) => {
       cardParts.push(cardHtml(it));
       if (plan.indexOf(idx + 1) !== -1 && adCount < ads.length) {
