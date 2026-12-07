@@ -4886,6 +4886,71 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .kdw-d { font-size: 11.5px; }
     .kdw-cta { margin-top: 14px; height: 46px; }
   }
+
+  /* ===================== B2B 광고 · 배너 · 입점 문의 (KIDULT DROP PARTNER) ===================== */
+  #adBody { display: flex; flex-direction: column; gap: 13px; }
+  .adp-eyebrow { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--soft-text); }
+  .adp-eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .adp-sub { margin: -4px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); font-weight: 500; }
+  .adp-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .adp-metric { background: var(--surface); padding: 11px 4px 10px; text-align: center; }
+  .adp-metric b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .adp-metric span { display: block; margin-top: 3px; font-size: 10px; font-weight: 600; color: var(--soft-text); }
+  .adp-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
+  .adp-label em { font-style: normal; font-weight: 600; font-size: 10.5px; color: var(--soft-text); }
+  .adp-areas { display: flex; flex-direction: column; gap: 7px; }
+  .adp-area { position: relative; display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease; }
+  .adp-area:active { transform: scale(0.995); }
+  .adp-area .adp-ico { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; color: var(--soft-text); transition: color 0.16s ease, border-color 0.16s ease; }
+  .adp-area-txt { min-width: 0; flex: 1; }
+  .adp-area b { display: flex; align-items: center; gap: 6px; font-size: 12.8px; font-weight: 800; letter-spacing: -0.02em; }
+  .adp-area p { margin: 2px 0 0; font-size: 10.8px; line-height: 1.45; color: var(--muted); font-weight: 500; }
+  .adp-tag { flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: 0; }
+  .adp-check { flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; color: transparent; transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease; }
+  .adp-area.on { border-color: var(--cta); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--cta); }
+  .adp-area.on .adp-ico { color: var(--cta); border-color: var(--cta); }
+  .adp-area.on .adp-check { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
+  .adp-area.on .adp-tag { background: var(--surface); color: var(--cta); }
+  .adp-input, .adp-text { width: 100%; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 13.5px; padding: 12px 13px; box-sizing: border-box; }
+  .adp-text { min-height: 84px; resize: vertical; line-height: 1.6; }
+  .adp-input::placeholder, .adp-text::placeholder { color: var(--soft-text); opacity: 0.85; }
+  .adp-input:focus, .adp-text:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  .adp-err { min-height: 14px; margin-top: -6px; font-size: 11.5px; font-weight: 700; color: var(--sale); }
+  .adp-submit { width: 100%; height: 50px; border: 0; border-radius: 14px; background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; cursor: pointer; }
+  .adp-submit:disabled { opacity: 0.42; cursor: default; }
+  .adp-mail { text-align: center; font-size: 11px; color: var(--soft-text); line-height: 1.6; }
+  .adp-mail a { color: var(--muted); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+  .adp-fine { font-size: 10px; line-height: 1.6; color: var(--soft-text); text-align: center; }
+  .adp-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9px; padding: 18px 4px 6px; }
+  .adp-done-ico { width: 56px; height: 56px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; animation: rqPop 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+  .adp-done h4 { margin: 4px 0 0; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; }
+  .adp-done p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+  .adp-done a { margin-top: 4px; display: inline-block; color: var(--text); font-size: 12px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .adp-done .rq-again { margin-top: 8px; }
+
+  /* 내 정보 · 로그인 창 안의 파트너 문의 진입 */
+  .me-partner { display: flex; align-items: center; gap: 11px; width: 100%; padding: 12px 13px; border-radius: 15px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
+  .me-partner-ico { flex: 0 0 32px; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: grid; place-items: center; color: var(--cta); }
+  .me-partner-txt { min-width: 0; flex: 1; }
+  .me-partner b { display: block; font-size: 12.8px; font-weight: 800; letter-spacing: -0.02em; }
+  .me-partner p { margin: 2px 0 0; font-size: 10.8px; color: var(--muted); font-weight: 500; }
+  .me-partner .adp-go { margin-left: auto; flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--cta); }
+  .adp-authlink { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; margin-top: 2px; padding: 11px 0 0; border: 0; border-top: 1px solid var(--line); background: none; font-family: inherit; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .adp-authlink b { font-weight: 800; color: var(--text); }
+  .adp-authlink .ic { color: var(--soft-text); }
+
+  /* 로그인 모달 리퀴드 글래스 로고: 박스에 빈틈없이 채우기 */
+  .auth-logo { overflow: hidden; }
+  .auth-logo .auth-logo-img { object-fit: cover; transform: scale(1.33); transform-origin: 50% 50%; }
+
+  /* 중고 탭: 비활성(가는 선) ↔ 활성(굵은 선 + 채운 화살촉) 좌표 동일 · 부드러운 전환 */
+  .bottom-nav .nav-btn[data-nav="used"] .nav-ico-wrap { width: 22px; height: 22px; }
+  .bottom-nav .nav-btn[data-nav="used"] .nav-ico { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.16s ease; }
+  .bottom-nav .nav-btn[data-nav="used"] .nav-ico-line { opacity: 1; }
+  .bottom-nav .nav-btn[data-nav="used"] .nav-ico-solid { display: flex; opacity: 0; }
+  .bottom-nav .nav-btn[data-nav="used"] .nav-ico-line .ic { stroke-width: 1.75; }
+  .bottom-nav .nav-btn[data-nav="used"].active .nav-ico-line { display: flex; opacity: 0; }
+  .bottom-nav .nav-btn[data-nav="used"].active .nav-ico-solid { display: flex; opacity: 1; }
 </style>
 </head>
 <body>
@@ -5116,6 +5181,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
         <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
         <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
+        <button type="button" onclick="openAdModal()" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">광고 · 입점 문의</button>
         <span style="font-size:11px;color:var(--muted);">문의: kidultdrop.kr@gmail.com</span>
       </div>
     </div>
@@ -5188,6 +5254,17 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="modal-close" type="button" onclick="closeReqModal()">닫기</button>
     </div>
     <div id="reqBody"></div>
+  </div>
+</div>
+
+<!-- B2B 광고 · 배너 · 입점 문의 (KIDULT DROP PARTNER) -->
+<div class="modal-bg" id="adModal" onclick="if(event.target===this)closeAdModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>광고 · 배너 · 입점 문의</h3>
+      <button class="modal-close" type="button" onclick="closeAdModal()">닫기</button>
+    </div>
+    <div id="adBody"></div>
   </div>
 </div>
 
@@ -5685,7 +5762,8 @@ const ICONS = {
   trophy: '<path d="M8.2 4.4h7.6v3.9a3.8 3.8 0 0 1-7.6 0z"/><path d="M8.2 5.6H5.4v1.6a2.8 2.8 0 0 0 2.9 2.8"/><path d="M15.8 5.6h2.8v1.6a2.8 2.8 0 0 1-2.9 2.8"/><path d="M12 12.1v4.3"/><path d="M8.9 19.6h6.2"/>',
   store: '<path d="M4.4 9.2h15.2l-1-4.4H5.4z"/><path d="M5.6 9.2V19a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1V9.2"/><path d="M9.6 20v-5.6h4.8V20"/>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.4V9h-4.6"/>',
-  recycle: '<path d="M5.4 9.2a7 7 0 0 1 12.2-1.5"/><path d="M18.6 4.2v3.8h-3.8"/><path d="M18.6 14.8a7 7 0 0 1-12.2 1.5"/><path d="M5.4 19.8v-3.8h3.8"/>',
+  // 순환 화살표(가는 선) — 활성 솔리드와 좌표·반경이 완전히 같아 클릭 시 1px도 튀지 않습니다.
+  recycle: '<path d="M5.25 9.81A7.1 7.1 0 0 1 17.11 7.07"/><path d="M18.75 14.19A7.1 7.1 0 0 1 6.89 16.93"/><path d="M18.44 3.84L19.05 9.08L13.83 8.28"/><path d="M5.56 20.16L4.95 14.92L10.17 15.72"/>',
   pin: '<path d="M12 21.2s6.5-6.4 6.5-11.2a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.8" r="2.4"/>',
   calendar: '<rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.6"/><path d="M3.6 9.8h16.8"/><path d="M8 3.4v3.4M16 3.4v3.4"/><path d="M7.6 13.2h2.2M12 13.2h2.2M16.2 13.2h.2M7.6 17h2.2M12 17h2.2"/>',
   gamepad: '<rect x="2" y="5.6" width="20" height="12.8" rx="6.4"/><path d="M7.6 9.6v4M5.6 11.6h4"/><circle cx="16" cy="10.4" r="1.2"/><circle cx="18.4" cy="12.8" r="1.2"/>',
@@ -5702,7 +5780,8 @@ const ICONS = {
   /* 네이버 스타일 하단 탭: 선택된 탭은 꽉 채운 솔리드 Glyph */
   homeSolid: '<path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/>',
   // 꽉 찬 원 안에 순환 화살표를 뚫어 만든 솔리드(다른 솔리드 탭과 대비가 확실)
-  recycleSolid: '<defs><mask id="kdRecSolidMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><g fill="none" stroke="#000" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 9.2a7 7 0 0 1 12.2-1.5"/><path d="M18.6 4.2v3.8h-3.8"/><path d="M18.6 14.8a7 7 0 0 1-12.2 1.5"/><path d="M5.4 19.8v-3.8h3.8"/></g></mask></defs><circle cx="12" cy="12" r="9.6" fill="currentColor" mask="url(#kdRecSolidMask)"/>',
+  // 순환 화살표(굵은 선 + 채운 화살촉) — 바깥 원 없이 화살표 두 개만으로 채운 솔리드
+  recycleSolid: '<g fill="none" stroke="currentColor" stroke-width="2.85" stroke-linecap="round"><path d="M5.25 9.81A7.1 7.1 0 0 1 17.11 7.07"/><path d="M18.75 14.19A7.1 7.1 0 0 1 6.89 16.93"/></g><g fill="currentColor" stroke="none"><path d="M19.05 9.08L18.44 3.84L13.83 8.28Z"/><path d="M4.95 14.92L5.56 20.16L10.17 15.72Z"/></g>',
   pinSolid: '<path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/>',
   calendarSolid: '<path fill-rule="evenodd" d="M7.8 2.8a1.05 1.05 0 0 1 1.05 1.05v.75h6.3v-.75a1.05 1.05 0 1 1 2.1 0v.85h.35A2.6 2.6 0 0 1 20.2 7.3v1.2H3.8V7.3A2.6 2.6 0 0 1 6.4 4.7h.35v-.85A1.05 1.05 0 0 1 7.8 2.8zM3.8 10.1h16.4v7.6a2.6 2.6 0 0 1-2.6 2.6H6.4a2.6 2.6 0 0 1-2.6-2.6zm3.4 2.8h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3zm4.4 0h1.6v2.3h-1.6zM7.2 16.3h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3z"/>',
   cartSolid: '<path d="M2.9 3.3c.55 0 1.02.4 1.1.95l.28 1.5h13.6c.72 0 1.26.68 1.1 1.38l-1.35 6.2a2.4 2.4 0 0 1-2.34 1.88H9.2a2.4 2.4 0 0 1-2.35-1.9L4.7 5.85H2.9a1.1 1.1 0 0 1 0-2.2zM9.4 18.1a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zm7.8 0a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5z"/>',
@@ -10855,6 +10934,11 @@ window.renderMeBody = function() {
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openCartModal()"><b>${cartN}</b><span>장바구니</span></button>
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()"><b>${alertN}</b><span>목표가</span></button>
     </div>
+    <button type="button" class="me-partner" onclick="document.getElementById('meModal').classList.remove('open');openAdModal()">
+      <span class="me-partner-ico">${icon("store", 16)}</span>
+      <span class="me-partner-txt"><b>광고 · 배너 · 입점 문의</b><p>가챠샵·피규어몰·브랜드 사장님 전용</p></span>
+      <span class="adp-go">문의하기 ›</span>
+    </button>
     <div class="me-list">
       <div class="me-row"><span class="t-with-ico">${icon("bulb", 15)}카테고리·몰·개선 요청</span><button type="button" id="meReqBtn">요청하기</button></div>
       ${(window.kdIsAdmin && window.kdIsAdmin()) ? `<div class="me-row"><span class="t-with-ico">${icon("clipboard", 15)}들어온 요구사항 <b class="me-req-new" id="meReqNew" hidden>0</b></span><button type="button" id="meAdminReqBtn">보기</button></div>
@@ -14534,6 +14618,7 @@ window.openLegalModal = function(kind) {
       ${o.note ? `<p class="auth-note">${o.note}</p>` : ""}
       ${o.after || ""}
       <p class="auth-terms">로그인하면 찜·목표가 알림이 계정에 저장되고 다른 기기에서도 이어집니다.</p>
+      <button type="button" class="adp-authlink" onclick="document.getElementById('authBg').classList.remove('open');openAdModal()">사장님이신가요? <b>광고 · 배너 · 입점 문의</b> ›</button>
     `;
   }
   window.openAuthModal = function() {
@@ -14562,6 +14647,7 @@ window.openLegalModal = function(kind) {
           <div class="whybuy-row"><span>동기화</span><strong style="font-size:12px;color:var(--green);">찜 · 목표가 알림 켜짐</strong></div>
         </div>
         <button type="button" id="sbLogoutBtn" class="auth-btn" style="height:48px;font-weight:700;color:var(--muted);">로그아웃</button>
+        <button type="button" class="adp-authlink" onclick="document.getElementById('authBg').classList.remove('open');openAdModal()">사장님이신가요? <b>광고 · 배너 · 입점 문의</b> ›</button>
       `;
       document.getElementById("sbLogoutBtn").onclick = () => {
         kdClearSession();
@@ -14604,6 +14690,7 @@ window.openLegalModal = function(kind) {
             </div>
           </div>
           <p class="auth-terms">로그인하면 찜·목표가 알림이 계정에 저장되고 다른 기기에서도 이어집니다.</p>
+          <button type="button" class="adp-authlink" onclick="document.getElementById('authBg').classList.remove('open');openAdModal()">사장님이신가요? <b>광고 · 배너 · 입점 문의</b> ›</button>
         `;
         const formEl = document.getElementById("authForm");
         const toggleEl = document.getElementById("authToggle");
@@ -14951,6 +15038,152 @@ window.openLegalModal = function(kind) {
     if (ag) ag.onclick = function () { form.cat = ""; form.busy = false; renderForm(); };
   }
 
+  /* ---------------- B2B 광고 · 배너 · 입점 문의 (PARTNER) ---------------- */
+
+  var AD_MAIL = "kidultdrop.kr@gmail.com";
+  var AD_AREAS = [
+    { id: "map", name: "지도 동네 1등 스폰서 · 쿠폰", desc: "동네 검색 최상단 고정 + 방문 쿠폰 뱃지", icon: "pin", tag: "인기" },
+    { id: "banner", name: "홈 · 캘린더 배너", desc: "최저가·발매 캘린더 상시 노출", icon: "calendar" },
+    { id: "mall", name: "쇼핑몰 제휴 · 입점", desc: "실시간 최저가 검색 연동", icon: "store" }
+  ];
+  var adForm = { area: "map", busy: false, stores: 1052 };
+
+  function adAreaById(id) {
+    for (var i = 0; i < AD_AREAS.length; i++) if (AD_AREAS[i].id === id) return AD_AREAS[i];
+    return AD_AREAS[0];
+  }
+
+  // 지도 ‘전국 성지’ 수는 data/stores.json 의 실제 건수에 맞춥니다(못 읽으면 승인된 기준값 유지).
+  function adSyncStoreCount() {
+    try {
+      fetch("data/stores.json", { cache: "no-cache" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          var n = j && Array.isArray(j.stores) ? j.stores.length : Number((j && j.count) || 0);
+          if (n > 0 && n !== adForm.stores) {
+            adForm.stores = n;
+            var el = $("adStoreCount");
+            if (el) el.textContent = n.toLocaleString("ko-KR");
+          }
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  window.openAdModal = function () {
+    adForm.busy = false;
+    if (!adForm.area) adForm.area = "map";
+    renderAdForm();
+    openSheet("adModal");
+    adSyncStoreCount();
+  };
+  window.closeAdModal = function () { closeSheet("adModal"); };
+
+  function renderAdForm() {
+    var b = $("adBody"); if (!b) return;
+    b.innerHTML =
+      '<div class="adp-eyebrow">KIDULT DROP · PARTNER</div>' +
+      '<p class="adp-sub">키덜트 쇼핑몰·오프라인 가챠매장 사장님을 위한 광고·입점 창구입니다. 영역을 고르고 남겨 주시면 담당자가 직접 연락드려요.</p>' +
+      '<div class="adp-metrics">' +
+        '<div class="adp-metric"><b>전국 <span id="adStoreCount">' + Number(adForm.stores).toLocaleString("ko-KR") + '</span>곳</b><span>성지 매장</span></div>' +
+        '<div class="adp-metric"><b>93개</b><span>전문몰</span></div>' +
+        '<div class="adp-metric"><b>남 · 여</b><span>맞춤 노출</span></div>' +
+      '</div>' +
+      '<div class="adp-label">희망 광고 영역 <em>1개 선택</em></div>' +
+      '<div class="adp-areas" id="adAreas">' +
+        AD_AREAS.map(function (a) {
+          return '<button type="button" class="adp-area' + (a.id === adForm.area ? " on" : "") + '" data-area="' + a.id + '">' +
+            '<span class="adp-ico"><span data-icon="' + a.icon + '" data-size="17"></span></span>' +
+            '<span class="adp-area-txt"><b>' + esc2(a.name) + (a.tag ? ' <i class="adp-tag">' + a.tag + '</i>' : '') + '</b><p>' + esc2(a.desc) + '</p></span>' +
+            '<span class="adp-check"><span data-icon="check" data-size="11"></span></span>' +
+          '</button>';
+        }).join("") +
+      '</div>' +
+      '<div class="adp-label">업체 / 매장명</div>' +
+      '<input id="adCompany" class="adp-input" type="text" maxlength="60" placeholder="예) 홍대 ○○가챠샵 / △△피규어" />' +
+      '<div class="adp-label">연락처 <em>이메일 또는 전화번호</em></div>' +
+      '<input id="adContact" class="adp-input" type="text" maxlength="80" inputmode="email" placeholder="example@shop.co.kr / 010-0000-0000" />' +
+      '<div class="adp-label">문의 내용</div>' +
+      '<textarea id="adNote" class="adp-text" maxlength="400" placeholder="예) 홍대입구역 근처 가챠매장입니다. 동네 검색 상단 노출과 방문 쿠폰을 같이 하고 싶어요."></textarea>' +
+      '<div class="adp-err" id="adErr"></div>' +
+      '<button type="button" class="adp-submit" id="adSubmit">광고 · 입점 문의 보내기</button>' +
+      '<div class="adp-mail">바로 메일로 보내시려면 <a href="mailto:' + AD_MAIL + '?subject=' + encodeURIComponent("[광고·입점 문의]") + '">' + AD_MAIL + '</a></div>' +
+      '<div class="adp-fine">남겨 주신 내용은 광고·입점 상담 목적으로만 쓰고, 다른 방문자에게는 보이지 않습니다.</div>';
+    paintIcons(b);
+
+    var err = $("adErr"), btn = $("adSubmit");
+    var company = $("adCompany"), contact = $("adContact"), note = $("adNote");
+    Array.prototype.forEach.call(b.querySelectorAll(".adp-area"), function (el) {
+      el.addEventListener("click", function () {
+        adForm.area = el.getAttribute("data-area") || "map";
+        Array.prototype.forEach.call(b.querySelectorAll(".adp-area"), function (o) { o.classList.toggle("on", o === el); });
+        if (err) err.textContent = "";
+      });
+    });
+    if (btn) btn.addEventListener("click", async function () {
+      if (adForm.busy) return;
+      var a = adAreaById(adForm.area);
+      var co = String((company && company.value) || "").trim().slice(0, 60);
+      var ct = String((contact && contact.value) || "").trim().slice(0, 80);
+      var no = String((note && note.value) || "").trim().slice(0, 400);
+      var isMail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ct);
+      var isTel = /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(ct.replace(/\s+/g, ""));
+      if (co.length < 2) { if (err) err.textContent = "업체(매장)명을 적어 주세요."; if (company) company.focus(); return; }
+      if (!isMail && !isTel) { if (err) err.textContent = "연락처를 이메일 또는 전화번호로 정확히 적어 주세요."; if (contact) contact.focus(); return; }
+      if (no.length < 5) { if (err) err.textContent = "문의 내용을 5자 이상 적어 주세요."; if (note) note.focus(); return; }
+      if (err) err.textContent = "";
+      adForm.busy = true;
+      if (btn) { btn.disabled = true; btn.textContent = "보내는 중…"; }
+      var content = ("[광고·입점] " + a.name + " | " + co + " | " + ct + " | " + no).slice(0, 600);
+      try {
+        if (isApp()) {
+          var ar = await fetch("api/requests", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ category: "기타", content: content, contact: ct, page_url: pageUrl() })
+          });
+          var aj = null;
+          try { aj = await ar.json(); } catch (e2) {}
+          if (!ar.ok || !aj || !aj.ok) throw new Error((aj && aj.error) || ("HTTP " + ar.status));
+        } else {
+          var r = await fetch(SB_URL + "/rest/v1/user_requests", {
+            method: "POST",
+            headers: {
+              "apikey": SB_KEY,
+              "Authorization": "Bearer " + SB_KEY,
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal"
+            },
+            body: JSON.stringify({ category: "기타", content: content, contact: ct, page_url: pageUrl() })
+          });
+          if (r.status !== 200 && r.status !== 201 && r.status !== 204) throw new Error("HTTP " + r.status);
+        }
+        try { if (window.kdTrack) window.kdTrack("ad_inquiry", { area: a.id }); } catch (e3) {}
+        toast("광고·입점 문의가 접수됐습니다");
+        renderAdDone(a, co);
+      } catch (e) {
+        adForm.busy = false;
+        if (btn) { btn.disabled = false; btn.textContent = "광고 · 입점 문의 보내기"; }
+        if (err) err.textContent = "전송에 실패했어요. 잠시 뒤 다시 시도하시거나 " + AD_MAIL + " 로 보내 주세요.";
+      }
+    });
+  }
+
+  function renderAdDone(a, co) {
+    var b = $("adBody"); if (!b) return;
+    b.innerHTML =
+      '<div class="adp-done">' +
+        '<div class="adp-done-ico"><span data-icon="check" data-size="26"></span></div>' +
+        '<h4>문의가 접수됐어요</h4>' +
+        '<p><b>' + esc2(co) + '</b> · ' + esc2(a.name) + '<br>남겨 주신 연락처로 영업일 기준 1~2일 안에 담당자가 연락드릴게요.</p>' +
+        '<a href="mailto:' + AD_MAIL + '">직접 메일: ' + AD_MAIL + '</a>' +
+        '<button type="button" class="rq-again" id="adAgain">다른 내용 문의하기</button>' +
+      '</div>';
+    paintIcons(b);
+    var ag = $("adAgain");
+    if (ag) ag.onclick = function () { adForm.busy = false; renderAdForm(); };
+  }
+
   /* ---------------- 관리자: 들어온 요청 ---------------- */
 
   window.openAdminReqModal = function () {
@@ -15224,7 +15457,6 @@ window.openLegalModal = function(kind) {
     if (!rows.length) { b.innerHTML = emptyBox("최근 24시간에 쌓인 이벤트가 없습니다.<br>트래킹 배포 직후라면 잠시 뒤 다시 열어 보세요."); return; }
     var s = summarize(rows);
     var sessN = Object.keys(s.sessions).length;
-    var mode = sortedPairs(s.modes, 1)[0];
     var html = "";
 
     html += section("한눈에",
@@ -15232,8 +15464,30 @@ window.openLegalModal = function(kind) {
         ['<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + s.pv + '</b><span style="font-size:10.5px;color:var(--muted);">페이지뷰</span></div>',
          '<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + sessN + '</b><span style="font-size:10.5px;color:var(--muted);">방문 세션</span></div>',
          '<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + s.ev + '</b><span style="font-size:10.5px;color:var(--muted);">이벤트</span></div>'].join("") +
-      '</div>' +
-      (mode ? '<div style="margin-top:7px;font-size:11px;color:var(--muted);">주 이용 모드: <b style="color:var(--text);">' + (mode[0] === "female" ? "여성" : "남성") + '</b></div>' : ""));
+      '</div>');
+
+    // 남성 ↔ 여성 모드 비교(체류·클릭·세션 이벤트의 meta.mode 기준)
+    var maleN = Number(s.modes.male) || 0;
+    var femaleN = Number(s.modes.female) || 0;
+    var modeN = maleN + femaleN;
+    if (modeN > 0) {
+      var femalePct = Math.round((femaleN / modeN) * 100);
+      var malePct = 100 - femalePct;
+      html += section("남성 · 여성 모드 비율 (최근 24시간)",
+        '<div style="display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--surface-2);">' +
+          '<i style="display:block;height:100%;width:' + malePct + '%;background:#3b6ef5;"></i>' +
+          '<i style="display:block;height:100%;width:' + femalePct + '%;background:#e0568a;"></i>' +
+        '</div>' +
+        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;">' +
+          '<span style="color:#3b6ef5;font-weight:800;">남성 ' + malePct + '%' +
+            ' <span style="color:var(--muted);font-weight:600;font-size:11px;">' + maleN.toLocaleString("ko-KR") + '건</span></span>' +
+          '<span style="color:#e0568a;font-weight:800;">여성 ' + femalePct + '%' +
+            ' <span style="color:var(--muted);font-weight:600;font-size:11px;">' + femaleN.toLocaleString("ko-KR") + '건</span></span>' +
+        '</div>' +
+        '<div style="margin-top:6px;font-size:10.5px;color:var(--muted);line-height:1.5;">체류·클릭·세션 이벤트의 모드 기준입니다(모드 미기록 ' + (s.ev - modeN).toLocaleString("ko-KR") + '건).</div>');
+    } else {
+      html += section("남성 · 여성 모드 비율", emptyBox("아직 모드가 기록된 이벤트가 없습니다."));
+    }
 
     var dk = Object.keys(s.dwell);
     if (dk.length) {
