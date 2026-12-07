@@ -1133,13 +1133,25 @@ function mallItem(mall, o) {
 async function fetchMallHtml(mall, url, timeoutMs) {
   if (mall.plat === "imweb" && IS_CLOUDFLARE) {
     const started = Date.now();
+    const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
+    const relayMs = Math.min(3000, timeoutMs);
     try {
-      const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
-      return await fetchText(relayUrl, Math.min(3000, timeoutMs), mall.enc, UA);
+      return await fetchText(relayUrl, relayMs, mall.enc, UA);
     } catch (err) {
+      // Vercel이 동시 요청에 429를 잠감 돌려주는 경우가 있어, 여유가 있으면 한 번만 다시 시도합니다.
+      const msg = String((err && err.message) || err);
       const left = timeoutMs - (Date.now() - started);
-      if (left < 800) throw err;
-      return fetchText(url, left, mall.enc);
+      if (/upstream_(429|5\d\d)/.test(msg) && left > 1400) {
+        await new Promise((r) => setTimeout(r, 120));
+        try {
+          return await fetchText(relayUrl, Math.min(left - 200, relayMs), mall.enc, UA);
+        } catch (err2) {
+          /* 두 번째 실패는 아래 직접 호출 폴백으로 넘깁니다. */
+        }
+      }
+      const left2 = timeoutMs - (Date.now() - started);
+      if (left2 < 800) throw err;
+      return fetchText(url, left2, mall.enc);
     }
   }
   return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
