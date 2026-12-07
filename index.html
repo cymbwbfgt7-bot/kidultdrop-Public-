@@ -15202,31 +15202,56 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       var f = e.features && e.features[0];
       if (f && f.properties && f.properties.id) selectStore(f.properties.id, "map");
     });
-    map.on("click", "kd_cluster", function (e) {
+    // 묶음(클러스터) 숫자를 누르면 그 일대를 확대합니다.
+    // 숫자는 별도 symbol 레이어(kd_cluster_count)라 두 레이어 모두에 클릭을 연결합니다.
+    // MapLibre 최신 버전은 getClusterExpansionZoom 이 콜백 대신 Promise 를 돌려주기도 해서
+    // 두 방식 모두 받고, 300ms 안에 응답이 없으면 바로 2.5단계 확대하는 폴백을 둡니다.
+    function kdZoomCluster(e) {
       var f = e.features && e.features[0];
       if (!f) return;
       var p = f.properties || {};
       var c = (f.geometry && f.geometry.coordinates) || [126.99, 37.532];
+      var cur = 0;
+      try { cur = Number(map.getZoom()) || 0; } catch (e0) {}
+      var done = false;
+      var zoomTo = function (z) {
+        if (done) return;
+        done = true;
+        var target = Math.min(17, Math.max(Number(z) || 0, cur + 2));
+        try { map.easeTo({ center: c, zoom: target, duration: 360 }); } catch (e2) {}
+      };
+      var fallback = function () { zoomTo(cur + 2.5); };
+      var timer = setTimeout(function () { fallback(); }, 300);
       var src = null;
       try { src = map.getSource(STORE_SRC); } catch (e1) {}
-      if (src && p.cluster_id != null && src.getClusterExpansionZoom) {
-        src.getClusterExpansionZoom(p.cluster_id, function (err, z) {
-          if (err) return;
-          try { map.easeTo({ center: c, zoom: Math.min(17, z), duration: 360 }); } catch (e2) {}
-        });
+      var cid = p.cluster_id != null ? p.cluster_id : p.clusterId;
+      if (src && cid != null && typeof src.getClusterExpansionZoom === "function") {
+        try {
+          var ret = src.getClusterExpansionZoom(cid, function (err, z) {
+            clearTimeout(timer);
+            if (err) fallback(); else zoomTo(z);
+          });
+          if (ret && typeof ret.then === "function") {
+            ret.then(function (z) { clearTimeout(timer); zoomTo(z); },
+                     function () { clearTimeout(timer); fallback(); });
+          }
+        } catch (e3) { clearTimeout(timer); fallback(); }
       } else {
-        try { map.easeTo({ center: c, zoom: Math.min(17, map.getZoom() + 2), duration: 360 }); } catch (e3) {}
+        clearTimeout(timer);
+        fallback();
       }
       if (state.selected) closeDetail();
-    });
-    ["kd_pin", "kd_cluster"].forEach(function (id) {
+    }
+    map.on("click", "kd_cluster", kdZoomCluster);
+    map.on("click", "kd_cluster_count", kdZoomCluster);
+    ["kd_pin", "kd_cluster", "kd_cluster_count"].forEach(function (id) {
       map.on("mouseenter", id, function () { try { map.getCanvas().style.cursor = "pointer"; } catch (e1) {} });
       map.on("mouseleave", id, function () { try { map.getCanvas().style.cursor = ""; } catch (e2) {} });
     });
     // 지도 빈 곳을 누르면 선택한 매장 상세 카드를 닫습니다(핀·묶음을 눌렀을 때는 그대로).
     map.on("click", function (e) {
       var hit = null;
-      try { hit = map.queryRenderedFeatures(e.point, { layers: ["kd_pin", "kd_cluster"] }); } catch (e0) {}
+      try { hit = map.queryRenderedFeatures(e.point, { layers: ["kd_pin", "kd_cluster", "kd_cluster_count"] }); } catch (e0) {}
       if (hit && hit.length) return;
       if (state.selected) closeDetail();
     });
