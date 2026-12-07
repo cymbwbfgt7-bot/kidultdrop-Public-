@@ -10780,6 +10780,27 @@ function render() {
   try { renderFavTracker(); } catch (eFT2) {}
   const favCountEl = document.getElementById("favCount");
   if (favCountEl) favCountEl.textContent = countLocal("kd_fav_");
+  // 가격순 목록은 나중에 도착한 상품·바뀜 가격 때문에 순서가 어깋날 수 있어
+  // 화면에 실제로 적힌 가격 기준으로 한 번 더 정렬해 둡니다.
+  setTimeout(kdResortDom, 360);
+}
+
+// 낮은가격·높은가격순일 때, 화면에 찍힌 가격 기준으로 카드 위치를 맞춤니다(광고 카드는 제자리).
+function kdResortDom() {
+  const sortEl = document.getElementById("sort");
+  const sm = sortEl ? sortEl.value : "";
+  if (sm !== "low" && sm !== "high") return;
+  const list = document.getElementById("list");
+  if (!list) return;
+  const cards = Array.from(list.children).filter(el => el.classList && el.classList.contains("prod-card"));
+  if (cards.length < 2) return;
+  const priceOf = el => {
+    const n = el.querySelector(".card-price .now");
+    return n ? (Number(String(n.textContent).replace(/[^0-9]/g, "")) || 0) : 0;
+  };
+  const want = cards.slice().sort((a, b) => sm === "low" ? priceOf(a) - priceOf(b) : priceOf(b) - priceOf(a));
+  if (want.every((el, i) => el === cards[i])) return;
+  want.forEach((el, i) => { if (cards[i] && cards[i] !== el) list.insertBefore(el, cards[i]); });
 }
 
 function syncDetailActionBtns(id) {
