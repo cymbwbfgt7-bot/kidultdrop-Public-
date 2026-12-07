@@ -6162,6 +6162,7 @@ function femBlockedItem(it, cat) {
   // 여성 모드 '최저가'·'전체' 피드는 여성 취향 키워드가 있는 상품만 남깁니다(남성 카탈로그 혼입 방지).
   if ((cat === "hot" || cat === "all") && !FEM_KEY_RE.test(t)) return true;
   // 여성 모드 카드 탭은 포켓몬·산리오 등 캐릭터 카드 위주로만 보여 줍니다(카드 슬리브·탑로더 같은 카드 용품은 예외).
+  if (cat === "card" && CARD_ACC_NOISE_RE.test(t)) return true;
   if (cat === "card" && !FEM_KEY_RE.test(t) && !CARD_ACC_OK_RE.test(t)) return true;
   return false;
 }
@@ -7042,6 +7043,8 @@ const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|
 const CARD_ACC_OK_RE = /카드\s*슬리브|포카\s*슬리브|슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|바인더|플레이\s*매트|컬렉션\s*파일|카드\s*보관|카드\s*케이스/i;
 // 카드 용품 검색어에 걸린 상품인지(슬리브 예외 통과 판단)
 const CARD_ACC_KEY_RE = /카드\s*슬리브|포카\s*슬리브|탑로더|탑\s*로더|덱실드|드래곤\s*쉴드|카드\s*바인더|덱케이스|덱\s*케이스|카드\s*용품/i;
+// '탑로더' 같은 말이 우연히 들어간 가방·카메라 가방·의류는 카드 용품이 아닙니다(로우프로 탑로더 백 등).
+const CARD_ACC_NOISE_RE = /홀스터|가방|백팩|크로스백|탑로더\s*백|탑\s*로더\s*백|로우프로|lowepro|시모다|카메라\s*가방|숏슬리브|반팔|긴팔|티셔츠/i;
 // 동음이의어 오탐: 골프채(미즈노·T-ZOID 등)와 조이드 프라모델, 아이언맨을 섞지 않습니다.
 const GOLF_NOISE_RE = /미즈노|mizuno|T[\s-]?ZOID|골프|골프채|페어웨이\s*우드|페이웨이\s*우드|유틸리티\s*우드|웨지|피칭\s*웨지|(?:^|[^가-힣])아이언(?:[^맨]|$)|(?:^|[^가-힣])드라이버(?:[^가-힣]|$)|(?:^|[^가-힣])퍼터(?:[^가-힣]|$)/i;
 function isGolfNoise(title) {
@@ -7108,6 +7111,7 @@ function isJunkAccessory(it) {
   if (FEMALE_MODE && femNoiseTitle(title, activeCat === "pc" ? "pc" : "live")) return true;
   // 카드 탭 오탐: 카드가 아닌 굿즈(키링·피규어·이치방쿠지 등)는 카드 목록에 넣지 않습니다. 카드 슬리브·탑로더·바인더는 예외.
   const catHint = String(activeCat || "");
+  if ((catHint === "card" || String(it.cat || "") === "card") && CARD_ACC_NOISE_RE.test(title)) return true;
   if ((catHint === "card" || String(it.cat || "") === "card") && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return true;
   if (isBaitPrice(now)) return true;
   if (now < 5000) return true;
@@ -10782,6 +10786,7 @@ function render() {
       if (FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (activeCat === "book" && !isBookItem(it)) return false;
       // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
+      if (activeCat === "card" && CARD_ACC_NOISE_RE.test(String(it.title || ""))) return false;
       if (activeCat === "card" && CARD_NOISE_RE.test(String(it.title || "")) && !CARD_ACC_OK_RE.test(String(it.title || ""))) return false;
       const now = Number(it.now) || 0;
       const matchCat = searchAll ||
@@ -13008,7 +13013,7 @@ function subQueries(cat, sub, sub3) {
 // 대분류 '전체' 탭은 여러 키워드를 섞어 보여 준다.
 // 옷·수영복·패션 잡화 — '원피스'(One Piece) 검색에 여성복 '원피스'가 섞여 드는 오탐을 막기 위한 공통 차단어.
 // 브랜드명(막스마라·아레나 수영)도 포함합니다. 맨 '원피스'는 TCG·만화 키워드가 있을 때만 통과시킵니다.
-const APPAREL_NOISE_RE = /수영복|비키니|모노키니|래쉬가드|U\s*백|원피스\s*수영복|롱\s*원피스|미니\s*원피스|카라\s*원피스|셔츠\s*원피스|니트\s*원피스|셔링|쉬폰|린넨|플레어|민소매|블라우스|스커트|슬럭스|청바지|데님\s*팬츠|레깅스|브래지어|속옷|브라\s*팬티|팬티|잠옷|파자마|여성복|아동복|여성의류|의류|막스마라|아레나\s*(?:수영|스포츠|여성)|(?:^|[^가-힣])(?:가디건|자켓|재킷|코트|패딩)(?![가-힣])|운동화|스니커즈|에어맥스|아디다스|뉴발란스|컨버스|슬리퍼|샌들|크록스|백팩|크로스백|토트백|지갑|비니|양말|삭스|벨트|스카프|선글라스/i;
+const APPAREL_NOISE_RE = /수영복|비키니|모노키니|래쉬가드|숏슬리브|반소매|긴소매|반팔|긴팔|U\s*백|원피스\s*수영복|롱\s*원피스|미니\s*원피스|카라\s*원피스|셔츠\s*원피스|니트\s*원피스|셔링|쉬폰|린넨|플레어|민소매|블라우스|스커트|슬럭스|청바지|데님\s*팬츠|레깅스|브래지어|속옷|브라\s*팬티|팬티|잠옷|파자마|여성복|아동복|여성의류|의류|막스마라|아레나\s*(?:수영|스포츠|여성)|(?:^|[^가-힣])(?:가디건|자켓|재킷|코트|패딩)(?![가-힣])|운동화|스니커즈|에어맥스|아디다스|뉴발란스|컨버스|슬리퍼|샌들|크록스|백팩|크로스백|토트백|지갑|비니|양말|삭스|벨트|스카프|선글라스/i;
 // '원피스' 상품이 TCG·만화·피규어로 확인되는 키워드(있으면 통과)
 const ONEPIECE_OK_RE = /원피스\s*(?:카드|TCG|부스터|박스|덱|스타트|피규어|프라모델|만화|단행본|전집)|\b(?:OP|OPK|EB|ST)-?\d{2}\b|루피|조로|나미|상디|쵸파|에이스|샹크스|TCG|트레이딩\s*카드|만화|단행본|코믹스|전집|피규어|넨도로이드/i;
 function isApparelNoise(title) {
@@ -13397,6 +13402,7 @@ function normalizeLiveItem(x, hint, ctx) {
       if (hitAcc && now < 30000) return false;
     }
     if (hintCat === "figure" && FIGURE_NOISE_RE.test(title)) return false;
+    if (hintCat === "card" && CARD_ACC_NOISE_RE.test(title)) return false;
     if (hintCat === "card" && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return false;
     const clsHint = classifyLive(x);
     // 여성 모드의 인형·가챠·데스크테리어 탭: 검색어가 제목에 그대로 있는 상품은
