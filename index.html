@@ -11557,15 +11557,12 @@ function render() {
   // 그 외 정렬에서는 앞쪽 카드가 그대로면 새로 붙는 뒷부분만 그립니다(이미 보던 카드·사진 깜빡임 없음).
   const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
-  try { window.__kdPaintDbg = { sameSet: sameSet, sameHead: sameHead, isPrefix: isPrefix, prevLen: prevPaint ? prevPaint.ids.length : -1, nowLen: idsNow.length, head: paintHead, prevHead: prevPaint ? (prevPaint.head || "") : "" }; } catch (eDbg) {}
   const sameIds = !!prevPaint && prevPaint.ids.length === idsNow.length && prevPaint.ids.every((id, i) => idsNow[i] === id);
   if (!skelOnly && sameHead && sameIds && !sameSet) {
     // 같은 목록인데 가격만 갱신됨 → 전체 다시 그리기 대신 숫자만 바꿉니다.
     try { kdPatchCardPrices(visibleItems); } catch (ePP) {}
-    try { window.__kdPaintDbg.branch = "patch"; } catch (eB1) {}
     window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
   } else if (skelOnly) {
-    try { window.__kdPaintDbg.branch = "skel"; } catch (eB2) {}
     cardParts = [skeletonCards(8, kdLoadingNote())];
     adCount = 0;
     splitAt = -1;
@@ -11604,7 +11601,6 @@ function render() {
     const prevIds = new Set(prevPaint ? prevPaint.ids : []);
     const newParts = [];
     visibleItems.forEach((it, idx) => { if (!prevIds.has(it.id)) newParts.push(cardHtml(it, idx)); });
-    try { window.__kdPaintDbg.branch = "scrollAppend:" + newParts.length; } catch (eB3) {}
     if (newParts.length) {
       // 한 번에 붙입니다(프레임 분할 중 다른 렌더가 끼어들어 카드가 사라지는 문제 방지).
       try {
@@ -11620,11 +11616,9 @@ function render() {
     }
     window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
   } else if (!skelOnly && isPrefix && splitAt >= 0 && !window.__kdPaintBusy) {
-    try { window.__kdPaintDbg.branch = "prefixAppend"; } catch (eB4) {}
     kdListAppend(list, cardParts.slice(splitAt));
     window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
   } else {
-    try { window.__kdPaintDbg.branch = "full"; } catch (eB5) {}
     kdPaintList(list, cardParts, `<div class="empty-box">${
     activeCat === "fav"
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
