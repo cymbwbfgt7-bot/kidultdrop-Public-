@@ -128,6 +128,39 @@ async function fromJoongna(q) {
   return { platform: "joongna", items };
 }
 
+// Cloudflare Workers(키덜트드롭 Pages)에서는 daangn.com 이 IP 차단되어 당근 결과가 늘 0건입니다.
+// 기존 Vercel 배포(kidultdrop-kr.vercel.app)는 당근이 정상 수집되므로, Workers 환경에서만
+// 같은 검색어의 당근 결과를 Vercel API에서 받아와 합칩니다. (Vercel 자신은 이 경로를 타지 않아 재귀 호출이 없습니다.)
+const DAANGN_FALLBACK_BASE = "https://kidultdrop-kr.vercel.app/api/used";
+
+function isCloudflareRuntime(req) {
+  const h = (req && req.headers) || {};
+  return !!(h["cf-ray"] || h["cf-connecting-ip"] || h["CF-Ray"] || h["CF-Connecting-IP"]);
+}
+
+async function fromDaangnFallback(q) {
+  const text = await fetchText(
+    `${DAANGN_FALLBACK_BASE}?q=${encodeURIComponent(q)}`,
+    { Accept: "application/json" },
+    9000
+  );
+  const data = JSON.parse(text);
+  const rows = data && Array.isArray(data.items) ? data.items : [];
+  const items = rows
+    .filter((x) => x && x.platform === "daangn" && x.title && Number(x.price) > 0 && /^https?:/i.test(String(x.url || "")))
+    .map((x) => ({
+      id: String(x.id || "dd-" + String(x.url).split("/").filter(Boolean).pop()),
+      platform: "daangn",
+      title: clean(x.title),
+      price: Number(x.price) || 0,
+      thumb: String(x.thumb || x.image || ""),
+      region: clean(x.region),
+      status: "중고",
+      url: String(x.url)
+    }));
+  return { platform: "daangn", items };
+}
+
 async function fromBunjang(q) {
   const url =
     "https://api.bunjang.co.kr/api/search/v8/pw/product/specs/keyword?q=" +
@@ -177,12 +210,20 @@ export default async function handler(req, res) {
     { key: "joongna", run: () => fromJoongna(q) },
     { key: "bunjang", run: () => fromBunjang(q) }
   ];
+  // Workers에서는 당근이 차단되므로, 같은 요청에서 Vercel의 당근 수집 결과도 함께 받아 둡니다.
+  const useFallback = isCloudflareRuntime(req);
+  if (useFallback) jobs.push({ key: "daangn_fallback", run: () => fromDaangnFallback(q) });
   const settled = await Promise.allSettled(jobs.map((j) => j.run().catch(() => j.run())));
 
   const items = [];
   const platforms = {};
+  let fallbackItems = [];
   settled.forEach((r, i) => {
     const key = jobs[i].key;
+    if (key === "daangn_fallback") {
+      if (r.status === "fulfilled" && r.value && Array.isArray(r.value.items)) fallbackItems = r.value.items;
+      return;
+    }
     if (r.status === "fulfilled" && r.value && Array.isArray(r.value.items)) {
       items.push(...r.value.items);
       platforms[key] = { ok: true, count: r.value.items.length };
@@ -194,10 +235,32 @@ export default async function handler(req, res) {
 
   // 같은 플랫폼 안에서는 낮은 가격순, 플랫폼 순서는 당근·중고나라·번개장터.
   const order = { daangn: 0, joongna: 1, bunjang: 2 };
-  const sane = items.filter(x =>
-    x.price >= 3000 && x.price <= 50000000 &&
-    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title)
-  );
+  const isSane = (x) =>
+    x && x.price >= 3000 && x.price <= 50000000 &&
+    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title);
+  let sane = items.filter(isSane);
+
+  // 당근이 0건이면 Vercel에서 받은 당근 결과로 채웁니다(중복 아이디 제외).
+  let daangnFromFallback = false;
+  if (useFallback && !sane.some((x) => x.platform === "daangn")) {
+    const fb = fallbackItems.filter(isSane);
+    if (fb.length) {
+      const seen = new Set(sane.map((x) => x.id));
+      for (const x of fb) {
+        if (seen.has(x.id)) continue;
+        seen.add(x.id);
+        sane.push(x);
+      }
+      daangnFromFallback = true;
+    }
+    if (!platforms.daangn) platforms.daangn = { ok: true, count: 0 };
+    if (daangnFromFallback) {
+      platforms.daangn.ok = true;
+      platforms.daangn.fallback = "vercel";
+      delete platforms.daangn.error;
+    }
+  }
+
   sane.sort((a, b) => (order[a.platform] - order[b.platform]) || (a.price - b.price));
   for (const key of Object.keys(platforms)) {
     if (platforms[key].ok) platforms[key].count = sane.filter(x => x.platform === key).length;
