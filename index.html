@@ -4349,6 +4349,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* ── 오프라인 성지 지도(Beta) ───────────────────────────────── */
   .kdmap { display: none; }
+  #kdMap.open { display: block; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .kdmap.open { display: block; }
   /* 지도 탭: 하단 플로팅 탭바가 마지막 매장 카드·매장 더 보기를 가리지 않게 아래 여유를 둡니다. */
   .kdmap.open { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
@@ -4405,9 +4406,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
      네이버 지도·카카오맵처럼 지도 아래쪽에 매장명·주소·영업시간·길찾기 버튼을 모읍니다. */
   .kdmap-detail {
     position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1200;
-    background: var(--surface); border: 1px solid var(--line); border-radius: 15px;
-    box-shadow: 0 12px 30px rgba(12, 14, 19, .22), 0 0 0 1px rgba(12, 14, 19, .03);
-    padding: 10px 11px 9px; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 14px 34px rgba(12, 14, 19, .24), 0 0 0 1px rgba(12, 14, 19, .03);
+    padding: 12px 13px 11px; color: var(--text);
     animation: kdmd-in .16s ease-out;
   }
   .kdmap-detail[hidden] { display: none; }
@@ -4415,16 +4416,16 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmd-head { display: flex; align-items: flex-start; gap: 7px; }
   .kdmd-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex: 0 0 auto; }
   .kdmd-main { flex: 1 1 auto; min-width: 0; }
-  .kdmd-name { font-size: 14px; font-weight: 800; letter-spacing: -.025em; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kdmd-tags { margin-top: 2px; font-size: 10.5px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdmd-name { font-size: 15px; font-weight: 800; letter-spacing: -.03em; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdmd-tags { margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kdmd-close { flex: 0 0 auto; width: 26px; height: 26px; margin: -2px -3px 0 0; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .kdmd-close:active { transform: scale(.94); }
-  .kdmd-info { margin-top: 6px; display: flex; flex-direction: column; gap: 1px; font-size: 11px; font-weight: 600; line-height: 1.45; color: var(--text); }
+  .kdmd-info { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 11.5px; font-weight: 600; line-height: 1.45; color: var(--text); }
   .kdmd-info span { display: flex; gap: 6px; min-width: 0; }
   .kdmd-info b { flex: 0 0 26px; color: var(--muted); font-weight: 700; }
   .kdmd-info i { font-style: normal; min-width: 0; flex: 1 1 auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kdmd-acts { display: flex; gap: 6px; margin-top: 8px; }
-  .kdmd-acts a, .kdmd-acts button { flex: 1 1 0; min-width: 0; height: 34px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .kdmd-acts { display: flex; gap: 8px; margin-top: 10px; }
+  .kdmd-acts a, .kdmd-acts button { flex: 1 1 0; min-width: 0; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; white-space: nowrap; }
   .kdmd-acts .kdmd-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
   .kdmd-acts a:active, .kdmd-acts button:active { transform: scale(.98); }
   /* 카드가 지도 아래를 덮는 동안에도 지도 저작권 표기는 카드 위로 올려 항상 보이게 합니다. */
@@ -4432,7 +4433,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   @media (max-width: 560px) {
     .kdmap-detail { left: 7px; right: 7px; bottom: 7px; padding: 9px 10px 8px; }
     .kdmd-name { font-size: 13.5px; }
-    .kdmd-acts a, .kdmd-acts button { height: 33px; font-size: 11px; }
+    .kdmd-acts a, .kdmd-acts button { height: 38px; font-size: 12px; }
   }
   :root[data-theme="dark"] .kdmap-detail { background: #23262c; border-color: rgba(255, 255, 255, .10); box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04); }
   :root[data-theme="dark"] .kdmd-close { background: #2b2f36; border-color: rgba(255, 255, 255, .12); color: #c7ccd6; }
@@ -4468,8 +4469,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* 클러스터(건수가 많을 때 숫자 배지) */
   .kd-cluster-wrap { background: none; border: none; }
   .kd-cluster { display: inline-flex; align-items: center; justify-content: center; min-width: 33px; height: 33px; padding: 0 7px; border-radius: 17px; background: rgba(29, 32, 38, .92); color: #fff; font-family: "JetBrains Mono", monospace; font-size: 11.5px; font-weight: 800; box-sizing: border-box; box-shadow: 0 2px 8px rgba(17, 19, 24, .26), 0 0 0 3px rgba(255, 255, 255, .6); }
-  .kdmap-more-wrap { display: flex; justify-content: center; margin-top: 10px; }
-  .kdmap-more { height: 40px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .kdmap-more-wrap { display: flex; justify-content: center; margin-top: 12px; padding-bottom: 8px; }
+  .kdmap-more { height: 42px; padding: 0 20px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
   .kdmap-more:active { transform: scale(.98); }
   :root[data-theme="dark"] .kdmap-canvas { background: #1b1d22; }
   :root[data-theme="dark"] .kdmap-canvas .maplibregl-map { background: #1b1d22; }
@@ -4484,9 +4485,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-theme="dark"] .kd-pin::after { background: #f4f5f7; border-color: rgba(255, 255, 255, .2); }
   :root[data-theme="dark"] .kd-cluster { background: rgba(240, 242, 246, .95); color: #16181d; box-shadow: 0 3px 10px rgba(0, 0, 0, .5), 0 0 0 4px rgba(30, 33, 40, .55); }
   .kdmap-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 8px; font-size: 11px; color: var(--muted); font-weight: 700; }
-  .kdm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
-  .kdm-card { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 13px; transition: border-color .15s, box-shadow .15s; }
-  .kdm-card.on { border-color: var(--cta); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .kdm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .kdm-card { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 14px 15px 13px; transition: border-color .15s, box-shadow .15s, transform .15s; box-shadow: 0 1px 2px rgba(16, 18, 24, .04); }
+  .kdm-card.on { border-color: var(--cta); box-shadow: 0 0 0 2px var(--accent-soft), 0 8px 20px rgba(16, 18, 24, .09); }
   /* 지도 매장 목록 속 제휴 AD 카드(스크롤해야 보이고 지도·핀 카드는 가리지 않음) */
   .kdm-card.kdm-ad { border-style: dashed; background: var(--surface-2); }
   .kd-ad-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
@@ -4502,14 +4503,14 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdm-dot.game { background: #3b6ef5; }
   .kdm-dot.card { background: #1e9e6a; }
   .kdm-dot.gacha { background: #8b5cf6; }
-  .kdm-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
-  .kdm-tags { margin-top: 3px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
-  .kdm-desc { margin: 7px 0 0; font-size: 11.5px; line-height: 1.62; color: var(--muted); }
-  .kdm-info { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 600; color: var(--text); }
-  .kdm-info span { display: flex; gap: 6px; }
-  .kdm-info b { flex: 0 0 30px; color: var(--muted); font-weight: 700; }
-  .kdm-acts { display: flex; gap: 6px; margin-top: 10px; }
-  .kdm-acts a, .kdm-acts button { flex: 1 1 0; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+  .kdm-name { font-size: 15px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.34; }
+  .kdm-tags { margin-top: 3px; font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: -0.01em; }
+  .kdm-desc { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .kdm-info { margin-top: 9px; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; font-weight: 600; color: var(--text); line-height: 1.45; }
+  .kdm-info span { display: flex; gap: 7px; }
+  .kdm-info b { flex: 0 0 32px; color: var(--muted); font-weight: 700; }
+  .kdm-acts { display: flex; gap: 8px; margin-top: 12px; }
+  .kdm-acts a, .kdm-acts button { flex: 1 1 0; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; }
   .kdm-acts .kdm-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
   .kdm-acts a:active, .kdm-acts button:active { transform: scale(0.98); }
   .chip .chip-beta { margin-left: 4px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; padding: 1.5px 4px; border-radius: 4px; background: var(--cta); color: var(--cta-text); vertical-align: 1px; }
@@ -4602,7 +4603,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .kdmap-canvas { height: 340px; }
     .kdmap-title { font-size: 17px; }
     .kdm-list { grid-template-columns: 1fr; }
-    .kdm-acts a, .kdm-acts button { height: 33px; font-size: 11px; }
+    .kdm-acts a, .kdm-acts button { height: 38px; font-size: 12px; }
   }
   /* ── 웰컴 안내 모달 v2 (토스·무신사 감성) ───────────────────────── */
   .kdw { position: fixed; inset: 0; z-index: 99990; font-family: inherit; letter-spacing: -0.025em; -webkit-font-smoothing: antialiased; }
