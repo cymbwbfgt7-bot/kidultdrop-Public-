@@ -4071,7 +4071,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-theme="dark"] .fem-switch { --fs-thumb: #3b82f6; --fs-thumb-ink: #ffffff; }
   :root[data-beta="1"] .fem-switch {
     position: relative; display: inline-flex; align-items: stretch;
-    flex: 0 0 auto; width: 84px; height: 30px; padding: 3px;
+    flex: 0 0 auto; width: 78px; height: 30px; padding: 3px;
     border: 1px solid var(--line); border-radius: 999px;
     background: var(--surface-2); color: var(--muted);
     font-family: inherit; cursor: pointer; overflow: hidden;
@@ -4082,7 +4082,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .fem-switch .fem-opt {
     position: relative; z-index: 2; flex: 1 1 0; min-width: 0;
     display: flex; align-items: center; justify-content: center;
-    font-size: 10.5px; font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+    line-height: 1;
     color: var(--muted); transition: color .18s ease; pointer-events: none;
   }
   .fem-switch .fem-thumb {
@@ -4112,7 +4112,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     --blue: #d94b80; --blue-soft: rgba(217, 75, 128, 0.12);
   }
   @media (max-width: 380px) {
-    :root[data-beta="1"] .fem-switch { width: 76px; height: 28px; }
+    :root[data-beta="1"] .fem-switch { width: 70px; height: 28px; }
     .fem-switch .fem-opt { font-size: 9.5px; }
   }
   @media (min-width: 900px) {
@@ -4809,6 +4809,8 @@ const ICONS = {
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.4V9h-4.6"/>',
   recycle: '<path d="M5.4 9.2a7 7 0 0 1 12.2-1.5"/><path d="M18.6 4.2v3.8h-3.8"/><path d="M18.6 14.8a7 7 0 0 1-12.2 1.5"/><path d="M5.4 19.8v-3.8h3.8"/>',
   pin: '<path d="M12 21.2s6.5-6.4 6.5-11.2a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.8" r="2.4"/>',
+  gamepad: '<rect x="2.8" y="8.6" width="18.4" height="8.4" rx="4.2"/><path d="M7.6 11.3v3.2M6 12.9h3.2"/><circle cx="15.8" cy="12.2" r=".9"/><circle cx="17.7" cy="14.2" r=".9"/>',
+  ribbon: '<path d="M12 12.3c-2.5 0-4.5-1-4.5-2.7 0-1.4 1.2-2.3 2.5-1.9 1 .3 1.6 1.2 2 2.2.4-1 1-1.9 2-2.2 1.3-.4 2.5.5 2.5 1.9 0 1.7-2 2.7-4.5 2.7z"/><path d="M12 12.3v1.5"/><path d="M10.8 13.4 9 20l3-1.7 3 1.7-1.8-6.6"/>',
   mail: '<rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2"/><path d="m4.2 7 7.8 5.6L19.8 7"/>',
   doc: '<path d="M6.4 3.6h7l4.2 4.2v12.6H6.4z"/><path d="M13 3.8v4.4h4.4"/><path d="M9.2 12.4h5.6M9.2 15.8h5.6"/>',
   tag: '<path d="M4.4 12.6 12.6 4.4H20v7.4l-8.2 8.2z"/><circle cx="16.4" cy="7.6" r="1.2"/>',
@@ -10495,8 +10497,8 @@ renderAlertUI();
       ft.setAttribute("aria-label", "여성 키덜트 모드 (왼쪽 남성 · 오른쪽 여성)");
       ft.title = "왼쪽은 기본(남성) · 오른쪽은 여성 키덜트 모드";
       ft.innerHTML = '<span class="fem-thumb" aria-hidden="true"></span>' +
-        '<span class="fem-opt" data-opt="male" aria-hidden="true">남성</span>' +
-        '<span class="fem-opt" data-opt="female" aria-hidden="true">여성</span>';
+        '<span class="fem-opt" data-opt="male" aria-hidden="true">' + icon("gamepad", 14) + '</span>' +
+        '<span class="fem-opt" data-opt="female" aria-hidden="true">' + icon("ribbon", 14) + '</span>';
 
       var thumb = ft.querySelector(".fem-thumb");
       var fdrag = { active: false, x0: 0, tx0: 0, max: 0, moved: false, suppress: 0 };
