@@ -11124,6 +11124,26 @@ function render() {
     }
     combined = deduped;
   }
+  // 하위 탭이 비어 보이지 않게: 조건을 통과한 상품이 15개 미만이면 같은 대분류의
+  // 실사진 상품으로 채웁니다(부속품·잡화·다른 카테고리는 제외, 검색·찜 탭은 그대로).
+  if (!q && activeCat !== "fav" && activeCat !== "hot" && activeCat !== "all" && combined.length < 15) {
+    try {
+      const have = new Set(combined.map(x => x && x.id).filter(Boolean));
+      const poolFill = (LIVE_ITEMS || []).concat(ITEMS || []);
+      for (let i = 0; i < poolFill.length && combined.length < 15; i++) {
+        const x = poolFill[i];
+        if (!x || !x.id || have.has(x.id)) continue;
+        if (!hasRealImage(x)) continue;
+        if (isJunkAccessory(x)) continue;
+        if (FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
+        if (activeCat === "book" && !isBookItem(x)) continue;
+        const catOk = activeCat === "figure" && FEMALE_MODE ? (x.cat === "figure" || x.cat === "doll") : x.cat === activeCat;
+        if (!catOk) continue;
+        have.add(x.id);
+        combined.push(x);
+      }
+    } catch (eFill) {}
+  }
   // 인기순(홈·전체)은 상위 풀을 카테고리별로 골고루 뽑은 뒤 그 안에서만 섞습니다.
   // (낮은가격·높은가격·할인율은 숫자 순서를 그대로 유지)
   if ((sortMode === "default" || sortMode === "pop") && (activeCat === "hot" || activeCat === "all") && !q && combined.length > 2) {
