@@ -160,17 +160,12 @@
     }
     return true;
   }
-  /* 페이지가 닫히는 순간에도 살아남도록 fetch(keepalive)로 보내고,
-     급한 이벤트(체류시간)는 sendBeacon을 먼저 시도합니다. */
+  /* 페이지가 닫히는 순간에도 살아남도록 fetch(keepalive)로 보냅니다.
+     (sendBeacon은 Content-Type 때문에 프리플라이트가 걸려 조용히 버려질 수 있어 쓰지 않습니다.) */
   function _send(row, urgent) {
     var body = JSON.stringify(row);
-    if (urgent && navigator.sendBeacon) {
-      try {
-        if (navigator.sendBeacon(TABLE + "?apikey=" + encodeURIComponent(SB_KEY), new Blob([body], { type: "application/json" }))) return;
-      } catch (e) {}
-    }
     try {
-      fetch(TABLE, {
+      var pr = fetch(TABLE, {
         method: "POST",
         keepalive: true,
         headers: {
@@ -180,8 +175,13 @@
           "Prefer": "return=minimal"
         },
         body: body
-      }).catch(function () {});
+      });
+      if (pr && pr.catch) pr.catch(function () {});
+      return;
     } catch (e) {}
+    if (urgent && navigator.sendBeacon) {
+      try { navigator.sendBeacon(TABLE + "?apikey=" + encodeURIComponent(SB_KEY), new Blob([body], { type: "application/json" })); } catch (e2) {}
+    }
   }
 
   function track(type, data, urgent) {
