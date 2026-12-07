@@ -2,6 +2,17 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8" />
+<script>
+/* 구 도메인으로 들어온 방문자를 공식 도메인(kidultdrop.com)으로 즉시 이동 (경로·쿼리·해시 유지) */
+(function () {
+  try {
+    var h = location.hostname;
+    if (h === "kidultdrop-kr-lake.vercel.app" || h === "kidultdrop.pages.dev") {
+      location.replace("https://kidultdrop.com" + location.pathname + location.search + location.hash);
+    }
+  } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="description" content="키덜트드롭(KIDULT DROP) - 국내 최초 키덜트 전용 온라인몰·중고 3사 통합 가격비교. 레고·피규어·카드 최저가를 배송비 포함 총액으로 비교하고, 찜·목표가 알림·장바구니까지 한 번에 관리하는 키덜트 최저가 트래커." />
 <meta name="theme-color" content="#ffffff" />
@@ -8332,7 +8343,7 @@ function shuffledCopy(list) {
 function adCardsFor(visibleItems, count) {
   if (!count || count < 1) return [];
   const ids = (visibleItems || []).map(x => x && x.id).filter(Boolean);
-  return shuffledCopy(adCandidates(ids)).slice(0, Math.min(4, count));
+  return shuffledCopy(adCandidates(ids)).slice(0, Math.min(7, count));
 }
 
 function adCardHtml(ad) {
@@ -8724,11 +8735,11 @@ function render() {
   if (moreWrapEl && activeCat !== "fav") {
     moreWrapEl.style.display = (filtered.length > displayLimit || LIVE_ITEMS.length > 0) ? "block" : "none";
   }
-  // 목록 10번째·20번째·30번째… 카드 뒤에 인피드 AD 1칸씩 (최대 4칸, 상품은 렌더마다 랜덤)
+  // 목록 7번째·14번째·21번째… 카드 뒤에 인피드 AD 1칸씩 (최대 7칸, 상품은 렌더마다 랜덤)
   let cardParts = [];
   let adCount = 0;
   if (activeCat !== "fav" && visibleItems.length >= 8) {
-    const adEvery = 10;
+    const adEvery = 7;
     const plan = [];
     for (let pos = adEvery; pos <= visibleItems.length; pos += adEvery) plan.push(pos);
     if (!plan.length) plan.push(visibleItems.length);
