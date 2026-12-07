@@ -3941,6 +3941,68 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     font-weight: 700;
     cursor: pointer;
   }
+
+  /* ── 오프라인 성지 지도(Beta) ───────────────────────────────── */
+  .kdmap { display: none; }
+  .kdmap.open { display: block; }
+  .kdmap-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 2px 10px; }
+  .kdmap-title { display: flex; align-items: center; gap: 7px; font-size: 18px; font-weight: 800; letter-spacing: -0.035em; }
+  .kdmap-beta { font-size: 9px; font-weight: 800; letter-spacing: 0.09em; padding: 2.5px 6px; border-radius: 6px; background: var(--cta); color: var(--cta-text); }
+  .kdmap-sub { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .kdmap-sub b { color: var(--text); }
+  .kdmap-report { flex: 0 0 auto; height: 34px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .kdmap-report:active { transform: scale(0.97); }
+  .kdmap-filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 2px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .kdmap-filters::-webkit-scrollbar { display: none; }
+  .kdmap-f { flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .kdmap-f.on { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 800; }
+  .kdmap-f.cat.on { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
+  .kdmap-canvas { position: relative; height: 330px; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #e9e8e3; }
+  .kdmap-canvas .leaflet-container { height: 100%; width: 100%; background: #e9e8e3; font-family: inherit; }
+  .kdmap-canvas .leaflet-control-attribution { font-size: 9px; background: rgba(255,255,255,.78); color: #4a4a48; }
+  .kdmap-canvas .leaflet-control-attribution a { color: #4a4a48; }
+  .kdmap-canvas .leaflet-bar a { border-radius: 8px; }
+  .kdmap-fallback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px; text-align: center; color: #5c5c58; font-size: 12px; font-weight: 700; line-height: 1.6; }
+  .kdmap-fallback b { font-size: 13px; }
+  .kdmap-status { position: absolute; left: 10px; top: 10px; z-index: 500; padding: 5px 9px; border-radius: 9px; background: rgba(20,22,28,.82); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .kd-pin { display: block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; background: #6b7280; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .kd-pin.lego { background: #e0201b; }
+  .kd-pin.figure { background: #e86b3a; }
+  .kd-pin.game { background: #3b6ef5; }
+  .kd-pin.card { background: #1e9e6a; }
+  .kd-pin.gacha { background: #8b5cf6; }
+  .kd-pin-wrap.on .kd-pin { width: 19px; height: 19px; box-shadow: 0 0 0 5px rgba(232, 107, 58, 0.3), 0 2px 6px rgba(0,0,0,.4); }
+  :root:not([data-theme="light"]) .kdmap-canvas .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.86) saturate(0.7); }
+  :root:not([data-theme="light"]) .kdmap-canvas { background: #22252e; }
+  :root:not([data-theme="light"]) .kdmap-canvas .leaflet-control-attribution { background: rgba(25,27,34,.8); color: #b9bfcd; }
+  :root:not([data-theme="light"]) .kdmap-canvas .leaflet-control-attribution a { color: #b9bfcd; }
+  .kdmap-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 2px 8px; font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kdm-list { display: flex; flex-direction: column; gap: 8px; }
+  .kdm-card { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 13px; transition: border-color .15s, box-shadow .15s; }
+  .kdm-card.on { border-color: var(--cta); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .kdm-top { display: flex; align-items: flex-start; gap: 9px; }
+  .kdm-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex: 0 0 auto; }
+  .kdm-dot.lego { background: #e0201b; }
+  .kdm-dot.figure { background: #e86b3a; }
+  .kdm-dot.game { background: #3b6ef5; }
+  .kdm-dot.card { background: #1e9e6a; }
+  .kdm-dot.gacha { background: #8b5cf6; }
+  .kdm-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+  .kdm-tags { margin-top: 3px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .kdm-desc { margin: 7px 0 0; font-size: 11.5px; line-height: 1.62; color: var(--muted); }
+  .kdm-info { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 600; color: var(--text); }
+  .kdm-info span { display: flex; gap: 6px; }
+  .kdm-info b { flex: 0 0 30px; color: var(--muted); font-weight: 700; }
+  .kdm-acts { display: flex; gap: 6px; margin-top: 10px; }
+  .kdm-acts a, .kdm-acts button { flex: 1 1 0; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+  .kdm-acts .kdm-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
+  .kdm-acts a:active, .kdm-acts button:active { transform: scale(0.98); }
+  .chip .chip-beta { margin-left: 4px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; padding: 1.5px 4px; border-radius: 4px; background: var(--cta); color: var(--cta-text); vertical-align: 1px; }
+  @media (max-width: 560px) {
+    .kdmap-canvas { height: 260px; }
+    .kdmap-title { font-size: 17px; }
+    .kdm-acts a, .kdm-acts button { height: 33px; font-size: 11px; }
+  }
 </style>
 </head>
 <body>
@@ -4037,6 +4099,21 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
   <div id="favHead" class="fav-head" hidden>찜한 상품 <strong id="favCount">0</strong>개</div>
   <div class="grid" id="list"></div>
+  <!-- 오프라인 성지 지도(Beta) — URL에 ?beta=map 이 있을 때만 열립니다. 일반 방문자에게는 숨김 -->
+  <section class="kdmap" id="kdMap" aria-label="오프라인 키덜트 매장 지도">
+    <div class="kdmap-head">
+      <div>
+        <div class="kdmap-title">오프라인 성지<span class="kdmap-beta">BETA</span></div>
+        <p class="kdmap-sub">전국 키덜트 오프라인 매장 <b id="kdMapCount">0</b>곳 · 지도에서 골라 보세요</p>
+      </div>
+      <button class="kdmap-report" id="kdMapReport" type="button">매장 제보</button>
+    </div>
+    <div class="kdmap-filters" id="kdMapRegions"></div>
+    <div class="kdmap-filters" id="kdMapCats"></div>
+    <div class="kdmap-canvas" id="kdMapCanvas"></div>
+    <div class="kdmap-meta"><span id="kdMapMeta">핀을 누라면 매장 정보가 열립니다</span><span id="kdMapHint"></span></div>
+    <div class="kdm-list" id="kdMapList"></div>
+  </section>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
     <button id="liveMoreBtn" class="btn" style="padding:11px 22px;font-weight:800;"><span data-icon="plus" data-size="15"></span><span>상품 더 보기</span></button>
   </div>
@@ -4631,7 +4708,18 @@ function esc(s) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
-function jsq(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+// 외부에서 온 URL(상품·몰·중고 매물·제보 링크)을 href/src 에 넣기 전에 http(s) 인지 확인합니다.
+// javascript:·data: 같은 스킴이 앵커에 들어가 클릭 시 실행되는 것을 막습니다.
+function safeUrl(u) {
+  const s = String(u == null ? "" : u).trim();
+  if (!s) return "";
+  try {
+    const p = new URL(s, location.href);
+    if (p.protocol === "http:" || p.protocol === "https:") return p.href;
+  } catch (e) {}
+  return "";
+}
+function jsq(s) { return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/</g, "\\x3C"); }
 
 // ---- 상품 아이디 해석 / 스냅샷 캐시 (ITEMS + LIVE_ITEMS + localStorage 메타) ----
 const META_PREFIX = "kd_item_meta_";
@@ -4708,7 +4796,10 @@ const ACCESSORY_WORDS = ["보호필름", "필름", "케이스", "스티커", "�
 const HOT_KEYWORDS = [
   { re: /스타워즈|스타\s*워즈/i, w: 30 },
   { re: /테크닉/i, w: 24 },
-  { re: /rtx\s*50\d0|rtx\s*40\d0|rtx\s*5080|rtx\s*5070|rtx\s*4070|지포스|그래픽카드/i, w: 26 },
+  // 그래픽카드는 가격비교에 물량이 워낙 많아 가중치를 낮춥니다(상단 독점 방지).
+  { re: /rtx\s*50\d0|rtx\s*40\d0|rtx\s*5080|rtx\s*5070|rtx\s*4070|지포스|그래픽카드/i, w: 8 },
+  // 데스크테리어는 물량이 적어 상단에 섞이도록 가산합니다.
+  { re: /모니터암|데스크\s*매트|데스크\s*패드|데스크\s*조명|장식장|진열장|케이블\s*정리/i, w: 18 },
   { re: /스위치\s*2|switch\s*2/i, w: 26 },
   { re: /ps5|플레이스테이션\s*5|플스\s*5/i, w: 20 },
   { re: /핫토이/i, w: 24 },
@@ -4759,6 +4850,8 @@ function kdImgFail(img) {
 // 500만원대 초고가 TV·장비만 상단을 도배하지 않게 한다.
 const KIDULT_SWEET_LO = 30000;
 const KIDULT_SWEET_HI = 100000;
+// 홈 인기순에서 우대하는 체감 가격대(3만~15만 원)
+const KIDULT_HOME_HI = 150000;
 // 인기순 상위 풀 크기(새로고침마다 이 풀 안에서 순서를 섞는다)
 const POP_SHUFFLE_POOL = 30;
 function popShuffleKey(it) {
@@ -4769,10 +4862,11 @@ function isSweetPrice(now) { const v = Number(now) || 0; return v >= KIDULT_SWEE
 function priceBandBonus(now) {
   const v = Number(now) || 0;
   if (!v) return 0;
-  if (v >= KIDULT_SWEET_LO && v <= KIDULT_SWEET_HI) return 40;
-  if (v > KIDULT_SWEET_HI && v <= 300000) return 16;
-  if (v >= 2000000) return -30;
-  if (v >= 1000000) return -14;
+  if (v >= KIDULT_SWEET_LO && v <= KIDULT_HOME_HI) return 46;
+  if (v > KIDULT_HOME_HI && v <= 300000) return 18;
+  if (v < 15000) return -12;
+  if (v >= 2000000) return -34;
+  if (v >= 1000000) return -16;
   return 0;
 }
 
@@ -4799,6 +4893,12 @@ function popRank(it) {
   score += disc * 1.8;
   if (disc >= 3) score += 18;
   else score -= 55; // 할인 배지가 없는 정가 상품은 인기순에서도 위로 오지 않게
+  // 체감되는 할인(15~45%)에 가산 — 정가를 부풀린 50%+ 할인은 가산하지 않습니다.
+  if (disc >= 15 && disc <= 45) score += 26;
+  else if (disc >= 10) score += 12;
+  else if (disc >= 3) score += 4;
+  // 그래픽카드는 물량이 많아 같은 점수라도 상단을 도배하지 않게 살짝 눌러 줍니다.
+  if (/그래픽카드|지포스|geforce|라데온|rtx\s*\d{4}/i.test(title)) score -= 24;
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   score += priceBandBonus(now);
@@ -5092,6 +5192,100 @@ function diversifyTop(list, band) {
   }
   const used = new Set(out.map(x => x.id));
   return out.concat(head.filter(x => !used.has(x.id))).concat(tail);
+}
+
+// ── 홈 인기순 카테고리 다양화 ──────────────────────────────────────
+// 그래픽카드·TV처럼 물량이 많은 품목이 상단 20칸을 독점하던 문제를 막습니다.
+// 상위 풀(POP_SHUFFLE_POOL)을 '카테고리 라운드로빈 + 중분류 상한 + 3연속 금지'로 다시 뽑고,
+// 그 풀 안에서만 순서를 섞습니다.
+const HOME_DIVERSE_GROUPS = ["lego", "figure", "game", "pc", "decor", "card"];
+function homeCatOf(it) {
+  const c = String((it && it.cat) || "");
+  if (!c || c === "tablet" || c === "tv") return "etc";
+  return c;
+}
+function homeSubOf(it) {
+  const raw = String((it && (it.sub || it.catLabel)) || "").split("·")[0].trim();
+  return raw || homeCatOf(it);
+}
+function homeDiverseTop(list, limit) {
+  const total = Math.min(Math.max(0, limit || POP_SHUFFLE_POOL), list.length);
+  if (total < 6) return list;
+  const out = [];
+  const picked = new Set();
+  const catN = new Map();
+  const subN = new Map();
+  let runCat = "";
+  let runN = 0;
+  const baseCat = Math.max(2, Math.ceil(total / HOME_DIVERSE_GROUPS.length));
+  const canTake = (it, relaxed) => {
+    if (!it || picked.has(it.id)) return false;
+    const c = homeCatOf(it);
+    const s = homeSubOf(it);
+    if ((catN.get(c) || 0) >= baseCat + (relaxed ? 1 : 0)) return false;
+    if ((subN.get(c + "|" + s) || 0) >= 2 + (relaxed ? 1 : 0)) return false;
+    if (c === runCat && runN >= 2) return false;
+    return true;
+  };
+  const take = (it) => {
+    out.push(it);
+    picked.add(it.id);
+    const c = homeCatOf(it);
+    const s = homeSubOf(it);
+    catN.set(c, (catN.get(c) || 0) + 1);
+    subN.set(c + "|" + s, (subN.get(c + "|" + s) || 0) + 1);
+    if (c === runCat) runN += 1;
+    else { runCat = c; runN = 1; }
+  };
+  // 1) 여섯 카테고리(레고·피규어·게임·PC·데스크테리어·카드)를 번갈아 한 칸씩 채웁니다.
+  const byGroup = new Map();
+  for (const it of list) {
+    const g = homeCatOf(it);
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(it);
+  }
+  let progressed = true;
+  while (out.length < total && progressed) {
+    progressed = false;
+    for (const g of HOME_DIVERSE_GROUPS.concat(["etc"])) {
+      if (out.length >= total) break;
+      const q = byGroup.get(g);
+      if (!q || !q.length) continue;
+      for (let i = 0; i < q.length && i < 14; i++) {
+        if (!canTake(q[i], false)) continue;
+        take(q[i]);
+        q.splice(i, 1);
+        progressed = true;
+        break;
+      }
+    }
+  }
+  // 2) 상한을 한 칸씩 풀어 남은 자리를 채웁니다(카테고리 상품이 모자랄 때 대비).
+  for (const it of list) {
+    if (out.length >= total) break;
+    if (canTake(it, true)) take(it);
+  }
+  // 3) 그래도 남으면 점수 순서대로.
+  for (const it of list) {
+    if (out.length >= total) break;
+    if (!picked.has(it.id)) { out.push(it); picked.add(it.id); }
+  }
+  return out.concat(list.filter(x => !picked.has(x.id)));
+}
+// 같은 카테고리가 세 번 연속 나오지 않게 자리만 바꿉니다(묶음은 유지 → 새로고침마다 조금씩 달라짐).
+function shuffleHomeTop(pool) {
+  const arr = pool.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  for (let i = 2; i < arr.length; i++) {
+    const a = homeCatOf(arr[i - 2]), b = homeCatOf(arr[i - 1]), c = homeCatOf(arr[i]);
+    if (a !== b || b !== c) continue;
+    const k = arr.findIndex((x, idx) => idx > i && homeCatOf(x) !== b);
+    if (k > i) { const t = arr[i]; arr[i] = arr[k]; arr[k] = t; }
+  }
+  return arr;
 }
 
 // 여러 판매처 가격의 중앙값을 기준가로 삼아 단종·품절 웃돈 호가를 제거합니다.
@@ -5655,7 +5849,7 @@ function ncDropCardHtml(d, idx) {
   const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
   const mall = d.mall || "네이버 쇼핑커넥트";
   return `
-    <a class="top3-card nc" href="${esc(d.link)}" target="_blank" rel="noopener sponsored"
+    <a class="top3-card nc" href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener sponsored"
       data-cta="today_drop" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
       aria-label="${esc(d.title)} — 네이버 제휴 최저가로 이동">
       <span class="top3-rank">${idx + 1}위</span>
@@ -5704,7 +5898,7 @@ function renderTop3() {
           </div>
           <div class="top3-foot">
             <span class="top3-mall">${esc(mall)}</span>
-            ${hasGo ? `<a class="top3-go" href="${esc(buy.url)}" target="_blank" rel="noopener sponsored"
+            ${hasGo ? `<a class="top3-go" href="${esc(safeUrl(buy.url))}" target="_blank" rel="noopener sponsored"
               data-track-product="${esc(it.title)}" data-track-mall="${esc(mall)}" data-cta="today_drop"
               onclick="event.stopPropagation()">최저가${icon("arrowRight", 11)}</a>` : ""}
           </div>
@@ -6203,7 +6397,7 @@ function usedStripFor(entry) {
       }
       const isBest = many && c.item.price === min;
       const gap = isBest ? 0 : c.item.price - min;
-      return `<a class="used-chip ${isBest ? "best" : ""}" href="${esc(c.item.url)}" target="_blank" rel="noopener" title="${esc(c.item.title)}" aria-label="${esc(p.full)} ${fmt(c.item.price)}${isBest ? " 최저가" : ` 최저가보다 ${fmt(gap)} 높음`}, 원문 열기">
+      return `<a class="used-chip ${isBest ? "best" : ""}" href="${esc(safeUrl(c.item.url))}" target="_blank" rel="noopener" title="${esc(c.item.title)}" aria-label="${esc(p.full)} ${fmt(c.item.price)}${isBest ? " 최저가" : ` 최저가보다 ${fmt(gap)} 높음`}, 원문 열기">
         <span class="used-chip-plat"><span class="used-dot ${p.cls}"></span><span class="used-chip-name">${esc(p.name)}</span>${isBest ? `<em class="used-chip-best">최저</em>` : ""}</span>
         <span class="used-chip-price">${fmt(c.item.price)}</span>
       </a>`;
@@ -6224,7 +6418,7 @@ function usedCardHtml(entry, idx) {
   const meta = [p ? p.full : "중고", x.status || "중고", x.region].filter(Boolean).join(" · ");
   return `<article class="used-row" data-uid="${esc(entry.uid || "")}">
     <div class="used-row-in">
-      <a class="used-row-main" href="${esc(x.url)}" target="_blank" rel="noopener" onclick="return kdOpenUsed('${jsq(entry.uid || "")}')">
+      <a class="used-row-main" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener" onclick="return kdOpenUsed('${jsq(entry.uid || "")}')">
         <div class="used-row-thumb">${thumb}</div>
         <div class="used-row-body">
           <div class="used-row-title">${esc(x.title)}</div>
@@ -6471,7 +6665,7 @@ function usedDetailHtml(entry, loading) {
   const plats = ["daangn", "joongna", "bunjang"].map(key => {
     const meta = USED_PLATFORMS[key];
     const list = (picks.find(x => x.platform === key) || { list: [] }).list;
-    const rows = list.slice(0, 4).map(it => `<a class="used-dt-item" href="${esc(it.url)}" target="_blank" rel="noopener">
+    const rows = list.slice(0, 4).map(it => `<a class="used-dt-item" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">
         ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
         <span class="used-dt-it"><span class="used-dt-title">${esc(it.title)}</span><span class="used-dt-sub">${esc(it.region || it.status || "중고")}</span></span>
         <b class="used-dt-price">${fmt(it.price)}</b></a>`).join("");
@@ -6501,7 +6695,7 @@ function usedDetailHtml(entry, loading) {
     <div class="used-dt-cta">
       <button class="btn${fav ? " on-cmp" : ""}" type="button" onclick="toggleUsedFav('${jsq(rep.id)}')">${fav ? icon("check", 14) + "<span>찜함</span>" : icon("heart", 14) + "<span>찜</span>"}</button>
       <button class="btn${inCmp ? " on-cmp" : ""}" type="button" onclick="toggleUsedCmp('${jsq(rep.id)}')">${inCmp ? icon("check", 14) + "<span>비교중</span>" : icon("scale", 14) + "<span>비교 담기</span>"}</button>
-      <a class="btn-cta" href="${esc(rep.url)}" target="_blank" rel="noopener"><span>이 매물 보러가기</span>${icon("arrowRight", 16)}</a>
+      <a class="btn-cta" href="${esc(safeUrl(rep.url))}" target="_blank" rel="noopener"><span>이 매물 보러가기</span>${icon("arrowRight", 16)}</a>
     </div>`;
 }
 
@@ -6783,7 +6977,7 @@ function openUsedCmp() {
       ${row("플랫폼", x => esc((USED_PLATFORMS[x.platform] || {}).full || x.platform || "중고"))}
       ${row("지역", x => esc(x.region || "미표시"))}
       ${row("상태", x => esc(x.status || "중고"))}
-      ${row("원본", x => `<a class="used-cmp-link" href="${esc(x.url)}" target="_blank" rel="noopener">보러가기 ${icon("arrowUpRight", 12)}</a>`)}
+      ${row("원본", x => `<a class="used-cmp-link" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">보러가기 ${icon("arrowUpRight", 12)}</a>`)}
     </table>`;
   modal.classList.add("open");
 }
@@ -6876,7 +7070,7 @@ function renderCartUI() {
           <div class="cart-item-price">${fmt(it.now)}${discountInfo(it).base === "orig" ? ` <span style="color:var(--muted);text-decoration:line-through;font-size:11px;">${fmt(it.orig)}</span>` : ""}</div>
         </div>
         <div class="cart-item-acts">
-          <a class="cart-link" href="${esc(toAffiliateUrl("", it.sourceUrl || it.url))}" data-track-product="${esc(it.title)}" data-track-mall="장바구니" data-cta="cart_buy" target="_blank" rel="noopener">구매</a>
+          <a class="cart-link" href="${esc(safeUrl(toAffiliateUrl("", it.sourceUrl || it.url)))}" data-track-product="${esc(it.title)}" data-track-mall="장바구니" data-cta="cart_buy" target="_blank" rel="noopener">구매</a>
           <button class="cart-del" type="button" onclick="toggleCart('${jsq(it.id)}')">삭제</button>
         </div>
       </div>
@@ -6950,7 +7144,7 @@ function mallRowHtml(m, idx) {
   const best = idx === 0;
   const ship = mallShipLabel(m.delivery);
   return `
-    <a class="mall-row ${best ? "best" : ""}" href="${esc(toAffiliateUrl(m.name, m.url))}" data-track-mall="${esc(m.name)}" data-cta="mall_row" target="_blank" rel="noopener">
+    <a class="mall-row ${best ? "best" : ""}" href="${esc(safeUrl(toAffiliateUrl(m.name, m.url)))}" data-track-mall="${esc(m.name)}" data-cta="mall_row" target="_blank" rel="noopener">
       <span class="mall-meta">
         <span class="mall-name">${best ? icon("trophy", 13) : ""}${esc(m.name)}</span>
         <span class="mall-ship">${esc(ship)}</span>
@@ -7146,13 +7340,13 @@ function renderAliOffers(data) {
     const kw = String(data.keyword || "").trim();
     if (!kw) return;
     const q = encodeURIComponent(kw.replace(/\s+/g, "-"));
-    listEl.innerHTML = `<a class="ali-row" href="${esc(toAffiliateUrl("", `https://ko.aliexpress.com/w/wholesale-${q}.html`))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스" data-cta="ali_row"><span class="ali-meta"><span class="ali-title">알리익스프레스에서 '${esc(kw)}' 찾기</span><span class="ali-sub">해외직구 · 상품가 기준</span></span><strong>${icon("arrowRight", 15)}</strong></a>`;
+    listEl.innerHTML = `<a class="ali-row" href="${esc(safeUrl(toAffiliateUrl("", `https://ko.aliexpress.com/w/wholesale-${q}.html`)))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스" data-cta="ali_row"><span class="ali-meta"><span class="ali-title">알리익스프레스에서 '${esc(kw)}' 찾기</span><span class="ali-sub">해외직구 · 상품가 기준</span></span><strong>${icon("arrowRight", 15)}</strong></a>`;
     wrap.hidden = false;
     return;
   }
   headEl.textContent = data.match === "category" ? "같은 카테고리 인기" : "상품가 기준";
   listEl.innerHTML = items.map((a) => `
-    <a class="ali-row" href="${esc(aliItemUrl(a))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스" data-cta="ali_row">
+    <a class="ali-row" href="${esc(safeUrl(aliItemUrl(a)))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스" data-cta="ali_row">
       ${a.thumb ? `<img class="ali-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" decoding="async" />` : ""}
       <span class="ali-meta">
         <span class="ali-title">${esc(String(a.title || "").slice(0, 72))}</span>
@@ -7312,7 +7506,7 @@ window.openDetail = function (id) {
     </div>
 
     <div class="detail-cta">
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(dropBuyTarget(it).url || toAffiliateUrl("", it.sourceUrl || it.url || "#"))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(dropBuyTarget(it).mall || "최저가 바로가기")}" data-cta="detail_buy" target="_blank" rel="noopener sponsored"><span>최저가 바로 사러가기</span>${icon("arrowRight", 18)}</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(safeUrl(dropBuyTarget(it).url || toAffiliateUrl("", it.sourceUrl || it.url || "")))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(dropBuyTarget(it).mall || "최저가 바로가기")}" data-cta="detail_buy" target="_blank" rel="noopener sponsored"><span>최저가 바로 사러가기</span>${icon("arrowRight", 18)}</a>
       <div class="detail-actions">
         <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
@@ -7418,7 +7612,7 @@ window.openCompareModal = function() {
     </table>
     <div style="display:flex;gap:8px;margin-top:12px;">
       <button class="btn" style="flex:0 0 auto;" onclick="clearCompare()">초기화</button>
-      <a class="btn btn-buy" style="flex:1;" href="${esc(toAffiliateUrl("", cheaper.sourceUrl || cheaper.url))}" data-track-product="${esc(cheaper.title)}" data-track-mall="비교 구매" data-cta="compare_buy" target="_blank" rel="noopener">${esc("더 싼 " + (cheaper.id === a.id ? "A" : "B"))} 상품 구매 ${icon("arrowRight", 15)}</a>
+      <a class="btn btn-buy" style="flex:1;" href="${esc(safeUrl(toAffiliateUrl("", cheaper.sourceUrl || cheaper.url)))}" data-track-product="${esc(cheaper.title)}" data-track-mall="비교 구매" data-cta="compare_buy" target="_blank" rel="noopener">${esc("더 싼 " + (cheaper.id === a.id ? "A" : "B"))} 상품 구매 ${icon("arrowRight", 15)}</a>
     </div>`;
   document.getElementById("cmpModal").classList.add("open");
 };
@@ -7647,7 +7841,7 @@ function cardHtml(it, idx) {
       ${hit
         ? `<div class="card-ship hit">목표가 달성</div>`
         : `<div class="card-ship${ship.text ? "" : " dim"}"${ship.text ? "" : ' aria-hidden="true"'}>${esc(ship.text)}</div>`}
-      ${hasGo ? `<a class="card-go" href="${esc(buy.url)}" target="_blank" rel="noopener sponsored"
+      ${hasGo ? `<a class="card-go" href="${esc(safeUrl(buy.url))}" target="_blank" rel="noopener sponsored"
         data-track-product="${esc(it.title)}" data-track-mall="${esc(buyMall)}" data-cta="card_buy"
         aria-label="${esc(it.title)} 최저가로 바로 사러가기"
         onclick="event.stopPropagation()">최저가${icon("arrowRight", 10)}</a>` : ""}
@@ -7739,6 +7933,12 @@ function primeRefs(items, scope, quota) {
 }
 
 function render() {
+  // 지도(Beta) 화면이 열려 있으면 상품 목록을 그리지 않습니다. 검색어를 넣으면 지도를 닫고 결과로 돌아갑니다.
+  if (window.__kdMapMode) {
+    const qElMap = document.getElementById("q");
+    if (!qElMap || !qElMap.value.trim()) return;
+    if (window.kdCloseMap) window.kdCloseMap();
+  }
   const qEl = document.getElementById("q");
   const q = (qEl ? qEl.value : "").trim().toLowerCase();
   const qc = q.replace(/[\s\-_]+/g, "");
@@ -7816,9 +8016,6 @@ function render() {
       return popScore(b) - popScore(a);
     });
   }
-  if ((sortMode === "default" || sortMode === "pop") && (activeCat === "hot" || activeCat === "all")) {
-    combined = diversifyTop(combined, 24);
-  }
   // 기본·인기·할인순에서는 실물 사진이 있는 상품을 먼저 보여 줍니다.
   // (사진이 없어 아이콘 자리표시자가 뜨는 상품이 1·2등에 서면 빈 사이트처럼 보입니다.)
   // 단, 검색 중에는 검색어와 맞는 상품 순서를 우선합니다.
@@ -7840,19 +8037,12 @@ function render() {
     }
     combined = deduped;
   }
-  // 인기순 기본 화면은 새로고침마다 상위 풀이 랜덤하게 섞입니다.
+  // 인기순(홈·전체)은 상위 풀을 카테고리별로 골고루 뽑은 뒤 그 안에서만 섞습니다.
   // (낮은가격·높은가격·할인율은 숫자 순서를 그대로 유지)
-  if ((sortMode === "default" || sortMode === "pop") && !q && combined.length > 2) {
-    const base = combined.slice(0, POP_SHUFFLE_POOL);
-    const baseIds = new Set(base.map(x => x.id));
-    // 3~10만원대 꿀딜은 인기 점수가 낮아도 풀에 함께 넣어 상단에 섞이게 한다.
-    const sweet = combined.filter(x => isSweetPrice(x.now) && !baseIds.has(x.id)).slice(0, 6);
-    const pool = base.concat(sweet);
+  if ((sortMode === "default" || sortMode === "pop") && (activeCat === "hot" || activeCat === "all") && !q && combined.length > 2) {
+    const pool = homeDiverseTop(combined, POP_SHUFFLE_POOL);
     const poolIds = new Set(pool.map(x => x.id));
-    const head = pool
-      .map((it, i) => ({ it, i, r: popShuffleKey(it) }))
-      .sort((a, b) => (a.r - b.r) || (a.i - b.i))
-      .map(x => x.it);
+    const head = shuffleHomeTop(pool);
     combined = head.concat(combined.filter(x => !poolIds.has(x.id)));
   }
   filtered = combined;
@@ -8127,7 +8317,7 @@ function alertRowHtml({ id, val, it, now, hit }) {
         ${hit ? `<span class="alert-hit-chip">도달</span>` : ""}
       </div>
       <div class="alert-acts">
-        ${hasGo ? `<a class="alert-buy${hit ? " hot" : ""}" href="${esc(buy.url)}" target="_blank" rel="noopener sponsored"
+        ${hasGo ? `<a class="alert-buy${hit ? " hot" : ""}" href="${esc(safeUrl(buy.url))}" target="_blank" rel="noopener sponsored"
           data-track-product="${esc(it.title)}" data-track-mall="${esc(mall)}" data-cta="alarm_buy"
           onclick="event.stopPropagation();document.getElementById('alertModal').classList.remove('open')">최저가로 바로 사러가기${icon("arrowRight", 14)}</a>` : `<span class="alert-buy" style="opacity:.5;">최저가 링크 확인 중</span>`}
         <button class="alert-rm2" type="button" onclick="event.stopPropagation();setTarget('${jsq(id)}', '')">해제</button>
@@ -8227,6 +8417,7 @@ window.goHomeFromLogo = function() {
 };
 
 window.goHomeTab = function() {
+  if (window.kdCloseMap) window.kdCloseMap();
   usedMode = false;
   usedToken++;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -8327,6 +8518,13 @@ document.getElementById("bottomNav").addEventListener("click", e => {
 document.getElementById("chips").addEventListener("click", e => {
   const btn = e.target.closest(".chip");
   if (!btn) return;
+  // 베타(?beta=map)에서만 생기는 '오프라인 성지' 탭 — 상품 목록 대신 지도를 엽니다.
+  if (btn.dataset.cat === "map") {
+    if (window.__kdMapMode) return;
+    if (window.kdOpenMap) window.kdOpenMap();
+    return;
+  }
+  if (window.kdCloseMap) window.kdCloseMap();
   activeCat = btn.dataset.cat;
   activeSub = "전체";
   activeSub3 = "전체";
@@ -9294,7 +9492,8 @@ const REST_SEEDS = [
   "그래픽카드", "게이밍 모니터", "기계식 키보드",
   "닌텐도 스위치", "원피스 피규어", "피규어",
   "레고 닌자고", "레고 마인크래프트", "아이패드", "4K TV",
-  "포켓몬 카드", "파니니 카드"
+  "포켓몬 카드", "파니니 카드",
+  "모니터암", "데스크매트"
 ];
 const homeMixSeeds = PRIORITY_SEEDS.concat(REST_SEEDS);
 let loadingMore = false;
@@ -9374,6 +9573,397 @@ renderAlertUI();
     return;
   }
   loadHomeMix();
+})();
+</script>
+<script>
+/* ── 오프라인 키덜트 성지 지도 (Beta) ─────────────────────────────────
+   URL에 ?beta=map 이 붙었을 때만 카테고리에 '오프라인 성지' 탭이 생기고 지도가 열립니다.
+   일반 방문자(https://kidultdrop.pages.dev/)에게는 탭·버튼·지도가 전혀 보이지 않습니다. */
+(function () {
+  "use strict";
+
+  var REGIONS = ["전체", "용산", "국전·강남", "홍대·연남", "성수·잠실", "기타"];
+  var CATS = [
+    ["all", "전체"],
+    ["lego", "레고"],
+    ["figure", "피규어·건프라"],
+    ["game", "게임·카드"],
+    ["gacha", "가챠"]
+  ];
+  var CAT_LABEL = { lego: "레고", figure: "피규어·건프라", game: "게임", card: "카드", gacha: "가챠" };
+
+  // 위치·영업시간은 공식 매장 안내·지도 정보를 기준으로 정리했습니다. 바뀌었을 수 있으니 방문 전 확인을 권장합니다.
+  var STORES = [
+    { id: "lego-yongsan", name: "레고스토어 아이파크몰 용산", cat: "lego", region: "용산",
+      lat: 37.52801, lng: 126.96295, place: "아이파크몰 리빙파크 6F",
+      addr: "서울 용산구 한강대로23길 55", hours: "10:30~20:30 (금·토 21:00)", tel: "02-2012-1501",
+      desc: "국내 최대 규모 레고 공식 스토어. 스타워즈·테크닉 신제품과 한정판이 먼저 풀리고, 픽어브릭·미니피규어 교환 코너도 있다." },
+    { id: "gundam-yongsan", name: "건담베이스 아이파크몰점", cat: "figure", region: "용산",
+      lat: 37.52830, lng: 126.96320, place: "아이파크몰 리빙파크 6F",
+      addr: "서울 용산구 한강대로23길 55", hours: "10:30~20:30 (금·토 21:00)", tel: "02-2012-2700",
+      desc: "반다이남코 공식 건프라 성지. RG·MG·PG 재고가 가장 넉넉하고 한정판·이벤트 키트가 자주 들어온다." },
+    { id: "card-yongsan", name: "포켓몬 카드샵 용산", cat: "card", region: "용산",
+      lat: 37.52830, lng: 126.96310, place: "아이파크몰 리빙파크 8F",
+      addr: "서울 용산구 한강대로23길 55", hours: "방문 전 확인", tel: "",
+      desc: "포켓몬 카드 공식 취급 매장. 부스터·하이클래스팩과 슬리브·케이스까지 카드 중심으로 모여 있다." },
+    { id: "marvel-yongsan", name: "용산 마블컬렉션", cat: "figure", region: "용산",
+      lat: 37.52982, lng: 126.96458, place: "아이파크몰 6F",
+      addr: "서울 용산구 한강대로23길 55", hours: "11:00~20:30 (금~일 21:00)", tel: "02-6373-3370",
+      desc: "핫토이·마블 피규어 전문. 대형 스케일 피규어와 디오라마 소품을 오프라인에서 직접 볼 수 있다." },
+    { id: "goodsmile-yongsan", name: "GOOD SMILE STORE BH", cat: "figure", region: "용산",
+      lat: 37.52939, lng: 126.96509, place: "아이파크몰 도파민센터 3F",
+      addr: "서울 용산구 한강대로23길 55", hours: "10:30~22:00", tel: "",
+      desc: "굿스마일 컴퍼니 공식 스토어. 넨도로이드·스케일 피규어 신작과 한정판을 가장 빨리 만나는 곳." },
+
+    { id: "kukje-9f", name: "국제전자센터 9층 (피규어·게임 성지)", cat: "figure", region: "국전·강남",
+      lat: 37.48470, lng: 127.01780, place: "국제전자센터 8~9F",
+      addr: "서울 서초구 효령로 304", hours: "10:00~20:00 (매장별 상이)", tel: "",
+      desc: "한 층에 피규어·프라모델·게임·가챠·쿠지 매장이 수십 곳. 가격 비교하며 돌기 좋아 '국전'으로 불리는 성지." },
+    { id: "hanuri-kukje", name: "한우리 국제전자센터점", cat: "game", region: "국전·강남",
+      lat: 37.48480, lng: 127.01785, place: "국제전자센터 9F 114호",
+      addr: "서울 서초구 효령로 304", hours: "10:00~20:00", tel: "02-3465-0048",
+      desc: "게임·피규어·굿즈를 함께 취급. 진격의 거인·블루 아카이브·체인소맨 같은 최신 애니 굿즈가 빠르게 들어온다." },
+    { id: "figurepresso-kukje", name: "피규어프레소 국전점", cat: "gacha", region: "국전·강남",
+      lat: 37.48482, lng: 127.01753, place: "국제전자센터 9F 62호",
+      addr: "서울 서초구 효령로 304", hours: "11:00~20:00", tel: "010-9526-7330",
+      desc: "이치방쿠지·피규어·봉제인형을 한자리에서. 쿠지 라인업이 자주 바뀌어 신작 확인용으로 좋다." },
+    { id: "lego-gangnam", name: "레고스토어 신세계 강남", cat: "lego", region: "국전·강남",
+      lat: 37.50535, lng: 127.00418, place: "신세계백화점 강남점 10F",
+      addr: "서울 서초구 신반포로 176", hours: "10:30~20:00 (금~일 20:30)", tel: "02-3479-1133",
+      desc: "백화점 안 레고 공식 매장. 아이콘·아키텍처 같은 전시형 세트와 선물용 라인업이 강하다." },
+
+    { id: "animate-hongdae", name: "애니메이트 홍대", cat: "figure", region: "홍대·연남",
+      lat: 37.55660, lng: 126.92360, place: "AK플라자 홍대 5F",
+      addr: "서울 마포구 양화로 188", hours: "11:00~22:00", tel: "02-3144-7357",
+      desc: "애니 굿즈·쿠지·피규어를 한 번에. 같은 건물 4층에 반다이 가샤폰 스트리트가 있어 같이 돌기 좋다." },
+    { id: "figurefriends-hongdae", name: "피규어프렌즈", cat: "figure", region: "홍대·연남",
+      lat: 37.55661, lng: 126.92505, place: "양화로18안길 8 지층",
+      addr: "서울 마포구 양화로18안길 8", hours: "13:00~21:00", tel: "010-8223-7922",
+      desc: "중고·신품 피규어 물량이 많은 매장. 건프라와 스케일 피규어 매입도 해서 상태 좋은 중고를 찾기 좋다." },
+    { id: "kyouma-hongdae", name: "쿄우마 가챠샵 LC타워점", cat: "gacha", region: "홍대·연남",
+      lat: 37.55769, lng: 126.92604, place: "LC타워 1F",
+      addr: "서울 마포구 양화로 186", hours: "평일 12:00~20:00 · 주말 11:00~21:00", tel: "",
+      desc: "가챠 600종이 넘는 대형 가챠샵. 카드 결제가 되고 AK플라자 바로 맞은편이라 동선에 넣기 좋다." },
+    { id: "pacific-hongdae", name: "퍼시픽 TCG 홍대", cat: "card", region: "홍대·연남",
+      lat: 37.55408, lng: 126.92232, place: "서교동 365-3",
+      addr: "서울 마포구 서교동 365-3", hours: "매일 11:00~23:00", tel: "010-2697-5916",
+      desc: "포켓몬·원피스·유희왕 카드를 가장 많이 갖춘 홍대 카드샵. 오리파·슬리브·마그네틱 홀더까지 있다." },
+    { id: "cardroom-hongdae", name: "더카드룸 홍대", cat: "card", region: "홍대·연남",
+      lat: 37.56062, lng: 126.92055, place: "연남로3길 40 2F",
+      addr: "서울 마포구 연남로3길 40", hours: "11:00~22:00", tel: "070-7164-0900",
+      desc: "TCG·오리파·PSA 감정 카드까지 취급. 카드 상태 확인과 시세 상담을 겸하기 좋은 매장." },
+
+    { id: "heyone-seongsu", name: "HEYONE 성수 플래그십", cat: "figure", region: "성수·잠실",
+      lat: 37.54131, lng: 127.05987, place: "연무장길 95",
+      addr: "서울 성동구 연무장길 95", hours: "11:00~20:00 (금 휴무)", tel: "070-4742-1340",
+      desc: "아트토이·피규어 브랜드 플래그십. 성수 팝업과 함께 돌기 좋고 전시형 매장이라 구경만 해도 재밌다." },
+    { id: "dooniboo-seongsu", name: "두니부 성수점", cat: "gacha", region: "성수·잠실",
+      lat: 37.54180, lng: 127.05750, place: "연무장13길 19 201호",
+      addr: "서울 성동구 연무장13길 19", hours: "12:00~20:00", tel: "010-2950-1830",
+      desc: "가챠·굿즈가 빽빽한 성수 골목 매장. 신상 가챠 입고가 빨라 인기 캐릭터는 주말 전에 품절되기도 한다." },
+    { id: "lego-jamsil", name: "레고스토어 잠실 롯데월드몰", cat: "lego", region: "성수·잠실",
+      lat: 37.51330, lng: 127.10250, place: "롯데월드몰 B1",
+      addr: "서울 송파구 올림픽로 300", hours: "10:30~22:00", tel: "02-3213-4750",
+      desc: "롯데월드몰 지하 레고 공식 매장. 시티·프렌즈·스타워즈 라인업이 넓고 시즌 한정판이 빨리 풀린다." },
+
+    { id: "technomart", name: "신도림 테크노마트 (피규어·가챠)", cat: "figure", region: "기타",
+      lat: 37.50700, lng: 126.89030, place: "테크노마트 3F·B1",
+      addr: "서울 구로구 새말로 97", hours: "12:00~20:00 (매장별 상이)", tel: "",
+      desc: "피규어·가챠·쿠지·중고 굿즈 매장이 30여 곳. 층별로 매장이 흩어져 있어 반나절 잡고 돌아야 한다." },
+    { id: "gamenics", name: "게임닉스 신도림", cat: "game", region: "기타",
+      lat: 37.50704, lng: 126.89022, place: "테크노마트 2F 44호",
+      addr: "서울 구로구 새말로 97", hours: "10:30~19:00 (일 휴무)", tel: "010-3035-3077",
+      desc: "닌텐도·PS 중고 기기와 소프트, 수리까지. 레트로 게임칩을 직접 보고 고를 수 있다." },
+    { id: "gundam-seomyeon", name: "건담베이스 서면점", cat: "figure", region: "기타",
+      lat: 35.15760, lng: 129.05950, place: "삼정타워 7F 702호",
+      addr: "부산 부산진구 중앙대로 672", hours: "10:30~20:30", tel: "",
+      desc: "부산 건프라 성지. 서면역 바로 앞이라 이동이 편하고 RG·MG 재고가 꾸준히 들어온다." },
+    { id: "lego-busan", name: "레고스토어 부산 서면", cat: "lego", region: "기타",
+      lat: 35.15500, lng: 129.05600, place: "롯데백화점 부산본점 6F",
+      addr: "부산 부산진구 가야대로 772", hours: "10:30~20:00", tel: "051-810-3693",
+      desc: "부산 지역 레고 공식 매장. 서면 지하상가와 이어져 있어 카드·피규어 매장과 함께 돌기 좋다." }
+  ];
+
+  var state = { region: "전체", cat: "all", map: null, layer: null, markers: {}, selected: "" };
+  var leafletState = 0; // 0 대기 · 1 로딩 중 · 2 준비됨 · 3 실패
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function mapLink(kind, s) {
+    var q = encodeURIComponent(s.name + " " + (s.addr || ""));
+    return kind === "n" ? "https://map.naver.com/p/search/" + q : "https://map.kakao.com/link/search/" + q;
+  }
+  function visibleStores() {
+    return STORES.filter(function (s) {
+      if (state.region !== "전체" && s.region !== state.region) return false;
+      if (state.cat === "all") return true;
+      if (state.cat === "game") return s.cat === "game" || s.cat === "card";
+      return s.cat === state.cat;
+    });
+  }
+
+  function renderFilters() {
+    var r = $("kdMapRegions");
+    if (r) {
+      r.innerHTML = REGIONS.map(function (name) {
+        return '<button type="button" class="kdmap-f' + (state.region === name ? " on" : "") + '" data-region="' + esc(name) + '">' + esc(name) + "</button>";
+      }).join("");
+    }
+    var c = $("kdMapCats");
+    if (c) {
+      c.innerHTML = CATS.map(function (pair) {
+        return '<button type="button" class="kdmap-f cat' + (state.cat === pair[0] ? " on" : "") + '" data-mcat="' + esc(pair[0]) + '">' + esc(pair[1]) + "</button>";
+      }).join("");
+    }
+  }
+
+  function cardHtml(s) {
+    return '<article class="kdm-card' + (state.selected === s.id ? " on" : "") + '" data-store="' + esc(s.id) + '">' +
+      '<div class="kdm-top"><span class="kdm-dot ' + esc(s.cat) + '"></span><div>' +
+        '<div class="kdm-name">' + esc(s.name) + '</div>' +
+        '<div class="kdm-tags">' + esc(CAT_LABEL[s.cat] || "") + " · " + esc(s.region) + '</div>' +
+      '</div></div>' +
+      '<p class="kdm-desc">' + esc(s.desc) + '</p>' +
+      '<div class="kdm-info">' +
+        '<span><b>위치</b>' + esc(s.addr) + (s.place ? " · " + esc(s.place) : "") + '</span>' +
+        '<span><b>영업</b>' + esc(s.hours || "방문 전 확인") + (s.tel ? " · " + esc(s.tel) : "") + '</span>' +
+      '</div>' +
+      '<div class="kdm-acts">' +
+        '<a class="kdm-primary" href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener">네이버지도</a>' +
+        '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener">카카오맵</a>' +
+        '<button type="button" data-focus="' + esc(s.id) + '">지도에서 보기</button>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function renderList() {
+    var list = visibleStores();
+    var box = $("kdMapList");
+    if (box) box.innerHTML = list.map(cardHtml).join("") || '<div class="empty-box">조건에 맞는 매장이 없어요. 다른 지역·카테고리를 눌러 보세요.</div>';
+    var cnt = $("kdMapCount");
+    if (cnt) cnt.textContent = String(list.length);
+    var meta = $("kdMapMeta");
+    if (meta) meta.textContent = list.length ? "핀을 누르면 지도가 그 매장으로 이동해요" : "조건에 맞는 매장이 없습니다";
+  }
+
+  function ensureLeaflet(cb) {
+    if (window.L && window.L.map) return cb(true);
+    if (leafletState === 3) return cb(false);
+    leafletState = 1;
+    var done = false;
+    var finish = function (ok) {
+      if (done) return;
+      done = true;
+      leafletState = ok ? 2 : 3;
+      cb(ok);
+    };
+    try {
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(css);
+      var lib = document.createElement("script");
+      lib.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      lib.async = true;
+      lib.onload = function () { finish(!!(window.L && window.L.map)); };
+      lib.onerror = function () { finish(false); };
+      document.head.appendChild(lib);
+    } catch (e) {
+      finish(false);
+    }
+    setTimeout(function () { finish(!!(window.L && window.L.map)); }, 7000);
+  }
+
+  function buildMap() {
+    if (state.map) return true;
+    var el = $("kdMapCanvas");
+    if (!el || !window.L) return false;
+    el.innerHTML = "";
+    var map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false })
+      .setView([37.532, 126.99], 11);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      subdomains: "abcd",
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    }).addTo(map);
+    state.map = map;
+    state.layer = L.layerGroup().addTo(map);
+    return true;
+  }
+
+  function pinIcon(s) {
+    return L.divIcon({
+      className: "kd-pin-wrap",
+      html: '<span class="kd-pin ' + esc(s.cat) + '"></span>',
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    });
+  }
+
+  function drawMarkers() {
+    if (!state.map || !state.layer) return;
+    state.layer.clearLayers();
+    state.markers = {};
+    var list = visibleStores();
+    list.forEach(function (s) {
+      var m = L.marker([s.lat, s.lng], { icon: pinIcon(s), title: s.name });
+      m.on("click", function () { selectStore(s.id, false); });
+      state.layer.addLayer(m);
+      state.markers[s.id] = m;
+    });
+    if (!list.length) return;
+    var bounds = L.latLngBounds(list.map(function (s) { return [s.lat, s.lng]; }));
+    state.map.fitBounds(bounds.pad(0.18), { maxZoom: 15, animate: false });
+  }
+
+  function selectStore(id, scroll) {
+    state.selected = id;
+    var s = null;
+    for (var i = 0; i < STORES.length; i++) if (STORES[i].id === id) s = STORES[i];
+    if (!s) return;
+    Array.prototype.forEach.call(document.querySelectorAll("#kdMapList .kdm-card"), function (el) {
+      el.classList.toggle("on", el.getAttribute("data-store") === id);
+    });
+    Object.keys(state.markers).forEach(function (k) {
+      var el = state.markers[k].getElement && state.markers[k].getElement();
+      if (el) { el.classList.toggle("on", k === id); el.style.zIndex = k === id ? 600 : ""; }
+    });
+    if (state.map) state.map.panTo([s.lat, s.lng], { animate: true, duration: 0.35 });
+    if (scroll) {
+      var card = document.querySelector('#kdMapList .kdm-card[data-store="' + id + '"]');
+      if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function applyFilters(fit) {
+    renderFilters();
+    renderList();
+    if (state.map) {
+      if (fit) drawMarkers();
+      else {
+        state.layer.clearLayers();
+        state.markers = {};
+        visibleStores().forEach(function (s) {
+          var m = L.marker([s.lat, s.lng], { icon: pinIcon(s), title: s.name });
+          m.on("click", function () { selectStore(s.id, true); });
+          state.layer.addLayer(m);
+          state.markers[s.id] = m;
+        });
+      }
+    }
+  }
+
+  function fallbackNote() {
+    var el = $("kdMapCanvas");
+    if (el && !state.map) {
+      el.innerHTML = '<div class="kdmap-fallback"><b>지도를 불러오지 못했어요</b>오프라인이거나 지도 서버가 막혀 있으면 아래 매장 목록으로 확인해 주세요.<br>네이버지도·카카오맵 버튼은 그대로 동작합니다.</div>';
+    }
+    var meta = $("kdMapMeta");
+    if (meta) meta.textContent = "지도 없이 목록으로 보고 있어요";
+  }
+
+  function openMap() {
+    var section = $("kdMap");
+    if (!section) return;
+    window.__kdMapMode = true;
+    section.classList.add("open");
+    var top3 = document.querySelector(".top3-sec"); if (top3) top3.style.display = "none";
+    var list = $("list"); if (list) list.style.display = "none";
+    var more = $("liveMoreWrap"); if (more) more.style.display = "none";
+    var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "none";
+    var favHead = $("favHead"); if (favHead) favHead.hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll(".chips .chip"), function (c) {
+      c.classList.toggle("active", c.getAttribute("data-cat") === "map");
+    });
+    if (typeof setNavActive === "function") setNavActive("");
+    renderFilters();
+    renderList();
+    ensureLeaflet(function (ok) {
+      if (!window.__kdMapMode) return;
+      if (!ok) { fallbackNote(); return; }
+      if (!buildMap()) { fallbackNote(); return; }
+      applyFilters(true);
+      setTimeout(function () { if (state.map) state.map.invalidateSize(); }, 120);
+    });
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+  }
+
+  function closeMap() {
+    if (!window.__kdMapMode) return;
+    window.__kdMapMode = false;
+    var section = $("kdMap"); if (section) section.classList.remove("open");
+    var list = $("list"); if (list) list.style.display = "";
+    var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "";
+  }
+
+  window.kdOpenMap = openMap;
+  window.kdCloseMap = closeMap;
+
+  function wire() {
+    var regions = $("kdMapRegions");
+    if (regions) regions.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-region]");
+      if (!b) return;
+      state.region = b.getAttribute("data-region");
+      state.selected = "";
+      applyFilters(true);
+    });
+    var cats = $("kdMapCats");
+    if (cats) cats.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mcat]");
+      if (!b) return;
+      state.cat = b.getAttribute("data-mcat");
+      state.selected = "";
+      applyFilters(true);
+    });
+    var list = $("kdMapList");
+    if (list) list.addEventListener("click", function (e) {
+      var f = e.target.closest("[data-focus]");
+      if (f) { selectStore(f.getAttribute("data-focus"), true); return; }
+      var card = e.target.closest("[data-store]");
+      if (card && e.target.tagName !== "A" && e.target.tagName !== "BUTTON") selectStore(card.getAttribute("data-store"), true);
+    });
+    var report = $("kdMapReport");
+    if (report) report.addEventListener("click", function () {
+      if (typeof window.openReqModal !== "function") { try { toast("요청 창을 열 수 없어요"); } catch (e2) {} return; }
+      window.openReqModal();
+      setTimeout(function () {
+        var t = $("rqText");
+        if (!t) return;
+        if (!t.value.trim()) {
+          t.value = "[오프라인 매장 제보] 매장 이름 / 위치 / 주소를 적어 주세요.\n";
+          t.dispatchEvent(new Event("input"));
+          try { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } catch (e3) {}
+        }
+      }, 120);
+    });
+  }
+
+  function boot() {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    if (params.get("beta") !== "map") return; // 베타가 아니면 아무것도 만들지 않습니다.
+    var chips = $("chips");
+    if (chips && !$("kdMapChip")) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.id = "kdMapChip";
+      b.setAttribute("data-cat", "map");
+      b.innerHTML = '오프라인 성지<i class="chip-beta">BETA</i>';
+      chips.appendChild(b);
+    }
+    wire();
+    // ?beta=map 으로 들어오면 지도를 바로 연다. (탭을 눌러 닫았다 다시 열 수도 있음)
+    setTimeout(openMap, 60);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 </script>
 <div class="modal-bg" id="legalBg" onclick="if(event.target===this)this.classList.remove('open')">
@@ -10052,7 +10642,7 @@ window.openLegalModal = function(kind) {
       h += '<div class="ar-list">' + filtered.map(function (it) {
         var meta = "";
         if (it.contact) meta += '<span class="ar-chip">☎ ' + esc2(it.contact) + '</span>';
-        if (it.page_url) meta += '<a class="ar-chip" href="' + esc2(it.page_url) + '" target="_blank" rel="noopener">↗ 페이지</a>';
+        if (it.page_url) meta += '<a class="ar-chip" href="' + esc2(safeUrl(it.page_url)) + '" target="_blank" rel="noopener">↗ 페이지</a>';
         if (it.user_email) meta += '<span class="ar-chip">' + esc2(it.user_email) + '</span>';
         meta += '<span class="ar-chip">#' + esc2(it.id) + '</span>';
         return '<div class="ar-item' + (it.status === "반영완료" ? " done" : "") + '">' +
