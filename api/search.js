@@ -191,10 +191,10 @@ function enuriQueries(q, cat) {
 // 301 을 한 번 더 타고 본문이 2.1MB(gzip 240KB)라 한국 엣지에서도 3.2초를 자주 넘겼고,
 // 넘긴 실패는 아래 Promise.allSettled 가 삼켜 `ok:true, count:0` 으로 보였습니다(cat 유무와는 무관).
 // → ① 301 을 건너뛰고 최종 주소(price.enuri.com/search)를 바로 호출하고
-//   ② 예산을 넉넉히(기본 5.6초, ENURI_TIMEOUT_MS) 주며 — 엣지 실측 4.0초 —
+//   ② 예산을 넉넉히(기본 6.5초, ENURI_TIMEOUT_MS) 주며 — 압축 해제 후 엣지 실측 0.9~1.4초, 첫 냉간만 4~6초 —
 //   ③ 실패한 시도는 예전 주소로 한 번 더, 그래도 모두 실패하면 사유를 throw 해 sources 에 남깁니다.
 const ENV = (typeof process !== "undefined" && process.env) || {};
-const ENURI_TIMEOUT_MS = Math.max(2500, Number(ENV.ENURI_TIMEOUT_MS || 5600));
+const ENURI_TIMEOUT_MS = Math.max(2500, Number(ENV.ENURI_TIMEOUT_MS || 6500));
 
 function enuriUrls(q, page) {
   return [
