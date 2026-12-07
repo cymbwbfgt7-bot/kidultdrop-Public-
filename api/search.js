@@ -1,4 +1,4 @@
-import { toAffiliateUrl } from "./_affiliate.js";
+import { toAffiliateUrl, isAffiliateUrl, isEnuriUrl } from "./_affiliate.js";
 import { searchMalls } from "./malls.js";
 import { decodeText } from "./_decode.js";
 import { harden, methodAllowed, cleanText, intIn, oneOf, publicError } from "./_security.js";
@@ -224,15 +224,20 @@ function parseEnuriHtml(html, target) {
       const title = clean(it.name);
       if (!title || !low) return null;
       const eq = encodeURIComponent(title);
+      // ⚠ 제휴 수익 누수 차단(2026-12-08): 예전 첫 행은 `가격비교 원본`(price.enuri.com/catalog/{sku})으로
+      // 최저가와 같은 가격을 달고 정렬 1위 = best 트로피 = 카드·상세 기본 CTA가 되었습니다. 누르면
+      // 에누리를 거쳐 나가 수수료가 0원입니다(12/07 아웃바운드 60건 중 에누리 경유 18건 = 30%).
+      // 에누리는 링크프라이스 미승인이라 랩할 수 없으므로 이 행을 목록에서 아예 빼고, 수수료가 붙는
+      // 제휴 목적지만 남깁니다. 같은 가격이면 배열 순서가 유지되므로(안정 정렬) 제휴 몰을 앞에 둡니다.
       const mallList = [
-        { name: "가격비교 원본", price: low, url: it.url || target },
         { name: "쿠팡 검색", price: low, url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787` },
-        { name: "네이버 검색", price: low, url: `https://search.shopping.naver.com/search/all?query=${eq}` },
         { name: "G마켓 검색", price: low, url: `https://browse.gmarket.co.kr/search?keyword=${eq}` },
         { name: "옥션 검색", price: low, url: `https://browse.auction.co.kr/search?keyword=${eq}` },
+        { name: "롯데ON 검색", price: low, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${eq}` },
+        // 네이버·11번가·SSG 는 링크프라이스 미승인(제휴 없음)이라 뒤에 둡니다.
+        { name: "네이버 검색", price: low, url: `https://search.shopping.naver.com/search/all?query=${eq}` },
         { name: "11번가 검색", price: low, url: `https://search.11st.co.kr/Search.tmall?kwd=${eq}` },
-        { name: "SSG 검색", price: low, url: `https://www.ssg.com/search.ssg?query=${eq}` },
-        { name: "롯데ON 검색", price: low, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${eq}` }
+        { name: "SSG 검색", price: low, url: `https://www.ssg.com/search.ssg?query=${eq}` }
       ].map((mall) => ({ ...mall, url: toAffiliateUrl(mall.name, mall.url) }));
       return {
         id: `live-${sku || Math.random().toString(36).slice(2, 8)}`,
@@ -829,6 +834,27 @@ export default async function handler(req, res) {
         }
       }
     }
+  }
+
+  // ── 제휴 수익 누수 0원 차단 (2026-12-08) ─────────────────────────────────────────
+  // 카드·상세의 '지금 사러 갈 곳'은 몰 목록에서 배송비 포함 최저가 행입니다. 그래서 여기에 수수료
+  // 0원 행(에누리 Redirect.jsp·catalog)이 하나라도 섞이면 그 클릭은 통째로 새어 나갑겁니다.
+  // 응답 직전에 한 번 더:
+  //   ① 승인 몰 URL을 서버에서 제휴 딥링크로 감싸고(클라이언트 목록 누락에 기대지 않음)
+  //   ② 에누리 링크 행은 몰 목록에서 빼고
+  //   ③ 같은 가격이면 제휴 링크가 앞에 오게 둡니다(안정 정렬 → 첫 행 = best = 기본 CTA).
+  for (const it of items) {
+    const cleaned = [];
+    for (const m of Array.isArray(it.malls) ? it.malls : []) {
+      if (!m || !m.name || !m.url) continue;
+      const raw = String(m.url);
+      if (isEnuriUrl(raw)) continue; // 수수료 0원 경유 링크는 기본 동선에서 제외
+      cleaned.push({ ...m, url: toAffiliateUrl(m.name, raw) });
+    }
+    cleaned.sort((a, b) => (isAffiliateUrl(b.url) ? 1 : 0) - (isAffiliateUrl(a.url) ? 1 : 0));
+    it.malls = cleaned;
+    // 카드 대표 URL도 같은 규칙으로 감쌉니다(전문몰 직결 URL 이 승인 몰이면 제휴 링크로).
+    if (it.url) it.url = toAffiliateUrl("", String(it.url));
   }
 
   res.setHeader("Cache-Control", "public, s-maxage=150, stale-while-revalidate=600");

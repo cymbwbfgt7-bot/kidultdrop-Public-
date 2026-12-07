@@ -165,23 +165,28 @@ export default async function handler(req, res) {
         const slug = merchantSlugForName(mall.name);
         const isCoupang = /쿠팡|coupang/i.test(String(mall.name || ""));
         const isAliExpress = /알리|aliexpress/i.test(String(mall.name || ""));
-        if (!slug && !isCoupang && !isAliExpress) return mall;
+        // ⚠ 제휴 수익 누수 차단(2026-12-08): 예전에는 승인 몰일 때만 브리지를 풀었습니다. 그래서
+        // 11번가·SSG·신세계몰·GS SHOP·한샘몰 같은 미승인 몰 행은 에누리 `Redirect.jsp` 를 그대로
+        // 돌려줘, 화면에는 그 몰 이름으로 보이지만 클릭은 에누리를 한 번 거쳐 나갔습니다(수수료 0원).
+        // 이제는 승인 여부와 상관없이 브리지를 실제 상품 URL로 풀어 직결합니다(추가 홉·에누리 이탈 제거).
+        // 풀지 못했을 때만 예전처럼 에누리 링크를 남깁니다(그래야 상품이 열리기는 합니다).
         const bridgeTarget = await resolveBridgeTarget(mall.url);
-        if (!bridgeTarget) return mall;
-        const productUrl = toMerchantProductUrl(bridgeTarget);
+        const productUrl = bridgeTarget ? toMerchantProductUrl(bridgeTarget) : "";
         if (!productUrl) return mall;
         if (isAliExpress) {
           const aliUrl = toAliExpressUrl(productUrl);
-          if (!aliUrl || aliUrl === productUrl) return mall;
+          if (!aliUrl || aliUrl === productUrl) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
           return { ...mall, url: aliUrl, productUrl, affiliate: "aliexpress" };
         }
         if (isCoupang) {
           const coupangUrl = toCoupangUrl(productUrl);
-          if (!coupangUrl || coupangUrl === productUrl) return mall;
+          if (!coupangUrl || coupangUrl === productUrl) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
           return { ...mall, url: coupangUrl, productUrl, affiliate: "coupang" };
         }
+        // 승인 몰이 아니면 랩할 수 없으므로 상품 페이지로 바로 보냅니다(수수료는 없지만 에누리 경유는 없앱니다).
+        if (!slug) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
         const affiliateUrl = toAffiliateUrl(mall.name, productUrl);
-        if (!affiliateUrl || affiliateUrl === productUrl) return mall;
+        if (!affiliateUrl || affiliateUrl === productUrl) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
         return { ...mall, url: affiliateUrl, productUrl, affiliate: "linkprice" };
       })
     );

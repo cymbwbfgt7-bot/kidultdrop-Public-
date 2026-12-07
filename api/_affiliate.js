@@ -59,7 +59,28 @@ const MERCHANTS = [
   { slug: "stockx", hosts: ["stockx.com"], names: ["스탁엑스", "stockx"] },
   { slug: "clubclio", hosts: ["clubclio.co.kr"], names: ["클럽클리오", "클리오", "clubclio"] },
   { slug: "naturerep", hosts: ["naturerepublic.com"], names: ["네이처리퍼블릭", "naturerepublic"] },
-  { slug: "boribori", hosts: ["boribori.co.kr"], names: ["보리보리", "boribori"] }
+  { slug: "boribori", hosts: ["boribori.co.kr"], names: ["보리보리", "boribori"] },
+  // 2026-12-08 승인 47곳 전수 매핑 — 남아 있던 19곳을 추가했습니다.
+  // (사이트 취급 카테고리에 거의 등장하지 않는 패션·뷰티·해외 몰이지만, 승인된 몰은 전부 자동 랩되게 합니다.)
+  { slug: "wconcept", hosts: ["wconcept.co.kr"], names: ["더블유컨셉", "w컨셉", "wconcept"] },
+  { slug: "posty", hosts: ["posty.kr"], names: ["포스티", "posty"] },
+  { slug: "arket", hosts: ["arket.com"], names: ["아르켓", "arket"] },
+  { slug: "smk", hosts: ["shoemarker.co.kr"], names: ["슈마커", "shoemarker", "smk"] },
+  { slug: "hfashion", hosts: ["hfashionmall.com"], names: ["h패션몰", "hfashion", "h패션"] },
+  { slug: "farfetch", hosts: ["farfetch.com"], names: ["파페치", "farfetch"] },
+  { slug: "hbx", hosts: ["hbx.com"], names: ["hbx"] },
+  { slug: "benetton1", hosts: ["benetton.com"], names: ["베네통", "benetton"] },
+  { slug: "shein", hosts: ["shein.com"], names: ["쉬인", "shein"] },
+  { slug: "jestina", hosts: ["jestina.co.kr"], names: ["제이에스티나", "jestina"] },
+  { slug: "joseph", hosts: ["joseph-fashion.com"], names: ["조셉", "joseph"] },
+  { slug: "antonioli", hosts: ["antonioli.eu"], names: ["안토니올리", "antonioli"] },
+  { slug: "stories", hosts: ["stories.com"], names: ["앤아더스토리즈", "&otherstories", "stories"] },
+  { slug: "ashford1", hosts: ["ashford.com"], names: ["애쉬포드", "ashford"] },
+  { slug: "charlesnk", hosts: ["charleskeith.com"], names: ["찰스앤키스", "charleskeith", "charles&keith"] },
+  { slug: "finishline", hosts: ["finishline.com"], names: ["피니쉬라인", "finishline"] },
+  { slug: "operandi", hosts: ["modaoperandi.com"], names: ["모다오페란디", "modaoperandi", "operandi"] },
+  { slug: "babybjorn", hosts: ["babybjorn.kr", "babybjorn.com"], names: ["베이비비욘", "베이비뵨", "babybjorn"] },
+  { slug: "072com", hosts: ["072.com", "ttang.com"], names: ["땡처리닷컴", "땡처리", "072com"] }
 ];
 
 function parseHost(url) {
@@ -101,6 +122,27 @@ function isAlreadyAffiliate(url) {
   const host = parseHost(url);
   if (!host) return false;
   return LINKPRICE_HOSTS.some((h) => hostMatches(host, h));
+}
+
+/** 이 URL이 이미 제휴(수수료 발생) 링크인지 — 링크프라이스 게이트·쿠팡 파트너스·알리 어필리에이트·네이버 커넥트 */
+export function isAffiliateUrl(url) {
+  const s = typeof url === "string" ? url.trim() : "";
+  if (!/^https?:\/\//i.test(s)) return false;
+  const host = parseHost(s);
+  if (!host) return false;
+  if (LINKPRICE_HOSTS.some((h) => hostMatches(host, h))) return true;
+  if (hostMatches(host, "naver.me") || hostMatches(host, "brandconnect.naver.com")) return true;
+  if (host === COUPANG_TRACK_HOST) return true;
+  if (hostMatches(host, "coupang.com") && /[?&]lptag=/.test(s)) return true;
+  if (ALIEXPRESS_TRACK_HOSTS.some((h) => hostMatches(host, h))) return true;
+  if (ALIEXPRESS_HOSTS.some((h) => hostMatches(host, h)) && ALIEXPRESS_TRACKED.test(s)) return true;
+  return false;
+}
+
+/** 에누리(가격비교) 링크인지 — 수수료가 0원이라 기본 구매 동선에 두면 안 되는 주소입니다. */
+export function isEnuriUrl(url) {
+  const host = parseHost(typeof url === "string" ? url.trim() : "");
+  return !!host && (host === "enuri.com" || host.endsWith(".enuri.com"));
 }
 
 /**
