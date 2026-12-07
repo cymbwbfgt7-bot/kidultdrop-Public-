@@ -8095,7 +8095,7 @@ function render() {
       (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : it.cat === activeCat);
     if (!FEMALE_MODE && FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
     // 여성 모드에서는 건담·PC부품처럼 남성 취향이 뚜렷한 상품은 목록에서 빼고 캐릭터·보태니컬·디즈니 쪽만 남깁니다.
-    if (FEMALE_MODE && !FEM_KEY_RE.test(String(it.title || "")) && FEM_MALE_RE.test(String(it.title || ""))) return false;
+    if (FEMALE_MODE && !FEM_KEY_RE.test(String(it.title || "")) && (FEM_MALE_RE.test(String(it.title || "")) || it.cat === "pc")) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
@@ -8112,7 +8112,7 @@ function render() {
     const qRaw = (document.getElementById("q").value || "").trim().toLowerCase();
     const liveList = LIVE_ITEMS.filter(it => {
       if (isJunkAccessory(it)) return false;
-      if (FEMALE_MODE && !FEM_KEY_RE.test(String(it.title || "")) && FEM_MALE_RE.test(String(it.title || ""))) return false;
+      if (FEMALE_MODE && !FEM_KEY_RE.test(String(it.title || "")) && (FEM_MALE_RE.test(String(it.title || "")) || it.cat === "pc")) return false;
       const now = Number(it.now) || 0;
       const matchCat = searchAll ||
         activeCat === "all" ||
