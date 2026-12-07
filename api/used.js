@@ -81,7 +81,8 @@ const DAANGN_FETCH_MS = 6500; // 수집 예산 — 서버 렌더 4.3~5.0초 + �
 const DAANGN_WAIT_MS = 4600; // 사용자 응답을 붙잡아 둘 수 있는 최대 시간(하드 타임아웃)
 const DG_SERVE_MS = 6 * 60 * 60 * 1000; // 마지막 정상 결과 보관(서빙) 6시간
 const DG_REFRESH_MS = 3 * 60 * 1000; // 3분 지나면 뒤에서 갱신
-const DG_EMPTY_RETRY_MS = 60 * 1000; // "정말 0건"으로 확인되면 1분은 다시 부르지 않음
+const DG_EMPTY_RETRY_MS = 60 * 1000; // 실패가 거푸지면 1분은 쉬어 갑니다(상류 부담 방지)
+const DAANGN_RETRY_WAIT_MS = 7600; // 첫 시도가 짧게 빗나간 뒤 다시 잡을 때의 예산
 
 function parseDaangnHtml(html) {
   const blocks = [...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
@@ -226,6 +227,22 @@ async function dgPut(q, items) {
 function dgMarkEmpty(q) {
   const prev = DG.get(q);
   DG.set(q, { items: (prev && prev.items) || [], at: (prev && prev.at) || 0, checkedAt: Date.now() });
+}
+
+// 연속 실패 횟수 — 첫 시도는 4.6초만 기다리고, 바로 다음 시도는 7.6초까지 기다립니다.
+// (그 다음부터는 1분 쉬어 상류를 두들기지 않습니다.)
+const DG_MISS = new Map();
+function dgMissInfo(q) {
+  const r = DG_MISS.get(q);
+  if (!r || Date.now() - r.at > 10 * 60 * 1000) return { n: 0, at: 0 };
+  return r;
+}
+function dgMiss(q) {
+  const r = dgMissInfo(q);
+  DG_MISS.set(q, { n: r.n + 1, at: Date.now() });
+}
+function dgMissClear(q) {
+  DG_MISS.delete(q);
 }
 
 // 동시에 여러 요청이 와도 당근은 한 번만 부릅니다. (응답을 기다리지 않는 요청이 만든
@@ -444,23 +461,30 @@ export default async function handler(req, res) {
   let daangnItems = dgHit && Array.isArray(dgHit.items) ? dgHit.items.slice() : [];
   let daangnVia = daangnItems.length ? "last-good" : "";
   const dgFresh = dgHit && daangnItems.length && Date.now() - dgHit.at < DG_REFRESH_MS;
-  const dgCheckedRecently = dgHit && dgHit.checkedAt && Date.now() - dgHit.checkedAt < DG_EMPTY_RETRY_MS;
+  const miss = dgMissInfo(q);
+  // 실패가 거푸지면 1분은 다시 부르지 않습니다(이미 보여 줄 결과가 없을 때만).
+  const dgBackOff = !daangnItems.length && miss.n >= 2 && Date.now() - miss.at < DG_EMPTY_RETRY_MS;
   let daangnWaitMs = 0;
 
-  if (!dgFresh && !dgCheckedRecently) {
+  if (!dgFresh && !dgBackOff) {
     const task = dgRefresh(q, mode);
     if (daangnItems.length) {
       // 보여 줄 결과가 이미 있으므로 기다리지 않습니다. 갱신은 이어서 진행됩니다.
       task.catch(() => {});
     } else {
-      // 처음 보는 검색어만 잠깐 기다립니다(하드 타임아웃 4.6초). 넘기면 응답을 먼저 보냅니다.
+      // 처음 보는 검색어는 잠깐(4.6초)만 기다립니다. 짧게 빗나간 뒤의 재시도는 7.6초까지.
+      // (당근 검색 페이지 서버 렌더 자체가 3.5~5.0초라, 이 시간을 넘기면 기다려도 소용없습니다.)
+      const waitMs = miss.n >= 1 ? DAANGN_RETRY_WAIT_MS : DAANGN_WAIT_MS;
       const started = Date.now();
-      const got = await Promise.race([task, sleep(DAANGN_WAIT_MS).then(() => null)]);
+      const got = await Promise.race([task, sleep(waitMs).then(() => null)]);
       daangnWaitMs = Date.now() - started;
       task.catch(() => {});
       if (got && Array.isArray(got.items) && got.items.length) {
         daangnItems = got.items;
         daangnVia = got.via || "fresh";
+        dgMissClear(q);
+      } else {
+        dgMiss(q);
       }
     }
   }
