@@ -4476,11 +4476,26 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-go-on { cursor: pointer; }
   .kdc-go { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
   .kdc-meta .kdc-go:not(:first-child) { margin-left: 9px; padding-left: 9px; border-left: 1px solid var(--line); }
-  .kdc-ad { text-decoration: none; color: inherit; border-style: dashed; }
-  .kdc-ad .kdc-ad-b { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; color: var(--muted); }
-  .kdc-ad-pill { font-size: 9px; font-weight: 900; letter-spacing: 0.02em; padding: 2px 5px; border-radius: 5px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  /* 캘린더 인피드 AD — 일반 캘린더 카드와 확실히 구분: 회색 바탕 + 실선 테두리 + 꽉 찬 최저가 버튼(지도 AD와 동일 톤) */
+  .kdc.kdc-ad {
+    display: block;
+    background: var(--surface-2);
+    border-style: solid;
+    border-color: var(--line);
+    box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.03);
+  }
+  :root[data-theme="dark"] .kdc.kdc-ad { background: rgba(255, 255, 255, 0.055); border-color: rgba(255, 255, 255, 0.14); box-shadow: none; }
+  .kdc-ad-top { display: flex; align-items: flex-start; gap: 11px; }
+  .kdc-ad-badge { font-size: 9.5px; font-weight: 900; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 6px; background: var(--text); color: var(--bg); }
+  :root[data-mode="female"] .kdc-ad-badge { background: var(--cta); color: #ffffff; }
+  .kdc-ad-note { font-size: 10px; font-weight: 800; color: var(--muted); }
+  .kdc-ad-btn { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; margin-top: 10px; border-radius: 11px; background: var(--cta); color: var(--cta-text); font-size: 12px; font-weight: 800; letter-spacing: -0.01em; }
+  :root[data-theme="dark"] .kdc.kdc-ad .kdc-ad-btn { color: #14161a; }
+  :root[data-mode="female"] .kdc.kdc-ad .kdc-ad-btn { color: #ffffff; }
   .kdc-ad-orig { font-size: 10px; font-weight: 600; color: var(--muted); text-decoration: line-through; }
   .kdc-ad-pct { font-size: 10px; font-weight: 800; color: var(--kdc-urg, #e0322f); }
+  :root[data-mode="female"] .kdc-ad-pct { color: var(--cta); }
+  .kdcal-list .kdc.kdc-ad { contain-intrinsic-size: auto 132px; }
   .kdcal-more-wrap { display: none; margin-top: 12px; text-align: center; }
   .kdcal-more { width: 100%; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
   .kdcal-more:active { transform: scale(0.99); }
@@ -5679,7 +5694,8 @@ const ICONS = {
   download: '<path d="M12 4v10.4"/><path d="M8 11l4 4 4-4"/><path d="M4.8 18.6h14.4"/>',
   /* 네이버 스타일 하단 탭: 선택된 탭은 꽉 채운 솔리드 Glyph */
   homeSolid: '<path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/>',
-  recycleSolid: '<path d="M12 3.1c1.9 0 3.6 1 4.6 2.5l1.6-1.1.3 5-4.7-1.6 1.7-1.2a5.3 5.3 0 0 0-9.1 3.3H4.2A7.5 7.5 0 0 1 12 3.1z"/><path d="M19.8 12.8a7.5 7.5 0 0 1-11.2 6.6L7 20.5l-.3-5 4.7 1.6-1.7 1.2a5.3 5.3 0 0 0 8.1-5.5z"/>',
+  // 꽉 찬 원 안에 순환 화살표를 뚫어 만든 솔리드(다른 솔리드 탭과 대비가 확실)
+  recycleSolid: '<defs><mask id="kdRecSolidMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect x="0" y="0" width="24" height="24" fill="#fff"/><g fill="none" stroke="#000" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 9.2a7 7 0 0 1 12.2-1.5"/><path d="M18.6 4.2v3.8h-3.8"/><path d="M18.6 14.8a7 7 0 0 1-12.2 1.5"/><path d="M5.4 19.8v-3.8h3.8"/></g></mask></defs><circle cx="12" cy="12" r="9.6" fill="currentColor" mask="url(#kdRecSolidMask)"/>',
   pinSolid: '<path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/>',
   calendarSolid: '<path fill-rule="evenodd" d="M7.8 2.8a1.05 1.05 0 0 1 1.05 1.05v.75h6.3v-.75a1.05 1.05 0 1 1 2.1 0v.85h.35A2.6 2.6 0 0 1 20.2 7.3v1.2H3.8V7.3A2.6 2.6 0 0 1 6.4 4.7h.35v-.85A1.05 1.05 0 0 1 7.8 2.8zM3.8 10.1h16.4v7.6a2.6 2.6 0 0 1-2.6 2.6H6.4a2.6 2.6 0 0 1-2.6-2.6zm3.4 2.8h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3zm4.4 0h1.6v2.3h-1.6zM7.2 16.3h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3z"/>',
   cartSolid: '<path d="M2.9 3.3c.55 0 1.02.4 1.1.95l.28 1.5h13.6c.72 0 1.26.68 1.1 1.38l-1.35 6.2a2.4 2.4 0 0 1-2.34 1.88H9.2a2.4 2.4 0 0 1-2.35-1.9L4.7 5.85H2.9a1.1 1.1 0 0 1 0-2.2zM9.4 18.1a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zm7.8 0a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5z"/>',
@@ -11301,13 +11317,15 @@ function kdCalAdCardHtml(ad) {
     ? `<span class="kdc-thumb"><img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdCalThumbFail(this)" data-cat=""></span>`
     : `<span class="kdc-thumb ph">${kdCalPhSvg("gacha")}</span>`;
   return `<a class="kdc kdc-ad" href="${esc(ad.url)}" target="_blank" rel="noopener sponsored" aria-label="광고">` +
-    `<div class="kdc-date"><b class="kdc-ad-b">AD</b><span>광고</span></div>` +
-    `<div class="kdc-main">` +
-      `<div class="kdc-tags"><span class="kdc-ad-pill">AD</span><span class="kdc-cat">제휴 상품</span></div>` +
-      `<h3 class="kdc-title">${esc(ad.title)}</h3>` +
-      `<div class="kdc-price"><b>${fmt(now)}</b>${orig > now ? `<span class="kdc-ad-orig">${fmt(orig)}</span>` : ""}${pct > 0 ? `<span class="kdc-ad-pct">${pct}%</span>` : ""}</div>` +
-      `<div class="kdc-meta">최저가 보기 →</div>` +
-    `</div>` + thumb + `</a>`;
+    `<div class="kdc-ad-top">` +
+      `<div class="kdc-main">` +
+        `<div class="kdc-tags"><span class="kdc-ad-badge">AD</span><span class="kdc-ad-note">제휴 상품</span></div>` +
+        `<h3 class="kdc-title">${esc(ad.title)}</h3>` +
+        `<div class="kdc-price"><b>${fmt(now)}</b>${orig > now ? `<span class="kdc-ad-orig">${fmt(orig)}</span>` : ""}${pct > 0 ? `<span class="kdc-ad-pct">${pct}%</span>` : ""}</div>` +
+      `</div>` + thumb +
+    `</div>` +
+    `<span class="kdc-ad-btn">최저가 보기</span>` +
+  `</a>`;
 }
 function kdCalAdPool() {
   var pool = [];
@@ -12290,6 +12308,7 @@ function triggerCatLive() {
     return;
   }
   const hint = { cat: activeCat, sub: activeSub, sub3: activeSub3 };
+  prefetchSubs(activeCat);   // 대분류를 열면 상위 소분류 2~3개를 미리 데워 둡니다(클릭 시 즉시 표시).
   const femBase = FEMALE_MODE ? FEMALE_CAT_BASE[activeCat] : "";
   let q = femBase || CAT_QUERY_BASE[activeCat] || "";
   if (!activeSub || activeSub === "전체") {
@@ -12368,6 +12387,72 @@ function getLiveCache(k) {
 function setLiveCache(k, items) {
   LIVE_CACHE[k] = items;
   try { sessionStorage.setItem("kd_lc_" + k, JSON.stringify({ ts: Date.now(), items })); } catch {}
+}
+
+// ---- 소분류 클릭 즉시 반응: /api/search 응답 메모리 캐시(3분) ----
+// 같은 소분류를 다시 누르거나 앞뒤 소분류를 오갈 때 네트워크 대기 없이 바로 그립니다.
+const API_MEM = new Map();
+const API_MEM_TTL = 180000;
+const API_MEM_MAX = 240;
+function apiMemGet(k) {
+  const hit = API_MEM.get(k);
+  if (!hit) return null;
+  if (Date.now() - hit.t > API_MEM_TTL) { API_MEM.delete(k); return null; }
+  return hit.data;
+}
+function apiMemSet(k, data) {
+  if (API_MEM.size >= API_MEM_MAX) API_MEM.clear();
+  API_MEM.set(k, { t: Date.now(), data });
+}
+async function apiSearchJson(q, page, cat) {
+  const key = "q=" + String(q || "") + "&p=" + (page || 1) + "&c=" + String(cat || "");
+  const hit = apiMemGet(key);
+  if (hit) return hit;
+  const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&page=${page || 1}&cat=${encodeURIComponent(cat || "")}`);
+  if (!r || !r.ok) return null;
+  const data = await r.json();
+  if (data && Array.isArray(data.items)) apiMemSet(key, data);
+  return data;
+}
+
+// 대분류를 열면 가장 많이 누르는 소분류 2~3개만 백그라운드에서 미리 데워 둡니다(워커 부하 최소화: 1페이지 1회·순차).
+const PREFETCH_TOP_SUBS = {
+  pc: ["그래픽카드", "모니터"],
+  tablet: ["아이패드 프로/에어", "갤럭시 탭"],
+  tv: ["OLED TV", "4K 가성비 TV"],
+  game: ["닌텐도 스위치", "플레이스테이션"],
+  figure: ["애니", "미소녀"],
+  card: ["포켓몬", "유희왕"],
+  decor: ["모니터암·거치대", "데스크 조명"],
+  gacha: ["캡슐토이", "이치방쿠지"],
+  doll: ["젤리캣", "산리오"],
+  book: ["원피스", "주술회전"]
+};
+const PREFETCH_DONE = {};
+function subSearchQueries(cat, sub) {
+  if (FEMALE_MODE) {
+    if (cat === "lego" && FEMALE_LEGO_SUB_QUERY[sub]) return FEMALE_LEGO_SUB_QUERY[sub];
+    const fq = FEMALE_SUB_QUERY[cat + "|" + sub];
+    if (fq) return fq;
+  }
+  return subQueries(cat, sub, "전체");
+}
+function prefetchSubs(cat) {
+  if (!cat || cat === "fav" || cat === "hot" || PREFETCH_DONE[cat]) return;
+  const all = (FEMALE_MODE && FEMALE_SUBCATS[cat]) || SUBCATS[cat];
+  if (!all || all.length < 2) return;
+  const picks = (PREFETCH_TOP_SUBS[cat] || all.slice(1, 3)).filter(s => all.indexOf(s) >= 0).slice(0, 3);
+  if (!picks.length) return;
+  PREFETCH_DONE[cat] = true;
+  let i = 0;
+  const next = () => {
+    if (i >= picks.length || activeCat !== cat) return;   // 사용자가 다른 대분류로 옮기면 중단
+    const qs = subSearchQueries(cat, picks[i++]);
+    const q = qs && qs.length ? qs[0] : "";
+    if (q) apiSearchJson(q, 1, cat).catch(() => {});
+    setTimeout(next, 1200);
+  };
+  setTimeout(next, 1200);
 }
 
 // 하위 카테고리 직접 조회(hint)로 들어온 결과에서 걸러 낼 명백한 액세서리/부속품 단어
@@ -12681,9 +12766,7 @@ async function runLiveMultiSearch(queries, hint) {
       await Promise.all(
         [1, 2].map(async (pg) => {
           try {
-            const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(q)}&page=${pg}&cat=${encodeURIComponent((hint && hint.cat) || activeCat || "")}`);
-            if (!r.ok) return;
-            const data = await r.json();
+            const data = await apiSearchJson(q, pg, (hint && hint.cat) || activeCat || "");
             if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
             for (const x of data.items) {
               if (!normalizeLiveItem(x, hint, { q: q, qRaw: q })) continue;
@@ -12749,9 +12832,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
     await Promise.all(
       jobs.map(async ([qq, pg]) => {
         try {
-          const r = await fetch(`${apiBase}/api/search?q=${encodeURIComponent(qq)}&page=${pg}&cat=${encodeURIComponent((liveHint && liveHint.cat) || activeCat || "")}`);
-          if (!r.ok) return;
-          const data = await r.json();
+          const data = await apiSearchJson(qq, pg, (liveHint && liveHint.cat) || activeCat || "");
           if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
           let changed = false;
           for (const x of data.items) {
@@ -13360,11 +13441,11 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     set("highway_motorway_casing", "line-color", "rgba(140,162,188,0.42)");
     set("highway_motorway_inner", "line-color", "#52647e");
     // 철도·행정 경계
-    set("railway_transit", "line-color", "#3a4a60");
+    set("railway_transit", "line-color", "#93b4dc");
     set("railway_transit_dashline", "line-color", "#1b2332");
-    set("railway_minor", "line-color", "#3a4a60");
+    set("railway_minor", "line-color", "#6d86a6");
     set("railway_minor_dashline", "line-color", "#1b2332");
-    set("railway", "line-color", "#3f5068");
+    set("railway", "line-color", "#7f98b8");
     set("railway_dashline", "line-color", "#1b2332");
     set("boundary_state", "line-color", "#42536a");
     set("boundary_country_z0-4", "line-color", "#4a5c74");
@@ -13386,6 +13467,126 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     set("highway_name_other", "text-halo-color", "#111827");
     set("highway_name_motorway", "text-color", "#dbe4f0");
     set("highway_name_motorway", "text-halo-color", "#111827");
+    return n;
+  }
+
+  // 오픈프리맵 dark 스타일은 레이어가 47개뿐이라 지하철역(poi) 레이어가 아예 없고,
+  // 지하철 노선(transportation class=transit)도 z16부터 회색 3px로만 그려져 사실상 보이지 않습니다.
+  // bright 스타일과 같은 벡터 타일·글리프를 쓰므로, 역 아이콘·이름·노선 레이어만 직접 얹습니다.
+  var KD_POINT_FILTER = ["match", ["geometry-type"], ["Point", "MultiPoint"], true, false];
+  var KD_STATION_CLASS = ["match", ["get", "class"], ["railway", "subway", "rail", "light_rail", "tram_stop", "halt", "station", "monorail"], true, false];
+  var KD_KO_NAME = ["coalesce", ["get", "name:ko"], ["get", "name"], ["get", "name:latin"]];
+
+  function ensureTransitLayers(map) {
+    if (!map || !isDark()) return 0;
+    if (map.getLayer("kd_subway_line") && map.getLayer("kd_station_label")) return 0;
+    var n = 0;
+    var add = function (layer) {
+      try {
+        if (map.getLayer(layer.id)) return;
+        map.addLayer(layer);
+        n++;
+      } catch (e) {}
+    };
+    // 1) 지하철 노선 — 지하 구간(class=transit)까지 z10부터 밝은 파랑으로
+    add({
+      id: "kd_subway_line",
+      type: "line",
+      source: "openmaptiles",
+      "source-layer": "transportation",
+      minzoom: 10,
+      filter: ["all",
+        ["match", ["geometry-type"], ["LineString", "MultiLineString"], true, false],
+        ["any",
+          ["match", ["get", "class"], ["transit", "subway", "light_rail"], true, false],
+          ["all", ["==", ["get", "class"], "rail"], ["!", ["has", "service"]]]
+        ]
+      ],
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: {
+        "line-color": "#8fb4ea",
+        "line-opacity": 0.92,
+        "line-width": ["interpolate", ["exponential", 1.4], ["zoom"], 10, 0.8, 13, 1.5, 16, 2.8, 19, 4.6]
+      }
+    });
+    // 2) 역 아이콘 — 스프라이트 PNG는 밝은 지도용 색이라 다크에서 묻히므로 원형 점으로 직접 그립니다.
+    add({
+      id: "kd_station_ring",
+      type: "circle",
+      source: "openmaptiles",
+      "source-layer": "poi",
+      minzoom: 11,
+      filter: ["all", KD_POINT_FILTER, KD_STATION_CLASS],
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 2.4, 14, 4.6, 17, 7],
+        "circle-color": "#0b1220",
+        "circle-opacity": 0.92
+      }
+    });
+    add({
+      id: "kd_station_dot",
+      type: "circle",
+      source: "openmaptiles",
+      "source-layer": "poi",
+      minzoom: 11,
+      filter: ["all", KD_POINT_FILTER, KD_STATION_CLASS],
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 1.3, 14, 2.8, 17, 4.4],
+        "circle-color": "#f8fafc"
+      }
+    });
+    // 3) 역 이름 — z12부터 주요역(rank≤2), z14부터 모든 역
+    add({
+      id: "kd_station_label_major",
+      type: "symbol",
+      source: "openmaptiles",
+      "source-layer": "poi",
+      minzoom: 12,
+      maxzoom: 14,
+      filter: ["all", KD_POINT_FILTER, KD_STATION_CLASS, ["<=", ["coalesce", ["get", "rank"], 9], 2]],
+      layout: {
+        "text-field": KD_KO_NAME,
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 12, 10.5, 14, 11.5],
+        "text-anchor": "top",
+        "text-offset": [0, 0.75],
+        "text-max-width": 7,
+        "text-padding": 3,
+        "text-allow-overlap": false,
+        "symbol-sort-key": ["coalesce", ["get", "rank"], 9]
+      },
+      paint: {
+        "text-color": "#eaf1ff",
+        "text-halo-color": "#0b1220",
+        "text-halo-width": 1.7,
+        "text-halo-blur": 0.4
+      }
+    });
+    add({
+      id: "kd_station_label",
+      type: "symbol",
+      source: "openmaptiles",
+      "source-layer": "poi",
+      minzoom: 14,
+      filter: ["all", KD_POINT_FILTER, KD_STATION_CLASS],
+      layout: {
+        "text-field": KD_KO_NAME,
+        "text-font": ["Noto Sans Regular"],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 14, 11.5, 17, 12.5, 19, 13.5],
+        "text-anchor": "top",
+        "text-offset": [0, 0.8],
+        "text-max-width": 7,
+        "text-padding": 2,
+        "text-allow-overlap": false,
+        "symbol-sort-key": ["coalesce", ["get", "rank"], 9]
+      },
+      paint: {
+        "text-color": "#eaf1ff",
+        "text-halo-color": "#0b1220",
+        "text-halo-width": 1.7,
+        "text-halo-blur": 0.4
+      }
+    });
     return n;
   }
 
@@ -13416,6 +13617,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (map.__kdLabelTimer) clearTimeout(map.__kdLabelTimer);
     map.__kdLabelTimer = setTimeout(function () {
       map.__kdLabelTimer = 0;
+      ensureTransitLayers(map);
       koreanizeStyle(map);
       tuneDarkStyle(map);   // styledata가 여러 번 와도 같은 값을 다시 쓸 뿐이라 안전합니다.
     }, 80);
@@ -13441,7 +13643,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         scrollZoom: false, renderWorldCopies: false, fadeDuration: 120
       });
     } catch (e) { return false; }
-    map.on("style.load", function () { koreanizeStyle(map); tuneDarkStyle(map); patchLabelsSoon(map); });
+    map.on("style.load", function () { ensureTransitLayers(map); koreanizeStyle(map); tuneDarkStyle(map); patchLabelsSoon(map); });
     map.on("styledata", function () { patchLabelsSoon(map); });
     try { map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: true }), "bottom-right"); } catch (e4) {}
     map.on("zoomend", function () { drawMarkers(false); });
