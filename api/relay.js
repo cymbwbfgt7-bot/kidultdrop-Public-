@@ -8,7 +8,8 @@
 // 보안:
 // - 중계 대상은 api/malls.js에 등록된 아임웹 몰의 호스트만 허용합니다(오픈 프록시 금지).
 // - https + GET/HEAD 만 허용하고, 응답 본문만 그대로 돌려줍니다(쿠키·요청 헤더 전달 없음).
-// - Cloudflare 런타임에서 호출되면(cf-ray 존재) 400으로 거부해 자기 호출 고리를 막습니다.
+// - Cloudflare Pages는 /api/relay를 라우팅하지 않아(404) 자기 호출 고리가 생기지 않습니다.
+//   (Cloudflare는 서브리퀘스트에 cf-ray를 붙여 보내므로, 헤더로 막으면 정상 호출까지 거부됩니다.)
 import { MALLS } from "./malls.js";
 
 const UA =
@@ -31,11 +32,6 @@ for (const mall of MALLS) {
 const MAX_BYTES = 3 * 1024 * 1024; // 상품 목록 HTML은 1MB 미만이지만 여유를 둡니다.
 
 export default async function handler(req, res) {
-  const headers = req.headers || {};
-  if (headers["cf-ray"] || headers["cf-connecting-ip"] || headers["CF-Ray"]) {
-    res.status(400).json({ ok: false, error: "relay_from_edge" });
-    return;
-  }
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.status(405).json({ ok: false, error: "method_not_allowed" });
     return;
