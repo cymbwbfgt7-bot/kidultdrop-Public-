@@ -33,11 +33,18 @@ const MOBILE_UA =
 // 받으므로, Workers에서만 Vercel의 /api/relay(api/relay.js)를 거쳐 HTML을 받아옵니다.
 // Vercel 자신은 이 경로를 타지 않아 재귀 호출이 없습니다.
 const RELAY_BASE = "https://kidultdrop-kr.vercel.app/api/relay";
+// Workers 전용 글로벌(WebSocketPair)이 있으면 Cloudflare 런타임입니다. Node(Vercel)에는 없습니다.
+// (navigator.userAgent 도 'Cloudflare-Workers'지만, 런타임 설정에 따라 비어 있을 수 있어 둘 다 봅니다.)
 const IS_CLOUDFLARE = (() => {
+  try {
+    if (typeof WebSocketPair !== "undefined") return true;
+  } catch (_) {
+    /* 접근 불가한 런타임은 아래 검사로 넘어갑니다. */
+  }
   try {
     if (typeof navigator !== "undefined" && /Cloudflare-Workers/i.test(String(navigator.userAgent || ""))) return true;
   } catch (_) {
-    /* navigator 접근이 막힌 런타임은 아래 검사로 넘어갑니다. */
+    /* 무시 */
   }
   return typeof process === "undefined" && typeof caches !== "undefined";
 })();
