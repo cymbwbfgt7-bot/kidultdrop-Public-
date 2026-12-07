@@ -3268,7 +3268,26 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .auth-terms, .auth-note { color: var(--soft-text); }
 
   /* 기타 서피스 */
-  .search-drop { border: none; border-radius: 20px; box-shadow: 0 16px 40px rgba(23, 31, 40, 0.14); }
+  /* 2026.12.07 · 검색 패널: 검색창 바로 아래 ~ 화면 하단까지 뒤쪽 상품을 완전히 가리는 불투명 풀패널 */
+  .search-drop {
+    position: fixed; left: 0; right: 0; bottom: 0; top: var(--sd-top, 104px);
+    border: none; border-radius: 0; box-shadow: none;
+    background: var(--kd-bg, #fff);
+    padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
+    max-height: none; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    z-index: 60; transform: none;
+  }
+  :root[data-theme="dark"] .search-drop { background: #17171c; }
+  .search-drop .sd-sec { padding: 12px 0; }
+  .search-drop .sd-sec:first-of-type { padding-right: 0; padding-top: 4px; }
+  .search-drop .sd-sec + .sd-sec { margin-top: 0; padding-top: 14px; }
+  .search-drop .sd-head { align-items: center; font-size: 12.5px; margin: 0 0 10px; line-height: 1; }
+  .search-drop .sd-head button { display: inline-flex; align-items: center; height: 24px; font-size: 11px; padding: 0; line-height: 1; }
+  .search-drop .sd-recent { gap: 6px; }
+  .search-drop .sd-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px; line-height: 1; border-radius: 999px; }
+  .search-drop .sd-rank { gap: 2px 16px; }
+  .search-drop .sd-rank button { display: inline-flex; align-items: center; min-height: 30px; padding: 0; font-size: 12.5px; line-height: 1.25; }
+  .search-drop .sd-rank .num { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; }
   .sd-chip { border: none; background: var(--surface-2); border-radius: 999px; }
   .toast { border-radius: 999px; background: rgba(25, 31, 40, 0.92); }
   .used-bar { border: none; border-radius: 20px; background: var(--surface); box-shadow: 0 1px 2px rgba(23, 31, 40, 0.04), 0 4px 14px rgba(23, 31, 40, 0.04); }
@@ -5274,13 +5293,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="search-box" id="searchBox">
       <input id="q" type="search" placeholder="레고 · 피규어 · 카드 검색" aria-label="레고 · 피규어 · 카드 검색" autocomplete="off" />
       <div class="search-drop" id="searchDrop" hidden>
-        <button class="sd-close" id="sdClose" type="button">닫기</button>
         <div class="sd-sec">
           <div class="sd-head"><span>최근 검색어</span><button id="sdClearAll" type="button">전체 삭제</button></div>
           <div class="sd-recent" id="sdRecent"></div>
         </div>
         <div class="sd-sec">
-          <div class="sd-head"><span>인기 검색어 랭킹</span><span class="sd-sub">추천 키워드</span></div>
+          <div class="sd-head"><span>인기 검색어 랭킹</span></div>
           <ol class="sd-rank" id="sdRank"></ol>
         </div>
       </div>
@@ -13220,6 +13238,12 @@ function openSearchDrop() {
   renderSearchDrop();
   const d = document.getElementById("searchDrop");
   if (!d) return;
+  // 검색창 바로 아래부터 화면 하단까지 채웁니다(뒤 상품 카드가 비치지 않게).
+  try {
+    const box = document.getElementById("searchBox");
+    const r = box ? box.getBoundingClientRect() : null;
+    if (r && r.bottom > 0) d.style.setProperty("--sd-top", Math.round(r.bottom + 8) + "px");
+  } catch (e) {}
   d.hidden = false;
   requestAnimationFrame(() => d.classList.add("open"));
 }
