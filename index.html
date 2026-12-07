@@ -5053,6 +5053,8 @@ const FEM_LEGO_KEEP_RE = /보태니컬|botanical|플라워|꽃|장미|난초|분
 function femNoiseTitle(title, cat) {
   const t = String(title || "");
   if (!t) return false;
+  // 게이밍 주변기기(G PRO·래피드트리거)는 '컴퓨터' 탭에서만 보입니다.
+  if (cat !== "pc" && /(?:^|\s)G\s*PRO|래피드\s*트리거|게이밍\s*(?:키보드|마우스|헤드셋)/i.test(t)) return true;
   if (cat !== "pc" && FEM_HW_NOISE_RE.test(t) && !(FEM_KEY_RE.test(t) || /파스텔|감성|무드|큐트|러블리/i.test(t))) return true;
   if (FEM_SPORT_CARD_RE.test(t)) return true;
   if (FEM_DAILY_NOISE_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
