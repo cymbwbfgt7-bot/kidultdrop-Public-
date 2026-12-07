@@ -11370,7 +11370,7 @@ function render() {
   // 화면에 실제로 적힌 가격 기준으로 몇 번 더 맞춥니다(실시간 상품이 들어오는 동안).
   // 안전망: 전환 직후 카드·스켈레톤이 모두 없으면(응답 경합) 한 번 더 그립니다.
   try {
-    if (!skelOnly && !list.querySelector(".prod-card") && !list.querySelector(".skel-card") && !liveBusy) {
+    if (!skelOnly && !list.querySelector(".prod-card") && !list.querySelector(".skel-card") && !list.querySelector(".empty-box") && !liveBusy) {
       if (window.__kdEnsureKey !== paintKey) {
         window.__kdEnsureKey = paintKey;
         setTimeout(function () {
