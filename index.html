@@ -4375,6 +4375,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-sep { display: flex; align-items: center; gap: 8px; margin: 13px 2px 3px; }
   .kdcal-sep i { flex: 1 1 auto; height: 1px; background: var(--line); }
   .kdcal-sep span { flex: 0 0 auto; font-size: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--muted); }
+  /* 카드 우측 상품 썸네일(사진이 없거나 실패하면 카테고리 아이콘 박스) */
+  .kdc-thumb { flex: 0 0 58px; width: 58px; height: 58px; border-radius: 12px; overflow: hidden; background: var(--surface-2); align-self: flex-start; margin-top: 2px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); }
+  .kdc-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kdc-thumb.ph { background: var(--surface-2); }
+  .kdc-thumb.ph b { font-size: 23px; line-height: 1; opacity: .85; }
   .kdcal-note { margin: 14px 2px 0; font-size: 10.5px; line-height: 1.55; color: var(--muted); font-weight: 600; }
   .kdcal-note b { color: var(--text); }
 
@@ -10357,49 +10362,49 @@ var KD_CAL_DATA = [
   { d: "2026-12-04", cat: "gacha", title: "이치방쿠지 hololive FLOW GLOW", priceKrw: 13000, note: "한국 정식 · 1회 13,000원", where: "이치방쿠지 코리아 판매점", tag: "한국", search: "이치방쿠지 홀로라이브 FLOW GLOW" },
   { d: "2026-12-04", cat: "gacha", title: "해피쿠지 산리오 캐릭터즈 홀리데이 컬렉션 2026", yen: 880, note: "일본 정가 · 1회 ¥880", where: "일본 로손·패밀리마트·미니스톱", feat: 1, search: "산리오 해피쿠지 홀리데이" },
   { d: "2026-12-05", cat: "gacha", title: "이치방쿠지 젤다의 전설 하이랄 컬렉션", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 로손·Nintendo TOKYO", search: "이치방쿠지 젤다의 전설 하이랄" },
-  { d: "2026-12-09", cat: "card", title: "포켓몬 카드 30th CELEBRATION 프리미엄 덱 세트 에브이·블래키", priceKrw: 62000, note: "한국 정가", where: "포켓몬코리아 · 전국 카드샵", tag: "한국", search: "포켓몬 카드 30th CELEBRATION 에브이 블래키" },
-  { d: "2026-12-11", cat: "card", title: "포켓몬 카드 스페셜 덱 세트 MEGA 메가장크로다일·메가망나뇽·메가팬텀", priceKrw: 55000, note: "한국 정가", where: "포켓몬코리아 · 전국 카드샵", tag: "한국", search: "포켓몬 카드 메가장크로다일 메가망나뇽 메가팬텀" },
-  { d: "2026-12-11", cat: "gacha", title: "실바니안 40주년 랜덤팩 (밀키웨이 프렌즈) 스페셜 에디션", note: "매장가 당일 공개", where: "용산 아이파크몰 토이트론 직영점", feat: 1, tag: "한정", search: "실바니안 40주년 랜덤팩 밀키웨이" },
+  { d: "2026-12-09", cat: "card", title: "포켓몬 카드 30th CELEBRATION 프리미엄 덱 세트 에브이·블래키", priceKrw: 62000, note: "한국 정가", where: "포켓몬코리아 · 전국 카드샵", tag: "한국", img: "https://image.auction.co.kr/origin/59/d6/e4/59d6e4f356.jpg", search: "포켓몬 카드 30th CELEBRATION 에브이 블래키" },
+  { d: "2026-12-11", cat: "card", title: "포켓몬 카드 스페셜 덱 세트 MEGA 메가장크로다일·메가망나뇽·메가팬텀", priceKrw: 55000, note: "한국 정가", where: "포켓몬코리아 · 전국 카드샵", tag: "한국", img: "https://img.croketglobal.net/item/thumbnail/9f6d9e48-dae3-4089-b3c9-e6a1d7936755.webp?a=1024&f=jpeg", search: "포켓몬 카드 메가장크로다일 메가망나뇽 메가팬텀" },
+  { d: "2026-12-11", cat: "gacha", title: "실바니안 40주년 랜덤팩 (밀키웨이 프렌즈) 스페셜 에디션", note: "매장가 당일 공개", where: "용산 아이파크몰 토이트론 직영점", feat: 1, tag: "한정", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9058101320/B.webp?506552232", search: "실바니안 40주년 랜덤팩 밀키웨이" },
   { d: "2026-12-12", cat: "figure", title: "MG 1/100 건담 리버티 아스트레이 레드 프레임", priceKrw: 99000, note: "국내 예상가 · 일본 정가 ¥8,250", where: "일본 반다이 12/12 발매 · 국내 입고 별도", search: "MG 리버티 아스트레이 레드 프레임" },
   { d: "2026-12-12", cat: "gacha", title: "에니마이쿠지 치이카와", yen: 950, note: "일본 정가 · 1회 ¥950.4", where: "일본 세븐일레븐·이토요카도", feat: 1, search: "치이카와 쿠지" },
-  { d: "2026-12-18", cat: "lego", title: "레고 어벤져스 타워", priceKrw: 649900, note: "한국 정가 · 5,201피스", where: "레고 공식몰 · 12/18 출고 예정", tag: "독점", search: "레고 어벤져스 타워" },
-  { d: "2026-12-18", cat: "lego", title: "레고 아이디어 나홀로 집에", priceKrw: 399900, note: "한국 정가 · 3,955피스", where: "레고 공식몰 · 12/18 출고 예정", tag: "독점", search: "레고 나홀로 집에" },
-  { d: "2026-12-18", cat: "card", title: "포켓몬 카드 MEGA 확장팩 「파동시커」 선행 발매", priceKrw: 45000, note: "1상자 45,000원 · 1팩 1,500원", where: "전국 포켓몬 카드샵 선행", tag: "선행", search: "포켓몬 카드 파동시커" },
-  { d: "2026-12-19", cat: "figure", title: "HG 1/144 무라사메改 (초기생산형)", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 12/19 발매 · 국내 입고 별도", search: "HG 무라사메改 초기생산형" },
+  { d: "2026-12-18", cat: "lego", title: "레고 어벤져스 타워", priceKrw: 649900, note: "한국 정가 · 5,201피스", where: "레고 공식몰 · 12/18 출고 예정", tag: "독점", img: "https://image.enuri.info/webimage_300/19337900000/19337990000/19337999670", search: "레고 어벤져스 타워" },
+  { d: "2026-12-18", cat: "lego", title: "레고 아이디어 나홀로 집에", priceKrw: 399900, note: "한국 정가 · 3,955피스", where: "레고 공식몰 · 12/18 출고 예정", tag: "독점", img: "https://image.enuri.info/webimage_300/13771900000/13771930000/13771930961.jpg", search: "레고 나홀로 집에" },
+  { d: "2026-12-18", cat: "card", title: "포켓몬 카드 MEGA 확장팩 「파동시커」 선행 발매", priceKrw: 45000, note: "1상자 45,000원 · 1팩 1,500원", where: "전국 포켓몬 카드샵 선행", tag: "선행", img: "https://gdimg.gmarket.co.kr/4903556722/goodsimage", search: "포켓몬 카드 파동시커" },
+  { d: "2026-12-19", cat: "figure", title: "HG 1/144 무라사메改 (초기생산형)", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 12/19 발매 · 국내 입고 별도", img: "https://gdimg.gmarket.co.kr/4215954428/goodsimage?ver=31502792479", search: "HG 무라사메改 초기생산형" },
   { d: "2026-12-19", cat: "figure", title: "30MP 쿠사나기 모토코 (공각기동대)", priceKrw: 59400, note: "국내 예상가 · 일본 정가 ¥4,950", where: "일본 반다이 12/19 발매", search: "30MP 쿠사나기 모토코" },
   { d: "2026-12-19", cat: "gacha", title: "이치방쿠지 〈토이 스토리〉 Toys' Glorious Memories", yen: 781, note: "일본 정가 · 1회 ¥781", where: "일본 이치방쿠지 취급점", feat: 1, search: "이치방쿠지 토이 스토리" },
-  { d: "2026-12-23", cat: "lego", title: "레고 겨울엔 너와 함께", priceKrw: 29900, note: "한국 정가 · 248피스", where: "레고 공식몰 · 12/23 출고 예정", search: "레고 겨울엔 너와 함께" },
-  { d: "2026-12-23", cat: "card", title: "포켓몬 카드 MEGA 확장팩 「파동시커」 정식 발매", priceKrw: 45000, note: "1상자 45,000원 · 1팩 1,500원", where: "포켓몬코리아 · 전국 판매점", tag: "한국", search: "포켓몬 카드 파동시커" },
+  { d: "2026-12-23", cat: "lego", title: "레고 겨울엔 너와 함께", priceKrw: 29900, note: "한국 정가 · 248피스", where: "레고 공식몰 · 12/23 출고 예정", img: "https://photo3.enuri.info/data/images/service/big/148939000/148939459.jpg", search: "레고 겨울엔 너와 함께" },
+  { d: "2026-12-23", cat: "card", title: "포켓몬 카드 MEGA 확장팩 「파동시커」 정식 발매", priceKrw: 45000, note: "1상자 45,000원 · 1팩 1,500원", where: "포켓몬코리아 · 전국 판매점", tag: "한국", img: "https://gdimg.gmarket.co.kr/4903556722/goodsimage", search: "포켓몬 카드 파동시커" },
   { d: "2026-12-26", cat: "figure", title: "30MP 아리스 (메이드) — 블루 아카이브", priceKrw: 72600, note: "국내 예상가 · 일본 정가 ¥6,050", where: "일본 반다이 12/26 발매", search: "30MP 아리스 메이드" },
-  { d: "2026-12-31", cat: "lego", title: "레고 튜더 코너", priceKrw: 309900, note: "한국 정가 · 3,266피스", where: "레고 공식몰 · 12/31 출고 예정", tag: "독점", search: "레고 튜더 코너" },
+  { d: "2026-12-31", cat: "lego", title: "레고 튜더 코너", priceKrw: 309900, note: "한국 정가 · 3,266피스", where: "레고 공식몰 · 12/31 출고 예정", tag: "독점", img: "https://image.enuri.info/webimage_300/29528200000/29528280000/29528287012.jpg", search: "레고 튜더 코너" },
   { d: "2027-01-01", cat: "lego", title: "레고 작약 꽃다발", priceKrw: 79900, note: "한국 정가 · 633피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 작약 꽃다발" },
   { d: "2027-01-01", cat: "lego", title: "레고 태양계 행성들의 궤도", priceKrw: 149900, note: "한국 정가 · 572피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 태양계 행성들의 궤도" },
   { d: "2027-01-01", cat: "lego", title: "레고 스톰트루퍼 (컨셉 아트) 헬멧", priceKrw: 119900, note: "한국 정가 · 832피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 스톰트루퍼 컨셉 아트 헬멧" },
-  { d: "2027-01-01", cat: "lego", title: "레고 다스베이더 2 in 1 월아트", priceKrw: 99900, note: "한국 정가 · 628피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 다스베이더 월아트" },
+  { d: "2027-01-01", cat: "lego", title: "레고 다스베이더 2 in 1 월아트", priceKrw: 99900, note: "한국 정가 · 628피스", where: "레고 공식몰 · 1/1 출시 예정", img: "https://photo3.enuri.info/data/images/service/big/147093000/147093745.jpg", search: "레고 다스베이더 월아트" },
   { d: "2027-01-01", cat: "lego", title: "레고 마블 스카이라인", priceKrw: 149900, note: "한국 정가 · 1,261피스", where: "레고 공식몰 · 1/1부터 순차 출고", tag: "선주문", search: "레고 마블 스카이라인" },
-  { d: "2027-01-01", cat: "lego", title: "레고 하트레이크 시티 쇼핑몰", priceKrw: 149900, note: "한국 정가 · 843피스", where: "레고 공식몰 · 1/1 출시 예정", feat: 1, search: "레고 하트레이크 시티 쇼핑몰" },
+  { d: "2027-01-01", cat: "lego", title: "레고 하트레이크 시티 쇼핑몰", priceKrw: 149900, note: "한국 정가 · 843피스", where: "레고 공식몰 · 1/1 출시 예정", feat: 1, img: "https://image.enuri.info/webimage_300/29476600000/29476600000/29476601684.jpg", search: "레고 하트레이크 시티 쇼핑몰" },
   { d: "2027-01-01", cat: "lego", title: "레고 마블 왓 이프…? 닥터 스트레인지 슈프림", priceKrw: 149900, note: "한국 정가 · 814피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 닥터 스트레인지 슈프림" },
   { d: "2027-01-01", cat: "lego", title: "레고 이보의 닌자 도장", priceKrw: 399900, note: "한국 정가 · 3,495피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 이보의 닌자 도장" },
   { d: "2027-01-04", cat: "lego", title: "레고 새로운 희망 영화 포스터", priceKrw: 419900, note: "한국 정가 · 3,209피스", where: "레고 공식몰 · 1/4 출시 예정", tag: "18+", search: "레고 새로운 희망 영화 포스터" },
   { d: "2027-01-04", cat: "lego", title: "레고 야생 난초", priceKrw: 79900, note: "한국 정가 · 606피스", where: "레고 공식몰 · 1/4 출시 예정", feat: 1, search: "레고 야생 난초" },
   { d: "2027-01-09", cat: "gacha", title: "이치방쿠지 원피스 IMPACT LOG", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 이치방쿠지 취급점", search: "이치방쿠지 원피스 IMPACT LOG" },
-  { d: "2027-01-28", cat: "game", title: "메트로이드 라베나스 (Nintendo Switch 2)", priceKrw: 88000, note: "패키지 88,000원 · 다운로드 79,800원", where: "한국닌텐도 · e숍 예약 판매 중", tag: "한국", search: "메트로이드 라베나스" },
+  { d: "2027-01-28", cat: "game", title: "메트로이드 라베나스 (Nintendo Switch 2)", priceKrw: 88000, note: "패키지 88,000원 · 다운로드 79,800원", where: "한국닌텐도 · e숍 예약 판매 중", tag: "한국", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/pd/v2/8/5/6/6/1/1/GKeyG/9806856611_B.webp", search: "메트로이드 라베나스" },
   { d: "2027-01-30", cat: "card", title: "원피스 카드 EB-06 EAST BLUE", yen: 240, note: "일본 정가 · 1팩 ¥240", where: "일본 발매 · 한국판 일정 미발표", search: "원피스 카드 EAST BLUE EB-06" },
   { d: "2027-01", cat: "figure", title: "FULL MECHANICS 1/100 그레이즈 아인", priceKrw: 85800, note: "국내 예상가 · 일본 정가 ¥7,150", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "FULL MECHANICS 그레이즈 아인" },
-  { d: "2027-01", cat: "figure", title: "HG 1/144 건담 헬릭스", priceKrw: 33000, note: "국내 예상가 · 일본 정가 ¥2,750", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "HG 건담 헬릭스" },
-  { d: "2027-01", cat: "figure", title: "HG 1/144 스트라이크 프리덤 건담 SEED FREEDOM ZERO Ver.", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "HG 스트라이크 프리덤 SEED FREEDOM ZERO" },
+  { d: "2027-01", cat: "figure", title: "HG 1/144 건담 헬릭스", priceKrw: 33000, note: "국내 예상가 · 일본 정가 ¥2,750", where: "일본 반다이 2027년 1월 발매(일자 미정)", img: "https://gdimg.gmarket.co.kr/4907984440/goodsimage?ver=38920710233", search: "HG 건담 헬릭스" },
+  { d: "2027-01", cat: "figure", title: "HG 1/144 스트라이크 프리덤 건담 SEED FREEDOM ZERO Ver.", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 2027년 1월 발매(일자 미정)", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9747100369/B.jpg?9023983", search: "HG 스트라이크 프리덤 SEED FREEDOM ZERO" },
   /* ── 2027년 2월 이후 (2026-12-07 공식 발표 기준) ─────────────────── */
   { d: "2027-02-01", cat: "lego", title: "레고 11522 퍼펙틀리 패스텔 플라워 부케", note: "해외 정가 $59.99 · 650피스", where: "레고 공식몰 · 2/1 출시", tag: "일본", feat: 1, search: "레고 퍼펙틀리 패스텔 플라워 부케 11522" },
-  { d: "2027-02-04", cat: "game", title: "오보로 무라마사 괴기담 (Nintendo Switch 2)", yen: 5980, note: "일본 정가 · 패키지(키카드)", where: "일본 마벨러스 · 2/4 발매", tag: "일본", search: "오보로 무라마사 괴기담 스위치2" },
+  { d: "2027-02-04", cat: "game", title: "오보로 무라마사 괴기담 (Nintendo Switch 2)", yen: 5980, note: "일본 정가 · 패키지(키카드)", where: "일본 마벨러스 · 2/4 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4900409087/goodsimage?ver=38841729375", search: "오보로 무라마사 괴기담 스위치2" },
   { d: "2027-02-05", cat: "gacha", title: "이치방쿠지 원피스 메모리 오브 히로인즈 -Royal Princess-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/5 발매", tag: "일본", search: "이치방쿠지 원피스 로열 프린세스" },
   { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 극장판 마법소녀 마도카☆마기카 〈왈푸르기스의 회천〉", yen: 870, note: "일본 정가 · 1회 ¥870", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", feat: 1, search: "이치방쿠지 마도카 마기카 왈푸르기스의 회천" },
   { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 드래곤볼 DRAGON OMNIBUS ~신과 신의 싸움~", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", search: "이치방쿠지 드래곤볼 DRAGON OMNIBUS" },
   { d: "2027-02-12", cat: "game", title: "툼 레이더: 레거시 오브 아틀란티스 (Nintendo Switch 2)", yen: 7500, note: "일본 정가 · 패키지(키카드)", where: "일본 아마존게임즈 · 2/12 발매", tag: "일본", search: "툼 레이더 레거시 오브 아틀란티스 스위치2" },
   { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 나의 히어로 아카데미아 -우나레 체육제-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", search: "이치방쿠지 나의 히어로 아카데미아 체육제" },
   { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 mofusand ~냥코들의 동네 중화요리집에 어서 오세요~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", feat: 1, search: "이치방쿠지 mofusand 중화요리집" },
-  { d: "2027-02-16", cat: "game", title: "유희왕 TAG FORCE GX (Nintendo Switch 2)", yen: 4500, note: "일본 정가 · 패키지(키카드)", where: "일본 코나미 · 2/16 발매", tag: "일본", search: "유희왕 TAG FORCE GX 스위치2" },
+  { d: "2027-02-16", cat: "game", title: "유희왕 TAG FORCE GX (Nintendo Switch 2)", yen: 4500, note: "일본 정가 · 패키지(키카드)", where: "일본 코나미 · 2/16 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4922643846/goodsimage", search: "유희왕 TAG FORCE GX 스위치2" },
   { d: "2027-02-25", cat: "game", title: "카리아의 아틀리에 ~밤의 왕국과 추억의 표지~ (Nintendo Switch 2)", yen: 8800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", search: "카리아의 아틀리에 밤의 왕국" },
-  { d: "2027-02-25", cat: "game", title: "젤다 무쌍 재앙의 묵시록 DX (Nintendo Switch 2)", yen: 8164, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", search: "젤다 무쌍 재앙의 묵시록 DX 스위치2" },
+  { d: "2027-02-25", cat: "game", title: "젤다 무쌍 재앙의 묵시록 DX (Nintendo Switch 2)", yen: 8164, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", img: "https://contents.lotteon.com/itemimage/20260712171445/LO/27/21/76/32/61/_2/72/17/63/26/2/LO2721763261_2721763262_1.jpg", search: "젤다 무쌍 재앙의 묵시록 DX 스위치2" },
   { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 리락쿠마 ~오늘도 느긋하게~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", feat: 1, search: "이치방쿠지 리락쿠마 오늘도 느긋하게" },
   { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 건담 G·W·X 30th Anniversary", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", search: "이치방쿠지 건담 G W X 30주년" },
   { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 나루토 질풍전 사스케 vs 이타치편", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", search: "이치방쿠지 나루토 사스케 이타치" },
@@ -10407,22 +10412,22 @@ var KD_CAL_DATA = [
   { d: "2027-02", cat: "figure", title: "RG 1/144 육전형 건담", priceKrw: 55440, note: "국내 예상가 · 일본 정가 ¥4,620", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "RG 육전형 건담" },
   { d: "2027-02", cat: "figure", title: "HG 1/144 케리어스", priceKrw: 36960, note: "국내 예상가 · 일본 정가 ¥3,080", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 케리어스" },
   { d: "2027-02", cat: "figure", title: "HG 1/144 바우바룸", priceKrw: 36960, note: "국내 예상가 · 일본 정가 ¥3,080", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 바우바룸" },
-  { d: "2027-02", cat: "figure", title: "HG 1/144 인피니트 저스티스 건담 & 부스터 유닛(가칭)", priceKrw: 48840, note: "국내 예상가 · 일본 정가 ¥4,070", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 인피니트 저스티스 건담 부스터" },
+  { d: "2027-02", cat: "figure", title: "HG 1/144 인피니트 저스티스 건담 & 부스터 유닛(가칭)", priceKrw: 48840, note: "국내 예상가 · 일본 정가 ¥4,070", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9018546319/B.webp?993790724", search: "HG 인피니트 저스티스 건담 부스터" },
   { d: "2027-03-02", cat: "gacha", title: "이치방쿠지 키라라이즈 -블루록-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/2 발매", tag: "일본", search: "이치방쿠지 키라라이즈 블루록" },
-  { d: "2027-03-04", cat: "game", title: "별의 커비 월드 비욘드 (Nintendo Switch 2)", note: "닌텐도 공식 3/4 발매 · 가격 미정", where: "한국닌텐도 · 3/4 발매", tag: "한국", feat: 1, search: "별의 커비 월드 비욘드" },
+  { d: "2027-03-04", cat: "game", title: "별의 커비 월드 비욘드 (Nintendo Switch 2)", note: "닌텐도 공식 3/4 발매 · 가격 미정", where: "한국닌텐도 · 3/4 발매", tag: "한국", feat: 1, img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/pd/v2/8/7/7/9/9/8/wSKxQ/9804877998_B.webp", search: "별의 커비 월드 비욘드" },
   { d: "2027-03-04", cat: "game", title: "Wo Long 2: Wings of Ember (Nintendo Switch 2)", yen: 8800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/4 발매", tag: "일본", search: "Wo Long 2 스위치2" },
   { d: "2027-03-12", cat: "gacha", title: "이치방쿠지 HUNTER×HUNTER 환영여단 ①", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/12 발매", tag: "일본", search: "이치방쿠지 헌터헌터 환영여단" },
-  { d: "2027-03-12", cat: "game", title: "신장의 야망 비상 (Nintendo Switch 2)", yen: 10800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/12 발매", tag: "일본", search: "신장의 야망 비상 스위치2" },
+  { d: "2027-03-12", cat: "game", title: "신장의 야망 비상 (Nintendo Switch 2)", yen: 10800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/12 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4743669946/goodsimage?ver=37144976111", search: "신장의 야망 비상 스위치2" },
   { d: "2027-03-13", cat: "gacha", title: "이치방쿠지 스트리트 파이터 6 vol.2", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/13 발매", tag: "일본", search: "이치방쿠지 스트리트 파이터 6" },
   { d: "2027-03-16", cat: "gacha", title: "이치방쿠지 우마무스메 프리티더비 15탄", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/16 발매", tag: "일본", search: "이치방쿠지 우마무스메 15탄" },
   { d: "2027-03-24", cat: "gacha", title: "이치방쿠지 디지몬 시리즈 -Matrix Evolution-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/24 발매", tag: "일본", search: "이치방쿠지 디지몬 Matrix Evolution" },
   { d: "2027-03", cat: "figure", title: "MGEX 1/100 마이티 스트라이크 프리덤 건담", priceKrw: 316800, note: "국내 예상가 · 일본 정가 ¥26,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", feat: 1, search: "MGEX 마이티 스트라이크 프리덤 건담" },
   { d: "2027-03", cat: "figure", title: "MGSD 더블오라이저", priceKrw: 72600, note: "국내 예상가 · 일본 정가 ¥6,050", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", search: "MGSD 더블오라이저" },
   { d: "2027-03", cat: "figure", title: "HG 1/144 햄머햄머", priceKrw: 52800, note: "국내 예상가 · 일본 정가 ¥4,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", search: "HG 햄머햄머" },
-  { d: "2027-04-08", cat: "game", title: "FINAL FANTASY VII REVELATION (Nintendo Switch 2)", note: "일본 4/8 발매 · 가격 미정", where: "일본 스퀘어에닉스 · 4/8 발매", tag: "일본", feat: 1, search: "파이널 판타지 7 리벨레이션 스위치2" },
-  { d: "2027-04", cat: "figure", title: "HG 1/144 건담 ZERO", note: "일본 정가 미정", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", search: "HG 건담 ZERO" },
+  { d: "2027-04-08", cat: "game", title: "FINAL FANTASY VII REVELATION (Nintendo Switch 2)", note: "일본 4/8 발매 · 가격 미정", where: "일본 스퀘어에닉스 · 4/8 발매", tag: "일본", feat: 1, img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/pd/v2/8/8/0/0/6/5/OqhiN/9804880065_B.webp", search: "파이널 판타지 7 리벨레이션 스위치2" },
+  { d: "2027-04", cat: "figure", title: "HG 1/144 건담 ZERO", note: "일본 정가 미정", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", img: "https://image.auction.co.kr/origin/58/b4/73/58b473cff6.jpg", search: "HG 건담 ZERO" },
   { d: "2027-04", cat: "figure", title: "HG 1/144 구프 이그나이티드 커스텀", note: "일본 정가 미정", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", search: "HG 구프 이그나이티드 커스텀" },
-  { d: "2027-05-20", cat: "game", title: "페르소나 4 리바이벌 (Nintendo Switch 2)", note: "일본 5/20 발매 · 가격 미정", where: "일본 세가 · 5/20 발매", tag: "일본", search: "페르소나 4 리바이벌 스위치2" }
+  { d: "2027-05-20", cat: "game", title: "페르소나 4 리바이벌 (Nintendo Switch 2)", note: "일본 5/20 발매 · 가격 미정", where: "일본 세가 · 5/20 발매", tag: "일본", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9540124198/B.webp?770290626", search: "페르소나 4 리바이벌 스위치2" }
 ];
 
 // 캘린더의 '오늘'은 항상 한국 시간(KST) 기준입니다.
@@ -10476,6 +10481,13 @@ function kdCalMonthLabel(iso) {
   if (!p) return "";
   return p.y + "년 " + p.m + "월";
 }
+function kdCalThumb(it) {
+  var emoji = { lego: "🧱", figure: "🤖", gacha: "🎁", game: "🎮", card: "🃏" }[it.cat] || "🛍️";
+  if (it.img) {
+    return `<span class="kdc-thumb"><img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.className='kdc-thumb ph';this.parentNode.innerHTML='<b>${emoji}</b>';"></span>`;
+  }
+  return `<span class="kdc-thumb ph"><b>${emoji}</b></span>`;
+}
 function kdCalCardHtml(it) {
   var st = kdCalStatus(it.d);
   var dd = kdCalDday(it.d);
@@ -10498,7 +10510,7 @@ function kdCalCardHtml(it) {
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
       `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(it.note || "")}</span></div>` +
       `<div class="kdc-meta">${esc(it.where || "")}</div>` +
-    `</div></article>`;
+    `</div>` + kdCalThumb(it) + `</article>`;
 }
 function kdCalRenderCats() {
   var host = document.getElementById("kdCalCats");
