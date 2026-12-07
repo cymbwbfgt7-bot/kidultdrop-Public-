@@ -153,6 +153,33 @@ export function toAliExpressUrl(rawUrl) {
 }
 
 /**
+ * 하이마트는 링크프라이스 클릭 게이트(lpweb)가 모바일 UA에서 ipfront.jsp(앱 강제 실행)로 넘겨
+ * 흰 화면·로고만 뜨고 상품이 열리지 않습니다(2026-12-07 제보). 세션 추적이 끊기더라도
+ * 상품이 열리는 것을 우선해 모바일 웹(m.e-himart) 상품 URL로 바로 보냅니다.
+ */
+export function himartMobileUrl(rawUrl) {
+  let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!/^https?:\/\//i.test(url)) return url;
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return url;
+  }
+  const host = u.hostname.toLowerCase();
+  if (!/(^|\.)himart\.co\.kr$/.test(host)) return url;
+  if (/ipfront\.jsp/i.test(u.pathname)) {
+    const inner = u.searchParams.get("url");
+    return inner ? himartMobileUrl(inner) : url;
+  }
+  const goodsNo = u.searchParams.get("goodsNo");
+  if (/\/app\/goods\/goodsDetail/.test(u.pathname) && goodsNo) {
+    return "https://m.e-himart.co.kr/app/goods/goodsDetail?goodsNo=" + encodeURIComponent(goodsNo);
+  }
+  return "https://m.e-himart.co.kr" + u.pathname + (u.search || "");
+}
+
+/**
  * Wrap a merchant URL with the LinkPrice tracking deep link.
  * Accepts (mallName, rawUrl) or a single url string as the first argument.
  * Returns the original URL when the merchant is not approved or the value is not a URL.
@@ -166,9 +193,22 @@ export function toAffiliateUrl(mallName, rawUrl) {
   if (coupang !== url) return coupang;
   const aliexpress = toAliExpressUrl(url);
   if (aliexpress !== url) return aliexpress;
-  if (url.includes(`a=${LINKPRICE_SITE_CODE}`) || isAlreadyAffiliate(url)) return url;
+  if (url.includes(`a=${LINKPRICE_SITE_CODE}`) || isAlreadyAffiliate(url)) {
+    // 이미 하이마트 딥링크면 모바일 웹 상품 페이지로 바로 엽니다.
+    if (/[?&]m=himart(?:&|$)/.test(url)) {
+      try {
+        const tu = new URL(url).searchParams.get("tu");
+        if (tu) return himartMobileUrl(tu);
+      } catch {
+        /* 아래에서 원본 유지 */
+      }
+    }
+    return url;
+  }
   const slug = slugForUrl(url);
   if (!slug) return url;
+  // 하이마트는 모바일 앱 강제 게이트를 피해 모바일 웹 상품 페이지로 직접 엽니다.
+  if (slug === "himart") return himartMobileUrl(url);
   return (
     "https://lpweb.kr/click.php?m=" +
     slug +

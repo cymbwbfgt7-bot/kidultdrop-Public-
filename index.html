@@ -2566,6 +2566,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   @keyframes skelShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
   @media (prefers-reduced-motion: reduce) { .skel-img::after, .skel-line::after { animation: none; } }
   @keyframes skelPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+  /* 로딩 안내 1줄 — 무신사·KREAM·당근처럼 스켈레톤 위에 부드럽게 */
+  #list .skel-note { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 0 4px; font-size: 13px; font-weight: 700; letter-spacing: -0.2px; color: var(--muted); text-align: center; }
+  #list .skel-note .skel-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cta); animation: skelPulse 1.1s ease-in-out infinite; }
+  #list.used-list .skel-note { padding: 6px 2px 12px; justify-content: flex-start; font-size: 12.5px; }
 
   /* =====================================================================
      2026.12 리디자인 · 화이트 커머스 (KREAM · 무신사 · 오늘의집 톤)
@@ -6192,10 +6197,15 @@ const FEM_DAILY_NOISE_RE = /휴지|화장지|롤티슈|물티슈|키친타올|�
 const FEM_BASIC_GOODS_RE = /큐티\s*세트|프리미엄\s*세트|마이티슈|모나리자|깨끗한나라|크리넥스|잘풀리는집|미용\s*티슈|곽\s*티슈|롤\s*휴지|3\s*겹|천연\s*펄프|엠보싱|화장지|키친\s*타올|두루마리|아이티씨|핑크리본|블루세트|핑크세트|그린세트|퍼플세트|골드세트|실버세트|롤휴지|물티슈|곽티슈/i;
 // 번역투 중국 직구 잡화·의류 — 여성 최저가·인기순 상단에서 크게 감점합니다(제외는 하지 않음).
 const FEM_TRANSLATION_JUNK_RE = /장갑|카와이|만화\s*애니메이션|플러시\s*장갑|크로스백|백팩|슬리퍼|양말|잠옷|파자마|모자|우산|에코백|필통|수첩/i;
+// 학용품(샤프·볼펜·플래너)과 16EA·30개입 같은 도매 묶음은 캐릭터가 붙어도 피규어·가챠·굿즈가 아니라 여성 목록·AD에서 뺍니다.
+const FEM_STATIONERY_NOISE_RE = /샤프|볼펜|만년필|필통|필기구|학용품|문구\s*세트|사무용품|플래너|다이어리|공책|노트(?!\s*북)|색연필|크레파스|형광펜|지우개|수정테이프|스티커\s*북|미술\s*용품|연필/i;
+const FEM_BULK_RE = /(?:^|[^0-9])\d{2,}\s*(?:EA|ea|개입|입|매|장|팩|봉|박스)/;
+// 여성 '최저가' 홈 상단: 게임 타이틀·본체·TCG 박스는 각자의 탭에서 보여 주고 홈에서는 뺍니다.
+const FEM_HOME_NOISE_RE = /닌텐도\s*스위치|스위치\s*2\s*에디션|게임\s*타이틀|플레이스테이션|\bps5\b|엑스박스|xbox|\bTCG\b|트레이딩\s*카드|부스터\s*(?:박스|팩)|스칼렛|바이올렛|카드\s*(?:팩|박스)/i;
 // 캐릭터 브랜드라도 '세트'만 있고 굿즈 형태가 전혀 없으면 생활용품(휴지 등)으로 봅니다.
 const FEM_GOODS_KEEP_RE = /인형|피규어|키링|키홀더|마스코트|봉제|가챠|쿠지|레고|블록|파우치|무드등|케이스|텀블러|접시|가방|스티커|아크릴/i;
 // 화장품·뷰티는 키덜트 상품이 아니므로 광고·상품 목록 어디에도 넣지 않습니다.
-const COSMETIC_NOISE_RE = /핸드크림|립밤|립스틱|립글로스|립\s*케어|바디워시|바디로션|로션|샴푸|컨디셔너|선크림|선스프레이|선케어|클렌징|화장품|마스크팩|에센스|세럼|토너|향수|퍼퓸|핸드워시|비누|치약|네일|매니큐어|아이섀도|파운데이션|쿠션\s*팩트|미스트|보습크림|수분크림|아이크림|앰플|클렌저|바디크림|헤어\s*에센스|트리트먼트/i;
+const COSMETIC_NOISE_RE = /핸드크림|립밤|립스틱|립글로스|립\s*케어|바디워시|바디로션|로션|샴푸|컨디셔너|선크림|선스프레이|선케어|클렌징|화장품|마스크팩|에센스|세럼|토너|향수|퍼퓸|핸드워시|비누|치약|네일|매니큐어|아이섀도|파운데이션|쿠션\s*팩트|미스트|보습크림|수분크림|아이크림|앰플|클렌저|바디크림|헤어\s*에센스|트리트먼트|멀티\s*컬러\s*파우더|파우더|팩트|블러셔|컨실러|아이브로우|아이라이너/i;
 // 여성 모드 광고는 여성 굿즈(캐릭터 인형·가챠·쿠지·키링 등)만 노출합니다.
 const FEM_AD_GOODS_RE = /치이카와|산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린|실바니안|라부부|젤리캣|팝마트|크라이베이비|가챠|가샤폰|쿠지|인형|봉제|키링|키홀더|마스코트|미피|디즈니|지브리|블루록|넨도로이드|아크릴\s*스탠드|포토카드|파샤코레|웨하스|다마고치|티니핑|몬치치|카드캡터|세일러문/i;
 // '데코·코디·세트'처럼 넓은 단어는 생필품 맥락(휴지·티슈·롤·펄프·겹)에서만 막습니다 — 데스크테리어 '데코' 상품은 살립니다.
@@ -6220,6 +6230,10 @@ function femNoiseTitle(title, cat) {
   // 헬로키티·산리오 브랜드라도 '세트'만 있고 인형·피규어·키링·가챠 등 굿즈 형태가 없으면 생활용품으로 차단합니다.
   if (/(헬로키티|산리오|마이멜로디|쿠로미|시나모롤|포차코)/i.test(t) && /세트/.test(t) && !FEM_GOODS_KEEP_RE.test(t)) return true;
   if (/데코|코디/i.test(t) && FEM_BASIC_CTX_RE.test(t) && !FEM_NOISE_KEEP_RE.test(t)) return true;
+  // 학용품·필기구 (예: '펜텔 치이카와 에너겔 샤프', '[필박스] ... 볼펜 학용품 30EA')
+  if (FEM_STATIONERY_NOISE_RE.test(t)) return true;
+  // 16EA·30개입 같은 도매 묶음(카드 슬리브의 '100매'는 카드 용품이라 예외)
+  if (cat !== "card" && FEM_BULK_RE.test(t)) return true;
   return false;
 }
 // 여성 모드 레고 탭에서 남성 취향 세트를 걸러 냅니다.
@@ -6253,11 +6267,13 @@ function femBlockedItem(it, cat) {
   // 여성 모드 카드 탭은 포켓몬·산리오 등 캐릭터 카드 위주로만 보여 줍니다(카드 슬리브·탑로더 같은 카드 용품은 예외).
   if (cat === "card" && CARD_ACC_NOISE_RE.test(t)) return true;
   if (cat === "card" && !FEM_KEY_RE.test(t) && !CARD_ACC_OK_RE.test(t)) return true;
+  // 여성 '최저가' 홈 상단은 캐릭터 굿즈 위주로 — 게임 타이틀·본체·TCG 박스는 홈에서 뺍니다.
+  if ((cat === "hot" || cat === "all") && FEM_HOME_NOISE_RE.test(t) && !/인형|피규어|키링|마스코트|가챠|봉제|쿠지/i.test(t)) return true;
   return false;
 }
 // 만화책 탭: 책·만화책·코믹스·단행본·전권 상품만 남기고 피규어·가챠·완구는 뺍니다.
 const BOOK_OK_RE = /만화|코믹|단행본|전권|세트|도서|소설|북|책|권/;
-const BOOK_NOISE_RE = /피규어|가챠|가샤|프라모델|건프라|건담|인형|완구|레고|블럭|아크릴|키링|스탠드|포토카드|카드\s*(?:게임|팩|슬리브|프로텍터)|슬리브|티셔츠|후드|가방|머그|쿠션|문구|노트|다이어리/i;
+const BOOK_NOISE_RE = /피규어|가챠|가샤|프라모델|건프라|건담|인형|완구|레고|블럭|아크릴|키링|스탠드|포토카드|카드\s*(?:게임|팩|슬리브|프로텍터)|슬리브|티셔츠|후드|가방|머그|쿠션|문구|노트|다이어리|eBook|e-?book|전자\s*책|전자책|리디북스|리디\s*셀렉트|크레마|밀리의\s*서재|오디오북|오디오\s*북|웹소설/i;
 // 아동·학습만화와 일반 교양서는 만화책 탭에서 뺍니다(일본 만화 + 인기 한국 웹툰 단행본만 노출).
 const BOOK_KIDS_RE = /학습\s*만화|마법천자문|메이플\s*스토리|흔한\s*남매|설민석|에그박사|why\s*[?？]?\s*|\bwhy\b|과학\s*만화|수학\s*만화|역사\s*만화|한국사\s*만화|위인\s*전집|전래\s*동화|명작\s*동화|유아|아동|초등|어린이|그림책|동화책|학습지|문제집|참고서|수험서|자격증|토익|토플|영어\s*교재|영어\s*원서/i;
 function isBookItem(it) {
@@ -6381,13 +6397,14 @@ const FEMALE_SUB_QUERY = {
   "figure|미피": ["미피"],
   "figure|봉제인형": ["봉제인형", "애니 인형"],
   "figure|키링": ["키링", "백참"],
-  "card|포켓몬": ["포켓몬 카드", "포켓몬 카드 151"],
+  "card|포켓몬": ["포켓몬 카드", "포켓몬 카드 151", "포켓몬 TCG", "포켓몬 카드 박스"],
   "card|산리오": ["산리오 카드", "시나모롤 카드"],
   "card|치이카와": ["치이카와 카드"],
   "card|디즈니 로르카나": ["디즈니 로르카나", "로르카나 카드"],
   "card|포토카드": ["애니 포토카드", "하이큐 포토카드", "주술회전 포토카드", "귀멸의 칼날 포토카드", "블루록 포토카드", "문호 스트레이독스 포토카드", "도쿄 리벤저스 포토카드", "명탐정 코난 포토카드", "사카모토 데이즈 포토카드", "진격의 거인 포토카드", "헌터헌터 포토카드", "스파이패밀리 포토카드", "최애의 아이 포토카드", "나츠메 우인장 포토카드", "앙스타 포토카드", "프로세카 포토카드", "하츠네 미쿠 포토카드", "카드캡터 사쿠라 카드", "세일러문 카드", "지브리 카드"],
   "card|파샤코레": ["파샤코레"],
   "card|웨하스": ["웨하스 카드"],
+  "card|슬리브·용품": ["카드 슬리브", "포카 슬리브", "탑로더", "카드 프로텍터", "드래곤쉴드", "덱케이스"],
   "doll|봉제인형": ["몬치치 인형", "봉제인형", "시나모롤 인형"],
   "book|전권·세트": ["만화 전권", "만화책 세트"],
   "book|단행본": ["만화 단행본", "코믹스"]
@@ -6927,7 +6944,7 @@ function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
   if (cat === "game" && sub === "게임 타이틀") {
     const t0 = String(it.title || "");
-    if (/본체|콘솔|패드|컨트롤러|조이콘|프로콘|충전|거치|케이스|파우치|독\b/i.test(t0)) return false;
+    if (/본체|콘솔|패드|컨트롤러|조이콘|프로콘|충전|거치|케이스|파우치|독\b|디지털\s*에디션|슬림\s*에디션|플레이스테이션\s*5\s*슬림|ps5\s*슬림/i.test(t0)) return false;
     if (sub3 && sub3 !== "전체") {
       const r3 = GAME_TITLE_MATCH3[sub3];
       if (r3) return r3.test(t0);
@@ -7551,6 +7568,25 @@ function lpHostMatch(host, allowed) {
   return host === allowed || host.endsWith("." + allowed);
 }
 
+// 하이마트는 링크프라이스 클릭 게이트(lpweb)가 모바일에서 ipfront.jsp(앱 실행) 화면으로 보내
+// 흰 화면·로고만 뜨고 상품이 안 열립니다. 모바일 웹 상품 페이지(m.e-himart)로 바로 엽니다.
+function himartMobileUrl(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.toLowerCase();
+    if (!/(^|\.)himart\.co\.kr$/.test(host) && !/(^|\.)e-himart\.co\.kr$/.test(host)) return url;
+    if (/ipfront\.jsp/i.test(u.pathname)) {
+      const inner = u.searchParams.get("url");
+      return inner ? himartMobileUrl(inner) : url;
+    }
+    const goodsNo = u.searchParams.get("goodsNo");
+    if (/\/app\/goods\/goodsDetail/.test(u.pathname) && goodsNo) {
+      return "https://m.e-himart.co.kr/app/goods/goodsDetail?goodsNo=" + encodeURIComponent(goodsNo);
+    }
+    return "https://m.e-himart.co.kr" + u.pathname + (u.search || "");
+  } catch (e) { return url; }
+}
+
 function toAffiliateUrl(mallName, rawUrl) {
   const name = typeof mallName === "string" ? mallName : "";
   let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
@@ -7562,10 +7598,22 @@ function toAffiliateUrl(mallName, rawUrl) {
   if (coupang !== url) return coupang;
   const aliexpress = toAliExpressUrl(url);
   if (aliexpress !== url) return aliexpress;
-  if (url.includes("a=" + LP_SITE_CODE)) return url;
-  if (LP_HOSTS.some(h => lpHostMatch(host, h))) return url;
+  if (url.includes("a=" + LP_SITE_CODE)) {
+    if (/[?&]m=himart(?:&|$)/.test(url)) {
+      try { const tu = new URL(url).searchParams.get("tu"); if (tu) return himartMobileUrl(tu); } catch (e) {}
+    }
+    return url;
+  }
+  if (LP_HOSTS.some(h => lpHostMatch(host, h))) {
+    if (/[?&]m=himart(?:&|$)/.test(url)) {
+      try { const tu = new URL(url).searchParams.get("tu"); if (tu) return himartMobileUrl(tu); } catch (e) {}
+    }
+    return url;
+  }
   const merchant = LP_MERCHANTS.find(m => m.hosts.some(h => lpHostMatch(host, h)));
   if (!merchant) return url;
+  // 하이마트는 모바일 앱 강제 게이트를 피해 모바일 웹 상품 페이지로 직접 엽니다(제보 onebite 2026-12-07).
+  if (merchant.slug === "himart") return himartMobileUrl(url);
   return "https://lpweb.kr/click.php?m=" + merchant.slug + "&a=" + LP_SITE_CODE + "&l=9999&l_cd1=3&l_cd2=0&tu=" + encodeURIComponent(url);
 }
 
@@ -8454,7 +8502,9 @@ function usedCardHtml(entry, idx) {
 }
 
 function usedSkeletonHtml() {
-  return Array.from({ length: 6 }).map(() =>
+  const note = USED_QUERY ? `‘${esc(USED_QUERY)}’ 중고 매물을 찾고 있어요` : "중고 매물을 찾고 있어요";
+  const head = `<div class="skel-note"><span class="skel-dot"></span><span>${note}</span></div>`;
+  return head + Array.from({ length: 6 }).map(() =>
     `<article class="used-card skel-card"><div class="skel-img"></div><div style="flex:1;min-width:0;"><div class="skel-line"></div><div class="skel-line short"></div><div class="skel-line tiny"></div></div></article>`
   ).join("");
 }
@@ -8921,7 +8971,9 @@ async function loadUsedQueries(queries, label, freeQuery) {
   usedLoadAt = Date.now();
   USED_LOADING = true;
   USED_ERROR = "";
-  const prevItems = USED_ITEMS.filter(x =>
+  // 새 검색어로 다시 찾을 때는 직전 검색의 상품을 남기지 않습니다(3초간 엉뚱한 옛 상품이 보이던 문제).
+  // 카테고리 전환은 같은 분류의 상품을 남겨 두어 화면이 튀지 않게 합니다.
+  const prevItems = freeQuery ? [] : USED_ITEMS.filter(x =>
     !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) && !isWantedPost(x.title) &&
     (FEMALE_MODE || !FANDOM_BLOCK_RE.test(x.title)) && usedTitleMatch(x.title)
   );
@@ -10921,14 +10973,23 @@ function cardHtml(it, idx) {
   `;
 }
 
-function skeletonCards(n = 6) {
+function kdLoadingNote() {
+  const qEl = document.getElementById("q");
+  const qv = qEl ? String(qEl.value || "").trim() : "";
+  if (qv) return `‘${qv}’ 최저가를 비교하고 있어요`;
+  const sub = activeSub && activeSub !== "전체" ? activeSub : "";
+  if (sub) return `${sub} 상품을 불러오고 있어요`;
+  return "상품을 불러오고 있어요";
+}
+function skeletonCards(n = 6, note = "") {
+  const head = note ? `<div class="skel-note"><span class="skel-dot"></span><span>${esc(note)}</span></div>` : "";
   const one = `<article class="card skel-card" aria-hidden="true">
     <div class="skel-img"></div>
     <div class="skel-line"></div>
     <div class="skel-line short"></div>
     <div class="skel-line tiny"></div>
   </article>`;
-  return one.repeat(Math.max(1, n));
+  return head + one.repeat(Math.max(1, n));
 }
 
 // ── 할인율 기준: 실제 판매처 중앙값 미리 받아오기 ──────────────────────
@@ -11325,7 +11386,7 @@ function render() {
   const isPrefix = sameSet && sortMode !== "low" && sortMode !== "high" && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
   if (skelOnly) {
-    cardParts = [skeletonCards(8)];
+    cardParts = [skeletonCards(8, kdLoadingNote())];
     adCount = 0;
     splitAt = -1;
   } else if (activeCat !== "fav" && visibleItems.length >= 8) {
@@ -11346,7 +11407,7 @@ function render() {
   } else {
     cardParts = visibleItems.map((it, idx) => cardHtml(it, idx));
   }
-  if (!skelOnly && !cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(8)];
+  if (!skelOnly && !cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(8, kdLoadingNote())];
   if (!skelOnly && sameSet && idsNow.length > 0 && prevPaint.ids.length === idsNow.length && splitAt < 0) {
     // 내용·필터가 그대로면 다시 그리지 않습니다(같은 목록을 반복해서 갈아엎지 않음).
     // 단, 0건(빈 화면)일 때는 스켈레톤 → 안내문 교체를 위해 항상 다시 그립니다.
@@ -13194,8 +13255,8 @@ document.getElementById("searchGoBtn").addEventListener("click", () => {
   runLiveSearch(v, 1);
 });
 document.getElementById("liveMoreBtn").addEventListener("click", () => {
-  if (usedMode) { displayLimit += 20; renderUsed(); return; }
-  if (liveQuery) runLiveSearch(liveQuery, livePage + 1);
+  // 실제 조회는 loadNextInfinite 한 곳에서만 처리합니다(중복 호출·중복 추가 방지).
+  try { loadNextInfinite(); } catch (e) {}
 });
 
 // ---- 검색 드롭다운: 최근 검색어 + 추천 인기 키워드 ----
@@ -13400,7 +13461,13 @@ const SUB_QUERY = {
     "듀얼센스": ["듀얼센스", "PS5 컨트롤러"],
     Xbox: ["Xbox", "Xbox 시리즈", "엑스박스"],
     "스팀덱/UMPC": ["스팀덱", "UMPC"],
-    "게임 타이틀": ["스위치 게임", "PS5 게임"]
+    // 게임 타이틀 3단(전체/닌텐도/플스/엑박): 기종별 소프트웨어만 조회합니다.
+    "게임 타이틀": {
+      전체: ["닌텐도 스위치 게임 타이틀", "PS5 게임 소프트웨어", "엑스박스 시리즈 게임 타이틀", "스위치 게임", "PS5 게임"],
+      닌텐도: ["닌텐도 스위치 게임 타이틀", "스위치 게임", "닌텐도 게임 소프트"],
+      플스: ["PS5 게임 소프트웨어", "플레이스테이션5 게임 타이틀", "PS5 한글판 게임"],
+      엑박: ["엑스박스 시리즈 게임 타이틀", "Xbox 게임", "엑스박스 게임 타이틀"]
+    }
   },
   figure: {
     애니: {
@@ -13746,7 +13813,7 @@ const HINT_ACCESSORY_WORDS = [
 // 하위 탭에서 특히 걸러 낼 오염 단어 (예: '게임 타이틀' 탭의 본체·콘솔, '반다이/액션'의 SHF 모델명 펌프)
 const SUB_EXCLUDE = {
   "gacha|캡슐토이": /이치방\s*쿠지|제일복권/i,
-  "game|게임 타이틀": /플레이스테이션\s*5|ps5|ps4|스위치\s*2|닌텐도\s*스위치|xbox\s*series|콘솔|번들|본체|컨트롤러|조이콘|듀얼센스|스팀덱/i,
+  "game|게임 타이틀": /플레이스테이션\s*5|ps5\s*(?:슬림|디지털|본체|콘솔)|ps4\s*(?:본체|콘솔)|스위치\s*2|닌텐도\s*스위치\s*(?:본체|세트|에디션)|xbox\s*series|콘솔|번들|본체|디지털\s*에디션|슬림\s*에디션|컨트롤러|조이콘|듀얼센스|스팀덱|거치\s*독|충전\s*독/i,
   "game|Xbox": /플레이스테이션|ps5|닌텐도|스위치|스팀덱|한글판|ps4/i,
   "game|플레이스테이션": /닌텐도|스위치|xbox|엑스박스|한글판/i,
   "game|닌텐도 스위치": /플레이스테이션|ps5|xbox|엑스박스|한글판/i,
@@ -14207,8 +14274,84 @@ const REST_SEEDS = [
 ];
 const homeMixSeeds = PRIORITY_SEEDS.concat(REST_SEEDS);
 let loadingMore = false;
+let catMorePage = 1;
+let usedMorePage = 0;
+let usedMoreBusy = false;
+const USED_EXTRA_QUERIES = ["레고", "피규어", "건담 프라모델", "닌텐도 스위치", "포켓몬 카드", "가챠", "키링", "인형", "스타워즈", "원피스"];
+function kdMoreQueriesForView() {
+  const cat = activeCat, sub = activeSub, sub3 = activeSub3;
+  if (!cat || cat === "fav" || cat === "hot") return [];
+  if (sub && sub !== "전체") {
+    const fem = FEMALE_MODE ? FEMALE_SUB_QUERY[cat + "|" + sub] : null;
+    if (fem && fem.length) return fem.slice();
+    const qs = subQueries(cat, sub, sub3);
+    if (qs.length) return qs.slice();
+  }
+  const multi = (FEMALE_MODE && FEMALE_CAT_MULTI[cat]) || CAT_MULTI[cat];
+  if (Array.isArray(multi) && multi.length) return multi.slice();
+  return [(FEMALE_MODE && FEMALE_CAT_BASE[cat]) || CAT_QUERY_BASE[cat] || ""].filter(Boolean);
+}
+// 카테고리 탭에서 '상품 더 보기': 다음 페이지 + 아직 안 부른 하위 쿼리로 새 상품을 받아 아래에 이어 붙입니다.
+async function kdLoadMoreCategory() {
+  const cat = activeCat, sub = activeSub, sub3 = activeSub3;
+  catMorePage += 1;
+  const hint = { cat, sub, sub3 };
+  const qs = kdMoreQueriesForView().filter(Boolean).slice(0, 6);
+  if (!qs.length) return;
+  const seen = new Set(LIVE_ITEMS.map(x => x.id));
+  for (const x of LIVE_ITEMS) if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
+  let added = 0;
+  await Promise.all(qs.map(async q => {
+    try {
+      const d = await apiSearchJson(q, catMorePage, cat);
+      if (!d || !Array.isArray(d.items)) return;
+      for (const x of d.items) {
+        if (!normalizeLiveItem(x, hint, { q, qRaw: q })) continue;
+        const tk = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
+        if (seen.has(x.id) || seen.has(tk)) continue;
+        seen.add(x.id); seen.add(tk); LIVE_ITEMS.push(x); added++;
+      }
+    } catch (e) {}
+  }));
+  if (added) render();
+}
+// 중고 탭에서 '상품 더 보기': 아직 안 쓴 검색어로 3사 매물을 더 받아 아래에 붙입니다.
+async function kdLoadMoreUsed() {
+  if (usedMoreBusy) return;
+  usedMoreBusy = true;
+  try {
+    const pool = (FEMALE_MODE ? FEMALE_USED_QUERIES : USED_EXTRA_QUERIES).slice();
+    const have = new Set(USED_ITEMS.map(x => x.platform + "|" + (x.id || x.url || x.title)));
+    for (let i = 0; i < pool.length; i++) {
+      const q = pool[(usedMorePage + i) % pool.length];
+      usedMorePage++;
+      try {
+        const r = await fetch(`/api/used?q=${encodeURIComponent(q)}`);
+        if (!r.ok) continue;
+        const d = await r.json();
+        const rows = Array.isArray(d && d.items) ? d.items : [];
+        let added = 0;
+        for (const x of rows) {
+          if (!x || !x.title || !(Number(x.price) > 0)) continue;
+          const k = String(x.platform || "") + "|" + (x.id || x.url || x.title);
+          if (have.has(k)) continue;
+          have.add(k);
+          USED_ITEMS.push(Object.assign({}, x, { price: Number(x.price) || 0 }));
+          added++;
+        }
+        if (added) { renderUsed(); break; }
+      } catch (e) {}
+    }
+  } finally { usedMoreBusy = false; }
+}
 async function loadNextInfinite() {
   if (loadingMore || activeCat === "fav") return;
+  if (usedMode) {
+    displayLimit += 20;
+    renderUsed();
+    if (USED_ITEMS.length <= displayLimit) await kdLoadMoreUsed();
+    return;
+  }
   if (LIVE_ITEMS.length + ITEMS.length > displayLimit) {
     displayLimit += 20;
     render();
@@ -14216,7 +14359,10 @@ async function loadNextInfinite() {
   }
   loadingMore = true;
   const btn = document.getElementById("liveMoreBtn");
-  if (btn) btn.innerHTML = '<span>상품 더 불러오는 중…</span>';
+  if (btn) {
+    btn.innerHTML = '<span class="skel-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6;margin-right:8px;"></span><span>상품을 더 불러오고 있어요…</span>';
+    btn.disabled = true;
+  }
   try {
     if (activeCat === "hot" && !document.getElementById("q").value.trim()) {
       homeMixPage++;
@@ -14239,10 +14385,12 @@ async function loadNextInfinite() {
       }));
     } else if (liveQuery) {
       await runLiveSearch(liveQuery, livePage + 1);
+    } else {
+      await kdLoadMoreCategory();
     }
   } finally {
     loadingMore = false;
-    if (btn) btn.innerHTML = icon("plus", 15) + "<span>상품 더 보기</span>";
+    if (btn) { btn.innerHTML = icon("plus", 15) + "<span>상품 더 보기</span>"; btn.disabled = false; }
   }
 }
 
