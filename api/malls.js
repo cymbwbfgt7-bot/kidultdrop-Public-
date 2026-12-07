@@ -24,12 +24,29 @@ const UA =
 const MOBILE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 
+// ── 아임웹 우회 릴레이 ─────────────────────────────────────
+// 아임웹 호스팅 몰(오브릭·루나랩·몬스타기어·스웨그키·쿠루마루·공간27 등)은 Cloudflare Workers
+// egress IP에 HTTP 429(요청 과다)를 돌려줍니다. 같은 저장소의 Vercel 배포는 같은 URL에서 200을
+// 받으므로, Workers에서만 Vercel의 /api/relay(api/relay.js)를 거쳐 HTML을 받아옵니다.
+// Vercel 자신은 이 경로를 타지 않아 재귀 호출이 없습니다.
+const RELAY_BASE = "https://kidultdrop-kr.vercel.app/api/relay";
+const IS_CLOUDFLARE = (() => {
+  try {
+    if (typeof navigator !== "undefined" && /Cloudflare-Workers/i.test(String(navigator.userAgent || ""))) return true;
+  } catch (_) {
+    /* navigator 접근이 막힌 런타임은 아래 검사로 넘어갑니다. */
+  }
+  return typeof process === "undefined" && typeof caches !== "undefined";
+})();
+
 const MALL_TIMEOUT_MS = 2500;
 // 몰 서버는 대부분 국내에 있어 배포 리전(버지니아)에서 왕복하는 동안 지연이 붙습니다.
 // 1.5초에 맞추면 절반 가까운 몰이 매번 누락돼, 기본 2.5초·지연 몰 3.0초, 개별 예외도 최대 3.3초까지만 허용합니다.
 // (2026-12-07: 3.5초 예외 10곳을 3.2초로 조여, 냉간 검색 응답의 꼬리를 0.3초 줄였습니다.)
 // 모든 몰은 Promise.allSettled 로 병렬 호출되므로 전체 응답 시간은 '가장 느린 한 곳'이 됩니다.
 const SLOW_TIMEOUT_MS = 3000;
+// 아임웹은 Vercel 릴레이를 한 번 거치므로 왕복이 한 번 더 붙습니다. 3.2초 상한 안에서만 기다립니다.
+const IMWEB_TIMEOUT_MS = 3200;
 const MEM_TTL = 120000;
 
 export const MALLS = [
@@ -1072,14 +1089,33 @@ function mallItem(mall, o) {
   };
 }
 
+// 아임웹 몰은 Workers에서 Vercel 릴레이를 먼저 시도하고, 릴레이가 죽었을 때만 직접 붙습니다.
+// (직접 붙으면 429가 돌아오는 경우가 많지만, 릴레이 장애 시에도 결과가 0이 되지 않게 하는 보험입니다.)
+async function fetchMallHtml(mall, url, timeoutMs) {
+  if (mall.plat === "imweb" && IS_CLOUDFLARE) {
+    const started = Date.now();
+    try {
+      const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
+      return await fetchText(relayUrl, Math.min(2800, timeoutMs), mall.enc, UA);
+    } catch (err) {
+      const left = timeoutMs - (Date.now() - started);
+      if (left < 600) throw err;
+      return fetchText(url, left, mall.enc);
+    }
+  }
+  return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
+}
+
 async function fetchMall(mall, keyword, page) {
   const pg = Number(page) > 1 ? Number(page) : 1;
   const ck = `${mall.key}|${keyword}|${pg}`;
   const cached = cacheGet(ck);
   if (cached) return cached;
   try {
-    const timeoutMs = mall.timeout || (mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
-    const html = await fetchText(searchUrl(mall, keyword, pg), timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
+    const timeoutMs =
+      mall.timeout ||
+      (mall.plat === "imweb" ? IMWEB_TIMEOUT_MS : mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
+    const html = await fetchMallHtml(mall, searchUrl(mall, keyword, pg), timeoutMs);
     const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
     // 검색어를 무시하는 몰(쿠지사 등)은 제목에 검색어가 들어간 상품만 남깁니다.
     // '쿠지·가챠·캡슐토이' 같은 분류어만 들어온 경우에는 카탈로그 전체가 답이라 거르지 않습니다.
@@ -1322,14 +1358,24 @@ async function collectMallKeywords(mall, keywords) {
   const settled = await Promise.allSettled(jobs);
   const out = [];
   const seen = new Set();
+  let okCount = 0;
+  let firstError = null;
   for (const r of settled) {
-    if (r.status !== "fulfilled" || !Array.isArray(r.value)) continue;
+    if (r.status !== "fulfilled") {
+      // 한 요청이라도 성공하면 결과를 살리되, 전부 실패하면 sources에 ok:false로 드러냅니다.
+      // (지금까지는 실패가 'ok:true, count:0'으로 보여 차단·타임아웃을 구분할 수 없었습니다.)
+      if (!firstError) firstError = r.reason;
+      continue;
+    }
+    okCount += 1;
+    if (!Array.isArray(r.value)) continue;
     for (const it of r.value) {
       if (!it || seen.has(it.id)) continue;
       seen.add(it.id);
       out.push(it);
     }
   }
+  if (!okCount && firstError) throw firstError;
   return out;
 }
 
@@ -1379,7 +1425,8 @@ export async function searchMalls({ q, cat, page }) {
       const base = mallKeyword(m, q);
       const keys = [base].concat(aliasKeywords(m, q).map((a) => mallKeyword(m, a)));
       // 페이지를 여러 장 받는 몰은 키워드를 2개로 줄입니다(요청 수 = 키워드 × 페이지).
-      const cap = (Number(m.pages) || 1) > 1 ? 3 : 4;
+      // 아임웹 몰은 Vercel 릴레이를 거치므로 왕복이 길어, 키워드 2개로 제한해 3.2초 안에 들어오게 합니다.
+      const cap = (Number(m.pages) || 1) > 1 ? 3 : m.plat === "imweb" ? 2 : 4;
       return [m.key, Array.from(new Set(keys.filter(Boolean))).slice(0, cap)];
     })
   );
