@@ -139,11 +139,23 @@ function isCloudflareRuntime(req) {
 }
 
 async function fromDaangnFallback(q) {
-  const text = await fetchText(
-    `${DAANGN_FALLBACK_BASE}?q=${encodeURIComponent(q)}`,
-    { Accept: "application/json" },
-    9000
-  );
+  // Vercel이 콜드 스타트·당근 응답 지연으로 한 번 늦을 수 있어, 6초씩 최대 2회 시도합니다.
+  let text = "";
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      text = await fetchText(
+        `${DAANGN_FALLBACK_BASE}?q=${encodeURIComponent(q)}&_r=${attempt}`,
+        { Accept: "application/json" },
+        6000
+      );
+      lastErr = null;
+      break;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  if (lastErr) throw lastErr;
   const data = JSON.parse(text);
   const rows = data && Array.isArray(data.items) ? data.items : [];
   const items = rows
@@ -196,6 +208,43 @@ async function fromBunjang(q) {
   return { platform: "bunjang", items };
 }
 
+// 3~5분 캐시 — 탭을 오가거나 같은 검색어를 다시 볼 때 0.1초대에 응답합니다.
+// (인메모리 + Cloudflare Cache API 둘 다 사용)
+const MEM = new Map();
+const MEM_TTL = 180000;
+function memGet(q) {
+  const hit = MEM.get(q);
+  if (!hit) return null;
+  if (Date.now() - hit.t > MEM_TTL) { MEM.delete(q); return null; }
+  return hit.payload;
+}
+function memSet(q, payload) {
+  if (MEM.size > 300) MEM.clear();
+  MEM.set(q, { t: Date.now(), payload });
+}
+function cacheUrl(q) {
+  return "https://kidultdrop.com/__kd_cache/used?q=" + encodeURIComponent(q);
+}
+async function edgeGet(q) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return null;
+    const r = await caches.default.match(new Request(cacheUrl(q)));
+    if (!r) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+async function edgePut(q, payload) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return;
+    await caches.default.put(
+      new Request(cacheUrl(q)),
+      new Response(JSON.stringify(payload), {
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=240" }
+      })
+    );
+  } catch (e) {}
+}
+
 export default async function handler(req, res) {
   harden(res);
   if (!methodAllowed(req, res, ["GET"])) return;
@@ -205,14 +254,21 @@ export default async function handler(req, res) {
     return res.status(400).json({ ok: false, error: "missing_query", items: [], platforms: {} });
   }
 
+  const cached = memGet(q) || (await edgeGet(q));
+  if (cached) {
+    if (!memGet(q)) memSet(q, cached);
+    res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=600");
+    return res.status(200).json(cached);
+  }
+
+  // Workers에서는 당근이 IP 차단되므로 처음부터 Vercel의 당근 수집을 병렬로 부릅니다(헛돌지 않게).
+  const useFallback = isCloudflareRuntime(req);
   const jobs = [
-    { key: "daangn", run: () => fromDaangn(q) },
     { key: "joongna", run: () => fromJoongna(q) },
     { key: "bunjang", run: () => fromBunjang(q) }
   ];
-  // Workers에서는 당근이 차단되므로, 같은 요청에서 Vercel의 당근 수집 결과도 함께 받아 둡니다.
-  const useFallback = isCloudflareRuntime(req);
   if (useFallback) jobs.push({ key: "daangn_fallback", run: () => fromDaangnFallback(q) });
+  else jobs.push({ key: "daangn", run: () => fromDaangn(q) });
   const settled = await Promise.allSettled(jobs.map((j) => j.run().catch(() => j.run())));
 
   const items = [];
@@ -266,13 +322,16 @@ export default async function handler(req, res) {
     if (platforms[key].ok) platforms[key].count = sane.filter(x => x.platform === key).length;
   }
 
-  res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=600");
-  return res.status(200).json({
+  const payload = {
     ok: true,
     query: q,
     count: sane.length,
     items: sane,
     platforms,
     fetchedAt: new Date().toISOString()
-  });
+  };
+  memSet(q, payload);
+  await edgePut(q, payload);
+  res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=600");
+  return res.status(200).json(payload);
 }
