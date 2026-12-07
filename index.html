@@ -232,14 +232,15 @@
     if (!_dw.tab || !_dw.at) return;
     var sec = Math.round((Date.now() - _dw.at) / 1000);
     var tab = _dw.tab;
-    _dw.at = Date.now(); // 같은 구간을 두 번 세지 않습니다.
+    _dw.at = 0; // 보낸 구간은 끝. 같은 구간을 두 번 세지 않습니다.
     if (sec < 1 || sec >= 3600) return;
     track("tab_dwell", { tab: tab, sec: sec, mode: kdModeName(), v: 1 }, true);
   }
   window.kdTabEnter = function (tab) {
     tab = String(tab || "");
-    if (!tab || tab === _dw.tab) return;
-    _flushDwell();
+    if (!tab) return;
+    if (tab === _dw.tab && _dw.at) return; // 같은 탭을 다시 누른 경우
+    if (tab !== _dw.tab) _flushDwell();
     _dw.tab = tab;
     _dw.at = Date.now();
   };
@@ -247,7 +248,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") {
       _flushDwell();
-    } else if (_dw.tab) {
+    } else if (_dw.tab && !_dw.at) {
       _dw.at = Date.now(); // 백그라운드에 있던 시간은 체류시간에서 뺍니다.
     }
   });
