@@ -11392,6 +11392,10 @@ function render() {
     bBtn.classList.remove("active");
   }
 
+  // 탭·소분류가 바뀌면 4초 동안은 빈 화면 대신 스켈레톤을 유지합니다(시드 응답 전 0건 깜박임 방지).
+  const kdViewSig = `${activeCat}|${activeSub}|${activeSub3}|${q}`;
+  if (window.__kdViewSig !== kdViewSig) { window.__kdViewSig = kdViewSig; window.__kdViewAt = Date.now(); }
+  const kdInGrace = Date.now() - (window.__kdViewAt || 0) < 4000;
   const visibleItems = filtered.slice(0, displayLimit);
   // 보기 전환 직후: 데이터가 6장 미만이면 스켈레톤만 보여 주다가, 첫 묶음이 오면 교체합니다.
   const holdView = !!kdLoadKey && kdLoadKey === kdViewKeyNow() && Date.now() < kdLoadUntil && !usedMode && activeCat !== "fav";
@@ -11448,6 +11452,8 @@ function render() {
     cardParts = visibleItems.map((it, idx) => cardHtml(it, idx));
   }
   if (!skelOnly && !cardParts.length && (liveBusy || KD_PENDING > 0) && activeCat !== "fav") cardParts = [skeletonCards(8, kdLoadingNote())];
+  // 응답을 기다리는 중(또는 탭 전환 직후 4초)에는 "상품이 없습니다" 대신 스켈레톤을 유지합니다.
+  if (!skelOnly && !cardParts.length && kdInGrace && activeCat !== "fav" && !q) cardParts = [skeletonCards(8, kdLoadingNote())];
   if (!skelOnly && sameSet && idsNow.length > 0 && prevPaint.ids.length === idsNow.length && splitAt < 0) {
     // 내용·필터가 그대로면 다시 그리지 않습니다(같은 목록을 반복해서 갈아엎지 않음).
     // 단, 0건(빈 화면)일 때는 스켈레톤 → 안내문 교체를 위해 항상 다시 그립니다.
@@ -11488,7 +11494,7 @@ function render() {
   kdImgSweep(list);
   // 다음에 누를 탭·소분류에서도 사진이 바로 뜨도록 상위 10장 썸네일을 미리 받아 둡니다.
   if (!skelOnly) kdPrefetchThumbs(visibleItems, 10);
-  if (!skelOnly && !filtered.length && !liveBusy && KD_PENDING === 0 && activeCat !== "fav" && !q && window.kdReportEmpty) {
+  if (!skelOnly && !filtered.length && !liveBusy && KD_PENDING === 0 && activeCat !== "fav" && activeCat !== "hot" && activeCat !== "all" && !q && window.kdReportEmpty) {
     try { window.kdReportEmpty(activeCat, activeSub); } catch (eEmp) {}
   }
   if (ADSENSE.enabled && ADSENSE.infeedSlot) {
@@ -11529,6 +11535,8 @@ function render() {
   setTimeout(kdResortDom, 360);
   setTimeout(kdResortDom, 1100);
   setTimeout(kdResortDom, 2000);
+  // 첫 화면이 그려진 뒤 유휴 시간에 다음 페이지를 미리 받아 "상품 더 보기"를 즉시 붙입니다.
+  if (!q && !skelOnly && !usedMode && activeCat !== "fav" && (visibleItems.length >= 8 || LIVE_ITEMS.length >= 8)) kdSchedulePrefetchMore(800);
   setTimeout(() => { try { kdImgSweep(list); } catch (eSw) {} }, 320);
 }
 
@@ -14093,6 +14101,47 @@ let loadingMore = false;
 let catMorePage = 1;
 let usedMorePage = 0;
 let usedMoreBusy = false;
+// '상품 더 보기'용 다음 페이지 미리 받기 — 눌렀을 때 0.05초에 붙이기 위한 버퍼
+let KD_MORE = { key: "", items: [], busy: false, page: 1 };
+function kdMoreKey() { return [activeCat, activeSub, activeSub3].join("|"); }
+async function kdPrefetchMoreNow() {
+  if (usedMode || activeCat === "fav" || document.getElementById("q").value.trim()) return;
+  const key = kdMoreKey();
+  if (KD_MORE.busy) return;
+  if (KD_MORE.key === key && KD_MORE.items.length >= 8) return; // 이미 준비됨
+  if (KD_MORE.key !== key) KD_MORE = { key: key, items: [], busy: false, page: 1 };
+  const qs = kdMoreQueriesForView().filter(Boolean).slice(0, 3);
+  if (!qs.length) return;
+  KD_MORE.busy = true;
+  KD_MORE.page += 1;
+  const page = KD_MORE.page;
+  const hint = { cat: activeCat, sub: activeSub, sub3: activeSub3 };
+  const have = new Set(LIVE_ITEMS.map(x => x.id));
+  for (const x of LIVE_ITEMS) if (x && x.title) have.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
+  try {
+    await Promise.all(qs.map(async q => {
+      try {
+        const d = await apiSearchJson(q, page, activeCat, 0, true);
+        if (!d || !Array.isArray(d.items)) return;
+        for (const x of d.items) {
+          if (!normalizeLiveItem(x, hint, { q, qRaw: q })) continue;
+          const tk = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
+          if (have.has(x.id) || have.has(tk)) continue;
+          have.add(x.id); have.add(tk); KD_MORE.items.push(x);
+        }
+      } catch (e) {}
+    }));
+  } finally { KD_MORE.busy = false; }
+}
+function kdSchedulePrefetchMore(delay) {
+  try {
+    const run = () => { kdPrefetchMoreNow().catch(() => {}); };
+    setTimeout(() => {
+      if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2500 });
+      else run();
+    }, typeof delay === "number" ? delay : 800);
+  } catch (e) {}
+}
 const USED_EXTRA_QUERIES = ["레고", "피규어", "건담 프라모델", "닌텐도 스위치", "포켓몬 카드", "가챠", "키링", "인형", "스타워즈", "원피스"];
 function kdMoreQueriesForView() {
   const cat = activeCat, sub = activeSub, sub3 = activeSub3;
@@ -14166,6 +14215,17 @@ async function loadNextInfinite() {
     displayLimit += 20;
     renderUsed();
     if (USED_ITEMS.length <= displayLimit) await kdLoadMoreUsed();
+    return;
+  }
+  // 미리 받아 둔 다음 페이지가 있으면 즉시 붙입니다(0.05초).
+  const keyNow = kdMoreKey();
+  if (!document.getElementById("q").value.trim() && KD_MORE.key === keyNow && KD_MORE.items.length) {
+    const batch = KD_MORE.items.splice(0, 24);
+    const have = new Set(LIVE_ITEMS.map(x => x.id));
+    for (const x of batch) { if (!have.has(x.id)) { LIVE_ITEMS.push(x); have.add(x.id); } }
+    displayLimit += Math.max(20, batch.length);
+    render();
+    kdSchedulePrefetchMore(300);
     return;
   }
   if (LIVE_ITEMS.length + ITEMS.length > displayLimit) {
