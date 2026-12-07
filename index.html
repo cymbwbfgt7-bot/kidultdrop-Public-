@@ -7774,7 +7774,7 @@ async function kdPrefetchUsed() {
       } catch (e) {}
     }
   }
-  try { await Promise.all([worker(), worker(), worker()]); } catch (e) {}
+  try { await Promise.all([worker(), worker(), worker(), worker(), worker(), worker()]); } catch (e) {}
   USED_PREFETCHING = false;
 }
 window.kdPrefetchUsed = kdPrefetchUsed;
@@ -9234,6 +9234,8 @@ function adCandidates(excludeIds, opts) {
     if (FEMALE_MODE && !FEM_KEY_RE.test(title)) return;
     // 번역투·생활용품(장갑·카와이 플러시 등) AD가 섞이지 않게 합니다.
     if (FEMALE_MODE && FEM_TRANSLATION_JUNK_RE.test(title) && !FEM_GOODS_KEEP_RE.test(title)) return;
+    // '굿즈'라는 말이 붙어도 옷·잡화 AD는 여성 화면에 어울리지 않아 뺍니다.
+    if (FEMALE_MODE && /티셔츠|후드|맨투맨|장갑|양말|슬리퍼|크로스백|백팩|모자/i.test(title)) return;
     if (FEMALE_MODE && femNoiseTitle(title, cat === "pc" ? "pc" : "ad")) return;
     used.add(c.key);
     let rank = 4;
