@@ -4359,6 +4359,14 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-alert { margin-top: 8px; width: 100%; height: 34px; border: 0; border-radius: 10px; background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; }
   .kdc-alert:active { transform: scale(0.985); }
   .kdc-alert.on { background: var(--green-soft); color: var(--green); cursor: default; }
+  /* 임박(D-3~오늘) 강조 · 기출시 구간 구분 */
+  .kdc-urgent { box-shadow: inset 3px 0 0 var(--kdc-urg, #e0322f); }
+  :root[data-mode="female"] .kdc-urgent { --kdc-urg: #e0568a; }
+  .kdc-urgent .kdc-dday.soon, .kdc-urgent .kdc-dday.today { background: var(--kdc-urg, #e0322f); color: #ffffff; }
+  .kdc-past { opacity: 0.78; }
+  .kdcal-sep { display: flex; align-items: center; gap: 8px; margin: 13px 2px 3px; }
+  .kdcal-sep i { flex: 1 1 auto; height: 1px; background: var(--line); }
+  .kdcal-sep span { flex: 0 0 auto; font-size: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--muted); }
   /* 발매 알림 신청 시트 */
   .calal-item { display: flex; gap: 11px; align-items: center; padding: 12px 12px 12px 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg); }
   .calal-date { flex: 0 0 48px; text-align: center; }
@@ -10447,12 +10455,16 @@ function kdCalCardHtml(it) {
   var st = kdCalStatus(it.d);
   var dd = kdCalDday(it.d);
   var p = kdCalParse(it.d);
+  var nDiff = kdCalDayDiff(it.d);
+  var urgent = nDiff !== null && nDiff >= 0 && nDiff <= 3;
+  var past = nDiff !== null && nDiff < 0;
+  var ddText = urgent ? (nDiff === 0 ? "오늘 발매" : nDiff === 1 ? "내일 발매" : dd.text) : dd.text;
   var cat = null;
   for (var i = 0; i < KD_CAL_CATS.length; i++) if (KD_CAL_CATS[i].id === it.cat) cat = KD_CAL_CATS[i];
   var dateMain = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
   var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "발매일 미정";
-  return `<article class="kdc" data-cal-id="${esc(it.search || it.title)}">` +
-    `<div class="kdc-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span><em class="kdc-dday ${dd.cls}">${esc(dd.text)}</em></div>` +
+  return `<article class="kdc${urgent ? " kdc-urgent" : ""}${past ? " kdc-past" : ""}" data-cal-id="${esc(it.search || it.title)}">` +
+    `<div class="kdc-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span><em class="kdc-dday ${dd.cls}">${esc(ddText)}</em></div>` +
     `<div class="kdc-main">` +
       `<div class="kdc-tags"><span class="kdc-status ${st.cls}">${st.text}</span>` +
         `<span class="kdc-cat"><i style="--c:${cat ? cat.color : "#6b7280"}"></i>${esc(cat ? cat.label : "")}</span>` +
@@ -10663,8 +10675,16 @@ function kdCalRender() {
     return;
   }
   host.innerHTML = groups.map(function (g) {
-    return `<div class="kdcal-mhead"><b>${esc(g.label)}</b><span>${g.sub ? esc(g.sub) + " · " : ""}${g.rows.length}건</span></div>` +
-      g.rows.map(kdCalCardHtml).join("");
+    var parts = [`<div class="kdcal-mhead"><b>${esc(g.label)}</b><span>${g.sub ? esc(g.sub) + " · " : ""}${g.rows.length}건</span></div>`];
+    var upcoming = g.rows.filter(function (it) { var n = kdCalDayDiff(it.d); return n === null || n >= 0; });
+    var released = g.rows.filter(function (it) { var n = kdCalDayDiff(it.d); return n !== null && n < 0; });
+    upcoming.forEach(function (it) { parts.push(kdCalCardHtml(it)); });
+    if (released.length) {
+      released.sort(function (a, b) { return (kdCalDayDiff(b.d) || 0) - (kdCalDayDiff(a.d) || 0); });
+      parts.push(`<div class="kdcal-sep"><i></i><span>이미 출시됨</span><i></i></div>`);
+      released.forEach(function (it) { parts.push(kdCalCardHtml(it)); });
+    }
+    return parts.join("");
   }).join("");
 }
 window.kdCalOpen = function () {
