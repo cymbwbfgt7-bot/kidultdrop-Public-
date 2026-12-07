@@ -185,12 +185,28 @@ function enuriQueries(q, cat) {
 }
 
 // 에누리 가격비교: schema.org ItemList(JSON-LD)
-async function fromEnuri(q, page) {
-  const target = `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}&page=${page}`;
-  // 에누리는 응답이 가장 느린 구간입니다. 실측 2.2초 안팎에 몰리는 한국 엣지 기준으로,
-  // 전체 응답이 3.2초를 넘겨 끌리지 않게 3.2초에서 끊습니다.
-  const html = await fetchText(target, null, 3200);
-  const match = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
+//
+// 2026-12-07 보강: 같은 쿼리(`4K TV`·`노트북`·`게이밍 TV`)가 어떤 때는 40건, 어떤 때는 0건이던 원인은
+// 에누리 응답이 느릴 때의 타임아웃(3.2초)이었습니다. www.enuri.com/search.jsp 는 price.enuri.com 으로
+// 301 을 한 번 더 타고 본문이 2.1MB(gzip 240KB)라 한국 엣지에서도 3.2초를 자주 넘겼고,
+// 넘긴 실패는 아래 Promise.allSettled 가 삼켜 `ok:true, count:0` 으로 보였습니다(cat 유무와는 무관).
+// → ① 301 을 건너뛰고 최종 주소(price.enuri.com/search)를 바로 호출하고
+//   ② 예산을 넉넉히(기본 4.6초, ENURI_TIMEOUT_MS) 주며
+//   ③ 실패한 시도는 예전 주소로 한 번 더, 그래도 모두 실패하면 사유를 throw 해 sources 에 남깁니다.
+const ENV = (typeof process !== "undefined" && process.env) || {};
+const ENURI_TIMEOUT_MS = Math.max(2500, Number(ENV.ENURI_TIMEOUT_MS || 4600));
+
+function enuriUrls(q, page) {
+  return [
+    // 최종 주소(권장) — 301 왕복 제거
+    `https://price.enuri.com/search?keyword=${encodeURIComponent(q)}&page=${page}`,
+    // 예전 공식 검색 주소 — 위 주소가 막힐 때를 위한 폴백
+    `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}&page=${page}`
+  ];
+}
+
+function parseEnuriHtml(html, target) {
+  const match = String(html || "").match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
   if (!match) return [];
   const parsed = JSON.parse(match[1]);
   const raw = Array.isArray(parsed.itemListElement) ? parsed.itemListElement : [];
@@ -248,6 +264,29 @@ async function fromEnuri(q, page) {
       };
     })
     .filter(Boolean);
+}
+
+// 예산(기본 4.6초) 안에서 최종 주소 → 예전 주소 순서로 시도합니다.
+async function fromEnuri(q, page, timeoutMs) {
+  const budget = Math.max(1500, Number(timeoutMs) || ENURI_TIMEOUT_MS);
+  const started = Date.now();
+  let lastErr = null;
+  let served = false;
+  for (const target of enuriUrls(q, page)) {
+    const left = budget - (Date.now() - started);
+    if (left < 1000) break;
+    try {
+      const html = await fetchText(target, null, left, "utf-8");
+      served = true;
+      const items = parseEnuriHtml(html, target);
+      if (items.length) return items;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  // 페이지는 받았는데 상품이 없으면 정말 0건입니다. 모두 실패했을 때만 사유를 남깁니다.
+  if (!served && lastErr) throw lastErr;
+  return [];
 }
 
 // 피규어팜: 국내 피규어·프라 전문몰. 공개 검색 HTML(상품 카드)을 파싱합니다.
@@ -608,6 +647,8 @@ export default async function handler(req, res) {
   };
 
   add("enuri", async () => {
+    // 에누리는 우리 cat(레고·TV·노트북 …)을 URL 로 넘기지 않고 항상 일반 검색을 씁니다.
+    // 그래서 cat 이 붙어도 결과가 좁혀지지 않으며, 0건은 상류 응답 실패일 때만 나옵니다.
     const list = enuriQueries(q, cat);
     const settled = await Promise.allSettled(list.map((k) => fromEnuri(k, page)));
     const out = [];
@@ -620,6 +661,11 @@ export default async function handler(req, res) {
         seen.add(key);
         out.push(it);
       }
+    }
+    // 모두 실패했으면(타임아웃·차단) 0건을 '정상'으로 감추지 않고 사유를 남깁니다.
+    if (!out.length && settled.length && settled.every((r) => r.status === "rejected")) {
+      const reason = settled[0].reason;
+      throw new Error("enuri_failed:" + String((reason && reason.message) || reason || "unknown").slice(0, 80));
     }
     return out;
   });

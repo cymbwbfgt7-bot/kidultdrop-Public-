@@ -6,7 +6,7 @@
 // - 3곳 모두에 같은 '정품 3중 안전장치'를 적용합니다.
 //     ① 블랙리스트 키워드(호환·레플리카·LED·조명·케이스·부품·중고 …) 즉시 탈락
 //     ② 고유 모델번호/품번(75375, Y700, MG 사자비, G PRO X, RTX 5070 …) 필수 일치 + 상위/하위 기종 가드
-//     ③ 최종 원화가 < domPrice * 0.35 이면 가품·부속품으로 보고 탈락
+//     ③ 최종 원화가 < domPrice * 0.50 이면 가품·부속품·미끼로 보고 탈락
 // - 배송비·관부가세(미화 $150 초과 시 18%)를 더한 '원화 최종 총액'으로만 비교합니다.
 // - savedKrw >= 5000 && savedPct >= 10 일 때만 { cheaper: true } 로 최저가 1곳 + 차순위 대안 2건을 돌려줍니다.
 //   확신이 없으면 언제나 { cheaper: false } 만 돌려줍니다(잘못된 추천보다 침묵이 낫습니다).
@@ -44,7 +44,10 @@ const ALI_TIMEOUT_MS = Number(ENV.OVERSEAS_ALI_TIMEOUT_MS || 3800);
 
 const MIN_SAVE_KRW = 5000; // 이보다 적게 아끼면 추천하지 않음
 const MIN_SAVE_PCT = 10; // 10% 미만 절약도 추천하지 않음
-const FAKE_PRICE_RATIO = 0.35; // domPrice * 0.35 미만 = 가품·부속품
+const FAKE_PRICE_RATIO = 0.50; // domPrice * 0.50 미만 = 가품·부속품·미끼 매물
+// 2026-12-07 상향(0.35 → 0.50): 로지텍 G502 X LIGHTSPEED(국내 122,630원)에 알리 46,769원(38%) 매물이
+// 0.35 바닥선을 통과해 '62% 절약'으로 노출됐습니다. 정품 직구는 관부가세·배송비를 더해도 국내 최저가의
+// 절반 아래로 내려오기 어렵고, 그 아래는 대부분 부품·병행 미끼·가품이라 반값 미만은 자동 제외합니다.
 // 같은 모델 후보들의 중간값 대비 이보다 싸면 '너무 좋은 가격'으로 보고 제외합니다.
 // (RTX 5070이 국내가의 절반 값에 올라온 식의 사기성 매물을 35% 바닥선만으로는 못 거릅니다.)
 const OUTLIER_RATIO = 0.55;
@@ -82,6 +85,10 @@ const BLOCK_PATTERNS = [
   /필름/, /강화유리/, /tempered/i, /파우치/, /pouch/i, /커버/, /\bcover\b/i, /カバー/, /덮개/,
   /홀더/, /holder/i, /ホルダー/, /도크/, /\bdock\b/i, /그립/, /\bgrip\b/i, /グリップ/, /테이프/, /\btape\b/i, /스킨/, /\bskin\b/i,
   /스케이트/, /피트/, /어댑터/, /adapter/i, /アダプタ/, /젠더/, /케이블/, /\bcable\b/i, /충전기/, /charger/i,
+  // 마우스·PC 주변기기 '본체가 아닌 것' — 동글·수신기·피트·그립테이프·파라코드·쉘 등
+  // (G502 X LIGHTSPEED 검색에 '무선 동글'·'마우스 피트'·'그립 테이프'가 섞여 들어오던 오탐 차단)
+  /동글/, /수신기/, /리시버/, /파라코드/, /쉘/, /\bdongle\b/i, /\breceiver\b/i,
+  /\bskates?\b/i, /mouse\s*feet/i, /grip\s*tape/i, /\bshell\b/i, /\bparacord\b/i,
   /스타일러스/, /stylus/i, /ゲームパッド/,
   /가방/, /보관함/, /트레이/, /마운트/, /\bmount\b/i, /カードリーダー/,
   /모크/, /사은품/, /랜덤/, /random/i, /쿠폰/, /coupon/i, /도색/, /painted/i,
@@ -450,6 +457,28 @@ function verifyTitle(title, parsed) {
 
   // ②-보강 상위/하위 기종 가드: 질의에 없던 Ti·Super·LIGHTSPEED·PLUS 등이 붙으면 다른 상품
   const titleLow = " " + t.toLowerCase().replace(/[^a-z0-9가-힣]+/g, " ") + " ";
+  // ②-보강 반대 방향: 질의에 있던 기종 표시가 제목에 없으면 하위 기종입니다.
+  // (G502 X LIGHTSPEED 를 찾는데 유선 'G502 X' 71,460원이 같은 상품처럼 노출되던 오탐 차단)
+  // 한국어·일본어 표기(광속/ライトスピード 등)는 같은 기종으로 인정합니다.
+  const VARIANT_ALIASES = {
+    lightspeed: ["lightspeed", "light speed", "광속", "라이트스피드", "ライトスピード"],
+    superlight: ["superlight", "super light", "슈퍼라이트", "スーパーライト"],
+    super: ["super", "슈퍼"],
+    plus: ["plus", "플러스", "プラス"],
+    ultra: ["ultra", "울트라", "ウルトラ"],
+    max: ["max", "맥스", "マックス"],
+    ti: ["ti"],
+    xt: ["xt"],
+    xtx: ["xtx"],
+    sff: ["sff"]
+  };
+  for (const v of parsed.variants) {
+    const forms = VARIANT_ALIASES[v] || [v];
+    const hit = forms.some((f) =>
+      /[a-z]/i.test(f) ? new RegExp(`(^|[^a-z0-9])${f.replace(/\s+/g, "\\s*")}([^a-z0-9]|$)`, "i").test(t) : t.toLowerCase().includes(f)
+    );
+    if (!hit) return { ok: false, reason: `variant_miss:${v}`, notes };
+  }
   for (const v of ["ti", "super", "superlight", "lightspeed", "xt", "xtx", "ultra", "max", "plus", "sff"]) {
     const inTitle = new RegExp(`(^|\\s)${v}(\\s|$)`, "i").test(titleLow);
     if (inTitle && !parsed.variants.includes(v) && !parsed.variants.some((q) => q.includes(v))) {
@@ -992,7 +1021,7 @@ export default async function handler(req, res) {
         continue;
       }
       const calc = finalize(priceKrw, ship.krw, fx);
-      // ③ 비정상 저가 = 가품·부속품
+      // ③ 비정상 저가 = 가품·부속품·미끼 (국내 최저가의 50% 미만)
       if (calc.finalKrw < domPrice * FAKE_PRICE_RATIO) {
         rejects.push({ source: b.source, title: item.title, reason: "too_cheap", finalKrw: calc.finalKrw });
         continue;
