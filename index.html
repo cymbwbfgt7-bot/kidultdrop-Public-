@@ -4085,6 +4085,14 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
   .kdm-card { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 13px; transition: border-color .15s, box-shadow .15s; }
   .kdm-card.on { border-color: var(--cta); box-shadow: 0 0 0 2px var(--accent-soft); }
+  /* 지도 매장 목록 속 제휴 AD 카드(스크롤해야 보이고 지도·핀 카드는 가리지 않음) */
+  .kdm-card.kdm-ad { border-style: dashed; background: var(--surface-2); }
+  .kd-ad-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .kd-ad-badge { font-size: 9px; font-weight: 800; letter-spacing: .08em; padding: 2px 5px; border-radius: 5px; background: var(--text); color: var(--bg); }
+  .kd-ad-note { font-size: 10px; font-weight: 700; color: var(--muted); }
+  .kd-ad-price { margin-top: 6px; font-size: 14px; font-weight: 800; letter-spacing: -.02em; }
+  .kd-ad-price b { color: var(--cta); font-size: 13px; margin-right: 2px; }
+  .kd-ad-price s { font-size: 11px; font-weight: 600; color: var(--muted); margin-left: 4px; }
   .kdm-top { display: flex; align-items: flex-start; gap: 9px; }
   .kdm-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex: 0 0 auto; }
   .kdm-dot.lego { background: #e0201b; }
@@ -5066,6 +5074,16 @@ function femLegoNoise(title) {
   if (!FEM_LEGO_NOISE_RE.test(t)) return false;
   return !FEM_LEGO_KEEP_RE.test(t);
 }
+// 여성 모드 인기순·핫딜 상단을 채우는 킬러 아이템(치이카와·산리오·블루록·젤리캣·실바니안·팝마트·레고 플라워).
+const FEM_FEATURED_RE = /치이카와|ちいかわ|하치와레|우사기|모몬가|쿠리만쥬|젤리캣|산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|실바니안|팝마트|라부부|크라이베이비|블루록|blue\s*lock|하이큐|넨도로이드|룩업|레고\s*(?:보태니컬|플라워|꽃다발|디즈니)|가챠|캡슐/i;
+// 여성 '오늘의 핫딜' TOP5 티어 — 가방에 달거나 방에 두는 킬러템 순서
+const FEM_HOT_TIERS = [
+  /치이카와|ちいかわ|하치와레|우사기|모몬가|쿠리만쥬/i,
+  /젤리캣/i,
+  /산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디/i,
+  /실바니안/i,
+  /블루록|blue\s*lock|하이큐|넨도로이드|룩업|레고\s*(?:보태니컬|플라워|꽃다발)/i
+];
 // 여성 모드 목록 필터 한 곳 — 노이즈와 남성 취향 라인을 빼고 캐릭터·포켓몬·감성 아이템만 남깁니다.
 // '컴퓨터' 탭을 직접 고르면 PC부품·노트북·모니터도 그대로 보여 줍니다.
 function femBlockedItem(it, cat) {
@@ -6332,6 +6350,21 @@ function pickTodayDrops(limit, list) {
     });
     const keyed = clean.filter(it => FEM_KEY_RE.test(String(it.title || "")));
     src = keyed.length >= 3 ? keyed : clean;
+  }
+  // 여성 모드 핫딜: 티어(치이카와 → 젤리캣 → 산리오 → 실바니안 → 블루록/하이큐/레고 꽃다발) 순서로 고정.
+  if (FEMALE_MODE) {
+    const rowsAll = src.map(it => ({ it, now: Number(it.now) || 0, score: todayDropScore(it) }))
+      .sort((a, b) => b.score - a.score);
+    const pickedF = [];
+    FEM_HOT_TIERS.forEach(re => {
+      const hit = rowsAll.find(r => pickedF.indexOf(r) === -1 && re.test(String(r.it.title || "")));
+      if (hit) pickedF.push(hit);
+    });
+    for (const r of rowsAll) {
+      if (pickedF.length >= n) break;
+      if (pickedF.indexOf(r) === -1) pickedF.push(r);
+    }
+    return pickedF.slice(0, n).map(r => r.it);
   }
   const rows = src
     .map(it => ({ it, now: Number(it.now) || 0, score: todayDropScore(it) }))
@@ -8624,9 +8657,18 @@ function render() {
   // 인기순(홈·전체)은 상위 풀을 카테고리별로 골고루 뽑은 뒤 그 안에서만 섞습니다.
   // (낮은가격·높은가격·할인율은 숫자 순서를 그대로 유지)
   if ((sortMode === "default" || sortMode === "pop") && (activeCat === "hot" || activeCat === "all") && !q && combined.length > 2) {
-    const ranked = homeDiverseTop(combined, POP_SHUFFLE_POOL);
-    const head = shuffleHomeTop(ranked.slice(0, POP_SHUFFLE_POOL));
-    combined = head.concat(ranked.slice(POP_SHUFFLE_POOL));
+    if (FEMALE_MODE) {
+      // 여성 인기순: 상단 20칸을 킬러템(치이카와·산리오·블루록·젤리캣·실바니안·팝마트·가챠)으로 먼저 채움
+      const feat = [], rest = [];
+      combined.forEach(x => (FEM_FEATURED_RE.test(String(x.title || "")) ? feat : rest).push(x));
+      const head = shuffledCopy(feat).slice(0, Math.min(20, feat.length));
+      const headIds = new Set(head.map(x => x.id));
+      combined = head.concat(feat.filter(x => !headIds.has(x.id))).concat(rest);
+    } else {
+      const ranked = homeDiverseTop(combined, POP_SHUFFLE_POOL);
+      const head = shuffleHomeTop(ranked.slice(0, POP_SHUFFLE_POOL));
+      combined = head.concat(ranked.slice(POP_SHUFFLE_POOL));
+    }
   }
   filtered = combined;
   window._lastBaseCount = filtered.length;
@@ -10627,6 +10669,20 @@ renderAlertUI();
     '</article>';
   }
 
+  function kdAdCardHtml(ad) {
+    if (!ad) return "";
+    var now = Number(ad.now) || 0;
+    var orig = Number(ad.orig) || 0;
+    var pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
+    return '<article class="kdm-card kdm-ad" aria-label="광고">' +
+      '<div class="kd-ad-head"><span class="kd-ad-badge">AD</span><span class="kd-ad-note">제휴 상품</span></div>' +
+      '<div class="kdm-name">' + esc(ad.title) + '</div>' +
+      '<div class="kd-ad-price">' + (pct ? '<b>' + pct + '%</b> ' : '') + now.toLocaleString("ko-KR") + '원' +
+        (orig > now ? ' <s>' + orig.toLocaleString("ko-KR") + '원</s>' : '') + '</div>' +
+      '<div class="kdm-acts"><a class="kdm-primary" href="' + esc(ad.url) + '" target="_blank" rel="noopener sponsored">최저가 보기</a></div>' +
+    '</article>';
+  }
+
   function renderList() {
     var list = visibleStores();
     // 고른 매장은 목록에서도 항상 맨 위에 강조해 둡니다.
@@ -10637,7 +10693,16 @@ renderAlertUI();
     }
     var shown = list.slice(0, state.listShown);
     var box = $("kdMapList");
-    if (box) box.innerHTML = shown.map(cardHtml).join("") || ('<div class="empty-box">' + (state.query ? "‘" + esc(state.query) + "’에 맞는 매장이 없어요. 다른 이름·지역으로 찾아보세요." : "조건에 맞는 매장이 없어요. 다른 지역·장르를 눌러 보세요.") + '</div>');
+    if (box) {
+      var parts = shown.map(cardHtml);
+      // 3번째 매장 카드 아래에 제휴 AD 1~2칸 — 목록 스크롤 시에만 보입니다.
+      try {
+        var ads = (typeof window.adCardsFor === "function" && shown.length >= 4) ? (window.adCardsFor(shown, 2) || []) : [];
+        if (ads.length) parts.splice(Math.min(parts.length, 3), 0, ads.map(kdAdCardHtml).join(""));
+      } catch (eAd) {}
+      var box2 = box;
+      box2.innerHTML = parts.join("") || ('<div class="empty-box">' + (state.query ? "‘" + esc(state.query) + "’에 맞는 매장이 없어요. 다른 이름·지역으로 찾아보세요." : "조건에 맞는 매장이 없어요. 다른 지역·장르를 눌러 보세요.") + '</div>');
+    }
     var more = $("kdMapMore");
     if (more) {
       var left = Math.max(0, list.length - shown.length);
