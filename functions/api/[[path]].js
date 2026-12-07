@@ -298,6 +298,13 @@ export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
 
+  // Cloudflare Pages 는 환경변수를 context.env 로만 넘깁니다. api/*.js 핸들러는 Vercel 스타일로
+  // process.env 를 읽으므로(nodejs_compat 미설정이면 process 자체가 없음) 요청마다 context.env 의
+  // 문자열 값을 globalThis.process.env 로 옮겨 둡니다. 핸들러들은 이 값을 요청 시점에 읽습니다.
+  globalThis.process = globalThis.process || { env: {} };
+  globalThis.process.env = globalThis.process.env || {};
+  Object.assign(globalThis.process.env, context.env || {});
+
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: Object.assign({}, SECURITY_HEADERS, CORS) });
   }

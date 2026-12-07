@@ -35,12 +35,13 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const ALI_COOKIE = "aep_usuc_f=site=kor&c_tp=KRW&region=KR&b_locale=ko_KR; intl_locale=ko_KR";
 
-// Vercel(Node)와 Cloudflare Workers 양쪽에서 동작하도록 env는 방어적으로 읽습니다.
-const ENV = (typeof process !== "undefined" && process.env) || {};
-
-const SOURCE_TIMEOUT_MS = Number(ENV.OVERSEAS_SOURCE_TIMEOUT_MS || 2800);
+// Vercel(Node)·Cloudflare Workers 양쪽에서 동작하도록 env는 방어적으로 읽습니다.
+// 2026-12-07: Cloudflare Pages 는 환경변수를 context.env 로만 주므로 functions/api/[[path]].js 가
+// 요청마다 globalThis.process.env 에 옮겨 둡니다. 그래서 모듈 로드 시점이 아니라 요청 시점에
+// refreshEnv() 로 다시 읽습니다(AMAZON_JP_TAG·EBAY_CAMPAIGN_ID 등 제휴 태그 포함).
+let SOURCE_TIMEOUT_MS = 2800;
 // 알리 검색 HTML은 1MB 안팎이라 회선에 따라 2.8초를 넘깁니다(2026-12-07 엣지 실측). 이 채널만 여유를 둡니다.
-const ALI_TIMEOUT_MS = Number(ENV.OVERSEAS_ALI_TIMEOUT_MS || 3800);
+let ALI_TIMEOUT_MS = 3800;
 
 const MIN_SAVE_KRW = 5000; // 이보다 적게 아끼면 추천하지 않음
 const MIN_SAVE_PCT = 10; // 10% 미만 절약도 추천하지 않음
@@ -59,15 +60,35 @@ const FX_FALLBACK = { krwPerUsd: 1350, krwPerJpy: 9.0 };
 
 // 아마존 재팬·이베이는 항목별 실제 배송비를 상품 목록에서 알 수 없어 보수적 추정치를 더합니다.
 // (실제보다 비싸게 잡으므로 '더 싸다'는 오판이 나지 않는 방향입니다.)
-const AMAZON_JP_SHIP_JPY = Number(ENV.AMAZON_JP_SHIP_JPY || 2000);
-const ALI_SHIP_KRW = Number(ENV.ALI_SHIP_KRW || 9900);
-const EBAY_SHIP_KRW = Number(ENV.EBAY_SHIP_KRW || 15000);
+const AMAZON_JP_SHIP_JPY = 2000;
+const ALI_SHIP_KRW = 9900;
+const EBAY_SHIP_KRW = 15000;
 
-// 제휴 태그(미설정이면 원 링크 + 태그 훅만 준비)
-const AMAZON_JP_TAG = String(ENV.AMAZON_JP_TAG || "");
-const EBAY_CAMPAIGN_ID = String(ENV.EBAY_CAMPAIGN_ID || "");
-const EBAY_CLIENT_ID = String(ENV.EBAY_CLIENT_ID || "");
-const EBAY_CLIENT_SECRET = String(ENV.EBAY_CLIENT_SECRET || "");
+// 제휴 태그(미설정이면 원 링크 + 태그 훅만 준비) — refreshEnv() 가 요청마다 다시 채웁니다.
+let AMAZON_JP_TAG = "";
+let EBAY_CAMPAIGN_ID = "";
+let EBAY_CLIENT_ID = "";
+let EBAY_CLIENT_SECRET = "";
+
+function envText(v, fallback) {
+  const s = String(v == null ? "" : v).trim();
+  return s || fallback;
+}
+function envNum(v, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+// 요청마다 env 를 다시 읽습니다(context.env 주입 후 첫 호출에서 반영).
+function refreshEnv() {
+  const e = (typeof process !== "undefined" && process.env) || {};
+  SOURCE_TIMEOUT_MS = envNum(e.OVERSEAS_SOURCE_TIMEOUT_MS, 2800);
+  ALI_TIMEOUT_MS = envNum(e.OVERSEAS_ALI_TIMEOUT_MS, 3800);
+  AMAZON_JP_TAG = envText(e.AMAZON_JP_TAG, "");
+  EBAY_CAMPAIGN_ID = envText(e.EBAY_CAMPAIGN_ID, "");
+  EBAY_CLIENT_ID = envText(e.EBAY_CLIENT_ID, "");
+  EBAY_CLIENT_SECRET = envText(e.EBAY_CLIENT_SECRET, "");
+}
 
 /* ────────────────────────── 블랙리스트 ────────────────────────── */
 // 제목에 이 말이 있으면 '같은 정품'이 아니라고 봅니다(호환품·부속품·LED키트·중고·박스만 등).
@@ -932,6 +953,9 @@ function reasonFor(item, parsed, calc, ship) {
 export default async function handler(req, res) {
   harden(res);
   if (!methodAllowed(req, res, ["GET"])) return;
+
+  // Pages(context.env)로 넘어온 제휴 태그·타임아웃 설정을 요청 시점에 반영합니다.
+  refreshEnv();
 
   const q = cleanText(req.query && req.query.q, 80);
   const cat = cleanText(req.query && req.query.cat, 20);
