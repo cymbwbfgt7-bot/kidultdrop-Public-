@@ -1,5 +1,6 @@
 import { toAffiliateUrl } from "./_affiliate.js";
 import { searchMalls } from "./malls.js";
+import { decodeText } from "./_decode.js";
 import { harden, methodAllowed, cleanText, intIn, oneOf, publicError } from "./_security.js";
 
 const UA =
@@ -47,14 +48,8 @@ async function fetchText(url, headers, timeoutMs, encoding) {
     });
     if (!r.ok) throw new Error(`upstream_${r.status}`);
     const buf = await r.arrayBuffer();
-    if (encoding && encoding !== "utf-8") {
-      try {
-        return new TextDecoder(encoding).decode(buf);
-      } catch (_) {
-        /* EUC-KR 디코더가 없는 런타임이면 UTF-8로 시도합니다. */
-      }
-    }
-    return new TextDecoder("utf-8").decode(buf);
+    // Cloudflare Workers의 TextDecoder는 UTF-8만 지원하므로 EUC-KR 표 기반 폴백을 씁니다.
+    return decodeText(buf, encoding || "utf-8");
   } finally {
     clearTimeout(timer);
   }
@@ -124,13 +119,13 @@ const ENURI_ALIAS = [
   [/원피스/i, ["루피"]],
   [/주술회전/i, ["고죠"]],
   [/귀멸/i, ["탄지로"]],
-  [/하이큐/i, ["히나타"]],
-  // 쿠지·이치방쿠지는 국내 정식 명칭이 '제일복권'이라 두 이름을 함께 조회합니다.
-  [/이치방\s*쿠지|이치방쿠지|이치방|제일복권/i, ["제일복권", "이치방쿠지", "제일복권 피규어"]]
+  [/하이큐/i, ["히나타"]]
 ];
+// 쿠지·이치방쿠지의 국내 정식 명칭은 '제일복권'입니다. 캐릭터 별칭과 별개로 항상 함께 조회합니다.
+const KUJI_ALIAS = ["제일복권", "이치방쿠지", "제일복권 피규어"];
 function enuriQueries(q, cat) {
   const list = [q];
-  const kuji = /이치방|제일복권|쿠지/i.test(q);
+  const kuji = /이치방\s*쿠지|이치방쿠지|이치방|제일복권|쿠지/i.test(q);
   if (kuji || cat === "doll" || cat === "gacha" || cat === "figure" || !cat) {
     const hit = ENURI_ALIAS.find(([re]) => re.test(q));
     if (hit) {
@@ -138,6 +133,12 @@ function enuriQueries(q, cat) {
         const a = String(alt || "").trim();
         if (a && a !== q && !list.some((x) => x.replace(/\s+/g, "") === a.replace(/\s+/g, ""))) list.push(a);
       }
+    }
+  }
+  if (kuji) {
+    for (const alt of KUJI_ALIAS) {
+      if (list.length >= 4) break;
+      if (!list.some((x) => x.replace(/\s+/g, "") === alt.replace(/\s+/g, ""))) list.push(alt);
     }
   }
   return list.slice(0, 4);

@@ -11,6 +11,8 @@
 // - 검색 의도에 맞는 관련 몰 최대 12곳만 선별 호출 (Promise.allSettled 병렬 + 몰별 타임아웃 + 120초 캐시)
 // - 상품 카드 목록 HTML만 파싱합니다. 상세 페이지는 부르지 않습니다.
 
+import { decodeText } from "./_decode.js";
+
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
@@ -68,19 +70,8 @@ export const MALLS = [
 
   // ── 게이밍기어 ─────────────────────────────────────────────
   { key: "ypgaminggear", label: "와이피게이밍기어", base: "https://ypgaminggear.com", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
-  {
-    // 2026-12-07 3차 발굴: 몬스타기어(커스텀 키보드·키캡·주변기기 자사몰, 아임웹 SSR 카드)
-    key: "monstargear",
-    slow: 1,
-    label: "몬스타기어",
-    base: "https://monstargear.co.kr",
-    plat: "imweb",
-    group: "keyboard",
-    enc: "utf-8",
-    tail: "커스텀 키보드",
-    cat: "pc",
-    min: 3000
-  },
+  // 2026-12-07 3차 발굴: 몬스타기어(커스텀 키보드·키캡·주변기기 자사몰, 아임웹 SSR 카드)
+  { key: "monstargear", slow: 1, label: "몬스타기어", base: "https://monstargear.co.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
 
   // ── 게임·콘솔 타이틀 ───────────────────────────────────────
   { key: "gamemol", label: "게임몰", base: "https://gamemol.co.kr", plat: "godo", group: "game", enc: "utf-8", tail: "게임 타이틀", cat: "game", min: 3000 },
@@ -888,11 +879,8 @@ async function fetchText(url, timeoutMs, enc) {
     if (!r.ok) throw new Error(`upstream_${r.status}`);
     const buf = await r.arrayBuffer();
     const encoding = !enc || enc === "utf-8" ? "utf-8" : "euc-kr";
-    try {
-      return new TextDecoder(encoding).decode(buf);
-    } catch (_) {
-      return new TextDecoder("utf-8").decode(buf);
-    }
+    // Cloudflare Workers의 TextDecoder는 UTF-8만 지원하므로 EUC-KR 표 기반 폴백을 씁니다.
+    return decodeText(buf, encoding);
   } finally {
     clearTimeout(timer);
   }
@@ -1192,9 +1180,13 @@ function mallKeyword(mall, q) {
 async function collectMallKeywords(mall, keywords) {
   const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
   // 결과가 많은 몰(치이카와 전문몰·가챠몰·서점)은 2~3페이지까지 이어서 받아 상품을 최대한 모읍니다.
+  // 단 Cloudflare Workers는 호출 1회당 서브리퀘스트 한도(무료 50)가 있어, 몰당 요청은 8건까지만 보냅니다.
   const pages = Math.max(1, Math.min(3, Number(mall.pages) || 1));
+  const MAX_JOBS = 8;
   const jobs = [];
-  for (const kw of list) for (let p = 1; p <= pages; p++) jobs.push(fetchMall(mall, kw, p));
+  for (const kw of list) {
+    for (let p = 1; p <= pages && jobs.length < MAX_JOBS; p++) jobs.push(fetchMall(mall, kw, p));
+  }
   const settled = await Promise.allSettled(jobs);
   const out = [];
   const seen = new Set();
@@ -1215,8 +1207,6 @@ async function collectMallKeywords(mall, keywords) {
 const CHAR_ALIAS = [
   // 치이카와는 국내 정식 명칭 '먼작귀'로 등록된 물량이 많아 두 이름을 함께 물어봅니다.
   [/치이카와|먼작귀|ちいかわ/i, ["먼작귀", "하치와레", "우사기", "모몽가"]],
-  // 쿠지·이치방쿠지 ↔ 제일복권(국내 정식 명칭)
-  [/이치방\s*쿠지|이치방쿠지|이치방|제일복권|쿠지/i, ["제일복권", "이치방쿠지"]],
   [/산리오/i, ["헬로키티", "시나모롤", "마이멜로디"]],
   [/젤리캣|jellycat/i, ["jellycat"]],
   [/포켓몬|피카츄/i, ["피카츄"]],
@@ -1225,7 +1215,9 @@ const CHAR_ALIAS = [
   [/주술회전/i, ["고죠"]],
   [/귀멸/i, ["탄지로"]],
   [/프리렌/i, ["프리렌"]],
-  [/하이큐/i, ["히나타"]]
+  [/하이큐/i, ["히나타"]],
+  // 쿠지·이치방쿠지의 국내 정식 명칭은 '제일복권'입니다(캐릭터명이 없을 때만 적용).
+  [/이치방\s*쿠지|이치방쿠지|이치방|제일복권|쿠지/i, ["제일복권", "이치방쿠지"]]
 ];
 
 function aliasKeywords(mall, q) {
