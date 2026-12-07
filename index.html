@@ -6856,75 +6856,59 @@ async function loadUsedQueries(queries, label, freeQuery) {
   USED_ITEMS = prevItems;
   USED_SOURCES = {};
   renderUsed();
+
+  // 3사 응답을 한꺼번에 기다리지 않고, 먼저 도착한 쿼리부터 화면에 반영합니다.
+  // 각 요청은 4초 안에 응답이 없으면 끊어서(AbortController) 전체 화면이 멈춘 것처럼 보이지 않게 합니다.
+  const results = new Array(queries.length).fill(null);
+  let arrived = 0;
+  let okCount = 0;
+  let lastRenderAt = 0;
+  const commit = (force) => {
+    if (my !== usedToken || !usedMode) return;
+    const built = buildUsedResults(results, queries, freeQuery);
+    USED_ITEMS = built.out;
+    const sources = built.sources;
+    for (const k of Object.keys(sources)) sources[k].count = built.out.filter(x => x.platform === k).length;
+    USED_SOURCES = sources;
+    USED_LOADING = arrived < queries.length;
+    const now = Date.now();
+    // 도착이 몰릴 때는 120ms에 한 번만 다시 그립니다(깜박임 방지).
+    if (force || now - lastRenderAt > 120) {
+      lastRenderAt = now;
+      renderUsed();
+    }
+  };
+
   try {
-    const results = await Promise.all(queries.map(async (q) => {
+    await Promise.all(queries.map(async (q, i) => {
+      let ctrl = null;
+      let timer = null;
       try {
-        const r = await fetch(`${usedApiBase()}/api/used?q=${encodeURIComponent(q)}`);
+        if (typeof AbortController === "function") {
+          ctrl = new AbortController();
+          timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 4000);
+        }
+        const r = await fetch(`${usedApiBase()}/api/used?q=${encodeURIComponent(q)}`, ctrl ? { signal: ctrl.signal } : undefined);
         const data = await r.json();
-        return { ok: r.ok && data && data.ok !== false, data };
-      } catch (e) { return { ok: false, data: null }; }
+        results[i] = { ok: r.ok && data && data.ok !== false, data };
+      } catch (e) {
+        results[i] = { ok: false, data: null };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      arrived++;
+      if (results[i] && results[i].ok) okCount++;
+      commit(false);
     }));
     if (my !== usedToken || !usedMode) return;
-    const merged = [];
-    const seen = new Set();
-    const sources = {};
-    for (const res of results) {
-      if (!res.ok || !res.data) continue;
-      for (const [k, v] of Object.entries(res.data.platforms || {})) {
-        if (!sources[k]) sources[k] = { ok: false, count: 0, error: v.error };
-        if (v.ok) sources[k].ok = true;
-      }
-      for (const x of (res.data.items || [])) {
-        const key = x.platform + "|" + (x.id || x.url || x.title);
-        if (seen.has(key) || (x.id && seen.has(x.id))) continue;
-        seen.add(key);
-        if (x.id) seen.add(x.id);
-        merged.push(x);
-      }
-    }
-    const extraNoise = USED_CAT_EXTRA_NOISE[activeCat];
-    const clean = merged.filter((x) => {
-      const t = String(x.title || "");
-      const p = Number(x.price) || 0;
-      if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || FANDOM_BLOCK_RE.test(t)) return false;
-      if (extraNoise && extraNoise.test(t)) return false;
-      if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
-      if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
-      if (!freeQuery && !usedTitleMatch(t)) return false;
-      return true;
-    });
-    const gate = freeQuery ? usedFreeQueryGate(queries[0]) : null;
-    let picked = gate ? clean.filter(x => gate(x.title)) : clean;
-    if (gate && !picked.length) {
-      // 키덜트 신호가 붙은 매물이 하나도 없으면, 검색어의 숫자가 제목에 있는 매물만 남깁니다.
-      const digits = String(queries[0] || "").replace(/[^\d]/g, "");
-      picked = digits ? clean.filter(x => String(x.title || "").replace(/[^\d]/g, "").includes(digits)) : clean;
-    }
-    picked = usedBaitAdjust(picked);
-    const out = [];
-    const titles = new Set();
-    for (const x of picked) {
-      const tk = String(x.title).replace(/\s+/g, "").slice(0, 60);
-      if (titles.has(tk)) continue;
-      titles.add(tk);
-      out.push(Object.assign({}, x, {
-        id: x.id || `used-${x.platform || "etc"}-${out.length}`,
-        price: Number(x.price) || 0
-      }));
-    }
-    // 새 검색·카테고리 결과만 보여 줍니다. 직전 목록을 뒤에 붙이면
-    // '3026' 검색 화면에 레고 42056·그래픽카드 같은 이전 매물이 그대로 남습니다.
-    // 검색 결과가 0건일 때도 이전 목록으로 되돌리지 않고 빈 목록을 보여 줍니다.
-    const anyOk = results.some(r => r && r.ok);
-    if (!anyOk) {
+    if (!okCount) {
       // 3사 모두 응답이 없을 때만 직전 목록을 유지하고 안내 문구를 띄웁니다.
       USED_ITEMS = prevItems;
       USED_ERROR = "중고 3사 매물을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      USED_SOURCES = {};
     } else {
-      USED_ITEMS = out;
+      commit(true);
     }
-    for (const k of Object.keys(sources)) sources[k].count = out.filter(x => x.platform === k).length;
-    USED_SOURCES = sources;
   } catch (err) {
     if (my === usedToken && usedMode) {
       USED_ERROR = "중고 3사 매물을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
@@ -6936,6 +6920,58 @@ async function loadUsedQueries(queries, label, freeQuery) {
       renderUsed();
     }
   }
+}
+
+// 도착한 응답들(일부만 있어도)을 하나의 목록으로 합칩니다 — 점진 렌더링와 최종 결과가 같은 기준을 쓰도록 분리했습니다.
+function buildUsedResults(results, queries, freeQuery) {
+  const merged = [];
+  const seen = new Set();
+  const sources = {};
+  for (const res of results) {
+    if (!res || !res.ok || !res.data) continue;
+    for (const [k, v] of Object.entries(res.data.platforms || {})) {
+      if (!sources[k]) sources[k] = { ok: false, count: 0, error: v.error };
+      if (v.ok) sources[k].ok = true;
+    }
+    for (const x of (res.data.items || [])) {
+      const key = x.platform + "|" + (x.id || x.url || x.title);
+      if (seen.has(key) || (x.id && seen.has(x.id))) continue;
+      seen.add(key);
+      if (x.id) seen.add(x.id);
+      merged.push(x);
+    }
+  }
+  const extraNoise = USED_CAT_EXTRA_NOISE[activeCat];
+  const clean = merged.filter((x) => {
+    const t = String(x.title || "");
+    const p = Number(x.price) || 0;
+    if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || FANDOM_BLOCK_RE.test(t)) return false;
+    if (extraNoise && extraNoise.test(t)) return false;
+    if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
+    if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
+    if (!freeQuery && !usedTitleMatch(t)) return false;
+    return true;
+  });
+  const gate = freeQuery ? usedFreeQueryGate(queries[0]) : null;
+  let picked = gate ? clean.filter(x => gate(x.title)) : clean;
+  if (gate && !picked.length) {
+    // 키덜트 신호가 붙은 매물이 하나도 없으면, 검색어의 숫자가 제목에 있는 매물만 남깁니다.
+    const digits = String(queries[0] || "").replace(/[^\d]/g, "");
+    picked = digits ? clean.filter(x => String(x.title || "").replace(/[^\d]/g, "").includes(digits)) : clean;
+  }
+  picked = usedBaitAdjust(picked);
+  const out = [];
+  const titles = new Set();
+  for (const x of picked) {
+    const tk = String(x.title).replace(/\s+/g, "").slice(0, 60);
+    if (titles.has(tk)) continue;
+    titles.add(tk);
+    out.push(Object.assign({}, x, {
+      id: x.id || `used-${x.platform || "etc"}-${out.length}`,
+      price: Number(x.price) || 0
+    }));
+  }
+  return { out, sources };
 }
 
 window.filterUsedByPlatform = function (p) {
@@ -8425,6 +8461,12 @@ window.goUsedTab = function() {
   try { history.replaceState(null, "", "#used"); } catch (e) {}
   applyCatUI();
   renderSubchips();
+  // 카테고리 줄이 오른쪽으로 밀려 있어 '전체'가 안 보이는 일이 없게 맨 앞으로 되돌립니다.
+  const chipsScroller = document.getElementById("chips");
+  if (chipsScroller) {
+    try { chipsScroller.scrollTo({ left: 0, behavior: "auto" }); } catch (e) { chipsScroller.scrollLeft = 0; }
+  }
+  if (typeof updateChipsHint === "function") updateChipsHint();
   render();
   triggerCatLive();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -8624,8 +8666,13 @@ function applyCatUI() {
   if (top3) top3.style.display = (!isUsed && !isFav && activeCat === "hot") ? "" : "none";
   const pills = document.getElementById("sortPills");
   if (pills) pills.style.display = (isUsed || isFav) ? "none" : "inline-flex";
-  // 중고 탭 + '전체'일 때는 대분류(최저가)가 선택된 것처럼 보이지 않게 비운다.
-  if (isUsed && activeCat === "hot") document.querySelectorAll(".chips .chip").forEach(c => c.classList.remove("active"));
+  // 중고 탭에서는 첫 칩이 '전체' 역할을 합니다 — 라벨을 바꾸고 선택 상태가 화면에 남게 합니다.
+  const hotChip = document.querySelector('.chips .chip[data-cat="hot"]');
+  if (hotChip) {
+    const hotLabel = isUsed ? "전체" : "최저가";
+    if (hotChip.textContent !== hotLabel) hotChip.textContent = hotLabel;
+    if (isUsed) hotChip.classList.toggle("active", activeCat === "hot");
+  }
   const usedPills = document.getElementById("usedSortPills");
   if (usedPills) usedPills.style.display = isUsed ? "inline-flex" : "none";
   const metaBox = document.querySelector(".list-meta");
