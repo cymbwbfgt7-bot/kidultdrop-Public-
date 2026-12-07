@@ -147,7 +147,8 @@ function enuriQueries(q, cat) {
 // 에누리 가격비교: schema.org ItemList(JSON-LD)
 async function fromEnuri(q, page) {
   const target = `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}&page=${page}`;
-  const html = await fetchText(target, null, 4500);
+  // 에누리는 응답이 가장 느린 구간이라, 전체 응답을 끌지 않게 3.5초에서 끊습니다(한국 엣지에서는 1초 내).
+  const html = await fetchText(target, null, 3500);
   const match = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
   if (!match) return [];
   const parsed = JSON.parse(match[1]);
