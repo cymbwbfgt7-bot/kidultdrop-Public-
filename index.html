@@ -5251,7 +5251,7 @@ function homeDiverseTop(list, limit) {
       if (out.length >= total) break;
       const q = byGroup.get(g);
       if (!q || !q.length) continue;
-      for (let i = 0; i < q.length && i < 14; i++) {
+      for (let i = 0; i < q.length; i++) {
         if (!canTake(q[i], false)) continue;
         take(q[i]);
         q.splice(i, 1);
@@ -8040,10 +8040,9 @@ function render() {
   // 인기순(홈·전체)은 상위 풀을 카테고리별로 골고루 뽑은 뒤 그 안에서만 섞습니다.
   // (낮은가격·높은가격·할인율은 숫자 순서를 그대로 유지)
   if ((sortMode === "default" || sortMode === "pop") && (activeCat === "hot" || activeCat === "all") && !q && combined.length > 2) {
-    const pool = homeDiverseTop(combined, POP_SHUFFLE_POOL);
-    const poolIds = new Set(pool.map(x => x.id));
-    const head = shuffleHomeTop(pool);
-    combined = head.concat(combined.filter(x => !poolIds.has(x.id)));
+    const ranked = homeDiverseTop(combined, POP_SHUFFLE_POOL);
+    const head = shuffleHomeTop(ranked.slice(0, POP_SHUFFLE_POOL));
+    combined = head.concat(ranked.slice(POP_SHUFFLE_POOL));
   }
   filtered = combined;
   window._lastBaseCount = filtered.length;
