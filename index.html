@@ -4390,6 +4390,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-list .kdc { content-visibility: auto; contain-intrinsic-size: auto 92px; }
   .kdc-go-on { cursor: pointer; }
   .kdc-go { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .kdc-meta .kdc-go:not(:first-child) { margin-left: 9px; padding-left: 9px; border-left: 1px solid var(--line); }
   .kdc-ad { text-decoration: none; color: inherit; border-style: dashed; }
   .kdc-ad .kdc-ad-b { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; color: var(--muted); }
   .kdc-ad-pill { font-size: 9px; font-weight: 900; letter-spacing: 0.02em; padding: 2px 5px; border-radius: 5px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
@@ -4646,6 +4647,137 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .top3-card .top3-foot { margin-top: auto; min-height: 15px; }
   .top3-card .thumb.thumb-empty { background: var(--surface-2); }
+
+  /* =====================================================================
+     2026-12-07 · 네이버 스타일 마감 (블러 제거 · 불투명 바 · 솔리드 탭 · 가독성)
+     - 구획·배치·화면 틀은 그대로 두고 '보이는 결'만 다듬는 마지막 레이어입니다.
+     ===================================================================== */
+  /* 보조 글자 명도를 올려 작은 글씨도 또렷하게 (라이트 #8b95a1 → #64707d) */
+  :root, :root[data-theme="light"] { --soft-text: #64707d; --kd-sub: #64707d; --kd-mid: #3f4a57; }
+  :root[data-theme="dark"] { --soft-text: #9aa4b2; --kd-sub: #9aa4b2; --kd-mid: #c3cad3; }
+
+  /* ---------- 상단 바: 블러 없는 순백/차콤 + 은은한 1px 경계선 ---------- */
+  .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid #eef0f3;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  :root[data-theme="dark"] .topbar { background: #141417; border-bottom-color: #2a2a32; }
+  .topbar .icon-btn .ic, .topbar #headFavBtn .ic, .topbar #themeToggle .ic { width: 19px; height: 19px; stroke-width: 2; }
+  .topbar #cmpHeadBtn .ic { width: 18px; height: 18px; }
+  .topbar #femToggle .fem-opt .ic { width: 18px; height: 18px; stroke-width: 2; }
+  .topbar #headFavBtn.on { color: #f04452; }
+  .topbar #headFavBtn.on .ic { fill: currentColor; }
+
+  /* ---------- 하단 6칸: 블러·뒤 비침 없는 불투명 바 ---------- */
+  .bottom-nav {
+    background: #ffffff;
+    border: 1px solid #e8ebef;
+    box-shadow: 0 -1px 0 rgba(17, 19, 24, 0.03);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root[data-theme="light"] .bottom-nav { background: #ffffff; border-color: #e8ebef; box-shadow: 0 -1px 0 rgba(17, 19, 24, 0.03); }
+  :root[data-theme="dark"] .bottom-nav { background: #141417; border-color: #2a2a32; box-shadow: none; }
+  @media (max-width: 560px) {
+    .bottom-nav {
+      left: 0; right: 0; bottom: 0;
+      width: 100%; max-width: 100%;
+      border-radius: 16px 16px 0 0;
+      border-left: 0; border-right: 0; border-bottom: 0;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+  }
+  .bottom-nav .nav-btn {
+    gap: 2px;
+    padding: 5px 2px 4px;
+    border-radius: 10px;
+    color: var(--kd-sub);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .bottom-nav .nav-btn .nav-ico { display: flex; align-items: center; justify-content: center; }
+  .bottom-nav .nav-btn .nav-ico .ic { width: 22px; height: 22px; stroke-width: 2; }
+  .bottom-nav .nav-btn .nav-ico-solid { display: none; }
+  .bottom-nav .nav-btn .nav-ico-solid .ic { stroke: none; }
+  .bottom-nav .nav-btn.active .nav-ico-line { display: none; }
+  .bottom-nav .nav-btn.active .nav-ico-solid { display: flex; }
+  .bottom-nav .nav-btn.active { background: transparent; color: var(--kd-ink); font-weight: 800; }
+  :root[data-theme="dark"] .bottom-nav .nav-btn.active { background: transparent; color: #ffffff; }
+  /* 네이버식: 선택 탭은 알약 배경 없이 '채운 아이콘 + 굵은 라벨'로만 구분 */
+  .bottom-nav .nav-btn.active .nav-ico,
+  .bottom-nav .nav-btn.active .nav-ico-wrap { background: transparent; box-shadow: none; }
+  :root[data-theme="dark"] .bottom-nav .nav-btn.active .nav-ico,
+  :root[data-theme="dark"] .bottom-nav .nav-btn.active .nav-ico-wrap { background: transparent; box-shadow: none; }
+  .bottom-nav .nav-badge { box-shadow: 0 0 0 2px #ffffff; }
+  :root[data-theme="dark"] .bottom-nav .nav-badge { box-shadow: 0 0 0 2px #141417; }
+  @media (max-width: 430px) {
+    .bottom-nav .nav-btn { font-size: 10.2px; letter-spacing: -0.03em; gap: 2px; }
+    .bottom-nav .nav-btn .nav-ico .ic { width: 22px; height: 22px; }
+  }
+  @media (max-width: 360px) {
+    .bottom-nav .nav-btn { font-size: 9.4px; letter-spacing: -0.04em; }
+    .bottom-nav .nav-btn .nav-ico .ic { width: 20px; height: 20px; }
+  }
+
+  /* ---------- 카드: 그림자 대신 선, 스크롤 경량화 ---------- */
+  .grid { contain: layout style; }
+  .card {
+    box-shadow: none;
+    border: 1px solid var(--kd-line);
+    contain: layout style paint;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .card:hover { box-shadow: none; border-color: #d9dde3; }
+  :root[data-theme="dark"] .card:hover { border-color: #3a3a45; }
+  .card-body { padding: 11px 12px 12px; }
+  .card-title { font-size: 13.5px; font-weight: 600; line-height: 1.42; letter-spacing: -0.025em; }
+  .card-cat { font-size: 11.5px; font-weight: 600; color: var(--soft-text); letter-spacing: -0.005em; }
+  .card-price .orig { font-size: 11.5px; color: var(--soft-text); }
+  /* 상품 카드(ID 선택자) 글자도 같은 기준으로 */
+  #list .prod-card .card-brand { font-size: 11.5px; font-weight: 600; }
+  #list .prod-card .card-title { font-size: 13.4px; font-weight: 600; letter-spacing: -0.025em; }
+  #list .prod-card .card-orig { font-size: 11.5px; }
+  #list .prod-card .card-ship { font-size: 11px; }
+  #list .used-card .used-title, #list .ad-card .card-title { font-size: 13.4px; font-weight: 600; }
+  .top3-mall { font-size: 10.5px; font-weight: 700; color: var(--soft-text); }
+  .sec-sub { font-size: 12px; font-weight: 700; color: var(--soft-text); }
+
+  /* ---------- 캘린더 카드 가독성 ---------- */
+  .kdc-title { font-size: 14px; font-weight: 700; line-height: 1.38; letter-spacing: -0.035em; }
+  .kdc-price b { font-size: 14.5px; }
+  .kdc-price span { font-size: 10.5px; font-weight: 600; color: var(--soft-text); }
+  .kdc-meta { font-size: 11px; color: var(--soft-text); }
+  .kdc-date span { font-size: 10.5px; }
+  .kdc-dday { font-size: 10px; }
+  .kdcal-note { font-size: 11px; color: var(--soft-text); }
+
+  /* ---------- 웰컴 모달: 토스·무신사식 여백과 대비 ---------- */
+  .kdw-card { padding: 24px 22px 16px; }
+  .kdw-sub { color: #6b7684; }
+  .kdw-list { gap: 12px; margin-top: 18px; }
+  .kdw-ico { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 11px; }
+  .kdw-ico.mint { background: #ecfdf5; color: #0f9f6e; }
+  .kdw-ico.violet { background: #f3f0ff; color: #7c5cff; }
+  .kdw-t { font-size: 13.5px; }
+  .kdw-d { margin-top: 3px; font-size: 12px; color: #6b7684; line-height: 1.42; }
+  @media (max-width: 380px) {
+    .kdw-card { padding-left: 18px; padding-right: 18px; }
+    .kdw-d { font-size: 11.5px; }
+    .kdw-t { font-size: 13px; }
+  }
+  @media (max-height: 720px) {
+    .kdw-card { padding-top: 19px; padding-bottom: 12px; }
+    .kdw-h { font-size: 18.5px; }
+    .kdw-sub { font-size: 12px; }
+    .kdw-list { gap: 9px; margin-top: 13px; }
+    .kdw-ico { flex-basis: 32px; width: 32px; height: 32px; border-radius: 10px; }
+    .kdw-t { font-size: 12.8px; }
+    .kdw-d { font-size: 11.5px; }
+    .kdw-cta { margin-top: 14px; height: 46px; }
+  }
 </style>
 </head>
 <body>
@@ -4693,6 +4825,24 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <div>
           <div class="kdw-t">함께 만드는 참여형 키덜트 플랫폼</div>
           <div class="kdw-d">원하는 몰·기능·매장 건의하시면 바로 개선해요</div>
+        </div>
+      </div>
+      <div class="kdw-row">
+        <div class="kdw-ico mint" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.2" width="17" height="15.4" rx="2.6"/><path d="M3.5 9.7h17M8 3.2v3.4M16 3.2v3.4"/><path d="M7.8 13.6h2M12 13.6h2M16.2 13.6h2M7.8 17.2h2M12 17.2h2"/></svg>
+        </div>
+        <div>
+          <div class="kdw-t">219건+ 신제품 발매 캘린더</div>
+          <div class="kdw-d">가챠·피규어·레고 발매일과 오픈런 일정</div>
+        </div>
+      </div>
+      <div class="kdw-row">
+        <div class="kdw-ico violet" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 16.6l4.8-4.8 3.3 3.3 8-8"/><path d="M14.2 7.1h5.4v5.4"/></svg>
+        </div>
+        <div>
+          <div class="kdw-t">내 찜 가격 변동 시세 트래커</div>
+          <div class="kdw-d">찜한 상품 가격 변동을 바로 알려드려요</div>
         </div>
       </div>
     </div>
@@ -4883,13 +5033,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 </div>
 
 <nav class="bottom-nav" id="bottomNav">
-  <button class="nav-btn active" data-nav="home" type="button"><span class="nav-ico" data-icon="home" data-size="21"></span><span>최저가</span></button>
-  <button class="nav-btn" data-nav="used" type="button"><span class="nav-ico-wrap"><span class="nav-ico" data-icon="recycle" data-size="21"></span><i class="nav-hot">HOT</i></span><span>중고</span></button>
-  <button class="nav-btn nav-map" data-nav="map" type="button"><span class="nav-ico" data-icon="pin" data-size="21"></span><span>지도</span></button>
-  <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico" data-icon="calendar" data-size="21"></span><span>캘린더</span></button>
+  <button class="nav-btn active" data-nav="home" type="button"><span class="nav-ico nav-ico-line" data-icon="home" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="homeSolid" data-size="22" aria-hidden="true"></span><span>최저가</span></button>
+  <button class="nav-btn" data-nav="used" type="button"><span class="nav-ico-wrap"><span class="nav-ico nav-ico-line" data-icon="recycle" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="recycleSolid" data-size="22" aria-hidden="true"></span><i class="nav-hot">HOT</i></span><span>중고</span></button>
+  <button class="nav-btn nav-map" data-nav="map" type="button"><span class="nav-ico nav-ico-line" data-icon="pin" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="pinSolid" data-size="22" aria-hidden="true"></span><span>지도</span></button>
+  <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico nav-ico-line" data-icon="calendar" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="calendarSolid" data-size="22" aria-hidden="true"></span><span>캘린더</span></button>
   <!-- 하단 탭: 찜은 상단 헤더의 ♡ 버튼으로 이동 -->
-  <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico" data-icon="cart" data-size="21"></span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
-  <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico" data-icon="user" data-size="21"></span><span id="navMeLabel">로그인</span></button>
+  <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico nav-ico-line" data-icon="cart" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="cartSolid" data-size="22" aria-hidden="true"></span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
+  <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico nav-ico-line" data-icon="user" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="userSolid" data-size="22" aria-hidden="true"></span><span id="navMeLabel">로그인</span></button>
 </nav>
 
 <div class="modal-bg" id="usedCmpModal">
@@ -5419,8 +5569,8 @@ const ICONS = {
   recycle: '<path d="M5.4 9.2a7 7 0 0 1 12.2-1.5"/><path d="M18.6 4.2v3.8h-3.8"/><path d="M18.6 14.8a7 7 0 0 1-12.2 1.5"/><path d="M5.4 19.8v-3.8h3.8"/>',
   pin: '<path d="M12 21.2s6.5-6.4 6.5-11.2a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.8" r="2.4"/>',
   calendar: '<rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.6"/><path d="M3.6 9.8h16.8"/><path d="M8 3.4v3.4M16 3.4v3.4"/><path d="M7.6 13.2h2.2M12 13.2h2.2M16.2 13.2h.2M7.6 17h2.2M12 17h2.2"/>',
-  gamepad: '<rect x="1.4" y="5.4" width="21.2" height="13.2" rx="6.6"/><path d="M7.4 9.8v3.8M5.5 11.7h3.8"/><circle cx="16.2" cy="10.4" r="1.05"/><circle cx="18.7" cy="13" r="1.05"/>',
-  ribbon: '<path d="M11.3 9.6C8.6 6.6 5.6 5.1 4 6.4c-1.5 1.3-.7 4.4 1.5 5.4 1.7.8 4 .4 5.9-2.2"/><path d="M12.7 9.6c2.7-3 5.7-4.5 7.3-3.2 1.5 1.3.7 4.4-1.5 5.4-1.7.8-4 .4-5.9-2.2"/><circle cx="12" cy="9.5" r="1.5"/><path d="M10.9 10.8 7.6 20.4l3.3-1.5"/><path d="M13.1 10.8l3.3 9.6-3.3-1.5"/>',
+  gamepad: '<rect x="2" y="5.6" width="20" height="12.8" rx="6.4"/><path d="M7.6 9.6v4M5.6 11.6h4"/><circle cx="16" cy="10.4" r="1.2"/><circle cx="18.4" cy="12.8" r="1.2"/>',
+  ribbon: '<path d="M10.9 9.3C8.4 6.9 5.6 6 4.2 7.4c-1.4 1.5-.4 4.1 1.7 4.8 1.6.6 3.6.1 5-1.7"/><path d="M13.1 9.3c2.5-2.4 5.3-3.3 6.7-1.9 1.4 1.5.4 4.1-1.7 4.8-1.6.6-3.6.1-5-1.7"/><circle cx="12" cy="8.6" r="1.5"/><path d="M11.2 10 8.6 19.6l3-1.3"/><path d="M12.8 10l2.6 9.6-3-1.3"/>',
   mail: '<rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2"/><path d="m4.2 7 7.8 5.6L19.8 7"/>',
   doc: '<path d="M6.4 3.6h7l4.2 4.2v12.6H6.4z"/><path d="M13 3.8v4.4h4.4"/><path d="M9.2 12.4h5.6M9.2 15.8h5.6"/>',
   tag: '<path d="M4.4 12.6 12.6 4.4H20v7.4l-8.2 8.2z"/><circle cx="16.4" cy="7.6" r="1.2"/>',
@@ -5429,13 +5579,20 @@ const ICONS = {
   bulb: '<path d="M9.3 17.2h5.4"/><path d="M10.3 20.2h3.4"/><path d="M12 3.2a6.1 6.1 0 0 1 3.7 10.9c-.5.4-.8.9-.8 1.5h-5.8c0-.6-.3-1.1-.8-1.5A6.1 6.1 0 0 1 12 3.2z"/>',
   clipboard: '<rect x="6" y="4.6" width="12" height="15.8" rx="2"/><path d="M9.4 4.6V3.2h5.2v1.4"/><path d="M9.4 10h5.2M9.4 13.6h5.2"/>',
   share: '<circle cx="17.4" cy="5.8" r="2.6"/><circle cx="6.6" cy="12" r="2.6"/><circle cx="17.4" cy="18.2" r="2.6"/><path d="M8.9 10.8 15.1 7M8.9 13.2l6.2 3.8"/>',
-  download: '<path d="M12 4v10.4"/><path d="M8 11l4 4 4-4"/><path d="M4.8 18.6h14.4"/>'
+  download: '<path d="M12 4v10.4"/><path d="M8 11l4 4 4-4"/><path d="M4.8 18.6h14.4"/>',
+  /* 네이버 스타일 하단 탭: 선택된 탭은 꽉 채운 솔리드 Glyph */
+  homeSolid: '<path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/>',
+  recycleSolid: '<path d="M12 3.1c1.9 0 3.6 1 4.6 2.5l1.6-1.1.3 5-4.7-1.6 1.7-1.2a5.3 5.3 0 0 0-9.1 3.3H4.2A7.5 7.5 0 0 1 12 3.1z"/><path d="M19.8 12.8a7.5 7.5 0 0 1-11.2 6.6L7 20.5l-.3-5 4.7 1.6-1.7 1.2a5.3 5.3 0 0 0 8.1-5.5z"/>',
+  pinSolid: '<path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/>',
+  calendarSolid: '<path fill-rule="evenodd" d="M7.8 2.8a1.05 1.05 0 0 1 1.05 1.05v.75h6.3v-.75a1.05 1.05 0 1 1 2.1 0v.85h.35A2.6 2.6 0 0 1 20.2 7.3v1.2H3.8V7.3A2.6 2.6 0 0 1 6.4 4.7h.35v-.85A1.05 1.05 0 0 1 7.8 2.8zM3.8 10.1h16.4v7.6a2.6 2.6 0 0 1-2.6 2.6H6.4a2.6 2.6 0 0 1-2.6-2.6zm3.4 2.8h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3zm4.4 0h1.6v2.3h-1.6zM7.2 16.3h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3z"/>',
+  cartSolid: '<path d="M2.9 3.3c.55 0 1.02.4 1.1.95l.28 1.5h13.6c.72 0 1.26.68 1.1 1.38l-1.35 6.2a2.4 2.4 0 0 1-2.34 1.88H9.2a2.4 2.4 0 0 1-2.35-1.9L4.7 5.85H2.9a1.1 1.1 0 0 1 0-2.2zM9.4 18.1a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zm7.8 0a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5z"/>',
+  userSolid: '<circle cx="12" cy="7.9" r="4.1"/><path d="M11.9 13.9c-4.15 0-7.4 2.4-8.15 5.75-.18.82.47 1.55 1.3 1.55h13.7c.84 0 1.49-.73 1.31-1.55-.75-3.35-4-5.75-8.16-5.75z"/>'
 };
 function icon(name, size, opts) {
-  const filled = String(opts || "").indexOf("fill") >= 0;
+  const filled = String(opts || "").indexOf("fill") >= 0 || /Solid$/.test(String(name));
   const s = size || 20;
   return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + (filled ? "currentColor" : "none") +
-    '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + '</svg>';
+    '" stroke="' + (filled ? "none" : "currentColor") + '" stroke-width="' + (filled ? 0 : 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || "") + '</svg>';
 }
 function hydrateIcons(root) {
   const scope = root || document;
@@ -10899,6 +11056,37 @@ function kdCalMonthLabel(iso) {
   if (!p) return "";
   return p.y + "년 " + p.m + "월";
 }
+// 카드 문구 다듬기 ①: 가격이 note에 한 번 더 적힌 경우(예: "¥550 일본 정가 · 1회 ¥550") 숫자만 덜어냅니다.
+function kdCalNoteText(it) {
+  var note = String(it.note || "").trim();
+  if (!note) return "";
+  var parts = note.split(/\s*·\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+  var out = [];
+  parts.forEach(function (seg) {
+    var s = seg;
+    if (it.yen) {
+      var yen = String(Number(it.yen));
+      s = s.replace(new RegExp("¥\\s*" + yen.replace(".", "\\.") + "(?:\\.\\d+)?", "g"), " ");
+    }
+    var price = kdCalPrice(it);
+    if (price && price !== "가격 미정") {
+      var safe = price.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      s = s.replace(new RegExp(safe, "g"), " ");
+    }
+    s = s.replace(/\(\s*\)/g, " ").replace(/\s{2,}/g, " ").replace(/^[\s·,\-]+|[\s·,\-]+$/g, "").trim();
+    if (s && out.indexOf(s) < 0) out.push(s);
+  });
+  return out.join(" · ");
+}
+// 카드 문구 다듬기 ②: 날짜 칸이 이미 보여주는 "12/10 발매"·"1/ 발매"·"2027년 1월 발매(일자 미정)"는 where에서 덜어냅니다.
+function kdCalWhereText(it) {
+  var w = String(it.where || "").trim();
+  if (!w) return "";
+  w = w.replace(/\s*·?\s*\d{1,2}\s*\/\s*(?:\d{1,2}\s*)?발매/g, "");
+  w = w.replace(/\s*(?:20\d{2}년\s*)?\d{1,2}월\s*발매(?:\s*\(?\s*일자\s*미정\s*\)?)?/g, "");
+  w = w.replace(/\s*·\s*·\s*/g, " · ").replace(/^\s*·\s*|\s*·\s*$/g, "");
+  return w.replace(/\s{2,}/g, " ").trim();
+}
 // 이미지가 없거나 로드에 실패하면 컬러 이모지 대신 UI 톤에 맞는 모노톤 선(線) 아이콘으로 대체합니다.
 var KD_CAL_ICONS = {
   lego: "<rect x='4.5' y='8' width='15' height='11' rx='2'/><path d='M8 8V6.4a1.4 1.4 0 0 1 2.8 0V8M13.2 8V6.4a1.4 1.4 0 0 1 2.8 0V8'/><path d='M4.5 13h15'/>",
@@ -10982,8 +11170,12 @@ function kdCalCardHtml(it) {
   var cat = null;
   for (var i = 0; i < KD_CAL_CATS.length; i++) if (KD_CAL_CATS[i].id === it.cat) cat = KD_CAL_CATS[i];
   var dateMain = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
-  var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "발매일 미정";
+  var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "일정 미정";
   var q = kdCalSeriesQuery(it);
+  var noteText = kdCalNoteText(it);
+  var whereText = kdCalWhereText(it);
+  // where가 note에 이미 들어 있으면(예: 한국닌텐도 발매 확정 + 한국닌텐도) 한 번만 보여족니다.
+  if (whereText && noteText && noteText.toLowerCase().indexOf(whereText.toLowerCase()) >= 0) whereText = "";
   return `<article class="kdc${urgent ? " kdc-urgent" : ""}${past ? " kdc-past" : ""}${q ? " kdc-go-on" : ""}" data-cal-id="${esc(it.search || it.title)}"${q ? ` data-cal-q="${esc(q)}" role="button" tabindex="0"` : ""}>` +
     `<div class="kdc-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span><em class="kdc-dday ${dd.cls}">${esc(ddText)}</em></div>` +
     `<div class="kdc-main">` +
@@ -10992,8 +11184,8 @@ function kdCalCardHtml(it) {
         (it.tag ? `<span class="kdc-tag">${esc(it.tag)}</span>` : "") +
       `</div>` +
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
-      `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(it.note || "")}</span></div>` +
-      `<div class="kdc-meta">${esc(it.where || "")}${q ? `<span class="kdc-go">시리즈 최저가 보기 →</span>` : ""}</div>` +
+      `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(noteText)}</span></div>` +
+      `<div class="kdc-meta">${esc(whereText)}${q ? `<span class="kdc-go">시리즈 최저가 보기 →</span>` : ""}</div>` +
     `</div>` + kdCalThumb(it) + `</article>`;
 }
 // 캘린더 인피드 AD — 캘린더 카드와 같은 모양(날짜 칸 대신 AD 뱃지 + 오른쪽 썸네일).
