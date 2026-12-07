@@ -5364,7 +5364,7 @@ const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니�
 // 켜면 액센트가 로즈로 바뀌며 산리오·치이카와·실바니안 같은 캐릭터 굿즈가 상위로 옵니다.
 let FEMALE_MODE = false;
 const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|몬치치|지브리|보태니컬|디즈니|큐포스켓|동물의\s*숲|동물의숲|커비|가나디|가챠|가샤폰|팝마트|라부부|크라이베이비|넨도로이드|키링|백참|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|미피|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬|포켓몬|pok[eé]mon|피카츄|이부이|티니핑|로지텍|오로라|MX\s*Keys|AULA|렉슨|G715|G705|포카드|포토카드|파샤코레|웨하스|로르카나|하이큐|귀멸|주술회전|프리렌|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이|카드캡터|세일러문|스파이\s*패밀리/i;
-const FEM_MALE_RE = /건담|건프라|프라모델|핫토이|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드|스타워즈|만달로리안|테크닉|스피드\s*챔피언|플스|ps5|\bddr[45]\b|데스크탑\s*램|모니터|키보드|마블|어벤져스|아이언맨|스파이더맨|배트맨|조커|(?<![A-Za-z])DC(?![A-Za-z])|에반게리온|트랜스포머|드래곤볼|원피스|나루토|블리치|가면라이더|울트라맨/i;
+const FEM_MALE_RE = /건담|건프라|프라모델|핫토이|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드|스타워즈|만달로리안|테크닉|스피드\s*챔피언|플스|ps5|\bddr[45]\b|데스크탑\s*램|모니터|키보드|마블|어벤져스|아이언맨|스파이더맨|배트맨|조커|(?<![A-Za-z])DC(?![A-Za-z])|에반게리온|트랜스포머|드래곤볼|원피스|나루토|블리치|가면라이더|울트라맨|닌자고|베이블레이드|카봇|또봇|공룡|파워레인저/i;
 // 여성 모드 목록에서 빼는 노이즈 — TV·PC부품·스포츠 카드·생필품/의류.
 // 단, 사용자가 '컴퓨터' 탭을 직접 고른 경우에는 PC부품을 막지 않습니다.
 const FEM_HW_NOISE_RE = /올레드|OLED|QLED|나노셀|텔레비전|\bTV\b|TV\s*(?:거치|스탠드|받침)|그래픽카드|지포스|\bRTX\b|\bGTX\b|라데온|라이젠|인텔\s*코어|메인보드|파워서플라이|파워\s*서플라이|모니터암|모니터\s*받침|데스크탑\s*본체|컴퓨터\s*본체|게이밍\s*노트북|G\s*PRO|래피드\s*트리거/i;
@@ -6241,7 +6241,7 @@ function discountInfo(it) {
 
 // 피규어 탭에서 함께 섞여 들어오는 의류·게임·카드·굿즈류
 // '마스코트'의 '코트'가 아우터로 오인되어 인형·마스코트 매물이 전부 사라지던 문제 — 마스코트는 제외합니다.
-const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|(?<!마스)코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
+const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재킷|(?:^|[^가-힣])코트|팬츠|바지|스웨트|가방|모자|양말|쿠션|봉제|아크릴|스티커|포스터|키링|우산|머그|\bPS[45]\b|PSVITA|닌텐도|스위치|게임\s*타이틀|소프트|부스터팩|UNION\s*ARENA|\bTCG\b|퍼즐|블루레이|DVD|코에이\s*테크모/i;
 
 // 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
 const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|컬렉션\s*파일|파일\s*세트|도색|니퍼|퍼티|퍼즐|피규어/i;
@@ -7386,11 +7386,19 @@ function usedClass(x) {
   return "etc";
 }
 
+// 여성 중고 추천순 1~5번은 항상 여성 취향(치이카와·산리오·실바니안·젤리캣·라부부·팝마트·가챠·레고 보태니컬/프렌즈/동물의숲)으로.
+const FEM_USED_TOP_RE = /치이카와|ちいかわ|하치와레|우사기|모몬가|쿠리만쥬|몬몬가|산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|실바니안|젤리캣|라부부|크라이베이비|팝마트|몬치치|미피|가챠|가샤|캡슐|쿠지|레고\s*(?:보태니컬|플라워|프렌즈|동물의\s*숲)/i;
 function diversifyEntries(entries) {
   const w = e => ((e._cmpN || 1) >= 3 ? 54 : (e._cmpN || 1) === 2 ? 34 : 0) + (e.group ? 10 : 0);
   const sorted = [...entries].sort((a, b) =>
     ((usedRecoScore(b.rep) + w(b)) - (usedRecoScore(a.rep) + w(a))) || (a.rep.price - b.rep.price)
   );
+  if (FEMALE_MODE) {
+    const fem = [];
+    const rest = [];
+    for (const e of sorted) (FEM_USED_TOP_RE.test(String((e.rep && e.rep.title) || "")) ? fem : rest).push(e);
+    return fem.concat(rest);
+  }
   const buckets = new Map([["lego", []], ["gpu", []], ["figure", []], ["console", []], ["etc", []]]);
   for (const e of sorted) buckets.get(usedClass(e.rep)).push(e);
   const out = [];
@@ -7787,18 +7795,20 @@ async function loadUsedQueries(queries, label, freeQuery) {
   if (freeQuery) resetUsedCatForSearch();
   USED_QUERY = freeQuery ? String(queries[0] || "") : "";
   // 프리페치해 둔 기본 목록이 있으면 네트워크를 기다리지 않고 바로 그립니다.
+  // 일부만 도착했어도 먼저 그려 두고, 나머지는 아래 네트워크 응답이 오는 대로 덮어씁니다.
   if (!freeQuery && queries.length) {
     const hits = queries.map(q => USED_PREFETCH.get(q));
-    if (hits.every(h => h && Date.now() - h.t < 180000)) {
+    const fresh = hits.map(h => !!(h && Date.now() - h.t < 180000));
+    if (fresh.some(Boolean)) {
+      const pre = hits.map((h, i) => fresh[i] ? { ok: true, data: h.data } : null).filter(Boolean);
       ++usedToken; usedEnrichSeq++; usedResortDone = false; usedLoadAt = Date.now();
       USED_ERROR = ""; USED_LOADING = false;
-      const built = buildUsedResults(hits.map(h => ({ ok: true, data: h.data })), queries, false);
-      USED_ITEMS = built.out;
-      USED_SOURCES = built.sources;
-      for (const k of Object.keys(USED_SOURCES)) USED_SOURCES[k].count = built.out.filter(x => x.platform === k).length;
+      const built0 = buildUsedResults(pre, queries, false);
+      USED_ITEMS = built0.out;
+      USED_SOURCES = built0.sources;
+      for (const k of Object.keys(USED_SOURCES)) USED_SOURCES[k].count = built0.out.filter(x => x.platform === k).length;
       renderUsed();
-      kdMaybePrefetchUsed(4000);   // 3분 지나면 조용히 새로 고칩니다.
-      return;
+      if (fresh.every(Boolean)) { kdMaybePrefetchUsed(4000); return; }
     }
   }
   const my = ++usedToken;
