@@ -1130,21 +1130,48 @@ function mallItem(mall, o) {
 
 // 아임웹 몰은 Workers에서 Vercel 릴레이를 먼저 시도합니다. 릴레이는 콜드 스타트가 붙으면 2~3초가 걸리므로
 // 3.1초까지 기다리고(전체 응답 상한 3.2초 안), 릴레이가 빨리 실패했을 때만 남은 시간으로 직접 붙습니다.
+// 릴레이 응답은 상태 코드와 본문을 함께 받아, 실패 원인(릴레이 자체 제한/업스트림 429)을 sources에 남깁니다.
+async function fetchRelay(url, timeoutMs, enc) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(url, {
+      headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8" },
+      redirect: "follow",
+      signal: ctrl.signal
+    });
+    const buf = await r.arrayBuffer();
+    const text = decodeText(buf, !enc || enc === "utf-8" ? "utf-8" : "euc-kr");
+    if (!r.ok) {
+      let code = "";
+      try {
+        code = (JSON.parse(text) || {}).error || "";
+      } catch (_) {
+        /* JSON이 아닌 오류 본문은 그대로 둡니다. */
+      }
+      throw new Error(`relay_${r.status}${code ? "_" + code : ""}`);
+    }
+    return text;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchMallHtml(mall, url, timeoutMs) {
   if (mall.plat === "imweb" && IS_CLOUDFLARE) {
     const started = Date.now();
     const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
     const relayMs = Math.min(3000, timeoutMs);
     try {
-      return await fetchText(relayUrl, relayMs, mall.enc, UA);
+      return await fetchRelay(relayUrl, relayMs, mall.enc);
     } catch (err) {
-      // Vercel이 동시 요청에 429를 잠감 돌려주는 경우가 있어, 여유가 있으면 한 번만 다시 시도합니다.
+      // 릴레이가 429·5xx 또는 업스트림 429를 돌려주면 여유가 있을 때 한 번만 다시 시도합니다.
       const msg = String((err && err.message) || err);
       const left = timeoutMs - (Date.now() - started);
-      if (/upstream_(429|5\d\d)/.test(msg) && left > 1400) {
+      if (/(_429|_5\d\d|upstream_429)/.test(msg) && left > 1400) {
         await new Promise((r) => setTimeout(r, 120));
         try {
-          return await fetchText(relayUrl, Math.min(left - 200, relayMs), mall.enc, UA);
+          return await fetchRelay(relayUrl, Math.min(left - 200, relayMs), mall.enc);
         } catch (err2) {
           /* 두 번째 실패는 아래 직접 호출 폴백으로 넘깁니다. */
         }
