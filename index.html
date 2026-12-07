@@ -4538,6 +4538,11 @@ const SUBCATS_L3 = {
     "드래곤볼", "블리치", "나의 히어로 아카데미아", "하이큐", "스파이 패밀리",
     "에반게리온", "장송의 프리렌", "단다단", "헌터x헌터"
   ],
+  // 여성 모드 '피규어/인형 → 애니캐릭터' 작품별 소분류
+  "figure|애니캐릭터": [
+    "전체", "하이큐", "주술회전", "귀멸의 칼날", "은혼", "블루록", "스파이패밀리",
+    "지브리", "명탐정 코난", "최애의 아이", "문호 스트레이독스"
+  ],
   "figure|미소녀": [
     "전체", "봇치 더 록", "5등분의 신부", "최애의 아이", "하츠네 미쿠", "블루 아카이브",
     "원신", "붕괴: 스타레일", "니케", "리제로", "홀로라이브", "우마무스메",
@@ -5109,6 +5114,32 @@ const FEMALE_SUBCATS = {
   card: ["전체", "포켓몬", "산리오", "치이카와", "디즈니 로르카나", "포토카드", "파샤코레", "웨하스"],
   pc: ["전체", "키보드", "마우스", "노트북", "모니터", "액세서리"]
 };
+// 여성 모드 '애니캐릭터' 작품별 소분류 매처
+const FEM_ANIME_MATCH = {
+  "하이큐": /하이큐|히나타|카게야마|쿠로오/i,
+  "주술회전": /주술회전|고죠|이타도리|메구미|스쿠나/i,
+  "귀멸의 칼날": /귀멸|탄지로|네즈코|젠이츠|렌고쿠|무잔/i,
+  "은혼": /은혼|긴토키|가구라/i,
+  "블루록": /블루록|blue\s*lock|이사기|바치라|린/i,
+  "스파이패밀리": /스파이\s*패밀리|아냐|로이드|요르|본드/i,
+  "지브리": /지브리|ghibli|토토로|하울|치히로|마녀\s*배달부|모노노케/i,
+  "명탐정 코난": /명탐정\s*코난|코난|신이치|란\b|괴도\s*키드/i,
+  "최애의 아이": /최애의\s*아이|아쿠아|루비|아카네|가나/i,
+  "문호 스트레이독스": /문호\s*스트레이독스|다자이|주식|아쿠타가와/i
+};
+// 여성 모드에서 작품별 소분류로 좁혀 볼 때 쓰는 조회어
+const FEM_ANIME_QUERY = {
+  "하이큐": "하이큐 피규어",
+  "주술회전": "주술회전 피규어",
+  "귀멸의 칼날": "귀멸의 칼날 피규어",
+  "은혼": "은혼 피규어",
+  "블루록": "블루록 피규어",
+  "스파이패밀리": "스파이패밀리 피규어",
+  "지브리": "지브리 피규어",
+  "명탐정 코난": "명탐정 코난 피규어",
+  "최애의 아이": "최애의 아이 피규어",
+  "문호 스트레이독스": "문호 스트레이독스 피규어"
+};
 // '피규어/인형' 탭 하위 칩 매처 — 피규어·인형 양쪽 제목을 함께 받습니다.
 const FEM_PF_SUB_MATCH = {
   "치이카와": /치이카와|ちいかわ/i,
@@ -5502,6 +5533,10 @@ function matchesSub(it, cat, sub, sub3) {
     return /가챠|가샤|캡슐/i.test(gt) && !/이치방\s*쿠지|제일복권/i.test(gt);
   }
   // 여성 모드 '피규어/인형' 탭: 피규어·인형 하위 칩을 한 탭에서 함께 매칭합니다.
+  if (FEMALE_MODE && cat === "figure" && sub === "애니캐릭터" && sub3 && sub3 !== "전체") {
+    const are = FEM_ANIME_MATCH[sub3];
+    if (are) return are.test(String(it.title || ""));
+  }
   if (FEMALE_MODE && cat === "figure" && FEM_PF_SUB_MATCH[sub]) return FEM_PF_SUB_MATCH[sub].test(String(it.title || ""));
   if (cat === "figure") return matchFigureSub(it.title, sub, sub3, it.sub);
   if (it.sub === sub) return true;
@@ -9629,6 +9664,12 @@ function triggerCatLive() {
     const fqLego = FEMALE_LEGO_SUB_QUERY[activeSub];
     if (fqLego.length > 1) { runLiveMultiSearch(fqLego, hint); return; }
     if (fqLego[0]) { runLiveSearch(fqLego[0], 1, hint); return; }
+  }
+  // 여성 모드 '애니캐릭터'의 작품별 소분류를 고르면 그 작품만 조회합니다.
+  if (FEMALE_MODE && activeCat === "figure" && activeSub === "애니캐릭터" && activeSub3 && activeSub3 !== "전체") {
+    const aq = FEM_ANIME_QUERY[activeSub3] || activeSub3;
+    runLiveSearch(aq, 1, hint);
+    return;
   }
   // 여성 모드에서는 하위 탭도 여성 취향 키워드로 조회합니다.
   if (FEMALE_MODE && activeSub && activeSub !== "전체" && FEMALE_SUB_QUERY[activeCat + "|" + activeSub]) {
