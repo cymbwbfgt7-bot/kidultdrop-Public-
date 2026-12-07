@@ -4521,7 +4521,7 @@ const SUBCATS = {
     "전체", "모니터암·거치대", "데스크 조명", "데스크매트·정리", "스피커·오디오"
   ],
   gacha: [
-    "전체", "캡슐토이", "이치방쿠지", "랜덤피규어", "팝마트", "가샤폰"
+    "전체", "캡슐토이", "가샤폰", "이치방쿠지", "팝마트", "랜덤피규어"
   ],
   doll: [
     "전체", "젤리캣", "실바니안", "치이카와", "산리오", "봉제인형"
@@ -5104,6 +5104,7 @@ const FEMALE_CAT_MULTI = {
 // 여성 모드 '피규어/인형' 탭 — 피규어와 인형을 하나로 합친 하위 칩(요청된 순서)
 const FEMALE_SUBCATS = {
   lego: ["전체", "보태니컬", "디즈니", "프렌즈", "동물의 숲", "포켓몬", "해리포터", "인테리어"],
+  gacha: ["전체", "캡슐토이", "가샤폰", "이치방쿠지", "팝마트", "랜덤피규어"],
   figure: ["전체", "치이카와", "실바니안", "애니캐릭터", "산리오", "젤리캣", "팝마트", "라부부", "크라이베이비", "몬치치", "미피", "봉제인형", "키링"],
   pc: ["전체", "키보드", "마우스", "노트북", "모니터", "액세서리"]
 };
@@ -5138,7 +5139,7 @@ const FEMALE_SUB_QUERY = {
   "decor|데스크 조명": ["무드등", "파스텔 무드등"],
   "decor|모니터암·거치대": ["모니터 받침대", "파스텔 모니터 받침대"],
   "decor|스피커·오디오": ["미니 스피커", "산리오 스피커"],
-  "gacha|캡슐토이": ["가챠", "캡슐토이", "가샤폰", "산리오 가챠", "치이카와 가챠"],
+  "gacha|캡슐토이": ["가챠", "캡슐토이", "가샤폰", "산리오 가챠", "치이카와 가챠", "포켓몬 가챠"],
   "gacha|랜덤피규어": ["팝마트 라부부", "블라인드 박스", "크라이베이비"],
   "gacha|이치방쿠지": ["이치방쿠지", "쿠지 피규어"],
   "figure|치이카와": ["치이카와", "치이카와 인형"],
@@ -5481,6 +5482,11 @@ const SUB_MATCH = {
 };
 function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
+  // '캡슐토이' 하위 칩에는 이치방쿠지·제일복권이 섞이지 않게 — 실제 가챠·가샤폰·캡슐토이만.
+  if (cat === "gacha" && sub === "캡슐토이") {
+    const gt = String(it.title || "");
+    return /가챠|가샤|캡슐/i.test(gt) && !/이치방\s*쿠지|제일복권/i.test(gt);
+  }
   // 여성 모드 '피규어/인형' 탭: 피규어·인형 하위 칩을 한 탭에서 함께 매칭합니다.
   if (FEMALE_MODE && cat === "figure" && FEM_PF_SUB_MATCH[sub]) return FEM_PF_SUB_MATCH[sub].test(String(it.title || ""));
   if (cat === "figure") return matchFigureSub(it.title, sub, sub3, it.sub);
@@ -9677,6 +9683,7 @@ const HINT_ACCESSORY_WORDS = [
 
 // 하위 탭에서 특히 걸러 낼 오염 단어 (예: '게임 타이틀' 탭의 본체·콘솔, '반다이/액션'의 SHF 모델명 펌프)
 const SUB_EXCLUDE = {
+  "gacha|캡슐토이": /이치방\s*쿠지|제일복권/i,
   "game|게임 타이틀": /플레이스테이션\s*5|ps5|ps4|스위치\s*2|닌텐도\s*스위치|xbox\s*series|콘솔|번들|본체|컨트롤러|조이콘|듀얼센스|스팀덱/i,
   "game|Xbox": /플레이스테이션|ps5|닌텐도|스위치|스팀덱|한글판|ps4/i,
   "game|플레이스테이션": /닌텐도|스위치|xbox|엑스박스|한글판/i,
@@ -10899,6 +10906,10 @@ renderAlertUI();
         if (!buildMap()) { fallbackNote(); return; }
         applyFilters(true);
         setTimeout(function () { if (state.map) state.map.invalidateSize(); }, 120);
+        // 공유 링크(?beta=map&store=kd_xxxx)로 열면 그 매장 상세 카드가 바로 뜼니다.
+        var shareId = "";
+        try { shareId = String(new URLSearchParams(location.search).get("store") || "").trim(); } catch (e5) {}
+        if (shareId) setTimeout(function () { if (window.__kdMapMode) selectStore(shareId); }, 260);
       });
     });
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
