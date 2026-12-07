@@ -487,7 +487,19 @@ export async function onRequest(context) {
     const snapKey = snapshotKeyFor(path, url);
     if (snapKey) {
       const snap = await snapshotGet(context.env, snapKey);
-      if (snap) return snapshotResponse(snap, request.method);
+      if (snap) {
+        const snapResp = snapshotResponse(snap, request.method);
+        // Pages Functions 응답은 Cache-Control 만으로 CDN 에 캐시되지 않습니다. 한 번 읽은 스냅샷을
+        // 이 콜로의 Cache API 에도 넣어 두면, 같은 지역의 다음 요청은 0.05초 엣지 히트가 됩니다.
+        if (cacheable && cacheKey) {
+          try {
+            context.waitUntil(caches.default.put(cacheKey, prepareForStore(snapResp, rule)).catch(() => {}));
+          } catch (e) {
+            /* 캐시 저장 실패는 응답에 영향 없음 */
+          }
+        }
+        return snapResp;
+      }
     }
   }
 
