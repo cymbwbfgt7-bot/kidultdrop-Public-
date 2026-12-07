@@ -271,7 +271,8 @@
     window.fetch = function (input, init) {
       var url = "";
       try { url = typeof input === "string" ? input : (input && input.url) || ""; } catch (eU) {}
-      var p = of.apply(this, arguments);
+      // strict 모드에서 this 가 undefined 가 되어도 원래 fetch 처럼 동작하도록 window 에 묶습니다.
+      var p = of.apply(window, arguments);
       try {
         if (/\/api\//.test(url)) {
           p.then(function (r) {
@@ -10953,8 +10954,9 @@ function render() {
     cardParts = visibleItems.map((it, idx) => cardHtml(it, idx));
   }
   if (!skelOnly && !cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(8)];
-  if (!skelOnly && sameSet && prevPaint.ids.length === idsNow.length && splitAt < 0) {
+  if (!skelOnly && sameSet && idsNow.length > 0 && prevPaint.ids.length === idsNow.length && splitAt < 0) {
     // 내용·필터가 그대로면 다시 그리지 않습니다(같은 목록을 반복해서 갈아엎지 않음).
+    // 단, 0건(빈 화면)일 때는 스켈레톤 → 안내문 교체를 위해 항상 다시 그립니다.
   } else if (!skelOnly && isPrefix && splitAt >= 0 && !window.__kdPaintBusy) {
     kdListAppend(list, cardParts.slice(splitAt));
     window.__kdPaint = { key: paintKey, ids: idsNow };
@@ -13188,13 +13190,15 @@ function prefetchSubs(cat) {
   let i = 0;
   const next = () => {
     if (i >= picks.length) return;
-    // 다른 대분류로 옮겨도 나머지 소분류 워밍업은 계속합니다(돌아왔을 때 바로 뜨도록).
+    // 손님이 지금 보고 있는 화면을 먼저 채우고(워커 몰림으로 빈 응답이 나오지 않게) 그 뒤에 워밍업합니다.
+    if (liveBusy || usedMode) { setTimeout(next, 800); return; }
+    if (typeof document !== "undefined" && document.hidden) { setTimeout(next, 1500); return; }
     const qs = subSearchQueries(cat, picks[i++]);
     const q = qs && qs.length ? qs[0] : "";
     if (q) apiSearchJson(q, 1, cat).catch(() => {});
-    setTimeout(next, 650);
+    setTimeout(next, 900);
   };
-  setTimeout(next, 500);
+  setTimeout(next, 700);
 }
 
 // 하위 카테고리 직접 조회(hint)로 들어온 결과에서 걸러 낼 명백한 액세서리/부속품 단어
