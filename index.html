@@ -6490,7 +6490,7 @@ const IMG_RESIZE_HOST_RE = /(?:^|\.)(?:pstatic\.net|phinf\.naver\.com)$/i;
 // 실측(2026-12-08, kidultdrop.com): 이 호스트들은 /api/img 프록시 평균 3.0초 vs 직접 로드 평균 0.3초였습니다.
 // 여기 있는 호스트는 프록시를 거치지 않고 브라우저가 직접 받습니다(https 원본만 — http는 혼합 콘텐츠 차단).
 // 느리거나 깨지는 호스트가 보이면 이 목록에서 빼면 다시 프록시로 갑니다.
-const IMG_DIRECT_HOST_RE = /(?:^|\.)(?:pstatic\.net|coupangcdn\.com|enuri\.info|enuri\.com|imweb\.me|esmplus\.com|gmarket\.co\.kr|gmarket\.com|auction\.co\.kr|lotteon\.com|ssgcdn\.com|11st\.co\.kr|011st\.com|cloudfront\.net|amazonaws\.com|shopify\.com|shopifycdn\.com|lego\.com|amiami\.com|cafe24cdn\.net|nhncommerce\.com|aliexpress-media\.com|1kuji\.com|bunjang\.co\.kr)$/i;
+const IMG_DIRECT_HOST_RE = /(?:^|\.)(?:pstatic\.net|coupangcdn\.com|enuri\.info|enuri\.com|imweb\.me|esmplus\.com|gmarket\.co\.kr|gmarket\.com|auction\.co\.kr|lotteon\.com|ssgcdn\.com|11st\.co\.kr|011st\.com|cloudfront\.net|amazonaws\.com|media-amazon\.com|ssl-images-amazon\.com|shopify\.com|shopifycdn\.com|lego\.com|amiami\.com|cafe24cdn\.net|nhncommerce\.com|aliexpress-media\.com|1kuji\.com|bunjang\.co\.kr)$/i;
 function isDirectImgHost(host) {
   const h = String(host || "").toLowerCase();
   return IMG_DIRECT_HOST_RE.test(h) || /(?:^|\.)bandai[\w-]*\.(?:co\.jp|com|kr|net)$/i.test(h);
