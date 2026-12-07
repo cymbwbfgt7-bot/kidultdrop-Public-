@@ -6954,7 +6954,7 @@ const GAME_MATCH3 = {
 };
 // 실물 게임 소프트(패키지·게임칩·카트리지·디스크)에서 빼야 하는 기기·주변기기.
 // 사용자 기준: 게임 타이틀 안에는 오직 게임 칩/CD만. 본체·패드·케이스·아미보·기프트카드·코드 모두 제외.
-const GAME_HW_NOISE_RE = /본체|콘솔|번들|세트\s*구성|조이콘|프로콘|듀얼센스|컨트롤러|무선\s*패드|게임\s*패드|패드\b|충전|거치|스탠드|독\b|미니독|케이스|파우치|보호\s*필름|필름|스킨|커버|헤드셋|이어폰|마이크|아미보|amiibo|기프트\s*카드|상품권|다운로드\s*코드|디지털\s*코드|구독\s*권|멤버십|리모컨|키캡|액세서리|악세사리|조이스틱|스로틀|핸들|레이싱\s*휠|충전\s*독|수납|보관함/i;
+const GAME_HW_NOISE_RE = /본체|콘솔|번들|세트\s*구성|조이콘|프로콘|듀얼센스|컨트롤러|무선\s*패드|게임\s*패드|패드\b|충전|거치|스탠드|독\b|미니독|케이스|파우치|보호\s*필름|필름|스킨|커버|헤드셋|이어폰|마이크|아미보|amiibo|기프트\s*카드|상품권|다운로드\s*코드|디지털\s*코드|구독\s*권|멤버십|게임\s*패스|게임패스|리모컨|키캡|액세서리|악세사리|조이스틱|스로틀|핸들|레이싱\s*휠|충전\s*독|수납|보관함/i;
 const GAME_SOFT_OK_RE = /게임|소프트|타이틀|한글판|패키지|칩|카트리지|디스크|CD|블루레이|에디션|컬렉션|DLC|정발|일판|북미판|예약/i;
 // 기종별 실물 소프트 필터(제목에 기종이 없어도 검색어 맥락으로 판단).
 const GAME_SOFT_MATCH3 = {
@@ -7612,6 +7612,10 @@ function himartMobileUrl(url) {
   } catch (e) { return url; }
 }
 
+// 모바일에서 링크프라이스 게이트가 앱 실행 화면·오류를 돌려주는 몰은 상품 URL로 직접 보냅니다.
+// (himart·emart 앱 강제 / cappstory alert / halfclub·boribori 403 / eyoumall 타임아웃 — 2026-12-07 실측)
+const LP_MOBILE_UNSAFE = {"himart": 1, "emart": 1, "cappstory": 1, "halfclub1": 1, "boribori": 1, "eyoumall": 1};
+
 function toAffiliateUrl(mallName, rawUrl) {
   const name = typeof mallName === "string" ? mallName : "";
   let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
@@ -7639,6 +7643,7 @@ function toAffiliateUrl(mallName, rawUrl) {
   if (!merchant) return url;
   // 하이마트는 모바일 앱 강제 게이트를 피해 모바일 웹 상품 페이지로 직접 엽니다(제보 onebite 2026-12-07).
   if (merchant.slug === "himart") return himartMobileUrl(url);
+  if (LP_MOBILE_UNSAFE[merchant.slug]) return url;
   return "https://lpweb.kr/click.php?m=" + merchant.slug + "&a=" + LP_SITE_CODE + "&l=9999&l_cd1=3&l_cd2=0&tu=" + encodeURIComponent(url);
 }
 
@@ -10759,7 +10764,7 @@ function adCandidates(excludeIds, opts) {
     // 번역투·생활용품(장갑·카와이 플러시 등) AD가 섞이지 않게 합니다.
     if (FEMALE_MODE && FEM_TRANSLATION_JUNK_RE.test(title) && !FEM_GOODS_KEEP_RE.test(title)) return;
     // '굿즈'라는 말이 붙어도 옷·잡화 AD는 여성 화면에 어울리지 않아 뺍니다.
-    if (FEMALE_MODE && /티셔츠|후드|맨투맨|장갑|양말|슬리퍼|크로스백|백팩|모자/i.test(title)) return;
+    if (FEMALE_MODE && /티셔츠|후드|맨투맨|장갑|양말|슬리퍼|크로스백|백팩|모자|책가방|가방|무선\s*충전|아이폰|갤럭시|S2[0-9]|케이스/i.test(title)) return;
     if (FEMALE_MODE && femNoiseTitle(title, cat === "pc" ? "pc" : "ad")) return;
     used.add(c.key);
     let rank = 4;

@@ -179,6 +179,15 @@ export function himartMobileUrl(rawUrl) {
   return "https://m.e-himart.co.kr" + u.pathname + (u.search || "");
 }
 
+// 모바일(eh: iPhone/Android)에서 링크프라이스 게이트 자체가 앱 실행 화면 또는 오류를 돌려주는 머천트.
+// 상품이 열리는 것을 우선해 게이트를 거치지 않고 상품 URL로 직접 보냅니다(이 몰들은 추적 없음).
+//   - himart: ipfront.jsp 앱 강제 딥링크(흰 화면)
+//   - emart: appLinkOpenUrl.ssg "앱 로딩 중" 화면
+//   - cappstory: lpfront.php alert('연결할 수 없습니다')
+//   - halfclub1·boribori: gate 403
+//   - eyoumall: 게이트 타임아웃
+const LP_MOBILE_UNSAFE = new Set(["himart", "emart", "cappstory", "halfclub1", "boribori", "eyoumall"]);
+
 /**
  * Wrap a merchant URL with the LinkPrice tracking deep link.
  * Accepts (mallName, rawUrl) or a single url string as the first argument.
@@ -209,6 +218,8 @@ export function toAffiliateUrl(mallName, rawUrl) {
   if (!slug) return url;
   // 하이마트는 모바일 앱 강제 게이트를 피해 모바일 웹 상품 페이지로 직접 엽니다.
   if (slug === "himart") return himartMobileUrl(url);
+  // 게이트 자체가 모바일에서 막히는 몰은 상품 URL로 직접 보냅니다.
+  if (LP_MOBILE_UNSAFE.has(slug)) return url;
   return (
     "https://lpweb.kr/click.php?m=" +
     slug +
