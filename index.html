@@ -10312,15 +10312,26 @@ renderAlertUI();
     if (zoom >= 15 || list.length <= 10) {
       list.forEach(addPin);
     } else {
-      var groups = {};
+      // 화면 픽셀 기준 거리 클러스터링 — 격자 방식과 달리 배지끼리 겹치지 않습니다.
+      var groups = [];
       list.forEach(function (s) {
         var p = state.map.latLngToContainerPoint([s.lat, s.lng]);
-        var key = Math.floor(p.x / CLUSTER_PX) + "|" + Math.floor(p.y / CLUSTER_PX);
-        (groups[key] = groups[key] || []).push(s);
+        for (var i = 0; i < groups.length; i++) {
+          var g = groups[i];
+          var dx = p.x - g.cx, dy = p.y - g.cy;
+          if (dx * dx + dy * dy < CLUSTER_PX * CLUSTER_PX) {
+            g.n++;
+            g.cx += (p.x - g.cx) / g.n;
+            g.cy += (p.y - g.cy) / g.n;
+            g.items.push(s);
+            return;
+          }
+        }
+        groups.push({ cx: p.x, cy: p.y, n: 1, items: [s] });
       });
-      Object.keys(groups).forEach(function (k) {
-        if (groups[k].length === 1) addPin(groups[k][0]);
-        else addCluster(groups[k]);
+      groups.forEach(function (g) {
+        if (g.items.length === 1) addPin(g.items[0]);
+        else addCluster(g.items);
       });
     }
     if (fit) fitToVisible();
