@@ -11772,6 +11772,18 @@ function render() {
     }
   } catch (eOrd) {}
   filtered = combined;
+  // 만화책 탭: 같은 작품(예: 귀멸의 칼날) 세트가 첫 화면을 독점하지 않게
+  // 작품당 최대 3개만 앞에 두고 나머지는 뒤로 보냅니다(목록이 40개 이상일 때만).
+  if (!q && activeCat === "book" && filtered.length >= 40) {
+    const capCnt = new Map(), headed = [], rest = [];
+    for (const x of filtered) {
+      const k = kdSeriesKey(x);
+      const n = capCnt.get(k) || 0;
+      if (n >= 3) { rest.push(x); continue; }
+      capCnt.set(k, n + 1); headed.push(x);
+    }
+    filtered = headed.concat(rest);
+  }
   try { window.__kdFilteredCache = { key: kdFCacheKey, list: filtered, hot: hotCnt }; } catch (eC) {}
   }
   window._lastBaseCount = filtered.length;
