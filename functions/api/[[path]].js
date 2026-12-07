@@ -153,7 +153,9 @@ export async function onRequest(context) {
 
   const res = makeRes();
   try {
-    await handler({ method: request.method, query, headers: Object.fromEntries(request.headers) }, res);
+    // 핸들러는 GET 만 허용하므로, HEAD 는 GET 으로 실행하고 본문만 비워 돌려줍니다.
+    const method = request.method === "HEAD" ? "GET" : request.method;
+    await handler({ method, query, headers: Object.fromEntries(request.headers) }, res);
   } catch (err) {
     // 내부 오류 원문(스택·업스트림 메시지)은 클라이언트로 내보내지 않습니다.
     return json(500, { ok: false, error: "internal_error" });
