@@ -4395,7 +4395,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-theme="dark"] .ft-total b { color: #fafafa; }
   .ft-total span { display: block; margin-top: 5px; font-size: 10.5px; font-weight: 600; color: #9ca3af; }
   .ft-pnl { margin-top: 6px; display: block; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: #e0322f; }
-  .ft-pnl.minus { color: #2563eb; }
+  .ft-pnl.down { color: #2563eb; }
+  .ft-pnl.up { color: #e0322f; }
   .ft-pnl.dim { font-size: 11px; font-weight: 600; color: #9ca3af; letter-spacing: -0.01em; }
   .ft-stats { margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9; display: grid; grid-template-columns: 1fr 1fr 1fr; }
   :root[data-theme="dark"] .ft-stats { border-top-color: #27272a; }
@@ -4406,18 +4407,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ft-stat b { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.03em; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :root[data-theme="dark"] .ft-stat b { color: #fafafa; }
   .ft-hint { display: none; }
-  .card-own { margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
-  .own-tog { flex: 0 0 auto; height: 24px; padding: 0 7px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-family: inherit; font-size: 9.5px; font-weight: 800; cursor: pointer; }
-  .own-tog.on { background: var(--text); border-color: var(--text); color: var(--bg); }
-  .own-buy { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 7px; border-radius: 7px; border: 1px solid var(--line); background: transparent; }
-  .own-buy span { font-size: 9px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-  .own-buy input { flex: 1 1 auto; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 10.5px; font-weight: 700; text-align: right; outline: none; padding: 0; }
-  .own-buy input::placeholder { color: var(--muted); font-weight: 500; }
-  .own-pnl { flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: -0.02em; color: #e0322f; white-space: nowrap; }
-  :root[data-theme="dark"] .own-pnl { color: #ff7b74; }
-  .own-pnl.minus { color: #2563eb; }
-  :root[data-theme="dark"] .own-pnl.minus { color: #6ba6ff; }
-  .own-pnl.dim { color: var(--muted); font-weight: 600; }
+  /* 찜 카드: 담았을 때 대비 가격 변동 한 줄 */
+  .fav-delta { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 800; letter-spacing: -0.02em; color: #9ca3af; }
+  .fav-delta.down { color: #2563eb; }
+  .fav-delta.up { color: #e0322f; }
+  :root[data-theme="dark"] .fav-delta.down { color: #6ba6ff; }
+  :root[data-theme="dark"] .fav-delta.up { color: #ff7b74; }
+  .fav-delta.same { font-weight: 600; color: #9ca3af; }
 
   /* 상세 모달: 단독 판매처 안내 */
   .mall-single-note { margin-top: 7px; padding: 8px 9px; border-radius: 9px; background: var(--surface-2); color: var(--muted); font-size: 10.5px; line-height: 1.5; font-weight: 600; }
@@ -4465,7 +4461,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-mode="female"] .kdmap-f.zone.on,
   :root[data-mode="female"] .kdcal-f.on,
   :root[data-mode="female"] .budget-btn.active,
-  :root[data-mode="female"] .own-tog.on,
   :root[data-mode="female"] .used-chip.on {
     background: var(--cta) !important;
     border-color: var(--cta) !important;
@@ -8289,6 +8284,7 @@ function kdRepairSnapshots() {
     }
     need.forEach(id => { const it = findItem(id); if (it) rememberItem(it); });
   } catch (e) {}
+  try { if (typeof kdEnsureFavPrices === "function") kdEnsureFavPrices(); } catch (e2) {}
 }
 
 function mallSortByTotal(list) {
@@ -9888,10 +9884,13 @@ window.toggleFav = function(id) {
   if (isAdding) {
     const it = findItem(id);
     if (it) rememberItem(it);
+    // 찜한 순간의 최저가를 함께 기록해 두어 나중에 변동을 알려 줍니다.
+    try { if (typeof kdRememberFavPrice === "function") kdRememberFavPrice(id, it ? Number(it.now) : 0); } catch (e) {}
     localStorage.setItem(key, "1");
     showToast("찜 목록에 저장했습니다");
   } else {
     localStorage.removeItem(key);
+    try { localStorage.removeItem("kd_favinfo_" + id); } catch (e) {}
     showToast("찜 목록에서 삭제했습니다");
   }
   if (window.sbSyncFav) window.sbSyncFav(id, isAdding);
@@ -10629,8 +10628,6 @@ document.addEventListener("click", function (e) {
 // ═════════════════════════════════════════════════════════════════════════
 // 비공개 베타(?beta=1) — ② 내 찜 · 컬렉션 시세 트래커
 // ═════════════════════════════════════════════════════════════════════════
-function kdOwned(id) { try { return localStorage.getItem("kd_own_" + id) === "1"; } catch (e) { return false; } }
-function kdBuyPrice(id) { try { return Number(localStorage.getItem("kd_buy_" + id)) || 0; } catch (e) { return 0; } }
 function kdLowOf(it) {
   try {
     var raw = localStorage.getItem("kd_low_" + it.id);
@@ -10642,64 +10639,49 @@ function kdLowOf(it) {
   return { now: Number(it.now) || 0, at: 0 };
 }
 function kdFavItems() { return allItems().filter(function (it) { return it && it.id && isFaved(it.id); }); }
-function kdPnlText(low, buy) {
-  if (!buy) return { text: "매입가 입력", cls: "dim" };
-  var d = (Number(low) || 0) - buy;
-  var pct = buy > 0 ? Math.round((d / buy) * 1000) / 10 : 0;
-  var up = d > 0;
-  var sign = d >= 0 ? "+" : "-";
-  return { text: (d === 0 ? "· " : up ? "▲ " : "▼ ") + sign + fmt(Math.abs(d)) + " (" + sign + Math.abs(pct) + "%)", cls: d > 0 ? "" : d < 0 ? "minus" : "dim" };
-}
-function kdOwnBlockHtml(it, now) {
-  if (!kdBeta2()) return "";
-  var owned = kdOwned(it.id);
-  var buy = kdBuyPrice(it.id);
-  var low = kdLowOf(it).now || now;
-  var pnl = kdPnlText(low, buy);
-  return `<div class="card-own" onclick="event.stopPropagation()">` +
-    `<button type="button" class="own-tog${owned ? " on" : ""}" aria-pressed="${owned}" onclick="event.stopPropagation();kdOwnToggle('${jsq(it.id)}')">${owned ? "보유중" : "미보유"}</button>` +
-    `<label class="own-buy" onclick="event.stopPropagation()"><span>매입가</span>` +
-      `<input type="text" inputmode="numeric" placeholder="0" value="${buy ? buy.toLocaleString("ko-KR") : ""}" data-buy-id="${esc(it.id)}"` +
-      ` onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){this.blur()}" onchange="kdOwnSetBuy('${jsq(it.id)}',this.value)"/></label>` +
-    `<span class="own-pnl ${pnl.cls}" data-pnl-id="${esc(it.id)}">${esc(pnl.text)}</span>` +
-  `</div>`;
-}
-window.kdOwnToggle = function (id) {
+
+// 찜한 순간의 최저가를 기록해 두고, 지금 최저가와 비교해 변동을 보여 줍니다.
+function kdFavInfo(id) {
   try {
-    if (kdOwned(id)) localStorage.removeItem("kd_own_" + id);
-    else localStorage.setItem("kd_own_" + id, "1");
+    var raw = localStorage.getItem("kd_favinfo_" + id);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && Number(o.price) > 0) return { price: Number(o.price), at: Number(o.at) || 0 };
+    }
   } catch (e) {}
-  var btn = document.querySelector('.own-tog[onclick*="' + String(id).replace(/"/g, "") + '"]');
-  if (btn) {
-    var on = kdOwned(id);
-    btn.classList.toggle("on", on);
-    btn.textContent = on ? "보유중" : "미보유";
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-  }
-  var it = findItem(id);
-  var pnlEl = document.querySelector('[data-pnl-id="' + String(id).replace(/"/g, "") + '"]');
-  if (pnlEl && it) {
-    var p = kdPnlText(kdLowOf(it).now, kdBuyPrice(id));
-    pnlEl.textContent = p.text;
-    pnlEl.className = "own-pnl " + p.cls;
-  }
-  renderFavTracker();
-};
-window.kdOwnSetBuy = function (id, val) {
-  var clean = String(val || "").replace(/[^0-9]/g, "");
-  try {
-    if (clean && Number(clean) > 0) localStorage.setItem("kd_buy_" + id, String(Number(clean)));
-    else localStorage.removeItem("kd_buy_" + id);
-  } catch (e) {}
-  var it = findItem(id);
-  var pnlEl = document.querySelector('[data-pnl-id="' + String(id).replace(/"/g, "") + '"]');
-  if (pnlEl && it) {
-    var p = kdPnlText(kdLowOf(it).now, kdBuyPrice(id));
-    pnlEl.textContent = p.text;
-    pnlEl.className = "own-pnl " + p.cls;
-  }
-  renderFavTracker();
-};
+  return null;
+}
+function kdRememberFavPrice(id, price) {
+  var p = Number(price) || 0;
+  if (!id || p <= 0) return null;
+  var o = { price: p, at: Date.now() };
+  try { localStorage.setItem("kd_favinfo_" + id, JSON.stringify(o)); } catch (e) {}
+  return o;
+}
+// 찜은 했는데 담은 시점 가격이 기록되지 않은 상품은 지금 가격을 기준으로 채워 둡니다.
+function kdEnsureFavPrices() {
+  kdFavItems().forEach(function (it) {
+    if (kdFavInfo(it.id)) return;
+    var low = kdLowOf(it);
+    kdRememberFavPrice(it.id, low.now || Number(it.now) || 0);
+  });
+}
+function kdFavDeltaParts(it) {
+  var info = kdFavInfo(it.id);
+  if (!info || !info.price) return null;
+  var now = kdLowOf(it).now || Number(it.now) || 0;
+  if (!now) return null;
+  var d = now - info.price;
+  var pct = info.price > 0 ? Math.round((Math.abs(d) / info.price) * 1000) / 10 : 0;
+  return { d: d, pct: pct, now: now, base: info.price };
+}
+function kdFavDeltaHtml(it) {
+  var p = kdFavDeltaParts(it);
+  if (!p) return "";
+  if (!p.d) return `<div class="fav-delta same">담았을 때와 가격 동일</div>`;
+  if (p.d < 0) return `<div class="fav-delta down">담았을 때 대비 ▼ ${fmt(Math.abs(p.d))} (${p.pct}%)</div>`;
+  return `<div class="fav-delta up">담았을 때 대비 ▲ ${fmt(p.d)} (+${p.pct}%)</div>`;
+}
 function kdFmtTime(ts) {
   if (!ts) return "";
   var d = new Date(ts);
@@ -10709,39 +10691,32 @@ function renderFavTracker() {
   var box = document.getElementById("favTracker");
   if (!box) return;
   if (!(activeCat === "fav" && !usedMode && !window.__kdMapMode && !window.__kdCalMode && kdBeta2())) { box.hidden = true; return; }
+  kdEnsureFavPrices();
   var list = kdFavItems();
-  var totalLow = 0, priced = 0, ownLow = 0, ownBuy = 0, ownCount = 0, lastAt = 0;
+  var nowSum = 0, addSum = 0;
   list.forEach(function (it) {
     var low = kdLowOf(it);
-    if (low.now > 0) { totalLow += low.now; priced++; if (low.at > lastAt) lastAt = low.at; }
-    if (kdOwned(it.id)) {
-      ownCount++;
-      ownLow += low.now > 0 ? low.now : (Number(it.now) || 0);
-      ownBuy += kdBuyPrice(it.id);
-    }
+    var now = low.now || Number(it.now) || 0;
+    var info = kdFavInfo(it.id);
+    if (now > 0) nowSum += now;
+    addSum += (info && info.price > 0) ? info.price : now;
   });
-  var delta = ownLow - ownBuy;
-  var pct = ownBuy > 0 ? Math.round((delta / ownBuy) * 1000) / 10 : 0;
-  var hasOwn = ownCount > 0;
-  var mainNum = hasOwn ? ownLow : totalLow;
-  var mainLabel = hasOwn ? "보유 컬렉션 현재 가치" : "찜한 상품 최저가 합계";
-  var pnlHtml;
-  if (hasOwn && ownBuy > 0) {
-    var up = delta >= 0;
-    pnlHtml = `<div class="ft-pnl${up ? "" : " minus"}">${delta === 0 ? "·" : up ? "▲" : "▼"} ${up ? "+" : "-"}${fmt(Math.abs(delta))} (${up ? "+" : "-"}${Math.abs(pct)}%)</div>`;
-  } else if (hasOwn) {
-    pnlHtml = `<div class="ft-pnl dim">매입가를 입력하면 손익이 계산돼요</div>`;
-  } else {
-    pnlHtml = `<div class="ft-pnl dim">아래 카드에서 '보유중'과 매입가를 켜면 내 손익을 계산해요</div>`;
-  }
-  var stats = hasOwn
-    ? [{ l: "산 가격", v: ownBuy ? fmt(ownBuy) : "-" }, { l: "현재가", v: fmt(ownLow) }, { l: "보유", v: ownCount + " / " + list.length + "개" }]
-    : [{ l: "찜", v: list.length + "개" }, { l: "보유", v: "0개" }, { l: "매입", v: "-" }];
-  box.innerHTML = `<div class="ft-head"><div class="ft-title">내 컬렉션 평가액 <span class="ft-beta">BETA</span></div>` +
+  var d = nowSum - addSum;
+  var pct = addSum > 0 ? Math.round((Math.abs(d) / addSum) * 1000) / 10 : 0;
+  var pnl;
+  if (!list.length) pnl = `<div class="ft-pnl dim">찜한 상품을 담으면 담은 날 가격과 비교해 드려요</div>`;
+  else if (!d) pnl = `<div class="ft-pnl dim">담았을 때와 가격 동일 (실시간 새로고침으로 변동 확인)</div>`;
+  else if (d < 0) pnl = `<div class="ft-pnl down">담았을 때보다 ▼ ${fmt(Math.abs(d))} (${pct}%) 빠졌어요</div>`;
+  else pnl = `<div class="ft-pnl up">담았을 때보다 ▲ ${fmt(d)} (+${pct}%) 올랐어요</div>`;
+  box.innerHTML = `<div class="ft-head"><div class="ft-title">내 찜 시세 <span class="ft-beta">BETA</span></div>` +
     `<button type="button" class="ft-refresh" id="ftRefresh">${icon("refresh", 11)}새로고침</button></div>` +
-    `<div class="ft-total"><b>${fmt(mainNum)}</b><span>${esc(mainLabel)}</span></div>` +
-    pnlHtml +
-    `<div class="ft-stats">` + stats.map(function (s) { return `<div class="ft-stat"><span>${esc(s.l)}</span><b>${esc(s.v)}</b></div>`; }).join("") + `</div>`;
+    `<div class="ft-total"><b>${fmt(nowSum)}</b><span>지금 최저가 합계</span></div>` +
+    pnl +
+    `<div class="ft-stats">` +
+      `<div class="ft-stat"><span>담았을 때</span><b>${addSum ? fmt(addSum) : "-"}</b></div>` +
+      `<div class="ft-stat"><span>지금</span><b>${fmt(nowSum)}</b></div>` +
+      `<div class="ft-stat"><span>찜</span><b>${list.length}개</b></div>` +
+    `</div>`;
   box.hidden = false;
   var btn = document.getElementById("ftRefresh");
   if (btn) btn.onclick = function () { kdRefreshFavPrices(); };
@@ -10764,7 +10739,6 @@ window.kdRefreshFavPrices = function () {
     if (finished) return;
     finished = true;
     renderFavTracker();
-    var updated = 0; kdFavItems().forEach(function (it) { if (kdLowOf(it).at) updated++; });
     showToast(ok ? "찜한 " + ok + "개 상품 최저가를 새로고침했어요" : "최저가를 불러오지 못했어요. 잠시 후 다시 시도해 주세요");
     render();
     var b = document.getElementById("ftRefresh");
@@ -10796,14 +10770,14 @@ window.kdRefreshFavPrices = function () {
   for (var i = 0; i < Math.min(3, queue.length); i++) next();
 };
 
-// 상품 카드에 '보유중 · 매입가' 줄을 붙입니다(찜 탭·베타에서만).
-
-var _kdCardHtmlBeforeOwn = cardHtml;
+// 찜 카드에 '담았을 때 대비' 변동 한 줄을 붙입니다(찜 탭·베타에서만).
+var _kdCardHtmlBeforeFav = cardHtml;
 cardHtml = function (it, idx) {
-  var html = _kdCardHtmlBeforeOwn(it, idx);
+  var html = _kdCardHtmlBeforeFav(it, idx);
   if (!kdBeta2() || activeCat !== "fav" || usedMode) return html;
-  var now = Number(it.now) || 0;
-  return html.replace(/<\/div>\s*<\/article>\s*$/, kdOwnBlockHtml(it, now) + "</div></article>");
+  var badge = kdFavDeltaHtml(it);
+  if (!badge) return html;
+  return html.replace(/<\/div>\s*<\/article>\s*$/, badge + "</div></article>");
 };
 
 document.getElementById("bottomNav").addEventListener("click", e => {
