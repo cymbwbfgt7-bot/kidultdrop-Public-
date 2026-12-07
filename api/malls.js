@@ -272,8 +272,32 @@ function soldOutSeg(seg) {
   const s = String(seg == null ? "" : seg)
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ");
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    // displaynone 블록은 재고가 있을 때도 스킨에 늘 깔려 있는 숨김 문구라 신호로 쓰지 않습니다.
+    .replace(/<(\w+)([^>]*\bdisplaynone\b[^>]*)>[\s\S]*?<\/\1>/gi, " ")
+    // class="soldout" 같은 랩퍼 클래스는 재고와 무관하게 항상 붙는 스킨이 있어(샐러드마켓 등)
+    // 클래스값은 버리고, 실제 보이는 문구·아이콘 주소·alt만 남깁니다.
+    .replace(/\bclass\s*=\s*(["'])([^"']*)\1/gi, (m, q, v) =>
+      `class=${q}${v.replace(/sold[\s_-]*out|icon_soldout|is-soldout/gi, "x")}${q}`
+    );
   return SOLD_OUT_RE.test(s);
+}
+
+// 고도몰 계열은 <li class="item_soldout">·item_icon_box의 icon_soldout.gif 처럼 품절 표시가
+// 상품 링크 '앞'에 붙습니다. 링크 기준 창으로 보면 앞 표시를 놓치거나 옆 카드 것으로 오인하므로,
+// 링크를 감싸는 <li>/<tr> 블록을 카드 경계로 삼습니다.
+function cardBlock(src, i, maxLen) {
+  const li = src.lastIndexOf("<li", i);
+  const tr = src.lastIndexOf("<tr", i);
+  const open = Math.max(li, tr);
+  const fallback = { start: i, end: i + maxLen };
+  if (open < 0 || i - open > 1200) return fallback;
+  const tagEnd = src.indexOf(">", open);
+  if (tagEnd < 0 || tagEnd > i) return fallback;
+  const openTag = src.slice(open, open + 3).toLowerCase();
+  let end = src.indexOf(openTag === "<li" ? "</li>" : "</tr>", i);
+  if (end < 0 || end - open > maxLen + 1200) end = Math.min(src.length, i + maxLen);
+  return { start: open, end: Math.min(end + 5, open + maxLen + 1200) };
 }
 
 const ICON_IMG = /goods_icon|\/data\/icon\/|\/icon\/|prod_icons|icon_|logo|btn_|blank\.|noimage|spacer|pixel|banner|warehouse|preview/i;
@@ -375,7 +399,9 @@ function parseGodomall(html, base, asset, mall) {
   for (let k = 0; k < occ.length; k++) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
-    const win = src.slice(i, windowEnd(occ, k, 4400));
+    const block = cardBlock(src, i, windowEnd(occ, k, 4400));
+    const win = src.slice(block.start, block.end);
+    // 품절 아이콘·배지(li.item_soldout, icon_soldout.gif 등)가 있으면 그 상품은 빼버립니다.
     if (soldOutSeg(win)) continue;
     const hit = cardTitle(win, [
       /<strong class=["']item_name["'][^>]*>([\s\S]{0,220}?)<\/strong>/i,
@@ -403,7 +429,7 @@ function parseGodomall(html, base, asset, mall) {
     }
     if (!price) price = priceOf(after);
     if (!price) continue;
-    const img = imgBefore(src, i, i + hit.at, asset) || imgAfter(src, i, asset);
+    const img = imgBefore(src, block.start, block.start + hit.at, asset) || imgAfter(src, block.start, asset);
     if (!img) continue;
     seen.add(uid);
     out.push({ uid, title: hit.title, price, img, url: `${base}/goods/goods_view.php?goodsNo=${uid}` });

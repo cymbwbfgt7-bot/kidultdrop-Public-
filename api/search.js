@@ -263,8 +263,6 @@ async function fromFigureFarm(q) {
     const chunk = parts[i];
     const pnoM = chunk.match(/detail\.php\?pno=([A-Z0-9]+)/i);
     if (!pnoM) continue;
-    // 품절 상품(카드에 soldout 표시)은 목록에서 빼 버립니다.
-    if (soldOutSeg(chunk)) continue;
     const pno = pnoM[1].toUpperCase();
     if (seen.has(pno)) continue;
     const nameM = chunk.match(/<p class="name">\s*<a[^>]*>([\s\S]*?)<\/a>/i);
@@ -275,16 +273,16 @@ async function fromFigureFarm(q) {
     if (!title || !price) continue;
     seen.add(pno);
     const detailUrl = `https://www.figurefarm.net/shop/detail.php?pno=${pno}`;
-    const soldout = /class="soldout"/i.test(chunk);
-    // 품절 상품은 '품절' 배지를 달아 노출하지 않고, 목록에서 아예 뺍니다.
-    if (soldout || soldOutSeg(chunk)) continue;
+    // 피규어팜 목록은 모든 카드에 SOLD OUT 레이어(class="soldout")를 늘 그려 두어 목록 HTML로는
+    // 품절을 구분할 수 없습니다(재고 있는 상품 상세에도 장바구니가 열려 있음). 그래서 품절 배지를 붙이지 않고
+    // 상품을 그대로 보여 줍니다. (예전에는 모든 카드가 '품절'로 표시되는 오류가 있었습니다.)
     items.push({
       id: `ff-${pno.toLowerCase()}`,
       cat: "figure",
       sub: "",
       catLabel: "피규어팜 · 피규어",
       code: pno.slice(0, 6),
-      tag: soldout ? "품절" : "피규어팜",
+      tag: "피규어팜",
       badges: [],
       title,
       thumbUrl: imgM ? clean(imgM[1]).replace(/&amp;/g, "&") : "",
@@ -293,7 +291,6 @@ async function fromFigureFarm(q) {
       specs: [
         ["판매처", "피규어팜"],
         ["가격", `${price.toLocaleString("ko-KR")}원`],
-        ["재고", soldout ? "품절" : "판매중"],
         ["상품 페이지", detailUrl]
       ],
       now: price,
