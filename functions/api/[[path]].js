@@ -69,7 +69,7 @@ const CACHE_RULES = {
   // 해외 직구 검증: 알리·아마존JP·이베이 3곳을 조회하므로 캐시가 중요합니다.
   // 가격은 분 단위로 크게 안 바뀌므로 15분 신선 + 30분 SWR.
   "/api/overseas": {
-    params: ["q", "domPrice", "cat"],
+    params: ["q", "domPrice", "cat", "debug"],
     fresh: 900,
     stale: 1800,
     cc: "public, s-maxage=900, stale-while-revalidate=1800"

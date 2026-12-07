@@ -39,6 +39,8 @@ const ALI_COOKIE = "aep_usuc_f=site=kor&c_tp=KRW&region=KR&b_locale=ko_KR; intl_
 const ENV = (typeof process !== "undefined" && process.env) || {};
 
 const SOURCE_TIMEOUT_MS = Number(ENV.OVERSEAS_SOURCE_TIMEOUT_MS || 2800);
+// 알리 검색 HTML은 1MB 안팎이라 회선에 따라 2.8초를 넘깁니다(2026-12-07 엣지 실측). 이 채널만 여유를 둡니다.
+const ALI_TIMEOUT_MS = Number(ENV.OVERSEAS_ALI_TIMEOUT_MS || 3800);
 
 const MIN_SAVE_KRW = 5000; // 이보다 적게 아끼면 추천하지 않음
 const MIN_SAVE_PCT = 10; // 10% 미만 절약도 추천하지 않음
@@ -918,7 +920,7 @@ export default async function handler(req, res) {
 
   const [fx, aliFirst, amzRes, ebaRes] = await Promise.all([
     getFx(),
-    fetchAli(keywordFor(parsed, "aliexpress"), SOURCE_TIMEOUT_MS),
+    fetchAli(keywordFor(parsed, "aliexpress"), ALI_TIMEOUT_MS),
     fetchAmazonJp(keywordFor(parsed, "amazon_jp"), SOURCE_TIMEOUT_MS),
     fetchEbay(keywordFor(parsed, "ebay"), SOURCE_TIMEOUT_MS)
   ]);
@@ -928,7 +930,7 @@ export default async function handler(req, res) {
   if (!aliRes.items.length) {
     const alt = keywordFor(parsed, "ebay");
     if (alt && alt !== keywordFor(parsed, "aliexpress")) {
-      const second = await fetchAli(alt, Math.min(SOURCE_TIMEOUT_MS, 1800));
+      const second = await fetchAli(alt, 2000);
       if (second.items.length) aliRes = { ...second, reason: "" };
     }
   }
