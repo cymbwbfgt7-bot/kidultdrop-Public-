@@ -11450,6 +11450,9 @@ function kdListAppend(list, parts) {
   if (!list || !parts || !parts.length) return;
   const token = ++kdPaintSeq;
   window.__kdPaintBusy = true;
+  // 앞서 0건이라 '결과 없음' 안내가 깔려 있었다면, 상품을 덧붙이기 전에 그 안내를 걷어냅니다.
+  // (0건 → 결과 도착 순서에서 안내문이 상품 목록 위에 그대로 남던 문제)
+  list.querySelectorAll(":scope > .empty-box").forEach(el => el.remove());
   let at = 0;
   const step = () => {
     if (token !== kdPaintSeq) return;
@@ -11840,6 +11843,7 @@ function render() {
     if (newParts.length) {
       // 한 번에 붙입니다(프레임 분할 중 다른 렌더가 끼어들어 카드가 사라지는 문제 방지).
       try {
+        list.querySelectorAll(":scope > .empty-box").forEach(el => el.remove());
         const start = list.children.length;
         const tmp = document.createElement("div");
         tmp.innerHTML = newParts.join("");
