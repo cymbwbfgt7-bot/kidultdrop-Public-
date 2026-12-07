@@ -1,8 +1,12 @@
 // Cloudflare Pages Function — /api/* 프록시
 //
 // kidultdrop.pages.dev/api/* 는 Pages 정적 자산(index.html)으로 폴백돼 HTML이 나가고 있었습니다.
-// 이 함수가 /api/* 요청을 Vercel API(kidultdrop-kr-lake.vercel.app)로 그대로 넘겨
+// 이 함수가 /api/* 요청을 Vercel API(kidultdrop-kr.vercel.app)로 그대로 넘겨
 // JSON 응답을 돌려줍니다. (functions/api/kakao-callback.js 처럼 더 구체적인 경로가 있으면 그쪽이 우선)
+//
+// 2026-12-07: 기존 업스트림(kidultdrop-kr-lake.vercel.app) 프로젝트가 Vercel 빌드 한도에 걸려
+// 최신 API(만화책 탭·전문몰 확장)가 반영되지 않아, 같은 커밋을 정상 배포하는
+// kidultdrop-kr.vercel.app 으로 업스트림을 옮겼습니다.
 //
 // 보안:
 // - 허용된 API 경로만 프록시합니다(임의 경로·상위 경로 이동 차단).
@@ -11,7 +15,7 @@
 // - 모든 응답에 nosniff / no-referrer / frame 차단 헤더를 붙입니다.
 // - IP당 분당 요청 수를 제한합니다(홈 한 번 로딩 ≈ 25회 요청).
 
-const UPSTREAM_ORIGIN = "https://kidultdrop-kr-lake.vercel.app";
+const UPSTREAM_ORIGIN = "https://kidultdrop-kr.vercel.app";
 const TIMEOUT_MS = 25000;
 const MAX_BODY_BYTES = 8 * 1024;
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
