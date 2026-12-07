@@ -14,13 +14,15 @@ import usedHandler from "../../api/used.js";
 import aliHandler from "../../api/ali.js";
 import refsHandler from "../../api/refs.js";
 import detailHandler from "../../api/detail.js";
+import diagHandler from "../../api/_diag.js";
 
 const ROUTES = {
   "/api/search": searchHandler,
   "/api/used": usedHandler,
   "/api/ali": aliHandler,
   "/api/refs": refsHandler,
-  "/api/detail": detailHandler
+  "/api/detail": detailHandler,
+  "/api/diag": diagHandler
 };
 
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
