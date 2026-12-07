@@ -55,8 +55,8 @@ const MALL_TIMEOUT_MS = 2500;
 // (2026-12-07: 3.5초 예외 10곳을 3.2초로 조여, 냉간 검색 응답의 꼬리를 0.3초 줄였습니다.)
 // 모든 몰은 Promise.allSettled 로 병렬 호출되므로 전체 응답 시간은 '가장 느린 한 곳'이 됩니다.
 const SLOW_TIMEOUT_MS = 3000;
-// 아임웹은 Vercel 릴레이를 한 번 거치므로 왕복이 한 번 더 붙습니다. 3.2초 상한을 넘지 않게 3.1초까지만 기다립니다.
-const IMWEB_TIMEOUT_MS = 3100;
+// 아임웹은 Vercel 릴레이를 한 번 거치므로 왕복이 한 번 더 붙습니다. 전체 응답이 3.2초를 넘지 않게 3.0초까지만 기다립니다.
+const IMWEB_TIMEOUT_MS = 3000;
 const MEM_TTL = 120000;
 
 export const MALLS = [
@@ -107,7 +107,7 @@ export const MALLS = [
   { key: "pinomall", label: "피노몰", base: "http://pinomall.com", plat: "godo", group: "diecast", enc: "utf-8", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
   { key: "toyfan", slow: 1, timeout: 3200, label: "토이팬", base: "http://toyfan.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
   // 2026-12-07 5차: 미니카샵(미니카·부품)·민닉트(1:18 다이캐스트) — 카페24 모바일 카드
-  { key: "minicarshop", slow: 1, label: "미니카샵", base: "https://minicarshop.co.kr", plat: "cafe24m", mobile: 1, group: "diecast", enc: "utf-8", tail: "미니카", cat: "figure", min: 500 },
+  { key: "minicarshop", slow: 1, timeout: 3200, label: "미니카샵", base: "https://minicarshop.co.kr", plat: "cafe24m", mobile: 1, group: "diecast", enc: "utf-8", tail: "미니카", cat: "figure", min: 500 },
   { key: "minict", slow: 1, label: "민닉트", base: "https://minict.com", plat: "cafe24m", mobile: 1, group: "diecast", enc: "utf-8", tail: "다이캐스트·미니카", cat: "figure", min: 5000 },
 
   // ── 아크릴 케이스·장식장 ───────────────────────────────────
