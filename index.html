@@ -4386,6 +4386,18 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-mode="female"] .kdc-urgent { --kdc-urg: #e0568a; }
   .kdc-urgent .kdc-dday.soon, .kdc-urgent .kdc-dday.today { background: var(--kdc-urg, #e0322f); color: #ffffff; }
   .kdc-past { opacity: 0.78; }
+  /* 카드가 많아도 스크롤이 끊기지 않게 화면 밖 카드는 건너뛰고 그립니다. */
+  .kdcal-list .kdc { content-visibility: auto; contain-intrinsic-size: auto 92px; }
+  .kdc-go-on { cursor: pointer; }
+  .kdc-go { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  .kdc-ad { text-decoration: none; color: inherit; border-style: dashed; }
+  .kdc-ad .kdc-ad-b { font-size: 15px; font-weight: 900; letter-spacing: -0.02em; color: var(--muted); }
+  .kdc-ad-pill { font-size: 9px; font-weight: 900; letter-spacing: 0.02em; padding: 2px 5px; border-radius: 5px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+  .kdc-ad-orig { font-size: 10px; font-weight: 600; color: var(--muted); text-decoration: line-through; }
+  .kdc-ad-pct { font-size: 10px; font-weight: 800; color: var(--kdc-urg, #e0322f); }
+  .kdcal-more-wrap { display: none; margin-top: 12px; text-align: center; }
+  .kdcal-more { width: 100%; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
+  .kdcal-more:active { transform: scale(0.99); }
   .kdcal-sep { display: flex; align-items: center; gap: 8px; margin: 13px 2px 3px; }
   .kdcal-sep i { flex: 1 1 auto; height: 1px; background: var(--line); }
   .kdcal-sep span { flex: 0 0 auto; font-size: 10px; font-weight: 700; letter-spacing: -0.01em; color: var(--muted); }
@@ -4819,6 +4831,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="kdcal-filters" id="kdCalCats"></div>
     <div class="kdcal-list" id="kdCalList"></div>
+    <div class="kdcal-more-wrap" id="kdCalMoreWrap"><button class="kdcal-more" id="kdCalMore" type="button">발매 일정 더 보기</button></div>
     <div class="kdcal-note">
       <b>가격·일정은 각 브랜드 공식 발표 기준(2026-12-07 확인)</b>입니다. 일본 발매 상품은 국내 입고일·가격이 다를 수 있고,<br/>
       예고 없이 변경·연기될 수 있습니다.
@@ -8436,7 +8449,7 @@ let displayLimit = 20;
 let activeReqToken = 0;
 let renderTimer = 0;
 let renderPending = false;
-const RENDER_GAP_MS = 220;
+const RENDER_GAP_MS = 260;
 // 실시간 검색 응답이 여러 번 들어와도 프레임마다 DOM 을 다시 만들지 않도록 묶어서 한 번만 그립니다.
 function scheduleRender() {
   renderPending = true;
@@ -9544,18 +9557,36 @@ function shuffledCopy(list) {
   return a;
 }
 
+// 목록 길이와 상관없이 요청한 칸 수(count)만큼 AD를 끝까지 채웁니다.
+// (예전에는 최대 7칸에서 끊겨서, 스크롤을 내리면 AD가 사라진 것처럼 보였습니다.)
+// 후보가 모자라면 섞은 목록을 순환 재사용하되, 바로 앞 칸과 같은 상품이 연달아 나오지 않게 합니다.
 function adCardsFor(visibleItems, count, pool) {
-  if (!count || count < 1) return [];
+  const need = Math.max(0, Number(count) || 0);
+  if (!need) return [];
   const ids = (visibleItems || []).map(x => x && x.id).filter(Boolean);
   const buckets = adCandidates(ids, { pool: pool || [] });
-  const limit = Math.min(7, count);
-  const out = [];
+  const base = [];
   for (const b of buckets) {
     if (!b.length) continue;
-    out.push.apply(out, shuffledCopy(b));
-    if (out.length >= limit) break;
+    const s = shuffledCopy(b);
+    for (const c of s) base.push(c);
   }
-  return out.slice(0, limit);
+  if (!base.length) return [];
+  const out = [];
+  let bag = shuffledCopy(base);
+  let guard = 0;
+  while (out.length < need && guard < need * 6 + 60) {
+    guard += 1;
+    if (!bag.length) bag = shuffledCopy(base);
+    const next = bag.shift();
+    if (!next) break;
+    if (base.length > 1 && out.length && next.key === out[out.length - 1].key) {
+      bag.push(next);
+      continue;
+    }
+    out.push(next);
+  }
+  return out.slice(0, need);
 }
 
 function adCardHtml(ad) {
@@ -9789,6 +9820,7 @@ function primeRefs(items, scope, quota) {
 let kdPaintSeq = 0;
 function kdPaintList(list, parts, emptyHtml) {
   const token = ++kdPaintSeq;
+  window.__kdPaintBusy = false;
   if (!list) return;
   if (!parts || !parts.length) { list.innerHTML = emptyHtml || ""; return; }
   const HEAD = 10;
@@ -9801,6 +9833,7 @@ function kdPaintList(list, parts, emptyHtml) {
   const tail = parts.slice(cut);
   list.innerHTML = head.join("");
   if (!tail.length) return;
+  window.__kdPaintBusy = true;
   let at = 0;
   const step = () => {
     if (token !== kdPaintSeq) return; // 그 사이 새로 그렸으면 이어 붙이지 않습니다.
@@ -9812,6 +9845,31 @@ function kdPaintList(list, parts, emptyHtml) {
       while (tmp.firstChild) list.appendChild(tmp.firstChild);
     }
     if (at < tail.length) requestAnimationFrame(step);
+    else window.__kdPaintBusy = false;
+  };
+  if (window.requestAnimationFrame) requestAnimationFrame(step);
+  else step();
+}
+
+// 이미 그려 둔 목록 뒤에 새 카드만 이어 붙입니다(전체를 다시 그리지 않아 깜빡임이 없습니다).
+function kdListAppend(list, parts) {
+  if (!list || !parts || !parts.length) return;
+  const token = ++kdPaintSeq;
+  window.__kdPaintBusy = true;
+  let at = 0;
+  const step = () => {
+    if (token !== kdPaintSeq) return;
+    const chunk = parts.slice(at, at + 8);
+    at += chunk.length;
+    if (chunk.length) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = chunk.join("");
+      const frag = document.createDocumentFragment();
+      while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+      list.appendChild(frag);
+    }
+    if (at < parts.length) requestAnimationFrame(step);
+    else window.__kdPaintBusy = false;
   };
   if (window.requestAnimationFrame) requestAnimationFrame(step);
   else step();
@@ -10000,9 +10058,19 @@ function render() {
     moreWrapEl.style.display = liveListTab && (filtered.length > displayLimit || LIVE_ITEMS.length > 0) ? "block" : "none";
   }
   kdSyncListChrome();
-  // 목록 7번째·14번째·21번째… 카드 뒤에 인피드 AD 1칸씩 (최대 7칸, 상품은 렌더마다 랜덤)
+  // 목록 7번째·14번째·21번째… 카드 뒤에 인피드 AD 1칸씩 (스크롤 끝까지 계속, 상품은 렌더마다 랜덤)
+  // 이미 그려 둔 앞부분이 그대로면 새로 붙은 뒷부분만 덧붙입니다(전체 innerHTML 재생성 → 깜빡임·끊김 방지).
   let cardParts = [];
   let adCount = 0;
+  let splitAt = -1;
+  const idsNow = visibleItems.map(x => x.id);
+  const paintKey = [activeCat, activeSub, activeSub3, sortMode, q, usedMode ? 1 : 0,
+    compareIds.join(","), countLocal("kd_fav_"),
+    visibleItems.reduce((s, x) => s + (Number(x.now) || 0), 0)].join("|");
+  const prevPaint = window.__kdPaint || null;
+  const sameSet = !!prevPaint && prevPaint.key === paintKey;
+  const isPrefix = sameSet && prevPaint.ids.length < idsNow.length &&
+    prevPaint.ids.every((id, i) => idsNow[i] === id);
   if (activeCat !== "fav" && visibleItems.length >= 8) {
     const adEvery = 7;
     const plan = [];
@@ -10011,17 +10079,24 @@ function render() {
     // 대분류·소분류·3차 소분류에 맞는 제휴 AD를 우선 채우고, 모자라면 연관 카테고리 → 목록의 다른 상품 순으로 보충합니다.
     const ads = adCardsFor(visibleItems, plan.length, filtered);
     visibleItems.forEach((it, idx) => {
-      cardParts.push(cardHtml(it));
+      if (isPrefix && idx === prevPaint.ids.length) splitAt = cardParts.length;
+      cardParts.push(cardHtml(it, idx));
       if (plan.indexOf(idx + 1) !== -1 && adCount < ads.length) {
         cardParts.push(adCardHtml(ads[adCount]));
         adCount += 1;
       }
     });
   } else {
-    cardParts = visibleItems.map(cardHtml);
+    cardParts = visibleItems.map((it, idx) => cardHtml(it, idx));
   }
   if (!cardParts.length && liveBusy && activeCat !== "fav") cardParts = [skeletonCards(6)];
-  kdPaintList(list, cardParts, `<div class="empty-box">${
+  if (sameSet && prevPaint.ids.length === idsNow.length && splitAt < 0) {
+    // 내용·필터가 그대로면 다시 그리지 않습니다(같은 목록을 반복해서 갈아엎지 않음).
+  } else if (isPrefix && splitAt >= 0 && !window.__kdPaintBusy) {
+    kdListAppend(list, cardParts.slice(splitAt));
+    window.__kdPaint = { key: paintKey, ids: idsNow };
+  } else {
+    kdPaintList(list, cardParts, `<div class="empty-box">${
     activeCat === "fav"
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
@@ -10030,6 +10105,8 @@ function render() {
       ? `${activeSub} 상품이 아직 없어요. 다른 하위 카테고리를 눌러 보세요.`
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
   }</div>`);
+    window.__kdPaint = { key: paintKey, ids: idsNow };
+  }
   if (ADSENSE.enabled && ADSENSE.infeedSlot) {
     for (let i = 0; i < Math.max(1, adCount); i++) {
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
@@ -10549,75 +10626,226 @@ var KD_CAL_CATS = [
 // 2026-12-07 확인 · 각 브랜드 공식 발표 기준(한국 정가 우선, 일본 발매는 yen 표기).
 // d가 "YYYY-MM"이면 발매일이 아직 공개되지 않은 '월중' 일정입니다(가짜 날짜를 만들지 않음).
 var KD_CAL_DATA = [
-  { d: "2026-12-04", cat: "gacha", title: "이치방쿠지 hololive FLOW GLOW", priceKrw: 13000, note: "한국 정식 · 1회 13,000원", where: "이치방쿠지 코리아 판매점", tag: "한국", search: "이치방쿠지 홀로라이브 FLOW GLOW" },
-  { d: "2026-12-04", cat: "gacha", title: "해피쿠지 산리오 캐릭터즈 홀리데이 컬렉션 2026", yen: 880, note: "일본 정가 · 1회 ¥880", where: "일본 로손·패밀리마트·미니스톱", feat: 1, search: "산리오 해피쿠지 홀리데이" },
-  { d: "2026-12-05", cat: "gacha", title: "이치방쿠지 젤다의 전설 하이랄 컬렉션", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 로손·Nintendo TOKYO", search: "이치방쿠지 젤다의 전설 하이랄" },
   { d: "2026-12-09", cat: "card", title: "포켓몬 카드 30th CELEBRATION 프리미엄 덱 세트 에브이·블래키", priceKrw: 62000, note: "한국 정가", where: "포켓몬코리아 · 전국 카드샵", tag: "한국", img: "https://image.auction.co.kr/origin/59/d6/e4/59d6e4f356.jpg", search: "포켓몬 카드 30th CELEBRATION 에브이 블래키" },
   { d: "2026-12-11", cat: "card", title: "포켓몬 카드 스페셜 덱 세트 MEGA 메가장크로다일·메가망나뇽·메가팬텀", priceKrw: 55000, note: "한국 정가", where: "포켓몬코리아 · 전국 카드샵", tag: "한국", img: "https://img.croketglobal.net/item/thumbnail/9f6d9e48-dae3-4089-b3c9-e6a1d7936755.webp?a=1024&f=jpeg", search: "포켓몬 카드 메가장크로다일 메가망나뇽 메가팬텀" },
-  { d: "2026-12-11", cat: "gacha", title: "실바니안 40주년 랜덤팩 (밀키웨이 프렌즈) 스페셜 에디션", note: "매장가 당일 공개", where: "용산 아이파크몰 토이트론 직영점", feat: 1, tag: "한정", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9058101320/B.webp?506552232", search: "실바니안 40주년 랜덤팩 밀키웨이" },
-  { d: "2026-12-12", cat: "figure", title: "MG 1/100 건담 리버티 아스트레이 레드 프레임", priceKrw: 99000, note: "국내 예상가 · 일본 정가 ¥8,250", where: "일본 반다이 12/12 발매 · 국내 입고 별도", search: "MG 리버티 아스트레이 레드 프레임" },
-  { d: "2026-12-12", cat: "gacha", title: "에니마이쿠지 치이카와", yen: 950, note: "일본 정가 · 1회 ¥950.4", where: "일본 세븐일레븐·이토요카도", feat: 1, search: "치이카와 쿠지" },
-  { d: "2026-12-18", cat: "lego", title: "레고 어벤져스 타워", priceKrw: 649900, note: "한국 정가 · 5,201피스", where: "레고 공식몰 · 12/18 출고 예정", tag: "독점", img: "https://image.enuri.info/webimage_300/19337900000/19337990000/19337999670", search: "레고 어벤져스 타워" },
-  { d: "2026-12-18", cat: "lego", title: "레고 아이디어 나홀로 집에", priceKrw: 399900, note: "한국 정가 · 3,955피스", where: "레고 공식몰 · 12/18 출고 예정", tag: "독점", img: "https://image.enuri.info/webimage_300/13771900000/13771930000/13771930961.jpg", search: "레고 나홀로 집에" },
-  { d: "2026-12-18", cat: "card", title: "포켓몬 카드 MEGA 확장팩 「파동시커」 선행 발매", priceKrw: 45000, note: "1상자 45,000원 · 1팩 1,500원", where: "전국 포켓몬 카드샵 선행", tag: "선행", img: "https://gdimg.gmarket.co.kr/4903556722/goodsimage", search: "포켓몬 카드 파동시커" },
+  { d: "2026-12-12", cat: "figure", title: "MG 1/100 건담 리버티 아스트레이 레드 프레임", priceKrw: 99000, note: "국내 예상가 · 일본 정가 ¥8,250", where: "일본 반다이 12/12 발매 · 국내 입고 별도", img: "img/cal/cal-mg-liberty-astray.jpg", search: "MG 리버티 아스트레이 레드 프레임" },
+  { d: "2026-12-12", cat: "gacha", title: "에니마이쿠지 치이카와", yen: 950, note: "일본 정가 · 1회 ¥950.4", where: "일본 세븐일레븐·이토요카도", feat: 1, img: "img/cal/cal-enmikuji-chiikawa.jpg", search: "치이카와 쿠지" },
   { d: "2026-12-19", cat: "figure", title: "HG 1/144 무라사메改 (초기생산형)", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 12/19 발매 · 국내 입고 별도", img: "https://gdimg.gmarket.co.kr/4215954428/goodsimage?ver=31502792479", search: "HG 무라사메改 초기생산형" },
   { d: "2026-12-19", cat: "figure", title: "30MP 쿠사나기 모토코 (공각기동대)", priceKrw: 59400, note: "국내 예상가 · 일본 정가 ¥4,950", where: "일본 반다이 12/19 발매", search: "30MP 쿠사나기 모토코" },
-  { d: "2026-12-19", cat: "gacha", title: "이치방쿠지 〈토이 스토리〉 Toys' Glorious Memories", yen: 781, note: "일본 정가 · 1회 ¥781", where: "일본 이치방쿠지 취급점", feat: 1, search: "이치방쿠지 토이 스토리" },
-  { d: "2026-12-23", cat: "lego", title: "레고 겨울엔 너와 함께", priceKrw: 29900, note: "한국 정가 · 248피스", where: "레고 공식몰 · 12/23 출고 예정", img: "https://photo3.enuri.info/data/images/service/big/148939000/148939459.jpg", search: "레고 겨울엔 너와 함께" },
+  { d: "2026-12-19", cat: "gacha", title: "이치방쿠지 〈토이 스토리〉 Toys' Glorious Memories", yen: 781, note: "일본 정가 · 1회 ¥781", where: "일본 이치방쿠지 취급점", feat: 1, img: "https://assets.1kuji.com/uploads/product/image/10797/100f8bd0-94b4-40c5-a7b8-63793cbc883d.webp", search: "이치방쿠지 토이 스토리" },
   { d: "2026-12-23", cat: "card", title: "포켓몬 카드 MEGA 확장팩 「파동시커」 정식 발매", priceKrw: 45000, note: "1상자 45,000원 · 1팩 1,500원", where: "포켓몬코리아 · 전국 판매점", tag: "한국", img: "https://gdimg.gmarket.co.kr/4903556722/goodsimage", search: "포켓몬 카드 파동시커" },
-  { d: "2026-12-26", cat: "figure", title: "30MP 아리스 (메이드) — 블루 아카이브", priceKrw: 72600, note: "국내 예상가 · 일본 정가 ¥6,050", where: "일본 반다이 12/26 발매", search: "30MP 아리스 메이드" },
-  { d: "2026-12-31", cat: "lego", title: "레고 튜더 코너", priceKrw: 309900, note: "한국 정가 · 3,266피스", where: "레고 공식몰 · 12/31 출고 예정", tag: "독점", img: "https://image.enuri.info/webimage_300/29528200000/29528280000/29528287012.jpg", search: "레고 튜더 코너" },
-  { d: "2027-01-01", cat: "lego", title: "레고 작약 꽃다발", priceKrw: 79900, note: "한국 정가 · 633피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 작약 꽃다발" },
-  { d: "2027-01-01", cat: "lego", title: "레고 태양계 행성들의 궤도", priceKrw: 149900, note: "한국 정가 · 572피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 태양계 행성들의 궤도" },
-  { d: "2027-01-01", cat: "lego", title: "레고 스톰트루퍼 (컨셉 아트) 헬멧", priceKrw: 119900, note: "한국 정가 · 832피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 스톰트루퍼 컨셉 아트 헬멧" },
+  { d: "2026-12-26", cat: "figure", title: "30MP 아리스 (메이드) — 블루 아카이브", priceKrw: 72600, note: "국내 예상가 · 일본 정가 ¥6,050", where: "일본 반다이 12/26 발매", img: "img/cal/cal-30mp-alice.jpg", search: "30MP 아리스 메이드" },
+  { d: "2027-01-01", cat: "lego", title: "레고 작약 꽃다발", priceKrw: 79900, note: "한국 정가 · 633피스", where: "레고 공식몰 · 1/1 출시 예정", img: "https://www.lego.com/cdn/cs/set/assets/blt1526c64d9b4206a6/blt337595ab19479c11-11515_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "레고 작약 꽃다발" },
+  { d: "2027-01-01", cat: "lego", title: "레고 태양계 행성들의 궤도", priceKrw: 149900, note: "한국 정가 · 572피스", where: "레고 공식몰 · 1/1 출시 예정", img: "https://images.brickset.com/sets/large/42254-1.jpg", search: "레고 태양계 행성들의 궤도" },
+  { d: "2027-01-01", cat: "lego", title: "레고 스톰트루퍼 (컨셉 아트) 헬멧", priceKrw: 119900, note: "한국 정가 · 832피스", where: "레고 공식몰 · 1/1 출시 예정", img: "https://www.lego.com/cdn/cs/set/assets/bltd5603bf007e73fde/blt55584f2376fd0e89-75495_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "레고 스톰트루퍼 컨셉 아트 헬멧" },
   { d: "2027-01-01", cat: "lego", title: "레고 다스베이더 2 in 1 월아트", priceKrw: 99900, note: "한국 정가 · 628피스", where: "레고 공식몰 · 1/1 출시 예정", img: "https://photo3.enuri.info/data/images/service/big/147093000/147093745.jpg", search: "레고 다스베이더 월아트" },
-  { d: "2027-01-01", cat: "lego", title: "레고 마블 스카이라인", priceKrw: 149900, note: "한국 정가 · 1,261피스", where: "레고 공식몰 · 1/1부터 순차 출고", tag: "선주문", search: "레고 마블 스카이라인" },
+  { d: "2027-01-01", cat: "lego", title: "레고 마블 스카이라인", priceKrw: 149900, note: "한국 정가 · 1,261피스", where: "레고 공식몰 · 1/1부터 순차 출고", tag: "선주문", img: "https://www.lego.com/cdn/cs/set/assets/bltd9ed9c36c7d0f620/blt040f3d56eb77d555-67006_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "레고 마블 스카이라인" },
   { d: "2027-01-01", cat: "lego", title: "레고 하트레이크 시티 쇼핑몰", priceKrw: 149900, note: "한국 정가 · 843피스", where: "레고 공식몰 · 1/1 출시 예정", feat: 1, img: "https://image.enuri.info/webimage_300/29476600000/29476600000/29476601684.jpg", search: "레고 하트레이크 시티 쇼핑몰" },
-  { d: "2027-01-01", cat: "lego", title: "레고 마블 왓 이프…? 닥터 스트레인지 슈프림", priceKrw: 149900, note: "한국 정가 · 814피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 닥터 스트레인지 슈프림" },
-  { d: "2027-01-01", cat: "lego", title: "레고 이보의 닌자 도장", priceKrw: 399900, note: "한국 정가 · 3,495피스", where: "레고 공식몰 · 1/1 출시 예정", search: "레고 이보의 닌자 도장" },
-  { d: "2027-01-04", cat: "lego", title: "레고 새로운 희망 영화 포스터", priceKrw: 419900, note: "한국 정가 · 3,209피스", where: "레고 공식몰 · 1/4 출시 예정", tag: "18+", search: "레고 새로운 희망 영화 포스터" },
-  { d: "2027-01-04", cat: "lego", title: "레고 야생 난초", priceKrw: 79900, note: "한국 정가 · 606피스", where: "레고 공식몰 · 1/4 출시 예정", feat: 1, search: "레고 야생 난초" },
-  { d: "2027-01-09", cat: "gacha", title: "이치방쿠지 원피스 IMPACT LOG", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 이치방쿠지 취급점", search: "이치방쿠지 원피스 IMPACT LOG" },
+  { d: "2027-01-01", cat: "lego", title: "레고 마블 왓 이프…? 닥터 스트레인지 슈프림", priceKrw: 149900, note: "한국 정가 · 814피스", where: "레고 공식몰 · 1/1 출시 예정", img: "https://www.lego.com/cdn/cs/set/assets/blt994b4b09c36e44fe/bltbbcbc30ff353ac10-67005_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "레고 닥터 스트레인지 슈프림" },
+  { d: "2027-01-01", cat: "lego", title: "레고 이보의 닌자 도장", priceKrw: 399900, note: "한국 정가 · 3,495피스", where: "레고 공식몰 · 1/1 출시 예정", img: "https://images.brickset.com/sets/large/71888-1.jpg", search: "레고 이보의 닌자 도장" },
+  { d: "2027-01-04", cat: "lego", title: "레고 새로운 희망 영화 포스터", priceKrw: 419900, note: "한국 정가 · 3,209피스", where: "레고 공식몰 · 1/4 출시 예정", tag: "18+", img: "https://www.lego.com/cdn/cs/set/assets/blt72c6294e4df5e58c/blt9a03b85917ffc00a-75467_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "레고 새로운 희망 영화 포스터" },
+  { d: "2027-01-04", cat: "lego", title: "레고 야생 난초", priceKrw: 79900, note: "한국 정가 · 606피스", where: "레고 공식몰 · 1/4 출시 예정", feat: 1, img: "https://www.lego.com/cdn/cs/set/assets/blt40c7203f71f6193b/blte88d6e537681ce86-11519_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "레고 야생 난초" },
+  { d: "2027-01-09", cat: "gacha", title: "이치방쿠지 원피스 IMPACT LOG", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 이치방쿠지 취급점", img: "https://assets.1kuji.com/uploads/product/image/10827/d92bae4a-8aca-4c5a-b324-d5624bbc3a21.webp", search: "이치방쿠지 원피스 IMPACT LOG" },
   { d: "2027-01-28", cat: "game", title: "메트로이드 라베나스 (Nintendo Switch 2)", priceKrw: 88000, note: "패키지 88,000원 · 다운로드 79,800원", where: "한국닌텐도 · e숍 예약 판매 중", tag: "한국", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/pd/v2/8/5/6/6/1/1/GKeyG/9806856611_B.webp", search: "메트로이드 라베나스" },
-  { d: "2027-01-30", cat: "card", title: "원피스 카드 EB-06 EAST BLUE", yen: 240, note: "일본 정가 · 1팩 ¥240", where: "일본 발매 · 한국판 일정 미발표", search: "원피스 카드 EAST BLUE EB-06" },
-  { d: "2027-01", cat: "figure", title: "FULL MECHANICS 1/100 그레이즈 아인", priceKrw: 85800, note: "국내 예상가 · 일본 정가 ¥7,150", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "FULL MECHANICS 그레이즈 아인" },
+  { d: "2027-01-30", cat: "card", title: "원피스 카드 EB-06 EAST BLUE", yen: 240, note: "일본 정가 · 1팩 ¥240", where: "일본 발매 · 한국판 일정 미발표", img: "https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/11/04/41AxsgVcICicemRO/img_item01.webp", search: "원피스 카드 EAST BLUE EB-06" },
+  { d: "2027-01", cat: "figure", title: "FULL MECHANICS 1/100 그레이즈 아인", priceKrw: 85800, note: "국내 예상가 · 일본 정가 ¥7,150", where: "일본 반다이 2027년 1월 발매(일자 미정)", img: "img/cal/cal-01-7353.jpg", search: "FULL MECHANICS 그레이즈 아인" },
   { d: "2027-01", cat: "figure", title: "HG 1/144 건담 헬릭스", priceKrw: 33000, note: "국내 예상가 · 일본 정가 ¥2,750", where: "일본 반다이 2027년 1월 발매(일자 미정)", img: "https://gdimg.gmarket.co.kr/4907984440/goodsimage?ver=38920710233", search: "HG 건담 헬릭스" },
   { d: "2027-01", cat: "figure", title: "HG 1/144 스트라이크 프리덤 건담 SEED FREEDOM ZERO Ver.", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 2027년 1월 발매(일자 미정)", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9747100369/B.jpg?9023983", search: "HG 스트라이크 프리덤 SEED FREEDOM ZERO" },
-  /* ── 2027년 2월 이후 (2026-12-07 공식 발표 기준) ─────────────────── */
-  { d: "2027-02-01", cat: "lego", title: "레고 11522 퍼펙틀리 패스텔 플라워 부케", note: "해외 정가 $59.99 · 650피스", where: "레고 공식몰 · 2/1 출시", tag: "일본", feat: 1, search: "레고 퍼펙틀리 패스텔 플라워 부케 11522" },
-  { d: "2027-02-04", cat: "game", title: "오보로 무라마사 괴기담 (Nintendo Switch 2)", yen: 5980, note: "일본 정가 · 패키지(키카드)", where: "일본 마벨러스 · 2/4 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4900409087/goodsimage?ver=38841729375", search: "오보로 무라마사 괴기담 스위치2" },
-  { d: "2027-02-05", cat: "gacha", title: "이치방쿠지 원피스 메모리 오브 히로인즈 -Royal Princess-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/5 발매", tag: "일본", search: "이치방쿠지 원피스 로열 프린세스" },
-  { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 극장판 마법소녀 마도카☆마기카 〈왈푸르기스의 회천〉", yen: 870, note: "일본 정가 · 1회 ¥870", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", feat: 1, search: "이치방쿠지 마도카 마기카 왈푸르기스의 회천" },
-  { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 드래곤볼 DRAGON OMNIBUS ~신과 신의 싸움~", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", search: "이치방쿠지 드래곤볼 DRAGON OMNIBUS" },
+  { d: "2027-02-01", cat: "lego", title: "레고 11522 퍼펙틀리 패스텔 플라워 부케", priceKrw: 79900, note: "한국 정가 · 650피스", where: "레고 공식몰 · 2/1 출시", tag: "일본", feat: 1, img: "https://www.lego.com/cdn/cs/set/assets/blt66feafa0951083d0/blt519178e53bea72b1-11522_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "레고 퍼펙틀리 패스텔 플라워 부케 11522" },
+  { d: "2027-02-04", cat: "game", title: "오보로 무라마사 괴기담 (Nintendo Switch 2)", yen: 6578, note: "일본 정가 · 패키지(키카드)", where: "일본 마벨러스 · 2/4 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4900409087/goodsimage?ver=38841729375", search: "오보로 무라마사 괴기담 스위치2" },
+  { d: "2027-02-05", cat: "gacha", title: "이치방쿠지 원피스 메모리 오브 히로인즈 -Royal Princess-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/5 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10833/8faf1eb0-853f-4af7-85a2-e927389d59b6.webp", search: "이치방쿠지 원피스 로열 프린세스" },
+  { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 극장판 마법소녀 마도카☆마기카 〈왈푸르기스의 회천〉", yen: 870, note: "일본 정가 · 1회 ¥870", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", feat: 1, img: "https://assets.1kuji.com/uploads/product/image/10735/be9df610-635c-47fa-8dbd-d56e71b08b20.gif", search: "이치방쿠지 마도카 마기카 왈푸르기스의 회천" },
+  { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 드래곤볼 DRAGON OMNIBUS ~신과 신의 싸움~", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10837/3adfa9a9-0a13-4b43-9306-02dce066eaf7.png", search: "이치방쿠지 드래곤볼 DRAGON OMNIBUS" },
   { d: "2027-02-12", cat: "game", title: "툼 레이더: 레거시 오브 아틀란티스 (Nintendo Switch 2)", yen: 7500, note: "일본 정가 · 패키지(키카드)", where: "일본 아마존게임즈 · 2/12 발매", tag: "일본", search: "툼 레이더 레거시 오브 아틀란티스 스위치2" },
-  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 나의 히어로 아카데미아 -우나레 체육제-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", search: "이치방쿠지 나의 히어로 아카데미아 체육제" },
-  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 mofusand ~냥코들의 동네 중화요리집에 어서 오세요~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", feat: 1, search: "이치방쿠지 mofusand 중화요리집" },
-  { d: "2027-02-16", cat: "game", title: "유희왕 TAG FORCE GX (Nintendo Switch 2)", yen: 4500, note: "일본 정가 · 패키지(키카드)", where: "일본 코나미 · 2/16 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4922643846/goodsimage", search: "유희왕 TAG FORCE GX 스위치2" },
-  { d: "2027-02-25", cat: "game", title: "카리아의 아틀리에 ~밤의 왕국과 추억의 표지~ (Nintendo Switch 2)", yen: 8800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", search: "카리아의 아틀리에 밤의 왕국" },
+  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 나의 히어로 아카데미아 -우나레 체육제-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10825/bf17da3a-f7ae-4b60-b56a-6ffe8833a317.webp", search: "이치방쿠지 나의 히어로 아카데미아 체육제" },
+  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 mofusand ~냥코들의 동네 중화요리집에 어서 오세요~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", feat: 1, img: "https://assets.1kuji.com/uploads/product/image/10848/42bbfb61-c75a-4ee5-9ced-bf4bd0e357b2.webp", search: "이치방쿠지 mofusand 중화요리집" },
+  { d: "2027-02-16", cat: "game", title: "유희왕 TAG FORCE GX (Nintendo Switch 2)", yen: 4950, note: "일본 정가 · 패키지(키카드)", where: "일본 코나미 · 2/16 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4922643846/goodsimage", search: "유희왕 TAG FORCE GX 스위치2" },
+  { d: "2027-02-25", cat: "game", title: "카리아의 아틀리에 ~밤의 왕국과 추억의 이정표~ (Nintendo Switch 2)", yen: 8800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", img: "img/cal/cal-caria.jpg", search: "카리아의 아틀리에 밤의 왕국" },
   { d: "2027-02-25", cat: "game", title: "젤다 무쌍 재앙의 묵시록 DX (Nintendo Switch 2)", yen: 8164, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", img: "https://contents.lotteon.com/itemimage/20260712171445/LO/27/21/76/32/61/_2/72/17/63/26/2/LO2721763261_2721763262_1.jpg", search: "젤다 무쌍 재앙의 묵시록 DX 스위치2" },
-  { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 리락쿠마 ~오늘도 느긋하게~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", feat: 1, search: "이치방쿠지 리락쿠마 오늘도 느긋하게" },
-  { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 건담 G·W·X 30th Anniversary", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", search: "이치방쿠지 건담 G W X 30주년" },
-  { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 나루토 질풍전 사스케 vs 이타치편", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", search: "이치방쿠지 나루토 사스케 이타치" },
-  { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 하이큐!! ASSEMBLE COLLECTION ~미야기현 대표 결정전편~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", search: "이치방쿠지 하이큐 어셈블 컬렉션 미야기" },
-  { d: "2027-02", cat: "figure", title: "RG 1/144 육전형 건담", priceKrw: 55440, note: "국내 예상가 · 일본 정가 ¥4,620", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "RG 육전형 건담" },
+  { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 리락쿠마 ~오늘도 느긋하게~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", feat: 1, img: "https://assets.1kuji.com/uploads/product/image/10811/e1653797-6693-4c44-a8bb-fc432c74329f.webp", search: "이치방쿠지 리락쿠마 오늘도 느긋하게" },
+  { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 건담 G·W·X 30th Anniversary", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10828/d7ea5f76-2050-4894-a013-35acc8303274.webp", search: "이치방쿠지 건담 G W X 30주년" },
+  { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 나루토 질풍전 사스케 vs 이타치편", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10834/5f224612-81f3-44b5-b922-b03df48de3eb.webp", search: "이치방쿠지 나루토 사스케 이타치" },
+  { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 하이큐!! ASSEMBLE COLLECTION ~미야기현 대표 결정전편~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10850/fcb31178-4ed2-44e0-a891-15c388a653aa.webp", search: "이치방쿠지 하이큐 어셈블 컬렉션 미야기" },
+  { d: "2027-02", cat: "figure", title: "RG 1/144 육전형 건담", priceKrw: 55440, note: "국내 예상가 · 일본 정가 ¥4,620", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7365.jpg", search: "RG 육전형 건담" },
   { d: "2027-02", cat: "figure", title: "HG 1/144 케리어스", priceKrw: 36960, note: "국내 예상가 · 일본 정가 ¥3,080", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 케리어스" },
-  { d: "2027-02", cat: "figure", title: "HG 1/144 바우바룸", priceKrw: 36960, note: "국내 예상가 · 일본 정가 ¥3,080", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 바우바룸" },
+  { d: "2027-02", cat: "figure", title: "HG 1/144 바우바룸", priceKrw: 36960, note: "국내 예상가 · 일본 정가 ¥3,080", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7433.jpg", search: "HG 바우바룸" },
   { d: "2027-02", cat: "figure", title: "HG 1/144 인피니트 저스티스 건담 & 부스터 유닛(가칭)", priceKrw: 48840, note: "국내 예상가 · 일본 정가 ¥4,070", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9018546319/B.webp?993790724", search: "HG 인피니트 저스티스 건담 부스터" },
-  { d: "2027-03-02", cat: "gacha", title: "이치방쿠지 키라라이즈 -블루록-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/2 발매", tag: "일본", search: "이치방쿠지 키라라이즈 블루록" },
-  { d: "2027-03-04", cat: "game", title: "별의 커비 월드 비욘드 (Nintendo Switch 2)", note: "닌텐도 공식 3/4 발매 · 가격 미정", where: "한국닌텐도 · 3/4 발매", tag: "한국", feat: 1, img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/pd/v2/8/7/7/9/9/8/wSKxQ/9804877998_B.webp", search: "별의 커비 월드 비욘드" },
-  { d: "2027-03-04", cat: "game", title: "Wo Long 2: Wings of Ember (Nintendo Switch 2)", yen: 8800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/4 발매", tag: "일본", search: "Wo Long 2 스위치2" },
-  { d: "2027-03-12", cat: "gacha", title: "이치방쿠지 HUNTER×HUNTER 환영여단 ①", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/12 발매", tag: "일본", search: "이치방쿠지 헌터헌터 환영여단" },
-  { d: "2027-03-12", cat: "game", title: "신장의 야망 비상 (Nintendo Switch 2)", yen: 10800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/12 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4743669946/goodsimage?ver=37144976111", search: "신장의 야망 비상 스위치2" },
-  { d: "2027-03-13", cat: "gacha", title: "이치방쿠지 스트리트 파이터 6 vol.2", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/13 발매", tag: "일본", search: "이치방쿠지 스트리트 파이터 6" },
-  { d: "2027-03-16", cat: "gacha", title: "이치방쿠지 우마무스메 프리티더비 15탄", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/16 발매", tag: "일본", search: "이치방쿠지 우마무스메 15탄" },
-  { d: "2027-03-24", cat: "gacha", title: "이치방쿠지 디지몬 시리즈 -Matrix Evolution-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/24 발매", tag: "일본", search: "이치방쿠지 디지몬 Matrix Evolution" },
-  { d: "2027-03", cat: "figure", title: "MGEX 1/100 마이티 스트라이크 프리덤 건담", priceKrw: 316800, note: "국내 예상가 · 일본 정가 ¥26,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", feat: 1, search: "MGEX 마이티 스트라이크 프리덤 건담" },
-  { d: "2027-03", cat: "figure", title: "MGSD 더블오라이저", priceKrw: 72600, note: "국내 예상가 · 일본 정가 ¥6,050", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", search: "MGSD 더블오라이저" },
-  { d: "2027-03", cat: "figure", title: "HG 1/144 햄머햄머", priceKrw: 52800, note: "국내 예상가 · 일본 정가 ¥4,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", search: "HG 햄머햄머" },
+  { d: "2027-03-02", cat: "gacha", title: "이치방쿠지 키라라이즈 -블루록-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/2 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10838/48d02200-369c-49af-8f88-ea4ad9b237bf.webp", search: "이치방쿠지 키라라이즈 블루록" },
+  { d: "2027-03-04", cat: "game", title: "별의 커비 월드 비욘드 (Nintendo Switch 2)", priceKrw: 89800, note: "한국 정가 89,800원", where: "한국닌텐도 · 3/4 발매", tag: "한국", feat: 1, img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/pd/v2/8/7/7/9/9/8/wSKxQ/9804877998_B.webp", search: "별의 커비 월드 비욘드" },
+  { d: "2027-03-04", cat: "game", title: "Wo Long 2: Wings of Ember (Nintendo Switch 2)", yen: 9680, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/4 발매", tag: "일본", img: "img/cal/cal-wolong2.jpg", search: "Wo Long 2 스위치2" },
+  { d: "2027-03-12", cat: "gacha", title: "이치방쿠지 HUNTER×HUNTER 환영여단 ①", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/12 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10854/ea67d09a-f2f0-4fb0-b2ae-e951cf53066e.webp", search: "이치방쿠지 헌터헌터 환영여단" },
+  { d: "2027-03-12", cat: "game", title: "신장의 야망 비상 (Nintendo Switch 2)", yen: 11880, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/12 발매", tag: "일본", img: "https://gdimg.gmarket.co.kr/4743669946/goodsimage?ver=37144976111", search: "신장의 야망 비상 스위치2" },
+  { d: "2027-03-13", cat: "gacha", title: "이치방쿠지 스트리트 파이터 6 vol.2", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/13 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10857/43d5e120-b9a7-4454-bdc3-f1a330c81b2f.webp", search: "이치방쿠지 스트리트 파이터 6" },
+  { d: "2027-03-16", cat: "gacha", title: "이치방쿠지 우마무스메 프리티더비 15탄", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/16 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10829/37cbd8c6-b29e-481f-86e4-704ce595cfb7.webp", search: "이치방쿠지 우마무스메 15탄" },
+  { d: "2027-03-24", cat: "gacha", title: "이치방쿠지 디지몬 시리즈 -Matrix Evolution-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/24 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10847/4e5999c8-8cc9-4bb8-8798-643ef4d66377.webp", search: "이치방쿠지 디지몬 Matrix Evolution" },
+  { d: "2027-03", cat: "figure", title: "MGEX 1/100 마이티 스트라이크 프리덤 건담", priceKrw: 316800, note: "국내 예상가 · 일본 정가 ¥26,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", feat: 1, img: "img/cal/cal-01-7377.jpg", search: "MGEX 마이티 스트라이크 프리덤 건담" },
+  { d: "2027-03", cat: "figure", title: "MGSD 더블오라이저", priceKrw: 72600, note: "국내 예상가 · 일본 정가 ¥6,050", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7378.jpg", search: "MGSD 더블오라이저" },
+  { d: "2027-03", cat: "figure", title: "HG 1/144 햄머햄머", priceKrw: 52800, note: "국내 예상가 · 일본 정가 ¥4,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7379.jpg", search: "HG 햄머햄머" },
   { d: "2027-04-08", cat: "game", title: "FINAL FANTASY VII REVELATION (Nintendo Switch 2)", note: "일본 4/8 발매 · 가격 미정", where: "일본 스퀘어에닉스 · 4/8 발매", tag: "일본", feat: 1, img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/pd/v2/8/8/0/0/6/5/OqhiN/9804880065_B.webp", search: "파이널 판타지 7 리벨레이션 스위치2" },
-  { d: "2027-04", cat: "figure", title: "HG 1/144 건담 ZERO", note: "일본 정가 미정", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", img: "https://image.auction.co.kr/origin/58/b4/73/58b473cff6.jpg", search: "HG 건담 ZERO" },
-  { d: "2027-04", cat: "figure", title: "HG 1/144 구프 이그나이티드 커스텀", note: "일본 정가 미정", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", search: "HG 구프 이그나이티드 커스텀" },
-  { d: "2027-05-20", cat: "game", title: "페르소나 4 리바이벌 (Nintendo Switch 2)", note: "일본 5/20 발매 · 가격 미정", where: "일본 세가 · 5/20 발매", tag: "일본", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9540124198/B.webp?770290626", search: "페르소나 4 리바이벌 스위치2" }
+  { d: "2027-04", cat: "figure", title: "HG 1/144 건담 ZERO", note: "일본 정가 ¥2,750 · 2027년 4월", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", img: "https://image.auction.co.kr/origin/58/b4/73/58b473cff6.jpg", search: "HG 건담 ZERO" },
+  { d: "2027-04", cat: "figure", title: "HG 1/144 구프 이그나이티드 커스텀", note: "일본 정가 ¥3,190 · 2027년 4월", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7438.jpg", search: "HG 구프 이그나이티드 커스텀" },
+  { d: "2027-05-20", cat: "game", title: "페르소나 4 리바이벌 (Nintendo Switch 2)", note: "일본 5/20 발매 · 가격 미정", where: "일본 세가 · 5/20 발매", tag: "일본", img: "https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9540124198/B.webp?770290626", search: "페르소나 4 리바이벌 스위치2" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 하츠네 미쿠 올라탄다♪ 피규어", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 2주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262103_1.jpg", search: "하츠네 미쿠 올라탄다♪ 피규어", src: "https://gashapon.jp/products/detail.php?jan_code=4582769981845000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 주술회전 잠들게 하는 부대", yen: 400, note: "일본 정가 · 1회 ¥400", where: "일본 가샤폰 기계 · 12월 2주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262019_1.jpg", search: "주술회전 잠들게 하는 부대", src: "https://gashapon.jp/products/detail.php?jan_code=4582770095500000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 별의 커비 표시 액세서리 3 플로키 ver.", yen: 300, note: "일본 정가 · 1회 ¥300", where: "일본 가샤폰 기계 · 12월 2주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262034_1.jpg", search: "별의 커비 표시 액세서리 3 플로키 ver.", src: "https://gashapon.jp/products/detail.php?jan_code=4582770131529000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 기동전사 건담 MS 메커니컬 버스트 10 데스티니 건담", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 2주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262005_1.jpg", search: "기동전사 건담 MS 메커니컬 버스트 10 데스티니 건담", src: "https://gashapon.jp/products/detail.php?jan_code=4582770141047000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 HG 헌터×헌터 Vol.2", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 3주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262152_1.jpg", search: "HG 헌터×헌터 Vol.2", src: "https://gashapon.jp/products/detail.php?jan_code=4582769968389000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 블루록 마치보우케 2", yen: 400, note: "일본 정가 · 1회 ¥400", where: "일본 가샤폰 기계 · 12월 3주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262097_1.jpg", search: "블루록 마치보우케 2", src: "https://gashapon.jp/products/detail.php?jan_code=4582770027907000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 짱구는 못말려 키참", yen: 400, note: "일본 정가 · 1회 ¥400", where: "일본 가샤폰 기계 · 12월 3주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262079_1.jpg", search: "짱구는 못말려 키참", src: "https://gashapon.jp/products/detail.php?jan_code=4582770068597000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 DEATH NOTE 모구모구 부대", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 3주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262078_1.jpg", search: "DEATH NOTE 모구모구 부대", src: "https://gashapon.jp/products/detail.php?jan_code=4582770068931000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 귀멸의 칼날 마치보우케 극장판 무한성편 02", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 3주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262051_1.jpg", search: "귀멸의 칼날 마치보우케 극장판 무한성편 02", src: "https://gashapon.jp/products/detail.php?jan_code=4582770095050000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 다마고치 푸시참 컬렉션", yen: 400, note: "일본 정가 · 1회 ¥400", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262031_1.jpg", search: "다마고치 푸시참 컬렉션", src: "https://gashapon.jp/products/detail.php?jan_code=4582769995200000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 포켓몬스터 꼬리 봐봐! 피규어 4", yen: 300, note: "일본 정가 · 1회 ¥300", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262084_1.jpg", search: "포켓몬스터 꼬리 봐봐! 피규어 4", src: "https://gashapon.jp/products/detail.php?jan_code=4582770003680000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 포켓몬스터 조립가동! 메가라이츄 X·Y", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262130_2.jpg", search: "포켓몬스터 조립가동! 메가라이츄 X·Y", src: "https://gashapon.jp/products/detail.php?jan_code=4582770054156000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 산리오 캐릭터즈 에모카와 컬러풀 멀티참", yen: 300, note: "일본 정가 · 1회 ¥300", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262070_1.jpg", search: "산리오 캐릭터즈 에모카와 컬러풀 멀티참", src: "https://gashapon.jp/products/detail.php?jan_code=4582770070811000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 죠죠의 기묘한 모험 JOJO구 캡슐히어로즈 05", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262062_1.jpg", search: "죠죠의 기묘한 모험 JOJO구 캡슐히어로즈 05", src: "https://gashapon.jp/products/detail.php?jan_code=4582770071320000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 기동전사 건담 ROBOT혼 미니어처 컬렉션 2", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262026_1.jpg", search: "기동전사 건담 ROBOT혼 미니어처 컬렉션 2", src: "https://gashapon.jp/products/detail.php?jan_code=4582770076615000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 냥코대전쟁 스윙 컬렉션 08", yen: 300, note: "일본 정가 · 1회 ¥300", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262058_1.jpg", search: "냥코대전쟁 스윙 컬렉션 08", src: "https://gashapon.jp/products/detail.php?jan_code=4582770081558000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 미니모짱 금전주머니 컬렉션", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262121_1.jpg", search: "미니모짱 금전주머니 컬렉션", src: "https://gashapon.jp/products/detail.php?jan_code=4582770094794000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 생물대도감 사슴벌레 13", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262018_1.jpg", search: "생물대도감 사슴벌레 13", src: "https://gashapon.jp/products/detail.php?jan_code=4582770095630000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 해리 포터 다이캐스트 더블참 컬렉션 2", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262016_1.jpg", search: "해리 포터 다이캐스트 더블참 컬렉션 2", src: "https://gashapon.jp/products/detail.php?jan_code=4582770098594000" },
+  { d: "2026-12", cat: "gacha", title: "가샤폰 슈퍼 마리오 표시 액세서리 ~요시 컬렉션~", yen: 400, note: "일본 정가 · 1회 ¥400", where: "일본 가샤폰 기계 · 12월 4주 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262004_1.jpg", search: "슈퍼 마리오 표시 액세서리 ~요시 컬렉션~", src: "https://gashapon.jp/products/detail.php?jan_code=4582770157185000" },
+  { d: "2026-12-10", cat: "gacha", title: "이치방쿠지 쵸콧토 아이카츠! 앙코르 ~최고의 스테이지를 향해!~", yen: 550, note: "일본 정가 · 1회 ¥550", where: "일본 편의점·서점 · 12/10 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10815/24fe4ddc-c7d5-4424-9566-985696f58a8a.webp", search: "쵸콧토 아이카츠! 앙코르 ~최고의 스테이지를 향해!~", src: "https://1kuji.com/products/aikatsu8" },
+  { d: "2026-12-10", cat: "game", title: "레이튼 교수와 증기의 신세계 (Nintendo Switch 2)", note: "한국닌텐도 발매 확정 · LEVEL5", where: "한국닌텐도 · 12/10 발매", tag: "한국", img: "https://images.ctfassets.net/sjvy5j5nlcjk/5Jmfi552wkZzvCTjQOnXPQ/6e52447f05af005dcb9064886cb65e45/87fe4cb158137f8bd7c175219e62dae8af8c2651ba621af32f8517053c3e8ffa.jpg?w=400&fm=webp", search: "레이튼 교수와 증기의 신세계", src: "https://www.nintendo.com/kr/games/switch2/lineup" },
+  { d: "2026-12-10", cat: "game", title: "닌자 베이스볼 리그맨 – 베이시스 로디드 (Ninja Baseball League Man - Bases Loaded) (Nintendo Switch 2)", note: "한국닌텐도 발매 확정 · H2 INTERACTIVE", where: "한국닌텐도 · 12/10 발매", tag: "한국", img: "https://images.ctfassets.net/sjvy5j5nlcjk/70010000133490d00b4e3ce47811f198f55dd81707de5c/fff8d4704ea04bc2ddba73e962c1f735/22f4ec2a28cf09f39f1df2ebb7bc6987d379525ec17449386810143ca28d7c7d.jpg?w=400&fm=webp", search: "닌자 베이스볼 리그맨 – 베이시스 로디드 (Ninja Baseball League Man - Bases Loaded)", src: "https://www.nintendo.com/kr/games/switch2/lineup" },
+  { d: "2026-12-10", cat: "game", title: "진격의거인３ (Nintendo Switch 2)", note: "한국닌텐도 발매 확정 · KOEI TECMO GAMES", where: "한국닌텐도 · 12/10 발매", tag: "한국", img: "https://images.ctfassets.net/sjvy5j5nlcjk/700100001369769bf71cbddca811f1b5bc772f00375586/47afa94cb1e90f7b90857153d1d98b81/c2a998cb1bc9d3d76ac591c3afa4a5afe3a6c6198723a005d7dce1d42f4863dd.jpg?w=400&fm=webp", search: "진격의거인３", src: "https://www.nintendo.com/kr/games/switch2/lineup" },
+  { d: "2026-12-12", cat: "gacha", title: "이치방쿠지 학원 아이돌마스터 Part7", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 12/12 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10800/b8782bb7-0323-419e-93a2-8be54582a15e.webp", search: "학원 아이돌마스터 Part7", src: "https://1kuji.com/products/gkmas07" },
+  { d: "2026-12-12", cat: "gacha", title: "이치방쿠지 황금의 가슈!!", yen: 900, note: "일본 정가 · 1회 ¥900", where: "일본 편의점·서점 · 12/12 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10806/7021f600-fa91-493b-9de5-732082f1fd4f.webp", search: "황금의 가슈!!", src: "https://1kuji.com/products/konjiki-no-gash" },
+  { d: "2026-12-14", cat: "gacha", title: "이치방쿠지 학생회에도 구멍은 있다!", yen: 700, note: "일본 정가 · 1회 ¥700", where: "일본 편의점·서점 · 12/14 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10819/204069ab-8cf3-4604-88dc-500cae698452.webp", search: "학생회에도 구멍은 있다!", src: "https://1kuji.com/products/seitokainoana" },
+  { d: "2026-12-16", cat: "gacha", title: "이치방쿠지 5등분의 신부＊ ~beachside memories~", yen: 3000, note: "일본 정가 · 1회 ¥3,000", where: "일본 편의점·서점 · 12/16 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10734/271f0de1-79f5-4c9f-a566-5b86b8754255.webp", search: "5등분의 신부＊ ~beachside memories~", src: "https://1kuji.com/products/5Hanayome22" },
+  { d: "2026-12-18", cat: "gacha", title: "이치방쿠지 TV애니 「란마 1/2」 ~중화 컬렉션~", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 12/18 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10780/b4c8e085-a979-4a08-8dfe-d8556616483d.webp", search: "TV애니 「란마 1/2」 ~중화 컬렉션~", src: "https://1kuji.com/products/ranma3" },
+  { d: "2026-12-18", cat: "gacha", title: "이치방쿠지 서러브레드 제1R", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 12/18 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10801/d27e363c-071d-403b-8919-b6c41c774977.webp", search: "서러브레드 제1R", src: "https://1kuji.com/products/jra" },
+  { d: "2026-12-19", cat: "card", title: "원피스 카드 스타트 덱 사막의 왕녀와 해적들【ST-37】", yen: 1430, note: "일본 정가 · 1팩 ¥1,430", where: "일본 발매 · 12/19 · 한국판 일정 미발표", tag: "일본", img: "https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/10/14/jKWPZOgHE72Eju6H/img_item01.webp", search: "스타트 덱 사막의 왕녀와 해적들", src: "https://www.onepiece-cardgame.com/products/st37.html" },
+  { d: "2026-12-19", cat: "card", title: "원피스 카드 스타트 덱 바로크 웍스【ST-38】", yen: 1430, note: "일본 정가 · 1팩 ¥1,430", where: "일본 발매 · 12/19 · 한국판 일정 미발표", tag: "일본", img: "https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/10/14/5CKV9VBLbikxOSoX/img_item01.webp", search: "스타트 덱 바로크 웍스", src: "https://www.onepiece-cardgame.com/products/st38.html" },
+  { d: "2026-12-19", cat: "gacha", title: "이치방쿠지 토이 스토리 Toys' Glorious Memories", yen: 781, note: "일본 정가 · 1회 ¥781", where: "일본 편의점·서점 · 12/19 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10797/100f8bd0-94b4-40c5-a7b8-63793cbc883d.webp", search: "토이 스토리 Toys' Glorious Memories", src: "https://1kuji.com/products/disney_toy9" },
+  { d: "2026-12-19", cat: "gacha", title: "이치방쿠지 Mrs. GREEN APPLE ~SCENT OF WINTER~", yen: 750, note: "일본 정가 · 1회 ¥750", where: "일본 편의점·서점 · 12/19 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10830/352938d1-c9ca-4745-b649-51944137ed6e.gif", search: "Mrs. GREEN APPLE ~SCENT OF WINTER~", src: "https://1kuji.com/products/mrsgreenapple4" },
+  { d: "2026-12-21", cat: "gacha", title: "이치방쿠지 귀멸의 칼날 ~남매의 귀~", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 12/21 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10802/df5a2203-01a3-4b7b-ac71-d3313ebd68df.webp", search: "귀멸의 칼날 ~남매의 귀~", src: "https://1kuji.com/products/kimetsu31" },
+  { d: "2026-12-24", cat: "gacha", title: "이치방쿠지 신 테니스의 왕자 -나는 위로 갈 거야-", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 12/24 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10798/492b9ae3-8e43-4d42-aec8-ffed1daefa25.webp", search: "신 테니스의 왕자 -나는 위로 갈 거야-", src: "https://1kuji.com/products/tenipuri4" },
+  { d: "2026-12-26", cat: "gacha", title: "이치방쿠지 블루 아카이브 vol.4", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 12/26 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10781/7bea4c85-41a1-4364-88e1-a18efa240dab.webp", search: "블루 아카이브 vol.4", src: "https://1kuji.com/products/bluearchive4" },
+  { d: "2026-12-26", cat: "gacha", title: "이치방쿠지 해리 포터 ~Welcome to Hogwarts~", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 12/26 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10810/e3187d38-5f71-46ce-9f14-926918ca60c1.webp", search: "해리 포터 ~Welcome to Hogwarts~", src: "https://1kuji.com/products/harrypotter6" },
+  { d: "2027-01", cat: "figure", title: "HG 뉴 타마마로보", yen: 3080, note: "일본 정가 · ¥3,080", where: "일본 반다이 · 1월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7287.jpg", search: "뉴 타마마로보", src: "https://bandai-hobby.net/item/01_7287/" },
+  { d: "2027-01", cat: "figure", title: "30MM 1/144 EXM-E7b 스피나티아(비스트 사양)", yen: 1870, note: "일본 정가 · ¥1,870", where: "일본 반다이 · 1월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7358.jpg", search: "1/144 EXM-E7b 스피나티아(비스트 사양)", src: "https://bandai-hobby.net/item/01_7358/" },
+  { d: "2027-01", cat: "figure", title: "30MM 1/144 eEXM-17RE 알트리파인", yen: 2530, note: "일본 정가 · ¥2,530", where: "일본 반다이 · 1월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7359.jpg", search: "1/144 eEXM-17RE 알트리파인", src: "https://bandai-hobby.net/item/01_7359/" },
+  { d: "2027-01", cat: "figure", title: "30MF 다크네빌 아크나이트", yen: 3300, note: "일본 정가 · ¥3,300", where: "일본 반다이 · 1월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7360.jpg", search: "다크네빌 아크나이트", src: "https://bandai-hobby.net/item/01_7360/" },
+  { d: "2027-01", cat: "figure", title: "30MS 히다 미코토", yen: 4180, note: "일본 정가 · ¥4,180", where: "일본 반다이 · 1월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7362.jpg", search: "히다 미코토", src: "https://bandai-hobby.net/item/01_7362/" },
+  { d: "2027-01", cat: "figure", title: "Figuarts mini 카가리 유라 아스하", yen: 3850, note: "일본 정가 · ¥3,850", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/04bde5ec-2b67-478e-9b94-426bee46a7b9.webp", search: "mini 카가리 유라 아스하", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "METAL BUILD 건담 듀나메스", yen: 33000, note: "일본 정가 · ¥33,000", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/aaf0aa7e-895e-455b-ac7f-e8e76bd61657.webp", search: "BUILD 건담 듀나메스", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "METAL BUILD 스트라이크 건담 ENGINEERING EDITION", yen: 19800, note: "일본 정가 · ¥19,800", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/4e368361-6ce6-4fd7-8a66-6b778d402e11.webp", search: "BUILD 스트라이크 건담 ENGINEERING EDITION", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "METAL ROBOT혼 인피니트 저스티스 건담(SEED FREEDOM ZERO Ver.)", yen: 19800, note: "일본 정가 · ¥19,800", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/f502eabc-a894-41eb-80d3-d247ced86dad.webp", search: "ROBOT혼 인피니트 저스티스 건담(SEED FREEDOM ZERO Ver.)", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "METAL STRUCTURE 해체공장기 RX-178 건담 Mk-II(에우고 사양)", yen: 137500, note: "일본 정가 · ¥137,500", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/e4aef9e9-68d7-4428-82a4-ee640ce53c91.webp", search: "STRUCTURE 해체공장기 RX-178 건담 Mk-II(에우고 사양)", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "ROBOT혼 후치코마", yen: 16500, note: "일본 정가 · ¥16,500", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/7b2dea99-3205-4b2e-8f93-e8d2fb069763.webp", search: "후치코마", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "S.H.Figuarts 얼티밋 오반 SUPER HERO", yen: 4400, note: "일본 정가 · ¥4,400", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/223e389e-c65e-4512-9099-7d8038abeb62.webp", search: "얼티밋 오반 SUPER HERO", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "S.H.Figuarts 가츠(광전사의 갑주)", yen: 10450, note: "일본 정가 · ¥10,450", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/e244d601-57bd-4239-97e4-9d80bea7aef6.webp", search: "가츠(광전사의 갑주)", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "S.H.Figuarts 캡틴 아메리카(어벤져스/둠스데이)", yen: 16500, note: "일본 정가 · ¥16,500", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/2b26c353-3c82-4cdb-8f85-9000e1ac9bbb.webp", search: "캡틴 아메리카(어벤져스/둠스데이)", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "S.H.Figuarts 샹크스 -마린포드 정상결전-", yen: 9900, note: "일본 정가 · ¥9,900", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/3df38f48-6f31-4f5c-9464-00c7fed87559.webp", search: "샹크스 -마린포드 정상결전-", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "S.H.Figuarts 초사이어인3 베지터 -DAIMA-", yen: 8800, note: "일본 정가 · ¥8,800", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/eb1d4f01-8476-438c-ac47-3aff97e767f6.webp", search: "초사이어인3 베지터 -DAIMA-", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "figure", title: "S.H.Figuarts 가면라이더 던", yen: 8800, note: "일본 정가 · ¥8,800", where: "일본 타마시네이션즈 · 1/ 발매", tag: "일본", img: "https://tamashiiweb.com/storage/images/products/thumbnail/822fe49a-9d39-4d0f-9480-84c54d75f932.webp", search: "가면라이더 던", src: "https://www.bandaispirits.co.jp/products/calendar/" },
+  { d: "2027-01", cat: "gacha", title: "가샤폰 캡슐 토르소 마법기사 레이어스", yen: 500, note: "일본 정가 · 1회 ¥500", where: "일본 가샤폰 기계 · 1월 발매", tag: "일본", img: "https://bandai-a.akamaihd.net/bc/img/model/b/1000262032_1.jpg", search: "캡슐 토르소 마법기사 레이어스", src: "https://gashapon.jp/products/detail.php?jan_code=4582769935084000" },
+  { d: "2027-01-01", cat: "lego", title: "레고 창의적인 꽃 정원과 동물들", priceKrw: 36900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt02e0111ee38763c7/blt1205a61a845f72fd-11046_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "창의적인 꽃 정원과 동물들", src: "https://www.lego.com/ko-kr/product/creative-flower-garden-with-animals-11046" },
+  { d: "2027-01-01", cat: "lego", title: "레고 해리, 드레이코, 해그리드 피겨", priceKrw: 36900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt52be20383b0a8aa7/blt7d74668d4be03810-40992_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "해리, 드레이코, 해그리드 피겨", src: "https://www.lego.com/ko-kr/product/harry-draco-and-hagrid-figures-40992" },
+  { d: "2027-01-01", cat: "lego", title: "레고 배트맨 피겨 10주년 기념", priceKrw: 59900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt2f1d8c37c07d3579/blteb7e84ad0b116bd8-40994_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "배트맨 피겨 10주년 기념", src: "https://www.lego.com/ko-kr/product/batman-figures-10th-anniversary-40994" },
+  { d: "2027-01-01", cat: "lego", title: "레고 반지의 제왕: 영웅과 악당 피겨", priceKrw: 59900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/bltf53e6aaff6a56db1/blt901545685deaa8dd-40995_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "반지의 제왕: 영웅과 악당 피겨", src: "https://www.lego.com/ko-kr/product/the-lord-of-the-rings-heroes-villains-figures-40995" },
+  { d: "2027-01-01", cat: "lego", title: "레고 우정 파티 버스", priceKrw: 89900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://images.brickset.com/sets/large/42718-1.jpg", search: "우정 파티 버스", src: "https://www.lego.com/ko-kr/product/friendship-party-bus-42718" },
+  { d: "2027-01-01", cat: "lego", title: "레고 배트맨 2 배트모빌과 오리", priceKrw: 89900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt9d3b153c64c3b706/blt0eed5416d164cea7-67008_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "배트맨 2 배트모빌과 오리", src: "https://www.lego.com/ko-kr/product/batman-returns-batmobile-duck-67008" },
+  { d: "2027-01-01", cat: "lego", title: "레고 아캄 배트맨 배트모빌", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt52ca804037accb7a/bltaaa754068e2aecb5-67009_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "아캄 배트맨 배트모빌", src: "https://www.lego.com/ko-kr/product/arkham-batman-batmobile-67009" },
+  { d: "2027-01-01", cat: "lego", title: "레고 조커 월아트 만화 표지", priceKrw: 249900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blte6308ce7b5b80dba/67012_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "조커 월아트 만화 표지", src: "https://www.lego.com/ko-kr/product/the-joker-wall-art-comic-cover-67012" },
+  { d: "2027-01-01", cat: "lego", title: "레고 로이드 vs 라스 스피너 배틀", priceKrw: 29900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt52208b0f15f3b4e8/bltad8986e0b9e2c46a-71875_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "로이드 vs 라스 스피너 배틀", src: "https://www.lego.com/ko-kr/product/lloyd-vs-ras-spinner-battle-71875" },
+  { d: "2027-01-01", cat: "lego", title: "레고 마리오의 토관 점프!", priceKrw: 13900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt10eed03191835556/72052_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "마리오의 토관 점프!", src: "https://www.lego.com/ko-kr/product/marios-pipe-jump-72052" },
+  { d: "2027-01-01", cat: "lego", title: "레고 마리오와 레이스", priceKrw: 21900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://images.brickset.com/sets/large/72054-1.jpg", search: "마리오와 레이스", src: "https://www.lego.com/ko-kr/product/mario-kart-racing-with-mario-72054" },
+  { d: "2027-01-01", cat: "lego", title: "레고 마리오의 해변 어드벤처", priceKrw: 29900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/bltb319e73660667bf3/72055_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "마리오의 해변 어드벤처", src: "https://www.lego.com/ko-kr/product/marios-beach-adventures-72055" },
+  { d: "2027-01-01", cat: "lego", title: "레고 루이지 vs. 쿠파주니어", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt6009fd3beca49464/72056_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "루이지 vs. 쿠파주니어", src: "https://www.lego.com/ko-kr/product/mario-kart-luigi-bowser-jrs-race-72056" },
+  { d: "2027-01-01", cat: "lego", title: "레고 요시와 마리오 하우스", priceKrw: 59900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/bltdd4ecdcfe3edb1b3/72057_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "요시와 마리오 하우스", src: "https://www.lego.com/ko-kr/product/yoshi-at-marios-house-72057" },
+  { d: "2027-01-01", cat: "lego", title: "레고 쿠파의 좌충우돌 레이스", priceKrw: 89900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/bltd848d532123e7252/72058_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "쿠파의 좌충우돌 레이스", src: "https://www.lego.com/ko-kr/product/mario-kart-bowsers-rumbling-race-72058" },
+  { d: "2027-01-01", cat: "lego", title: "레고 파이어마리오와 쿠파 성", priceKrw: 149900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt7f1dff380bb78179/72060_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "파이어마리오와 쿠파 성", src: "https://www.lego.com/ko-kr/product/fire-mario-bowsers-castle-72060" },
+  { d: "2027-01-01", cat: "lego", title: "레고 파이어루이지와 엉금엉금의 요새 배틀", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt779ee4550a5d3e6b/72061_Prod.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "파이어루이지와 엉금엉금의 요새 배틀", src: "https://www.lego.com/ko-kr/product/fire-luigi-vs-koopa-troopa-battle-72061" },
+  { d: "2027-01-01", cat: "lego", title: "레고 P-1000", priceKrw: 129900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/bltcb1f000a08dc8e5a/blt3682783896a1b9ed-77084_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "P-1000", src: "https://www.lego.com/ko-kr/product/p-1000-77084" },
+  { d: "2027-01-01", cat: "lego", title: "레고 구아코의 타코", priceKrw: 29900, note: "한국 정가", where: "레고 공식몰 · 1/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt7f9462730ca95d44/bltc92e87a96d652f50-77088_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "구아코의 타코", src: "https://www.lego.com/ko-kr/product/guacos-tacos-77088" },
+  { d: "2027-01-08", cat: "gacha", title: "이치방쿠지 애니 「봇치 더 록!」 VOLUME 5", yen: 890, note: "일본 정가 · 1회 ¥890", where: "일본 편의점·서점 · 1/8 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10732/89da436e-a021-4efc-8d59-45042f856b62.webp", search: "애니 「봇치 더 록!」 VOLUME 5", src: "https://1kuji.com/products/bocchitherock5" },
+  { d: "2027-01-08", cat: "gacha", title: "이치방쿠지 쵸콧토 미니모니 ~즐거운 쿠지를 뽑는 거야!~", yen: 550, note: "일본 정가 · 1회 ¥550", where: "일본 편의점·서점 · 1/8 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10835/2adfcc41-b94f-4de1-a5a2-49a6bee775fb.webp", search: "쵸콧토 미니모니 ~즐거운 쿠지를 뽑는 거야!~", src: "https://1kuji.com/products/minimoni" },
+  { d: "2027-01-09", cat: "gacha", title: "이치방쿠지 나츠메 우인장 ~따끈따끈 겨울 한때~", yen: 760, note: "일본 정가 · 1회 ¥760", where: "일본 편의점·서점 · 1/9 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10775/36a5f594-618d-470a-91f8-0532e4730f5b.webp", search: "나츠메 우인장 ~따끈따끈 겨울 한때~", src: "https://1kuji.com/products/natsume49" },
+  { d: "2027-01-09", cat: "gacha", title: "이치방쿠지 홀로라이브 ~Fairy tale Style~", yen: 890, note: "일본 정가 · 1회 ¥890", where: "일본 편의점·서점 · 1/9 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10803/e4ecf0bc-361b-417f-8414-859c93287d76.webp", search: "홀로라이브 ~Fairy tale Style~", src: "https://1kuji.com/products/hololive-fs" },
+  { d: "2027-01-16", cat: "gacha", title: "이치방쿠지 기동전사 건담 SEED FREEDOM & FREEDOM ZERO", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 1/16 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10808/3ac1dcf2-7a56-4569-9d52-5d1d59d933b0.webp", search: "기동전사 건담 SEED FREEDOM & FREEDOM ZERO", src: "https://1kuji.com/products/gundam-seed" },
+  { d: "2027-01-16", cat: "gacha", title: "이치방쿠지 DEATH NOTE 2", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 1/16 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10809/75a25d02-a7e9-44f2-bb4b-424ea88f3c07.webp", search: "DEATH NOTE 2", src: "https://1kuji.com/products/deathnote2" },
+  { d: "2027-01-22", cat: "gacha", title: "이치방쿠지 울트라맨 시리즈 괴수초대전 vol.3", yen: 900, note: "일본 정가 · 1회 ¥900", where: "일본 편의점·서점 · 1/22 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10840/3ffd7ebf-4a25-441a-9e7d-3046501f0693.webp", search: "울트라맨 시리즈 괴수초대전 vol.3", src: "https://1kuji.com/products/ultra24" },
+  { d: "2027-01-29", cat: "gacha", title: "이치방쿠지 승리의 여신: NIKKE CHAPTER9", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 1/29 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10832/5d1e2a33-8044-4126-81fe-9d578141bba2.webp", search: "승리의 여신: NIKKE CHAPTER9", src: "https://1kuji.com/products/nikke9" },
+  { d: "2027-01-30", cat: "gacha", title: "이치방쿠지 도쿄 구울", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 1/30 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10818/ff179e44-71bc-4e4d-b477-8b47eb5314b8.gif", search: "도쿄 구울", src: "https://1kuji.com/products/tokyoghoul8" },
+  { d: "2027-02", cat: "figure", title: "30MM ARMORED CORE VI 슈나이더 나흐트라이어/40E 듀얼네이처", yen: 5280, note: "일본 정가 · ¥5,280", where: "일본 반다이 · 2월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7370.jpg", search: "ARMORED CORE VI 슈나이더 나흐트라이어/40E 듀얼네이처", src: "https://bandai-hobby.net/item/01_7370/" },
+  { d: "2027-02", cat: "figure", title: "30MM 옵션 파츠 세트 ARMORED CORE VI WEAPON SET 09", yen: 1925, note: "일본 정가 · ¥1,925", where: "일본 반다이 · 2월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7371.jpg", search: "옵션 파츠 세트 ARMORED CORE VI WEAPON SET 09", src: "https://bandai-hobby.net/item/01_7371/" },
+  { d: "2027-02", cat: "figure", title: "30MF 네크로스 메피스트", yen: 2750, note: "일본 정가 · ¥2,750", where: "일본 반다이 · 2월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7372.jpg", search: "네크로스 메피스트", src: "https://bandai-hobby.net/item/01_7372/" },
+  { d: "2027-02", cat: "gacha", title: "이치방쿠지 콜라보 컬렉션 meiji·모리나가·롯데", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10793/7a6c3927-47f0-41a5-a7dd-fba210761db1.webp", search: "콜라보 컬렉션 meiji·모리나가·롯데", src: "https://1kuji.com/products/chocolate" },
+  { d: "2027-02", cat: "gacha", title: "이치방쿠지 디즈니 스파클링크 스타즈", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10807/4cec6715-9231-4833-ad65-ea40242bccb6.webp", search: "디즈니 스파클링크 스타즈", src: "https://1kuji.com/products/disney_sparklink-stars" },
+  { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 시마네 스사노오 매직", yen: 550, note: "일본 정가 · 1회 ¥550", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10843/a7724544-0b06-4f34-81ea-2125608ff338.webp", search: "시마네 스사노오 매직", src: "https://1kuji.com/products/susanoo-m" },
+  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 케로로 중사☆ 케로로 소대 잔뜩입니다!", yen: 750, note: "일본 정가 · 1회 ¥750", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10844/b83ef78d-556d-4f41-a8a7-3a50ef4685c7.webp", search: "케로로 중사☆ 케로로 소대 잔뜩입니다!", src: "https://1kuji.com/products/keroro3" },
+  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 컬러풀 피치 School of Color", yen: 750, note: "일본 정가 · 1회 ¥750", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10852/a8cb24eb-165d-4951-80be-14f235d252db.webp", search: "컬러풀 피치 School of Color", src: "https://1kuji.com/products/colorful-peach5" },
+  { d: "2027-02-16", cat: "game", title: "로맨싱 사가 3 데스티니스 유나이티드 (Nintendo Switch 2)", note: "한국닌텐도 발매 확정 · Square Enix", where: "한국닌텐도 · 2/16 발매", tag: "한국", img: "https://images.ctfassets.net/sjvy5j5nlcjk/6CsqHSpvXuA7rOOLDANW3f/f2c00843834e45ba44314c330c743284/95879421-ef99-44b2-9589-815272d01f7f.jpg?w=400&fm=webp", search: "로맨싱 사가 3 데스티니스 유나이티드", src: "https://www.nintendo.com/kr/games/switch2/lineup" },
+  { d: "2027-02-27", cat: "card", title: "원피스 카드 부스터팩 「응답하라, 세계」【OP-19】", yen: 240, note: "일본 정가 · 1팩 ¥240", where: "일본 발매 · 2/27 · 한국판 일정 미발표", tag: "일본", img: "https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/11/02/oPSwPhu3lpoImOVy/img_item01.webp", search: "부스터팩 「응답하라, 세계」", src: "https://www.onepiece-cardgame.com/products/op19.html" },
+  { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 카와이소우니! ~welcome to KAWAISOUNI! HOTEL~", yen: 750, note: "일본 정가 · 1회 ¥750", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10805/50908200-a9e4-4d0b-b1a1-a855f3f25173.webp", search: "카와이소우니! ~welcome to KAWAISOUNI! HOTEL~", src: "https://1kuji.com/products/kawaisouni2" },
+  { d: "2027-03", cat: "figure", title: "30MS 토오사카 린", yen: 4620, note: "일본 정가 · ¥4,620", where: "일본 반다이 · 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7333.jpg", search: "토오사카 린", src: "https://bandai-hobby.net/item/01_7333/" },
+  { d: "2027-03", cat: "figure", title: "30MM 1/144 eEXM-40 이그라이트(고기동형)", yen: 2090, note: "일본 정가 · ¥2,090", where: "일본 반다이 · 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7386.jpg", search: "1/144 eEXM-40 이그라이트(고기동형)", src: "https://bandai-hobby.net/item/01_7386/" },
+  { d: "2027-03", cat: "figure", title: "30MF 몬스터헌터 와일즈 아르슈벨트 장비 -슈발카 시리즈-", yen: 4950, note: "일본 정가 · ¥4,950", where: "일본 반다이 · 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7388.jpg", search: "몬스터헌터 와일즈 아르슈벨트 장비 -슈발카 시리즈-", src: "https://bandai-hobby.net/item/01_7388/" },
+  { d: "2027-03", cat: "figure", title: "30MF 몬스터헌터 와일즈 리오레우스 장비 -레우스 시리즈-", yen: 4950, note: "일본 정가 · ¥4,950", where: "일본 반다이 · 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7389.jpg", search: "몬스터헌터 와일즈 리오레우스 장비 -레우스 시리즈-", src: "https://bandai-hobby.net/item/01_7389/" },
+  { d: "2027-03", cat: "figure", title: "30MS 아오자키 아오코", yen: 5060, note: "일본 정가 · ¥5,060", where: "일본 반다이 · 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7391.jpg", search: "아오자키 아오코", src: "https://bandai-hobby.net/item/01_7391/" },
+  { d: "2027-03", cat: "figure", title: "포켓몬 플라모 컬렉션 퀵!! 30 하크류", yen: 858, note: "일본 정가 · ¥858", where: "일본 반다이 · 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7395.jpg", search: "플라모 컬렉션 퀵!! 30 하크류", src: "https://bandai-hobby.net/item/01_7395/" },
+  { d: "2027-03", cat: "figure", title: "포켓몬 플라모 컬렉션 64 셀렉트 시리즈 메가카이리유", yen: 3080, note: "일본 정가 · ¥3,080", where: "일본 반다이 · 3월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7396.jpg", search: "플라모 컬렉션 64 셀렉트 시리즈 메가카이리유", src: "https://bandai-hobby.net/item/01_7396/" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Ferrari SF-26 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt8b67f593f57bf045/bltcda16d3b3a82f5f4-77267_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Ferrari SF-26 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/ferrari-sf-26-f1-race-car-77267" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Oracle Red Bull Racing RB22 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt0da1aecf79651987/bltf2cb3dd3e72e5ae5-77268_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Oracle Red Bull Racing RB22 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/oracle-red-bull-racing-rb22-f1-race-car-77268" },
+  { d: "2027-03-01", cat: "lego", title: "레고 McLaren Mastercard MCL40 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt1bc30439c1548f7d/blt92f4b4fe8c3ee069-77269_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "McLaren Mastercard MCL40 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/mclaren-mastercard-mcl40-f1-race-car-77269" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Mercedes-AMG PETRONAS W17 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/bltdb3b15754cf3a268/blt9e006e42ccede3f9-77270_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Mercedes-AMG PETRONAS W17 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/mercedes-amg-petronas-w17-f1-race-car-77270" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Aston Martin Aramco AMR26 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt97a1d7ce97253afb/blt4fa5acfb1079b105-77271_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Aston Martin Aramco AMR26 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/aston-martin-aramco-amr26-f1-race-car-77271" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Atlassian Williams FW48 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt51bcbe42433dc8a8/blt7b83e899a91ad2bb-77272_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Atlassian Williams FW48 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/atlassian-williams-fw48-f1-race-car-77272" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Visa Cash App RB VCARB 03 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/bltdc90ea18841043d2/bltce17bad337221a0d-77273_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Visa Cash App RB VCARB 03 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/visa-cash-app-rb-vcarb-03-f1-race-car-77273" },
+  { d: "2027-03-01", cat: "lego", title: "레고 BWT Alpine A526 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt987bdad6dd56206b/blt324bf6e78b800caf-77274_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "BWT Alpine A526 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/bwt-alpine-a526-f1-race-car-77274" },
+  { d: "2027-03-01", cat: "lego", title: "레고 TGR Haas VF-26 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt4ed54c9b906beead/blt0b2813e9e44b5a45-77275_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "TGR Haas VF-26 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/tgr-haas-vf-26-f1-race-car-77275" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Audi Revolut F1® Team R26 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt9264aee3f444c7e6/bltcfc07c15787fceef-77276_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Audi Revolut F1® Team R26 레이스 카", src: "https://www.lego.com/ko-kr/product/audi-revolut-r26-f1-race-car-77276" },
+  { d: "2027-03-01", cat: "lego", title: "레고 Cadillac MAC-26 F1® 레이스 카", priceKrw: 43900, note: "한국 정가", where: "레고 공식몰 · 3/1 출고 예정", tag: "한국", img: "https://www.lego.com/cdn/cs/set/assets/blt7d07c3f526811ec6/bltc81f4a50472c18ab-77277_Prod_en-gb.png?fit=bounds&format=jpg&quality=80&width=800&height=800&dpr=1", search: "Cadillac MAC-26 F1® 레이스 카", src: "https://www.lego.com/ko-kr/product/cadillac-mac-26-f1-race-car-77277" },
+  { d: "2027-03-04", cat: "game", title: "이터널 아니마 (Nintendo Switch 2)", note: "한국닌텐도 발매 확정 · Marvelous Inc.", where: "한국닌텐도 · 3/4 발매", tag: "한국", img: "https://images.ctfassets.net/sjvy5j5nlcjk/7cNCFHAQCObi65I8JdfWBX/6e76be109259e9c4f90f58fb4a090c4a/1.jpg?w=400&fm=webp", search: "이터널 아니마", src: "https://www.nintendo.com/kr/games/switch2/lineup" },
+  { d: "2027-03-05", cat: "gacha", title: "이치방쿠지 코비토즈칸 vol.2", yen: 730, note: "일본 정가 · 1회 ¥730", where: "일본 편의점·서점 · 3/5 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10821/c9cdd8da-bb76-4f17-975f-4dcd6d94a7ca.webp", search: "코비토즈칸 vol.2", src: "https://1kuji.com/products/kobitos2" },
+  { d: "2027-03-06", cat: "gacha", title: "이치방쿠지 아이카츠! 시리즈 ~모두 빛나는 아이돌 활동!~", yen: 750, note: "일본 정가 · 1회 ¥750", where: "일본 편의점·서점 · 3/6 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10836/5e09f5d1-271b-45b2-bd14-7792a524b1b4.webp", search: "아이카츠! 시리즈 ~모두 빛나는 아이돌 활동!~", src: "https://1kuji.com/products/aikatsu9" },
+  { d: "2027-03-12", cat: "gacha", title: "이치방쿠지 원펀맨 -히어로 협회 vs 괴인 협회-", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 3/12 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10855/39a2dd7c-7476-480d-9f35-f73ed733a726.webp", search: "원펀맨 -히어로 협회 vs 괴인 협회-", src: "https://1kuji.com/products/onepunchman5" },
+  { d: "2027-03-13", cat: "gacha", title: "이치방쿠지 드래곤볼 DRAGONBALL SNAP COLLECTION 3", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 3/13 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10842/26315b4f-9ff9-415a-be45-1650d651d0ac.webp", search: "드래곤볼 DRAGONBALL SNAP COLLECTION 3", src: "https://1kuji.com/products/db_sc3" },
+  { d: "2027-03-13", cat: "gacha", title: "이치방쿠지 CANDY TUNE ~이치방쿠지, 뽑아볼래?~", yen: 700, note: "일본 정가 · 1회 ¥700", where: "일본 편의점·서점 · 3/13 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10863/7e06e101-3834-44f0-a1fc-ed9d0234ebf3.webp", search: "CANDY TUNE ~이치방쿠지, 뽑아볼래?~", src: "https://1kuji.com/products/candytune" },
+  { d: "2027-03-20", cat: "gacha", title: "이치방쿠지 도카이온에어 4회째", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 3/20 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10792/f8a900db-76fe-4c87-98e1-91190e1e6113.webp", search: "도카이온에어 4회째", src: "https://1kuji.com/products/tokai_onair4" },
+  { d: "2027-03-20", cat: "gacha", title: "이치방쿠지 디즈니 트위스티드 원더랜드 더 애니메이션", yen: 781, note: "일본 정가 · 1회 ¥781", where: "일본 편의점·서점 · 3/20 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10861/a6640285-56d9-4c69-a1d4-e831c1f8b0c7.webp", search: "디즈니 트위스티드 원더랜드 더 애니메이션", src: "https://1kuji.com/products/disney_tw9" },
+  { d: "2027-03-25", cat: "game", title: "Super Battle Golf (Nintendo Switch 2)", note: "한국닌텐도 발매 확정 · Oro Interactive", where: "한국닌텐도 · 3/25 발매", tag: "한국", img: "https://images.ctfassets.net/sjvy5j5nlcjk/5IXKrIaAnMjTcSqPXv5uZo/3ec284edb810507a682f3865fc3f1e20/09_1.jpg?w=400&fm=webp", search: "Super Battle Golf", src: "https://www.nintendo.com/kr/games/switch2/lineup" },
+  { d: "2027-04", cat: "figure", title: "30MM 1/144 bEXM-C33S 볼파노바 커스텀(고기동형)", yen: 2310, note: "일본 정가 · ¥2,310", where: "일본 반다이 · 4월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7470.jpg", search: "1/144 bEXM-C33S 볼파노바 커스텀(고기동형)", src: "https://bandai-hobby.net/item/01_7470/" },
+  { d: "2027-04", cat: "figure", title: "30MM 1/144 bEXM-40 노바르브(고기동형)", yen: 2090, note: "일본 정가 · ¥2,090", where: "일본 반다이 · 4월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7471.jpg", search: "1/144 bEXM-40 노바르브(고기동형)", src: "https://bandai-hobby.net/item/01_7471/" },
+  { d: "2027-04", cat: "figure", title: "30MF 듀로 와이번 오리진", yen: 2750, note: "일본 정가 · ¥2,750", where: "일본 반다이 · 4월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7472.jpg", search: "듀로 와이번 오리진", src: "https://bandai-hobby.net/item/01_7472/" },
+  { d: "2027-04", cat: "figure", title: "30MS SIS-R00 리페리라[컬러B]", yen: 3300, note: "일본 정가 · ¥3,300", where: "일본 반다이 · 4월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7474.jpg", search: "SIS-R00 리페리라[컬러B]", src: "https://bandai-hobby.net/item/01_7474/" },
+  { d: "2027-04", cat: "figure", title: "포켓몬 플라모 컬렉션 퀵!! 31 모부기", yen: 858, note: "일본 정가 · ¥858", where: "일본 반다이 · 4월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7476.jpg", search: "플라모 컬렉션 퀵!! 31 모부기", src: "https://bandai-hobby.net/item/01_7476/" },
+  { d: "2027-04", cat: "gacha", title: "이치방쿠지 유유백서 마계통일 토너먼트 편", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 4월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10882/333de44f-370c-4692-a022-8fae8ff50a21.webp", search: "유유백서 마계통일 토너먼트 편", src: "https://1kuji.com/products/yuhaku5" },
+  { d: "2027-04", cat: "gacha", title: "이치방쿠지 치이카와 ~모두 놀이공원~", yen: 795, note: "일본 정가 · 1회 ¥795", where: "일본 편의점·서점 · 4월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10824/217eb7ac-271d-4a8c-a76b-57446b69f720.webp", search: "치이카와 ~모두 놀이공원~", src: "https://1kuji.com/products/chiikawa5" },
+  { d: "2027-04", cat: "gacha", title: "이치방쿠지 ONE PIECE -엘바프 편- GIANT BOOST!!!", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 4월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10853/2c5c69f0-74ae-4b15-a4c5-3b27079b5050.webp", search: "ONE PIECE -엘바프 편- GIANT BOOST!!!", src: "https://1kuji.com/products/onep108" },
+  { d: "2027-04", cat: "gacha", title: "이치방쿠지 클로드 모네", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 4월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10859/4a43246f-e185-43f3-99b2-f3427908147e.webp", search: "클로드 모네", src: "https://1kuji.com/products/Claude-Monet" },
+  { d: "2027-04-01", cat: "gacha", title: "이치방쿠지 근육맨 최강의 콤비 편", yen: 900, note: "일본 정가 · 1회 ¥900", where: "일본 편의점·서점 · 4/1 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10849/aaf5ade6-38ae-4e2f-a4d3-fca2ba4e71af.webp", search: "근육맨 최강의 콤비 편", src: "https://1kuji.com/products/kinniku4" },
+  { d: "2027-04-03", cat: "gacha", title: "이치방쿠지 도검난무 ONLINE ~경장 컬렉션~", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 4/3 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10831/4eb64b4b-2a73-43b6-89fe-d909e62b56dc.webp", search: "도검난무 ONLINE ~경장 컬렉션~", src: "https://1kuji.com/products/touken2" },
+  { d: "2027-04-03", cat: "gacha", title: "이치방쿠지 세인트 세이야 40th ANNIVERSARY", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 4/3 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10871/8fbda638-af51-4162-adee-177d458e0532.webp", search: "세인트 세이야 40th ANNIVERSARY", src: "https://1kuji.com/products/saintseiya3" },
+  { d: "2027-04-10", cat: "gacha", title: "이치방쿠지 햄스터 하무타로 모두 함께 수다 타임", yen: 700, note: "일본 정가 · 1회 ¥700", where: "일본 편의점·서점 · 4/10 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10758/5a03ad50-8b0c-4736-a90c-15792126e467.webp", search: "햄스터 하무타로 모두 함께 수다 타임", src: "https://1kuji.com/products/hamutaro4" },
+  { d: "2027-04-10", cat: "gacha", title: "이치방쿠지 FRUITS ZIPPER ~ちょめでた♡5th ANNIVERSARY~", yen: 750, note: "일본 정가 · 1회 ¥750", where: "일본 편의점·서점 · 4/10 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10870/871730ca-d0a9-4942-b1ba-bfcf04ba7a05.webp", search: "FRUITS ZIPPER ~ちょめでた♡5th ANNIVERSARY~", src: "https://1kuji.com/products/fruitszipper2" },
+  { d: "2027-04-10", cat: "gacha", title: "이치방코프레 Lil ala mode ~Black Ribbon Collection~", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 4/10 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10796/235c6dbd-d73b-4cd4-9b7a-70bb02fff031.webp", search: "Lil ala mode ~Black Ribbon Collection~", src: "https://1kuji.com/products/lilalamode2" },
+  { d: "2027-04-24", cat: "card", title: "원피스 카드 프리미엄 엑스트라 부스터 「꿈의 한 장」【PEB-01】", yen: 440, note: "일본 정가 · 1팩 ¥440", where: "일본 발매 · 4/24 · 한국판 일정 미발표", tag: "일본", img: "https://www.onepiece-cardgame.com/onepiececg/bccard/jp/products/2026/11/02/oPSwPhu3lpoImOVy/img_item01.webp", search: "프리미엄 엑스트라 부스터 「꿈의 한 장」", src: "https://www.onepiece-cardgame.com/products/peb01.html" },
+  { d: "2027-04-24", cat: "gacha", title: "이치방쿠지 초 카구야 히메!", yen: 870, note: "일본 정가 · 1회 ¥870", where: "일본 편의점·서점 · 4/24 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10868/18e4814c-f522-4a66-aede-908880eee2a7.webp", search: "초 카구야 히메!", src: "https://1kuji.com/products/cho-kaguyahime2" },
+  { d: "2027-04-24", cat: "gacha", title: "이치방쿠지 프리큐어 ~Dazzling Hearts~", yen: 730, note: "일본 정가 · 1회 ¥730", where: "일본 편의점·서점 · 4/24 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10875/5ec8d5a1-ad9c-4b38-8c87-e7a986713d1c.webp", search: "프리큐어 ~Dazzling Hearts~", src: "https://1kuji.com/products/precure6" },
+  { d: "2027-05", cat: "figure", title: "HG 그룬가스트", yen: 8250, note: "일본 정가 · ¥8,250", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7483.jpg", search: "그룬가스트", src: "https://bandai-hobby.net/item/01_7483/" },
+  { d: "2027-05", cat: "figure", title: "HG 1/100 VF-1J 발키리(이치죠 히카루 기)", yen: 4950, note: "일본 정가 · ¥4,950", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7488.jpg", search: "1/100 VF-1J 발키리(이치죠 히카루 기)", src: "https://bandai-hobby.net/item/01_7488/" },
+  { d: "2027-05", cat: "figure", title: "HG 1/100 VF-1J 발키리(이치죠 히카루 기) 디럭스 세트", yen: 7700, note: "일본 정가 · ¥7,700", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7490.jpg", search: "1/100 VF-1J 발키리(이치죠 히카루 기) 디럭스 세트", src: "https://bandai-hobby.net/item/01_7490/" },
+  { d: "2027-05", cat: "figure", title: "30MM 1/144 EXM-Σ4 바스키로트(이미테이션)", yen: 1870, note: "일본 정가 · ¥1,870", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7491.jpg", search: "1/144 EXM-Σ4 바스키로트(이미테이션)", src: "https://bandai-hobby.net/item/01_7491/" },
+  { d: "2027-05", cat: "figure", title: "30MF 엘리먼트 콜러", yen: 2420, note: "일본 정가 · ¥2,420", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7493.jpg", search: "엘리먼트 콜러", src: "https://bandai-hobby.net/item/01_7493/" },
+  { d: "2027-05", cat: "figure", title: "30MS SIS-Sc84w 데네비네=바르치(알레그로 폼)", yen: 3850, note: "일본 정가 · ¥3,850", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7494.jpg", search: "SIS-Sc84w 데네비네=바르치(알레그로 폼)", src: "https://bandai-hobby.net/item/01_7494/" },
+  { d: "2027-05", cat: "figure", title: "30MS 옵션 파츠 세트 30(기가ント 유닛 α)", yen: 2200, note: "일본 정가 · ¥2,200", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7496.jpg", search: "옵션 파츠 세트 30(기가ント 유닛 α)", src: "https://bandai-hobby.net/item/01_7496/" },
+  { d: "2027-05", cat: "figure", title: "30MF 철화의 마랑", yen: 2530, note: "일본 정가 · ¥2,530", where: "일본 반다이 · 5월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7509.jpg", search: "철화의 마랑", src: "https://bandai-hobby.net/item/01_7509/" },
+  { d: "2027-05", cat: "gacha", title: "이치방쿠지 드래곤볼 DRAGON OMNIBUS ~결전의 땅으로~", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 5월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10883/680f6d84-7951-4d1d-bad4-ae5550ce9fc8.webp", search: "드래곤볼 DRAGON OMNIBUS ~결전의 땅으로~", src: "https://1kuji.com/products/db_do2" },
+  { d: "2027-05-01", cat: "gacha", title: "이치방쿠지 죠죠의 기묘한 모험 황금의 바람 -STAND RUSH!-", yen: 850, note: "일본 정가 · 1회 ¥850", where: "일본 편의점·서점 · 5/1 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10881/c270b57d-7c49-4428-9db7-647535432dd4.webp", search: "죠죠의 기묘한 모험 황금의 바람 -STAND RUSH!-", src: "https://1kuji.com/products/jojo_27" },
+  { d: "2027-05-15", cat: "gacha", title: "이치방쿠지 다마고치 (가칭)", yen: 781, note: "일본 정가 · 1회 ¥781", where: "일본 편의점·서점 · 5/15 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10874/aae0a2b8-bf1f-4310-a4c0-f9f7f580edc9.webp", search: "다마고치 (가칭)", src: "https://1kuji.com/products/tamagotchi7" },
+  { d: "2027-05-15", cat: "gacha", title: "이치방쿠지 짱구는 못말려 카스카베의 친구 대집합이야!", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 5/15 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10880/9441f92e-cdab-4cbe-aaf1-05c88f884a17.webp", search: "짱구는 못말려 카스카베의 친구 대집합이야!", src: "https://1kuji.com/products/shinchan14" },
+  { d: "2027-05-31", cat: "gacha", title: "이치방쿠지 진격의 거인 ~습격~", yen: 890, note: "일본 정가 · 1회 ¥890", where: "일본 편의점·서점 · 5/31 발매", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10892/22c3ccb7-f497-4c8e-8cf8-ee46286bd30f.webp", search: "진격의 거인 ~습격~", src: "https://1kuji.com/products/shingeki17" },
+  { d: "2027-06", cat: "figure", title: "30MM 1/144 eEXM-30 에스포짓 δ(엘리트 커스텀)", yen: 2420, note: "일본 정가 · ¥2,420", where: "일본 반다이 · 6월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7504.jpg", search: "1/144 eEXM-30 에스포짓 δ(엘리트 커스텀)", src: "https://bandai-hobby.net/item/01_7504/" },
+  { d: "2027-06", cat: "figure", title: "30MM ARMORED CORE VI 발람 인더스트리 BD-012 멜랜더 C3 헤드브링거", yen: 4950, note: "일본 정가 · ¥4,950", where: "일본 반다이 · 6월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7506.jpg", search: "ARMORED CORE VI 발람 인더스트리 BD-012 멜랜더 C3 헤드브링거", src: "https://bandai-hobby.net/item/01_7506/" },
+  { d: "2027-06", cat: "figure", title: "30MF 클래스업 아머(엘리먼트 서머너)", yen: 1320, note: "일본 정가 · ¥1,320", where: "일본 반다이 · 6월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7507.jpg", search: "클래스업 아머(엘리먼트 서머너)", src: "https://bandai-hobby.net/item/01_7507/" },
+  { d: "2027-06", cat: "figure", title: "30MS 이카루가 루카", yen: 4180, note: "일본 정가 · ¥4,180", where: "일본 반다이 · 6월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7510.jpg", search: "이카루가 루카", src: "https://bandai-hobby.net/item/01_7510/" },
+  { d: "2027-06", cat: "figure", title: "포켓몬 플라모 컬렉션 65 셀렉트 시리즈 펄기아", yen: 2970, note: "일본 정가 · ¥2,970", where: "일본 반다이 · 6월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7513.jpg", search: "플라모 컬렉션 65 셀렉트 시리즈 펄기아", src: "https://bandai-hobby.net/item/01_7513/" },
+  { d: "2027-06", cat: "figure", title: "GUNDAM ASSEMBLE 확장팩 10 [EX10] 기동전사 Z건담", yen: 4400, note: "일본 정가 · ¥4,400", where: "일본 반다이 · 6월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7526.jpg", search: "ASSEMBLE 확장팩 10 [EX10] 기동전사 Z건담", src: "https://bandai-hobby.net/item/01_7526/" },
+  { d: "2027-06", cat: "figure", title: "GUNDAM ASSEMBLE 지형팩 01 [TE01] 암석 지대", yen: 6600, note: "일본 정가 · ¥6,600", where: "일본 반다이 · 6월 발매(일자 미정)", tag: "일본", img: "img/cal/cal-01-7528.jpg", search: "ASSEMBLE 지형팩 01 [TE01] 암석 지대", src: "https://bandai-hobby.net/item/01_7528/" },
+  { d: "2027-06", cat: "gacha", title: "이치방쿠지 에반게리온 신극장판: Q", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 6월 발매(일자 미정)", tag: "일본", img: "https://assets.1kuji.com/uploads/product/image/10877/5f991196-4c3b-42f9-88b3-4ca352b2aea9.webp", search: "에반게리온 신극장판: Q", src: "https://1kuji.com/products/eva21" }
 ];
 
 // 캘린더의 '오늘'은 항상 한국 시간(KST) 기준입니다.
@@ -10691,9 +10919,57 @@ window.kdCalThumbFail = function (img) {
 };
 function kdCalThumb(it) {
   if (it.img) {
-    return `<span class="kdc-thumb"><img src="${esc(it.img)}" alt="" data-cat="${esc(it.cat || "")}" loading="lazy" referrerpolicy="no-referrer" onerror="kdCalThumbFail(this)"></span>`;
+    return `<span class="kdc-thumb"><img src="${esc(it.img)}" alt="" data-cat="${esc(it.cat || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdCalThumbFail(this)"></span>`;
   }
   return `<span class="kdc-thumb ph">${kdCalPhSvg(it.cat)}</span>`;
+}
+// 캘린더 카드에서 국내 쇼핑 검색이 확실한 '시리즈 키워드'만 돌려줍니다.
+// 일본 한정 쿠지·가챠처럼 국내에서 엉뚱한 상품이 뜨는 항목은 null(클릭 이동 없음).
+function kdCalSeriesQuery(it) {
+  var t = String((it && it.title) || "");
+  var cat = it && it.cat;
+  function has(re) { return re.test(t); }
+  if (cat === "lego" || /^레고/.test(t)) {
+    if (has(/스타워즈|스톰트루퍼|다스베이더|새로운 희망|아카데미/)) return "레고 스타워즈";
+    if (has(/테크닉/)) return "레고 테크닉";
+    if (has(/마블|어벤져스|스파이더맨|아이언맨|닥터 스트레인지|왓 이프/)) return "레고 마블";
+    if (has(/배트맨|조커|아캄|수퍼맨|슈퍼맨/)) return "레고 배트맨";
+    if (has(/닌자고|로이드|라스\b/)) return "레고 닌자고";
+    if (has(/마리오|루이지|요시|쿠파/)) return "레고 슈퍼마리오";
+    if (has(/해리|드레이코|해그리드|호그와트/)) return "레고 해리포터";
+    if (has(/반지의 제왕/)) return "레고 반지의 제왕";
+    if (has(/프렌즈|하트레이크|우정 파티/)) return "레고 프렌즈";
+    if (has(/F1|레이스 카|Ferrari|McLaren|Red Bull|Mercedes|Aston|Williams|Alpine|Haas|Audi|Cadillac/)) return "레고 스피드 챔피언";
+    if (has(/꽃|난초|부케|정원/)) return "레고 꽃";
+    if (has(/미니피겨|피겨/)) return "레고 미니피규어";
+    if (has(/월아트|포스터|로고/)) return "레고 아트";
+    return "레고";
+  }
+  if (cat === "game") {
+    var g = t.replace(/\s*\(Nintendo Switch 2\)\s*/gi, "").replace(/\s+/g, " ").trim();
+    return g ? g + " 스위치" : null;
+  }
+  if (cat === "card") {
+    if (/포켓몬/.test(t)) return "포켓몬 카드";
+    if (/원피스/.test(t)) return "원피스 카드";
+    if (/유희왕/.test(t)) return "유희왕 카드";
+    return null;
+  }
+  if (cat === "figure") {
+    if (/포켓몬 플라모/.test(t)) return "포켓몬 프라모델";
+    if (/HG|MG|RG|PG|MGEX|MGSD|FULL MECHANICS|30M[PMSF]|GUNDAM ASSEMBLE|건담|건프라/.test(t)) return "건프라";
+    return t.replace(/\s*\([^)]*\)\s*$/, "").trim() || null;
+  }
+  if (cat === "gacha") {
+    if (/치이카와/.test(t)) return "치이카와 인형";
+    if (/산리오|마이멜로디|쿠로미/.test(t)) return "산리오 키링";
+    if (/실바니안/.test(t)) return "실바니안 패밀리";
+    if (/포켓몬/.test(t)) return "포켓몬 봉제인형";
+    if (/짱구/.test(t)) return "짱구 굿즈";
+    if (/디즈니|미키|프린세스/.test(t)) return "디즈니 굿즈";
+    return null;   // 일본 한정 쿠지·가챠: 국내 검색 시 엉뚱한 상품 위험 → 이동 없음
+  }
+  return null;
 }
 function kdCalCardHtml(it) {
   var st = kdCalStatus(it.d);
@@ -10707,7 +10983,8 @@ function kdCalCardHtml(it) {
   for (var i = 0; i < KD_CAL_CATS.length; i++) if (KD_CAL_CATS[i].id === it.cat) cat = KD_CAL_CATS[i];
   var dateMain = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
   var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "발매일 미정";
-  return `<article class="kdc${urgent ? " kdc-urgent" : ""}${past ? " kdc-past" : ""}" data-cal-id="${esc(it.search || it.title)}">` +
+  var q = kdCalSeriesQuery(it);
+  return `<article class="kdc${urgent ? " kdc-urgent" : ""}${past ? " kdc-past" : ""}${q ? " kdc-go-on" : ""}" data-cal-id="${esc(it.search || it.title)}"${q ? ` data-cal-q="${esc(q)}" role="button" tabindex="0"` : ""}>` +
     `<div class="kdc-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span><em class="kdc-dday ${dd.cls}">${esc(ddText)}</em></div>` +
     `<div class="kdc-main">` +
       `<div class="kdc-tags"><span class="kdc-status ${st.cls}">${st.text}</span>` +
@@ -10716,8 +10993,61 @@ function kdCalCardHtml(it) {
       `</div>` +
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
       `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(it.note || "")}</span></div>` +
-      `<div class="kdc-meta">${esc(it.where || "")}</div>` +
+      `<div class="kdc-meta">${esc(it.where || "")}${q ? `<span class="kdc-go">시리즈 최저가 보기 →</span>` : ""}</div>` +
     `</div>` + kdCalThumb(it) + `</article>`;
+}
+// 캘린더 인피드 AD — 캘린더 카드와 같은 모양(날짜 칸 대신 AD 뱃지 + 오른쪽 썸네일).
+function kdCalAdCardHtml(ad) {
+  if (!ad) return "";
+  var now = Number(ad.now) || 0, orig = Number(ad.orig) || 0;
+  var pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
+  var thumb = ad.thumb
+    ? `<span class="kdc-thumb"><img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdCalThumbFail(this)" data-cat=""></span>`
+    : `<span class="kdc-thumb ph">${kdCalPhSvg("gacha")}</span>`;
+  return `<a class="kdc kdc-ad" href="${esc(ad.url)}" target="_blank" rel="noopener sponsored" aria-label="광고">` +
+    `<div class="kdc-date"><b class="kdc-ad-b">AD</b><span>광고</span></div>` +
+    `<div class="kdc-main">` +
+      `<div class="kdc-tags"><span class="kdc-ad-pill">AD</span><span class="kdc-cat">제휴 상품</span></div>` +
+      `<h3 class="kdc-title">${esc(ad.title)}</h3>` +
+      `<div class="kdc-price"><b>${fmt(now)}</b>${orig > now ? `<span class="kdc-ad-orig">${fmt(orig)}</span>` : ""}${pct > 0 ? `<span class="kdc-ad-pct">${pct}%</span>` : ""}</div>` +
+      `<div class="kdc-meta">최저가 보기 →</div>` +
+    `</div>` + thumb + `</a>`;
+}
+function kdCalAdPool() {
+  var pool = [];
+  try {
+    var fem = !!(window.kdFemaleMode && window.kdFemaleMode());
+    if (fem && typeof FEM_HOT_AFFILIATE !== "undefined" && FEM_HOT_AFFILIATE.length) {
+      FEM_HOT_AFFILIATE.forEach(function (x) {
+        pool.push({ key: "cal-" + x.id, title: x.title, now: x.now, orig: x.orig, thumb: x.thumb, url: x.link });
+      });
+    }
+    if (typeof adCandidates === "function") {
+      var buckets = adCandidates([], { cat: "all", sub: "전체", sub3: "전체", pool: [] });
+      buckets.forEach(function (b) {
+        b.forEach(function (c) {
+          var dup = false;
+          for (var i = 0; i < pool.length; i++) if (pool[i].key === c.key) { dup = true; break; }
+          if (!dup && c.url) pool.push(c);
+        });
+      });
+    }
+  } catch (e) {}
+  return pool;
+}
+function kdCalAds(n) {
+  var pool = kdCalAdPool();
+  if (!pool.length || n < 1) return [];
+  var out = [], bag = shuffledCopy(pool), guard = 0;
+  while (out.length < n && guard < n * 6 + 40) {
+    guard += 1;
+    if (!bag.length) bag = shuffledCopy(pool);
+    var next = bag.shift();
+    if (!next) break;
+    if (pool.length > 1 && out.length && next.key === out[out.length - 1].key) { bag.push(next); continue; }
+    out.push(next);
+  }
+  return out;
 }
 function kdCalRenderCats() {
   var host = document.getElementById("kdCalCats");
@@ -10731,6 +11061,49 @@ function kdCalRenderCats() {
   host.innerHTML = cats.map(function (c) {
     return `<button type="button" class="kdcal-f${c.id === cur ? " on" : ""}" data-calcat="${c.id}">${esc(c.label)}</button>`;
   }).join("");
+}
+// 220건 넘는 일정을 한 번에 DOM에 그리면 모바일에서 버벅거리므로,
+// 처음엔 40건만 그리고 '더 보기'로 60건씩 이어 붙입니다.
+var KD_CAL_PAGE = 40;
+var KD_CAL_STEP = 60;
+function kdCalAppendHtml(host, html) {
+  if (!html) return;
+  var tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  var frag = document.createDocumentFragment();
+  while (tmp.firstChild) frag.appendChild(tmp.firstChild);
+  host.appendChild(frag);
+}
+function kdCalPaint(reset) {
+  var host = document.getElementById("kdCalList");
+  if (!host) return;
+  var parts = window.__kdCalParts || [];
+  var more = document.getElementById("kdCalMore");
+  if (!parts.length) {
+    host.innerHTML = `<div class="empty-box" style="padding:28px 0;text-align:center;">해당 카테고리의 발매 일정이 없습니다.</div>`;
+    if (more) more.parentNode.style.display = "none";
+    return;
+  }
+  var start = reset ? 0 : (window.__kdCalPartShown || 0);
+  var shownCards = reset ? 0 : (window.__kdCalCardShown || 0);
+  var allowed = reset ? KD_CAL_PAGE : shownCards + KD_CAL_STEP;
+  var html = [], i = start;
+  for (; i < parts.length; i++) {
+    var p = parts[i];
+    if (p.card && shownCards >= allowed) break;
+    html.push(p.h);
+    if (p.card) shownCards += 1;
+  }
+  window.__kdCalPartShown = i;
+  window.__kdCalCardShown = shownCards;
+  var chunk = html.join("");
+  if (reset) host.innerHTML = chunk;
+  else kdCalAppendHtml(host, chunk);
+  if (more) {
+    var left = (window.__kdCalTotalCards || 0) - shownCards;
+    more.parentNode.style.display = left > 0 ? "block" : "none";
+    more.textContent = "발매 일정 더 보기 (" + left + "건)";
+  }
 }
 function kdCalRender() {
   var host = document.getElementById("kdCalList");
@@ -10748,7 +11121,6 @@ function kdCalRender() {
     var months = upcoming.map(function (x) { return String(x.d || "").slice(0, 7); }).filter(Boolean).sort();
     if (months.length) rangeEl.textContent = kdCalMonthLabel(months[0] + "-01") + " ~ " + kdCalMonthLabel(months[months.length - 1] + "-01");
   }
-  var groups = [];
   function keyOf(it) {
     var p = kdCalParse(it.d);
     return p ? p.y + "-" + ("0" + p.m).slice(-2) : "";
@@ -10777,18 +11149,53 @@ function kdCalRender() {
   var all = rows.slice().sort(sortRows);
   var monthKeys = [];
   all.forEach(function (it) { var k = keyOf(it); if (monthKeys.indexOf(k) < 0) monthKeys.push(k); });
-  monthKeys.sort().forEach(function (k) {
-    groups.push({ label: kdCalMonthLabel(k + "-01"), sub: "", rows: all.filter(function (it) { return keyOf(it) === k; }) });
+  monthKeys.sort();
+  // 7건마다 1칸씩 인피드 AD — 필터를 바꿔도 끊기지 않고 끝까지 이어집니다.
+  var adSlots = Math.floor(all.length / 7);
+  var ads = kdCalAds(adSlots);
+  var parts = [], cardIdx = 0, adIdx = 0;
+  monthKeys.forEach(function (k) {
+    var groupRows = all.filter(function (it) { return keyOf(it) === k; });
+    parts.push({ h: `<div class="kdcal-mhead"><b>${esc(kdCalMonthLabel(k + "-01"))}</b><span>${groupRows.length}건</span></div>` });
+    groupRows.forEach(function (it) {
+      parts.push({ h: kdCalCardHtml(it), card: true });
+      cardIdx += 1;
+      if (cardIdx % 7 === 0 && ads[adIdx]) {
+        parts.push({ h: kdCalAdCardHtml(ads[adIdx]), ad: true });
+        adIdx += 1;
+      }
+    });
   });
-  if (!groups.length) {
-    host.innerHTML = `<div class="empty-box" style="padding:28px 0;text-align:center;">해당 카테고리의 발매 일정이 없습니다.</div>`;
-    return;
-  }
-  host.innerHTML = groups.map(function (g) {
-    return `<div class="kdcal-mhead"><b>${esc(g.label)}</b><span>${g.sub ? esc(g.sub) + " · " : ""}${g.rows.length}건</span></div>` +
-      g.rows.map(kdCalCardHtml).join("");
-  }).join("");
+  window.__kdCalParts = parts;
+  window.__kdCalTotalCards = cardIdx;
+  kdCalPaint(true);
 }
+// 카드(시리즈 최저가 링크가 있는 카드) 클릭 → 국내 최저가 검색으로 이동
+(function () {
+  function pick(target) {
+    if (!target || !target.closest) return;
+    if (target.closest(".kdc-ad")) return;
+    var card = target.closest(".kdc[data-cal-q]");
+    if (!card) return;
+    var q = card.getAttribute("data-cal-q");
+    if (q && window.kdCalSearch) window.kdCalSearch(q);
+  }
+  document.addEventListener("click", function (e) {
+    if (!document.getElementById("kdCal")) return;
+    pick(e.target);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target && e.target.classList && e.target.classList.contains("kdc")) {
+      e.preventDefault();
+      pick(e.target);
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("#kdCalMore") : null;
+    if (b) { e.preventDefault(); kdCalPaint(false); }
+  });
+})();
 window.kdCalOpen = function () {
   if (!kdBeta2()) return;
   if (window.kdCloseMap) window.kdCloseMap();
@@ -12536,16 +12943,18 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var box = $("kdMapList");
     if (box) {
       var parts = shown.map(cardHtml);
-      // 매장 4~5곳마다 제휴 AD 1칸씩만 분산 배치(3·8·13번째 매장 아래) — AD가 두 칸 연속 붙지 않게 합니다.
+      // 매장 5곳마다 제휴 AD 1칸씩 — '매장 더 보기'로 목록이 늘어도 끝까지 이어집니다.
       try {
-        var ads = (typeof window.adCardsFor === "function" && shown.length >= 4) ? (window.adCardsFor(shown, 3) || []) : [];
+        var adEvery = 5;
+        var slots = Math.floor(shown.length / adEvery);
+        var ads = (slots > 0 && typeof window.adCardsFor === "function") ? (window.adCardsFor(shown, slots) || []) : [];
         if (ads.length) {
           var withAds = [];
           var adIdx = 0;
           for (var ci = 0; ci < parts.length; ci++) {
             withAds.push(parts[ci]);
             var pos = ci + 1;
-            if ((pos === 3 || pos === 8 || pos === 13) && ads[adIdx]) {
+            if (pos % adEvery === 0 && ads[adIdx]) {
               withAds.push(kdAdCardHtml(ads[adIdx]));
               adIdx += 1;
             }
