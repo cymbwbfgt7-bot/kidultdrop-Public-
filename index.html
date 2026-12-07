@@ -4008,6 +4008,32 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     :root.used-mode .controls { margin-bottom: 12px; }
     :root.used-mode .used-bar { margin: 14px 0 0; padding-top: 3px; }
   }
+
+  /* ── 여성 키덜트 모드(Beta) ────────────────────────────────── */
+  .fem-toggle { display: none; }
+  :root[data-beta="1"] .fem-toggle {
+    display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 800;
+    letter-spacing: -0.02em; cursor: pointer; white-space: nowrap;
+  }
+  :root[data-beta="1"] .fem-toggle.on { background: #e0568a; border-color: #e0568a; color: #fff; }
+  .fem-toggle .fem-heart { font-size: 12px; line-height: 1; }
+  :root[data-mode="female"] {
+    --accent: #e0568a; --accent-soft: rgba(224, 86, 138, 0.14);
+    --cta: #e0568a; --cta-solid: #e0568a;
+    --blue: #e0568a; --blue-soft: rgba(224, 86, 138, 0.14);
+    --amber: #e59ab8;
+  }
+  :root[data-mode="female"][data-theme="light"] {
+    --accent: #d94b80; --accent-soft: rgba(217, 75, 128, 0.12);
+    --cta: #d94b80; --cta-solid: #d94b80;
+    --blue: #d94b80; --blue-soft: rgba(217, 75, 128, 0.12);
+  }
+  @media (max-width: 420px) {
+    :root[data-beta="1"] .fem-toggle { padding: 0 8px; font-size: 10.5px; }
+    :root[data-beta="1"] .fem-toggle .fem-label { display: none; }
+  }
   @media (min-width: 900px) {
     .kdmap-canvas { height: 440px; }
   }
@@ -4828,6 +4854,16 @@ const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이�
 // 남성 키덜트 취향이 아닌 아이돌·저연령 팬덤 굿즈는 인기순에서 강하게 후순위로 보냅니다.
 const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀|미니특공대|제트캅|터닝메카드|헬로카봇|또봇|옥토넛|타요/i;
 const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니케|봇치|귀멸|주술회전|진격의\s*거인|메탈\s*빌드|메탈빌드|핫토이|레고\s*스타워즈|RTX|올레드|스위치\s*2/i;
+// ── 여성 키덜트 모드(Beta) ─────────────────────────────────────
+// 기본은 지금의 남성 취향 큐레이션입니다. 베타에서만 토글이 생기고,
+// 켜면 액센트가 로즈로 바뀌며 산리오·치이카와·실바니안 같은 캐릭터 굿즈가 상위로 옵니다.
+let FEMALE_MODE = false;
+const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|지브리|보태니컬|디즈니|동물의\s*숲|동물의숲|커비|가챠|가샤폰|키링|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬/i;
+const FEM_MALE_RE = /건담|건프라|핫토이|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드/i;
+const FEMALE_PRIORITY_SEEDS = ["산리오", "치이카와", "실바니안", "지브리"];
+const FEMALE_REST_SEEDS = ["젤리캣", "레고 보태니컬", "레고 디즈니", "동물의 숲", "커비", "가챠 피규어", "키링", "헬로키티", "쿠로미", "봉제인형"];
+function homePrioritySeeds() { return FEMALE_MODE ? FEMALE_PRIORITY_SEEDS : PRIORITY_SEEDS; }
+function homeRestSeeds() { return FEMALE_MODE ? FEMALE_REST_SEEDS : REST_SEEDS; }
 // 아이돌·유아 팬덤 굿즈는 인기순뿐 아니라 목록에서도 제외합니다.
 const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀|미니특공대|제트캅|터닝메카드|헬로카봇|또봇|옥토넛|타요/i;
 
@@ -4919,7 +4955,9 @@ function popRank(it) {
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 12;
   if (/레고|건담|건프라|프라모델|핫토이|마블|스타워즈|스위치\s*2|플스|ps5|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
   if (KEYIDULT_BOOST_RE.test(title)) score += 16;
-  if (FANDOM_DOWN_RE.test(title)) score -= 150;
+  if (FEMALE_MODE && FEM_KEY_RE.test(title)) score += 90;
+  if (FEMALE_MODE && FEM_MALE_RE.test(title)) score -= 70;
+  if (!FEMALE_MODE && FANDOM_DOWN_RE.test(title)) score -= 150;
   if (LOW_VALUE_RE.test(title)) score -= 90;
   // 사진이 없어 아이콘 자리표시자가 뜨는 상품은 인기순에서도 뒤로 밀어냅니다.
   if (!hasRealImage(it)) score -= 220;
@@ -5020,6 +5058,8 @@ function subOfCat(cat, t) {
 
 function classifyLive(x) {
   const t = `${x.title || ""} ${x.catLabel || ""}`.toLowerCase();
+  // 여성 키덜트 모드: 산리오·치이카와 같은 캐릭터 굿즈를 피규어/캐릭터로 받아 줍니다.
+  if (FEMALE_MODE && FEM_KEY_RE.test(t)) return { cat: "figure", sub: "캐릭터", confident: true };
   // 진열·장식 용품은 레고/피규어 상품이 아니라 피규어 탭의 장식장으로 보냅니다.
   if (/피규어\s*장|피규어\s*장식장|레고\s*진열장|레고\s*장식장|아크릴\s*케이스|쇼케이스/.test(t)) {
     return { cat: "figure", sub: "장식장·케이스", confident: true };
@@ -5472,7 +5512,7 @@ function isJunkAccessory(it) {
   const title = String(it.title || "");
   if (!title.trim() || now <= 0) return true;
   if (isKnockoffTitle(title)) return true;
-  if (FANDOM_BLOCK_RE.test(title)) return true;
+  if (!FEMALE_MODE && FANDOM_BLOCK_RE.test(title)) return true;
   if (isBaitPrice(now)) return true;
   if (now < 5000) return true;
   // 공구·도색·소모품은 가격과 무관하게 제외합니다.
@@ -5865,9 +5905,9 @@ function todayDropScore(it) {
   s += Math.min(Math.max(popRank(it), 0), 90) * 0.18;
   return s;
 }
-function pickTodayDrops(limit) {
+function pickTodayDrops(limit, list) {
   const n = Math.max(1, Number(limit) || 5);
-  const rows = ITEMS
+  const rows = (Array.isArray(list) && list.length ? list : ITEMS)
     .filter(it => it && it.id && Number(it.now) > 0)
     .map(it => ({ it, now: Number(it.now) || 0, score: todayDropScore(it) }))
     .sort((a, b) => b.score - a.score);
@@ -5912,13 +5952,14 @@ function renderTop3() {
   if (!rail) return;
   const note = document.getElementById("todayDropsNote");
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
-  if (NAVER_CONNECT_DROPS.length) {
+  // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
+  if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
     rail.innerHTML = NAVER_CONNECT_DROPS.slice(0, TODAY_DROPS_LIMIT).map(ncDropCardHtml).join("");
     if (note) note.hidden = false;
     return;
   }
   if (note) note.hidden = true;
-  const top = pickTodayDrops(TODAY_DROPS_LIMIT);
+  const top = pickTodayDrops(TODAY_DROPS_LIMIT, FEMALE_MODE ? allItems() : null);
   rail.innerHTML = top.map((it, idx) => {
     const pct = discountInfo(it).pct;
     const buy = dropBuyTarget(it);
@@ -6486,7 +6527,10 @@ function usedRecoScore(x) {
   if (/스위치|플스|ps5|닌텐도|xbox/i.test(t)) s += 34;
   if (/레고/.test(t)) s += 26;
   if (/스타워즈|테크닉|UCS|모듈러|아이콘/.test(t)) s += 12;
-  if (FANDOM_BLOCK_RE.test(t)) s -= 160;
+  if (FEMALE_MODE) {
+    if (FEM_KEY_RE.test(t)) s += 120;
+    if (FEM_MALE_RE.test(t)) s -= 60;
+  } else if (FANDOM_BLOCK_RE.test(t)) s -= 160;
   s -= Math.min(18, Math.log10((Number(x.price) || 0) + 10) * 3.5);
   return s;
 }
@@ -6607,7 +6651,7 @@ async function usedFetchExtra(q, force) {
       const t = String(x.title || "");
       const p = Number(x.price) || 0;
       if (!t || !p || !x.platform) return false;
-      if (isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || FANDOM_BLOCK_RE.test(t)) return false;
+      if (isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && FANDOM_BLOCK_RE.test(t))) return false;
       if (extraNoise && extraNoise.test(t)) return false;
       if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
       if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
@@ -6861,18 +6905,22 @@ async function loadUsedQueries(queries, label, freeQuery) {
   USED_ERROR = "";
   const prevItems = USED_ITEMS.filter(x =>
     !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) && !isWantedPost(x.title) &&
-    !FANDOM_BLOCK_RE.test(x.title) && usedTitleMatch(x.title)
+    (FEMALE_MODE || !FANDOM_BLOCK_RE.test(x.title)) && usedTitleMatch(x.title)
   );
   USED_ITEMS = prevItems;
   USED_SOURCES = {};
   renderUsed();
 
-  // 3사 응답을 한꺼번에 기다리지 않고, 먼저 도착한 쿼리부터 화면에 반영합니다.
-  // 각 요청은 4초 안에 응답이 없으면 끊어서(AbortController) 전체 화면이 멈춘 것처럼 보이지 않게 합니다.
+  // 3사 용답을 한꺼번에 기다리지 않고, 먼저 도착한 쿼리부터 화면에 반영합니다.
+  // 화면이 멈춘 것처럼 보이지 않게 4초가 지나면 스켈레톤을 먼저 걷어내고(소프트 대기),
+  // 늦게 오는 응답은 도착하는 대로 뒤에 붙입니다. 요청 자체는 10초에 끊어 서버 지연을 막습니다.
+  const SOFT_WAIT_MS = 4000;
+  const HARD_TIMEOUT_MS = 10000;
   const results = new Array(queries.length).fill(null);
   let arrived = 0;
   let okCount = 0;
   let lastRenderAt = 0;
+  let softDone = false;
   const commit = (force) => {
     if (my !== usedToken || !usedMode) return;
     const built = buildUsedResults(results, queries, freeQuery);
@@ -6880,7 +6928,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
     const sources = built.sources;
     for (const k of Object.keys(sources)) sources[k].count = built.out.filter(x => x.platform === k).length;
     USED_SOURCES = sources;
-    USED_LOADING = arrived < queries.length;
+    USED_LOADING = !softDone && arrived < queries.length;
     const now = Date.now();
     // 도착이 몰릴 때는 120ms에 한 번만 다시 그립니다(깜박임 방지).
     if (force || now - lastRenderAt > 120) {
@@ -6888,6 +6936,12 @@ async function loadUsedQueries(queries, label, freeQuery) {
       renderUsed();
     }
   };
+  const softTimer = setTimeout(() => {
+    softDone = true;
+    if (my !== usedToken || !usedMode) return;
+    USED_LOADING = false;
+    renderUsed();
+  }, SOFT_WAIT_MS);
 
   try {
     await Promise.all(queries.map(async (q, i) => {
@@ -6896,7 +6950,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
       try {
         if (typeof AbortController === "function") {
           ctrl = new AbortController();
-          timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 4000);
+          timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, HARD_TIMEOUT_MS);
         }
         const r = await fetch(`${usedApiBase()}/api/used?q=${encodeURIComponent(q)}`, ctrl ? { signal: ctrl.signal } : undefined);
         const data = await r.json();
@@ -6925,6 +6979,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
       USED_SOURCES = {};
     }
   } finally {
+    clearTimeout(softTimer);
     if (my === usedToken && usedMode) {
       USED_LOADING = false;
       renderUsed();
@@ -6955,7 +7010,7 @@ function buildUsedResults(results, queries, freeQuery) {
   const clean = merged.filter((x) => {
     const t = String(x.title || "");
     const p = Number(x.price) || 0;
-    if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || FANDOM_BLOCK_RE.test(t)) return false;
+    if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && FANDOM_BLOCK_RE.test(t))) return false;
     if (extraNoise && extraNoise.test(t)) return false;
     if (activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
     if (activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
@@ -8036,7 +8091,7 @@ function render() {
   const matchCat = searchAll ||
       activeCat === "all" ||
       (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : it.cat === activeCat);
-    if (FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
+    if (!FEMALE_MODE && FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
@@ -8437,6 +8492,45 @@ window.toggleChart = function(id) {
 function setNavActive(nav) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
 }
+
+// ── 여성 키덜트 모드 전환 (Beta) ───────────────────────────────
+// 베타(?beta=1 / ?beta=map)에서만 토글 버튼이 생기고, 일반 방문자 화면에는 없습니다.
+window.kdSetFemaleMode = function (on, opts) {
+  FEMALE_MODE = !!on;
+  try { document.documentElement.setAttribute("data-mode", FEMALE_MODE ? "female" : "male"); } catch (e) {}
+  try { localStorage.setItem("kd_mode", FEMALE_MODE ? "female" : "male"); } catch (e) {}
+  const btn = document.getElementById("femToggle");
+  if (btn) {
+    btn.classList.toggle("on", FEMALE_MODE);
+    btn.setAttribute("aria-checked", FEMALE_MODE ? "true" : "false");
+    const label = btn.querySelector(".fem-label");
+    if (label) label.textContent = FEMALE_MODE ? "여성 모드" : "기본 모드";
+  }
+  if (!opts || !opts.reload) return FEMALE_MODE;
+  // 바뀐 큐레이션으로 다시 불러옵니다.
+  usedToken++;
+  activeReqToken++;
+  LIVE_ITEMS = [];
+  USED_ITEMS = [];
+  displayLimit = 20;
+  if (window.__kdMapMode && window.kdCloseMap) window.kdCloseMap();
+  if (usedMode) {
+    USED_QUERY = "";
+    loadUsedForCurrent();
+  } else {
+    activeCat = "hot";
+    activeSub = "전체";
+    activeSub3 = "전체";
+    document.querySelectorAll(".chips .chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
+    applyCatUI();
+    renderSubchips();
+    renderTop3();
+    render();
+    loadHomeMix();
+  }
+  return FEMALE_MODE;
+};
+window.kdFemaleMode = function () { return FEMALE_MODE; };
 
 window.goFavTab = function() {
   usedMode = false;
@@ -9365,7 +9459,8 @@ async function loadHomeMix() {
   const moreWrap = document.getElementById("liveMoreWrap");
   liveQuery = "";
   livePage = 1;
-  const cached = getLiveCache("__home__");
+  const homeKey = FEMALE_MODE ? "__home_fem__" : "__home__";
+  const cached = getLiveCache(homeKey);
   if (cached && cached.length) {
     LIVE_ITEMS = rehydrateLive(cached);
     moreWrap.style.display = "block";
@@ -9396,11 +9491,11 @@ async function loadHomeMix() {
     } catch {}
   };
   // 1) 남자 키덜트 전환이 높은 핵심 키워드를 먼저 불러 첫 화면부터 채운다.
-  await Promise.all(PRIORITY_SEEDS.map(fetchSeed));
+  await Promise.all(homePrioritySeeds().map(fetchSeed));
   if (myToken === activeReqToken && LIVE_ITEMS.length) render();
   // 2) 나머지 인기 카테고리는 뒤이어 붙인다.
-  await Promise.all(REST_SEEDS.map(fetchSeed));
-  if (LIVE_ITEMS.length) setLiveCache("__home__", LIVE_ITEMS);
+  await Promise.all(homeRestSeeds().map(fetchSeed));
+  if (LIVE_ITEMS.length) setLiveCache(homeKey, LIVE_ITEMS);
 }
 
 async function runLiveMultiSearch(queries, hint) {
@@ -9596,7 +9691,7 @@ async function loadNextInfinite() {
     if (activeCat === "hot" && !document.getElementById("q").value.trim()) {
       homeMixPage++;
       const apiBase = location.hostname.includes("vercel.app") ? "" : "https://kidultdrop-kr-lake.vercel.app";
-      const slice = homeMixSeeds.slice(0, 8);
+      const slice = homePrioritySeeds().concat(homeRestSeeds()).slice(0, 8);
       const seen = new Set(LIVE_ITEMS.map(x => x.id));
       await Promise.all(slice.map(async k => {
         try {
@@ -10051,7 +10146,33 @@ renderAlertUI();
   function boot() {
     var params;
     try { params = new URLSearchParams(location.search); } catch (e) { return; }
-    if (params.get("beta") !== "map") return; // 베타가 아니면 아무것도 만들지 않습니다.
+    var raw = String(params.get("beta") || "").trim().toLowerCase();
+    if (!raw || raw === "0" || raw === "false" || raw === "off") return; // 베타가 아니면 아무것도 만들지 않습니다.
+    var wantMap = raw.indexOf("map") >= 0;
+    document.documentElement.setAttribute("data-beta", "1");
+
+    // 상단 원터치 모드 전환 (기본=남성 키덜트, 켜면 여성 키덜트 모드)
+    var actions = document.querySelector(".head-actions");
+    if (actions && !$("femToggle")) {
+      var ft = document.createElement("button");
+      ft.type = "button";
+      ft.id = "femToggle";
+      ft.className = "fem-toggle";
+      ft.setAttribute("role", "switch");
+      ft.setAttribute("aria-checked", "false");
+      ft.setAttribute("aria-label", "여성 키덜트 모드 전환");
+      ft.title = "여성 키덜트 모드 전환";
+      ft.innerHTML = '<span class="fem-heart" aria-hidden="true">\u2665</span><span class="fem-label">여성 모드</span>';
+      ft.addEventListener("click", function () {
+        var on = !(window.kdFemaleMode && window.kdFemaleMode());
+        if (window.kdSetFemaleMode) window.kdSetFemaleMode(on, { reload: true });
+        try { showToast(on ? "여성 키덜트 모드로 전환했습니다" : "기본(남성) 키덜트 모드로 돌아갔습니다"); } catch (e) {}
+      });
+      var themeBtn = $("themeToggle");
+      if (themeBtn && themeBtn.parentNode === actions) actions.insertBefore(ft, themeBtn);
+      else actions.appendChild(ft);
+    }
+
     var chips = $("chips");
     if (chips && !$("kdMapChip")) {
       var b = document.createElement("button");
@@ -10063,8 +10184,14 @@ renderAlertUI();
       chips.appendChild(b);
     }
     wire();
+
+    // 지난번에 켜 둔 모드가 있으면 이어서
+    var saved = "male";
+    try { saved = localStorage.getItem("kd_mode") || "male"; } catch (e) {}
+    if (saved === "female" && window.kdSetFemaleMode) window.kdSetFemaleMode(true, { reload: true });
+
     // ?beta=map 으로 들어오면 지도를 바로 연다. (탭을 눌러 닫았다 다시 열 수도 있음)
-    setTimeout(openMap, 60);
+    if (wantMap) setTimeout(openMap, 60);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
