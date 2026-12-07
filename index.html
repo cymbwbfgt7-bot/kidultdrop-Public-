@@ -1281,7 +1281,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     width: calc(100% - 20px);
     max-width: 460px;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 2px;
     padding: 6px;
     background: var(--surface);
@@ -1339,9 +1339,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .bottom-nav .nav-btn > span:last-child { white-space: nowrap; }
     .nav-hot { right: -14px; font-size: 6px; }
   }
-  /* 베타(?beta=1 / ?beta=map)에서만 하단 탭바에 '지도'가 한 칸 붙습니다. 일반 방문자는 5칸 그대로 */
+  /* 베타(?beta=1 / ?beta=map)에서만 하단 탭바에 '지도'가 한 칸 붙습니다. 일반 방문자에게는 지도·캘린더가 없는 4칸 */
   .bottom-nav .nav-btn.nav-map { display: none; }
-  :root[data-beta="1"] .bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  :root[data-beta="1"] .bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   :root[data-beta="1"] .bottom-nav .nav-btn.nav-map { display: flex; }
   @media (max-width: 380px) {
     :root[data-beta="1"] .bottom-nav .nav-btn { font-size: 9px; letter-spacing: -0.045em; }
@@ -3782,6 +3782,17 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 800; line-height: 1;
   }
 
+  /* 헤더 ♡ 찜 버튼 + 빨간 개수 배지 */
+  #headFavBtn { position: relative; }
+  #headFavBtn.on { color: var(--kd-red, #f04452); border-color: rgba(240, 68, 82, 0.35); }
+  .head-fav-badge {
+    position: absolute; top: -4px; right: -4px; min-width: 15px; height: 15px;
+    padding: 0 4px; border-radius: 999px; background: #f04452; color: #fff;
+    font-family: "JetBrains Mono", monospace; font-size: 9.5px; font-weight: 800; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .head-fav-badge[hidden] { display: none !important; }
+
   /* 대분류 탭: 위아래 여백 대칭 */
   #chips .chip { padding-top: 12px; padding-bottom: 12px; }
 
@@ -4298,9 +4309,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     .kdw-cta { margin-top: 14px; height: 46px; }
   }
 
-  /* ── 하단바 7칸: 베타(?beta=1)에서만 '캘린더'가 한 칸 붙습니다 ─────────── */
+  /* ── 하단바: 베타(?beta=1)에서 '캘린더'가 한 칸 붙어 6칸 (찜은 상단 헤더로 이동) ── */
   .bottom-nav .nav-btn.nav-cal { display: none; }
-  :root[data-cal="1"] .bottom-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  :root[data-cal="1"] .bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   :root[data-cal="1"] .bottom-nav .nav-btn.nav-cal { display: flex; }
   :root[data-cal="1"] .bottom-nav .nav-btn > span:not(.nav-ico):not(.nav-ico-wrap) { white-space: nowrap; }
   @media (max-width: 430px) {
@@ -4556,7 +4567,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
-      <button id="alertHeadBtn" class="icon-btn" type="button" title="내 목표가 알림함"><span data-icon="bell" data-size="17"></span><span class="cmp-num" id="alertCount">0</span></button>
+      <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" onclick="goFavTab()"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
       <button id="themeToggle" class="icon-btn" type="button" title="테마 전환"><span data-icon="sun" data-size="17"></span></button>
     </div>
   </header>
@@ -4670,7 +4681,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdcal-head">
       <div>
         <div class="kdcal-title">신제품 캘린더<span class="kdcal-beta">BETA</span></div>
-        <p class="kdcal-sub">2026년 12월 ~ 2027년 1월 주요 발매 <b id="kdCalCount">0</b>건 · 오픈런 준비</p>
+        <p class="kdcal-sub"><span id="kdCalRange">2026년 12월 ~ 2027년 5월</span> 주요 발매 <b id="kdCalCount">0</b>건 · 오픈런 준비</p>
       </div>
     </div>
     <div class="kdcal-filters" id="kdCalCats"></div>
@@ -4730,7 +4741,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <button class="nav-btn" data-nav="used" type="button"><span class="nav-ico-wrap"><span class="nav-ico" data-icon="recycle" data-size="21"></span><i class="nav-hot">HOT</i></span><span>중고</span></button>
   <button class="nav-btn nav-map" data-nav="map" type="button"><span class="nav-ico" data-icon="pin" data-size="21"></span><span>지도</span></button>
   <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico" data-icon="calendar" data-size="21"></span><span>캘린더</span></button>
-  <button class="nav-btn" data-nav="fav" type="button"><span class="nav-ico" data-icon="heart" data-size="21"></span><span>찜</span><i class="nav-badge" id="navFavBadge" hidden>0</i></button>
+  <!-- 하단 탭: 찜은 상단 헤더의 ♡ 버튼으로 이동 -->
   <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico" data-icon="cart" data-size="21"></span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
   <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico" data-icon="user" data-size="21"></span><span id="navMeLabel">로그인</span></button>
 </nav>
@@ -8190,9 +8201,12 @@ function renderSubchips() {
 function renderNavBadges() {
   const favN = countLocal("kd_fav_");
   const cartN = countLocal("kd_cart_");
-  const fb = document.getElementById("navFavBadge");
+  // 찜은 상단 헤더(♡)와 하단 탭바 예전 버튼 모두 갱신합니다.
+  const fb = document.getElementById("headFavBadge") || document.getElementById("navFavBadge");
   const cb = document.getElementById("navCartBadge");
   if (fb) { fb.textContent = favN > 99 ? "99+" : String(favN); fb.hidden = favN === 0; }
+  const hf = document.getElementById("headFavBtn");
+  if (hf) hf.classList.toggle("on", favN > 0);
   if (cb) { cb.textContent = cartN > 99 ? "99+" : String(cartN); cb.hidden = cartN === 0; }
 }
 
@@ -10405,7 +10419,42 @@ var KD_CAL_DATA = [
   { d: "2027-01-30", cat: "card", title: "원피스 카드 EB-06 EAST BLUE", yen: 240, note: "일본 정가 · 1팩 ¥240", where: "일본 발매 · 한국판 일정 미발표", search: "원피스 카드 EAST BLUE EB-06" },
   { d: "2027-01", cat: "figure", title: "FULL MECHANICS 1/100 그레이즈 아인", priceKrw: 85800, note: "국내 예상가 · 일본 정가 ¥7,150", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "FULL MECHANICS 그레이즈 아인" },
   { d: "2027-01", cat: "figure", title: "HG 1/144 건담 헬릭스", priceKrw: 33000, note: "국내 예상가 · 일본 정가 ¥2,750", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "HG 건담 헬릭스" },
-  { d: "2027-01", cat: "figure", title: "HG 1/144 스트라이크 프리덤 건담 SEED FREEDOM ZERO Ver.", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "HG 스트라이크 프리덤 SEED FREEDOM ZERO" }
+  { d: "2027-01", cat: "figure", title: "HG 1/144 스트라이크 프리덤 건담 SEED FREEDOM ZERO Ver.", priceKrw: 35640, note: "국내 예상가 · 일본 정가 ¥2,970", where: "일본 반다이 2027년 1월 발매(일자 미정)", search: "HG 스트라이크 프리덤 SEED FREEDOM ZERO" },
+  /* ── 2027년 2월 이후 (2026-12-07 공식 발표 기준) ─────────────────── */
+  { d: "2027-02-01", cat: "lego", title: "레고 11522 퍼펙틀리 패스텔 플라워 부케", note: "해외 정가 $59.99 · 650피스", where: "레고 공식몰 · 2/1 출시", tag: "일본", feat: 1, search: "레고 퍼펙틀리 패스텔 플라워 부케 11522" },
+  { d: "2027-02-04", cat: "game", title: "오보로 무라마사 괴기담 (Nintendo Switch 2)", yen: 5980, note: "일본 정가 · 패키지(키카드)", where: "일본 마벨러스 · 2/4 발매", tag: "일본", search: "오보로 무라마사 괴기담 스위치2" },
+  { d: "2027-02-05", cat: "gacha", title: "이치방쿠지 원피스 메모리 오브 히로인즈 -Royal Princess-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/5 발매", tag: "일본", search: "이치방쿠지 원피스 로열 프린세스" },
+  { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 극장판 마법소녀 마도카☆마기카 〈왈푸르기스의 회천〉", yen: 870, note: "일본 정가 · 1회 ¥870", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", feat: 1, search: "이치방쿠지 마도카 마기카 왈푸르기스의 회천" },
+  { d: "2027-02-06", cat: "gacha", title: "이치방쿠지 드래곤볼 DRAGON OMNIBUS ~신과 신의 싸움~", yen: 800, note: "일본 정가 · 1회 ¥800", where: "일본 편의점·서점 · 2/6 발매", tag: "일본", search: "이치방쿠지 드래곤볼 DRAGON OMNIBUS" },
+  { d: "2027-02-12", cat: "game", title: "툼 레이더: 레거시 오브 아틀란티스 (Nintendo Switch 2)", yen: 7500, note: "일본 정가 · 패키지(키카드)", where: "일본 아마존게임즈 · 2/12 발매", tag: "일본", search: "툼 레이더 레거시 오브 아틀란티스 스위치2" },
+  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 나의 히어로 아카데미아 -우나레 체육제-", yen: 790, note: "일본 정가 · 1회 ¥790", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", search: "이치방쿠지 나의 히어로 아카데미아 체육제" },
+  { d: "2027-02-13", cat: "gacha", title: "이치방쿠지 mofusand ~냥코들의 동네 중화요리집에 어서 오세요~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/13 발매", tag: "일본", feat: 1, search: "이치방쿠지 mofusand 중화요리집" },
+  { d: "2027-02-16", cat: "game", title: "유희왕 TAG FORCE GX (Nintendo Switch 2)", yen: 4500, note: "일본 정가 · 패키지(키카드)", where: "일본 코나미 · 2/16 발매", tag: "일본", search: "유희왕 TAG FORCE GX 스위치2" },
+  { d: "2027-02-25", cat: "game", title: "카리아의 아틀리에 ~밤의 왕국과 추억의 표지~ (Nintendo Switch 2)", yen: 8800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", search: "카리아의 아틀리에 밤의 왕국" },
+  { d: "2027-02-25", cat: "game", title: "젤다 무쌍 재앙의 묵시록 DX (Nintendo Switch 2)", yen: 8164, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 2/25 발매", tag: "일본", search: "젤다 무쌍 재앙의 묵시록 DX 스위치2" },
+  { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 리락쿠마 ~오늘도 느긋하게~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", feat: 1, search: "이치방쿠지 리락쿠마 오늘도 느긋하게" },
+  { d: "2027-02-26", cat: "gacha", title: "이치방쿠지 건담 G·W·X 30th Anniversary", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/26 발매", tag: "일본", search: "이치방쿠지 건담 G W X 30주년" },
+  { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 나루토 질풍전 사스케 vs 이타치편", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", search: "이치방쿠지 나루토 사스케 이타치" },
+  { d: "2027-02-27", cat: "gacha", title: "이치방쿠지 하이큐!! ASSEMBLE COLLECTION ~미야기현 대표 결정전편~", note: "일본 정가 미정", where: "일본 편의점·서점 · 2/27 발매", tag: "일본", search: "이치방쿠지 하이큐 어셈블 컬렉션 미야기" },
+  { d: "2027-02", cat: "figure", title: "RG 1/144 육전형 건담", priceKrw: 55440, note: "국내 예상가 · 일본 정가 ¥4,620", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "RG 육전형 건담" },
+  { d: "2027-02", cat: "figure", title: "HG 1/144 케리어스", priceKrw: 36960, note: "국내 예상가 · 일본 정가 ¥3,080", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 케리어스" },
+  { d: "2027-02", cat: "figure", title: "HG 1/144 바우바룸", priceKrw: 36960, note: "국내 예상가 · 일본 정가 ¥3,080", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 바우바룸" },
+  { d: "2027-02", cat: "figure", title: "HG 1/144 인피니트 저스티스 건담 & 부스터 유닛(가칭)", priceKrw: 48840, note: "국내 예상가 · 일본 정가 ¥4,070", where: "일본 반다이 2027년 2월 발매(일자 미정)", tag: "일본", search: "HG 인피니트 저스티스 건담 부스터" },
+  { d: "2027-03-02", cat: "gacha", title: "이치방쿠지 키라라이즈 -블루록-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/2 발매", tag: "일본", search: "이치방쿠지 키라라이즈 블루록" },
+  { d: "2027-03-04", cat: "game", title: "별의 커비 월드 비욘드 (Nintendo Switch 2)", note: "닌텐도 공식 3/4 발매 · 가격 미정", where: "한국닌텐도 · 3/4 발매", tag: "한국", feat: 1, search: "별의 커비 월드 비욘드" },
+  { d: "2027-03-04", cat: "game", title: "Wo Long 2: Wings of Ember (Nintendo Switch 2)", yen: 8800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/4 발매", tag: "일본", search: "Wo Long 2 스위치2" },
+  { d: "2027-03-12", cat: "gacha", title: "이치방쿠지 HUNTER×HUNTER 환영여단 ①", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/12 발매", tag: "일본", search: "이치방쿠지 헌터헌터 환영여단" },
+  { d: "2027-03-12", cat: "game", title: "신장의 야망 비상 (Nintendo Switch 2)", yen: 10800, note: "일본 정가 · 패키지(키카드)", where: "일본 코에이테크모 · 3/12 발매", tag: "일본", search: "신장의 야망 비상 스위치2" },
+  { d: "2027-03-13", cat: "gacha", title: "이치방쿠지 스트리트 파이터 6 vol.2", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/13 발매", tag: "일본", search: "이치방쿠지 스트리트 파이터 6" },
+  { d: "2027-03-16", cat: "gacha", title: "이치방쿠지 우마무스메 프리티더비 15탄", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/16 발매", tag: "일본", search: "이치방쿠지 우마무스메 15탄" },
+  { d: "2027-03-24", cat: "gacha", title: "이치방쿠지 디지몬 시리즈 -Matrix Evolution-", note: "일본 정가 미정", where: "일본 편의점·서점 · 3/24 발매", tag: "일본", search: "이치방쿠지 디지몬 Matrix Evolution" },
+  { d: "2027-03", cat: "figure", title: "MGEX 1/100 마이티 스트라이크 프리덤 건담", priceKrw: 316800, note: "국내 예상가 · 일본 정가 ¥26,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", feat: 1, search: "MGEX 마이티 스트라이크 프리덤 건담" },
+  { d: "2027-03", cat: "figure", title: "MGSD 더블오라이저", priceKrw: 72600, note: "국내 예상가 · 일본 정가 ¥6,050", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", search: "MGSD 더블오라이저" },
+  { d: "2027-03", cat: "figure", title: "HG 1/144 햄머햄머", priceKrw: 52800, note: "국내 예상가 · 일본 정가 ¥4,400", where: "일본 반다이 2027년 3월 발매(일자 미정)", tag: "일본", search: "HG 햄머햄머" },
+  { d: "2027-04-08", cat: "game", title: "FINAL FANTASY VII REVELATION (Nintendo Switch 2)", note: "일본 4/8 발매 · 가격 미정", where: "일본 스퀘어에닉스 · 4/8 발매", tag: "일본", feat: 1, search: "파이널 판타지 7 리벨레이션 스위치2" },
+  { d: "2027-04", cat: "figure", title: "HG 1/144 건담 ZERO", note: "일본 정가 미정", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", search: "HG 건담 ZERO" },
+  { d: "2027-04", cat: "figure", title: "HG 1/144 구프 이그나이티드 커스텀", note: "일본 정가 미정", where: "일본 반다이 2027년 4월 발매(일자 미정)", tag: "일본", search: "HG 구프 이그나이티드 커스텀" },
+  { d: "2027-05-20", cat: "game", title: "페르소나 4 리바이벌 (Nintendo Switch 2)", note: "일본 5/20 발매 · 가격 미정", where: "일본 세가 · 5/20 발매", tag: "일본", search: "페르소나 4 리바이벌 스위치2" }
 ];
 
 function kdCalToday() {
@@ -10640,6 +10689,11 @@ function kdCalRender() {
   var rows = KD_CAL_DATA.filter(function (it) { return cat === "all" || it.cat === cat; });
   var countEl = document.getElementById("kdCalCount");
   if (countEl) countEl.textContent = String(KD_CAL_DATA.length);
+  var rangeEl = document.getElementById("kdCalRange");
+  if (rangeEl) {
+    var months = KD_CAL_DATA.map(function (x) { return String(x.d || "").slice(0, 7); }).filter(Boolean).sort();
+    if (months.length) rangeEl.textContent = kdCalMonthLabel(months[0] + "-01") + " ~ " + kdCalMonthLabel(months[months.length - 1] + "-01");
+  }
   var groups = [];
   function keyOf(it) {
     var p = kdCalParse(it.d);
