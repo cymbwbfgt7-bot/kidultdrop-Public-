@@ -8699,7 +8699,8 @@ function renderUsed() {
     void list.offsetWidth;
     list.classList.add("view-enter");
   }
-  if (entries.length > displayLimit || (arr.length > 0 && KD_END_KEY === kdFeedKey())) {
+  // 매물이 있으면 하단 센티널을 항상 살려 둡니다(화면에 보여 준 뒤 더 받아올 게 있는지 계속 확인).
+  if (arr.length > 0) {
     const more = document.getElementById("liveMoreWrap");
     if (more) more.style.display = "block";
   }
