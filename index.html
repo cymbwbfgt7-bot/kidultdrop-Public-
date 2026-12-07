@@ -5611,7 +5611,7 @@ const SUBCATS = {
     "전체", "OLED TV", "게이밍 TV", "이동식/스탠바이미", "4K 가성비 TV", "사운드바"
   ],
   game: [
-    "전체", "스위치 2", "닌텐도 스위치", "조이콘/프로콘",
+    "전체", "닌텐도 스위치", "조이콘/프로콘",
     "플레이스테이션", "듀얼센스", "Xbox", "스팀덱/UMPC", "게임 타이틀"
   ],
   figure: [
@@ -5647,6 +5647,8 @@ const SUBCATS_L3 = {
     "전체", "하이큐", "주술회전", "귀멸의 칼날", "은혼", "블루록", "스파이패밀리",
     "지브리", "명탐정 코난", "최애의 아이", "문호 스트레이독스"
   ],
+  // 게임 · 닌텐도 스위치 3단: 기기 세대와 게임 타이틀을 나눠 고릅니다.
+  "game|닌텐도 스위치": ["전체", "스위치 2", "OLED·라이트", "게임 타이틀"],
   "figure|미소녀": [
     "전체", "봇치 더 록", "5등분의 신부", "최애의 아이", "하츠네 미쿠", "블루 아카이브",
     "원신", "붕괴: 스타레일", "니케", "리제로", "홀로라이브", "우마무스메",
@@ -6886,8 +6888,21 @@ const SUB_MATCH = {
   "pc|헤드셋": /헤드셋|헤드폰/i,
   "pc|노트북": /노트북|그램/i
 };
+const GAME_MATCH3 = {
+  "스위치 2": /스위치\s*2|switch\s*2|스위치2/i,
+  "OLED·라이트": /oled|라이트|light|lite/i,
+  "게임 타이틀": /타이틀|게임\s*소프트|한글판|패키지/i
+};
 function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
+  if (cat === "game" && sub3 && sub3 !== "전체") {
+    const re3 = GAME_MATCH3[sub3];
+    if (re3) {
+      const t3 = String(it.title || "");
+      if (!/닌텐도|스위치|switch/i.test(t3)) return false;
+      return re3.test(t3);
+    }
+  }
   // 태블릿: '아이패드 프로/에어'와 '아이패드 미니'를 완전히 분리합니다(미니가 프로/에어에 섞이지 않게).
   if (cat === "tablet") {
     const tt = String(it.title || "");
@@ -11353,6 +11368,17 @@ function render() {
   if (favCountEl) favCountEl.textContent = countLocal("kd_fav_");
   // 가격순 목록은 나중에 도착한 상품·바뀜 가격 때문에 순서가 어깋날 수 있어
   // 화면에 실제로 적힌 가격 기준으로 몇 번 더 맞춥니다(실시간 상품이 들어오는 동안).
+  // 안전망: 전환 직후 카드·스켈레톤이 모두 없으면(응답 경합) 한 번 더 그립니다.
+  try {
+    if (!skelOnly && !list.querySelector(".prod-card") && !list.querySelector(".skel-card") && !liveBusy) {
+      if (window.__kdEnsureKey !== paintKey) {
+        window.__kdEnsureKey = paintKey;
+        setTimeout(function () {
+          try { if (window.__kdEnsureKey === paintKey) { window.__kdEnsureKey = ""; render(); } } catch (eEns) {}
+        }, 1200);
+      }
+    }
+  } catch (eEns2) {}
   setTimeout(kdResortDom, 360);
   setTimeout(kdResortDom, 1100);
   setTimeout(kdResortDom, 2000);
