@@ -9818,14 +9818,11 @@ renderAlertUI();
     el.innerHTML = "";
     var map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false })
       .setView([37.532, 126.99], 11);
-    // 밝은 회색 베이스맵 + 라벨 레이어 (토스/네이버 지도처럼 담백한 배경)
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 16,
-      attribution: '&copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
-    }).addTo(map);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
-      maxZoom: 16,
-      pane: "shadowPane"
+    // OpenStreetMap 타일 (전 줌레벨에서 데이터가 있어 매장 단위로 확대해도 깨지지 않습니다)
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      maxNativeZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
     }).addTo(map);
     state.map = map;
     state.layer = L.layerGroup().addTo(map);
