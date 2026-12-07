@@ -3977,7 +3977,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root:not([data-theme="light"]) .kdmap-canvas .leaflet-control-attribution { background: rgba(25,27,34,.8); color: #b9bfcd; }
   :root:not([data-theme="light"]) .kdmap-canvas .leaflet-control-attribution a { color: #b9bfcd; }
   .kdmap-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 2px 8px; font-size: 11px; color: var(--muted); font-weight: 700; }
-  .kdm-list { display: flex; flex-direction: column; gap: 8px; }
+  .kdm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
   .kdm-card { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 12px 13px; transition: border-color .15s, box-shadow .15s; }
   .kdm-card.on { border-color: var(--cta); box-shadow: 0 0 0 2px var(--accent-soft); }
   .kdm-top { display: flex; align-items: flex-start; gap: 9px; }
@@ -3998,9 +3998,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdm-acts .kdm-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
   .kdm-acts a:active, .kdm-acts button:active { transform: scale(0.98); }
   .chip .chip-beta { margin-left: 4px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; padding: 1.5px 4px; border-radius: 4px; background: var(--cta); color: var(--cta-text); vertical-align: 1px; }
+  @media (min-width: 900px) {
+    .kdmap-canvas { height: 440px; }
+  }
   @media (max-width: 560px) {
     .kdmap-canvas { height: 260px; }
     .kdmap-title { font-size: 17px; }
+    .kdm-list { grid-template-columns: 1fr; }
     .kdm-acts a, .kdm-acts button { height: 33px; font-size: 11px; }
   }
 </style>
@@ -9771,7 +9775,12 @@ renderAlertUI();
     var cnt = $("kdMapCount");
     if (cnt) cnt.textContent = String(list.length);
     var meta = $("kdMapMeta");
-    if (meta) meta.textContent = list.length ? "핀을 누르면 지도가 그 매장으로 이동해요" : "조건에 맞는 매장이 없습니다";
+    if (meta) {
+      var farN = list.filter(function (s) { return isFar(s); }).length;
+      meta.textContent = !list.length ? "조건에 맞는 매장이 없습니다"
+        : farN ? "핀을 누르면 매장으로 이동 · 지도 밖 매장 " + farN + "곳은 목록에서"
+        : "핀을 누르면 지도가 그 매장으로 이동해요";
+    }
   }
 
   function ensureLeaflet(cb) {
@@ -9809,10 +9818,14 @@ renderAlertUI();
     el.innerHTML = "";
     var map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false })
       .setView([37.532, 126.99], 11);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    // 밝은 회색 베이스맵 + 라벨 레이어 (토스/네이버 지도처럼 담백한 배경)
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 16,
+      attribution: '&copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+    }).addTo(map);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 16,
+      pane: "shadowPane"
     }).addTo(map);
     state.map = map;
     state.layer = L.layerGroup().addTo(map);
@@ -9828,6 +9841,18 @@ renderAlertUI();
     });
   }
 
+  // 수도권 매장만 기준으로 화면을 맞춥니다(부산까지 넣으면 지도가 너무 멀어져 핀이 뭉침).
+  function isFar(s) { return Number(s.lat) < 36; }
+  function fitToVisible() {
+    if (!state.map) return;
+    var list = visibleStores();
+    var near = list.filter(function (s) { return !isFar(s); });
+    var target = near.length ? near : list;
+    if (!target.length) return;
+    var bounds = L.latLngBounds(target.map(function (s) { return [s.lat, s.lng]; }));
+    state.map.fitBounds(bounds.pad(0.2), { maxZoom: 14, animate: false });
+  }
+
   function drawMarkers() {
     if (!state.map || !state.layer) return;
     state.layer.clearLayers();
@@ -9835,13 +9860,11 @@ renderAlertUI();
     var list = visibleStores();
     list.forEach(function (s) {
       var m = L.marker([s.lat, s.lng], { icon: pinIcon(s), title: s.name });
-      m.on("click", function () { selectStore(s.id, false); });
+      m.on("click", function () { selectStore(s.id, true); });
       state.layer.addLayer(m);
       state.markers[s.id] = m;
     });
-    if (!list.length) return;
-    var bounds = L.latLngBounds(list.map(function (s) { return [s.lat, s.lng]; }));
-    state.map.fitBounds(bounds.pad(0.18), { maxZoom: 15, animate: false });
+    fitToVisible();
   }
 
   function selectStore(id, scroll) {
@@ -9856,7 +9879,11 @@ renderAlertUI();
       var el = state.markers[k].getElement && state.markers[k].getElement();
       if (el) { el.classList.toggle("on", k === id); el.style.zIndex = k === id ? 600 : ""; }
     });
-    if (state.map) state.map.panTo([s.lat, s.lng], { animate: true, duration: 0.35 });
+    if (state.map) {
+      var current = state.map.getZoom();
+      var targetZoom = isFar(s) ? Math.max(current, 13) : Math.max(current, 13);
+      state.map.setView([s.lat, s.lng], targetZoom, { animate: true });
+    }
     if (scroll) {
       var card = document.querySelector('#kdMapList .kdm-card[data-store="' + id + '"]');
       if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
