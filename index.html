@@ -10487,7 +10487,7 @@ function kdPaintList(list, parts, emptyHtml) {
       while (tmp.firstChild) list.appendChild(tmp.firstChild);
     }
     if (at < tail.length) requestAnimationFrame(step);
-    else window.__kdPaintBusy = false;
+    else { window.__kdPaintBusy = false; kdResortDom(); }
   };
   if (window.requestAnimationFrame) requestAnimationFrame(step);
   else step();
@@ -10781,8 +10781,10 @@ function render() {
   const favCountEl = document.getElementById("favCount");
   if (favCountEl) favCountEl.textContent = countLocal("kd_fav_");
   // 가격순 목록은 나중에 도착한 상품·바뀜 가격 때문에 순서가 어깋날 수 있어
-  // 화면에 실제로 적힌 가격 기준으로 한 번 더 정렬해 둡니다.
+  // 화면에 실제로 적힌 가격 기준으로 몇 번 더 맞춥니다(실시간 상품이 들어오는 동안).
   setTimeout(kdResortDom, 360);
+  setTimeout(kdResortDom, 1100);
+  setTimeout(kdResortDom, 2000);
 }
 
 // 낮은가격·높은가격순일 때, 화면에 찍힌 가격 기준으로 카드 위치를 맞춤니다(광고 카드는 제자리).
