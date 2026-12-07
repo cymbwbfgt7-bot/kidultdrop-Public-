@@ -5994,7 +5994,11 @@ const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니�
 // 켜면 액센트가 로즈로 바뀌며 산리오·치이카와·실바니안 같은 캐릭터 굿즈가 상위로 옵니다.
 let FEMALE_MODE = false;
 const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|몬치치|지브리|보태니컬|디즈니|큐포스켓|동물의\s*숲|동물의숲|커비|가나디|가챠|가샤폰|팝마트|라부부|크라이베이비|넨도로이드|키링|백참|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|미피|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬|포켓몬|pok[eé]mon|피카츄|이부이|티니핑|로지텍|오로라|MX\s*Keys|AULA|렉슨|G715|G705|포카드|포토카드|파샤코레|웨하스|로르카나|하이큐|귀멸|주술회전|프리렌|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이|카드캡터|세일러문|스파이\s*패밀리/i;
-const FEM_MALE_RE = /건담|건프라|프라모델|핫토이|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드|스타워즈|만달로리안|테크닉|스피드\s*챔피언|플스|ps5|\bddr[45]\b|데스크탑\s*램|모니터|키보드|마블|어벤져스|아이언맨|스파이더맨|배트맨|조커|(?<![A-Za-z])DC(?![A-Za-z])|에반게리온|트랜스포머|드래곤볼|원피스|나루토|블리치|가면라이더|울트라맨|닌자고|베이블레이드|카봇|또봇|공룡|파워레인저/i;
+// 여성 모드에서 걸러 낼 남성향 피규어·프라모델 라인. 캐릭터명(다스베이더·스톰트루퍼)과
+// 제조사(반다이)는 '스타워즈'·'건담' 없이 제목만 적히는 일이 많아 따로 넣습니다.
+// '반다이'는 치이카와·산리오 가챠도 만들기 때문에 단독으로 막으면 여성 탭이 비어 버립니다.
+// 그래서 반다이는 로봇·프라모델·스타워즈 계열과 붙은 때만 남성 라인으로 봅니다.
+const FEM_MALE_RE = /건담|건프라|프라모델|핫토이|반다이\s*(?:건담|건프라|프라모델|다스베이더|스톰트루퍼|제다이|스타워즈|액션|로봇|메카)|다스베이더|스톰트루퍼|클론\s*트루퍼|제다이|만달로리안|스타워즈|그래픽카드|지포스|rtx\s*\d|라데온|기계식|워해머|밀리터리|드론|SSD|CPU|메인보드|테크닉|스피드\s*챔피언|플스|ps5|\bddr[45]\b|데스크탑\s*램|모니터|키보드|마블|어벤져스|아이언맨|스파이더맨|배트맨|조커|토르|헐크|타노스|데드풀|울버린|(?<![A-Za-z])DC(?![A-Za-z])|에반게리온|트랜스포머|드래곤볼|원피스|나루토|블리치|가면라이더|울트라맨|닌자고|베이블레이드|카봇|또봇|공룡|파워레인저/i;
 // 여성 모드 목록에서 빼는 노이즈 — TV·PC부품·스포츠 카드·생필품/의류.
 // 단, 사용자가 '컴퓨터' 탭을 직접 고른 경우에는 PC부품을 막지 않습니다.
 const FEM_HW_NOISE_RE = /올레드|OLED|QLED|나노셀|텔레비전|\bTV\b|TV\s*(?:거치|스탠드|받침)|그래픽카드|지포스|\bRTX\b|\bGTX\b|라데온|라이젠|인텔\s*코어|메인보드|파워서플라이|파워\s*서플라이|모니터암|모니터\s*받침|데스크탑\s*본체|컴퓨터\s*본체|게이밍\s*노트북|G\s*PRO|래피드\s*트리거/i;
@@ -10572,7 +10576,14 @@ function render() {
       return true;
     });
     const seenIds = new Set(combined.map(x => x.id));
-    for (const x of liveList) if (!seenIds.has(x.id)) combined.push(x);
+    for (const x of liveList) {
+      if (seenIds.has(x.id)) continue;
+      // 모드를 바꾼 직후 남아 있던 실시간 목록(다스베이더·건담 등)이 잠깐 새여 나오지 않게
+      // 합치는 순간에도 여성 모드 필터와 잡화 필터를 한 번 더 적용합니다.
+      if (isJunkAccessory(x)) continue;
+      if (FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
+      combined.push(x);
+    }
   }
   // 검색 중에는 검색어와 정확히 맞는 상품을 먼저 보여 줍니다.
   // (모델번호 검색이 부품·미니피규어에 밀리지 않도록)
@@ -12778,6 +12789,10 @@ function updateListMeta() {
 }
 
 
+// 실시간 목록에서 잡화·여성 모드 차단 상품을 한 번 더 걸러 냅니다(캐시·이전 모드 잔여 목록 방어).
+function kdCleanLiveList(list, cat) {
+  return (list || []).filter(x => x && !isJunkAccessory(x) && !(FEMALE_MODE && femBlockedItem(x, cat || activeCat)));
+}
 function rehydrateLive(list, hint, ctx) {
   const out = [];
   const seen = new Set();
@@ -12791,8 +12806,12 @@ function rehydrateLive(list, hint, ctx) {
   return out;
 }
 
+// 실시간 목록 캐시는 남/여 모드별로 따로 둡니다.
+// (모드를 바꿔도 예전 모드의 다스베이더·건담 목록이 그대로 먼저 그려지던 문제)
 const LIVE_CACHE = {};
-function getLiveCache(k) {
+function kdModeKey(k) { return (FEMALE_MODE ? "f:" : "m:") + k; }
+function getLiveCache(k0) {
+  const k = kdModeKey(k0);
   if (LIVE_CACHE[k]) return LIVE_CACHE[k];
   try {
     const raw = sessionStorage.getItem("kd_lc_" + k);
@@ -12803,7 +12822,8 @@ function getLiveCache(k) {
     return obj.items;
   } catch { return null; }
 }
-function setLiveCache(k, items) {
+function setLiveCache(k0, items) {
+  const k = kdModeKey(k0);
   LIVE_CACHE[k] = items;
   try { sessionStorage.setItem("kd_lc_" + k, JSON.stringify({ ts: Date.now(), items })); } catch {}
 }
@@ -13160,14 +13180,14 @@ async function runLiveMultiSearch(queries, hint) {
   livePage = 2;
   const cached = getLiveCache(cacheKey);
   if (cached && cached.length) {
-    LIVE_ITEMS = rehydrateLive(cached, hint);
+    LIVE_ITEMS = kdCleanLiveList(rehydrateLive(cached, hint), (hint && hint.cat) || activeCat);
     moreWrap.style.display = LIVE_ITEMS.length >= 15 ? "block" : "none";
     liveBusy = false;
     render();
     return;
   }
   const keep = hint && hint.cat
-    ? LIVE_ITEMS.filter(x => !hint.sub || hint.sub === "전체" || matchesSub(x, hint.cat, hint.sub, hint.sub3))
+    ? kdCleanLiveList(LIVE_ITEMS.filter(x => !hint.sub || hint.sub === "전체" || matchesSub(x, hint.cat, hint.sub, hint.sub3)), hint.cat)
     : [];
   LIVE_ITEMS = keep;
   moreWrap.style.display = keep.length >= 15 ? "block" : "none";
@@ -13220,7 +13240,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
   if (page === 1) {
     const cached = getLiveCache(q);
     if (cached && cached.length) {
-      LIVE_ITEMS = rehydrateLive(cached, liveHint, { q: q, qRaw: String(q).toLowerCase() });
+      LIVE_ITEMS = kdCleanLiveList(rehydrateLive(cached, liveHint, { q: q, qRaw: String(q).toLowerCase() }), (liveHint && liveHint.cat) || activeCat);
       livePage = 2;
       moreWrap.style.display = cached.length >= 15 ? "block" : "none";
       liveBusy = false;
@@ -13228,7 +13248,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
       return;
     }
     const keep = liveHint && liveHint.cat
-      ? LIVE_ITEMS.filter(x => !liveHint.sub || liveHint.sub === "전체" || matchesSub(x, liveHint.cat, liveHint.sub, liveHint.sub3))
+      ? kdCleanLiveList(LIVE_ITEMS.filter(x => !liveHint.sub || liveHint.sub === "전체" || matchesSub(x, liveHint.cat, liveHint.sub, liveHint.sub3)), liveHint.cat)
       : [];
     LIVE_ITEMS = keep;
     moreWrap.style.display = keep.length ? "block" : "none";
