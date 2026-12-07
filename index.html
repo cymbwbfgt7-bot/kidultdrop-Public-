@@ -4895,7 +4895,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .adp-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .adp-metric { background: var(--surface); padding: 11px 4px 10px; text-align: center; }
   .adp-metric b { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .adp-metric span { display: block; margin-top: 3px; font-size: 10px; font-weight: 600; color: var(--soft-text); }
+  .adp-metric > span { display: block; margin-top: 3px; font-size: 10px; font-weight: 600; color: var(--soft-text); }
   .adp-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 800; color: var(--muted); }
   .adp-label em { font-style: normal; font-weight: 600; font-size: 10.5px; color: var(--soft-text); }
   .adp-areas { display: flex; flex-direction: column; gap: 7px; }
@@ -5763,7 +5763,7 @@ const ICONS = {
   store: '<path d="M4.4 9.2h15.2l-1-4.4H5.4z"/><path d="M5.6 9.2V19a1 1 0 0 0 1 1h10.8a1 1 0 0 0 1-1V9.2"/><path d="M9.6 20v-5.6h4.8V20"/>',
   refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.4V9h-4.6"/>',
   // 순환 화살표(가는 선) — 활성 솔리드와 좌표·반경이 완전히 같아 클릭 시 1px도 튀지 않습니다.
-  recycle: '<path d="M5.25 9.81A7.1 7.1 0 0 1 17.11 7.07"/><path d="M18.75 14.19A7.1 7.1 0 0 1 6.89 16.93"/><path d="M18.44 3.84L19.05 9.08L13.83 8.28"/><path d="M5.56 20.16L4.95 14.92L10.17 15.72"/>',
+  recycle: '<path d="M5.42 9.61A7 7 0 0 1 15.71 6.06"/><path d="M18.58 14.39A7 7 0 0 1 8.29 17.94"/><path d="M18.58 3.84L18.63 8.79L13.69 8.56"/><path d="M5.42 20.16L5.37 15.21L10.31 15.44"/>',
   pin: '<path d="M12 21.2s6.5-6.4 6.5-11.2a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.8" r="2.4"/>',
   calendar: '<rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.6"/><path d="M3.6 9.8h16.8"/><path d="M8 3.4v3.4M16 3.4v3.4"/><path d="M7.6 13.2h2.2M12 13.2h2.2M16.2 13.2h.2M7.6 17h2.2M12 17h2.2"/>',
   gamepad: '<rect x="2" y="5.6" width="20" height="12.8" rx="6.4"/><path d="M7.6 9.6v4M5.6 11.6h4"/><circle cx="16" cy="10.4" r="1.2"/><circle cx="18.4" cy="12.8" r="1.2"/>',
@@ -5781,7 +5781,7 @@ const ICONS = {
   homeSolid: '<path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/>',
   // 꽉 찬 원 안에 순환 화살표를 뚫어 만든 솔리드(다른 솔리드 탭과 대비가 확실)
   // 순환 화살표(굵은 선 + 채운 화살촉) — 바깥 원 없이 화살표 두 개만으로 채운 솔리드
-  recycleSolid: '<g fill="none" stroke="currentColor" stroke-width="2.85" stroke-linecap="round"><path d="M5.25 9.81A7.1 7.1 0 0 1 17.11 7.07"/><path d="M18.75 14.19A7.1 7.1 0 0 1 6.89 16.93"/></g><g fill="currentColor" stroke="none"><path d="M19.05 9.08L18.44 3.84L13.83 8.28Z"/><path d="M4.95 14.92L5.56 20.16L10.17 15.72Z"/></g>',
+  recycleSolid: '<g fill="none" stroke="currentColor" stroke-width="2.85" stroke-linecap="round"><path d="M5.42 9.61A7 7 0 0 1 15.71 6.06"/><path d="M18.58 14.39A7 7 0 0 1 8.29 17.94"/></g><g fill="currentColor" stroke="none"><path d="M18.63 8.79L18.58 3.84L13.69 8.56Z"/><path d="M5.37 15.21L5.42 20.16L10.31 15.44Z"/></g>',
   pinSolid: '<path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/>',
   calendarSolid: '<path fill-rule="evenodd" d="M7.8 2.8a1.05 1.05 0 0 1 1.05 1.05v.75h6.3v-.75a1.05 1.05 0 1 1 2.1 0v.85h.35A2.6 2.6 0 0 1 20.2 7.3v1.2H3.8V7.3A2.6 2.6 0 0 1 6.4 4.7h.35v-.85A1.05 1.05 0 0 1 7.8 2.8zM3.8 10.1h16.4v7.6a2.6 2.6 0 0 1-2.6 2.6H6.4a2.6 2.6 0 0 1-2.6-2.6zm3.4 2.8h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3zm4.4 0h1.6v2.3h-1.6zM7.2 16.3h2.3v2.3H7.2zm4.4 0h2.3v2.3h-2.3z"/>',
   cartSolid: '<path d="M2.9 3.3c.55 0 1.02.4 1.1.95l.28 1.5h13.6c.72 0 1.26.68 1.1 1.38l-1.35 6.2a2.4 2.4 0 0 1-2.34 1.88H9.2a2.4 2.4 0 0 1-2.35-1.9L4.7 5.85H2.9a1.1 1.1 0 0 1 0-2.2zM9.4 18.1a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zm7.8 0a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5z"/>',
