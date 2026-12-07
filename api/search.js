@@ -147,8 +147,9 @@ function enuriQueries(q, cat) {
 // 에누리 가격비교: schema.org ItemList(JSON-LD)
 async function fromEnuri(q, page) {
   const target = `https://www.enuri.com/search.jsp?keyword=${encodeURIComponent(q)}&page=${page}`;
-  // 에누리는 응답이 가장 느린 구간이라, 전체 응답을 끌지 않게 3.5초에서 끊습니다(한국 엣지에서는 1초 내).
-  const html = await fetchText(target, null, 3500);
+  // 에누리는 응답이 가장 느린 구간입니다. 실측 2.2초 안팎에 몰리는 한국 엣지 기준으로,
+  // 전체 응답이 3.2초를 넘겨 끌리지 않게 3.2초에서 끊습니다.
+  const html = await fetchText(target, null, 3200);
   const match = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
   if (!match) return [];
   const parsed = JSON.parse(match[1]);
@@ -214,7 +215,7 @@ async function fromFigureFarm(q) {
   // 전문몰 검색은 작품명 키워드에 강하므로 '피규어/프라모델' 같은 수식어를 덜어내 검색 적중률을 높입니다.
   const fq = String(q).replace(/(피규어|프라모델|프라|건프라|넨도로이드)/g, " ").replace(/\s+/g, " ").trim() || q;
   const url = `https://www.figurefarm.net/shop/search_result.php?search_str=${encodeURIComponent(fq)}`;
-  const html = await fetchText(url, null, 3500);
+  const html = await fetchText(url, null, 3200);
   const parts = html.split('<div class="box box_');
   const items = [];
   const seen = new Set();
@@ -682,6 +683,6 @@ export default async function handler(req, res) {
     }
   }
 
-  res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
+  res.setHeader("Cache-Control", "public, s-maxage=150, stale-while-revalidate=600");
   return res.status(200).json({ ok: true, query: q, count: items.length, items, sources });
 }

@@ -8,6 +8,9 @@ import { harden, methodAllowed, cleanText, publicError } from "./_security.js";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+// 중고 매물은 올라오고 내려가는 속도가 빨라, 엣지 신선도 90초 + 그 뒤 8분은 옛 응답을 즉시 주면서 갱신합니다.
+const USED_CC = "public, s-maxage=90, stale-while-revalidate=480";
+
 function isBaitPrice(p) {
   const n = Number(p) || 0;
   if (n < 3000 || n > 50000000) return true;
@@ -62,7 +65,8 @@ async function fetchText(url, headers, timeoutMs) {
 
 async function fromDaangn(q) {
   const url = `https://www.daangn.com/kr/buy-sell/s/?search=${encodeURIComponent(q)}`;
-  const html = await fetchText(url, null, 6000);
+  // 당근 검색 HTML은 400KB가 넘어 4초 안팎이 걸립니다. 끊지 않고 받되, 응답을 끌지 않게 4초에서 자릅니다.
+  const html = await fetchText(url, null, 4000);
   const blocks = [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
   const items = [];
   for (const b of blocks) {
@@ -139,23 +143,14 @@ function isCloudflareRuntime(req) {
 }
 
 async function fromDaangnFallback(q) {
-  // Vercel이 콜드 스타트·당근 응답 지연으로 한 번 늦을 수 있어, 6초씩 최대 2회 시도합니다.
-  let text = "";
-  let lastErr = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      text = await fetchText(
-        `${DAANGN_FALLBACK_BASE}?q=${encodeURIComponent(q)}&_r=${attempt}`,
-        { Accept: "application/json" },
-        6000
-      );
-      lastErr = null;
-      break;
-    } catch (e) {
-      lastErr = e;
-    }
-  }
-  if (lastErr) throw lastErr;
+  // 예전에는 6초씩 최대 2회(=최악 12초)를 기다렸습니다. 한 번 늦으면 두 번째도 늦는 경우가 대부분이라
+  // 재시도를 걷어내고 한 번만, 4.5초 예산으로 부릅니다(당근 HTML 자체가 4초 안팎).
+  // 그 사이 다른 두 플랫폼은 이미 결과를 냈으므로, 실패해도 platforms 상태로 정직하게 알립니다.
+  const text = await fetchText(
+    `${DAANGN_FALLBACK_BASE}?q=${encodeURIComponent(q)}`,
+    { Accept: "application/json" },
+    4500
+  );
   const data = JSON.parse(text);
   const rows = data && Array.isArray(data.items) ? data.items : [];
   const items = rows
@@ -211,7 +206,7 @@ async function fromBunjang(q) {
 // 3~5분 캐시 — 탭을 오가거나 같은 검색어를 다시 볼 때 0.1초대에 응답합니다.
 // (인메모리 + Cloudflare Cache API 둘 다 사용)
 const MEM = new Map();
-const MEM_TTL = 180000;
+const MEM_TTL = 90000; // 엣지 캐시(fresh 90초)와 같은 주기로 맞춥니다.
 function memGet(q) {
   const hit = MEM.get(q);
   if (!hit) return null;
@@ -239,7 +234,7 @@ async function edgePut(q, payload) {
     await caches.default.put(
       new Request(cacheUrl(q)),
       new Response(JSON.stringify(payload), {
-        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, s-maxage=120, stale-while-revalidate=300" }
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, s-maxage=90, stale-while-revalidate=480" }
       })
     );
   } catch (e) {}
@@ -257,7 +252,7 @@ export default async function handler(req, res) {
   const cached = memGet(q) || (await edgeGet(q));
   if (cached) {
     if (!memGet(q)) memSet(q, cached);
-    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", USED_CC);
     return res.status(200).json(cached);
   }
 
@@ -269,7 +264,9 @@ export default async function handler(req, res) {
   ];
   if (useFallback) jobs.push({ key: "daangn_fallback", run: () => fromDaangnFallback(q) });
   else jobs.push({ key: "daangn", run: () => fromDaangn(q) });
-  const settled = await Promise.allSettled(jobs.map((j) => j.run().catch(() => j.run())));
+  // 예전에는 실패한 플랫폼을 곧바로 한 번 더 불렀는데(.catch(() => j.run())), 타임아웃으로 끊긴 요청을
+  // 다시 부르면 대기 시간이 그대로 2배가 됩니다. 재시도 없이 병렬 1회로만 모읍니다.
+  const settled = await Promise.allSettled(jobs.map((j) => j.run()));
 
   const items = [];
   const platforms = {};
@@ -332,6 +329,9 @@ export default async function handler(req, res) {
   };
   memSet(q, payload);
   await edgePut(q, payload);
-  res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
+  // 당근이 비어 3사 중 2곳만 찬 응답은 30초만 믿습니다(곧 다시 받아 당근을 채우기 위해).
+  const degraded = useFallback && !(platforms.daangn && platforms.daangn.count);
+  if (degraded) res.setHeader("x-kd-fresh", "30");
+  res.setHeader("Cache-Control", USED_CC);
   return res.status(200).json(payload);
 }

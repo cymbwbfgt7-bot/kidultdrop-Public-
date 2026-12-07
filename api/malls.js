@@ -26,8 +26,9 @@ const MOBILE_UA =
 
 const MALL_TIMEOUT_MS = 2500;
 // 몰 서버는 대부분 국내에 있어 배포 리전(버지니아)에서 왕복하는 동안 지연이 붙습니다.
-// 1.5초에 맞추면 절반 가까운 몰이 매번 누락돼, 기본 2.6초·지연 몰 3.2초(+개별 예외)까지 허용합니다.
-// 전체 요청은 에누리 4.5초 예산과 병렬로 돌기 때문에 10초 제한에는 여유가 있습니다.
+// 1.5초에 맞추면 절반 가까운 몰이 매번 누락돼, 기본 2.5초·지연 몰 3.0초, 개별 예외도 최대 3.3초까지만 허용합니다.
+// (2026-12-07: 3.5초 예외 10곳을 3.2초로 조여, 냉간 검색 응답의 꼬리를 0.3초 줄였습니다.)
+// 모든 몰은 Promise.allSettled 로 병렬 호출되므로 전체 응답 시간은 '가장 느린 한 곳'이 됩니다.
 const SLOW_TIMEOUT_MS = 3000;
 const MEM_TTL = 120000;
 
@@ -50,10 +51,10 @@ export const MALLS = [
   { key: "gundamcity", slow: 1, label: "건담시티", base: "https://gundamcity.co.kr", plat: "makeshop", group: "figure", enc: "euc-kr", tail: "건담·피규어", cat: "figure", min: 3000 },
   { key: "hobbyyama", slow: 1, label: "하비야마", base: "https://hobbyyama.com", plat: "gnuboard", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "minimania", label: "미니마니아", base: "https://minimania.co.kr", plat: "makeshop", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
-  { key: "rabbits", slow: 1, timeout: 3500, label: "래빗츠컴퍼니", base: "https://rabbits.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
-  { key: "toymaru", slow: 1, timeout: 3500, label: "토이마루", base: "https://toymaru.com", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어·식완", cat: "figure", min: 3000 },
-  { key: "maniahouse", slow: 1, timeout: 3500, label: "매니아하우스", base: "https://maniahouse.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
-  { key: "herotime", slow: 1, timeout: 3500, label: "히어로타임", base: "https://herotime.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "rabbits", slow: 1, timeout: 3200, label: "래빗츠컴퍼니", base: "https://rabbits.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "toymaru", slow: 1, timeout: 3200, label: "토이마루", base: "https://toymaru.com", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어·식완", cat: "figure", min: 3000 },
+  { key: "maniahouse", slow: 1, timeout: 3200, label: "매니아하우스", base: "https://maniahouse.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
+  { key: "herotime", slow: 1, timeout: 3200, label: "히어로타임", base: "https://herotime.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "popmon", slow: 1, label: "팝업몬스터", base: "https://popmon.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
   { key: "figuregallery", slow: 1, label: "피규어갤러리", base: "https://figuregallery.co.kr", plat: "makeshop", group: "figure", enc: "euc-kr", tail: "피규어", cat: "figure", min: 3000 },
   { key: "pigure", label: "피규어샵", base: "https://pigure.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "피규어", cat: "figure", min: 3000 },
@@ -69,7 +70,7 @@ export const MALLS = [
   { key: "twoeggcar", label: "투에그카", base: "https://twoeggcar.com", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
   { key: "jigamaree", slow: 1, label: "지그마리", base: "https://jigamaree.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
   { key: "pinomall", label: "피노몰", base: "http://pinomall.com", plat: "godo", group: "diecast", enc: "utf-8", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
-  { key: "toyfan", slow: 1, timeout: 3500, label: "토이팬", base: "http://toyfan.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
+  { key: "toyfan", slow: 1, timeout: 3200, label: "토이팬", base: "http://toyfan.co.kr", plat: "makeshop", group: "diecast", enc: "euc-kr", tail: "다이캐스트·피규어", cat: "figure", min: 3000 },
 
   // ── 아크릴 케이스·장식장 ───────────────────────────────────
   { key: "acrylmall", label: "아크릴몰", base: "https://acrylmall.com", plat: "godo", group: "case", enc: "utf-8", tail: "아크릴 케이스", cat: "figure", min: 3000 },
@@ -83,7 +84,7 @@ export const MALLS = [
 
   // ── 데스크테리어·모니터암 ──────────────────────────────────
   { key: "camelmountmall", label: "카멜마운트", base: "https://camelmountmall.com", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
-  { key: "nsan", slow: 1, timeout: 3500, label: "엔산마운트", base: "https://nsan.co.kr", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
+  { key: "nsan", slow: 1, timeout: 3200, label: "엔산마운트", base: "https://nsan.co.kr", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
   // 2026-12-07 3차 발굴: 루나랩(모니터암·데스크 자사몰, 아임웹 SSR 카드)
   { key: "lunalab", slow: 1, label: "루나랩", base: "https://lunalab.co.kr", plat: "imweb", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
 
@@ -103,7 +104,7 @@ export const MALLS = [
   // ── 트레이딩 카드(TCG) ─────────────────────────────────────
   { key: "cardmania2021", label: "카드매니아", base: "https://cardmania2021.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "hobbygamemall", label: "하비게임몰", base: "https://hobbygamemall.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
-  { key: "pokehit", slow: 1, timeout: 3500, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
+  { key: "pokehit", slow: 1, timeout: 3200, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
   { key: "raredroptcg", label: "레어드랍", base: "https://raredroptcg.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["원피스", "포켓몬"] },
   { key: "adorenaline", label: "아드레날린코리아", base: "https://adorenaline.me", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "mirtcg", slow: 1, label: "미르TCG", base: "https://mirtcg.com", plat: "next", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
@@ -119,7 +120,7 @@ export const MALLS = [
   // 목록이 검색어를 무시하는 카탈로그(/products, 333종)라 제목으로 검색어를 걸러 씁니다(filterKw).
   { key: "kujisa", slow: 1, label: "쿠지사", base: "https://kujisa.com", plat: "kujisa", group: "gacha", enc: "utf-8", tail: "이치방쿠지·제일복권", cat: "gacha", min: 500, filterKw: 1 },
   // 2026-12-07 4차: 레인몰(캡슐토이·가챠 전문, 산리오·프리렌·메지루시 다수 / 카페24 모바일 카드)
-  { key: "rainmall", slow: 1, timeout: 3500, pages: 2, label: "레인몰", base: "https://rainmall.co.kr", plat: "cafe24m", mobile: 1, group: "gacha", enc: "utf-8", tail: "캡슐토이·가챠", cat: "gacha", min: 500 },
+  { key: "rainmall", slow: 1, timeout: 3200, pages: 2, label: "레인몰", base: "https://rainmall.co.kr", plat: "cafe24m", mobile: 1, group: "gacha", enc: "utf-8", tail: "캡슐토이·가챠", cat: "gacha", min: 500 },
 
   // ── 인형·봉제 ──────────────────────────────────────────────
   // 2026-12-07 4차: 샐러드마켓(산리오·가챠·일본문구 최대급), 키니나루(산리오 문구) / 카페24 모바일 카드
@@ -145,13 +146,13 @@ export const MALLS = [
   // 회원 요청으로 신설한 '만화책' 탭용. 목록 HTML에 제목·가격·직링크가 그대로 있는 곳만 넣었습니다.
   // 교보문고는 상품 이미지가 JS로 지연 로딩돼(서버 HTML에 URL 없음) 이미지 없이 카드만 만듭니다(noImg).
   { key: "aladin", pages: 2, label: "알라딘", base: "https://www.aladin.co.kr", plat: "aladin", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
-  { key: "kyobo", slow: 1, timeout: 3500, label: "교보문고", base: "https://search.kyobobook.co.kr", plat: "kyobo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000, noImg: 1 },
+  { key: "kyobo", slow: 1, timeout: 3200, label: "교보문고", base: "https://search.kyobobook.co.kr", plat: "kyobo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000, noImg: 1 },
   { key: "comiczone", pages: 2, label: "코믹존", base: "https://comiczone.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
   { key: "ohayo79", pages: 2, label: "오하요79", base: "https://www.ohayo79.co.kr", plat: "godo", group: "book", enc: "utf-8", tail: "만화책", cat: "book", min: 1000 },
   { key: "chbook", pages: 2, label: "청혜도서", base: "https://chbook.kr", plat: "chbook", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
   { key: "bookland", slow: 1, label: "만화북랜드", base: "https://www.booklandkorea.co.kr", plat: "bookland", group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
   // 2026-12-07 4차: 글모아 중고서점(중고만화·희귀절판, 카페24 모바일 카드)
-  { key: "glmoabook", slow: 1, timeout: 3500, label: "글모아", base: "https://glmoabook.com", plat: "cafe24m", mobile: 1, group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
+  { key: "glmoabook", slow: 1, timeout: 3200, label: "글모아", base: "https://glmoabook.com", plat: "cafe24m", mobile: 1, group: "book", enc: "utf-8", tail: "중고만화", cat: "book", min: 500 },
 
   // ── 보드게임 ──────────────────────────────────────────────
   { key: "gamearc", label: "게임아카이브", base: "https://www.gamearc.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },

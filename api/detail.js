@@ -95,12 +95,24 @@ export default async function handler(req, res) {
 
   try {
     const target = `https://price.enuri.com/catalog/${sku}`;
-    const resp = await fetch(target, {
-      headers: {
-        "User-Agent": UA,
-        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8"
-      }
-    });
+    // 예전에는 이 요청에 타임아웃이 없어, 에누리가 늦으면 워커 상한(수십 초)까지 매달렸습니다.
+    // 카탈로그는 보통 0.3~1초에 오므로 3.2초에서 끊고 503 으로 정직하게 내려보냅니다.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3200);
+    let resp;
+    try {
+      resp = await fetch(target, {
+        headers: {
+          "User-Agent": UA,
+          "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8"
+        },
+        signal: ctrl.signal
+      });
+    } catch (err) {
+      return res.status(503).json({ ok: false, error: "upstream_timeout", malls: [] });
+    } finally {
+      clearTimeout(timer);
+    }
     if (!resp.ok) {
       // Cloudflare Pages Functions 는 502 응답을 자체 오류 페이지로 바꿔 버려서, 의미가 같은 503 으로 내려보냅니다.
       return res.status(503).json({ ok: false, error: `upstream_${resp.status}`, malls: [] });
@@ -174,7 +186,7 @@ export default async function handler(req, res) {
       })
     );
 
-    res.setHeader("Cache-Control", "public, s-maxage=120, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", "public, s-maxage=180, stale-while-revalidate=900");
     return res.status(200).json({ ok: true, sku, description, malls, sourceUrl: target });
   } catch (err) {
     return res.status(500).json({ ok: false, error: publicError(err), malls: [] });

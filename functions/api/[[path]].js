@@ -4,6 +4,10 @@
 // Vercel 프록시를 걷어내고 api/*.js 핸들러(Vercel 스타일 req/res)를 Pages Functions에서 바로 돌립니다.
 // (functions/api/kakao-callback.js 처럼 더 구체적인 경로가 있으면 그쪽이 우선)
 //
+// 2026-12-07 (2차, 응답 속도): 엣지 캐시를 "만료되면 다시 계산"에서 "만료돼도 일단 즉시 주고 뒤에서 갱신"
+// (stale-while-revalidate)으로 바꿨습니다. 냉간(첫 검색)만 업스트림을 기다리고, 이후 같은 검색은
+// 갱신 직후가 아니어도 0.05~0.1초에 응답합니다.
+//
 // 보안/계약은 기존 프록시와 동일하게 유지합니다:
 // - 허용된 API 경로만 실행, GET/HEAD 만 허용(검색 API는 모두 조회용)
 // - 모든 응답에 nosniff / no-referrer / frame 차단 헤더 + CORS
@@ -25,23 +29,148 @@ const ROUTES = {
 
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
 
-// ── 엣지 캐시 ───────────────────────────────────────────────
-// 같은 검색어가 다시 들어오면 워커·몰 호출 없이 Cloudflare 캐시에서 즉시 돌려줍니다.
-// (몰 가격은 분 단위로만 바뀌므로 120초면 충분하고, 만료 뒤 300초는 옛 응답을 먼저 주면서 뒤에서 갱신합니다.)
-const CACHE_PATHS = new Set(["/api/search", "/api/used", "/api/detail"]);
-const EDGE_CACHE_CONTROL = "public, s-maxage=120, stale-while-revalidate=300";
+// ── 엣지 캐시 규칙 ─────────────────────────────────────────
+// fresh : 이 시간 안의 응답은 그대로 즉시 반환(업스트림 호출 없음)
+// stale : fresh 가 지난 뒤에도 이 시간까지는 "옛 응답을 즉시 주고, 뒤에서 갱신"(SWR)
+//         fresh + stale 을 넘기면 그때만 동기로 다시 계산합니다.
+// params: 캐시 키에 넣는 쿼리 파라미터(핸들러가 실제로 읽는 값만)
+// cc    : 클라이언트·중간 캐시에 내려보내는 Cache-Control
+//
+// 값 근거: 몰 가격은 분 단위로만 바뀌므로 검색 150초, 중고 매물은 올라오고 내려가는 속도가
+// 빨라 90초, 상품 상세(판매처 목록)는 180초, 판매처 중앙값(refs)은 10분이면 충분합니다.
+// swr 구간은 fresh 의 4~6배로 두어, 인기 검색어는 사실상 항상 캐시로 응답합니다.
+const CACHE_RULES = {
+  "/api/search": {
+    params: ["q", "cat", "page"],
+    fresh: 150,
+    stale: 600,
+    cc: "public, s-maxage=150, stale-while-revalidate=600"
+  },
+  "/api/used": {
+    params: ["q"],
+    fresh: 90,
+    stale: 480,
+    cc: "public, s-maxage=90, stale-while-revalidate=480"
+  },
+  "/api/detail": {
+    params: ["sku"],
+    fresh: 180,
+    stale: 900,
+    cc: "public, s-maxage=180, stale-while-revalidate=900"
+  },
+  "/api/refs": {
+    params: ["skus"],
+    fresh: 600,
+    stale: 1800,
+    cc: "public, s-maxage=600, stale-while-revalidate=1800"
+  }
+};
 
-// 검색어 표기 차이(대소문자·중복 공백·앞뒤 공백)로 캐시가 갈리지 않게 키를 정규화합니다.
-// 핸들러가 실제로 읽는 파라미터(q·cat·page·sku)만 키에 넣어, 엉뚱한 값이 섞이지 않게 합니다.
-function cacheKeyFor(url, path) {
-  const q = (url.searchParams.get("q") || "").trim().toLowerCase().replace(/\s+/g, " ");
-  const cat = (url.searchParams.get("cat") || "").trim().toLowerCase();
-  const page = (url.searchParams.get("page") || "1").trim();
-  const sku = (url.searchParams.get("sku") || "").replace(/[^0-9]/g, "").slice(0, 12);
-  return new Request(
-    `${url.origin}${path}?q=${encodeURIComponent(q)}&cat=${encodeURIComponent(cat)}&page=${encodeURIComponent(page)}&sku=${sku}`,
-    { method: "GET" }
-  );
+// 개인화·인증 응답은 어떤 경우에도 캐시하지 않습니다(현재 라우트에 없지만, 나중에 추가돼도 안전하게).
+const NEVER_CACHE_RE = /^\/api\/(me|auth|requests|login|logout|session)(\/|$)/;
+
+function cacheRuleFor(path) {
+  if (NEVER_CACHE_RE.test(path)) return null;
+  return CACHE_RULES[path] || null;
+}
+
+// 검색어 표기 차이(대소문자·중복 공백·앞뒤 공백·한글 자모 분리)로 캐시가 갈리지 않게 키를 정규화합니다.
+function normalizeParam(name, raw) {
+  let v = String(raw == null ? "" : raw);
+  try {
+    v = v.normalize("NFC");
+  } catch (e) {
+    /* normalize 미지원 런타임은 그대로 씁니다. */
+  }
+  v = v.trim().replace(/\s+/g, " ");
+  if (name === "sku" || name === "skus") {
+    // 여러 sku 는 순서와 무관하게 같은 키가 되도록 정렬합니다.
+    return v
+      .split(",")
+      .map((s) => s.replace(/[^0-9]/g, "").slice(0, 12))
+      .filter(Boolean)
+      .sort()
+      .join(",");
+  }
+  if (name === "page") {
+    const n = parseInt(v, 10);
+    return String(Number.isFinite(n) && n > 0 ? n : 1);
+  }
+  return v.toLowerCase();
+}
+
+function cacheKeyFor(url, path, rule) {
+  const parts = rule.params.map((name) => {
+    const key = name === "skus" ? "skus" : name;
+    return `${key}=${encodeURIComponent(normalizeParam(name, url.searchParams.get(name)))}`;
+  });
+  return new Request(`${url.origin}${path}?${parts.join("&")}`, { method: "GET" });
+}
+
+// 저장한 시각(초)을 기준으로 나이를 계산합니다. (Cloudflare가 붙이는 Age 헤더가 있으면 보조로 사용)
+function ageSeconds(resp) {
+  const stored = Number(resp.headers.get("x-kd-stored-at")) || 0;
+  if (stored > 0) return Math.max(0, Math.floor(Date.now() / 1000) - stored);
+  const age = Number(resp.headers.get("age"));
+  return Number.isFinite(age) && age > 0 ? age : 0;
+}
+
+// 핸들러가 x-kd-fresh 를 내려보내면(예: 당근 폴백이 비어 결과가 일부만 찬 경우) 그 값을 씁니다.
+function freshSeconds(resp, rule) {
+  const override = Number(resp.headers.get("x-kd-fresh"));
+  if (Number.isFinite(override) && override > 0) return Math.min(override, rule.fresh);
+  return rule.fresh;
+}
+
+function cacheTtlSeconds(resp, rule) {
+  return freshSeconds(resp, rule) + rule.stale;
+}
+
+// 캐시에 넣을 사본: TTL(=fresh+stale)과 저장 시각, 실제 fresh 값을 함께 기록합니다.
+function prepareForStore(resp, rule) {
+  const copy = new Response(resp.clone().body, resp);
+  copy.headers.set("cache-control", `public, s-maxage=${cacheTtlSeconds(resp, rule)}`);
+  copy.headers.set("x-kd-stored-at", String(Math.floor(Date.now() / 1000)));
+  copy.headers.set("x-kd-fresh", String(freshSeconds(resp, rule)));
+  return copy;
+}
+
+function deliverFromCache(hit, rule, state, age) {
+  const out = new Response(hit.body, hit);
+  out.headers.set("x-kd-cache", state);
+  out.headers.set("x-kd-age", String(age));
+  out.headers.set("cache-control", rule.cc);
+  return out;
+}
+
+async function cacheMatch(key) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return null;
+    return await caches.default.match(key);
+  } catch (e) {
+    return null; // 캐시 조회 실패는 무시하고 평소대로 처리합니다.
+  }
+}
+
+// 같은 키를 동시에 여러 요청이 갱신하지 않도록 isolate 안에서 1회만 돌립니다.
+const REFRESHING = new Set();
+
+function revalidateInBackground(context, key, handler, request, query, rule) {
+  const id = key.url;
+  if (REFRESHING.has(id)) return Promise.resolve();
+  REFRESHING.add(id);
+  return (async () => {
+    try {
+      const res = await runHandler(handler, request, query);
+      if (res && res.status === 200) {
+        await caches.default.put(key, prepareForStore(res, rule));
+      }
+    } catch (e) {
+      /* 갱신 실패는 다음 요청이 다시 시도합니다(옛 응답은 stale 구간까지 계속 서비스). */
+    } finally {
+      REFRESHING.delete(id);
+    }
+  })();
 }
 
 const CORS = {
@@ -142,6 +271,19 @@ function makeRes() {
   return res;
 }
 
+async function runHandler(handler, request, query) {
+  const res = makeRes();
+  // 핸들러는 GET 만 허용하므로, HEAD 는 GET 으로 실행하고 본문만 비워 돌려줍니다.
+  const method = request.method === "HEAD" ? "GET" : request.method;
+  try {
+    await handler({ method, query, headers: Object.fromEntries(request.headers) }, res);
+  } catch (err) {
+    // 내부 오류 원문(스택·업스트림 메시지)은 클라이언트로 내보내지 않습니다.
+    return json(500, { ok: false, error: "internal_error" });
+  }
+  return res.toResponse(request.method);
+}
+
 export async function onRequest(context) {
   const { request } = context;
   const url = new URL(request.url);
@@ -159,19 +301,30 @@ export async function onRequest(context) {
     return json(404, { ok: false, error: "not_found" });
   }
 
-  const cacheable = CACHE_PATHS.has(path) && request.method === "GET";
-  let cacheKey = null;
+  // 핸들러는 req.query 만 사용합니다(모두 조회용 GET 파라미터).
+  const query = {};
+  for (const [k, v] of url.searchParams.entries()) {
+    if (!(k in query)) query[k] = v;
+  }
+
+  const rule = cacheRuleFor(path);
+  const cacheable = !!rule && request.method === "GET";
+  const cacheKey = cacheable ? cacheKeyFor(url, path, rule) : null;
+
   if (cacheable) {
-    cacheKey = cacheKeyFor(url, path);
-    try {
-      const hit = await caches.default.match(cacheKey);
-      if (hit) {
-        const out = new Response(hit.body, hit);
-        out.headers.set("x-kd-cache", "HIT");
-        return out;
+    const hit = await cacheMatch(cacheKey);
+    if (hit) {
+      const fresh = freshSeconds(hit, rule);
+      const age = ageSeconds(hit);
+      if (age < fresh) {
+        return deliverFromCache(hit, rule, "HIT", age);
       }
-    } catch (e) {
-      /* 캐시 조회 실패는 무시하고 평소대로 처리합니다. */
+      if (age < fresh + rule.stale) {
+        // 만료됐지만 SWR 구간: 옛 응답을 즉시 주고, 갱신은 응답을 보낸 뒤에 합니다.
+        context.waitUntil(revalidateInBackground(context, cacheKey, handler, request, query, rule));
+        return deliverFromCache(hit, rule, "STALE", age);
+      }
+      // SWR 구간까지 지난 응답은 쓰지 않고 아래에서 새로 계산합니다.
     }
   }
 
@@ -180,28 +333,10 @@ export async function onRequest(context) {
     return json(429, { ok: false, error: "too_many_requests" }, { "retry-after": "30" });
   }
 
-  // 핸들러는 req.query 만 사용합니다(모두 조회용 GET 파라미터).
-  const query = {};
-  for (const [k, v] of url.searchParams.entries()) {
-    if (!(k in query)) query[k] = v;
-  }
-
-  const res = makeRes();
-  try {
-    // 핸들러는 GET 만 허용하므로, HEAD 는 GET 으로 실행하고 본문만 비워 돌려줍니다.
-    const method = request.method === "HEAD" ? "GET" : request.method;
-    await handler({ method, query, headers: Object.fromEntries(request.headers) }, res);
-  } catch (err) {
-    // 내부 오류 원문(스택·업스트림 메시지)은 클라이언트로 내보내지 않습니다.
-    return json(500, { ok: false, error: "internal_error" });
-  }
-  const response = res.toResponse(request.method);
+  const response = await runHandler(handler, request, query);
   if (cacheable && cacheKey && response.status === 200) {
     try {
-      const store = new Response(response.clone().body, response);
-      store.headers.set("Cache-Control", EDGE_CACHE_CONTROL);
-      store.headers.set("x-kd-cache", "MISS");
-      context.waitUntil(caches.default.put(cacheKey, store).catch(() => {}));
+      context.waitUntil(caches.default.put(cacheKey, prepareForStore(response, rule)).catch(() => {}));
     } catch (e) {
       /* 캐시 저장 실패는 응답에 영향을 주지 않습니다. */
     }
