@@ -14862,6 +14862,9 @@ window.openLegalModal = function(kind) {
   var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
   var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
   var TAB_LABEL = { home: "최저가", used: "중고", map: "지도", cal: "캘린더", fav: "찜", cart: "장바구니", me: "내 정보" };
+  var CAT_LABEL = { hot: "최저가", all: "전체", gacha: "가챠", doll: "인형", lego: "레고", pc: "컴퓨터", figure: "피규어", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임", card: "카드", book: "만화책", used: "중고", fav: "찜", daangn: "당근", joongna: "중고나라", bunjang: "번개장터" };
+  function catLabel(v) { v = String(v == null ? "" : v); return CAT_LABEL[v] || v; }
+  function catPath(txt) { return String(txt || "").split(" › ").map(function (p) { return catLabel(p); }).join(" › "); }
   var busy = false;
 
   function $(id) { return document.getElementById(id); }
@@ -14924,10 +14927,10 @@ window.openLegalModal = function(kind) {
       } else if (t === "sort_click") {
         s.sort[m.sort || ""] = (s.sort[m.sort || ""] || 0) + 1;
       } else if (t === "cal_click") {
-        var ck = m.kind === "filter" ? "필터 · " + (m.cat === "all" ? "전체" : m.cat || "") : (m.kind === "more" ? "더 보기" : (m.q || "카드"));
+        var ck = m.kind === "filter" ? "필터 · " + catLabel(m.cat === "all" ? "전체" : m.cat || "") : (m.kind === "more" ? "더 보기" : (m.q || "카드"));
         s.cal[ck] = (s.cal[ck] || 0) + 1;
       } else if (t === "map_click") {
-        var mk = m.kind === "filter" ? "필터 · " + (m.region || m.cat || m.zone || "전체") : (m.name || m.store || "매장");
+        var mk = m.kind === "filter" ? "필터 · " + (m.region || catLabel(m.cat) || m.zone || "전체") : (m.name || m.store || "매장");
         s.map[mk] = (s.map[mk] || 0) + 1;
       } else if (t === "search") {
         if (m.source === "query" || m.source === "calendar") {
@@ -14979,7 +14982,7 @@ window.openLegalModal = function(kind) {
       chipTop.length
         ? chipTop.map(function (p) {
             var max = chipTop[0][1] || 1;
-            return barRow(p[0] || "(빈 값)", p[1], (p[1] / max) * 100, p[1] + "회");
+            return barRow(catPath(p[0]) || "(빈 값)", p[1], (p[1] / max) * 100, p[1] + "회");
           }).join("")
         : emptyBox("아직 카테고리 클릭 기록이 없습니다."));
 
@@ -15002,16 +15005,16 @@ window.openLegalModal = function(kind) {
         }).join(""));
     }
 
-    var calTop = sortedPairs(s.cal, 8), mapTop = sortedPairs(s.map, 8);
-    if (calTop.length || mapTop.length) {
-      var pair = '<div style="display:flex;gap:14px;flex-wrap:wrap;">';
-      if (calTop.length) pair += '<div style="flex:1 1 190px;min-width:0;">' + section("캘린더", calTop.slice(0, 6).map(function (p) {
+    var calTop = sortedPairs(s.cal, 6), mapTop = sortedPairs(s.map, 6);
+    if (calTop.length) {
+      html += section("캘린더에서 누른 것", calTop.map(function (p) {
         return barRow(p[0], p[1], (p[1] / (calTop[0][1] || 1)) * 100, p[1] + "회");
-      }).join("")) + '</div>';
-      if (mapTop.length) pair += '<div style="flex:1 1 190px;min-width:0;">' + section("지도", mapTop.slice(0, 6).map(function (p) {
+      }).join(""));
+    }
+    if (mapTop.length) {
+      html += section("지도에서 누른 것", mapTop.map(function (p) {
         return barRow(p[0], p[1], (p[1] / (mapTop[0][1] || 1)) * 100, p[1] + "회");
-      }).join("")) + '</div>';
-      html += pair + '</div>';
+      }).join(""));
     }
 
     var outTop = sortedPairs(s.out, 8);
