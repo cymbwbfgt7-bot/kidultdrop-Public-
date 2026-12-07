@@ -177,6 +177,18 @@ function imageResponse(upstream, extra) {
 }
 
 export async function onRequest(context) {
+  // 어떤 이유로든 함수가 던져서 Cloudflare 자체 502 페이지가 뜨는 일이 없도록 마지막 안전망을 둡니다.
+  try {
+    return await handle(context);
+  } catch (e) {
+    return new Response(JSON.stringify({ ok: false, error: "internal_error" }), {
+      status: 404,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+    });
+  }
+}
+
+async function handle(context) {
   const { request } = context;
   const url = new URL(request.url);
 
@@ -251,22 +263,13 @@ export async function onRequest(context) {
     }
   }
   if (!upstream.ok) {
-    try {
-      if (upstream.body) await upstream.body.cancel();
-    } catch (e) {
-      /* 본문 정리 실패는 무시 */
-    }
-    return json(502, { ok: false, error: "upstream_error" }, { "x-kd-img-upstream": String(upstream.status) });
+    // 업스트림이 4xx/5xx를 주면 우리도 짧은 JSON 오류로 돌려보내고, 브라우저 <img>는 onerror → 폴백으로 넘어갑니다.
+    return json(404, { ok: false, error: "upstream_error" }, { "x-kd-img-upstream": String(upstream.status) });
   }
 
   const ct = String(upstream.headers.get("content-type") || "").toLowerCase();
   if (!ct.startsWith("image/")) {
     // HTML·스크립트를 우리 도메인에서 내보내면 오픈 프록시·XSS 가 되므로 거부합니다.
-    try {
-      if (upstream.body) await upstream.body.cancel();
-    } catch (e) {
-      /* 본문 정리 실패는 무시 */
-    }
     return json(415, { ok: false, error: "not_an_image" });
   }
   if (ct.startsWith("image/svg")) {
@@ -275,9 +278,6 @@ export async function onRequest(context) {
   }
   const declared = Number(upstream.headers.get("content-length")) || 0;
   if (declared > MAX_BYTES) {
-    try {
-      if (upstream.body) await upstream.body.cancel();
-    } catch (e) {}
     return json(413, { ok: false, error: "image_too_large" }, { "x-kd-img-bytes": String(declared) });
   }
 
