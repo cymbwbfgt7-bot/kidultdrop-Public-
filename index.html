@@ -4496,6 +4496,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-ad-pct { font-size: 10px; font-weight: 800; color: var(--kdc-urg, #e0322f); }
   :root[data-mode="female"] .kdc-ad-pct { color: var(--cta); }
   .kdcal-list .kdc.kdc-ad { contain-intrinsic-size: auto 132px; }
+  /* 캘린더 카드 상품 사진 크게 보기(라이트박스) — 사진을 눌러도 검색으로 넘어가지 않습니다. */
+  .kdc-thumb img { cursor: zoom-in; }
+  .kd-lbx { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(8, 10, 14, 0.88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .kd-lbx.open { display: flex; }
+  .kd-lbx img { max-width: 100%; max-height: calc(100% - 96px); object-fit: contain; border-radius: 14px; background: #ffffff; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
+  .kd-lbx-close { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.16); color: #ffffff; font-family: inherit; font-size: 17px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+  .kd-lbx-cap { position: absolute; left: 18px; right: 18px; bottom: calc(20px + env(safe-area-inset-bottom)); color: #e9edf5; font-size: 12px; font-weight: 600; line-height: 1.5; text-align: center; }
   .kdcal-more-wrap { display: none; margin-top: 12px; text-align: center; }
   .kdcal-more { width: 100%; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
   .kdcal-more:active { transform: scale(0.99); }
@@ -11483,9 +11490,11 @@ function kdCalRender() {
 }
 // 카드(시리즈 최저가 링크가 있는 카드) 클릭 → 국내 최저가 검색으로 이동
 (function () {
-  function pick(target) {
+  // ▸ '시리즈 최저가 보기 →'를 눌렀을 때만 검색으로 이동합니다(카드 본문·사진 클릭은 이동 없음).
+  function pick(target, force) {
     if (!target || !target.closest) return;
     if (target.closest(".kdc-ad")) return;
+    if (!force && !target.closest(".kdc-go")) return;
     var card = target.closest(".kdc[data-cal-q]");
     if (!card) return;
     var q = card.getAttribute("data-cal-q");
@@ -11493,13 +11502,26 @@ function kdCalRender() {
   }
   document.addEventListener("click", function (e) {
     if (!document.getElementById("kdCal")) return;
+    // 상품 사진을 누르면 검색으로 넘어가지 않고 그 사진만 크게 띄웁니다.
+    var thumb = e.target && e.target.closest ? e.target.closest(".kdc-thumb") : null;
+    if (thumb) {
+      var card = thumb.closest(".kdc");
+      var img = thumb.querySelector("img");
+      if (card && !card.classList.contains("kdc-ad") && img && img.getAttribute("src")) {
+        e.preventDefault();
+        e.stopPropagation();
+        var t = card.querySelector(".kdc-title");
+        kdCalLightbox(img.getAttribute("src"), t ? t.textContent : "");
+      }
+      return;
+    }
     pick(e.target);
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
     if (e.target && e.target.classList && e.target.classList.contains("kdc")) {
       e.preventDefault();
-      pick(e.target);
+      pick(e.target, true);
     }
   });
   document.addEventListener("click", function (e) {
@@ -11551,6 +11573,37 @@ window.kdCalClose = function () {
   var sub2 = document.getElementById("subsubchips"); if (sub2) sub2.style.display = "";
   if (typeof kdSyncListChrome === "function") kdSyncListChrome();
 };
+// 상품 사진 크게 보기 — 카드 이동 없이 사진만 띄우고, 닫기 버튼·바깥 클릭·ESC로 닫습니다.
+function kdCalLightbox(src, caption) {
+  if (!src) return;
+  var box = document.getElementById("kdLightbox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "kdLightbox";
+    box.className = "kd-lbx";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "상품 사진 크게 보기");
+    box.innerHTML = '<button type="button" class="kd-lbx-close" aria-label="닫기">✕</button><img alt="" decoding="async" referrerpolicy="no-referrer"><div class="kd-lbx-cap"></div>';
+    document.body.appendChild(box);
+    box.addEventListener("click", function (e) {
+      if (e.target === box || (e.target.closest && e.target.closest(".kd-lbx-close"))) kdCalLightboxClose();
+    });
+  }
+  var img = box.querySelector("img");
+  var cap = box.querySelector(".kd-lbx-cap");
+  if (img) img.src = src;
+  if (cap) cap.textContent = caption || "";
+  box.classList.add("open");
+  try { document.documentElement.style.overflow = "hidden"; } catch (e2) {}
+}
+function kdCalLightboxClose() {
+  var box = document.getElementById("kdLightbox");
+  if (box) box.classList.remove("open");
+  try { document.documentElement.style.overflow = ""; } catch (e2) {}
+}
+window.kdCalLightbox = kdCalLightbox;
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") kdCalLightboxClose(); });
+
 window.kdCalSearch = function (q) {
   var kw = String(q || "").trim();
   if (!kw) return;
