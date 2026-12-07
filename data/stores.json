@@ -690,7 +690,7 @@
   },
   {
    "id": "kd_35e096c5cb",
-   "name": "포카드 스포츠카드 (Four Card Sports Store)",
+   "name": "포카드 스포츠카드",
    "region": "서울",
    "area": "서울",
    "zone": "강남·역삼",
@@ -1089,7 +1089,7 @@
   },
   {
    "id": "kd_d6f13808e4",
-   "name": "포퀸스 보드게임 카페[Fourqueens Boardgame cafe]",
+   "name": "포퀸스 보드게임 카페",
    "region": "서울",
    "area": "서울",
    "zone": "강서·마곡",
@@ -2229,7 +2229,7 @@
   },
   {
    "id": "kd_ace660456e",
-   "name": "카드킹덤 마린포드(Card Kingdom - Marineford)",
+   "name": "카드킹덤 마린포드",
    "region": "서울",
    "area": "서울",
    "zone": "동대문·청량리",
@@ -2438,7 +2438,7 @@
   },
   {
    "id": "kd_3532f25b99",
-   "name": "더세임 명동 (theSameE Myeongdong) K-POP Store",
+   "name": "더세임 명동",
    "region": "서울",
    "area": "서울",
    "zone": "명동·을지로",
@@ -2476,7 +2476,7 @@
   },
   {
    "id": "kd_aa38e3a51e",
-   "name": "동대문 가챠샵(Dongdaemun Gate GACHA SHOP)",
+   "name": "동대문 가챠샵",
    "region": "서울",
    "area": "서울",
    "zone": "명동·을지로",
@@ -3179,7 +3179,7 @@
   },
   {
    "id": "kd_07ef050047",
-   "name": "레고스토어 Shinsegae 강남",
+   "name": "레고스토어 신세계 강남",
    "region": "서울",
    "area": "서울",
    "zone": "서초·국전",
@@ -3958,7 +3958,7 @@
   },
   {
    "id": "kd_b3a01a90ff",
-   "name": "아이가챠(i.GACHA)",
+   "name": "아이가챠",
    "region": "서울",
    "area": "서울",
    "zone": "성수·왕십리",
@@ -4528,7 +4528,7 @@
   },
   {
    "id": "kd_632d02e8ed",
-   "name": "건담베이스 I'Park Mall",
+   "name": "건담베이스 아이파크몰",
    "region": "서울",
    "area": "서울",
    "zone": "용산",
@@ -4737,7 +4737,7 @@
   },
   {
    "id": "kd_ffafbfe3c0",
-   "name": "짱오락실 용산 iPark Mall",
+   "name": "짱오락실 용산 아이파크몰",
    "region": "서울",
    "area": "서울",
    "zone": "용산",
@@ -4813,7 +4813,7 @@
   },
   {
    "id": "kd_1bd42528a0",
-   "name": "타미야 Plamodel Factory",
+   "name": "타미야 프라모델 팩토리",
    "region": "서울",
    "area": "서울",
    "zone": "용산",
@@ -5782,7 +5782,7 @@
   },
   {
    "id": "kd_3de7ae9015",
-   "name": "아트박스 종로 3ga",
+   "name": "아트박스 종로 3가",
    "region": "서울",
    "area": "서울",
    "zone": "종로·광화문",
@@ -5820,7 +5820,7 @@
   },
   {
    "id": "kd_9274858c88",
-   "name": "인생이 보드게임 Life is a Board Game Seoul",
+   "name": "인생이 보드게임 서울",
    "region": "서울",
    "area": "서울",
    "zone": "종로·광화문",
@@ -6276,7 +6276,7 @@
   },
   {
    "id": "kd_e26e40c575",
-   "name": "Neighbor 하비코리아",
+   "name": "네이버 하비코리아",
    "region": "서울",
    "area": "서울",
    "zone": "홍대·연남·합정",
@@ -6770,7 +6770,7 @@
   },
   {
    "id": "kd_318f5ac879",
-   "name": "옐로우스타게임즈 보드게임샵 (Yellowstargames Boardgame shop)",
+   "name": "옐로우스타게임즈 보드게임샵",
    "region": "서울",
    "area": "서울",
    "zone": "홍대·연남·합정",
@@ -6865,7 +6865,7 @@
   },
   {
    "id": "kd_1cbb149fcc",
-   "name": "짱게임즈 Mapo",
+   "name": "짱게임즈 마포",
    "region": "서울",
    "area": "서울",
    "zone": "홍대·연남·합정",
@@ -6884,7 +6884,7 @@
   },
   {
    "id": "kd_cc67c4d06f",
-   "name": "최강오락실 / The Strongest Arcade / 最强游乐室 / 最強ゲームセンター",
+   "name": "최강오락실",
    "region": "서울",
    "area": "서울",
    "zone": "홍대·연남·합정",
@@ -9012,7 +9012,7 @@
   },
   {
    "id": "kd_bb3720f296",
-   "name": "미니어처 전문점 반하다샵 Marklin Shop BAHNHADA",
+   "name": "미니어처 전문점 반하다샵",
    "region": "경기",
    "area": "경기",
    "zone": "부천",
@@ -9107,7 +9107,7 @@
   },
   {
    "id": "kd_7697a87eb5",
-   "name": "아트박스 부천 Station",
+   "name": "아트박스 부천역",
    "region": "경기",
    "area": "경기",
    "zone": "부천",
@@ -9677,7 +9677,7 @@
   },
   {
    "id": "kd_c0b9d42dfd",
-   "name": "카카오프렌즈 판교 Agit",
+   "name": "카카오프렌즈 판교 아지트",
    "region": "경기",
    "area": "경기",
    "zone": "성남",
@@ -9848,7 +9848,7 @@
   },
   {
    "id": "kd_721d03a94a",
-   "name": "가샤폰반다이오피셜샵in수원",
+   "name": "가샤폰 반다이 오피셜샵 수원",
    "region": "경기",
    "area": "경기",
    "zone": "수원",
@@ -10570,7 +10570,7 @@
   },
   {
    "id": "kd_99cb2325f0",
-   "name": "하비카니발(Hobby Carnival) 피규어샵",
+   "name": "하비카니발 피규어샵",
    "region": "경기",
    "area": "경기",
    "zone": "안산",
@@ -12166,7 +12166,7 @@
   },
   {
    "id": "kd_63c89bb086",
-   "name": "MTG 오산 Tabletop",
+   "name": "MTG 오산 테이블탑",
    "region": "경기",
    "area": "경기",
    "zone": "평택",
@@ -12584,7 +12584,7 @@
   },
   {
    "id": "kd_7a5aa402de",
-   "name": "넘버111 소품샵 (number111)",
+   "name": "넘버111 소품샵",
    "region": "경기",
    "area": "경기",
    "zone": "하남",
@@ -13648,7 +13648,7 @@
   },
   {
    "id": "kd_c00541e2ff",
-   "name": "아트박스 Incheon 논현",
+   "name": "아트박스 인천 논현",
    "region": "인천",
    "area": "인천",
    "zone": "구월·남동",
@@ -14066,7 +14066,7 @@
   },
   {
    "id": "kd_3c52d3e491",
-   "name": "뽑기 일상 (무인 인형 뽑기방).",
+   "name": "뽑기 일상 (무인 인형 뽑기방)",
    "region": "인천",
    "area": "인천",
    "zone": "부평",
@@ -14123,7 +14123,7 @@
   },
   {
    "id": "kd_695bc5581d",
-   "name": "아트박스 부평 . Cultural",
+   "name": "아트박스 부평",
    "region": "인천",
    "area": "인천",
    "zone": "부평",
@@ -14237,7 +14237,7 @@
   },
   {
    "id": "kd_85b95893c3",
-   "name": "카드팝 (Cardpop)",
+   "name": "카드팝",
    "region": "인천",
    "area": "인천",
    "zone": "부평",
@@ -14883,7 +14883,7 @@
   },
   {
    "id": "kd_18a0180965",
-   "name": "더피규어 )더피 :The Figure",
+   "name": "더피규어 더피",
    "region": "인천",
    "area": "인천",
    "zone": "주안·미추홀",
@@ -14921,7 +14921,7 @@
   },
   {
    "id": "kd_8ec40338ab",
-   "name": "브릭&Slime",
+   "name": "브릭&슬라임",
    "region": "인천",
    "area": "인천",
    "zone": "주안·미추홀",
@@ -14940,7 +14940,7 @@
   },
   {
    "id": "kd_73e876eecd",
-   "name": "씨피유(CPU) 게임랜드 청소년 오락실",
+   "name": "씨피유 게임랜드 청소년 오락실",
    "region": "인천",
    "area": "인천",
    "zone": "주안·미추홀",
@@ -16897,7 +16897,7 @@
   },
   {
    "id": "kd_57e33bb0e1",
-   "name": "타미야 Seomyen점",
+   "name": "타미야 서면점",
    "region": "부산",
    "area": "부산",
    "zone": "서면·부전",
@@ -18037,7 +18037,7 @@
   },
   {
    "id": "kd_05f6d87cbe",
-   "name": "놀자 게임센터 동성로 Brunch",
+   "name": "놀자 게임센터 동성로",
    "region": "대구",
    "area": "대구",
    "zone": "동성로·중구",
@@ -18056,7 +18056,7 @@
   },
   {
    "id": "kd_61ade8ffe7",
-   "name": "대구 OCG card점",
+   "name": "대구 OCG 카드점",
    "region": "대구",
    "area": "대구",
    "zone": "동성로·중구",
@@ -18246,7 +18246,7 @@
   },
   {
    "id": "kd_98c31f757a",
-   "name": "아트박스 반월당 Station",
+   "name": "아트박스 반월당역",
    "region": "대구",
    "area": "대구",
    "zone": "동성로·중구",
@@ -19177,7 +19177,7 @@
   },
   {
    "id": "kd_7b8854d01b",
-   "name": "티씨지(TCG)카드",
+   "name": "티씨지 카드",
    "region": "대전",
    "area": "대전",
    "zone": "은행동·중구",
@@ -19576,7 +19576,7 @@
   },
   {
    "id": "kd_9bf0db5e24",
-   "name": "Lego 레고 (이마트 2층)",
+   "name": "레고 (이마트 2층)",
    "region": "광주",
    "area": "광주",
    "zone": "상무·서구",
@@ -19652,7 +19652,7 @@
   },
   {
    "id": "kd_9b38f85a9a",
-   "name": "아트박스 광주 Sangmu",
+   "name": "아트박스 광주 상무",
    "region": "광주",
    "area": "광주",
    "zone": "상무·서구",
@@ -19861,7 +19861,7 @@
   },
   {
    "id": "kd_d01468036e",
-   "name": "아트박스 광주 Chungjangro",
+   "name": "아트박스 광주 충장로",
    "region": "광주",
    "area": "광주",
    "zone": "충장로·동구",
@@ -20051,7 +20051,7 @@
   },
   {
    "id": "kd_696835a5d4",
-   "name": "모모스테이션 인형뽑기방 Momo Station 울산삼산점",
+   "name": "모모스테이션 인형뽑기방 울산삼산점",
    "region": "울산",
    "area": "울산",
    "zone": "삼산·남구",
@@ -20146,7 +20146,7 @@
   },
   {
    "id": "kd_fcc2d59cc5",
-   "name": "아트박스 울산 Samsan",
+   "name": "아트박스 울산 삼산",
    "region": "울산",
    "area": "울산",
    "zone": "삼산·남구",
@@ -20355,7 +20355,7 @@
   },
   {
    "id": "kd_5b351aaf3f",
-   "name": "아트박스 울산 Seongnam",
+   "name": "아트박스 울산 성남",
    "region": "울산",
    "area": "울산",
    "zone": "성남동·중구",
@@ -20659,7 +20659,7 @@
   },
   {
    "id": "kd_1476b262b7",
-   "name": "모모스테이션 인형뽑기방 Momo station 강릉교동점",
+   "name": "모모스테이션 인형뽑기방 강릉교동점",
    "region": "강원",
    "area": "강원",
    "zone": "강릉",
@@ -21077,7 +21077,7 @@
   },
   {
    "id": "kd_3cbd1dfc31",
-   "name": "쉼표보드게임(comma games)",
+   "name": "쉼표보드게임",
    "region": "강원",
    "area": "강원",
    "zone": "원주",
@@ -21248,7 +21248,7 @@
   },
   {
    "id": "kd_bed7f7a568",
-   "name": "G-존 게임파크 (G-zone gamepark)",
+   "name": "G-존 게임파크",
    "region": "강원",
    "area": "강원",
    "zone": "춘천",
@@ -22977,7 +22977,7 @@
   },
   {
    "id": "kd_ddbe6ec8cf",
-   "name": "가챠팡팡 가챠샵 -GACHA PANPAN GACHA SHOP-",
+   "name": "가챠팡팡 가챠샵",
    "region": "전북",
    "area": "전북",
    "zone": "전주",
@@ -23319,7 +23319,7 @@
   },
   {
    "id": "kd_0283c570b4",
-   "name": "티씨지(TCG)팩토리",
+   "name": "티씨지 팩토리",
    "region": "전남",
    "area": "전남",
    "zone": "목포",
@@ -23566,7 +23566,7 @@
   },
   {
    "id": "kd_7160ffdeaf",
-   "name": "여수 가챠#(GACHA#)",
+   "name": "여수 가챠#",
    "region": "전남",
    "area": "전남",
    "zone": "여수",
@@ -24991,7 +24991,7 @@
   },
   {
    "id": "kd_f3af691786",
-   "name": "보드게임카페 (Board Game Cafe)",
+   "name": "보드게임카페",
    "region": "경남",
    "area": "경남",
    "zone": "창원",
@@ -25143,7 +25143,7 @@
   },
   {
    "id": "kd_8758af55a3",
-   "name": "토이캡슐(TOYCAPSULE)창원점",
+   "name": "토이캡슐 창원점",
    "region": "경남",
    "area": "경남",
    "zone": "창원",
@@ -25542,7 +25542,7 @@
   },
   {
    "id": "kd_2409cdb703",
-   "name": "아트박스 제주 Chilseong",
+   "name": "아트박스 제주 칠성",
    "region": "제주",
    "area": "제주",
    "zone": "제주",
@@ -25561,7 +25561,7 @@
   },
   {
    "id": "kd_dcd6a68060",
-   "name": "아트박스 제주 Yeondong",
+   "name": "아트박스 제주 연동",
    "region": "제주",
    "area": "제주",
    "zone": "제주",
