@@ -764,7 +764,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     min-width: 0;
     height: 100%;
     content-visibility: auto;
-    contain-intrinsic-size: 270px;
+    contain-intrinsic-size: 0 290px;
     contain: layout style;
   }
   @media (hover: hover) {
@@ -9390,7 +9390,7 @@ document.getElementById("chipsMore").addEventListener("click", () => {
   const el = document.getElementById("chips");
   el.scrollBy({ left: Math.max(140, Math.round(el.clientWidth * 0.72)), behavior: "smooth" });
 });
-window.addEventListener("resize", updateChipsHint);
+window.addEventListener("resize", updateChipsHint, { passive: true });
 setTimeout(updateChipsHint, 60);
 setTimeout(updateChipsHint, 600);
 
