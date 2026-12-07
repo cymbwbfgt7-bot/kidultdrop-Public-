@@ -104,10 +104,10 @@ const BRANDS = [
   { key: "logitech", aliases: ["로지텍", "logitech", "ロジクール", "ロジテック"], latin: "Logitech" },
   { key: "lenovo", aliases: ["레노버", "lenovo", "レノボ"], latin: "Lenovo" },
   { key: "bandai", aliases: ["반다이", "밴다이", "bandai", "バンダイ"], latin: "BANDAI" },
-  { key: "samsung", aliases: ["삼성", "samsung", "サムスン"], latin: "Samsung" },
+  { key: "samsung", aliases: ["삼성", "samsung", "サムスン", "갤럭시", "galaxy"], latin: "Samsung" },
   { key: "lg", aliases: ["엘지", "lg전자", "lg electronics"], latin: "LG" },
-  { key: "apple", aliases: ["애플", "apple", "アップル"], latin: "Apple" },
-  { key: "sony", aliases: ["소니", "sony", "ソニー"], latin: "Sony" },
+  { key: "apple", aliases: ["애플", "apple", "アップル", "아이패드", "ipad", "아이폰", "iphone", "에어팟", "airpods"], latin: "Apple" },
+  { key: "sony", aliases: ["소니", "sony", "ソニー", "플레이스테이션", "playstation"], latin: "Sony" },
   { key: "xiaomi", aliases: ["샤오미", "xiaomi", "シャオミ", "redmi", "레드미"], latin: "Xiaomi" },
   { key: "asus", aliases: ["에이수스", "asus", "エイスース"], latin: "ASUS" },
   { key: "msi", aliases: ["msi", "엠에스아이"], latin: "MSI" },
@@ -118,7 +118,7 @@ const BRANDS = [
   { key: "nvidia", aliases: ["엔비디아", "nvidia"], latin: "NVIDIA" },
   { key: "amd", aliases: ["에이엠디", "amd"], latin: "AMD" },
   { key: "intel", aliases: ["인텔", "intel"], latin: "Intel" },
-  { key: "nintendo", aliases: ["닌텐도", "nintendo", "ニンテンドー"], latin: "Nintendo" },
+  { key: "nintendo", aliases: ["닌텐도", "nintendo", "ニンテンドー", "스위치", "switch"], latin: "Nintendo" },
   { key: "razer", aliases: ["레이저", "razer"], latin: "Razer" },
   { key: "corsair", aliases: ["커세어", "corsair"], latin: "CORSAIR" },
   { key: "anker", aliases: ["앤커", "anker"], latin: "Anker" },
@@ -153,6 +153,9 @@ const NAME_TRANSLIT = {
   자쿠: { jp: "ザク", en: "Zaku" },
   스트라이크: { jp: "ストライク", en: "Strike" },
   아이패드: { jp: "iPad", en: "iPad" },
+  에어: { jp: "Air", en: "Air" },
+  프로: { jp: "Pro", en: "Pro" },
+  미니: { jp: "mini", en: "mini" },
   에어팟: { jp: "AirPods", en: "AirPods" },
   갤럭시: { jp: "Galaxy", en: "Galaxy" },
   스위치: { jp: "Switch", en: "Switch" },
@@ -621,7 +624,7 @@ function parseAmazonHtml(html) {
     if (!asin) continue;
     let title = (block.match(/<h2[^>]*aria-label="([^"]+)"/) || [])[1] || "";
     if (!title) title = (block.match(/<img[^>]*alt="([^"]+)"/) || [])[1] || "";
-    title = normalizeSpace(decodeEntities(title));
+    title = normalizeSpace(decodeEntities(title)).replace(/^スポンサー広告\s*[-–—:]?\s*/i, "");
 
     // 가격: ￥12,345(JPY) 또는 USD 105.64(해외 배송 표시)
     let price = 0;
@@ -796,16 +799,24 @@ function keywordFor(parsed, source) {
   const models = parsed.models.map((m) => m.label);
   const brandLatin = parsed.brand ? parsed.brand.latin : "";
   if (source === "aliexpress") {
-    const brandToken = parsed.brand ? parsed.brand.aliases.find((a) => /[가-힣]/.test(a)) || brandLatin : "";
-    const extra = parsed.korean.slice(0, 2).concat(parsed.kinds.slice(0, 1));
-    const grades = parsed.grades.map((g) => g.toUpperCase());
-    return normalizeSpace([brandToken, ...models, ...grades, ...extra].filter(Boolean).join(" ")).slice(0, 90);
+    // 알리는 한국어 검색이 잘 먹히므로 사용자가 쓴 말을 그대로(의미 없는 낱말만 빼고) 씁니다.
+    const toks = String(parsed.raw || "")
+      .replace(/[()[\]{}]/g, " ")
+      .replace(/[,·|/]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean)
+      .filter((t) => !QUERY_STOP.has(t.toLowerCase()))
+      .slice(0, 6);
+    return normalizeSpace(toks.join(" ")).slice(0, 90);
   }
   const isJp = source === "amazon_jp";
   const words = [];
-  for (const k of parsed.korean.slice(0, 2)) {
-    const tr = NAME_TRANSLIT[k];
-    if (tr) words.push(isJp ? tr.jp : tr.en);
+  for (const t of String(parsed.raw || "").split(/\s+/)) {
+    const tr = NAME_TRANSLIT[t.replace(/[^0-9A-Za-z가-힣]/g, "")];
+    if (!tr) continue;
+    const w = isJp ? tr.jp : tr.en;
+    if (w && !words.includes(w)) words.push(w);
+    if (words.length >= 3) break;
   }
   const extra = [...words, ...parsed.latinWords.slice(0, 2), ...(isJp ? [] : parsed.kinds.slice(0, 1).map((k) => NAME_TRANSLIT[k]?.en || ""))];
   const grades = parsed.grades.map((g) => g.toUpperCase());
