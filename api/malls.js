@@ -1157,17 +1157,22 @@ async function fetchRelay(url, timeoutMs, enc) {
   }
 }
 
+// 릴레이를 쓸 수 없는 상태(400·404·429 반복)면 10분 동안 건너뜁니다. 그 사이에는 직접 호출로 갑니다.
+const RELAY_OFF_UNTIL = { t: 0 };
+
 async function fetchMallHtml(mall, url, timeoutMs) {
-  if (mall.plat === "imweb" && IS_CLOUDFLARE) {
+  if (mall.plat === "imweb" && IS_CLOUDFLARE && Date.now() > RELAY_OFF_UNTIL.t) {
     const started = Date.now();
     const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
-    const relayMs = Math.min(3000, timeoutMs);
+    const relayMs = Math.min(2600, timeoutMs);
     try {
       return await fetchRelay(relayUrl, relayMs, mall.enc);
     } catch (err) {
-      // 릴레이가 429·5xx 또는 업스트림 429를 돌려주면 여유가 있을 때 한 번만 다시 시도합니다.
       const msg = String((err && err.message) || err);
+      // 릴레이 자체가 꺼져 있는 경우(배포 전·보호 설정)는 잠시 건너뛰고 바로 직접 호출합니다.
+      if (/^relay_(400|401|403|404|405)/.test(msg)) RELAY_OFF_UNTIL.t = Date.now() + 10 * 60 * 1000;
       const left = timeoutMs - (Date.now() - started);
+      // 429·5xx는 일시적일 수 있어 한 번만 다시 시도합니다.
       if (/(_429|_5\d\d|upstream_429)/.test(msg) && left > 1400) {
         await new Promise((r) => setTimeout(r, 120));
         try {
@@ -1177,8 +1182,7 @@ async function fetchMallHtml(mall, url, timeoutMs) {
         }
       }
       const left2 = timeoutMs - (Date.now() - started);
-      // 릴레이가 상태 코드를 돌려준 경우(relay_…)에는 직접 호출해도 429이므로 폴백하지 않고 원인을 남깁니다.
-      if (left2 < 800 || /^relay_/.test(msg)) throw err;
+      if (left2 < 800) throw err;
       try {
         return await fetchText(url, left2, mall.enc);
       } catch (dirErr) {
