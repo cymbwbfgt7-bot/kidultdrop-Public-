@@ -4630,6 +4630,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     margin-bottom: 5px;
   }
   .top3-card .top3-foot { margin-top: auto; min-height: 15px; }
+  .top3-card .thumb.thumb-empty { background: var(--surface-2); }
 </style>
 </head>
 <body>
@@ -6713,6 +6714,8 @@ function kdHotThumbFail(img) {
     const id = String(img.getAttribute("data-pid") || "");
     if (id) KD_BAD_HOT.add(id);
     const card = img.closest(".top3-card");
+    // 고정 제휴 카드는 썸네일이 깨져도 카드를 숨기지 않고 빈 박스로 남깁니다.
+    if (card && card.classList.contains("nc")) { img.style.display = "none"; img.parentNode.classList.add("thumb-empty"); return; }
     if (card) card.style.display = "none";
     if (id && typeof renderTop3 === "function") setTimeout(renderTop3, 80);
   } catch (e) {}
@@ -6858,6 +6861,35 @@ const NAVER_CONNECT_DROPS = [
     link: "https://naver.me/5HyevgaL", thumb: "img/drops/5.jpg"
   }
 ];
+// ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 5종 (2026-12-07 발급) ----
+// 수수료 5% naver.me 제휴 링크 · 정확한 할인가/스토어명 · 네이버 CDN 500x500 썸네일.
+const FEM_HOT_AFFILIATE = [
+  {
+    id: "aff-sanrio-50th-keyring", cat: "figure", title: "[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",
+    now: 5500, orig: 22900, mall: "오로라월드", link: "https://naver.me/xcg89rr6",
+    thumb: "https://shop-phinf.pstatic.net/20261102_189/1793598509259iNd57_JPEG/127731329369056475_1461073551.jpg"
+  },
+  {
+    id: "aff-popmart-labubu-macaron", cat: "gacha", title: "[팝마트] 라부부 테이스티 마카롱 페이스 인형 시리즈",
+    now: 24000, orig: 24000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/FFqUSoa1",
+    thumb: "https://shop-phinf.pstatic.net/20231115_284/1700023374765stGYU_JPEG/12004277340532140_939064972.jpg"
+  },
+  {
+    id: "aff-chiikawa-nuigurumi", cat: "gacha", title: "먼작귀 치이카와 누이구루미 BIG 10cm 인형 키링 캡슐토이 하치와레 우사기",
+    now: 21900, orig: 27900, mall: "헬로픽픽", link: "https://naver.me/5UVur8RC",
+    thumb: "https://shop-phinf.pstatic.net/20261020_76/1792485405903czJQu_JPEG/124089830835205856_1702245000.jpg"
+  },
+  {
+    id: "aff-sylvanian-5827", cat: "figure", title: "실바니안 라떼 고양이의 꿈꾸는 비행선 5827 실바니안패밀리 인형",
+    now: 43900, orig: 114000, mall: "율바구니", link: "https://naver.me/FgEQSaBu",
+    thumb: "https://shop-phinf.pstatic.net/20260202_248/1770010901580S8Doc_JPEG/51426095553437478_1750177872.jpg"
+  },
+  {
+    id: "aff-jellycat-cream-bunny-s", cat: "figure", title: "Jellycat 젤리캣 크림 버니 S",
+    now: 66000, orig: 66000, mall: "헤벤부티크", link: "https://naver.me/F6QZbUBr",
+    thumb: "https://shop-phinf.pstatic.net/20261205_6/17963991810211ljPo_JPEG/123212075846572868_771658824.jpg"
+  }
+];
 function connectLinkOf(id) {
   const v = NAVER_CONNECT_LINKS[String(id)];
   if (!v) return "";
@@ -6951,7 +6983,7 @@ function ncDropCardHtml(d, idx) {
       data-cta="today_drop" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
       aria-label="${esc(d.title)} — 네이버 제휴 최저가로 이동">
       <span class="top3-rank">${idx + 1}위</span>
-      <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" data-pid="${esc(d.id)}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" onerror="kdHotThumbFail(this)" /></div>
+      <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" data-pid="${esc(d.id)}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" referrerpolicy="no-referrer" onerror="kdHotThumbFail(this)" /></div>
       <div class="top3-meta">
         <div class="top3-name">${esc(d.title)}</div>
         <div class="top3-price">
@@ -6978,6 +7010,11 @@ function renderTop3() {
     return;
   }
   if (note) note.hidden = true;
+  // 여성 모드에서는 네이버 쇼핑 커넥트 제휴 5종을 그대로 1~5순위로 보여 줍니다.
+  if (FEMALE_MODE && FEM_HOT_AFFILIATE.length) {
+    rail.innerHTML = FEM_HOT_AFFILIATE.map(ncDropCardHtml).join("");
+    return;
+  }
   const hotBase = (FEMALE_MODE ? allItems() : ITEMS).filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")));
   const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null);
   rail.innerHTML = top.map((it, idx) => {
