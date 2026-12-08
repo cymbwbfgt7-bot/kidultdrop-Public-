@@ -10905,12 +10905,29 @@ window.kdShare = function (opts) {
 };
 
 // 상세 모달 맨 아래 '함께 많이 보는 최저가' 제휴 AD — 지금 보는 상품의 카테고리(성별 모드 반영)에 맞춥니다.
+// 제휴 수수료가 실제로 붙는 링크(쿠팡 파트너스·네이버 쇼핑커넥트·링크프라이스·알리)를 우선합니다.
+const KD_EARN_URL_RE = /link\.coupang\.com|coupang\.com\/np\/search|[?&]lptag=|naver\.me\/|lpweb\.kr\/|[?&]a=A100711201|aliexpress/i;
 function detailAdHtml(it) {
   try {
     if (typeof adCandidates !== "function" || adSlotHtml()) return "";
-    var buckets = adCandidates([it && it.id], { cat: (it && it.cat) || activeCat, sub: "전체", sub3: "전체" });
-    var ad = null;
-    for (var i = 0; i < buckets.length && !ad; i++) ad = buckets[i] && buckets[i][0];
+    // 후보 풀에 지금 화면의 실시간 상품(allItems)까지 넘깁니다.
+    // 고정 시드(ITEMS·네이버 커넥트)에는 여성 굿즈가 거의 없어, 여성 모드에서는 FEM_AD_GOODS_RE 필터를
+    // 통과하는 후보가 0건이 되고 AD가 통째로 사라졌습니다(2026-12-08).
+    // 여성 필터(FEM_AD_GOODS_RE)는 adCandidates 안에서 그대로 적용되므로 남성 모드 동작은 달라지지 않습니다.
+    var adPool = [];
+    try { adPool = typeof allItems === "function" ? allItems() : []; } catch (ePoolAd) { adPool = []; }
+    var buckets = adCandidates([it && it.id], { cat: (it && it.cat) || activeCat, sub: "전체", sub3: "전체", pool: adPool });
+    var ad = null, adFallback = null;
+    for (var bi = 0; bi < buckets.length && !ad; bi++) {
+      var bucket = buckets[bi] || [];
+      for (var bj = 0; bj < bucket.length; bj++) {
+        if (!bucket[bj]) continue;
+        if (!adFallback) adFallback = bucket[bj];
+        if (KD_EARN_URL_RE.test(String(bucket[bj].url || ""))) { ad = bucket[bj]; break; }
+      }
+    }
+    // 수수료 링크가 하나도 없으면 노출 자체를 포기하지 않고 첫 후보를 그대로 씁니다.
+    if (!ad) ad = adFallback;
     if (!ad) return "";
     var now = Number(ad.now) || 0;
     var orig = Number(ad.orig) || 0;
@@ -12880,6 +12897,11 @@ window.kdSetFemaleMode = function (on, opts) {
   FEMALE_MODE = !!on;
   try { document.documentElement.setAttribute("data-mode", FEMALE_MODE ? "female" : "male"); } catch (e) {}
   try { localStorage.setItem("kd_mode", FEMALE_MODE ? "female" : "male"); } catch (e) {}
+  // 캘린더 탭을 열어 둔 채 모드를 바꾸면 캘린더 인피드 AD·정렬도 그 자리에서 새 모드로 다시 그립니다.
+  // (다시 그리지 않아 남성 모드에 여성 굿즈 AD가 그대로 남던 문제 — 2026-12-08)
+  if (window.__kdCalMode) {
+    try { kdCalRenderCats(); kdCalRender(); } catch (eCalMode) {}
+  }
   // 모드를 바꾸면 그 모드의 중고 기본 목록을 백그라운드로 미리 받아 둡니다.
   if (!usedMode) { try { window.__kdUsedPrefetchAt = 0; kdMaybePrefetchUsed(350); } catch (ePF) {} }
   // 모드에 따라 숨겨지는 카테고리(여성=TV, 기본=가챠·인형)에 머물러 있지 않게 홈으로 돌립니다.
@@ -13344,24 +13366,40 @@ function kdCalAdCardHtml(ad) {
     `<span class="kdc-ad-btn">최저가 보기</span>` +
   `</a>`;
 }
+// 남성 모드 캘린더 AD에서 빼 둘 여성 캐릭터 굿즈(실바니안·산리오·치이카와 등).
+const FEM_CAL_MALE_SKIP_RE = /산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린|치이카와|먼작귀|하치와레|몬치치|실바니안|젤리캣|라부부|팝마트|크라이베이비|티니핑|세일러문|카드캡터/i;
 function kdCalAdPool() {
+  var fem = !!(window.kdFemaleMode && window.kdFemaleMode());
   var pool = [];
+  function pushAd(c) {
+    if (!c || !c.key || !c.url) return;
+    for (var i = 0; i < pool.length; i++) if (pool[i].key === c.key) return;
+    pool.push(c);
+  }
   try {
-    var fem = !!(window.kdFemaleMode && window.kdFemaleMode());
+    // 여성 모드 전용 제휴 5종은 여성 모드에서만 씁니다(남성 모드에 실바니안·산리오 AD가 남던 문제).
     if (fem && typeof FEM_HOT_AFFILIATE !== "undefined" && FEM_HOT_AFFILIATE.length) {
       FEM_HOT_AFFILIATE.forEach(function (x) {
-        pool.push({ key: "cal-" + x.id, title: x.title, now: x.now, orig: x.orig, thumb: x.thumb, url: x.link });
+        pushAd({ key: "cal-" + x.id, title: x.title, now: x.now, orig: x.orig, thumb: x.thumb, url: x.link });
       });
     }
     if (typeof adCandidates === "function") {
-      var buckets = adCandidates([], { cat: "all", sub: "전체", sub3: "전체", pool: [] });
+      // 여성 모드: 수수료가 붙는 실시간 여성 굿즈까지 후보로 넣어 같은 AD만 반복되지 않게 합니다.
+      // 남성 모드: 지금까지처럼 남성 제휴 상품(레고·건프라·PC 등)만 — 실시간 목록은 섞지 않습니다.
+      var livePool = fem && typeof allItems === "function" ? allItems() : [];
+      var buckets = adCandidates([], { cat: "all", sub: "전체", sub3: "전체", pool: livePool });
       buckets.forEach(function (b) {
         b.forEach(function (c) {
-          var dup = false;
-          for (var i = 0; i < pool.length; i++) if (pool[i].key === c.key) { dup = true; break; }
-          if (!dup && c.url) pool.push(c);
+          if (!c || !c.url) return;
+          // 남성 모드에 여성 캐릭터 굿즈가 섞이지 않게 한 번 더 거릅니다(모드 토글 버그, 2026-12-08).
+          if (!fem && FEM_CAL_MALE_SKIP_RE.test(String(c.title || ""))) return;
+          // 수수료가 안 붙는 일반 몰 상품 페이지는 AD로 내보내지 않습니다(여성 실시간 후보).
+          if (fem && !KD_EARN_URL_RE.test(String(c.url))) return;
+          pushAd(c);
         });
       });
+      // 여성 모드는 제휴 5종 + 실시간 12종까지만(같은 상품이 화면마다 반복되지 않게).
+      if (fem && pool.length > 17) pool.length = 17;
     }
   } catch (e) {}
   return pool;
