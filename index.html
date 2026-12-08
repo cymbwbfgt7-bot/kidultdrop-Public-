@@ -4682,6 +4682,75 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdw-g { border: 0; background: transparent; color: #8b95a1; font-family: inherit; font-size: 12px; font-weight: 600; padding: 8px 2px; cursor: pointer; }
   .kdw-bar { width: 1px; height: 10px; background: #e5e8eb; }
   body.kdw-lock { overflow: hidden; }
+
+  /* ── 첫 방문 남·여 모드 선택 (2026-12-09) — iOS 시트 느낌 + 토스/무신사식 정보 구조 ── */
+  .kdw-dim { background: rgba(15,17,21,.42); -webkit-backdrop-filter: blur(12px) saturate(120%); backdrop-filter: blur(12px) saturate(120%); animation: kdwFade .22s ease-out; }
+  @keyframes kdwFade { from { opacity: 0; } to { opacity: 1; } }
+  .kdw-card.kdwm {
+    padding: 22px 20px 12px; border-radius: 26px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.32), 0 2px 8px rgba(0,0,0,.06);
+    animation: kdwSheet .42s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes kdwSheet {
+    from { opacity: 0; transform: translateY(-42%) translateY(18px) scale(.98); }
+    to   { opacity: 1; transform: translateY(-50%) scale(1); }
+  }
+  .kdwm .kdw-h { font-size: clamp(20px, 5.6vw, 22px); letter-spacing: -.05em; }
+  .kdwm .kdw-sub { margin-top: 6px; }
+  .kdw-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .kdw-mode {
+    display: flex; flex-direction: column; align-items: flex-start; min-height: 148px;
+    padding: 14px 12px 13px; border-radius: 18px; border: 1.5px solid #e5e8eb; background: #fbfcfd;
+    font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .16s cubic-bezier(0.22, 1, 0.36, 1), border-color .16s, background .16s, box-shadow .16s;
+  }
+  .kdw-mode:active { transform: scale(.975); }
+  .kdw-mode:focus-visible { outline: 2px solid #3182f6; outline-offset: 2px; }
+  .kdw-mode .km-emoji {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 38px; height: 38px; border-radius: 12px; font-size: 20px; line-height: 1;
+    background: #eef1f4;
+  }
+  .kdw-mode .km-t { margin-top: 11px; font-size: 15px; font-weight: 800; color: #191f28; letter-spacing: -.045em; }
+  .kdw-mode .km-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .kdw-mode .km-pills i {
+    font-style: normal; padding: 3px 6px; border-radius: 7px;
+    background: rgba(255,255,255,.9); border: 1px solid rgba(17,19,24,.06);
+    font-size: 10.5px; font-weight: 700; color: #6b7684; letter-spacing: -.03em; white-space: nowrap;
+  }
+  .kdw-mode[data-kdw-mode="male"] { border-color: #dbe7ff; background: #f6f9ff; }
+  .kdw-mode[data-kdw-mode="male"] .km-emoji { background: #e5efff; }
+  .kdw-mode[data-kdw-mode="male"]:hover { border-color: #b9d2ff; box-shadow: 0 6px 16px rgba(49,130,246,.10); }
+  .kdw-mode[data-kdw-mode="male"] .km-t { color: #1b64da; }
+  .kdw-mode[data-kdw-mode="female"] { border-color: #ffdbe6; background: #fff7fa; }
+  .kdw-mode[data-kdw-mode="female"] .km-emoji { background: #ffe6ef; }
+  .kdw-mode[data-kdw-mode="female"]:hover { border-color: #ffc3d6; box-shadow: 0 6px 16px rgba(214,47,99,.10); }
+  .kdw-mode[data-kdw-mode="female"] .km-t { color: #d62f63; }
+  .kdw-mode[data-kdw-mode="female"] .km-pills i { color: #a8446a; }
+  .kdw-more { margin: 14px 0 0; }
+  .kdw-more summary {
+    list-style: none; cursor: pointer; font-size: 11.5px; font-weight: 700; color: #a2acb8;
+    display: flex; align-items: center; gap: 4px; padding: 4px 0;
+  }
+  .kdw-more summary::-webkit-details-marker { display: none; }
+  .kdw-more summary::after { content: "⌄"; font-size: 11px; transform: translateY(-1px); }
+  .kdw-more[open] summary::after { content: "⌃"; }
+  .kdw-more ul { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .kdw-more li { position: relative; padding-left: 10px; font-size: 11.5px; line-height: 1.4; color: #6b7684; font-weight: 500; letter-spacing: -.02em; }
+  .kdw-more li::before { content: ""; position: absolute; left: 0; top: 6px; width: 3px; height: 3px; border-radius: 50%; background: #ccd2d9; }
+  .kdwm .kdw-foot { margin-top: 2px; gap: 12px; }
+  .kdwm .kdw-g { font-size: 11.5px; color: #a2acb8; }
+  @media (max-width: 360px) {
+    .kdw-modes { gap: 8px; }
+    .kdw-mode { padding: 13px 10px 12px; min-height: 140px; }
+    .kdw-mode .km-t { font-size: 14px; }
+    .kdw-mode .km-pills i { font-size: 10px; padding: 2px 5px; }
+  }
+  @media (max-height: 700px) {
+    .kdw-card.kdwm { padding-top: 18px; padding-bottom: 10px; }
+    .kdw-mode { min-height: 132px; }
+    .kdw-more, .kdw-modes { margin-top: 12px; }
+  }
   @media (max-height: 640px) {
     .kdw-card { padding-top: 20px; }
     .kdw-list { gap: 9px; margin-top: 12px; }
@@ -5341,70 +5410,33 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 <body>
 <div class="kdw" id="kdw" hidden>
   <div class="kdw-dim" data-kdw-close></div>
-  <div class="kdw-card" role="dialog" aria-modal="true" aria-labelledby="kdwTitle">
+  <div class="kdw-card kdwm" role="dialog" aria-modal="true" aria-labelledby="kdwTitle">
     <button class="kdw-x" type="button" data-kdw-close aria-label="닫기">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
     </button>
     <div class="kdw-brand">KIDULT DROP<b>.</b></div>
-    <h2 class="kdw-h" id="kdwTitle">배송비 포함한 진짜 최저가,<br>오프라인 성지까지 한 번에</h2>
-    <p class="kdw-sub">놓치기 쉬운 키덜트 굿즈 시세를 한눈에 비교해요.</p>
-    <div class="kdw-list">
-      <div class="kdw-row">
-        <div class="kdw-ico blue" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-        </div>
-        <div>
-          <div class="kdw-t">온라인 1,014곳 · 중고 3사 실구매가 비교</div>
-          <div class="kdw-d">배송비까지 더한 총액으로 가장 싼 곳을 찾아요</div>
-        </div>
-      </div>
-      <div class="kdw-row">
-        <div class="kdw-ico pink" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="2.5" fill="currentColor"/></svg>
-        </div>
-        <div>
-          <div class="kdw-t">상단 토글로 남성 · 여성 모드 0.1초 전환</div>
-          <div class="kdw-d">레고·PC부터 가챠·치이카와·산리오까지 딱 맞게</div>
-        </div>
-      </div>
-      <div class="kdw-row">
-        <div class="kdw-ico" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        </div>
-        <div>
-          <div class="kdw-t">전국 1,000곳+ 오프라인 매장 지도</div>
-          <div class="kdw-d">영업시간·전화·네이버/카카오 길찾기 바로 연결</div>
-        </div>
-      </div>
-      <div class="kdw-row">
-        <div class="kdw-ico peach" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-        </div>
-        <div>
-          <div class="kdw-t">함께 만드는 참여형 키덜트 플랫폼</div>
-          <div class="kdw-d">원하는 몰·기능·매장 건의하시면 바로 개선해요</div>
-        </div>
-      </div>
-      <div class="kdw-row">
-        <div class="kdw-ico mint" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.2" width="17" height="15.4" rx="2.6"/><path d="M3.5 9.7h17M8 3.2v3.4M16 3.2v3.4"/><path d="M7.8 13.6h2M12 13.6h2M16.2 13.6h2M7.8 17.2h2M12 17.2h2"/></svg>
-        </div>
-        <div>
-          <div class="kdw-t">485건+ 신제품 발매 캘린더</div>
-          <div class="kdw-d">가챠·피규어·레고 발매일과 오픈런 일정</div>
-        </div>
-      </div>
-      <div class="kdw-row">
-        <div class="kdw-ico violet" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 16.6l4.8-4.8 3.3 3.3 8-8"/><path d="M14.2 7.1h5.4v5.4"/></svg>
-        </div>
-        <div>
-          <div class="kdw-t">내 찜 가격 변동 시세 트래커</div>
-          <div class="kdw-d">찜한 상품 가격 변동을 바로 알려드려요</div>
-        </div>
-      </div>
+    <h2 class="kdw-h" id="kdwTitle">어떤 키덜트 모드로<br>볼까요?</h2>
+    <p class="kdw-sub">위 토글로 언제든 0.1초 만에 바꿀 수 있어요</p>
+    <div class="kdw-modes">
+      <button class="kdw-mode" type="button" data-kdw-mode="male">
+        <span class="km-emoji" aria-hidden="true">🎮</span>
+        <span class="km-t">남성 모드</span>
+        <span class="km-pills"><i>레고</i><i>피규어</i><i>카드</i><i>프라모델</i><i>PC</i></span>
+      </button>
+      <button class="kdw-mode" type="button" data-kdw-mode="female">
+        <span class="km-emoji" aria-hidden="true">🎀</span>
+        <span class="km-t">여성 모드</span>
+        <span class="km-pills"><i>치이카와</i><i>산리오</i><i>가챠</i><i>실바니안</i><i>인형</i></span>
+      </button>
     </div>
-    <button class="kdw-cta" type="button" data-kdw-close>시작하기</button>
+    <details class="kdw-more">
+      <summary>키덜트드롭에서 볼 수 있는 것</summary>
+      <ul>
+        <li>온라인 1,000곳 · 중고 3사 실구매가 비교</li>
+        <li>전국 1,000곳+ 오프라인 매장 지도</li>
+        <li>발매 캘린더 · 찜 가격 변동 알림</li>
+      </ul>
+    </details>
     <div class="kdw-foot">
       <button class="kdw-g" type="button" data-kdw-remember>오늘 하루 보지 않기</button>
       <span class="kdw-bar" aria-hidden="true"></span>
@@ -18695,11 +18727,16 @@ window.openLegalModal = function(kind) {
 })();
 </script>
 <script>
-// 웰컴 안내 모달 v2 — 최초 접속 시 1회 노출, '오늘 하루 보지 않기'는 날짜(YYYY-MM-DD)로 기록합니다.
-(function initWelcomeV2() {
+// 첫 화면 남·여 모드 선택 (2026-12-09)
+//  · 첫 방문(모드 선택 기록 없음)에만 뜹니다. 한 번 고르면 다음부터는 그 모드로 바로 열립니다.
+//  · ?mode=female / ?mode=male 같은 딥링크가 있으면 그쪽이 우선이라 이 모달은 뜨지 않습니다.
+//  · '오늘 하루 보지 않기'는 날짜(YYYY-MM-DD), 닫기는 이번 탭(세션)에서만 기억합니다.
+(function initModeWelcome() {
   var el = document.getElementById("kdw");
   if (!el) return;
-  var KEY = "kdw_welcome_hide_v2";
+  var KEY_DAY = "kdw_welcome_hide_v2";   // 오늘 하루 보지 않기
+  var KEY_MODE = "kd_mode_choice";       // 모달에서 고른 모드(male/female)
+  var KEY_SESS = "kdw_dismiss";          // 닫기(이번 세션)
   function today() {
     var d = new Date();
     var m = String(d.getMonth() + 1).padStart(2, "0");
@@ -18709,21 +18746,45 @@ window.openLegalModal = function(kind) {
   var search = "", hash = "";
   try { search = String(location.search || ""); hash = String(location.hash || ""); } catch (e) {}
   // 공유·검수·딥링크 진입(?beta=… ?mode=… ?cat=… ?store=… ?q=…, #used·#fav·#access_token=)에는 방해하지 않습니다.
-  // SEO 최저가 페이지의 '실시간 최저가 보기'(?q=..&sort=low&sku=..)·지도 CTA(?tab=map&zone=..)도 바로 열려야 해서 함께 빼었습니다.
-  var deep = /[?&](beta|mode|cat|sub|store|map|p|q|sort|sku|tab|zone|area|used|cal|kw)=/.test(search) ||
+  // SEO 최저가 페이지의 '실시간 최저가 보기'(?q=..&sort=low&sku=..)·지도 CTA(?tab=map&zone=..)·자랑 공유(?gal=..)도 함께 뺐습니다.
+  var deep = /[?&](beta|mode|cat|sub|store|map|p|q|sort|sku|tab|zone|area|used|cal|kw|gal)=/.test(search) ||
     /^#(used|fav)\b/.test(hash) || /access_token=/.test(hash);
   if (deep) return;
-  try { if (localStorage.getItem(KEY) === today()) return; } catch (e) {}
+  try {
+    if (localStorage.getItem(KEY_MODE)) return;      // 이미 모드를 고른 방문자
+    if (localStorage.getItem(KEY_DAY) === today()) return;
+    if (sessionStorage.getItem(KEY_SESS) === "1") return;
+  } catch (e) {}
   el.hidden = false;
   document.body.classList.add("kdw-lock");
   function close(remember) {
-    if (remember) { try { localStorage.setItem(KEY, today()); } catch (e) {} }
+    if (remember) { try { localStorage.setItem(KEY_DAY, today()); } catch (e) {} }
+    else { try { sessionStorage.setItem(KEY_SESS, "1"); } catch (e) {} }
     el.hidden = true;
     document.body.classList.remove("kdw-lock");
+  }
+  // 모드를 고르면 그 자리에서 전환하고(핑크/블랙 테마·목록 다시 불러오기), 모달은 바로 닫습니다.
+  function choose(mode) {
+    var fem = mode === "female";
+    try { localStorage.setItem(KEY_MODE, fem ? "female" : "male"); } catch (e) {}
+    try { localStorage.removeItem(KEY_DAY); } catch (e) {}
+    el.hidden = true;
+    document.body.classList.remove("kdw-lock");
+    try {
+      if (window.kdSetFemaleMode) window.kdSetFemaleMode(fem, { reload: true });
+      else {
+        try { document.documentElement.setAttribute("data-mode", fem ? "female" : "male"); } catch (e) {}
+        try { localStorage.setItem("kd_mode", fem ? "female" : "male"); } catch (e) {}
+        location.reload();
+      }
+    } catch (e2) {}
+    try { if (typeof showToast === "function") showToast(fem ? "🎀 여성 모드로 바꿨어요" : "🎮 남성 모드로 바꿨어요"); } catch (e3) {}
   }
   el.addEventListener("click", function (ev) {
     var t = ev.target;
     if (!t || !t.closest) return;
+    var pick = t.closest("[data-kdw-mode]");
+    if (pick) { choose(pick.getAttribute("data-kdw-mode")); return; }
     if (t.closest("[data-kdw-remember]")) { close(true); return; }
     if (t.closest("[data-kdw-close]")) close(false);
   });
@@ -19350,6 +19411,11 @@ window.openLegalModal = function(kind) {
     flex: 0 0 auto; width: 46px; height: 46px; border-radius: 10px; object-fit: cover;
     background: var(--surface-2, #f5f6f8);
   }
+  .kgd-tag.broken img { display: none; }
+  .kgd-tag.broken .kgd-tag-noimg, .kgd-tag.broken::before {
+    content: ""; flex: 0 0 auto; width: 46px; height: 46px; border-radius: 10px;
+    background: var(--surface-2, #f5f6f8);
+  }
   .kgd-tag .t-main { flex: 1 1 auto; min-width: 0; }
   .kgd-tag .t-name {
     font-size: 12.5px; font-weight: 700; letter-spacing: -.03em; line-height: 1.35;
@@ -19579,6 +19645,32 @@ window.openLegalModal = function(kind) {
   };
 
   /* ────────────────────────── 유틸 ────────────────────────── */
+  /* 사진 경로 */
+  // 예전 행은 beta.kidultdrop.pages.dev 같은 도메인 절대주소로 저장돼 있습니다. 지금 접속한 도메인(운영·베타·로컬)에서
+  // 그대로 열리도록 경로만 떼어 씁니다. (2026-12-09)
+  function galPhotoUrl(u) {
+    var s = String(u || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\/[^/]*kidultdrop[^/]*\//i.test(s)) {
+      try { s = new URL(s).pathname; } catch (e) {}
+    }
+    return s;
+  }
+  // 사진이 한 번 안 뜨면 캐시를 피해 한 번 더 받아 보고, 그래도 안 되면 '사진을 불러오지 못했어요' 자리로 바꿉니다.
+  window.kdGalImgErr = function (img) {
+    try {
+      if (!img.getAttribute("data-retry")) {
+        img.setAttribute("data-retry", "1");
+        var src = img.getAttribute("src") || "";
+        if (src) img.setAttribute("src", src + (src.indexOf("?") >= 0 ? "&" : "?") + "r=1");
+        return;
+      }
+      var box = img.closest(".kg-img") || img.closest(".kgd-img") || img.closest(".kgd-tag");
+      if (box) box.classList.add("broken");
+      else img.style.display = "none";
+    } catch (e) {}
+  };
+
   function timeAgo(iso) {
     var t = Date.parse(iso || "") || 0;
     if (!t) return "";
@@ -19676,7 +19768,7 @@ window.openLegalModal = function(kind) {
     KDG.loading = true;
     KDG.err = "";
     // 카테고리가 여러 개 붙는 글이라 서버에서 cat 하나로 거르지 않고, 다 받아 화면에서 추립니다.
-    var q = SB_EV + "?event_type=eq.gallery_post&select=session_id,meta,created_at&order=created_at.desc&limit=60";
+    var q = SB_EV + "?event_type=eq.gallery_post&select=session_id,meta,created_at&order=created_at.desc&limit=500";
     fetch(q, { headers: SB_H })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) {
@@ -19767,8 +19859,8 @@ window.openLegalModal = function(kind) {
     if (tagList.length > 1) tags += '<span class="kg-tag kg-tag-more">+' + (tagList.length - 1) + "</span>";
     return (
       '<button class="kg-card" type="button" data-gid="' + esc(p.id) + '">' +
-      '<div class="kg-img"><img src="' + esc(p.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' +
-      ' onerror="this.closest(&quot;.kg-img&quot;).classList.add(&quot;broken&quot;)">' + "</div>" +
+      '<div class="kg-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt="" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer"' +
+      ' onerror="kdGalImgErr(this)">' + "</div>" +
       '<div class="kg-comment">' + esc(p.comment) + "</div>" +
       (tags ? '<div class="kg-tags">' + tags + "</div>" : "") +
       '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + (p.local ? ' <i class="kg-local">이 기기</i>' : "") + '</span><span class="kg-like">♡ ' + (Number(p.likes) || 0) + "</span></div>" +
@@ -19828,14 +19920,14 @@ window.openLegalModal = function(kind) {
     var tags = (p.tags || []).map(function (t) {
       return (
         '<button class="kgd-tag" type="button" data-pid="' + esc(t.id) + '">' +
-        (t.thumb ? '<img src="' + esc(t.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="kgd-tag-noimg"></span>') +
+        (t.thumb ? '<img src="' + esc(galPhotoUrl(t.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' : '<span class="kgd-tag-noimg"></span>') +
         '<span class="t-main"><span class="t-name">' + esc(t.title) + "</span>" +
         '<span class="t-price"><em>최저</em>' + fmt(t.price) + "</span></span>" +
         '<span class="t-go">›</span></button>'
       );
     }).join("");
     body.innerHTML =
-      '<div class="kgd-img"><img src="' + esc(p.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.closest(&quot;.kgd-img&quot;).classList.add(&quot;broken&quot;)"></div>' +
+      '<div class="kgd-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)"></div>' +
       '<div class="kgd-head"><span class="kgd-avatar">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
       '<span class="kgd-nick">' + esc(p.nick) + "</span>" +
       '<span class="kdg-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
