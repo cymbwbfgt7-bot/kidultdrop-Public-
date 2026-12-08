@@ -5442,11 +5442,17 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <button id="searchGoBtn" class="search-go" type="button" aria-label="검색"><span data-icon="search" data-size="18"></span></button>
     <input type="hidden" id="sort" value="pop" />
   </div>
+    <button class="kd-hotband" id="kdHotBand" type="button" hidden>
+      <span class="hb-lab"><i></i>오늘의 핫딜</span>
+      <span class="hb-name" id="kdHotBandName"></span>
+      <span class="hb-price" id="kdHotBandPrice"></span>
+      <span class="hb-go" aria-hidden="true">›</span>
+    </button>
   </div>
 
   <section class="top3-sec">
     <div class="sec-head">
-      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span>오늘의 핫딜<span class="sec-spark" data-icon="flame" data-size="15" aria-hidden="true"></span></div>
+      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span><span id="top3Label">오늘의 핫딜</span><span class="sec-spark" data-icon="flame" data-size="15" aria-hidden="true"></span></div>
       <span class="sec-sub" id="todayDropsHint">TOP 5 ›</span>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
@@ -5599,6 +5605,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <button class="nav-btn" data-nav="used" type="button"><span class="nav-ico-wrap"><span class="nav-ico nav-ico-line" data-icon="recycle" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="recycleSolid" data-size="22" aria-hidden="true"></span><i class="nav-hot">HOT</i></span><span>중고</span></button>
   <button class="nav-btn nav-map" data-nav="map" type="button"><span class="nav-ico nav-ico-line" data-icon="pin" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="pinSolid" data-size="22" aria-hidden="true"></span><span>지도</span></button>
   <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico nav-ico-line" data-icon="calendar" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="calendarSolid" data-size="22" aria-hidden="true"></span><span>캘린더</span></button>
+  <button class="nav-btn nav-gal" data-nav="gal" type="button"><span class="nav-ico kdgal-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.2" width="16.8" height="15.6" rx="2.4"/><path d="M3.6 12h16.8"/><path d="M7.4 8.1h2.8M13.8 8.1h2.8M7.4 15.9h2.8M13.8 15.9h2.8"/></svg></span><span>자랑</span></button>
   <!-- 하단 탭: 찜은 상단 헤더의 ♡ 버튼으로 이동 -->
   <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico nav-ico-line" data-icon="cart" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="cartSolid" data-size="22" aria-hidden="true"></span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
   <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico nav-ico-line" data-icon="user" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="userSolid" data-size="22" aria-hidden="true"></span><span id="navMeLabel">로그인</span></button>
@@ -11905,6 +11912,7 @@ function cardHtml(it, idx) {
           ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
           <span class="now">${fmt(now)}</span>
         </div>
+        ${(typeof kdDiffLine === "function" ? kdDiffLine(it) : "")}
         ${sub}
       </div>
     </article>
@@ -15283,17 +15291,17 @@ if (location.protocol.startsWith("http")) {
 }
 
 let homeMixPage = 1;
+// 2026-12-08: 기본 홈 피드는 키덜트 핵심(레고·피규어·카드·가챠) 위주로 채웁니다.
+// RTX·TV·아이패드 같은 일반 가전/PC는 '컴퓨터·태블릿·TV' 탭에서 그대로 보입니다.
 const PRIORITY_SEEDS = [
-  "레고 스타워즈", "RTX 5070", "닌텐도 스위치 2",
-  "PS5", "레고 테크닉", "건프라 RG"
+  "레고 스타워즈", "레고 테크닉", "건프라 RG",
+  "닌텐도 스위치 2", "PS5", "피규어"
 ];
 const REST_SEEDS = [
-  "레고", "핫토이", "올레드 TV", "Y700",
-  "그래픽카드", "게이밍 모니터", "기계식 키보드",
-  "닌텐도 스위치", "원피스 피규어", "피규어",
-  "레고 닌자고", "레고 마인크래프트", "아이패드", "4K TV",
-  "포켓몬 카드", "파니니 카드",
-  "모니터암", "데스크매트"
+  "레고", "핫토이", "원피스 피규어",
+  "닌텐도 스위치", "레고 닌자고", "레고 마인크래프트",
+  "포켓몬 카드", "파니니 카드", "가챠 캡슐토이",
+  "기계식 키보드", "데스크매트", "모니터암"
 ];
 const homeMixSeeds = PRIORITY_SEEDS.concat(REST_SEEDS);
 let loadingMore = false;
@@ -18921,5 +18929,1018 @@ window.openLegalModal = function(kind) {
   try { hydrateIcons(); } catch (e) {}
 })();
 </script>
+<!-- ============================================================================
+     2026-12-08 · 장식장 자랑(사진 + 제품 최저가 태그) + 오늘의 핫딜 다듬기
+     - 기존 앱 코드는 건드리지 않고, 뒤에 덧붙여 래핑만 합니다(회귀 위험 최소화).
+     - beta 브랜치 전용.
+     ============================================================================ -->
+<style>
+  /* ── 오늘의 핫딜 섹션 여백: 검색창·카테고리 칩과 답답하게 붙지 않게 ── */
+  .top3-sec { margin-top: 16px; margin-bottom: 20px; }
+  .top3-sec .sec-head { margin-bottom: 11px; }
+  .top3-sec .sec-title { align-items: center; }
+  .controls { margin-top: 2px; }
+  .kd-hot-empty {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; min-height: 84px; border-radius: 14px; background: var(--surface-2, #f7f8fa);
+    color: var(--muted); font-size: 12.5px; font-weight: 600; letter-spacing: -.02em; text-align: center;
+  }
+  .top3-rail > .kd-hot-empty { flex: 1 1 100%; }
+  @media (max-width: 430px) {
+    .top3-sec { margin-top: 14px; margin-bottom: 18px; }
+    .top3-sec .sec-head { margin-bottom: 10px; }
+  }
+
+  /* ── 다른 탭(중고·지도·캘린더) 상단 한 줄 핫딜 띠배너 ── */
+  .kd-hotband {
+    display: none; width: 100%; box-sizing: border-box;
+    align-items: center; gap: 8px;
+    margin: 9px 0 0; padding: 8px 2px 1px;
+    border: 0; border-top: 1px solid var(--line, #eef0f3);
+    background: transparent; color: var(--text);
+    font-family: inherit; text-align: left; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .kd-hotband.on { display: flex; }
+  .kd-hotband .hb-lab {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; color: var(--muted);
+  }
+  .kd-hotband .hb-lab i {
+    width: 5px; height: 5px; border-radius: 50%; background: #ff6f0f; display: block;
+  }
+  .kd-hotband .hb-name {
+    flex: 1 1 auto; min-width: 0;
+    font-size: 11.5px; font-weight: 600; letter-spacing: -.02em;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .kd-hotband .hb-price {
+    flex: 0 0 auto; font-size: 11.5px; font-weight: 800; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .kd-hotband .hb-pct { color: #f04452; margin-right: 3px; }
+  .kd-hotband .hb-go { flex: 0 0 auto; color: var(--muted); font-size: 13px; line-height: 1; }
+
+  /* ── 상품 카드 한 줄 가격 훅(연한 회색) ── */
+  .kd-diff {
+    margin-top: -1px; font-size: 10.5px; font-weight: 600; letter-spacing: -.02em;
+    color: var(--muted); line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  /* ── 장식장 자랑 화면 ── */
+  html.gal-mode, html.gal-mode body { overflow: hidden; }
+  .kdgal {
+    position: fixed; inset: 0; z-index: 66;
+    background: var(--kd-bg, #fff); color: var(--text);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .kdgal[hidden] { display: none; }
+  .kdgal-head {
+    position: sticky; top: 0; z-index: 3;
+    display: flex; align-items: center; gap: 6px;
+    padding: calc(11px + env(safe-area-inset-top)) 16px 9px;
+    background: var(--kd-bg, #fff);
+    border-bottom: 1px solid var(--line, #eef0f3);
+  }
+  .kdgal-htitle { font-size: 17px; font-weight: 800; letter-spacing: -.035em; }
+  .kdgal-head .sp { flex: 1 1 auto; }
+  .kdgal-back {
+    flex: 0 0 auto; width: 30px; height: 30px; margin-left: -6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 999px; background: transparent; color: var(--text); cursor: pointer;
+  }
+  .kdgal-back[hidden] { display: none; }
+  .kdgal-write {
+    flex: 0 0 auto; height: 32px; padding: 0 13px;
+    border: 0; border-radius: 999px;
+    background: var(--cta, #2f6bff); color: var(--cta-text, #fff);
+    font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
+  }
+  .kdgal-write[hidden] { display: none; }
+  .kdgal-body { padding: 0 16px; }
+
+  .kdgal-lead { padding: 16px 0 12px; }
+  .kdgal-lead b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.035em; }
+  .kdgal-lead p { margin: 5px 0 0; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--muted); letter-spacing: -.02em; }
+
+  .kdgal-chips {
+    display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .kdgal-chips::-webkit-scrollbar { display: none; }
+  .kdgal-chips button {
+    flex: 0 0 auto; height: 30px; padding: 0 12px;
+    border: 1px solid var(--line, #eef0f3); border-radius: 999px;
+    background: var(--surface, #fff); color: var(--muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.02em; cursor: pointer;
+  }
+  .kdgal-chips button.on { border-color: transparent; background: var(--text, #1d1d1f); color: var(--kd-bg, #fff); }
+
+  .kdgal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; padding-bottom: 8px; }
+  .kg-card {
+    display: block; width: 100%; padding: 0; border: 0; background: transparent;
+    font-family: inherit; text-align: left; cursor: pointer; color: var(--text);
+  }
+  .kg-img {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden;
+    border-radius: 12px; background: var(--surface-2, #f5f6f8);
+  }
+  .kg-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kg-img.broken { display: flex; align-items: center; justify-content: center; }
+  .kg-img.broken img { display: none; }
+  .kg-img.broken::after {
+    content: "사진을 불러오지 못했어요"; color: var(--muted); font-size: 10.5px; font-weight: 600; text-align: center; padding: 0 8px;
+  }
+  .kg-img .kg-seed {
+    position: absolute; left: 7px; top: 7px;
+    padding: 2px 6px; border-radius: 6px;
+    background: rgba(17, 19, 24, .55); color: #fff;
+    font-size: 9.5px; font-weight: 700; letter-spacing: -.02em;
+  }
+  .kg-comment {
+    margin-top: 8px; font-size: 12.5px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .kg-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .kg-tag {
+    max-width: 100%; padding: 3px 7px; border-radius: 7px;
+    background: var(--surface-2, #f5f6f8); color: var(--muted);
+    font-size: 10px; font-weight: 700; letter-spacing: -.02em;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .kg-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-top: 7px; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -.02em;
+  }
+  .kg-foot .kg-nick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kg-foot .kg-like { flex: 0 0 auto; }
+
+  .kdgal-empty {
+    padding: 34px 0 10px; text-align: center;
+    font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.6;
+  }
+
+  /* 상세 */
+  .kgd-img { width: 100%; min-height: 160px; margin: 14px 0 0; border-radius: 16px; overflow: hidden; background: var(--surface-2, #f5f6f8); display: flex; align-items: center; justify-content: center; }
+  .kgd-img img { width: 100%; display: block; }
+  .kgd-img.broken img { display: none; }
+  .kgd-img.broken::after { content: "사진을 불러오지 못했어요"; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .kgd-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
+  .kgd-avatar {
+    width: 30px; height: 30px; border-radius: 999px; flex: 0 0 auto;
+    background: var(--surface-2, #f2f3f5); color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  .kgd-nick { font-size: 13px; font-weight: 800; letter-spacing: -.03em; }
+  .kgd-time { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kgd-comment { margin: 10px 0 0; font-size: 14px; font-weight: 600; line-height: 1.55; letter-spacing: -.03em; }
+  .kgd-sec { margin: 18px 0 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
+  .kgd-sec span { font-weight: 600; color: var(--muted); }
+  .kgd-tags { margin-top: 8px; border-top: 1px solid var(--line, #eef0f3); }
+  .kgd-tag {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 11px 0; border: 0; border-bottom: 1px solid var(--line, #eef0f3);
+    background: transparent; font-family: inherit; text-align: left; cursor: pointer; color: var(--text);
+  }
+  .kgd-tag img {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 10px; object-fit: cover;
+    background: var(--surface-2, #f5f6f8);
+  }
+  .kgd-tag .t-main { flex: 1 1 auto; min-width: 0; }
+  .kgd-tag .t-name {
+    font-size: 12.5px; font-weight: 700; letter-spacing: -.03em; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .kgd-tag .t-price { margin-top: 3px; font-size: 12px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .kgd-tag .t-price em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+  .kgd-tag .t-go { flex: 0 0 auto; color: var(--muted); font-size: 15px; }
+  .kgd-acts { display: flex; gap: 8px; margin: 18px 0 4px; }
+  .kgd-acts button {
+    flex: 1 1 0; height: 44px; border-radius: 12px;
+    border: 1px solid var(--line, #eef0f3); background: var(--surface, #fff); color: var(--text);
+    font-family: inherit; font-size: 12.5px; font-weight: 700; letter-spacing: -.02em; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .kgd-acts button.liked { color: #f04452; border-color: rgba(240, 68, 82, .35); }
+
+  /* 글쓰기 */
+  .kgw { padding: 14px 0 6px; }
+  .kgw-lab { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 7px; }
+  .kgw-lab b { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
+  .kgw-lab span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kgw-photo {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px;
+    border: 1px dashed var(--line, #dfe3e8); background: var(--surface-2, #fafbfc);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    overflow: hidden; cursor: pointer;
+  }
+  .kgw-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kgw-photo b { font-size: 12.5px; font-weight: 700; letter-spacing: -.02em; }
+  .kgw-photo span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kgw-photo.has img + b, .kgw-photo.has img + b + span { display: none; }
+  .kgw-photo .kgw-re {
+    position: absolute; right: 8px; bottom: 8px; z-index: 2;
+    height: 28px; padding: 0 10px; border-radius: 999px; border: 0;
+    background: rgba(17, 19, 24, .62); color: #fff; font-family: inherit; font-size: 11px; font-weight: 700;
+  }
+  .kgw textarea, .kgw input[type="text"] {
+    width: 100%; box-sizing: border-box; padding: 11px 12px;
+    border: 1px solid var(--line, #eef0f3); border-radius: 12px;
+    background: var(--surface, #fff); color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.02em; line-height: 1.5;
+    resize: none; outline: none;
+  }
+  .kgw textarea:focus, .kgw input[type="text"]:focus { border-color: rgba(47, 107, 255, .45); }
+  .kgw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kgw-tags:empty { display: none; }
+  .kgw-tag {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+    padding: 6px 8px 6px 10px; border-radius: 10px;
+    background: var(--surface-2, #f5f6f8); font-size: 11px; font-weight: 700; letter-spacing: -.02em;
+  }
+  .kgw-tag span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kgw-tag i { font-style: normal; color: var(--muted); font-size: 12px; font-weight: 800; }
+  .kgw-tag button { border: 0; background: transparent; color: var(--muted); font-size: 13px; line-height: 1; padding: 0 2px; cursor: pointer; }
+  .kgw-search { position: relative; margin-top: 8px; }
+  .kgw-res { margin-top: 8px; border-top: 1px solid var(--line, #eef0f3); }
+  .kgw-res:empty { display: none; }
+  .kgw-res button {
+    display: flex; align-items: center; gap: 9px; width: 100%;
+    padding: 9px 0; border: 0; border-bottom: 1px solid var(--line, #eef0f3);
+    background: transparent; font-family: inherit; text-align: left; cursor: pointer; color: var(--text);
+  }
+  .kgw-res img { flex: 0 0 auto; width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: var(--surface-2, #f5f6f8); }
+  .kgw-res .r-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 600; letter-spacing: -.03em; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kgw-res .r-price { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kgw-submit {
+    width: 100%; height: 50px; margin-top: 22px; border: 0; border-radius: 14px;
+    background: var(--cta, #2f6bff); color: var(--cta-text, #fff);
+    font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.03em; cursor: pointer;
+  }
+  .kgw-submit:disabled { opacity: .5; }
+  .kgw-note { margin: 10px 0 0; font-size: 11px; font-weight: 600; line-height: 1.55; color: var(--muted); text-align: center; }
+  .kgw-prog { margin-top: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: center; }
+
+  /* 하단 탭: 7칸(장식장 자랑 추가) */
+  .bottom-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .bottom-nav .nav-btn { font-size: 9px; letter-spacing: -.045em; }
+  .bottom-nav .nav-btn .kdgal-ic svg { width: 22px; height: 22px; display: block; }
+  .bottom-nav .nav-btn.active .kdgal-ic svg { stroke-width: 2.1; }
+  @media (max-width: 400px) {
+    .bottom-nav .nav-btn { font-size: 8.4px; letter-spacing: -.06em; }
+    .bottom-nav .nav-btn .kdgal-ic svg { width: 21px; height: 21px; }
+  }
+</style>
+
+<div id="kdGal" class="kdgal" hidden aria-hidden="true">
+  <div class="kdgal-head">
+    <button id="kdGalBack" class="kdgal-back" type="button" aria-label="뒤로" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="kdgal-htitle" id="kdGalHeadTitle">장식장 자랑</div>
+    <span class="sp"></span>
+    <button id="kdGalWriteBtn" class="kdgal-write" type="button">자랑하기</button>
+  </div>
+  <div class="kdgal-body" id="kdGalBody"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  };
+  var fmt = function (n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; };
+  var toast = function (m) { try { showToast(m); } catch (e) {} };
+  var $ = function (id) { return document.getElementById(id); };
+  var KDG = {
+    posts: [],
+    cat: "all",
+    view: "feed",
+    cur: null,
+    err: "",
+    loading: false,
+    tags: [],
+    photo: "",
+    uploadOrigin: ""
+  };
+
+  /* ────────────────────────── 유틸 ────────────────────────── */
+  function timeAgo(iso) {
+    var t = Date.parse(iso || "") || 0;
+    if (!t) return "";
+    var d = Math.max(0, Date.now() - t);
+    var m = Math.floor(d / 60000);
+    if (m < 1) return "방금 전";
+    if (m < 60) return m + "분 전";
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + "시간 전";
+    var day = Math.floor(h / 24);
+    if (day < 7) return day + "일 전";
+    var dt = new Date(t);
+    return (dt.getMonth() + 1) + "월 " + dt.getDate() + "일";
+  }
+  function tagName(title) {
+    var s = String(title || "").replace(/\[[^\]]*\]/g, " ").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+    var m = s.match(/(?:^|\s)(\d{4,6})(?:\s|$)/);
+    var words = s.split(" ").filter(Boolean);
+    if (m && words.length > 2) {
+      var idx = words.indexOf(m[1]);
+      var head = words.slice(0, Math.max(2, Math.min(idx + 1, 3))).join(" ");
+      return head.length > 24 ? head.slice(0, 24) + "…" : head;
+    }
+    return s.length > 22 ? s.slice(0, 22) + "…" : s;
+  }
+  function catLabel(c) {
+    return { lego: "레고", figure: "피규어", gacha: "가챠", doll: "인형", card: "카드", pc: "컴퓨터", tablet: "태블릿", decor: "데스크테리어", book: "만화책", game: "게임", tv: "TV" }[c] || "";
+  }
+
+  /* ────────────────────────── 목록 불러오기 ────────────────────────── */
+  function loadPosts() {
+    KDG.loading = true;
+    KDG.err = "";
+    var url = "/api/gallery" + (KDG.cat && KDG.cat !== "all" ? "?cat=" + encodeURIComponent(KDG.cat) : "");
+    fetch(url, { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.ok) throw new Error("bad");
+        KDG.posts = Array.isArray(d.posts) ? d.posts : [];
+        KDG.loading = false;
+        renderFeed();
+      })
+      .catch(function () {
+        KDG.loading = false;
+        KDG.err = "자랑 글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
+        renderFeed();
+      });
+  }
+
+  function cardHtml(p) {
+    var tagList = p.tags || [];
+    var tags = tagList.slice(0, 1).map(function (t) {
+      return '<span class="kg-tag">' + esc(tagName(t.title)) + (t.price ? " · " + fmt(t.price) : "") + "</span>";
+    }).join("");
+    if (tagList.length > 1) tags += '<span class="kg-tag kg-tag-more">+' + (tagList.length - 1) + "</span>";
+    return (
+      '<button class="kg-card" type="button" data-gid="' + esc(p.id) + '">' +
+      '<div class="kg-img"><img src="' + esc(p.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' +
+      ' onerror="this.closest(&quot;.kg-img&quot;).classList.add(&quot;broken&quot;)"' +
+      (p.seed ? ' data-seed="1"' : "") + ">" + (p.seed ? '<span class="kg-seed">예시</span>' : "") + "</div>" +
+      '<div class="kg-comment">' + esc(p.comment) + "</div>" +
+      (tags ? '<div class="kg-tags">' + tags + "</div>" : "") +
+      '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + '</span><span class="kg-like">♡ ' + (Number(p.likes) || 0) + "</span></div>" +
+      "</button>"
+    );
+  }
+
+  function renderFeed() {
+    var body = $("kdGalBody");
+    if (!body) return;
+    KDG.view = "feed";
+    setHeader("장식장 자랑", false, true);
+    var chips = [["all", "전체"], ["lego", "레고"], ["figure", "피규어"], ["gacha", "가챠"], ["card", "카드"], ["pc", "컴퓨터"]];
+    var chipHtml = chips.map(function (c) {
+      return '<button type="button" data-gcat="' + c[0] + '"' + (KDG.cat === c[0] ? ' class="on"' : "") + ">" + c[1] + "</button>";
+    }).join("");
+    var grid;
+    if (KDG.loading && !KDG.posts.length) {
+      grid = '<div class="kdgal-empty">자랑 글을 불러오고 있어요</div>';
+    } else if (KDG.err) {
+      grid = '<div class="kdgal-empty">' + esc(KDG.err) + "</div>";
+    } else if (!KDG.posts.length) {
+      grid = '<div class="kdgal-empty">아직 이 카테고리 자랑이 없어요.<br>첫 장식장을 올려 주세요.</div>';
+    } else {
+      grid = KDG.posts.map(cardHtml).join("");
+    }
+    body.innerHTML =
+      '<div class="kdgal-lead"><b>내 장식장, 사진 한 장으로 자랑하기</b>' +
+      "<p>사진 속 제품을 눌러 최저가와 중고 3사 시세까지 바로 확인할 수 있어요.</p></div>" +
+      '<div class="kdgal-chips" id="kdGalChips">' + chipHtml + "</div>" +
+      '<div class="kdgal-grid" id="kdGalGrid">' + grid + "</div>";
+    body.scrollTop = 0;
+    var wrap = $("kdGal");
+    if (wrap) wrap.scrollTop = 0;
+  }
+
+  function setHeader(title, back, write) {
+    var t = $("kdGalHeadTitle");
+    if (t) t.textContent = title;
+    var b = $("kdGalBack");
+    if (b) b.hidden = !back;
+    var w = $("kdGalWriteBtn");
+    if (w) w.hidden = !write;
+  }
+
+  /* ────────────────────────── 상세 ────────────────────────── */
+  function openDetailView(p) {
+    if (!p) return;
+    KDG.cur = p;
+    KDG.view = "detail";
+    setHeader("자랑", true, false);
+    var body = $("kdGalBody");
+    var tags = (p.tags || []).map(function (t) {
+      return (
+        '<button class="kgd-tag" type="button" data-pid="' + esc(t.id) + '">' +
+        (t.thumb ? '<img src="' + esc(t.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<span class="kgd-tag-noimg"></span>') +
+        '<span class="t-main"><span class="t-name">' + esc(t.title) + "</span>" +
+        '<span class="t-price"><em>최저</em>' + fmt(t.price) + "</span></span>" +
+        '<span class="t-go">›</span></button>'
+      );
+    }).join("");
+    body.innerHTML =
+      '<div class="kgd-img"><img src="' + esc(p.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.closest(&quot;.kgd-img&quot;).classList.add(&quot;broken&quot;)"></div>' +
+      '<div class="kgd-head"><span class="kgd-avatar">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
+      '<span class="kgd-nick">' + esc(p.nick) + (p.seed ? ' <span class="kg-seed" style="position:static;background:var(--surface-2,#f2f3f5);color:var(--muted);padding:1px 5px;border-radius:5px">예시</span>' : "") + "</span>" +
+      '<span class="kdg-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
+      '<p class="kgd-comment">' + esc(p.comment) + "</p>" +
+      '<div class="kgd-sec">이 장식장 속 제품 <span>' + (p.tags ? p.tags.length : 0) + "개</span></div>" +
+      '<div class="kdg-tags">' + (tags || '<div class="kdgal-empty">연결된 제품이 없어요.</div>') + "</div>" +
+      '<div class="kgd-acts"><button type="button" id="kdGalLike"' + (p.liked ? ' class="liked"' : "") + ">♡ 좋아요 " + (Number(p.likes) || 0) + "</button>" +
+      '<button type="button" id="kdGalShare">공유</button></div>';
+    var wrap = $("kdGal");
+    if (wrap) wrap.scrollTop = 0;
+  }
+
+  function likePost() {
+    var p = KDG.cur;
+    if (!p) return;
+    if (p.liked) { toast("이미 좋아요를 눌렀어요"); return; }
+    p.liked = true;
+    p.likes = (Number(p.likes) || 0) + 1;
+    var btn = $("kdGalLike");
+    if (btn) { btn.classList.add("liked"); btn.textContent = "♥ 좋아요 " + p.likes; }
+    var hit = KDG.posts.filter(function (x) { return x.id === p.id; })[0];
+    if (hit) hit.likes = p.likes;
+    fetch("/api/gallery?like=" + encodeURIComponent(p.id), { method: "POST", headers: { Accept: "application/json" } }).catch(function () {});
+  }
+
+  function sharePost() {
+    var p = KDG.cur;
+    if (!p) return;
+    var url = location.origin + "/?gal=" + encodeURIComponent(p.id);
+    var text = (p.nick || "") + "님의 장식장 · 키덜트드롭";
+    if (navigator.share) {
+      navigator.share({ title: text, text: p.comment, url: url }).catch(function () {});
+      return;
+    }
+    try {
+      navigator.clipboard.writeText(url);
+      toast("링크를 복사했어요");
+    } catch (e) {
+      window.prompt("링크를 복사하세요", url);
+    }
+  }
+
+  /* 제품 태그 → 상품 상세 모달(신품 최저가 + 중고 3사 + 제휴 링크) */
+  function openProduct(t) {
+    if (!t || !t.id) return;
+    var go = function (it) {
+      try { rememberItem(it); } catch (e) {}
+      try { openDetail(it.id); } catch (e) { toast("상품 정보를 열지 못했어요"); }
+    };
+    try {
+      var found = (typeof findItem === "function") ? findItem(t.id) : null;
+      if (found) return go(found);
+    } catch (e0) {}
+    // 목록에 없으면 같은 이름으로 한 번 찾아 실제 판매처·가격을 채운 뒤 엽니다.
+    fetch("/api/search?q=" + encodeURIComponent(String(t.title || "").slice(0, 40)), { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var hit = null;
+        if (d && Array.isArray(d.items)) {
+          hit = d.items.filter(function (x) { return x && x.id === t.id; })[0] || null;
+          if (!hit) {
+            var key = String(t.title || "").replace(/\s+/g, "").slice(0, 18);
+            hit = d.items.filter(function (x) { return x && String(x.title || "").replace(/\s+/g, "").indexOf(key) === 0; })[0] || null;
+          }
+        }
+        if (hit) return go(hit);
+        go({ id: t.id, title: t.title, now: t.price, thumbUrl: t.thumb, cat: t.cat || "", catLabel: catLabel(t.cat), malls: [], history: [] });
+      })
+      .catch(function () {
+        go({ id: t.id, title: t.title, now: t.price, thumbUrl: t.thumb, cat: t.cat || "", catLabel: catLabel(t.cat), malls: [], history: [] });
+      });
+  }
+
+  /* ────────────────────────── 글쓰기 ────────────────────────── */
+  function renderWrite() {
+    KDG.view = "write";
+    setHeader("자랑하기", true, false);
+    KDG.tags = [];
+    KDG.photo = "";
+    var nick = "";
+    try { nick = localStorage.getItem("kd_gal_nick") || ""; } catch (e) {}
+    $("kdGalBody").innerHTML =
+      '<div class="kgw">' +
+      '<div class="kgw-photo" id="kgwPhoto"><b>장식장 사진 올리기</b><span>레고·피규어·가챠를 모아 둔 모습 그대로</span>' +
+      '<button class="kgw-re" type="button" id="kgwRe" hidden>사진 바꾸기</button>' +
+      '<input type="file" id="kgwFile" accept="image/*" hidden></div>' +
+      '<div class="kgw-lab"><b>한 줄 소개</b><span id="kgwCount">0 / 120</span></div>' +
+      '<textarea id="kgwComment" rows="3" maxlength="120" placeholder="예) 스타워즈 미니피규어만 한 칸에 모으는 중"></textarea>' +
+      '<div class="kgw-lab"><b>제품 태그</b><span>최대 5개</span></div>' +
+      '<div class="kgw-tags" id="kgwTags"></div>' +
+      '<div class="kgw-search"><input type="text" id="kgwQ" placeholder="사이트에서 제품 검색 (예: 레고 75454, 치이카와)" autocomplete="off"></div>' +
+      '<div class="kgw-res" id="kgwRes"></div>' +
+      '<div class="kgw-lab"><b>닉네임</b><span>실명 대신 아무 이름이나</span></div>' +
+      '<input type="text" id="kgwNick" maxlength="12" value="' + esc(nick) + '" placeholder="예: 브릭도사">' +
+      '<button class="kgw-submit" type="button" id="kgwSubmit">올리기</button>' +
+      '<p class="kgw-note">사진은 올릴 때 자동으로 줄여서 저장해요. 얼굴·주소가 찍힌 사진은 올리지 마세요.</p>' +
+      "</div>";
+    $("kdGal").scrollTop = 0;
+    bindWrite();
+  }
+
+  function bindWrite() {
+    var box = $("kgwPhoto"), file = $("kgwFile");
+    if (!box || !file) return;
+    box.addEventListener("click", function (e) {
+      if (e.target && e.target.id === "kgwRe") e.stopPropagation();
+      file.click();
+    });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (f) compress(f);
+    });
+    var ta = $("kgwComment");
+    if (ta) ta.addEventListener("input", function () {
+      var c = $("kgwCount");
+      if (c) c.textContent = String(ta.value.length) + " / 120";
+    });
+    var q = $("kgwQ");
+    var tm = null;
+    if (q) q.addEventListener("input", function () {
+      if (tm) clearTimeout(tm);
+      var v = q.value.trim();
+      if (v.length < 2) { var r = $("kgwRes"); if (r) r.innerHTML = ""; return; }
+      tm = setTimeout(function () { searchProducts(v); }, 350);
+    });
+  }
+
+  function compress(f) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1000;
+        var s = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round((img.width || 1) * s));
+        c.height = Math.max(1, Math.round((img.height || 1) * s));
+        var ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        try {
+          KDG.photo = c.toDataURL("image/jpeg", 0.72);
+          var box = $("kgwPhoto");
+          if (box) {
+            var old = box.querySelector("img");
+            if (old) old.remove();
+            var el = document.createElement("img");
+            el.src = KDG.photo;
+            el.alt = "";
+            box.insertBefore(el, box.firstChild);
+            box.classList.add("has");
+            var re = $("kgwRe");
+            if (re) re.hidden = false;
+          }
+        } catch (e) { toast("사진을 읽지 못했어요"); }
+      };
+      img.onerror = function () { toast("사진을 읽지 못했어요"); };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(f);
+  }
+
+  function searchProducts(q) {
+    fetch("/api/search?q=" + encodeURIComponent(q), { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var res = $("kgwRes");
+        if (!res) return;
+        var items = (d && Array.isArray(d.items) ? d.items : []).filter(function (x) {
+          return x && x.id && Number(x.now) > 0 && /^https:\/\//i.test(String(x.thumbUrl || ""));
+        }).slice(0, 6);
+        if (!items.length) { res.innerHTML = '<div class="kdgal-empty">검색 결과가 없어요. 모델명이나 브랜드를 바꿔 보세요.</div>'; return; }
+        res.innerHTML = items.map(function (x) {
+          return '<button type="button" data-pick="' + esc(x.id) + '"><img src="' + esc(x.thumbUrl) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' +
+            '<span class="r-name">' + esc(x.title) + '</span><span class="r-price">' + fmt(x.now) + "</span></button>";
+        }).join("");
+        KDG.results = items.map(function (x) {
+          return { id: x.id, title: x.title, price: Number(x.now) || 0, thumb: x.thumbUrl, cat: x.cat || "" };
+        });
+      })
+      .catch(function () {});
+  }
+
+  function addTag(t) {
+    if (!t) return;
+    if (KDG.tags.length >= 5) { toast("제품 태그는 5개까지 붙일 수 있어요"); return; }
+    if (KDG.tags.filter(function (x) { return x.id === t.id; }).length) { toast("이미 넣은 제품이에요"); return; }
+    KDG.tags.push(t);
+    renderTags();
+  }
+  function renderTags() {
+    var box = $("kgwTags");
+    if (!box) return;
+    box.innerHTML = KDG.tags.map(function (t, i) {
+      return '<span class="kgw-tag"><span>' + esc(tagName(t.title)) + "</span>" + (t.price ? '<em style="font-style:normal;color:var(--muted);font-weight:600">' + fmt(t.price) + "</em>" : "") + '<button type="button" data-rm="' + i + '" aria-label="삭제">✕</button></span>';
+    }).join("");
+  }
+
+  function submitPost() {
+    var btn = $("kgwSubmit");
+    var nick = ($("kgwNick") && $("kgwNick").value || "").trim();
+    var comment = ($("kgwComment") && $("kgwComment").value || "").trim();
+    if (!KDG.photo) return toast("사진을 먼저 올려 주세요");
+    if (!comment) return toast("한 줄 소개를 적어 주세요");
+    if (!KDG.tags.length) return toast("사진 속 제품을 한 개 이상 골라 주세요");
+    if (!nick) return toast("닉네임을 적어 주세요");
+    try { localStorage.setItem("kd_gal_nick", nick); } catch (e) {}
+    if (btn) { btn.disabled = true; btn.textContent = "올리는 중…"; }
+    fetch("/api/gallery", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ nick: nick, comment: comment, photo: KDG.photo, tags: KDG.tags, cat: (KDG.tags[0] && KDG.tags[0].cat) || "" })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        if (!x.ok || !x.d || !x.d.ok) throw new Error((x.d && x.d.error) || "저장하지 못했어요");
+        var p = x.d.post;
+        KDG.posts.unshift(p);
+        KDG.cat = "all";
+        toast("장식장을 올렸어요");
+        openDetailView(p);
+      })
+      .catch(function (e) {
+        if (btn) { btn.disabled = false; btn.textContent = "올리기"; }
+        toast((e && e.message) || "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      });
+  }
+
+  /* ────────────────────────── 화면 열기/닫기 ────────────────────────── */
+  function openGallery(postId) {
+    var g = $("kdGal");
+    if (!g) return;
+    g.hidden = false;
+    g.setAttribute("aria-hidden", "false");
+    try { document.documentElement.classList.add("gal-mode"); } catch (e) {}
+    try { if (typeof setNavActive === "function") setNavActive("gal"); } catch (e) {}
+    try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
+    renderFeed();
+    loadPosts();
+    if (postId) {
+      // 공유 링크(?gal=<id>)로 바로 열기
+      fetch("/api/gallery", { headers: { Accept: "application/json" } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var hit = (d && d.posts || []).filter(function (p) { return p.id === postId; })[0];
+          if (hit) openDetailView(hit);
+        })
+        .catch(function () {});
+    }
+  }
+  function closeGallery() {
+    var g = $("kdGal");
+    if (!g || g.hidden) return;
+    g.hidden = true;
+    g.setAttribute("aria-hidden", "true");
+    try { document.documentElement.classList.remove("gal-mode"); } catch (e) {}
+    KDG.view = "feed";
+  }
+  window.kdGalOpen = openGallery;
+  window.kdGalClose = closeGallery;
+
+  /* 이벤트 위임 */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var g = t.closest("#kdGal");
+    if (!g) return;
+
+    var back = t.closest("#kdGalBack");
+    if (back) {
+      if (KDG.view === "feed") { closeGallery(); }
+      else { renderFeed(); }
+      return;
+    }
+    var wb = t.closest("#kdGalWriteBtn");
+    if (wb) { renderWrite(); return; }
+    var chip = t.closest("[data-gcat]");
+    if (chip) { KDG.cat = chip.getAttribute("data-gcat"); KDG.posts = []; renderFeed(); loadPosts(); return; }
+    var card = t.closest("[data-gid]");
+    if (card) {
+      var id = card.getAttribute("data-gid");
+      var p = KDG.posts.filter(function (x) { return x.id === id; })[0];
+      if (p) openDetailView(p);
+      return;
+    }
+    var tagBtn = t.closest("[data-pid]");
+    if (tagBtn) {
+      var p2 = KDG.cur;
+      var tag = p2 && (p2.tags || []).filter(function (x) { return x.id === tagBtn.getAttribute("data-pid"); })[0];
+      if (tag) openProduct(tag);
+      return;
+    }
+    if (t.closest("#kdGalLike")) { likePost(); return; }
+    if (t.closest("#kdGalShare")) { sharePost(); return; }
+    if (t.closest("#kgwSubmit")) { submitPost(); return; }
+    var rm = t.closest("[data-rm]");
+    if (rm) { KDG.tags.splice(Number(rm.getAttribute("data-rm")), 1); renderTags(); return; }
+    var pick = t.closest("[data-pick]");
+    if (pick) {
+      var res = $("kgwRes");
+      var pidWanted = pick.getAttribute("data-pick");
+      var chosen = (KDG.results || []).filter(function (x) { return x.id === pidWanted; })[0];
+      if (chosen) addTag(chosen);
+      var q = $("kgwQ");
+      if (q) q.value = "";
+      if (res) res.innerHTML = "";
+      return;
+    }
+  });
+
+  /* 하단 탭 '자랑' */
+  (function wireNav() {
+    var nav = document.getElementById("bottomNav");
+    if (!nav) return;
+    nav.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".nav-btn") : null;
+      if (!btn) return;
+      var n = btn.dataset.nav;
+      if (n === "gal") { openGallery(); return; }
+      closeGallery();
+    });
+  })();
+
+  /* ?gal= 딥링크 */
+  try {
+    var params = new URLSearchParams(location.search);
+    var gal = params.get("gal");
+    if (gal) setTimeout(function () { openGallery(gal === "1" ? "" : gal); }, 120);
+  } catch (e) {}
+
+  /* ────────────────────────── 오늘의 핫딜: 카테고리별 + 띠배너 ────────────────────────── */
+  var CAT_LABEL = { gacha: "가챠", doll: "인형", lego: "레고", figure: "피규어", card: "카드", pc: "컴퓨터", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임", book: "만화책" };
+
+  function catMode() {
+    try {
+      return !usedMode && !window.__kdMapMode && !window.__kdCalMode && activeCat && activeCat !== "hot" && activeCat !== "fav";
+    } catch (e) { return false; }
+  }
+  function bandMode() {
+    try {
+      var h = document.documentElement.classList;
+      return h.contains("used-mode") || h.contains("map-mode") || h.contains("cal-mode");
+    } catch (e) { return false; }
+  }
+  function catPool() {
+    var all = [];
+    try { all = allItems() || []; } catch (e) { all = []; }
+    return all.filter(function (it) {
+      if (!it || !it.id || !(Number(it.now) > 0)) return false;
+      if (!/^https?:\/\//i.test(String(it.thumbUrl || ""))) return false;
+      if (String(it.cat || "") !== String(activeCat)) return false;
+      if (activeSub && activeSub !== "전체" && it.sub && String(it.sub) !== String(activeSub)) return false;
+      return true;
+    });
+  }
+  function catDrops(limit) {
+    var n = Math.max(1, Number(limit) || 5);
+    var pool = catPool();
+    if (!pool.length) return [];
+    var scored = pool.map(function (it) {
+      var pct = 0;
+      try { pct = discountInfo(it).pct || 0; } catch (e) {}
+      var s = Math.min(pct, 60) * 1.5;
+      try { s += priceBandBonus(Number(it.now) || 0) || 0; } catch (e) {}
+      if (it.hot) s += 6;
+      return { it: it, s: s };
+    }).sort(function (a, b) { return b.s - a.s; });
+    var out = [];
+    for (var i = 0; i < scored.length && out.length < n; i++) out.push(scored[i].it);
+    return out;
+  }
+  function topCardHtml(it, idx) {
+    var pct = 0;
+    try { pct = discountInfo(it).pct || 0; } catch (e) {}
+    var buy = {};
+    try { buy = dropBuyTarget(it) || {}; } catch (e) { buy = {}; }
+    var mall = buy.naver ? "네이버" : (buy.mall || "최저가");
+    var hasGo = /^https?:/i.test(String(buy.url || ""));
+    var thumb = "";
+    try { thumb = makeThumb(it, true); } catch (e) { thumb = ""; }
+    return (
+      '<div class="top3-card" role="button" tabindex="0" data-rank="' + (idx + 1) + '" data-item-id="' + esc(it.id) + '"' +
+      ' onclick="openDetail(\'' + String(it.id).replace(/'/g, "\\'") + '\')"' +
+      ' onkeydown="if(event.key===\'Enter\'){openDetail(\'' + String(it.id).replace(/'/g, "\\'") + '\')}">' +
+      '<span class="top3-rank">' + (idx + 1) + "위</span>" + thumb +
+      '<div class="top3-meta"><div class="top3-name">' + esc(it.title) + "</div>" +
+      '<div class="top3-price">' + (pct > 0 ? '<span class="top3-pct">' + pct + "%</span>" : "") +
+      '<span class="top3-now">' + fmt(it.now) + "</span></div>" +
+      '<div class="top3-foot"><span class="top3-mall">' + esc(mall) + "</span>" +
+      (hasGo ? '<a class="top3-go" href="' + esc(buy.url) + '" target="_blank" rel="noopener sponsored" onclick="event.stopPropagation()">최저가›</a>' : "") +
+      "</div></div></div>"
+    );
+  }
+  function renderCatDrops() {
+    var rail = document.getElementById("top3Rail");
+    if (!rail) return;
+    var list = catDrops(5);
+    if (!list.length) {
+      rail.innerHTML = '<div class="kd-hot-empty">' + esc(CAT_LABEL[activeCat] || "이 카테고리") + " 핫딜은 잠시 뒤 다시 확인할게요.</div>";
+      return;
+    }
+    rail.innerHTML = list.map(topCardHtml).join("");
+  }
+  function applyTopTitle() {
+    var el = document.getElementById("top3Label");
+    if (!el) return;
+    var want = catMode() ? (CAT_LABEL[activeCat] || "오늘") + " 핫딜" : "오늘의 핫딜";
+    if (el.textContent !== want) el.textContent = want;
+  }
+
+  // 기존 renderTop3 / applyCatUI 를 감싸서 카테고리 모드만 갈아끼웁니다.
+  if (typeof window.renderTop3 === "function") {
+    var _rt3 = window.renderTop3;
+    window.renderTop3 = function () {
+      try { applyTopTitle(); } catch (e) {}
+      if (catMode()) {
+        try { renderCatDrops(); renderHotBand(); return; } catch (e) {}
+      }
+      var r = _rt3.apply(this, arguments);
+      try { renderHotBand(); } catch (e) {}
+      return r;
+    };
+  }
+  // 카테고리 목록이 늦게 도착하면 핫딜 줄이 '준비 중'으로 남습니다 — 목록이 채워지면 한 번 더 그립니다.
+  (function watchCatDrops() {
+    var list = document.getElementById("list");
+    if (!list) return;
+    var tm = null;
+    try {
+      new MutationObserver(function () {
+        if (!catMode()) return;
+        var rail = document.getElementById("top3Rail");
+        if (!rail || !rail.querySelector(".kd-hot-empty")) return;
+        if (tm) clearTimeout(tm);
+        tm = setTimeout(function () {
+          tm = null;
+          try { renderTop3(); } catch (e) {}
+        }, 260);
+      }).observe(list, { childList: true });
+    } catch (e) {}
+  })();
+
+  if (typeof window.applyCatUI === "function") {
+    var _acu = window.applyCatUI;
+    window.applyCatUI = function () {
+      var r = _acu.apply(this, arguments);
+      try {
+        var top3 = document.querySelector(".top3-sec");
+        var show = !usedMode && !window.__kdMapMode && !window.__kdCalMode && activeCat !== "fav";
+        if (top3) top3.style.display = show ? "" : "none";
+        if (show) renderTop3();
+        renderHotBand();
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  // 띠배너: 중고·지도·캘린더 탭 상단에 한 줄
+  function pickBandItem() {
+    var list = [];
+    try { list = allItems() || []; } catch (e) {}
+    list = list.filter(function (it) { return it && it.id && Number(it.now) > 0 && /^https?:\/\//i.test(String(it.thumbUrl || "")); });
+    if (list.length) {
+      try {
+        var top = pickTodayDrops(3, list);
+        if (top && top.length) return top[0];
+      } catch (e) {}
+      return list[0];
+    }
+    // 실시간 목록이 아직 없을 때(중고·지도·캘린더를 먼저 연 경우)는 오늘의 핫딜 큐레이션을 그대로 씁니다.
+    try {
+      var fem = (typeof FEMALE_MODE !== "undefined") && FEMALE_MODE;
+      var cur = fem && typeof FEM_HOT_AFFILIATE !== "undefined" && FEM_HOT_AFFILIATE.length
+        ? FEM_HOT_AFFILIATE
+        : (typeof NAVER_CONNECT_DROPS !== "undefined" ? NAVER_CONNECT_DROPS : []);
+      var d = cur && cur[0];
+      if (d && d.id) {
+        return {
+          id: d.id, title: d.title, now: d.now, orig: d.orig,
+          thumbUrl: d.thumb, cat: d.cat || "", catLabel: d.mall || "",
+          url: d.link, malls: d.link ? [{ name: d.mall || "최저가", price: d.now, url: d.link }] : [],
+          history: []
+        };
+      }
+    } catch (e2) {}
+    return null;
+  }
+  function renderHotBand() {
+    var band = document.getElementById("kdHotBand");
+    if (!band) return;
+    var on = bandMode();
+    if (!on) { band.classList.remove("on"); band.setAttribute("hidden", ""); return; }
+    var it = pickBandItem();
+    if (!it) { band.classList.remove("on"); band.setAttribute("hidden", ""); return; }
+    var pct = 0;
+    try { pct = discountInfo(it).pct || 0; } catch (e) {}
+    var nameEl = document.getElementById("kdHotBandName");
+    var priceEl = document.getElementById("kdHotBandPrice");
+    if (nameEl) nameEl.textContent = it.title;
+    if (priceEl) priceEl.innerHTML = (pct > 0 ? '<span class="hb-pct">' + pct + "%</span>" : "") + fmt(it.now);
+    band.setAttribute("data-pid", it.id);
+    KDG.bandItem = it;
+    band.classList.add("on");
+    band.removeAttribute("hidden");
+  }
+  window.kdRenderHotBand = renderHotBand;
+
+  (function wireBand() {
+    var band = document.getElementById("kdHotBand");
+    if (band) {
+      band.addEventListener("click", function () {
+        var pid = band.getAttribute("data-pid");
+        if (!pid) return;
+        try {
+          if (!findItem(pid) && KDG.bandItem) rememberItem(KDG.bandItem);
+          openDetail(pid);
+        } catch (e) {}
+      });
+    }
+    try {
+      new MutationObserver(function () {
+        try { renderHotBand(); } catch (e) {}
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) {}
+    try { setInterval(renderHotBand, 4000); } catch (e) {}
+  })();
+
+  /* ────────────────────────── 가격 한 줄 훅 ────────────────────────── */
+  window.kdDiffLine = function (it) {
+    if (!it) return "";
+    var now = Number(it.now) || 0;
+    if (!now) return "";
+    var avg = Number(it.avg) || 0;
+    var orig = Number(it.orig) || 0;
+    var hist = Array.isArray(it.history) ? Number(it.history[0]) || 0 : 0;
+    var gap = 0, text = "";
+    if (avg > now * 1.015 && avg - now >= 1000) { gap = avg - now; text = "몰 평균보다 " + fmt(gap) + " 쌈"; }
+    else if (hist > now && hist - now >= 1000) { gap = hist - now; text = "어제보다 " + fmt(gap) + " 내렸어요"; }
+    else if (orig > now * 1.05 && orig - now >= 2000) { gap = orig - now; text = "정가보다 " + fmt(gap) + " 쌈"; }
+    if (!text) return "";
+    return '<div class="kd-diff">' + esc(text) + "</div>";
+  };
+
+  /* ────────────────────────── 모바일 뒤로가기로 모달 닫기 ────────────────────────── */
+  (function wireBack() {
+    var IDS = ["detailModal", "cmpModal", "cartModal", "meModal", "kdCalSheet", "kdShareSheet", "usedDetailModal", "usedCmpModal"];
+    var open = {};
+    var pushed = false;
+    function anyOpen() {
+      for (var i = 0; i < IDS.length; i++) if (open[IDS[i]]) return true;
+      return false;
+    }
+    function closeAll() {
+      for (var i = IDS.length - 1; i >= 0; i--) {
+        var m = document.getElementById(IDS[i]);
+        if (m && m.classList.contains("open")) m.classList.remove("open");
+      }
+    }
+    function sync() {
+      if (anyOpen() && !pushed) {
+        pushed = true;
+        try { history.pushState({ kdModal: 1 }, ""); } catch (e) {}
+      } else if (!anyOpen() && pushed) {
+        pushed = false;
+        try { history.back(); } catch (e) {}
+      }
+    }
+    window.addEventListener("popstate", function () {
+      if (!anyOpen()) return;
+      pushed = false; // back 이 이미 일어났으니 다시 back 을 부르지 않습니다.
+      closeAll();
+    });
+    IDS.forEach(function (id) {
+      var m = document.getElementById(id);
+      if (!m) return;
+      open[id] = m.classList.contains("open");
+      try {
+        new MutationObserver(function () {
+          var isOpen = m.classList.contains("open");
+          if (isOpen === open[id]) return;
+          open[id] = isOpen;
+          sync();
+        }).observe(m, { attributes: true, attributeFilter: ["class"] });
+      } catch (e) {}
+    });
+  })();
+})();
+</script>
+
 </body>
 </html>
