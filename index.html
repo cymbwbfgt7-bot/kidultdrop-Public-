@@ -4726,7 +4726,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdw-mode[data-kdw-mode="female"] .km-emoji { background: #ffe6ef; }
   .kdw-mode[data-kdw-mode="female"]:hover { border-color: #ffc3d6; box-shadow: 0 6px 16px rgba(214,47,99,.10); }
   .kdw-mode[data-kdw-mode="female"] .km-t { color: #d62f63; }
-  .kdw-mode[data-kdw-mode="female"] .km-pills i { color: #a8446a; }
   .kdw-more { margin: 14px 0 0; }
   .kdw-more summary {
     list-style: none; cursor: pointer; font-size: 11.5px; font-weight: 700; color: #a2acb8;
@@ -7971,7 +7970,7 @@ function iconCat(it) {
 function thumbBlock(it, cls) {
   const icon = CAT_SVG[iconCat(it)] || CAT_SVG.lego;
   const src = optImgUrl(it.thumbUrl || it.img || "");
-  return `<div class="${cls}">${icon}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}</div>`;
+  return `<div class="${cls}">${icon}${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}</div>`;
 }
 
 function cardThumb(it, idx) {
@@ -7985,7 +7984,7 @@ function cardThumb(it, idx) {
     : (/^https?:\/\//i.test(src) ? "/api/img?url=" + encodeURIComponent(src) : "");
   // 첫 8장은 즉시 로딩(첫 화면), 그 뒤 카드는 스크롤할 때 받아옵니다.
   const eager = Number(idx) < 8;
-  return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" data-fb="${esc(fb)}" loading="${eager ? "eager" : "lazy"}" decoding="async" fetchpriority="${eager ? "high" : "low"}" onload="kdImgLoad(this)" onerror="kdImgFail(this)" />` : ""}`;
+  return `${icon}${src ? `<img src="${esc(src)}" alt="" data-pid="${esc(it.id)}" data-fb="${esc(fb)}" loading="${eager ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" fetchpriority="${eager ? "high" : "low"}" onload="kdImgLoad(this)" onerror="kdImgFail(this)" />` : ""}`;
 }
 
 // 배송비 문구를 해석합니다.
@@ -8600,7 +8599,7 @@ function kdAffStripHtml(m) {
   return `<a href="${esc(safeUrl(m.l))}" target="_blank" rel="noopener sponsored"
     data-track-product="${esc(m.t)}" data-track-mall="${esc(m.m || store)}" data-cta="aff_match"
     style="display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-decoration:none;color:var(--text);">
-    ${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" data-pid="affx-${esc(String(m.r || 0))}" data-fb="${esc(fb)}" onerror="kdImgFail(this)" style="width:46px;height:46px;flex:0 0 auto;border-radius:10px;object-fit:cover;background:var(--surface-2);" />` : ""}
+    ${src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-pid="affx-${esc(String(m.r || 0))}" data-fb="${esc(fb)}" onerror="kdImgFail(this)" style="width:46px;height:46px;flex:0 0 auto;border-radius:10px;object-fit:cover;background:var(--surface-2);" />` : ""}
     <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
       <span style="font-size:10.5px;font-weight:800;color:var(--accent);">제휴 최저가 · ${esc(store)}</span>
       <span style="font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.t)}</span>
@@ -9285,7 +9284,7 @@ function usedCardHtml(entry, idx) {
   const x = entry.rep;
   const inCmp = usedCmpIds.includes(x.id);
   const thumb = x.thumb
-    ? `<img src="${esc(x.thumb)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" decoding="async" onerror="this.remove()" />`
+    ? `<img src="${esc(x.thumb)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />`
     : "";
   const deal = entry.deal
     ? `<span class="used-deal" title="${esc(entry.deal.title)}">평균보다 -${entry.deal.pct}%</span>`
@@ -9755,7 +9754,7 @@ function usedDetailHtml(entry, loading) {
     const meta = USED_PLATFORMS[key];
     const list = (picks.find(x => x.platform === key) || { list: [] }).list;
     const rows = list.slice(0, 4).map(it => `<a class="used-dt-item" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">
-        ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
+        ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}
         <span class="used-dt-it"><span class="used-dt-title">${esc(it.title)}</span><span class="used-dt-sub">${esc(it.region || it.status || "중고")}</span></span>
         <b class="used-dt-price">${fmt(it.price)}</b></a>`).join("");
     return `<section class="used-dt-plat">
@@ -9766,7 +9765,7 @@ function usedDetailHtml(entry, loading) {
   }).join("");
   return `
     <div class="used-dt-hero">
-      ${rep.thumb ? `<img src="${esc(rep.thumb)}" alt="" onerror="this.remove()" />` : ""}
+      ${rep.thumb ? `<img src="${esc(rep.thumb)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}
       <div class="used-dt-hero-in">
         <div class="used-dt-tags"><span class="used-badge ${p.cls}">${p.name}</span>${rep.status ? `<span class="used-dt-chip">${esc(rep.status)}</span>` : ""}${rep.region ? `<span class="used-dt-chip">${esc(rep.region)}</span>` : ""}</div>
         <h4 class="used-dt-name">${esc(rep.title)}</h4>
@@ -10231,7 +10230,7 @@ function openUsedCmp() {
     <div class="used-cmp-head">${items.map(x => {
       const p = USED_PLATFORMS[x.platform] || { name: "중고", cls: "plat-joongna" };
       return `<div class="used-cmp-item">
-        ${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" />` : ""}
+        ${x.thumb ? `<img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}
         <span class="used-badge ${p.cls}">${p.name}</span>
         <div class="used-cmp-title">${esc(x.title)}</div>
       </div>`;
@@ -10574,7 +10573,7 @@ function renderCmpDock() {
   dock.hidden = !show;
   if (!show) return;
   const items = compareIds.map(id => findItem(id) || getMetaItem(id)).filter(Boolean);
-  const thumbs = items.map(x => `<span class="cmp-dock-thumb">${x.thumbUrl ? `<img src="${esc(x.thumbUrl)}" alt="" onerror="this.remove()" />` : icon("box", 17)}</span>`).join("");
+  const thumbs = items.map(x => `<span class="cmp-dock-thumb">${x.thumbUrl ? `<img src="${esc(x.thumbUrl)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" />` : icon("box", 17)}</span>`).join("");
   dock.innerHTML = `<div class="cmp-dock-items">${thumbs}${items.length < 2 ? `<span class="cmp-dock-empty">+</span>` : ""}</div>
     <div class="cmp-dock-txt">${items.length < 2 ? `<b>${items.length}/2 담김</b><span>비교할 상품 1개를 더 골라보세요</span>` : `<b>2개 담김</b><span>가격·스펙을 나란히 비교해요</span>`}</div>
     ${items.length === 2 ? `<button class="cmp-dock-cta" type="button" onclick="openCompareModal()">⚖️ 2개 비교하기 →</button>` : ""}
@@ -10996,7 +10995,7 @@ function renderAliOffers(data) {
   headEl.textContent = data.match === "category" ? "같은 카테고리 인기" : "상품가 기준";
   listEl.innerHTML = items.map((a) => `
     <a class="ali-row" href="${esc(safeUrl(aliItemUrl(a)))}" target="_blank" rel="noopener sponsored" data-track-mall="알리익스프레스" data-cta="ali_row">
-      ${a.thumb ? `<img class="ali-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" decoding="async" />` : ""}
+      ${a.thumb ? `<img class="ali-thumb" src="${esc(a.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}
       <span class="ali-meta">
         <span class="ali-title">${esc(String(a.title || "").slice(0, 72))}</span>
         <span class="ali-sub">${a.sales ? `${Number(a.sales).toLocaleString("ko-KR")}+ 판매` : "해외직구"}${a.rating ? ` · ★${esc(String(a.rating))}` : ""}${a.discount ? ` · ${esc(String(a.discount))}% 할인` : ""}</span>
@@ -11128,7 +11127,7 @@ function detailAdHtml(it) {
     return '<div class="detail-ad-wrap">' +
       '<div class="detail-ad-head"><span class="detail-ad-badge">AD</span><span>함께 많이 보는 최저가</span></div>' +
       '<a class="detail-ad-card" href="' + esc(ad.url) + '" target="_blank" rel="noopener sponsored" data-cta="detail_ad" data-track-mall="AD">' +
-        '<span class="detail-ad-thumb">' + (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" onerror="this.remove()" />' : '') + '</span>' +
+        '<span class="detail-ad-thumb">' + (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />' : '') + '</span>' +
         '<span class="detail-ad-body">' +
           '<span class="detail-ad-title">' + esc(ad.title) + '</span>' +
           '<span class="detail-ad-price">' + (pct ? '<b>' + pct + '%</b>' : '') + now.toLocaleString('ko-KR') + '원' +
@@ -11726,7 +11725,7 @@ window.openCompareModal = function() {
   const hero = (x, label) => `
     <div class="cmp-hero-card">
       <span class="cmp-hero-label">${label}</span>
-      ${x.thumbUrl ? `<img src="${esc(x.thumbUrl)}" alt="" loading="lazy" onerror="this.remove()" />` : `<div style="aspect-ratio:1;border-radius:9px;background:var(--surface);display:flex;align-items:center;justify-content:center;">${CAT_SVG[iconCat(x)] || CAT_SVG.lego}</div>`}
+      ${x.thumbUrl ? `<img src="${esc(x.thumbUrl)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />` : `<div style="aspect-ratio:1;border-radius:9px;background:var(--surface);display:flex;align-items:center;justify-content:center;">${CAT_SVG[iconCat(x)] || CAT_SVG.lego}</div>`}
       <div class="cmp-hero-title">${esc(x.title)}</div>
       <div class="cmp-hero-price">${fmt(x.now)}</div>
       <div class="cmp-hero-sub">${esc(String(x.catLabel || "").split(" · ")[0] || "-")}</div>
@@ -11943,7 +11942,7 @@ function adCardHtml(ad) {
   const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
   return `<article class="card ad-card" aria-label="광고">
     <div class="card-img ad-img">
-      ${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" onerror="this.remove()" />` : ""}
+      ${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}
       <span class="ad-badge">AD</span>
     </div>
     <div class="card-body">
@@ -18839,7 +18838,7 @@ window.openLegalModal = function(kind) {
     var thumb = document.getElementById("kdShareThumb");
     var img = opts.image ? absImg(opts.image) : "";
     if (thumb) {
-      thumb.innerHTML = img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.parentNode.hidden=true">' : "";
+      thumb.innerHTML = img ? '<img src="' + esc(img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.hidden=true">' : "";
       // 실제 사진이 없는 공유(매장 등)는 빈 사진 칸을 두지 않습니다.
       thumb.hidden = !img;
     }
