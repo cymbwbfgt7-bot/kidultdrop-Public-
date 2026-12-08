@@ -7,9 +7,10 @@ import { harden, methodAllowed } from "./_security.js";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-const MAX_SKUS = 6;
+const MAX_SKUS = 5;
 const MEM = new Map();
-const MEM_TTL = 300000; // 5분
+const MEM_TTL = 900000; // 15분(판매처 중앙값은 분 단위로 크게 안 바뀝니다)
+// 한 번에 6곳을 병렬로 받으면 워커가 버티지 못해 503 이 나던 사례(2026-12-08) — 최대 5개, 각 4.5초.
 
 function median(nums) {
   const a = (nums || []).filter((n) => Number(n) > 0).sort((x, y) => x - y);
@@ -37,7 +38,7 @@ function parseOffers(html) {
 
 async function fetchCatalog(sku) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3500);
+  const timer = setTimeout(() => ctrl.abort(), 4500);
   try {
     const r = await fetch(`https://price.enuri.com/catalog/${sku}`, {
       headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8" },
@@ -85,8 +86,12 @@ export default async function handler(req, res) {
   if (!skus.length) return res.status(400).json({ ok: false, error: "missing_skus", refs: {} });
 
   const refs = {};
+  // 3개씩 나눠 조회해 워커 한도를 넘기지 않게 합니다.
+  const chunks = [];
+  for (let i = 0; i < skus.length; i += 3) chunks.push(skus.slice(i, i + 3));
+  for (const chunk of chunks) {
   await Promise.all(
-    skus.map(async (sku) => {
+    chunk.map(async (sku) => {
       const hit = MEM.get(sku);
       if (hit && Date.now() - hit.t < MEM_TTL) {
         refs[sku] = hit.v;
@@ -100,6 +105,7 @@ export default async function handler(req, res) {
       refs[sku] = v;
     })
   );
+  }
 
   res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=1800");
   return res.status(200).json({ ok: true, refs });
