@@ -6964,6 +6964,18 @@ function isFakeCheapCardBox(it) {
   return false;
 }
 
+// 2026-12-09 사용자 지시(IMG_5268): 3~6세 유아·어린이 완구는 키덜트 컬렉션이 아니므로
+// 남성 홈·피규어 상단에서 뺍니다(예: 포켓몬스터 체인징 피규어2 가랏피카추 · 데이비드토이).
+// '손오공'은 드래곤볼 캐릭터와 이름이 같아 완구 회사 표기(손오공 완구·토이·주식회사)만 거릅니다.
+const KD_TODDLER_TOY_RE = /체인징\s*피규어|변신\s*피규어|데이비드토이|영실업|미미월드|오로라월드|유아\s*완구|어린이\s*장난감|(?:3|4|5|6)\s*세\s*이상|블록놀이|손오공\s*(?:완구|토이|미디어|주식회사)|(?:\(주\)|주식회사)\s*손오공/i;
+// 키덜트 정식 컬렉션은 완구·연령 표기가 섞여 있어도 그대로 남깁니다.
+const KD_KIDULT_KEEP_RE = /포켓몬\s*카드|포켓프라|스케일\s*월드|가챠|가샤폰|넨도로이드|반다이|메가하우스|건담|건프라|피그마|SHF|핫토이|메탈\s*빌드|초합금|드래곤볼|원피스\s*카드|유희왕|레고|LEGO/i;
+function isToddlerToy(it) {
+  const t = String((it && it.title) || "");
+  if (!KD_TODDLER_TOY_RE.test(t)) return false;
+  return !KD_KIDULT_KEEP_RE.test(t);
+}
+
 // AD에 쓰면 안 되는 값: 키링·가챠·캡슐·마스코트·스티커·낱장 단품이 10만 원을 넘는 매물
 const KD_CHEAP_GOODS_RE = /키링|키체인|키홀더|가챠|가샤|캡슐|마스코트|스티커|낱장|단품|아크릴|뱃지|캔뱃지|브로마이드|포토카드|폰케이스|케이스/i;
 function isBadAdItem(c) {
@@ -7029,6 +7041,8 @@ function popRank(it) {
   if (isBagaziCard(it)) score -= 320;
   // 가품 의심 초저가 카드 박스도 추천·인기순 상단에서 배제합니다.
   if (isFakeCheapCardBox(it)) score -= 300;
+  // 3~6세 유아·어린이 완구는 남성 홈·피규어 인기순에서 크게 내립니다.
+  if (!FEMALE_MODE && isToddlerToy(it)) score -= 150;
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   score += priceBandBonus(now);
@@ -8755,7 +8769,8 @@ function todayDropScore(it) {
 function pickTodayDrops(limit, list) {
   const n = Math.max(1, Number(limit) || 5);
   let src = (Array.isArray(list) && list.length ? list : ITEMS)
-    .filter(it => it && it.id && Number(it.now) > 0 && !isBagaziCard(it) && !isFakeCheapCardBox(it));
+    .filter(it => it && it.id && Number(it.now) > 0 && !isBagaziCard(it) && !isFakeCheapCardBox(it))
+    .filter(it => FEMALE_MODE || !isToddlerToy(it));
   // 여성 모드 핫딜: 스포츠카드·가전·남성 취향 상품은 빼고, 여성 키워드 상품을 우선 채웁니다.
   if (FEMALE_MODE) {
     const clean = src.filter(it => {
@@ -12494,6 +12509,8 @@ function render() {
       activeCat === "all" ||
       (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : activeCat === "figure" && FEMALE_MODE ? (it.cat === "figure" || it.cat === "doll") : kdInCat(it, activeCat));
     if (!q && !isFavView && !FEMALE_MODE && FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
+    // 유아·저연령 어린이 완구는 남성 목록(홈·피규어)에서 뺍니다(2026-12-09 IMG_5268).
+    if (!q && !isFavView && !FEMALE_MODE && isToddlerToy(it)) return false;
     // 여성 모드: TV·PC부품·스포츠 카드·생필품 노이즈와 남성 취향 라인은 목록에서 빼고
     // 캐릭터·포켓몬·보태니컬·디즈니 쪽만 남깁니다('컴퓨터' 탭은 예외).
     if (!q && !isFavView && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
@@ -12521,6 +12538,7 @@ function render() {
       // 사진 없는 실시간 상품은 피드에서 감추되, 직접 검색한 상품은 보여 줍니다(2026-12-08).
       if (!hasRealImage(it) && !qRaw) return false;
       if (!qRaw && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
+      if (!qRaw && !FEMALE_MODE && isToddlerToy(it)) return false;
       if (!qRaw && activeCat === "book" && !isBookItem(it)) return false;
       if (!qRaw && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
       if (!qRaw && activeCat === "lego" && !isLegoTitle(it.title, itemMallName(it))) return false;
@@ -12549,6 +12567,7 @@ function render() {
       // 합치는 순간에도 여성 모드 필터와 잡화 필터를 한 번 더 적용합니다.
       if (isJunkAccessory(x, { free: !!qRaw })) continue;
       if (!qRaw && FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
+      if (!qRaw && !FEMALE_MODE && isToddlerToy(x)) continue;
       combined.push(x);
     }
   }
