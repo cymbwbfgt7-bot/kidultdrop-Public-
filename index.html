@@ -9347,9 +9347,18 @@ function usedDetailStats(entry, picks) {
 const NEW_REF_STOPWORDS = new Set(["레고", "lego", "피규어", "인형", "정품", "미개봉", "새상품", "판매", "한정", "특가", "세트", "박스", "상품", "제품", "중고", "급처", "가격", "무료배송"]);
 const NEW_REF_BLOCK_RE = /벌크|조립\s*(?:만|완료|품)|부품|피규어만|박스만|설명서|파손|정크|가품|호환|짝퉁|레진|도색\s*완료|커스텀|단품만|키링만|비품/i;
 const NEW_REF_APPAREL_NOISE_RE = /스카프|머플러|블라우스|원피스|가디건|슬랙스|청바지|운동화|스니커즈|구두|선크림|화장품|립스틱|향수|사료|간식/i;
+// '신품 최저가'에 끼면 안 되는 후보: 중고·리퍼 매물, 그리고 본품이 아닌 케이스·진열장·보관함·부속품.
+// (레고 42130 ↔ '42130 아크릴 케이스 장식장'이 신품으로 붙던 오매칭)
+const NEW_REF_NOISE_RE = /중고|리퍼|리퍼비시|반품|전시품|개봉품|사용감|아크릴\s*(?:케이스|진열|장식)|진열장|장식장|보관함|방진|거치대|보호\s*(?:필름|커버|캡)|케이스만|스티커만|설명서만|피규어만|부품만|포함되지\s*않|미포함|불포함|별매|\bLED\b|램프|발광|라이트\s*(?:업|키트)/i;
 // 하드코딩 시드(ITEMS)인지 — 같은 점수면 실시간/제휴 상품을 우선합니다.
 function isSeedItem(it) {
   return /^(?:\d{5}|pc-|tab-|tv-|sw2-|ps5-|fig-)/.test(String((it && it.id) || ""));
+}function isAdLikeItem(it) {
+  // 광고(스폰서) 카드는 '이 제품 신품 최저가'의 후보가 아닙니다.
+  if (!it) return true;
+  if (it.isAd || it.ad || it.adCard || it.sponsor || it.sponsored || it.isSponsored) return true;
+  if (/^(?:ad|ads|sponsor)[-_]/i.test(String(it.id || ""))) return true;
+  return false;
 }
 function newRefTokens(title) {  return String(title || "").split(/[^0-9a-zA-Z가-힣]+/).filter(w => w.length >= 2 && !NEW_REF_STOPWORDS.has(w.toLowerCase()));
 }
@@ -9360,30 +9369,41 @@ function findNewOfferForUsed(usedTitle, usedPrice) {
   const models = (t.match(/\b\d{4,6}\b/g) || []).filter(m => !/^(?:19|20)\d\d$/.test(m));
   const toks = newRefTokens(t);
   if (!models.length && toks.length < 2) return null; // 신호가 부족하면 아예 미노출
+  // 모델번호만 같은 다른 상품(예: 'M 1000 RR'의 1000 ↔ 앤커 보조배터리 1000)을 막기 위해
+  // 브랜드·제품명 낱말도 최소 1~2개는 겹쳐야 합니다.
+  const needShared = Math.min(2, Math.max(1, toks.length - 1));
   let best = null;
   for (const it of allItems().concat(NEW_REF_EXTRA)) {
     if (!it || !it.id || String(it.id).startsWith("used-")) continue;
+    if (isAdLikeItem(it)) continue; // 광고(스폰서) 카드는 신품 최저가 후보가 아닙니다.
     const now = Number(it.now) || 0;
     if (now < 1000) continue;
     const nt = String(it.title || "");
     if (!nt || NEW_REF_BLOCK_RE.test(nt) || NEW_REF_APPAREL_NOISE_RE.test(nt)) continue;
+    // 중고·리퍼 매물이나 본품이 아닌 케이스·진열장·부속품은 '신품 최저가'가 아닙니다.
+    if (NEW_REF_NOISE_RE.test(nt) && !NEW_REF_NOISE_RE.test(t)) continue;
     // ③ 실제 이미지·유효한 구매 URL이 있는 신품만
     if (!hasRealImage(it)) continue;
     const buy = dropBuyTarget(it);
     if (!/^https?:/i.test(String((buy && buy.url) || ""))) continue;
+    // ④ 상세로 열 수 없는 항목(잠깐 불러온 외부 후보 등)은 배지를 달지 않습니다 — '보러가기'가 깨지지 않게.
+    if (!findItem(it.id) && NEW_REF_EXTRA.indexOf(it) < 0) continue;
     // ② 가격이 3배 이상 벌어지면 다른 상품으로 봅니다.
     if (up > 0 && (now > up * 3 || now * 3 < up)) continue;
+    const ntLow = nt.toLowerCase();
+    const shared = toks.filter(w => ntLow.indexOf(String(w).toLowerCase()) >= 0).length;
+    if (shared < needShared) continue;
     let score = 0;
     if (models.length) {
       // ① 모델번호가 있으면 반드시 독립 경계로 일치해야 하며(A42178 등 차단), 레고 매물은 신품도 레고여야 합니다.
       if (/레고|lego/i.test(t) && !/레고|lego/i.test(nt)) continue;
       const hit = models.some(m => new RegExp("(?:^|[^0-9a-zA-Z])" + m + "(?:[^0-9a-zA-Z]|$)").test(nt));
       if (!hit) continue;
-      score = 100;
+      score = 100 + shared;
     } else {
-      const hits = toks.filter(w => nt.includes(w));
-      if (hits.length < Math.max(2, Math.ceil(toks.length * 0.7))) continue;
-      score = hits.length * 10 - Math.abs(nt.length - t.length) * 0.01;
+      const hits = shared;
+      if (hits < Math.max(2, Math.ceil(toks.length * 0.7))) continue;
+      score = hits * 10 - Math.abs(nt.length - t.length) * 0.01;
     }
     if (!best || score > best.score || (Math.abs(score - best.score) < 1e-9 && isSeedItem(best.it) && !isSeedItem(it))) best = { it, score, url: buy.url };
   }
@@ -9392,6 +9412,11 @@ function findNewOfferForUsed(usedTitle, usedPrice) {
 function usedNewRefHtml(entry) {
   const match = findNewOfferForUsed(entry && entry.rep && entry.rep.title, entry && entry.rep && entry.rep.price);
   if (!match) return "";
+  // 실제로 열 수 없는 상품에는 배지를 달지 않습니다.
+  // (배지를 눌렀는데 '상품 정보를 찾을 수 없습니다'가 뜨는 끊긴 연결 방지)
+  let openable = false;
+  try { openable = !!findItem(match.it.id); } catch (eOp) { openable = false; }
+  if (!openable) return "";
   const np = Number(match.it.now) || 0;
   const up = Number(entry.rep.price) || 0;
   if (!np || !up) return "";
@@ -9425,6 +9450,9 @@ async function kdPrimeNewRef(entry) {
     const items = (d && Array.isArray(d.items)) ? d.items.slice(0, 20) : [];
     for (const it of items) {
       if (!it || !it.id || String(it.id).startsWith("used-")) continue;
+      if (isAdLikeItem(it)) continue;
+      // 목록을 그릴 때와 같은 정규화를 거쳐야 상세(가격·배지·게이지)가 정상으로 열립니다.
+      try { if (!normalizeLiveItem(it, null, { q: q, qRaw: q })) continue; } catch (eN) { continue; }
       if (!NEW_REF_EXTRA.some(x => x.id === it.id)) NEW_REF_EXTRA.push(it);
     }
     while (NEW_REF_EXTRA.length > 80) NEW_REF_EXTRA.shift();
@@ -10323,7 +10351,10 @@ function scheduleRender() {
 }
 function findItem(id) {
   const key = String(id);
-  return ITEMS.find(x => x.id === key) || LIVE_ITEMS.find(x => x.id === key) || getMetaItem(key);
+  // NEW_REF_EXTRA(중고→신품 참고 후보)도 상세로 열 수 있게 같은 목록에 넣습니다.
+  let extra = [];
+  try { extra = NEW_REF_EXTRA || []; } catch (e) {}
+  return ITEMS.find(x => x.id === key) || LIVE_ITEMS.find(x => x.id === key) || extra.find(x => x && x.id === key) || getMetaItem(key);
 }
 
 // ── 보기 전환 로딩(스켈레톤) ─────────────────────────────────────
