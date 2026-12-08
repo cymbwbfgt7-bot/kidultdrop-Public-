@@ -223,6 +223,7 @@ def main():
             "label": kw["label"],
             "group": kw["group"],
             "note": kw["note"],
+            "linkq": kw.get("linkq") or kw["q"],
             "product": {
                 "sku": str(it.get("id") or "").replace("live-", ""),
                 "title": it.get("title") or "",

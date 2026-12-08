@@ -739,7 +739,7 @@ def load_deals():
         p = v["product"]
         deals.append({
             "slug": slug, "label": v["label"], "group": v["group"], "note": v.get("note") or "",
-            "q": v["q"], "product": p, "malls": malls,
+            "q": v["q"], "linkq": v.get("linkq") or v["q"], "product": p, "malls": malls,
             "low": min(m["price"] for m in malls),
             "high": max(m["price"] for m in malls),
             "fetched_at": data["fetched_at"],
@@ -849,7 +849,7 @@ def deal_page(d, all_deals, zones):
     img = (f'<img src="{e(p["thumb"])}" alt="{e(d["label"])} 상품 이미지" loading="lazy" width="86" height="86">'
            if img_ok else '<span class="ph big" aria-hidden="true"></span>')
     lead = first_sentence(d["note"], 90) if d["note"] else f"{e(d['group'])} 인기 상품입니다."
-    live_href = "/?q=" + urllib.parse.quote(d["q"]) + "&sort=low" + ("&sku=" + str(p.get("sku")) if p.get("sku") else "")
+    live_href = "/?q=" + urllib.parse.quote(d.get("linkq") or d["q"]) + "&sort=low" + ("&sku=" + str(p.get("sku")) if p.get("sku") else "")
 
     body = f"""{crumb([("홈", "/"), ("인기제품 최저가", "/deal/"), (d["label"], None)])}
 <h1>{e(d['label'])} 최저가</h1>
