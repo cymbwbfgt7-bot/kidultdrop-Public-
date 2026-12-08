@@ -59,7 +59,7 @@ img{max-width:100%}
 .tabrow{display:none}
 
 /* ---- 브레드크럼 · 제목 (index.html .auth-title / .auth-desc) ---- */
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:14px 0 8px;
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:18px 0 8px;
   font-size:11px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
 .crumb a{color:var(--kd-sub)}
 .crumb .sep{color:#d9dde3}
@@ -154,6 +154,10 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   border-radius:10px;background:var(--cta);color:var(--cta-text);
   font-size:15.5px;font-weight:800;letter-spacing:-.02em}
 .btn:active{opacity:.86}
+/* ---- 지도 딥링크 CTA (index.html .btn 크기·검정 반전은 그대로) ---- */
+.btn.map{margin:12px 0 0;justify-content:space-between;padding:0 18px;gap:10px}
+.btn.map span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.map .ar{flex:0 0 auto;font-size:16px;font-weight:700;line-height:1;opacity:.92}
 
 /* ---- 판매처 리스트 (index.html .mall-row · .best) ---- */
 .malls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -200,10 +204,12 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .grid a{background:var(--kd-tile);border-radius:12px;padding:11px 12px;min-width:0;
   font-size:13px;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--kd-ink)}
 .grid a span{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
-.pgrid a{display:flex;gap:9px;align-items:center;background:var(--kd-tile);border-radius:12px;padding:8px;min-width:0}
+.pgrid{display:grid;grid-template-columns:1fr;gap:8px;margin:0;max-width:720px}
+.pgrid a{display:flex;gap:10px;align-items:center;background:var(--kd-tile);border-radius:12px;padding:9px;min-width:0}
 .pgrid a>span{min-width:0;flex:1 1 auto;overflow:hidden}
 .pgrid img{flex:0 0 auto;width:52px;height:52px;border-radius:10px;object-fit:contain;background:#ffffff}
+.pgrid .ph,.phero .ph{flex:0 0 auto;width:52px;height:52px;border-radius:10px;background:var(--kd-chip)}
+.phero .ph.big{width:86px;height:86px;border-radius:10px;background:var(--kd-chip)}
 .pgrid .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   font-size:12px;font-weight:600;line-height:1.36;letter-spacing:-.02em;color:var(--kd-ink)}
 .pgrid .p{display:block;margin-top:2px;font-size:12.5px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);font-variant-numeric:tabular-nums}
@@ -223,7 +229,6 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   .stats{max-width:680px}
   .shops{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:repeat(3,1fr)}
-  .pgrid{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:640px){
   .wrap{padding:0 16px 56px}
@@ -247,7 +252,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"인기제품 최저가","item":"https://kidultdrop.com/deal/"},{"@type":"ListItem","position":3,"name":"레고 원피스 75639 고잉 메리호","item":"https://kidultdrop.com/deal/lego-75639/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"레고 원피스 75639 고잉 메리호","description":"블록/대상연령:10세이상/시리즈:넷플릭스/조각수:1376조각","image":"https://image.enuri.info/webimage_300/27691900000/27691980000/27691988504.jpg","offers":{"@type":"AggregateOffer","priceCurrency":"KRW","lowPrice":139840,"highPrice":173915,"offerCount":9,"availability":"https://schema.org/InStock","url":"https://kidultdrop.com/deal/lego-75639/","seller":{"@type":"Organization","name":"키덜트드롭"}}}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"레고 원피스 75639 고잉 메리호 최저가는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 08일 18:21 기준, 이 페이지에서 확인한 판매처 9곳 가운데 배송비까지 더한 금액이 가장 낮은 곳은 139,840원입니다(상품가 139,840원 · 무료배송). 가장 비싼 곳은 배송비 포함 173,915원으로 34,075원 차이가 났습니다. 가격은 수시로 바뀌므로 구매 전 키덜트드롭에서 실시간 가격을 다시 확인하세요."}},{"@type":"Question","name":"가격은 배송비를 포함한 건가요?","acceptedAnswer":{"@type":"Answer","text":"이 페이지의 순위와 최저가는 상품가에 배송비를 더한 총액 기준입니다. 판매처마다 배송비가 0원부터 3,000원까지 달라서, 상품가만 낮은 곳이 총액에서는 더 비쌀 수 있습니다. 목록의 각 줄에 상품가와 배송비를 나눠 적었습니다. 쿠폰·카드 할인은 반영하지 않았습니다."}},{"@type":"Question","name":"표에 없는 판매처도 있나요?","acceptedAnswer":{"@type":"Answer","text":"이 페이지는 확인 시점에 가격이 잡힌 9곳만 적었습니다. 가격비교 카탈로그에는 77곳이 등록돼 있어, 전체 목록과 실시간 가격은 키덜트드롭 검색에서 볼 수 있습니다."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"레고 원피스 75639 고잉 메리호 최저가는 얼마인가요?","acceptedAnswer":{"@type":"Answer","text":"2026년 12월 08일 18:34 기준, 이 페이지에서 확인한 판매처 9곳 가운데 배송비까지 더한 금액이 가장 낮은 곳은 139,840원입니다(상품가 139,840원 · 무료배송). 가장 비싼 곳은 배송비 포함 173,915원으로 34,075원 차이가 났습니다. 가격은 수시로 바뀌므로 구매 전 키덜트드롭에서 실시간 가격을 다시 확인하세요."}},{"@type":"Question","name":"가격은 배송비를 포함한 건가요?","acceptedAnswer":{"@type":"Answer","text":"이 페이지의 순위와 최저가는 상품가에 배송비를 더한 총액 기준입니다. 판매처마다 배송비가 0원부터 3,000원까지 달라서, 상품가만 낮은 곳이 총액에서는 더 비쌀 수 있습니다. 목록의 각 줄에 상품가와 배송비를 나눠 적었습니다. 쿠폰·카드 할인은 반영하지 않았습니다."}},{"@type":"Question","name":"표에 없는 판매처도 있나요?","acceptedAnswer":{"@type":"Answer","text":"이 페이지는 확인 시점에 가격이 잡힌 9곳만 적었습니다. 가격비교 카탈로그에는 77곳이 등록돼 있어, 전체 목록과 실시간 가격은 키덜트드롭 검색에서 볼 수 있습니다."}}]}</script>
 </head>
 <body>
 <header class="topbar"><div class="in">
@@ -268,9 +273,9 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="pb-sub">상품가 139,840원 · 무료배송</div></div>
 <div class="pb-side"><div>판매처 <b>9</b>곳</div><div>최고가보다 <b class="diff">34,075원</b> 낮음</div></div>
 </div>
-<a class="btn" href="/?q=%EB%A0%88%EA%B3%A0%2075639">실시간 최저가 보기</a>
+<a class="btn" href="/?q=%EB%A0%88%EA%B3%A0%2075639&amp;sort=low&amp;sku=137302610">실시간 최저가 보기</a>
 </div>
-<p class="cap">2026-12-08 13:01 확인 · 쿠폰·카드 할인은 반영되지 않았습니다.</p>
+<p class="cap">2026-12-08 18:33 확인 · 쿠폰·카드 할인은 반영되지 않았습니다.</p>
 
 <div class="sec">
 <div class="sh"><h2>판매처 <i>9</i>곳</h2><span class="aside">배송비 포함 낮은 순</span></div>
@@ -324,12 +329,12 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec"><div class="sh"><h2>확인된 상품 정보</h2></div><dl class="dl"><dt>대상연령</dt><dd>10세이상</dd><dt>시리즈</dt><dd>넷플릭스</dd><dt>조각수</dt><dd>1376조각</dd></dl></div>
 <div class="sec">
 <div class="sh"><h2>자주 묻는 질문</h2></div>
-<div class="faq"><details><summary>레고 원피스 75639 고잉 메리호 최저가는 얼마인가요?</summary><p class="a">2026년 12월 08일 18:21 기준, 이 페이지에서 확인한 판매처 9곳 가운데 배송비까지 더한 금액이 가장 낮은 곳은 139,840원입니다(상품가 139,840원 · 무료배송). 가장 비싼 곳은 배송비 포함 173,915원으로 34,075원 차이가 났습니다. 가격은 수시로 바뀌므로 구매 전 키덜트드롭에서 실시간 가격을 다시 확인하세요.</p></details><details><summary>가격은 배송비를 포함한 건가요?</summary><p class="a">이 페이지의 순위와 최저가는 상품가에 배송비를 더한 총액 기준입니다. 판매처마다 배송비가 0원부터 3,000원까지 달라서, 상품가만 낮은 곳이 총액에서는 더 비쌀 수 있습니다. 목록의 각 줄에 상품가와 배송비를 나눠 적었습니다. 쿠폰·카드 할인은 반영하지 않았습니다.</p></details><details><summary>표에 없는 판매처도 있나요?</summary><p class="a">이 페이지는 확인 시점에 가격이 잡힌 9곳만 적었습니다. 가격비교 카탈로그에는 77곳이 등록돼 있어, 전체 목록과 실시간 가격은 키덜트드롭 검색에서 볼 수 있습니다.</p></details></div>
+<div class="faq"><details><summary>레고 원피스 75639 고잉 메리호 최저가는 얼마인가요?</summary><p class="a">2026년 12월 08일 18:34 기준, 이 페이지에서 확인한 판매처 9곳 가운데 배송비까지 더한 금액이 가장 낮은 곳은 139,840원입니다(상품가 139,840원 · 무료배송). 가장 비싼 곳은 배송비 포함 173,915원으로 34,075원 차이가 났습니다. 가격은 수시로 바뀌므로 구매 전 키덜트드롭에서 실시간 가격을 다시 확인하세요.</p></details><details><summary>가격은 배송비를 포함한 건가요?</summary><p class="a">이 페이지의 순위와 최저가는 상품가에 배송비를 더한 총액 기준입니다. 판매처마다 배송비가 0원부터 3,000원까지 달라서, 상품가만 낮은 곳이 총액에서는 더 비쌀 수 있습니다. 목록의 각 줄에 상품가와 배송비를 나눠 적었습니다. 쿠폰·카드 할인은 반영하지 않았습니다.</p></details><details><summary>표에 없는 판매처도 있나요?</summary><p class="a">이 페이지는 확인 시점에 가격이 잡힌 9곳만 적었습니다. 가격비교 카탈로그에는 77곳이 등록돼 있어, 전체 목록과 실시간 가격은 키덜트드롭 검색에서 볼 수 있습니다.</p></details></div>
 </div>
 
 <div class="sec">
 <div class="sh"><h2>같이 보는 제품</h2><span class="aside"><a href="/deal/">전체 보기</a></span></div>
-<div class="pgrid"><a href="/deal/lego-76345/"><span><span class="n">레고 마블 76345 둠 흉상</span><span class="p">59,580원부터</span><span class="c">9곳 비교</span></span></a><a href="/deal/lego-75433/"><img src="https://image.enuri.info/webimage_300/27543800000/27543840000/27543844557.jpg" alt="" loading="lazy" width="52" height="52"><span><span class="n">레고 스타워즈 75433 장고 펫의 스타쉽</span><span class="p">83,420원부터</span><span class="c">8곳 비교</span></span></a><a href="/deal/lego-77243/"><img src="https://image.enuri.info/webimage_300/25826800000/25826830000/25826834955.jpg" alt="" loading="lazy" width="52" height="52"><span><span class="n">레고 스피드챔피언 77243 오라클 레드불 RB20 F1</span><span class="p">30,730원부터</span><span class="c">9곳 비교</span></span></a><a href="/deal/lego-77256/"><img src="https://image.enuri.info/webimage_300/29278400000/29278430000/29278435189.jpg" alt="" loading="lazy" width="52" height="52"><span><span class="n">레고 스피드챔피언 77256 백 투 더 퓨처 타임머신</span><span class="p">32,930원부터</span><span class="c">10곳 비교</span></span></a><a href="/deal/lego-10316/"><img src="https://image.enuri.info/webimage_300/18167500000/18167570000/18167579413.jpg" alt="" loading="lazy" width="52" height="52"><span><span class="n">레고 아이콘 10316 리븐델</span><span class="p">503,960원부터</span><span class="c">9곳 비교</span></span></a><a href="/deal/lego-31378/"><span><span class="n">레고 크리에이터 31378 우주 탐사 망원경</span><span class="p">52,900원부터</span><span class="c">5곳 비교</span></span></a></div>
+<div class="pgrid"><a href="/deal/lego-76345/"><img src="https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/9801978254/B.webp?626599393" alt="레고 마블 76345 둠 흉상" loading="lazy" width="52" height="52"><span><span class="n">레고 마블 76345 둠 흉상</span><span class="p">59,580원부터</span><span class="c">9곳 비교</span></span></a><a href="/deal/lego-75433/"><img src="https://image.enuri.info/webimage_300/27543800000/27543840000/27543844557.jpg" alt="레고 스타워즈 75433 장고 펫의 스타쉽" loading="lazy" width="52" height="52"><span><span class="n">레고 스타워즈 75433 장고 펫의 스타쉽</span><span class="p">83,420원부터</span><span class="c">8곳 비교</span></span></a><a href="/deal/lego-77243/"><img src="https://image.enuri.info/webimage_300/25826800000/25826830000/25826834955.jpg" alt="레고 스피드챔피언 77243 오라클 레드불 RB20 F1" loading="lazy" width="52" height="52"><span><span class="n">레고 스피드챔피언 77243 오라클 레드불 RB20 F1</span><span class="p">30,730원부터</span><span class="c">9곳 비교</span></span></a><a href="/deal/lego-77256/"><img src="https://image.enuri.info/webimage_300/29278400000/29278430000/29278435189.jpg" alt="레고 스피드챔피언 77256 백 투 더 퓨처 타임머신" loading="lazy" width="52" height="52"><span><span class="n">레고 스피드챔피언 77256 백 투 더 퓨처 타임머신</span><span class="p">32,930원부터</span><span class="c">10곳 비교</span></span></a><a href="/deal/lego-10316/"><img src="https://image.enuri.info/webimage_300/18167500000/18167570000/18167579413.jpg" alt="레고 아이콘 10316 리븐델" loading="lazy" width="52" height="52"><span><span class="n">레고 아이콘 10316 리븐델</span><span class="p">503,960원부터</span><span class="c">9곳 비교</span></span></a><a href="/deal/lego-31378/"><img src="https://ep-cdn.011st.com/11dims/resize/900x900/quality/75/11src/product/8978125259/B.webp?676039323" alt="레고 크리에이터 31378 우주 탐사 망원경" loading="lazy" width="52" height="52"><span><span class="n">레고 크리에이터 31378 우주 탐사 망원경</span><span class="p">52,900원부터</span><span class="c">5곳 비교</span></span></a></div>
 </div>
 
 <div class="sec">
@@ -345,5 +350,24 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 카카오·구글 지도 검색 결과와 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요.</div>
 </div>
 </main>
+<script>
+/* 모바일 브라우저(사파리 주소창 접힘, 스크롤 복원)가 페이지를 살짝 스크롤한 채 열면
+   첫 줄인 브레드크럼이 상단 고정 헤더에 반쯤 걸립니다. 처음 1초만 맨 위로 맞춥니다. */
+(function () {
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  if (location.hash) return;
+  var t0 = Date.now(), userMoved = false;
+  ["touchstart", "pointerdown", "wheel", "keydown"].forEach(function (n) {
+    window.addEventListener(n, function () { userMoved = true; }, { passive: true, once: true });
+  });
+  function snap() {
+    if (userMoved || Date.now() - t0 > 1200) return;
+    if (window.scrollY > 0 && window.scrollY < 160) window.scrollTo(0, 0);
+  }
+  snap();
+  window.addEventListener("load", snap);
+  var iv = setInterval(function () { if (userMoved || Date.now() - t0 > 1200) { clearInterval(iv); return; } snap(); }, 150);
+})();
+</script>
 </body>
 </html>

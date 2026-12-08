@@ -94,9 +94,87 @@ def save(built):
               open(OUT_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+# ── 썸네일 생사 확인 · 대체 사진 ────────────────────────────────────────────
+# 에누리 카탈로그 사진은 상품이 내려가면 404가 됩니다(2026-12-08 76345·31378·HG에어리얼 등 6종).
+# 같은 상품의 다른 판매처 사진(쿠팡·11번가·G마켓·옥션)은 살아 있으므로, 검색 결과에서
+# 실제로 열리는 사진을 찾아 대표 썸네일로 씁니다. → 42종 전부 사진 100%.
+IMG_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+          "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+
+
+def img_alive(url):
+    """URL이 200 + image/* 응답인지 확인합니다(깨진 사진을 페이지에 넣지 않기 위해)."""
+    if not url:
+        return False
+    try:
+        req = urllib.request.Request(url, headers={"user-agent": IMG_UA, "referer": BASE + "/"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            ok = r.status == 200 and str(r.headers.get("content-type") or "").lower().startswith("image")
+            r.read(64)
+            return ok
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def og_image(sku):
+    """에누리 카탈로그 페이지의 대표 이미지(og:image) — 원본 썸네일이 404일 때 마지막 대안."""
+    if not sku:
+        return ""
+    try:
+        req = urllib.request.Request(f"https://price.enuri.com/catalog/{sku}", headers={"user-agent": IMG_UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            html = r.read().decode("utf-8", "ignore")
+    except Exception:  # noqa: BLE001
+        return ""
+    m = re.search(r'property=["\']og:image["\']\s+content=["\']([^"\']+)', html) or \
+        re.search(r'content=["\']([^"\']+)["\']\s+property=["\']og:image["\']', html)
+    return m.group(1) if m else ""
+
+
+def repair_thumbs(built):
+    """사진이 404인 상품을 같은 상품의 살아 있는 다른 판매처 사진으로 바꿉니다."""
+    fixed = 0
+    for slug, v in built.items():
+        if not v.get("ok"):
+            continue
+        p = v.get("product") or {}
+        if img_alive(p.get("thumb")):
+            continue
+        print(f"  ! {slug} 대표 사진 404 → 대체 사진 탐색")
+        s = get_json(f"{BASE}/api/search?q={urllib.parse.quote(v['q'])}")
+        cands = []
+        for it in (s or {}).get("items") or []:
+            u = str(it.get("thumbUrl") or "").strip()
+            if not u or u == p.get("thumb"):
+                continue
+            cands.append((abs((it.get("now") or 0) - (p.get("now") or 0)), u, it.get("title") or ""))
+        cands.sort(key=lambda x: x[0])
+        picked = ""
+        for _, u, title in cands[:14]:
+            if img_alive(u):
+                picked = u
+                p["thumb_src"] = str(title)[:80]
+                break
+        if not picked:
+            og = og_image(p.get("sku"))
+            if og and img_alive(og):
+                picked = og
+                p["thumb_src"] = "enuri catalog og:image"
+        if picked:
+            p["thumb"] = picked
+            v["product"] = p
+            fixed += 1
+            print(f"    -> {picked[:100]}")
+        else:
+            print("    ! 대체 사진도 못 찾음")
+    return fixed
+
+
 def main():
     kws = json.load(open(KEY_FILE, encoding="utf-8"))
-    only = set(sys.argv[1:])
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    thumbs_only = "--thumbs" in sys.argv[1:]
+    only = set(args)
     data = {}
     if os.path.exists(OUT_FILE):
         try:
@@ -104,6 +182,11 @@ def main():
         except Exception:
             data = {}
     built = data.get("deals") or {}
+    if thumbs_only:
+        n = repair_thumbs(built)
+        save(built)
+        print(f"썸네일 대체 {n}건")
+        return
     # 지난번에 실패한 항목은 새로 받습니다.
     for slug in [s for s, v in built.items() if not v.get("ok")]:
         built.pop(slug, None)
@@ -161,8 +244,10 @@ def main():
         time.sleep(0.5)
 
     save(built)
+    fixed = repair_thumbs(built)
+    save(built)
     ok = sum(1 for v in built.values() if v.get("ok"))
-    print(f"saved {OUT_FILE}: {ok}/{len(kws)} ok")
+    print(f"saved {OUT_FILE}: {ok}/{len(kws)} ok, 썸네일 대체 {fixed}건")
 
 
 if __name__ == "__main__":

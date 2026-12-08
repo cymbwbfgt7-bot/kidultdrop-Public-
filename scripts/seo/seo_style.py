@@ -47,7 +47,7 @@ img{max-width:100%}
 .tabrow{display:none}
 
 /* ---- 브레드크럼 · 제목 (index.html .auth-title / .auth-desc) ---- */
-.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:14px 0 8px;
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:18px 0 8px;
   font-size:11px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
 .crumb a{color:var(--kd-sub)}
 .crumb .sep{color:#d9dde3}
@@ -142,6 +142,10 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   border-radius:10px;background:var(--cta);color:var(--cta-text);
   font-size:15.5px;font-weight:800;letter-spacing:-.02em}
 .btn:active{opacity:.86}
+/* ---- 지도 딥링크 CTA (index.html .btn 크기·검정 반전은 그대로) ---- */
+.btn.map{margin:12px 0 0;justify-content:space-between;padding:0 18px;gap:10px}
+.btn.map span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.map .ar{flex:0 0 auto;font-size:16px;font-weight:700;line-height:1;opacity:.92}
 
 /* ---- 판매처 리스트 (index.html .mall-row · .best) ---- */
 .malls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -188,10 +192,12 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .grid a{background:var(--kd-tile);border-radius:12px;padding:11px 12px;min-width:0;
   font-size:13px;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--kd-ink)}
 .grid a span{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
-.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
-.pgrid a{display:flex;gap:9px;align-items:center;background:var(--kd-tile);border-radius:12px;padding:8px;min-width:0}
+.pgrid{display:grid;grid-template-columns:1fr;gap:8px;margin:0;max-width:720px}
+.pgrid a{display:flex;gap:10px;align-items:center;background:var(--kd-tile);border-radius:12px;padding:9px;min-width:0}
 .pgrid a>span{min-width:0;flex:1 1 auto;overflow:hidden}
 .pgrid img{flex:0 0 auto;width:52px;height:52px;border-radius:10px;object-fit:contain;background:#ffffff}
+.pgrid .ph,.phero .ph{flex:0 0 auto;width:52px;height:52px;border-radius:10px;background:var(--kd-chip)}
+.phero .ph.big{width:86px;height:86px;border-radius:10px;background:var(--kd-chip)}
 .pgrid .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
   font-size:12px;font-weight:600;line-height:1.36;letter-spacing:-.02em;color:var(--kd-ink)}
 .pgrid .p{display:block;margin-top:2px;font-size:12.5px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);font-variant-numeric:tabular-nums}
@@ -211,7 +217,6 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   .stats{max-width:680px}
   .shops{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:repeat(3,1fr)}
-  .pgrid{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:640px){
   .wrap{padding:0 16px 56px}

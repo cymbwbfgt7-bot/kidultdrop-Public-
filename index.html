@@ -15192,23 +15192,53 @@ render();
 if (location.hash === "#used") { setTimeout(() => goUsedTab(), 0); }
 else if (location.hash === "#fav") { setTimeout(() => goFavTab(), 0); }
 renderAlertUI();
+// 최저가 SEO 페이지에서 넘어올 때(?q=...&sort=low&sku=123) — 결과가 도착하는 대로 그 상품 상세를 엽니다.
+// 목록은 낮은가격순으로 이미 정렬돼 있어, 상세를 닫으면 같은 최저가가 맨 위에 남습니다.
+function kdOpenSkuSoon(sku) {
+  const want = String(sku || "").trim();
+  if (!want) return;
+  let n = 0;
+  const timer = setInterval(function () {
+    n += 1;
+    let it = null;
+    try { it = window.findItem ? (findItem("live-" + want) || findItem(want)) : null; } catch (e) { it = null; }
+    if (it) {
+      clearInterval(timer);
+      try { if (window.openDetail) window.openDetail(it.id); } catch (e2) {}
+      return;
+    }
+    if (n >= 60) clearInterval(timer); // 15초까지 기다리고 없으면 목록 그대로 둡니다
+  }, 250);
+}
+
 // 카테고리 공유 링크(?cat=pc&sub=모니터)로 바로 열 수 있습니다.
 (function bootCategory() {
   let c = "";
   let s = "";
   let qq = "";
+  let sortQ = "";
+  let skuQ = "";
   try {
     const qp = new URLSearchParams(location.search);
     c = qp.get("cat") || "";
     s = qp.get("sub") || "";
     qq = String(qp.get("q") || "").trim();
+    sortQ = String(qp.get("sort") || "").trim().toLowerCase();
+    skuQ = String(qp.get("sku") || "").trim();
   } catch {}
+  // ?sort=low — 최저가 페이지의 '실시간 최저가 보기'가 낮은가격순으로 열립니다.
+  if (["pop", "hot", "low", "high"].includes(sortQ)) {
+    const sortEl = document.getElementById("sort");
+    if (sortEl) sortEl.value = sortQ;
+    document.querySelectorAll("#sortPills .sort-pill").forEach(b => b.classList.toggle("active", b.dataset.sort === sortQ));
+  }
   // 공유 링크(?q=상품명) — 카톡·단톡방으로 받은 링크가 그 상품 검색 결과로 열립니다.
   if (qq) {
     const qEl0 = document.getElementById("q");
     if (qEl0) {
       qEl0.value = qq.slice(0, 60);
       runLiveSearch(qEl0.value.trim(), 1);
+      if (skuQ) kdOpenSkuSoon(skuQ);
       return;
     }
   }
@@ -16432,6 +16462,34 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     mapSearchTimer = setTimeout(function () { mapSearchTimer = null; mapSearch(v); }, 140);
   };
 
+  // ?zone=홍대·연남·합정 (동네별 성지 페이지의 '지도로 보기' CTA) — 그 동네만 골라 지도를 맞춥니다.
+  var DEEP_ZONE_DONE = false;
+  function applyDeepZone() {
+    if (DEEP_ZONE_DONE) return;
+    var p = null;
+    try { p = new URLSearchParams(location.search); } catch (e) { return; }
+    var wantZone = String(p.get("zone") || "").trim();
+    if (!wantZone) { DEEP_ZONE_DONE = true; return; }
+    var wantArea = String(p.get("area") || p.get("region") || "").trim();
+    var area = "", zone = "";
+    for (var i = 0; i < STORES.length; i++) {
+      var s = STORES[i];
+      if ((s.zone || s.area) !== wantZone) continue;
+      zone = s.zone || s.area;
+      if (!wantArea) { area = s.area; break; }
+      if (s.area === wantArea) { area = s.area; break; }
+      if (!area) area = s.area;
+    }
+    DEEP_ZONE_DONE = true;
+    if (!zone) return;             // 지도에 없는 동네 이름이면 기존처럼 전체 보기로 둡니다.
+    state.region = area || "전체";
+    state.zone = zone;
+    state.cat = "all";
+    state.selected = "";
+    state.listShown = LIST_PAGE;
+    try { if (window.kdTrack) window.kdTrack("map_deeplink", { kind: "zone", zone: String(zone).slice(0, 20), area: String(area) }); } catch (e2) {}
+  }
+
   function openMap() {
     var section = $("kdMap");
     if (!section) return;
@@ -16465,6 +16523,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (typeof kdSyncListChrome === "function") kdSyncListChrome();
     loadStores(function () {
       if (!window.__kdMapMode) return;
+      applyDeepZone();
       renderFilters();
       renderList();
       ensureMapLibre(function (ok) {
@@ -16590,7 +16649,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var params;
     try { params = new URLSearchParams(location.search); } catch (e) { return; }
     var raw = String(params.get("beta") || "").trim().toLowerCase();
-    var wantMap = raw.indexOf("map") >= 0 || params.get("map") === "1";
+    var tabQ = String(params.get("tab") || "").trim().toLowerCase();
+    var wantMap = raw.indexOf("map") >= 0 || params.get("map") === "1" || tabQ === "map";
     document.documentElement.setAttribute("data-beta", "1");
 
     // 상단 모드 전환: 하트 버튼 대신 [남성 | 여성] 슬라이드 토글 — 탭과 좌우 드래그 모두 지원

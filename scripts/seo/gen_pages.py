@@ -285,6 +285,13 @@ def thumb_ok(url):
     return bool(_thumb_cache().get(url, True))  # 모르면 일단 사용
 
 
+def thumb_html(url, alt="", size=52):
+    """사진이 확인되면 <img>, 아니면 같은 크기의 빈 타일 — 사진이 빠져도 줄이 안 틀어집니다."""
+    if thumb_ok(url):
+        return f'<img src="{e(url)}" alt="{e(alt)}" loading="lazy" width="{size}" height="{size}">'
+    return '<span class="ph" aria-hidden="true"></span>'
+
+
 def prefetch_thumbs(urls):
     cache = _thumb_cache()
     todo = sorted({u for u in urls if u and u not in cache})
@@ -313,7 +320,47 @@ from seo_style import CSS  # 본섭 index.html 화이트 커머스 토큰·타�
 
 
 
-def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", jsonld=None, og_type="website", tab=""):
+def map_link(area="", zone="", store=""):
+    """앱(index.html) 지도 탭 딥링크 — 해당 동네·구역만 골라 지도를 맞춥니다.
+
+    ?beta=map 은 기존 지도 직행 파라미터(호환 유지), tab=map·area·zone 은 2026-12-08 추가.
+    """
+    q = {"beta": "map", "tab": "map"}
+    if area:
+        q["area"] = area
+    if zone:
+        q["zone"] = zone
+    if store:
+        q["store"] = store
+    return "/?" + urllib.parse.urlencode(q)
+
+
+def zone_short(zone):
+    return str(zone or "").split("·")[0].strip() or str(zone or "")
+
+
+SCROLL_FIX = """<script>
+/* 모바일 브라우저(사파리 주소창 접힘, 스크롤 복원)가 페이지를 살짝 스크롤한 채 열면
+   첫 줄인 브레드크럼이 상단 고정 헤더에 반쯤 걸립니다. 처음 1초만 맨 위로 맞춥니다. */
+(function () {
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  if (location.hash) return;
+  var t0 = Date.now(), userMoved = false;
+  ["touchstart", "pointerdown", "wheel", "keydown"].forEach(function (n) {
+    window.addEventListener(n, function () { userMoved = true; }, { passive: true, once: true });
+  });
+  function snap() {
+    if (userMoved || Date.now() - t0 > 1200) return;
+    if (window.scrollY > 0 && window.scrollY < 160) window.scrollTo(0, 0);
+  }
+  snap();
+  window.addEventListener("load", snap);
+  var iv = setInterval(function () { if (userMoved || Date.now() - t0 > 1200) { clearInterval(iv); return; } snap(); }, 150);
+})();
+</script>"""
+
+
+def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가"):
     ld = ""
     if jsonld:
         blocks = jsonld if isinstance(jsonld, list) else [jsonld]
@@ -351,7 +398,7 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
 <nav class="nav"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>인기제품 최저가</a></nav>
-<a class="cta" href="/">실시간 최저가</a>
+<a class="cta" href="{e(cta_href)}">{e(cta_label)}</a>
 </div></header>
 <div class="tabrow"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>인기제품 최저가</a><a href="/">최저가 검색</a></div>
 <main class="wrap">
@@ -364,6 +411,7 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
 <div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 카카오·구글 지도 검색 결과와 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요.</div>
 </div>
 </main>
+{SCROLL_FIX}
 </body>
 </html>
 """
@@ -554,17 +602,23 @@ def spot_page(z, all_zones):
         rest_lead = ""
     prose = "".join(f"<p>{e(p)}</p>" for p in ([rest_lead] if rest_lead else []) + list(c["body"]))
 
+    short = zone_short(z["zone"])
+    zone_map_href = map_link(area=z.get("region", ""), zone=z["zone"])
+    zone_map_btn = (f'<a class="btn map" href="{e(zone_map_href)}" title="키덜트드롭 {e(z["zone"])} 지도로 바로 열기">'
+                    f'<span>키덜트드롭 {e(short)} 지도로 보기</span><span class="ar" aria-hidden="true">→</span></a>')
+
     body = f"""{crumb([("홈", "/"), ("동네별 성지", "/spot/"), (c["title"], None)])}
 <h1>{e(h1_with_count(c['h1'], total))}</h1>
 <p class="lead">{e(lead1)}</p>
 <div class="stats">{stats_html}</div>
 {chips_html}
-<div class="sec">
+{zone_map_btn}
+
 <div class="sh"><h2>매장 <i>{total}</i>곳</h2><span class="aside">{STORE_DATA_DATE} 지도 기준</span></div>
 <ul class="shops">{''.join(cards)}</ul>
 <p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다.</p>
 </div>
-<div class="ctacard"><div><div class="t">근처 매장을 지도에서 한 번에</div><div class="d">전국 {RAW_COUNT:,}곳을 거리순으로 봅니다.</div></div><a class="b" href="/?beta=map">지도 열기</a></div>
+<div class="ctacard"><div><div class="t">{e(z['zone'])} 매장 {total}곳을 지도에서</div><div class="d">키덜트드롭 지도에서 이 동네만 골라 거리순으로 봅니다.</div></div><a class="b" href="{e(zone_map_href)}">지도로 보기</a></div>
 
 <div class="sec">
 <div class="sh"><h2>{e(c['title'])} 이 구역</h2></div>
@@ -596,7 +650,8 @@ def spot_page(z, all_zones):
 <div class="grid">{deal_html}</div>
 </div>
 """
-    return page_shell(title, desc, SITE + url, body, jsonld=[ld_crumb, ld_itemlist, ld_faq], tab="spot")
+    return page_shell(title, desc, SITE + url, body, jsonld=[ld_crumb, ld_itemlist, ld_faq], tab="spot",
+                      cta_href=zone_map_href, cta_label=f"{short} 지도")
 
 
 def pick_deals_for_cats(cats, n):
@@ -687,7 +742,7 @@ def deal_page(d, all_deals, zones):
     rel = (same + others)[:6]
     rel_html = "".join(
         f'<a href="/deal/{e(x["slug"])}/">'
-        + (f'<img src="{e(x["product"]["thumb"])}" alt="" loading="lazy" width="52" height="52">' if thumb_ok(x["product"].get("thumb")) else "")
+        + thumb_html(x["product"].get("thumb"), x["label"], 52)
         + f'<span><span class="n">{e(x["label"])}</span><span class="p">{won(min(delivery_fee(m) + m["price"] for m in x["malls"]))}부터</span><span class="c">{len(x["malls"])}곳 비교</span></span></a>'
         for x in rel)
 
@@ -732,8 +787,9 @@ def deal_page(d, all_deals, zones):
 
     img_ok = thumb_ok(p.get("thumb"))
     img = (f'<img src="{e(p["thumb"])}" alt="{e(d["label"])} 상품 이미지" loading="lazy" width="86" height="86">'
-           if img_ok else "")
+           if img_ok else '<span class="ph big" aria-hidden="true"></span>')
     lead = first_sentence(d["note"], 90) if d["note"] else f"{e(d['group'])} 인기 상품입니다."
+    live_href = "/?q=" + urllib.parse.quote(d["q"]) + "&sort=low" + ("&sku=" + str(p.get("sku")) if p.get("sku") else "")
 
     body = f"""{crumb([("홈", "/"), ("인기제품 최저가", "/deal/"), (d["label"], None)])}
 <h1>{e(d['label'])} 최저가</h1>
@@ -746,7 +802,7 @@ def deal_page(d, all_deals, zones):
 <div class="pb-sub">상품가 {won(low_price)} · {e(fee_txt)}</div></div>
 <div class="pb-side"><div>판매처 <b>{n}</b>곳</div><div>최고가보다 <b class="diff">{won(diff)}</b> 낮음</div></div>
 </div>
-<a class="btn" href="/?q={urllib.parse.quote(d['q'])}">실시간 최저가 보기</a>
+<a class="btn" href="{e(live_href)}">실시간 최저가 보기</a>
 </div>
 <p class="cap">{e(d['fetched_at'][:16].replace('T', ' '))} 확인 · 쿠폰·카드 할인은 반영되지 않았습니다.</p>
 
@@ -809,7 +865,7 @@ def spot_hub(zones):
 <div class="s"><div class="k">매장</div><div class="v">{total}<small>곳</small></div></div>
 <div class="s"><div class="k">전국 지도</div><div class="v">{RAW_COUNT:,}<small>곳</small></div></div>
 </div>
-<div class="ctacard"><div><div class="t">내 주변 매장부터 보기</div><div class="d">키덜트드롭 지도에서 거리순으로 확인합니다.</div></div><a class="b" href="/?beta=map">지도 열기</a></div>
+<a class="btn map" href="{e(map_link())}" title="키덜트드롭 전체 지도 열기"><span>키덜트드롭 전체 지도로 보기</span><span class="ar" aria-hidden="true">→</span></a>
 {''.join(blocks)}
 <p class="cap">매장 정보는 카카오·구글 지도 검색 결과를 {STORE_DATA_DATE} 기준으로 정리했습니다. 영업시간은 바뀔 수 있으니 방문 전 확인하세요.</p>
 """
@@ -831,7 +887,7 @@ def deal_hub(deals):
     for group, items in by_group.items():
         rows = "".join(
             f'<a href="/deal/{e(d["slug"])}/">'
-            + (f'<img src="{e(d["product"]["thumb"])}" alt="" loading="lazy" width="52" height="52">' if thumb_ok(d["product"].get("thumb")) else "")
+            + thumb_html(d["product"].get("thumb"), d["label"], 52)
             + f'<span><span class="n">{e(short_label(d))}</span><span class="p">{won(min(delivery_fee(m) + m["price"] for m in d["malls"]))}부터</span><span class="c">{len(d["malls"])}곳 비교</span></span></a>'
             for d in items)
         blocks.append(f'<div class="sec"><div class="sh"><h2>{e(group)}</h2><span class="aside">{len(items)}종</span></div><div class="pgrid">{rows}</div></div>')
