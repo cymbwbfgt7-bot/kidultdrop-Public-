@@ -1,0 +1,782 @@
+[
+ {
+  "slug": "lego-42213",
+  "label": "레고 테크닉 42213 포드 브롱코 SUV",
+  "q": "레고 42213",
+  "must": [
+   "42213"
+  ],
+  "group": "레고",
+  "note": "2026년 신제품 중 쿠팡 완구 랭킹 상위에 오른 테크닉 SUV"
+ },
+ {
+  "slug": "lego-77256",
+  "label": "레고 스피드챔피언 77256 백 투 더 퓨처 타임머신",
+  "q": "레고 77256",
+  "must": [
+   "77256"
+  ],
+  "group": "레고",
+  "note": "리뷰 600건대, 3만 원대 스피드챔피언 대표작"
+ },
+ {
+  "slug": "lego-77243",
+  "label": "레고 스피드챔피언 77243 오라클 레드불 RB20 F1",
+  "q": "레고 77243",
+  "must": [
+   "77243"
+  ],
+  "group": "레고",
+  "note": "F1 라이선스 세트, 2만 원대 입문 라인"
+ },
+ {
+  "slug": "lego-75639",
+  "label": "레고 원피스 75639 고잉 메리호",
+  "q": "레고 75639",
+  "must": [
+   "75639"
+  ],
+  "group": "레고",
+  "note": "원피스 라이선스 대형 세트"
+ },
+ {
+  "slug": "lego-31378",
+  "label": "레고 크리에이터 31378 우주 탐사 망원경",
+  "q": "레고 31378",
+  "must": [
+   "31378"
+  ],
+  "group": "레고",
+  "note": "레고 판매순위 상위 크리에이터 라인"
+ },
+ {
+  "slug": "lego-21065",
+  "label": "레고 아키텍처 21065 사그라다 파밀리아",
+  "q": "레고 21065",
+  "must": [
+   "21065"
+  ],
+  "group": "레고",
+  "note": "12,060피스 18+ 대형 세트"
+ },
+ {
+  "slug": "lego-10316",
+  "label": "레고 아이콘 10316 리븐델",
+  "q": "레고 10316",
+  "must": [
+   "10316"
+  ],
+  "group": "레고",
+  "note": "반지의 제왕 18+ 대형 세트"
+ },
+ {
+  "slug": "lego-76345",
+  "label": "레고 마블 76345 둠 흉상",
+  "q": "레고 76345",
+  "must": [
+   "76345"
+  ],
+  "group": "레고",
+  "note": "둠스데이 개봉기에 맞춰 팔린 마블 세트"
+ },
+ {
+  "slug": "lego-75433",
+  "label": "레고 스타워즈 75433 장고 펫의 스타쉽",
+  "q": "레고 75433",
+  "must": [
+   "75433"
+  ],
+  "group": "레고",
+  "note": "스타워즈 클론 워즈 라인"
+ },
+ {
+  "slug": "lego-42172",
+  "label": "레고 테크닉 42172 맥라렌 P1",
+  "q": "레고 42172",
+  "must": [
+   "42172"
+  ],
+  "group": "레고",
+  "note": "테크닉 1:8 하이퍼카 라인"
+ },
+ {
+  "slug": "gundam-eg-strike",
+  "label": "반다이 ENTRY GRADE 스트라이크 건담",
+  "q": "반다이 EG 스트라이크 건담",
+  "must": [
+   "스트라이크"
+  ],
+  "group": "건프라",
+  "note": "8,000원대 입문 등급, 리뷰 570건",
+  "require": [
+   "반다이"
+  ]
+ },
+ {
+  "slug": "gundam-hg-gquuuuuux",
+  "label": "건담 HG 1/144 GQuuuuuuX 엔디미온 유닛",
+  "q": "반다이 HG 1/144 GQuuuuuuX",
+  "must": [
+   "GQuuuuuuX"
+  ],
+  "group": "건프라",
+  "note": "2026년 화제작 HG 라인",
+  "require": [
+   "반다이"
+  ]
+ },
+ {
+  "slug": "gundam-rg-ail-strike",
+  "label": "반다이 RG 1/144 에일 스트라이크 건담",
+  "q": "RG 에일 스트라이크 건담",
+  "must": [
+   "에일"
+  ],
+  "group": "건프라",
+  "note": "2만 원대 RG 인기작"
+ },
+ {
+  "slug": "gundam-mgsd-kampfer",
+  "label": "반다이 MGSD 크샤트리아",
+  "q": "반다이 MGSD 크샤트리아",
+  "must": [
+   "크샤트리아"
+  ],
+  "group": "건프라",
+  "note": "10만 원대 SD 상위 등급",
+  "require": [
+   "반다이"
+  ]
+ },
+ {
+  "slug": "gundam-rg-nu",
+  "label": "반다이 RG 1/144 뉴 건담",
+  "q": "반다이 RG 뉴 건담",
+  "must": [
+   "뉴 건담"
+  ],
+  "group": "건프라",
+  "note": "RG 최상위 인기작",
+  "penalty": [
+   "이펙트",
+   "데칼",
+   "윙즈"
+  ],
+  "require": [
+   "반다이"
+  ],
+  "exclude": [
+   "이펙트",
+   "하이뉴",
+   "데칼",
+   "윙"
+  ]
+ },
+ {
+  "slug": "gundam-hg-zaku",
+  "label": "건담 HG 1/144 자쿠II F형",
+  "q": "HG 자쿠II F형",
+  "must": [
+   "자쿠"
+  ],
+  "group": "건프라",
+  "note": "복수의 레퀴엠 HG 라인"
+ },
+ {
+  "slug": "academy-kf21",
+  "label": "아카데미과학 KF-21 보라매 4D키트",
+  "q": "아카데미 KF-21",
+  "must": [
+   "KF-21"
+  ],
+  "group": "프라모델",
+  "note": "6,000원대 4D 조립 키트. 리뷰 360건대"
+ },
+ {
+  "slug": "acrylic-figure-case",
+  "label": "아크릴 피규어 진열장",
+  "q": "아크릴 피규어 진열장",
+  "must": [
+   "아크릴"
+  ],
+  "group": "피규어",
+  "note": "피규어 카테고리 실판매 1위 품목"
+ },
+ {
+  "slug": "figure-display-stair",
+  "label": "계단형 아크릴 피규어 케이스",
+  "q": "계단형 아크릴 피규어 케이스",
+  "must": [
+   "아크릴"
+  ],
+  "group": "피규어",
+  "note": "리뷰 900건대 계단형 진열 케이스"
+ },
+ {
+  "slug": "diecast-avante-n",
+  "label": "현대 아반떼 N 다이캐스트",
+  "q": "아반떼 N 다이캐스트 1:38",
+  "must": [
+   "아반떼"
+  ],
+  "group": "피규어",
+  "note": "국산차 다이캐스트 인기 라인"
+ },
+ {
+  "slug": "diecast-palisade",
+  "label": "현대 팰리세이드 다이캐스트",
+  "q": "팰리세이드 다이캐스트",
+  "must": [
+   "팰리세이드"
+  ],
+  "group": "피규어",
+  "note": "리뷰 980건대 국산 SUV 미니카"
+ },
+ {
+  "slug": "venom-action-figure",
+  "label": "베놈 액션 피규어",
+  "q": "베놈 피규어",
+  "must": [
+   "베놈"
+  ],
+  "group": "피규어",
+  "note": "마블 액션 피규어"
+ },
+ {
+  "slug": "jjanggu-figure",
+  "label": "짱구 피규어",
+  "q": "짱구 피규어 피규어",
+  "must": [
+   "짱구"
+  ],
+  "group": "피규어",
+  "note": "감자 먹는 짱구 등 캐릭터 피규어",
+  "require": [
+   "피규어"
+  ],
+  "exclude": [
+   "지우개",
+   "학용품"
+  ]
+ },
+ {
+  "slug": "miku-figure",
+  "label": "하츠네 미쿠 피규어",
+  "q": "하츠네 미쿠 1/7 피규어",
+  "must": [
+   "미쿠",
+   "피규어"
+  ],
+  "group": "피규어",
+  "note": "보컬로이드 스케일 피규어"
+ },
+ {
+  "slug": "pokemon-30th-mega",
+  "label": "포켓몬 카드 30주년 메가 확장팩",
+  "q": "포켓몬 카드 30주년 메가 확장팩",
+  "must": [
+   "30주년"
+  ],
+  "group": "카드",
+  "note": "완구 랭킹 상위에 오른 카드 확장팩",
+  "require": [
+   "확장팩"
+  ],
+  "exclude": [
+   "피카츄",
+   "노래"
+  ]
+ },
+ {
+  "slug": "pokemon-card-box",
+  "label": "포켓몬 카드 부스터 박스",
+  "q": "포켓몬 카드 부스터박스",
+  "must": [
+   "포켓몬",
+   "박스"
+  ],
+  "group": "카드",
+  "note": "카드 입문자가 가장 많이 찾는 단위"
+ },
+ {
+  "slug": "yugioh-card",
+  "label": "유희왕 카드 부스터",
+  "q": "유희왕 카드 부스터",
+  "must": [
+   "유희왕"
+  ],
+  "group": "카드",
+  "note": "TCG 3대장 중 하나"
+ },
+ {
+  "slug": "toploader-35pt",
+  "label": "35pt 탑로더 카드 홀더",
+  "q": "탑로더 25매",
+  "must": [
+   "탑로더"
+  ],
+  "group": "카드",
+  "note": "포카·TCG 보호 용품"
+ },
+ {
+  "slug": "pokemon-sleeve",
+  "label": "포켓몬 카드 프로텍터 슬리브",
+  "q": "포켓몬 슬리브",
+  "must": [
+   "슬리브"
+  ],
+  "group": "카드",
+  "note": "100~200매 단위 카드 용품"
+ },
+ {
+  "slug": "collect-book",
+  "label": "포토카드 콜렉트북",
+  "q": "콜렉트북 포토카드",
+  "must": [
+   "콜렉트북"
+  ],
+  "group": "카드",
+  "note": "포카 보관 바인더"
+ },
+ {
+  "slug": "photocard-holder",
+  "label": "마그네틱 원터치 카드 홀더",
+  "q": "원터치 카드 홀더 포토카드",
+  "must": [
+   "원터치"
+  ],
+  "group": "카드",
+  "note": "포카·TCG 보관 용품",
+  "penalty": [
+   "지갑"
+  ],
+  "require": [
+   "홀더"
+  ],
+  "exclude": [
+   "지갑"
+  ]
+ },
+ {
+  "slug": "photocard-album",
+  "label": "포토카드 앨범",
+  "q": "포토카드 앨범",
+  "must": [
+   "포토카드",
+   "앨범"
+  ],
+  "group": "카드",
+  "note": "포카 정리 입문 용품"
+ },
+ {
+  "slug": "onepiece-card",
+  "label": "원피스 카드 부스터",
+  "q": "원피스 카드 부스터박스",
+  "must": [
+   "원피스"
+  ],
+  "group": "카드",
+  "note": "TCG 3대장 중 하나",
+  "require": [
+   "박스"
+  ],
+  "exclude": [
+   "개"
+  ]
+ },
+ {
+  "slug": "aula-f87-pro",
+  "label": "AULA F87 Pro 독거미 키보드",
+  "q": "AULA F87 Pro",
+  "must": [
+   "F87"
+  ],
+  "group": "PC 기어",
+  "note": "10만 원 이하 풀배열 1위 브랜드"
+ },
+ {
+  "slug": "logitech-gpro-x2",
+  "label": "로지텍 G PRO X2 SUPERSTRIKE",
+  "q": "로지텍 G PRO X2 SUPERSTRIKE",
+  "must": [
+   "PRO X2"
+  ],
+  "group": "PC 기어",
+  "note": "마우스 판매액 1위"
+ },
+ {
+  "slug": "vxe-r1-se",
+  "label": "ATK VXE R1 SE+ 무선 마우스",
+  "q": "VXE R1 SE",
+  "must": [
+   "R1 SE"
+  ],
+  "group": "PC 기어",
+  "note": "판매량 1위 초경량 가성비 마우스"
+ },
+ {
+  "slug": "logitech-g304",
+  "label": "로지텍 G304 무선 마우스",
+  "q": "로지텍 G304",
+  "must": [
+   "G304"
+  ],
+  "group": "PC 기어",
+  "note": "판매량 상위 스테디셀러"
+ },
+ {
+  "slug": "sk-hynix-pc801",
+  "label": "SK하이닉스 PC801 1TB SSD",
+  "q": "PC801 1TB",
+  "must": [
+   "PC801"
+  ],
+  "group": "PC 기어",
+  "note": "SSD 판매 1위"
+ },
+ {
+  "slug": "rtx-5060-ti",
+  "label": "RTX 5060 Ti 8GB 그래픽카드",
+  "q": "RTX 5060 Ti",
+  "must": [
+   "5060"
+  ],
+  "group": "PC 기어",
+  "note": "그래픽카드 판매 1위 라인"
+ },
+ {
+  "slug": "chiikawa-keyring",
+  "label": "치이카와 인형 키링",
+  "q": "치이카와 키링",
+  "must": [
+   "치이카와",
+   "키링"
+  ],
+  "group": "캐릭터",
+  "note": "2026년 하반기 여성 검색 1위 캐릭터"
+ },
+ {
+  "slug": "chiikawa-plush",
+  "label": "먼작귀 봉제인형",
+  "q": "먼작귀 인형 봉제",
+  "must": [
+   "먼작귀"
+  ],
+  "group": "캐릭터",
+  "note": "치이카와 원작 이름으로 찾는 봉제인형",
+  "require": [
+   "인형"
+  ],
+  "exclude": [
+   "청소기",
+   "볼펜"
+  ]
+ },
+ {
+  "slug": "chiikawa-monitor-figure",
+  "label": "먼작귀 모니터 피규어",
+  "q": "먼작귀 피규어 모니터",
+  "must": [
+   "먼작귀",
+   "피규어"
+  ],
+  "group": "캐릭터",
+  "note": "1만 원 이하 데스크 소품",
+  "exclude": [
+   "볼펜",
+   "청소기"
+  ]
+ },
+ {
+  "slug": "hello-kitty-keyring",
+  "label": "헬로키티 피규어 키링",
+  "q": "헬로키티 피규어 키링",
+  "must": [
+   "헬로키티"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 저가 소품"
+ },
+ {
+  "slug": "sanrio-keyring",
+  "label": "산리오 캐릭터 키링",
+  "q": "산리오 키링",
+  "must": [
+   "산리오"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 키링은 계속 상위에 남는 품목"
+ },
+ {
+  "slug": "cinnamoroll-glass",
+  "label": "시나모롤 글라스코디",
+  "q": "시나모롤 글라스코디",
+  "must": [
+   "시나모롤"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 만들기 키트"
+ },
+ {
+  "slug": "kuromi-plush",
+  "label": "쿠로미 인형",
+  "q": "쿠로미 봉제인형",
+  "must": [
+   "쿠로미"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 봉제인형",
+  "require": [
+   "인형"
+  ],
+  "exclude": [
+   "리틀미미",
+   "피자가게"
+  ]
+ },
+ {
+  "slug": "pochacco-plush",
+  "label": "포차코 인형",
+  "q": "포차코 봉제인형",
+  "must": [
+   "포차코"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 봉제인형",
+  "require": [
+   "인형"
+  ],
+  "exclude": [
+   "리틀미미"
+  ]
+ },
+ {
+  "slug": "popmart-skullpanda-keyring",
+  "label": "스컬판다 인형 키링",
+  "q": "팝마트 스컬판다 피규어",
+  "must": [
+   "스컬판다"
+  ],
+  "group": "아트토이",
+  "note": "팝마트 공식몰 상단 라인"
+ },
+ {
+  "slug": "crybaby-figure",
+  "label": "크라이베이비 피규어",
+  "q": "팝마트 크라이베이비 피규어",
+  "must": [
+   "크라이베이비"
+  ],
+  "group": "아트토이",
+  "note": "팝마트 대표 IP"
+ },
+ {
+  "slug": "hirono-figure",
+  "label": "히로노 피규어",
+  "q": "팝마트 히로노 피규어",
+  "must": [
+   "히로노"
+  ],
+  "group": "아트토이",
+  "note": "팝마트 차분한 톤 IP"
+ },
+ {
+  "slug": "molly-figure",
+  "label": "몰리 피규어",
+  "q": "팝마트 몰리 피규어",
+  "must": [
+   "몰리"
+  ],
+  "group": "아트토이",
+  "note": "팝마트 장수 IP"
+ },
+ {
+  "slug": "labubu",
+  "label": "라부부 인형 키링",
+  "q": "라부부",
+  "must": [
+   "라부부"
+  ],
+  "group": "아트토이",
+  "note": "2026년 수요가 꺾인 IP, 시세 확인용"
+ },
+ {
+  "slug": "ganadi-plush",
+  "label": "가나디 인형",
+  "q": "가나디 인형 키링",
+  "must": [
+   "가나디"
+  ],
+  "group": "캐릭터",
+  "note": "국내 인기 캐릭터 인형"
+ },
+ {
+  "slug": "sylvanian-set",
+  "label": "실바니안패밀리 사막여우 가족 세트",
+  "q": "실바니안",
+  "must": [
+   "실바니안"
+  ],
+  "group": "캐릭터",
+  "note": "가족 단위로 팔리는 인형 라인"
+ },
+ {
+  "slug": "sylvanian-house",
+  "label": "실바니안 하우스",
+  "q": "실바니안 하우스",
+  "must": [
+   "실바니안"
+  ],
+  "group": "캐릭터",
+  "note": "실바니안 대형 하우스"
+ },
+ {
+  "slug": "miffy-monitor-figure",
+  "label": "미피 모니터 피규어",
+  "q": "미피 모니터 피규어",
+  "must": [
+   "미피"
+  ],
+  "group": "캐릭터",
+  "note": "데스크 소품"
+ },
+ {
+  "slug": "sanrio-reusable-bag",
+  "label": "산리오 리유저블백",
+  "q": "산리오 리유저블백",
+  "must": [
+   "리유저블"
+  ],
+  "group": "캐릭터",
+  "note": "편의점 협업으로 누적 30만 개"
+ },
+ {
+  "slug": "capsule-toy",
+  "label": "캡슐토이 가챠",
+  "q": "캡슐 토이 피규어",
+  "must": [
+   "캡슐"
+  ],
+  "group": "가챠",
+  "note": "가챠 기본 품목"
+ },
+ {
+  "slug": "diecast-sorento",
+  "label": "기아 쏘렌토 다이캐스트",
+  "q": "쏘렌토 다이캐스트",
+  "must": [
+   "쏘렌토"
+  ],
+  "group": "피규어",
+  "note": "리뷰 300건대 국산 SUV 미니카"
+ },
+ {
+  "slug": "diecast-staria",
+  "label": "현대 스타리아 다이캐스트",
+  "q": "스타리아 다이캐스트",
+  "must": [
+   "스타리아"
+  ],
+  "group": "피규어",
+  "note": "리뷰 290건대 국산 밴 미니카"
+ },
+ {
+  "slug": "acrylic-display-kumal",
+  "label": "아크릴 피규어 장식장",
+  "q": "아크릴 피규어 장식장",
+  "must": [
+   "아크릴"
+  ],
+  "group": "피규어",
+  "note": "리뷰 500건대 진열 용품"
+ },
+ {
+  "slug": "mx-master-4",
+  "label": "로지텍 MX MASTER 4",
+  "q": "MX MASTER 4",
+  "must": [
+   "MASTER 4"
+  ],
+  "group": "PC 기어",
+  "note": "판매량 상위 생산성 마우스"
+ },
+ {
+  "slug": "aoc-24g50z",
+  "label": "알파스캔 AOC 24G50Z 260 게이밍 모니터",
+  "q": "AOC 24G50Z",
+  "must": [
+   "24G50Z"
+  ],
+  "group": "PC 기어",
+  "note": "모니터 판매 1위 모델"
+ },
+ {
+  "slug": "samsung-9100-pro",
+  "label": "삼성전자 9100 PRO M.2 NVMe SSD",
+  "q": "9100 PRO 4TB",
+  "must": [
+   "9100"
+  ],
+  "group": "PC 기어",
+  "note": "SSD 판매 상위 모델(용량은 판매처 표기 확인)"
+ },
+ {
+  "slug": "gundam-hg-aerial",
+  "label": "건담 HG 1/144 에어리얼",
+  "q": "HG 건담 에어리얼",
+  "must": [
+   "에어리얼"
+  ],
+  "group": "건프라",
+  "note": "HG 스테디셀러"
+ },
+ {
+  "slug": "cinnamoroll-plush",
+  "label": "시나모롤 인형",
+  "q": "시나모롤 인형",
+  "must": [
+   "시나모롤"
+  ],
+  "require": [
+   "인형"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 봉제인형"
+ },
+ {
+  "slug": "mymelody-plush",
+  "label": "마이멜로디 인형",
+  "q": "마이멜로디 인형",
+  "must": [
+   "마이멜로디"
+  ],
+  "require": [
+   "인형"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 봉제인형"
+ },
+ {
+  "slug": "hello-kitty-plush",
+  "label": "헬로키티 인형",
+  "q": "헬로키티 인형",
+  "must": [
+   "헬로키티"
+  ],
+  "require": [
+   "인형"
+  ],
+  "group": "캐릭터",
+  "note": "산리오 봉제인형"
+ },
+ {
+  "slug": "chiikawa-mascot",
+  "label": "치이카와 마스코트 인형",
+  "q": "치이카와 마스코트",
+  "must": [
+   "치이카와"
+  ],
+  "group": "캐릭터",
+  "note": "가방에 다는 마스코트"
+ }
+]

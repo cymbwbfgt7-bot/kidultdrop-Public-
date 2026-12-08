@@ -1,0 +1,918 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""동네별 성지·인기제품 최저가 SEO 정적 페이지 생성기 (2026-12-08 화이트 커머스 리디자인).
+
+  data/stores.json   (오프라인 매장 1,014곳 실데이터)
+  seo_preview/seo-deals.json (라이브 API에서 받은 실제 상품·판매처 가격)
+  scripts/seo/zone_content.py (지역별 원고)
+  → spot/<slug>/index.html, deal/<slug>/index.html, spot/index.html, deal/index.html, sitemap.xml
+
+디자인 원칙
+  · 순백(#FFFFFF)·옅은 그레이(#F4F6F8·#F9FAFB) 바탕, 진한 블랙(#111827), 포인트 #FF5A1F
+  · 첫 화면 = 핵심 숫자 카드 + 1줄 요약 + 바로 보이는 매장/판매처 리스트 (줄글 벽 없음)
+  · 가격은 본섭과 같은 '배송비 포함 총액' 기준으로 순위를 매기고, 상품가·배송비를 함께 적습니다.
+JS 없이 모든 글·표가 HTML에 그대로 들어갑니다(봇이 읽을 수 있게).
+"""
+import html
+import json
+import os
+import re
+import datetime
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "seo_preview")  # 승인 전까지는 배포되지 않는 폴더에 만듭니다
+SITE = "https://kidultdrop.com"
+TODAY = datetime.date.today()
+NOW_LABEL = datetime.datetime.now().strftime("%Y년 %m월 %d일 %H:%M")
+STORE_DATA_DATE = "2026-12-07"
+
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import zone_content as ZC  # noqa: E402
+
+CAT = {
+    "gacha": "가챠", "figure": "피규어", "lego": "레고", "card": "카드",
+    "game": "게임", "kuji": "쿠지", "tech": "전자기기",
+}
+CAT_ORDER = ["gacha", "figure", "lego", "card", "kuji", "game", "tech"]
+DAYS = "월화수목금토일"
+NEAR = {
+    "서울": ["경기", "인천"],
+    "경기": ["서울", "인천"],
+    "인천": ["서울", "경기"],
+    "부산": ["울산", "경남", "대구"],
+    "대구": ["경북", "부산"],
+    "대전": ["충북", "충남", "세종"],
+    "광주": ["전남", "전북"],
+    "울산": ["부산", "경남"],
+    "충북": ["대전", "충남"],
+    "제주": ["부산", "서울"],
+}
+REGION_ORDER = ["서울", "경기", "인천", "부산", "대구", "대전", "광주", "울산", "세종", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"]
+
+
+def e(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+def won(n):
+    return f"{int(n):,}원"
+
+
+def norm(s):
+    return re.sub(r"[\s\.\-\(\)\[\],·]", "", str(s or ""))
+
+
+MERGED = {}  # 합쳐서 사라진 매장 id → 실제로 남긴 매장 id
+
+
+def _tokens(name):
+    return set(t for t in re.split(r"[\s/·,]+", str(name or "")) if len(t) >= 2)
+
+
+def _similar(a, b):
+    import difflib
+    return difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()
+
+
+def _same_shop(a, b):
+    """같은 구역에 중복 등록된 '같은 매장'인지 판단합니다."""
+    same_addr = bool(norm(a["addr"])) and norm(a["addr"]) == norm(b["addr"])
+    same_tel = bool(a.get("tel")) and a.get("tel") == b.get("tel")
+    if not (same_addr or same_tel):
+        return False
+    na, nb = norm(a["name"]), norm(b["name"])
+    if na == nb:
+        return True
+    short, long_ = sorted([na, nb], key=len)
+    if long_.startswith(short) and len(short) / max(len(long_), 1) >= 0.4:
+        return True
+    if same_tel:
+        ta, tb = _tokens(a["name"]), _tokens(b["name"])
+        if ta and tb:
+            jac = len(ta & tb) / len(ta | tb)
+            if jac >= 0.5:
+                return True
+    return False
+
+
+def load_stores():
+    data = json.load(open(os.path.join(ROOT, "data/stores.json"), encoding="utf-8"))
+    stores = data["stores"]
+    out = []
+    for s in stores:
+        dup = None
+        for prev in out:
+            if prev["zone"] == s["zone"] and _same_shop(prev, s):
+                dup = prev
+                break
+        if dup is None:
+            out.append(s)
+            continue
+        MERGED[s["id"]] = dup["id"]
+        if len(s.get("hours") or "") + len(s.get("tel") or "") > len(dup.get("hours") or "") + len(dup.get("tel") or ""):
+            out[out.index(dup)] = s
+            MERGED[dup["id"]] = s["id"]
+    return out, data
+
+
+def kakao_url(s):
+    return "https://map.kakao.com/?q=" + urllib.parse.quote(f"{s['name']} {s.get('addr','')}".strip())
+
+
+def naver_url(s):
+    return "https://map.naver.com/p/search/" + urllib.parse.quote(f"{s['name']} {s.get('addr','')}".strip())
+
+
+def google_url(s):
+    u = str(s.get("url") or "")
+    if u.startswith("http"):
+        return u
+    return "https://www.google.com/maps/search/" + urllib.parse.quote(f"{s['name']} {s.get('addr','')}".strip())
+
+
+# ────────────────────────── 표기 다듬기 ──────────────────────────
+def _day_run(days):
+    """['월','화','수'] → '월~수' / 7일이면 '매일' / 띄엄띄엄이면 '월·일'."""
+    idx = [DAYS.index(d) for d in days if d in DAYS]
+    if not idx:
+        return ""
+    if len(idx) == 7:
+        return "매일"
+    if len(idx) == 1:
+        return days[0]
+    if sorted(idx) == list(range(idx[0], idx[0] + len(idx))) and idx == sorted(idx):
+        return f"{DAYS[idx[0]]}~{DAYS[idx[-1]]}"
+    return "·".join(DAYS[i] for i in sorted(idx))
+
+
+def fmt_hours(h):
+    """'월 10:00~20:30 · 화 10:00~20:30 · 수 10:00~20:30' → '월~수 10:00~20:30'."""
+    raw = str(h or "").strip()
+    if not raw:
+        return "영업시간 미확인"
+    parts = [p.strip() for p in raw.split("·") if p.strip()]
+    seq = []
+    for p in parts:
+        m = re.match(r"^([월화수목금토일][월화수목금토일,\s]*)\s+(.*)$", p)
+        if m:
+            days = [d for d in m.group(1) if d in DAYS]
+            seq.append((days, m.group(2).strip()))
+        else:
+            seq.append(([], p))
+    if not seq:
+        return raw
+    # 같은 시간끼리 이어 붙이기
+    groups = []  # [[days...], time]
+    for days, time in seq:
+        same = None
+        for g in groups:
+            if g[1] == time and not (set(days) & set(g[0])):
+                same = g
+                break
+        if same is None:
+            groups.append([list(days), time])
+        else:
+            same[0].extend(days)
+    out = []
+    for days, time in groups:
+        lead = _day_run(days) if days else ""
+        out.append((lead + " " + time).strip())
+    s = " · ".join(out)
+    if len(s) > 40:
+        s = " · ".join(out[:2]) + f" 외 {len(out) - 2}개"
+        if len(s) > 46:
+            s = out[0] if out else raw
+    return s or raw
+
+
+def split_note(n):
+    """'피규어·프라모델, 구글 평점 4.4' → ('피규어·프라모델', '4.4')."""
+    t = str(n or "").strip()
+    rating = ""
+    m = re.search(r"평점\s*([\d.]+)", t)
+    if m:
+        rating = m.group(1).rstrip(".")
+    kind = re.sub(r",?\s*(구글\s*)?평점\s*[\d.]+", "", t).strip(" ,")
+    if norm(kind) == norm(""):
+        kind = ""
+    return kind, rating
+
+
+def first_sentence(txt, maxlen=120):
+    t = str(txt or "").strip()
+    if not t:
+        return ""
+    m = re.match(r"^(.{8,}?[.!?])\s", t + " ")
+    s = m.group(1) if m else t
+    if len(s) > maxlen:
+        s = s[:maxlen].rstrip()
+        cut = s.rsplit(" ", 1)[0]
+        s = (cut if len(cut) > 40 else s) + "…"
+    return s
+
+
+SKIP_SPEC = {"완구", "블록", "매트", "로봇", "작동완구", "자동차", "기차", "비행기", "팽이",
+             "가방", "여행소품", "키링", "키홀더", "피규어", "봉제인형", "취미용품",
+             "다이캐스트", "폴라로이드앨범", "남녀공용", "HG"}
+
+
+def spec_pairs(desc, limit=8):
+    """상품 설명 문자열을 '항목/값' 칩으로 나눕니다. 에누리 안내문은 버립니다."""
+    t = str(desc or "").strip()
+    if not t or t.startswith("가격비교 사이트"):
+        return []
+    out = []
+    for tok in re.split(r"[/|]", t):
+        tok = tok.strip()
+        if not tok or len(tok) > 44:
+            continue
+        if ":" in tok:
+            k, v = tok.split(":", 1)
+            k, v = k.strip(), v.strip()
+            if not k or not v:
+                continue
+            if k in ("색상",):
+                continue
+            if len(v) > 26:
+                v = v[:26].rstrip() + "…"
+            out.append((k, v))
+        else:
+            if tok in SKIP_SPEC:
+                continue
+            if len(tok) > 22:
+                tok = tok[:22].rstrip() + "…"
+            out.append(("", tok))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def spec_line(pairs, n=3):
+    return " · ".join((f"{k} {v}" if k else v) for k, v in pairs[:n])
+
+
+def delivery_fee(m):
+    d = str(m.get("delivery") or "")
+    if "무료" in d:
+        return 0
+    mm = re.search(r"([\d,]+)\s*원", d)
+    return int(mm.group(1).replace(",", "")) if mm else 0
+
+
+# ────────────────────── 상품 이미지 확인(생사 확인 + 캐시) ──────────────────────
+# 에누리 썸네일은 상품이 내려가면 404가 됩니다. 생성할 때 한 번 확인해 두고,
+# 죽은 URL은 페이지에 아예 넣지 않아 '깨진 이미지 0'을 유지합니다.
+THUMB_CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "thumb-cache.json")
+_THUMB_CACHE = None
+
+
+def _thumb_cache():
+    global _THUMB_CACHE
+    if _THUMB_CACHE is None:
+        try:
+            _THUMB_CACHE = json.load(open(THUMB_CACHE_FILE, encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            _THUMB_CACHE = {}
+    return _THUMB_CACHE
+
+
+def thumb_ok(url):
+    if not url:
+        return False
+    return bool(_thumb_cache().get(url, True))  # 모르면 일단 사용
+
+
+def prefetch_thumbs(urls):
+    cache = _thumb_cache()
+    todo = sorted({u for u in urls if u and u not in cache})
+    if not todo:
+        return
+    res = {}
+    for u in todo:
+        try:
+            req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Referer": SITE + "/"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                ok = r.status == 200 and str(r.headers.get("Content-Type") or "").startswith("image")
+                r.read(64)
+        except Exception:  # noqa: BLE001
+            ok = False
+        res[u] = ok
+    oks = sum(1 for v in res.values() if v)
+    if len(todo) >= 5 and oks == 0:
+        print(f"! 이미지 확인 {len(todo)}건 모두 실패(네트워크 추정) → 캐시에 저장하지 않습니다")
+        return
+    cache.update(res)
+    json.dump(cache, open(THUMB_CACHE_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"이미지 확인 {len(todo)}건 중 {oks}건 정상")
+
+
+from seo_style import CSS  # 본섭 index.html 화이트 커머스 토큰·타이포 그대로
+
+
+
+def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", jsonld=None, og_type="website", tab=""):
+    ld = ""
+    if jsonld:
+        blocks = jsonld if isinstance(jsonld, list) else [jsonld]
+        for b in blocks:
+            ld += '<script type="application/ld+json">' + json.dumps(b, ensure_ascii=False, separators=(",", ":")) + "</script>\n"
+    nav_spot = ' class="on"' if tab == "spot" else ""
+    nav_deal = ' class="on"' if tab == "deal" else ""
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{e(canonical)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="{e(og_type)}">
+<meta property="og:site_name" content="키덜트드롭">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{e(canonical)}">
+<meta property="og:image" content="{SITE}{e(og_img)}">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{SITE}{e(og_img)}">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/assets/favicon-64.png" type="image/png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>{CSS}</style>
+{ld}</head>
+<body>
+<header class="topbar"><div class="in">
+<a class="brand" href="/">KIDULT DROP<span>.</span></a>
+<nav class="nav"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>인기제품 최저가</a></nav>
+<a class="cta" href="/">실시간 최저가</a>
+</div></header>
+<div class="tabrow"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>인기제품 최저가</a><a href="/">최저가 검색</a></div>
+<main class="wrap">
+{body}
+<div class="foot">
+<h4>동네별 오프라인 성지</h4>
+<div class="links">{footer_zones()}</div>
+<h4>인기제품 최저가</h4>
+<div class="links">{footer_deals()}</div>
+<div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 카카오·구글 지도 검색 결과와 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요.</div>
+</div>
+</main>
+</body>
+</html>
+"""
+
+
+FOOTER_STATE = {"zones": [], "deals": []}
+RAW_COUNT = 0
+
+
+def _dotlinks(items):
+    out = []
+    for i, (label, href) in enumerate(items):
+        if i:
+            out.append('<i class="dot">·</i>')
+        out.append(f'<a href="{e(href)}">{e(label)}</a>')
+    return "".join(out)
+
+
+def footer_zones():
+    return _dotlinks([(z["title"], f"/spot/{z['slug']}/") for z in FOOTER_STATE["zones"]])
+
+
+def footer_deals():
+    return _dotlinks([(d["label"], f"/deal/{d['slug']}/") for d in FOOTER_STATE["deals"]])
+
+
+def crumb(items):
+    out = ['<div class="crumb">']
+    for i, (label, href) in enumerate(items):
+        if href:
+            out.append(f'<a href="{e(href)}">{e(label)}</a>')
+        else:
+            out.append(f"<span>{e(label)}</span>")
+        if i < len(items) - 1:
+            out.append('<span class="sep">›</span>')
+    out.append("</div>")
+    return "".join(out)
+
+
+def breadcrumb_ld(items):
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": label,
+             **({"item": SITE + href} if href else {})}
+            for i, (label, href) in enumerate(items)
+        ],
+    }
+
+
+# ────────────────────────── 동네별 성지 페이지 ──────────────────────────
+def build_spot_pages(stores):
+    zones = []
+    for z in ZC.ZONES:
+        slug = ZC.SLUGS[z["zone"]]
+        ss = [s for s in stores if s["zone"] == z["zone"]]
+        uniq = list(ss)
+        uniq.sort(key=lambda s: (CAT_ORDER.index(s["cat"]) if s["cat"] in CAT_ORDER else 9, s["name"]))
+        cnt = {}
+        for s in uniq:
+            cnt[s["cat"]] = cnt.get(s["cat"], 0) + 1
+        zones.append({"slug": slug, "zone": z["zone"], "title": z["title"], "content": z,
+                      "stores": uniq, "cnt": cnt, "region": uniq[0]["region"] if uniq else ""})
+    FOOTER_STATE["zones"] = zones
+    return zones
+
+
+def h1_with_count(h1, total):
+    if h1.endswith("지도"):
+        return h1[:-2].rstrip() + f" {total}곳 지도"
+    return h1
+
+
+def shop_card(s):
+    kind, rating = split_note(s.get("note"))
+    tel = str(s.get("tel") or "").strip()
+    meta = []
+    if kind and norm(kind) != norm(s["name"]):
+        meta.append(f'<span class="kind">{e(kind)}</span>')
+    meta.append(e(fmt_hours(s.get("hours"))))
+    rate = f'<span class="rate">★ {e(rating)}</span>' if rating else ""
+    acts = [f'<a href="{e(kakao_url(s))}" target="_blank" rel="nofollow noopener">카카오맵</a>',
+            f'<a href="{e(naver_url(s))}" target="_blank" rel="nofollow noopener">네이버지도</a>']
+    if tel:
+        acts.append(f'<a href="tel:{e(re.sub(r"[^0-9+]", "", tel))}">전화 {e(tel)}</a>')
+    return f"""<li class="shop" data-cat="{e(s['cat'])}">
+<div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store={e(s['id'])}">{e(s['name'])}<span class="badge {e(s['cat'])}">{CAT.get(s['cat'], '기타')}</span></a>{rate}</div>
+<div class="shop-meta">{' · '.join(meta)}</div>
+<div class="shop-addr">{e(s.get('addr') or s.get('place') or '주소 확인 필요')}</div>
+<div class="shop-act">{''.join(acts)}</div>
+</li>"""
+
+
+def spot_page(z, all_zones):
+    c = z["content"]
+    total = len(z["stores"])
+    counts = z["cnt"]
+    gacha = counts.get("gacha", 0)
+    fmt = {"total": total, "gacha": gacha, "lego": counts.get("lego", 0),
+           "figure": counts.get("figure", 0), "card": counts.get("card", 0)}
+    url = f"/spot/{z['slug']}/"
+    title = f"{c['title']} 가챠·피규어 매장 {total}곳 지도·주소·영업시간 | 키덜트드롭"
+    desc = (f"{c['title']}에서 가챠·피규어·레고·카드를 파는 오프라인 매장 {total}곳을 주소·영업시간·지도 링크로 정리했습니다. "
+            f"가챠 {gacha}곳, 피규어 {fmt['figure']}곳. 방문 전 확인할 점과 도는 순서도 함께 적었습니다.")
+
+    # 핵심 숫자: 매장 + 가장 많은 카테고리 2개
+    top_cats = sorted([(k, v) for k, v in counts.items() if v], key=lambda x: -x[1])[:2]
+    stats = [("매장", total)]
+    for k, v in top_cats:
+        stats.append((CAT.get(k, k), v))
+    stats_html = "".join(
+        f'<div class="s"><div class="k">{e(k)}</div><div class="v">{v}<small>곳</small></div></div>'
+        for k, v in stats
+    )
+
+    rest_cats = [k for k in CAT_ORDER if counts.get(k) and k not in [x[0] for x in top_cats]]
+    chips = "".join(f'<span class="chip">{CAT[k]} <b>{counts[k]}</b></span>' for k in rest_cats)
+    chips_html = f'<div class="chips">{chips}</div>' if chips else ""
+
+    name_count = {}
+    for s in z["stores"]:
+        name_count[s["name"]] = name_count.get(s["name"], 0) + 1
+
+    cards = []
+    for s in z["stores"]:
+        if name_count.get(s["name"], 0) < 2:
+            cards.append(shop_card(s))
+            continue
+        street = ""
+        for tok in str(s.get("addr") or "").split():
+            if re.search(r"(로|길|대로)(\d+)?$", tok):
+                street = tok
+        s2 = dict(s)
+        if street:
+            s2["name"] = f'{s["name"]} ({street})'
+        cards.append(shop_card(s2))
+
+    faq_items = list(c["faq"])
+    faq_items.append(("매장 영업시간이 지도와 다를 수 있나요?",
+                      f"네. 이 페이지의 영업시간은 카카오·구글 지도에 등록된 정보를 {STORE_DATA_DATE} 기준으로 정리한 것입니다. 임시휴무·단축영업이 있을 수 있으니 방문 전 매장에 확인하는 편이 안전합니다."))
+    faq_html = "".join(f'<details><summary>{e(q.format(**fmt))}</summary><p class="a">{e(a.format(**fmt))}</p></details>'
+                       for q, a in faq_items)
+
+    near = NEAR.get(z["region"], [])
+    same = [x for x in all_zones if x["region"] == z["region"] and x["slug"] != z["slug"]]
+    nearby = [x for r in near for x in all_zones if x["region"] == r]
+    rest = [x for x in all_zones if x["region"] != z["region"] and x["region"] not in near]
+    rest.sort(key=lambda x: -len(x["stores"]))
+    related = (same + nearby + rest)[:6]
+    rel_html = "".join(f'<a href="/spot/{e(x["slug"])}/">{e(x["title"])}<span>매장 {len(x["stores"])}곳 · 가챠 {x["cnt"].get("gacha", 0)}곳</span></a>'
+                       for x in related)
+
+    deal_groups = sorted([k for k in ["gacha", "figure", "lego", "card", "kuji"] if counts.get(k)],
+                         key=lambda k: -counts[k])
+    related_deals = pick_deals_for_cats(deal_groups, 6)
+    deal_html = "".join(f'<a href="/deal/{e(d["slug"])}/">{e(d["label"])}<span>{e(d["group"])} · {won(d["low"])}부터</span></a>'
+                        for d in related_deals)
+
+    ld_itemlist = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": f"{c['title']} 가챠·피규어 오프라인 매장",
+        "numberOfItems": total,
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1,
+             "item": {"@type": "Store", "name": s["name"],
+                      **({"address": {"@type": "PostalAddress", "streetAddress": s.get("addr") or "",
+                                      "addressCountry": "KR"}} if s.get("addr") else {}),
+                      **({"telephone": s["tel"]} if s.get("tel") else {}),
+                      **({"geo": {"@type": "GeoCoordinates", "latitude": s["lat"], "longitude": s["lng"]}}
+                         if s.get("lat") and s.get("lng") else {})}}
+            for i, s in enumerate(z["stores"][:60])
+        ],
+    }
+    ld_faq = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [{"@type": "Question", "name": q.format(**fmt),
+                        "acceptedAnswer": {"@type": "Answer", "text": a.format(**fmt)}} for q, a in faq_items],
+    }
+    ld_crumb = breadcrumb_ld([("홈", "/"), ("동네별 성지", "/spot/"), (c["title"], url)])
+
+    # 상단 1줄 요약 + 본문에서 이어지는 나머지 문장
+    lead1 = first_sentence(c["lead"])
+    rest_lead = c["lead"][len(lead1.rstrip("…")):].strip() if lead1.endswith("…") else c["lead"][len(lead1):].strip()
+    if len(rest_lead) < 12:
+        rest_lead = ""
+    prose = "".join(f"<p>{e(p)}</p>" for p in ([rest_lead] if rest_lead else []) + list(c["body"]))
+
+    body = f"""{crumb([("홈", "/"), ("동네별 성지", "/spot/"), (c["title"], None)])}
+<h1>{e(h1_with_count(c['h1'], total))}</h1>
+<p class="lead">{e(lead1)}</p>
+<div class="stats">{stats_html}</div>
+{chips_html}
+<div class="sec">
+<div class="sh"><h2>매장 <i>{total}</i>곳</h2><span class="aside">{STORE_DATA_DATE} 지도 기준</span></div>
+<ul class="shops">{''.join(cards)}</ul>
+<p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다.</p>
+</div>
+<div class="ctacard"><div><div class="t">근처 매장을 지도에서 한 번에</div><div class="d">전국 {RAW_COUNT:,}곳을 거리순으로 봅니다.</div></div><a class="b" href="/?beta=map">지도 열기</a></div>
+
+<div class="sec">
+<div class="sh"><h2>{e(c['title'])} 이 구역</h2></div>
+<div class="prose">{prose}</div>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>도는 순서</h2><span class="aside">{len(c['course'])}개 코스</span></div>
+<ol class="steps">{''.join(f'<li>{e(x)}</li>' for x in c['course'])}</ol>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>가기 전에 확인할 것</h2></div>
+<ul class="tips">{''.join(f'<li>{e(x)}</li>' for x in c['tips'])}</ul>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>자주 묻는 질문</h2></div>
+<div class="faq">{faq_html}</div>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>가까운 다른 동네</h2><span class="aside"><a href="/spot/">전체 보기</a></span></div>
+<div class="grid">{rel_html}</div>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>{e(c['title'])}에서 많이 찾는 제품</h2><span class="aside"><a href="/deal/">전체 보기</a></span></div>
+<div class="grid">{deal_html}</div>
+</div>
+"""
+    return page_shell(title, desc, SITE + url, body, jsonld=[ld_crumb, ld_itemlist, ld_faq], tab="spot")
+
+
+def pick_deals_for_cats(cats, n):
+    deals = FOOTER_STATE["deals"]
+    group_map = {"gacha": ["가챠", "캐릭터", "아트토이"], "figure": ["피규어", "건프라", "프라모델", "아트토이"],
+                 "lego": ["레고"], "card": ["카드"]}
+    want = []
+    for c in cats:
+        want += group_map.get(c, [])
+    out = [d for d in deals if d["group"] in want]
+    out += [d for d in deals if d not in out]
+    return out[:n]
+
+
+# ────────────────────────── 인기제품 최저가 페이지 ──────────────────────────
+def load_deals():
+    data = json.load(open(os.path.join(OUT, "seo-deals.json"), encoding="utf-8"))
+    deals = []
+    for slug, v in data["deals"].items():
+        if not v.get("ok"):
+            continue
+        malls = v["malls"]
+        if len(malls) < 2:
+            continue
+        p = v["product"]
+        deals.append({
+            "slug": slug, "label": v["label"], "group": v["group"], "note": v.get("note") or "",
+            "q": v["q"], "product": p, "malls": malls,
+            "low": min(m["price"] for m in malls),
+            "high": max(m["price"] for m in malls),
+            "fetched_at": data["fetched_at"],
+        })
+    order = {g: i for i, g in enumerate(["레고", "건프라", "프라모델", "피규어", "가챠", "카드", "PC 기어", "캐릭터", "아트토이"])}
+    deals.sort(key=lambda d: (order.get(d["group"], 9), d["label"]))
+    return deals
+
+
+
+def short_label(d):
+    """허브 카드용 이름 — 그룹 제목이 바로 위에 있으니 '레고 ' 같은 접두어를 덜어 냅니다."""
+    lab = str(d.get("label") or "")
+    g = str(d.get("group") or "")
+    if g and lab.startswith(g + " "):
+        return lab[len(g) + 1:]
+    return lab
+
+def deal_page(d, all_deals, zones):
+    p = d["product"]
+    url = f"/deal/{d['slug']}/"
+    ms = sorted(d["malls"], key=lambda m: (delivery_fee(m) + m["price"], m["price"], m["name"]))
+    low_total = delivery_fee(ms[0]) + ms[0]["price"]
+    low_price = ms[0]["price"]
+    low_fee = delivery_fee(ms[0])
+    high_total = max(delivery_fee(m) + m["price"] for m in ms)
+    diff = high_total - low_total
+    n = len(ms)
+    title = f"{d['label']} 최저가 {won(low_total)} · {n}곳 가격 비교 | 키덜트드롭"
+    desc = (f"{d['label']} 최저가 {won(low_total)}(배송비 포함). {TODAY.strftime('%Y년 %m월 %d일')} 기준 판매처 {n}곳의 상품가와 배송비를 더해 비교했습니다. "
+            f"가장 비싼 곳보다 {won(diff)} 저렴합니다. 몰별 가격·배송비와 실시간 최저가 링크를 함께 정리했습니다.")
+
+    mall_rows = []
+    for i, m in enumerate(ms):
+        fee = delivery_fee(m)
+        total = fee + m["price"]
+        link = m.get("url") or m.get("productUrl") or "/?q=" + urllib.parse.quote(d["q"])
+        if fee == 0:
+            ds = '<span class="free">무료배송</span>'
+        else:
+            ds = f'상품 {won(m["price"])} + 배송 {won(fee)}'
+        best = " best" if i == 0 else ""
+        tag = '<span class="best-tag">최저</span>' if i == 0 else ""
+        mall_rows.append(f"""<li><a class="mall{best}" href="{e(link)}" target="_blank" rel="nofollow sponsored noopener">
+<span class="rk">{i + 1}</span>
+<span class="mm"><span class="mn">{e(m['name'])}{tag}</span><span class="ds">{ds}</span></span>
+<span class="mp" data-total="{total}" data-price="{m['price']}" data-fee="{fee}">{won(total)}</span>
+<span class="go">보기</span></a></li>""")
+
+    pairs = spec_pairs(p.get("description"))
+    spec_line_txt = spec_line(pairs, 3)
+    dl_html = ""
+    if pairs:
+        dl_html = ('<div class="sec"><div class="sh"><h2>확인된 상품 정보</h2></div><dl class="dl">'
+                   + "".join(f"<dt>{e(k) if k else '구분'}</dt><dd>{e(v)}</dd>" for k, v in pairs[:8])
+                   + "</dl></div>")
+
+    same = [x for x in all_deals if x["group"] == d["group"] and x["slug"] != d["slug"]]
+    others = [x for x in all_deals if x["group"] != d["group"]]
+    rel = (same + others)[:6]
+    rel_html = "".join(
+        f'<a href="/deal/{e(x["slug"])}/">'
+        + (f'<img src="{e(x["product"]["thumb"])}" alt="" loading="lazy" width="52" height="52">' if thumb_ok(x["product"].get("thumb")) else "")
+        + f'<span><span class="n">{e(x["label"])}</span><span class="p">{won(min(delivery_fee(m) + m["price"] for m in x["malls"]))}부터</span><span class="c">{len(x["malls"])}곳 비교</span></span></a>'
+        for x in rel)
+
+    zone_pick = [z for z in zones if z["slug"] in ("hongdae", "gangnam", "seongsu", "yongsan", "seomyeon", "daegu-dongseongro")]
+    zone_html = "".join(f'<a href="/spot/{e(z["slug"])}/">{e(z["title"])}<span>매장 {len(z["stores"])}곳</span></a>' for z in zone_pick)
+
+    fee_txt = "무료배송" if low_fee == 0 else f"배송비 {won(low_fee)} 별도"
+    faq_items = [
+        (f"{d['label']} 최저가는 얼마인가요?",
+         f"{TODAY.strftime('%Y년 %m월 %d일')} {NOW_LABEL[-5:]} 기준, 이 페이지에서 확인한 판매처 {n}곳 가운데 배송비까지 더한 금액이 가장 낮은 곳은 "
+         f"{won(low_total)}입니다(상품가 {won(low_price)} · {fee_txt}). 가장 비싼 곳은 배송비 포함 {won(high_total)}으로 {won(diff)} 차이가 났습니다. "
+         f"가격은 수시로 바뀌므로 구매 전 키덜트드롭에서 실시간 가격을 다시 확인하세요."),
+        ("가격은 배송비를 포함한 건가요?",
+         f"이 페이지의 순위와 최저가는 상품가에 배송비를 더한 총액 기준입니다. 판매처마다 배송비가 0원부터 {won(max(delivery_fee(m) for m in ms))}까지 달라서, "
+         "상품가만 낮은 곳이 총액에서는 더 비쌀 수 있습니다. 목록의 각 줄에 상품가와 배송비를 나눠 적었습니다. 쿠폰·카드 할인은 반영하지 않았습니다."),
+        ("표에 없는 판매처도 있나요?",
+         f"이 페이지는 확인 시점에 가격이 잡힌 {n}곳만 적었습니다. 가격비교 카탈로그에는 {p.get('offerCount') or n}곳이 등록돼 있어, 전체 목록과 실시간 가격은 키덜트드롭 검색에서 볼 수 있습니다."),
+    ]
+    faq_html = "".join(f'<details><summary>{e(q)}</summary><p class="a">{e(a)}</p></details>' for q, a in faq_items)
+
+    ld_product = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": d["label"],
+        "description": (str(p.get("description") or "") or f"{d['label']} 가격 비교")[:300],
+        **( {"image": p["thumb"]} if thumb_ok(p.get("thumb")) else {}),
+        "offers": {
+            "@type": "AggregateOffer",
+            "priceCurrency": "KRW",
+            "lowPrice": low_total,
+            "highPrice": high_total,
+            "offerCount": n,
+            "availability": "https://schema.org/InStock",
+            "url": SITE + url,
+            "seller": {"@type": "Organization", "name": "키덜트드롭"},
+        },
+    }
+    ld_faq = {"@context": "https://schema.org", "@type": "FAQPage",
+              "mainEntity": [{"@type": "Question", "name": q,
+                              "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq_items]}
+    ld_crumb = breadcrumb_ld([("홈", "/"), ("인기제품 최저가", "/deal/"), (d["label"], url)])
+
+    img_ok = thumb_ok(p.get("thumb"))
+    img = (f'<img src="{e(p["thumb"])}" alt="{e(d["label"])} 상품 이미지" loading="lazy" width="86" height="86">'
+           if img_ok else "")
+    lead = first_sentence(d["note"], 90) if d["note"] else f"{e(d['group'])} 인기 상품입니다."
+
+    body = f"""{crumb([("홈", "/"), ("인기제품 최저가", "/deal/"), (d["label"], None)])}
+<h1>{e(d['label'])} 최저가</h1>
+<p class="lead">{e(lead)}</p>
+<div class="phero">{img}<div><div class="g">{e(d['group'])}</div><div class="t">{e(p['title'])}</div>{f'<div class="sp">{e(spec_line_txt)}</div>' if spec_line_txt else ''}</div></div>
+
+<div class="pricebox">
+<div class="pb-top">
+<div><div class="pb-k">배송비 포함 최저가</div><div class="pb-v">{won(low_total)}</div>
+<div class="pb-sub">상품가 {won(low_price)} · {e(fee_txt)}</div></div>
+<div class="pb-side"><div>판매처 <b>{n}</b>곳</div><div>최고가보다 <b class="diff">{won(diff)}</b> 낮음</div></div>
+</div>
+<a class="btn" href="/?q={urllib.parse.quote(d['q'])}">실시간 최저가 보기</a>
+</div>
+<p class="cap">{e(d['fetched_at'][:16].replace('T', ' '))} 확인 · 쿠폰·카드 할인은 반영되지 않았습니다.</p>
+
+<div class="sec">
+<div class="sh"><h2>판매처 <i>{n}</i>곳</h2><span class="aside">배송비 포함 낮은 순</span></div>
+<ul class="malls">{''.join(mall_rows)}</ul>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>{e(d['label'])} 살 때 볼 것</h2></div>
+<ul class="tips">
+<li><b>구성과 수량</b> — 같은 이름이라도 낱개·세트·벌크 구성이 다릅니다. 상품명에 수량이 적혀 있는지 보세요.</li>
+<li><b>배송비</b> — 상품가가 낮아도 배송비가 붙으면 총액이 더 비쌀 수 있습니다. 위 표는 배송비를 더한 금액 순서입니다.</li>
+<li><b>정품·병행 여부</b> — 수입 상품은 병행수입과 정품의 구성·보증이 다릅니다. 판매처 상세 설명을 확인하세요.</li>
+</ul>
+</div>
+{dl_html}
+<div class="sec">
+<div class="sh"><h2>자주 묻는 질문</h2></div>
+<div class="faq">{faq_html}</div>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>같이 보는 제품</h2><span class="aside"><a href="/deal/">전체 보기</a></span></div>
+<div class="pgrid">{rel_html}</div>
+</div>
+
+<div class="sec">
+<div class="sh"><h2>오프라인에서 직접 보고 사고 싶다면</h2></div>
+<div class="grid">{zone_html}</div>
+</div>
+"""
+    return page_shell(title, desc, SITE + url, body, og_img=(p.get("thumb") if img_ok else "/assets/icon-512.png"),
+                      jsonld=[ld_crumb, ld_product, ld_faq], og_type="product", tab="deal")
+
+
+# ────────────────────────── 허브 페이지 ──────────────────────────
+def spot_hub(zones):
+    url = "/spot/"
+    title = "동네별 가챠·피규어 오프라인 성지 지도 모음 | 키덜트드롭"
+    total = sum(len(z["stores"]) for z in zones)
+    desc = (f"전국 {len(zones)}개 동네의 가챠·피규어·레고·카드 오프라인 매장 {total}곳을 지역별로 정리했습니다. "
+            "홍대·강남·성수부터 부산 서면·대구 동성로까지, 주소와 영업시간, 지도 링크를 함께 볼 수 있습니다.")
+    by_region = {}
+    for z in zones:
+        by_region.setdefault(z["region"], []).append(z)
+    blocks = []
+    for region in REGION_ORDER + [r for r in by_region if r not in REGION_ORDER]:
+        if region not in by_region or not by_region[region]:
+            continue
+        items = "".join(
+            f'<a href="/spot/{e(z["slug"])}/">{e(z["title"])}<span>매장 {len(z["stores"])}곳 · 가챠 {z["cnt"].get("gacha", 0)}곳</span></a>'
+            for z in sorted(by_region[region], key=lambda x: -len(x["stores"])))
+        blocks.append(f'<div class="sec"><div class="sh"><h2>{e(region)}</h2><span class="aside">{len(by_region[region])}곳</span></div><div class="grid">{items}</div></div>')
+    body = f"""{crumb([("홈", "/"), ("동네별 성지", None)])}
+<h1>동네별 가챠·피규어 오프라인 성지</h1>
+<p class="lead">전국 매장 {RAW_COUNT:,}곳 가운데 사람이 많이 찾는 {len(zones)}개 동네 {total}곳을 모았습니다.</p>
+<div class="stats">
+<div class="s"><div class="k">동네</div><div class="v">{len(zones)}<small>곳</small></div></div>
+<div class="s"><div class="k">매장</div><div class="v">{total}<small>곳</small></div></div>
+<div class="s"><div class="k">전국 지도</div><div class="v">{RAW_COUNT:,}<small>곳</small></div></div>
+</div>
+<div class="ctacard"><div><div class="t">내 주변 매장부터 보기</div><div class="d">키덜트드롭 지도에서 거리순으로 확인합니다.</div></div><a class="b" href="/?beta=map">지도 열기</a></div>
+{''.join(blocks)}
+<p class="cap">매장 정보는 카카오·구글 지도 검색 결과를 {STORE_DATA_DATE} 기준으로 정리했습니다. 영업시간은 바뀔 수 있으니 방문 전 확인하세요.</p>
+"""
+    ld = [breadcrumb_ld([("홈", "/"), ("동네별 성지", "/spot/")]),
+          {"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
+           "url": SITE + url, "description": desc}]
+    return page_shell(title, desc, SITE + url, body, jsonld=ld, tab="spot")
+
+
+def deal_hub(deals):
+    url = "/deal/"
+    title = "레고·피규어·카드 인기제품 최저가 비교 모음 | 키덜트드롭"
+    desc = (f"레고·건프라·피규어·카드·PC 기어·캐릭터 굿즈 {len(deals)}종의 판매처별 가격을 한 페이지에 정리했습니다. "
+            "배송비를 더한 최저가와 몰별 가격 차이를 바로 볼 수 있습니다.")
+    by_group = {}
+    for d in deals:
+        by_group.setdefault(d["group"], []).append(d)
+    blocks = []
+    for group, items in by_group.items():
+        rows = "".join(
+            f'<a href="/deal/{e(d["slug"])}/">'
+            + (f'<img src="{e(d["product"]["thumb"])}" alt="" loading="lazy" width="52" height="52">' if thumb_ok(d["product"].get("thumb")) else "")
+            + f'<span><span class="n">{e(short_label(d))}</span><span class="p">{won(min(delivery_fee(m) + m["price"] for m in d["malls"]))}부터</span><span class="c">{len(d["malls"])}곳 비교</span></span></a>'
+            for d in items)
+        blocks.append(f'<div class="sec"><div class="sh"><h2>{e(group)}</h2><span class="aside">{len(items)}종</span></div><div class="pgrid">{rows}</div></div>')
+    body = f"""{crumb([("홈", "/"), ("인기제품 최저가", None)])}
+<h1>인기제품 최저가 비교</h1>
+<p class="lead">지금 실제로 많이 찾는 {len(deals)}종을 판매처별 가격으로 비교했습니다.</p>
+<div class="stats">
+<div class="s"><div class="k">비교 제품</div><div class="v">{len(deals)}<small>종</small></div></div>
+<div class="s"><div class="k">모은 판매처</div><div class="v">{sum(len(d['malls']) for d in deals)}<small>곳</small></div></div>
+<div class="s"><div class="k">가격 기준</div><div class="v" style="font-size:13px">배송비 포함</div></div>
+</div>
+{''.join(blocks)}
+<p class="cap">가격은 각 제품 페이지에 적힌 확인 시각 기준입니다. 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다.</p>
+"""
+    ld = [breadcrumb_ld([("홈", "/"), ("인기제품 최저가", "/deal/")]),
+          {"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
+           "url": SITE + url, "description": desc}]
+    return page_shell(title, desc, SITE + url, body, jsonld=ld, tab="deal")
+
+
+def write_sitemap(zones, deals):
+    urls = [(f"{SITE}/", 1.0, "daily"), (f"{SITE}/spot/", 0.9, "weekly"), (f"{SITE}/deal/", 0.9, "daily")]
+    for z in zones:
+        urls.append((f"{SITE}/spot/{z['slug']}/", 0.8, "monthly"))
+    for d in deals:
+        urls.append((f"{SITE}/deal/{d['slug']}/", 0.7, "daily"))
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, pri, freq in urls:
+        out.append(f"  <url>\n    <loc>{e(loc)}</loc>\n    <lastmod>{TODAY.isoformat()}</lastmod>\n"
+                   f"    <changefreq>{freq}</changefreq>\n    <priority>{pri}</priority>\n  </url>")
+    out.append("</urlset>\n")
+    open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write("\n".join(out))
+    return len(urls)
+
+
+def main():
+    stores, raw = load_stores()
+    global RAW_COUNT
+    RAW_COUNT = len(raw["stores"])
+    zones = build_spot_pages(stores)
+    deals = load_deals()
+    FOOTER_STATE["deals"] = deals
+    prefetch_thumbs([d["product"].get("thumb") for d in deals])
+
+    made = []
+    for z in zones:
+        outdir = os.path.join(OUT, "spot", z["slug"])
+        os.makedirs(outdir, exist_ok=True)
+        open(os.path.join(outdir, "index.html"), "w", encoding="utf-8").write(spot_page(z, zones))
+        made.append(("spot", z["slug"], len(z["stores"])))
+    os.makedirs(os.path.join(OUT, "spot"), exist_ok=True)
+    open(os.path.join(OUT, "spot/index.html"), "w", encoding="utf-8").write(spot_hub(zones))
+
+    for d in deals:
+        outdir = os.path.join(OUT, "deal", d["slug"])
+        os.makedirs(outdir, exist_ok=True)
+        open(os.path.join(outdir, "index.html"), "w", encoding="utf-8").write(deal_page(d, deals, zones))
+        made.append(("deal", d["slug"], len(d["malls"])))
+    os.makedirs(os.path.join(OUT, "deal"), exist_ok=True)
+    open(os.path.join(OUT, "deal/index.html"), "w", encoding="utf-8").write(deal_hub(deals))
+
+    n = write_sitemap(zones, deals)
+    manifest = {
+        "generated_at": NOW_LABEL,
+        "zones": [{"slug": z["slug"], "zone": z["zone"], "title": z["title"],
+                   "count": len(z["stores"]), "ids": [s["id"] for s in z["stores"]],
+                   "cats": z["cnt"]} for z in zones],
+        "deals": [{"slug": d["slug"], "label": d["label"], "group": d["group"],
+                   "low": d["low"], "malls": len(d["malls"])} for d in deals],
+        "merged": MERGED,
+        "sitemap_urls": n,
+    }
+    json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+    print(f"매장 원본 {len(raw['stores'])}곳 → 중복 제거 후 {len(stores)}곳")
+    print(f"동네 페이지 {len(zones)}개, 제품 페이지 {len(deals)}개, 사이트맵 URL {n}개")
+    for kind, slug, c in made[:5]:
+        print(" ", kind, slug, c)
+    print(f"전체 {len(made)}페이지 생성 완료")
+
+
+if __name__ == "__main__":
+    main()

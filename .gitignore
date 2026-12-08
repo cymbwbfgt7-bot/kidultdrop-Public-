@@ -12,3 +12,9 @@ __pycache__/
 # 로컬 테스트 산출물
 .wrangler/
 node_modules/
+
+# 승인 전 SEO 랜딩 미리보기(배포 금지) — 승인 후 root로 복사
+seo_preview/
+
+# SEO 생성기의 이미지 생사 캐시(로컬 산출물)
+scripts/seo/thumb-cache.json
