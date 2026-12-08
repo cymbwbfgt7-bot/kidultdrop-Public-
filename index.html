@@ -36,6 +36,11 @@
 <meta property="og:description" content="레고·피규어·카드·건프라 최저가를 온라인 1,014곳과 중고 3사에서 배송비 포함 총액으로 비교합니다. 직접 만들고 고치는 키덜트 가격비교." />
 <meta property="og:url" content="https://kidultdrop.com/" />
 <meta property="og:locale" content="ko_KR" />
+<meta property="og:image" content="https://kidultdrop.com/assets/icon-512.png" />
+<meta property="og:image:alt" content="키덜트롭" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="키덜트롭 · 레고 · 피규어 · 카드 최저가" />
+<meta name="twitter:image" content="https://kidultdrop.com/assets/icon-512.png" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1890,6 +1895,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .detail-actions .btn { flex: 1; padding: 11px 6px; font-size: 12.5px; }
   .detail-actions .btn.on-cmp { color: var(--blue); background: var(--blue-soft); }
   .detail-share-row .btn { padding: 9px 6px; font-size: 12px; color: var(--muted); }
+  .detail-share-row .btn:only-child { flex: 1 1 100%; }
   /* 상세 모달 맨 아래 '함께 많이 보는 최저가' 제휴 AD 1칸 */
   .detail-ad-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
   .detail-ad-head { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 7px; }
@@ -5266,6 +5272,70 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ovs-help-body b { color: var(--text); font-weight: 700; }
   .ovs-help-body a { color: var(--accent); font-weight: 800; text-decoration: underline; }
   .ovs-note { margin-top: 6px; font-size: 9.5px; line-height: 1.45; color: var(--muted); text-align: center; }
+
+  /* ── 공유 버튼 · 공유 시트 (로컬 시안 2026-12-08) ──────────────────── */
+  .modal-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+  .modal-share {
+    width: 36px; height: 36px; flex: 0 0 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; border: 0; border-radius: 999px; background: transparent;
+    color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .modal-share .ic { display: block; }
+  .modal-share:active { background: var(--surface-2); color: var(--text); transform: scale(.94); }
+  :root[data-theme="dark"] .modal-share:active { background: #2b2f36; }
+  .kdmd-acts .kdmd-share { flex: 0 0 38px; padding: 0; }
+  .kdmd-acts .kdmd-share .ic { display: block; }
+  .kdc { cursor: pointer; }
+  .kdc-meta { display: flex; align-items: center; gap: 6px; }
+  .kdc-meta > span, .kdc-where { min-width: 0; }
+  .kdc-share {
+    margin-left: auto; margin-top: -5px; margin-bottom: -5px;
+    flex: 0 0 auto; width: 26px; height: 26px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+    opacity: .62;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .kdc-share:active { background: var(--surface-2); color: var(--text); opacity: 1; }
+  .kdc-flash { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 16px; }
+  .kdshare-sheet {
+    width: 100%; max-width: 460px; margin: 0 auto;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
+    padding: 6px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, .22);
+  }
+  .kdshare-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 10px; }
+  .kdshare-head b { font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+  .kdshare-x { border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; padding: 6px 2px; cursor: pointer; }
+  .kdshare-card { display: block; padding: 0; overflow: hidden; border-radius: 14px; background: var(--surface-2); }
+  .kdshare-thumb { display: block; width: 100%; aspect-ratio: 16 / 10; max-height: 172px; overflow: hidden; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .kdshare-thumb[hidden] { display: none; }
+  .kdshare-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--surface); }
+  .kdshare-body { min-width: 0; padding: 11px 12px 12px; }
+  .kdshare-thumb[hidden] + .kdshare-body { padding-top: 12px; }
+  .kdshare-sub { margin-top: 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdshare-title { font-size: 13px; font-weight: 800; letter-spacing: -.03em; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kdshare-url { margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdshare-acts { display: flex; gap: 8px; margin-top: 12px; }
+  .kdshare-acts button { flex: 1 1 0; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .kdshare-acts button:active { transform: scale(.985); }
+  .kdshare-acts .primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
+  .kdshare-note { margin-top: 9px; font-size: 10.5px; font-weight: 600; line-height: 1.5; color: var(--muted); text-align: center; }
+  .kdcal-sheet-date { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 8px; }
+  .kdcal-sheet-date b { font-family: "Plus Jakarta Sans", "Pretendard", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -.04em; }
+  .kdcal-sheet-date span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .kdcal-sheet-title { margin: 0 0 10px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; line-height: 1.35; }
+  .kdcal-sheet-hero { display: flex; gap: 12px; align-items: flex-start; }
+  .kdcal-sheet-hero img { flex: 0 0 92px; width: 92px; height: 92px; border-radius: 14px; object-fit: cover; border: 1px solid var(--line); background: var(--surface-2); }
+  .kdcal-sheet-rows { margin: 12px 0 0; border-top: 1px solid var(--line); }
+  .kdcal-sheet-rows div { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
+  .kdcal-sheet-rows b { flex: 0 0 42px; font-weight: 700; color: var(--muted); }
+  .kdcal-sheet-rows span { min-width: 0; flex: 1 1 auto; }
+  .kdcal-sheet-acts { display: flex; gap: 8px; margin-top: 14px; }
+  .kdcal-sheet-acts a, .kdcal-sheet-acts button { flex: 1 1 0; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; cursor: pointer; }
+  .kdcal-sheet-acts .primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
 </style>
 </head>
 <body>
@@ -5548,7 +5618,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div class="modal">
     <div class="modal-head">
       <h3>중고 3사 시세</h3>
-      <button class="modal-close" id="usedDetailClose" type="button">닫기</button>
+      <div class="modal-head-actions">
+        <button class="modal-share" id="usedDetailShareBtn" type="button" aria-label="매물 공유" title="공유"><span data-icon="share" data-size="17"></span></button>
+        <button class="modal-close" id="usedDetailClose" type="button">닫기</button>
+      </div>
     </div>
     <div id="usedDetailBody"></div>
   </div>
@@ -5634,9 +5707,45 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div class="modal">
     <div class="modal-head">
       <h3 id="detailTitle">상품 상세 정보</h3>
-      <button class="modal-close" id="detailCloseBtn" type="button">닫기</button>
+      <div class="modal-head-actions">
+        <button class="modal-share" id="detailShareBtn" type="button" aria-label="상품 공유" title="공유"><span data-icon="share" data-size="17"></span></button>
+        <button class="modal-close" id="detailCloseBtn" type="button">닫기</button>
+      </div>
     </div>
     <div id="detailBody"></div>
+  </div>
+</div>
+
+<!-- 공유 시트: navigator.share(OS 공유 시트)가 없는 PC·인앱 브라우저에서만 뜨는 대체 시트 (버튼 2개) -->
+<div class="modal-bg" id="kdShareSheet" onclick="if(event.target===this)kdShareSheetClose()">
+  <div class="modal kdshare-sheet" role="dialog" aria-label="공유하기">
+    <div class="kdshare-head"><b>공유하기</b><button class="kdshare-x" type="button" onclick="kdShareSheetClose()">닫기</button></div>
+    <div class="kdshare-card">
+      <span class="kdshare-thumb" id="kdShareThumb"></span>
+      <div class="kdshare-body">
+        <div class="kdshare-title" id="kdShareTitle"></div>
+        <div class="kdshare-sub" id="kdShareSub" hidden></div>
+        <div class="kdshare-url" id="kdShareUrl"></div>
+      </div>
+    </div>
+    <div class="kdshare-acts">
+      <button class="primary" type="button" id="kdShareCopyBtn"><span data-icon="share" data-size="15"></span><span>링크 복사</span></button>
+    </div>
+    <div class="kdshare-note">휴대폰에서는 OS 공유 시트(카카오톡·메시지·인스타)가 바로 열립니다.</div>
+  </div>
+</div>
+
+<!-- 캘린더 발매 일정 상세 시트 (카드 또는 ?cal= 공유 링크로 열림) -->
+<div class="modal-bg" id="kdCalSheet" onclick="if(event.target===this)kdCalSheetClose()">
+  <div class="modal" role="dialog" aria-label="발매 일정 상세">
+    <div class="modal-head">
+      <h3>발매 일정</h3>
+      <div class="modal-head-actions">
+        <button class="modal-share" id="kdCalShareBtn" type="button" aria-label="일정 공유" title="공유"><span data-icon="share" data-size="17"></span></button>
+        <button class="modal-close" type="button" onclick="kdCalSheetClose()">닫기</button>
+      </div>
+    </div>
+    <div id="kdCalSheetBody"></div>
   </div>
 </div>
 
@@ -10617,23 +10726,24 @@ function kdCopyText(text) {
   });
 }
 
-// navigator.share(카톡·문자 공유 시트)를 쓰고, 없으면 링크 복사 + 토스트로 대신합니다.
+// navigator.share(카톡·문자 공유 시트) — 긴 문구(text) 없이 '제목 + 링크'만 넘깁니다.
+// 카톡은 링크 카드(사진·짧은 제목·한 줄)를 미리보기(og)로 직접 그리므로, text 를 같이 넘기면
+// 노란 말풍선이 길게 따로 붙습니다. 그래서 text 는 보내지 않고 링크만 넘깁니다(2026-12-08 사용자 지시).
 window.kdShare = function (opts) {
   var o = opts || {};
   var url = o.url || kdSiteUrl("");
-  var title = o.title || "키덜트드롭";
-  var text = o.text || "";
-  var full = text ? text + "\n" + url : url;
+  var title = String(o.title || "키덜트드롭").slice(0, 60);
   var fallback = function () {
-    kdCopyText(full).then(function () {
-      showToast("링크를 복사했어요 · 붙여넣기로 공유하세요");
+    kdCopyText(url).then(function () {
+      showToast("링크를 복사했어요 · 붙여넣기로 공유하시면 카드로 떠요");
     }).catch(function () {
       showToast("공유를 지원하지 않는 브라우저예요. 주소창의 링크를 복사해 주세요");
     });
   };
   if (navigator.share) {
     try {
-      navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+      // title·url 만 — 따로 붙는 문구 없이 링크 카드 하나만 뜨게 합니다.
+      navigator.share({ title: title, url: url }).catch(function (err) {
         // 사용자가 공유 시트를 그냥 닫은 경우에는 토스트를 띄우지 않습니다.
         if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
         fallback();
@@ -10642,30 +10752,6 @@ window.kdShare = function (opts) {
     } catch (e) {}
   }
   fallback();
-};
-
-window.kdShareItem = function (id) {
-  var it = findItem(id);
-  if (!it) return;
-  syncItemNow(it);
-  var title = String(it.title || "");
-  var url = kdSiteUrl("?q=" + encodeURIComponent(title.slice(0, 40)));
-  window.kdShare({
-    title: title || "키덜트드롭 최저가",
-    text: "[키덜트드롭] " + title + "\n지금 최저가 " + fmt(Number(it.now) || 0) + " · 몰별 최저가 비교",
-    url: url
-  });
-  try { if (window.kdTrack) kdTrack("share", { product: title.slice(0, 120), id: String(id), cta: "detail_share" }); } catch (e) {}
-};
-
-window.kdShareStore = function (store) {
-  if (!store) return;
-  var url = kdSiteUrl("?beta=map&store=" + encodeURIComponent(store.id));
-  window.kdShare({
-    title: store.name,
-    text: "[키덜트드롭 오프라인 성지] " + store.name + (store.zone ? " · " + store.zone : "") + (store.addr ? "\n" + store.addr : ""),
-    url: url
-  });
 };
 
 // 상세 모달 맨 아래 '함께 많이 보는 최저가' 제휴 AD — 지금 보는 상품의 카테고리(성별 모드 반영)에 맞춥니다.
@@ -11071,6 +11157,7 @@ function kdOverseasBox(it, domPrice) {
 window.openDetail = function (id) {
   const it = findItem(id);
   if (!it) { showToast("상품 정보를 찾을 수 없습니다"); return; }
+  window.__kdDetailId = id; // 헤더의 공유 버튼이 지금 보고 있는 상품을 가리킵니다.
   // 카드와 같은 금액(몰 목록의 배송비 포함 최저 총액)을 상세에서도 쓰도록 먼저 맞춥니다.
   syncItemNow(it);
   rememberItem(it);
@@ -11191,7 +11278,6 @@ window.openDetail = function (id) {
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
       </div>
       <div class="detail-actions detail-share-row">
-        <button class="btn" type="button" onclick="kdShareItem('${jsq(it.id)}')">${icon("share", 14)}<span>공유</span></button>
         <button class="btn" type="button" onclick="kdSaveItemImage('${jsq(it.id)}')">${icon("download", 14)}<span>이미지 저장</span></button>
       </div>
     </div>
@@ -13020,7 +13106,7 @@ function kdCalCardHtml(it) {
       `</div>` +
       `<h3 class="kdc-title">${esc(it.title)}</h3>` +
       `<div class="kdc-price"><b>${esc(kdCalPrice(it))}</b><span>${esc(noteText)}</span></div>` +
-      `<div class="kdc-meta">${esc(whereText)}</div>` +
+      `<div class="kdc-meta"><span class="kdc-where">${esc(whereText)}</span><button class="kdc-share" type="button" data-cal-share="${esc(it.search || it.title)}" aria-label="발매 일정 공유" title="공유">${icon("share", 14)}</button></div>` +
       (pre ? `<a class="kdc-pre" href="${esc(pre.u)}" target="_blank" rel="noopener sponsored" data-track-product="${esc(it.title)}" data-track-mall="${esc(pre.m)}" data-cta="cal_preorder" aria-label="${esc(pre.m)} 사전예약 제휴 링크 · ${esc(fmt(pre.p))}"><span class="kdc-pre-won"><span class="kdc-pre-mall">${esc(pre.m)}</span><b class="kdc-pre-price">${esc(fmt(pre.p))}</b></span><span class="kdc-pre-go">사전예약 바로가기 →</span></a>` : "") +
     `</div>` + kdCalThumb(it) + `</article>`;
 }
@@ -15232,15 +15318,24 @@ function kdOpenSkuSoon(sku) {
     if (sortEl) sortEl.value = sortQ;
     document.querySelectorAll("#sortPills .sort-pill").forEach(b => b.classList.toggle("active", b.dataset.sort === sortQ));
   }
-  // 공유 링크(?q=상품명) — 카톡·단톡방으로 받은 링크가 그 상품 검색 결과로 열립니다.
+  // 공유 링크(?q=상품ID·상품명) — 목록이 아니라 그 상품 상세를 바로 엽니다(공유 스크립트가 처리).
   if (qq) {
     const qEl0 = document.getElementById("q");
-    if (qEl0) {
-      qEl0.value = qq.slice(0, 60);
-      runLiveSearch(qEl0.value.trim(), 1);
-      if (skuQ) kdOpenSkuSoon(skuQ);
+    if (qEl0) qEl0.value = qq.slice(0, 60);
+    // SEO 최저가 페이지의 딥링크(?q=…&sort=low&sku=…)는 예전처럼 그 sku 상품을 엽니다(공유 스크립트는 q 를 건너뜁니다).
+    if (skuQ) {
+      runLiveSearch(qq.slice(0, 60), 1);
+      kdOpenSkuSoon(skuQ);
       return;
     }
+    window.__kdShareQ = qq;
+    // 공유 스크립트가 없거나 상품을 못 찾은 경우에만 기존처럼 검색 결과를 띄웁니다.
+    setTimeout(function () {
+      if (window.__kdShareQ !== qq) return;
+      window.__kdShareQ = "";
+      runLiveSearch(qq.slice(0, 60), 1);
+    }, 1400);
+    return;
   }
   const validCats = ["lego", "pc", "tablet", "tv", "game", "figure", "card", "decor", "gacha", "doll", "book"];
   if (c && validCats.includes(c)) {
@@ -16371,7 +16466,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<a class="kdmd-primary" href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver">네이버지도</a>' +
         '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="카카오맵" data-cta="map_kakao">카카오맵</a>' +
         (telHref ? '<a href="tel:' + esc(telHref) + '">전화</a>' : "") +
-        '<button type="button" data-kdmd-share="' + esc(s.id) + '">공유</button>' +
+        '<button type="button" class="kdmd-share" data-kdmd-share="' + esc(s.id) + '" aria-label="매장 공유" title="공유">' + icon("share", 16) + '</button>' +
       '</div>';
   }
 
@@ -16595,6 +16690,14 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
 
   window.kdOpenMap = openMap;
   window.kdCloseMap = closeMap;
+  // 공유 링크(?store=kd_xxxx)로 들어왔거나, 다른 화면에서 특정 매장 카드를 바로 열 때
+  window.kdFocusStore = function (id) {
+    if (!id) return false;
+    loadStores(function () {
+      try { selectStore(String(id)); } catch (e) {}
+    });
+    return true;
+  };
 
   function wire() {
     wireDetail();
@@ -18056,8 +18159,8 @@ window.openLegalModal = function(kind) {
   var search = "", hash = "";
   try { search = String(location.search || ""); hash = String(location.hash || ""); } catch (e) {}
   // 공유·검수·딥링크 진입(?beta=… ?mode=… ?cat=… ?store=… ?q=…, #used·#fav·#access_token=)에는 방해하지 않습니다.
-  // SEO 최저가 페이지의 '실시간 최저가 보기'(?q=..&sort=low&sku=..)도 바로 상품이 열려야 해서 함께 뻐졌습니다.
-  var deep = /[?&](beta|mode|cat|sub|store|map|p|q|sort|sku|tab|zone|area)=/.test(search) ||
+  // SEO 최저가 페이지의 '실시간 최저가 보기'(?q=..&sort=low&sku=..)·지도 CTA(?tab=map&zone=..)도 바로 열려야 해서 함께 빼었습니다.
+  var deep = /[?&](beta|mode|cat|sub|store|map|p|q|sort|sku|tab|zone|area|used|cal|kw)=/.test(search) ||
     /^#(used|fav)\b/.test(hash) || /access_token=/.test(hash);
   if (deep) return;
   try { if (localStorage.getItem(KEY) === today()) return; } catch (e) {}
@@ -18077,6 +18180,412 @@ window.openLegalModal = function(kind) {
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "Escape" && !el.hidden) close(false);
   });
+})();
+</script>
+<script>
+/* ───────── 공유 · 딥링크 (로컬 시안 · kidultdrop-share-preview) ─────────
+   · 공유 링크: ?q=상품 / ?used=매물 / ?store=매장 / ?cal=발매일정
+   · 미리보기(og:title·og:description·og:image)는 서버가 채웁니다.
+     functions/_og.js (Cloudflare Pages) 또는 preview/server.py (로컬) — 같은 data/og-index.json 을 읽습니다.
+   · 사진은 상품·매장·일정의 실제 원본만 씁니다(가격·로고를 박은 합성 카드 없음). */
+(function () {
+  "use strict";
+
+  var S = { opts: null, calItem: null };
+
+  function siteBase() {
+    try {
+      if (location.protocol === "http:" || location.protocol === "https:") return location.origin;
+    } catch (e) {}
+    return "https://kidultdrop.com";
+  }
+  function absImg(u) {
+    var s = String(u || "").trim();
+    if (!s) return "";
+    if (/^https?:\/\//i.test(s)) return s;
+    return siteBase() + "/" + s.replace(/^\/+/, "");
+  }
+  // 공유 주소: 파라미터 → https://<host>/?q=… (배포된 본섬에서는 kidultdrop.com)
+  function shareUrl(params) {
+    var parts = [];
+    Object.keys(params).forEach(function (k) {
+      var v = params[k];
+      if (v === undefined || v === null || v === "") return;
+      parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(v));
+    });
+    return siteBase() + "/?" + parts.join("&");
+  }
+  window.kdShareUrl = shareUrl;
+
+  /* ── 공유 시트(대체 UI): navigator.share 가 없는 PC·인앱 브라우저에서만 뜨는 단추 1개 시트 ── */
+  window.kdShareSheetClose = function () {
+    var el = document.getElementById("kdShareSheet");
+    if (el) el.classList.remove("open");
+    S.opts = null;
+  };
+  function sheetOpen(opts) {
+    S.opts = opts || {};
+    var thumb = document.getElementById("kdShareThumb");
+    var img = opts.image ? absImg(opts.image) : "";
+    if (thumb) {
+      thumb.innerHTML = img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.parentNode.hidden=true">' : "";
+      // 실제 사진이 없는 공유(매장 등)는 빈 사진 칸을 두지 않습니다.
+      thumb.hidden = !img;
+    }
+    var tt = document.getElementById("kdShareTitle");
+    if (tt) tt.textContent = opts.title || "키덜트드롭";
+    var sub = document.getElementById("kdShareSub");
+    if (sub) {
+      sub.textContent = opts.sub || "";
+      sub.hidden = !opts.sub;
+    }
+    var uu = document.getElementById("kdShareUrl");
+    if (uu) {
+      var shown = String(opts.url || "").replace(/^https?:\/\//, "");
+      try { shown = decodeURI(shown); } catch (e) {}
+      uu.textContent = shown;
+    }
+    var el = document.getElementById("kdShareSheet");
+    if (el) el.classList.add("open");
+  }
+
+  /* ── 공유 진입점: 모바일은 OS 공유 시트, 아니면 위 시트 ──
+     긴 문구(text)는 넘기지 않습니다 — 카톡에 노란 말풍선이 길게 붙기 때문입니다.
+     링크 카드 안의 사진·제목·한 줄은 미리보기(og)가 채웁니다. */
+  window.kdShare = function (opts) {
+    var o = opts || {};
+    var url = o.url || siteBase() + "/";
+    var title = String(o.title || "키덜트드롭").slice(0, 60);
+    if (navigator.share) {
+      try {
+        navigator.share({ title: title, url: url }).catch(function (err) {
+          if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
+          sheetOpen({ title: title, sub: o.sub, url: url, image: o.image });
+        });
+        return;
+      } catch (e) {}
+    }
+    sheetOpen({ title: title, sub: o.sub, url: url, image: o.image });
+  };
+
+  /* ── 상품(신품) 공유 ── */
+  function isLive(id, it) {
+    return String(id || "").indexOf("live-") === 0 || (it && it.cat === "live");
+  }
+  window.kdShareItem = function (id) {
+    var it = null;
+    try { it = findItem(id); } catch (e) {}
+    if (!it) return;
+    try { syncItemNow(it); } catch (e) {}
+    var title = String(it.title || "").trim();
+    var key = isLive(id, it) ? title.slice(0, 70) : String(it.id || it.code || title);
+    var price = Number(it.now) || 0;
+    var url = shareUrl({ q: key });
+    var sub = price ? "지금 최저가 " + fmt(price) : "";
+    window.kdShare({ title: title || "키덜트드롭 최저가", sub: sub, url: url, image: it.thumbUrl || it.img || "" });
+    try { if (window.kdTrack) kdTrack("share", { product: title.slice(0, 120), id: String(id), cta: "detail_share" }); } catch (e) {}
+  };
+
+  /* ── 중고 매물 공유 ── */
+  window.kdShareUsed = function () {
+    var entry = null;
+    try { entry = usedDetailEntry; } catch (e) {}
+    if (!entry || !entry.rep) return;
+    var rep = entry.rep;
+    var q = "";
+    try { q = usedEntryQuery(entry); } catch (e) {}
+    var url = shareUrl({ used: rep.id, kw: q });
+    var price = Number(rep.price) || 0;
+    var plats = { daangn: "당근마켓", joongna: "중고나라", bunjang: "번개장터" };
+    var sub = [price ? fmt(price) : "", plats[rep.platform] || "중고"].filter(Boolean).join(" · ");
+    window.kdShare({ title: String(rep.title || "중고 매물"), sub: sub, url: url, image: rep.thumb || "" });
+    try { if (window.kdTrack) kdTrack("share", { product: String(rep.title || "").slice(0, 120), id: String(rep.id), cta: "used_share" }); } catch (e) {}
+  };
+
+  /* ── 매장 공유 ── */
+  window.kdShareStore = function (store) {
+    if (!store) return;
+    var url = shareUrl({ store: store.id });
+    var where = [store.zone, store.addr].filter(Boolean).join(" · ");
+    window.kdShare({ title: store.name, sub: where, url: url, image: "" });
+    try { if (window.kdTrack) kdTrack("share", { store: String(store.id || ""), name: String(store.name || "").slice(0, 80), cta: "store_share" }); } catch (e) {}
+  };
+
+  /* ── 발매 일정 공유 ── */
+  window.kdShareCal = function (it) {
+    if (!it) return;
+    var key = String(it.search || it.title || "").trim();
+    if (!key) return;
+    var url = shareUrl({ cal: key });
+    var sub = kdCalDateLabel(it.d) + " 발매";
+    window.kdShare({ title: key, sub: sub, url: url, image: it.img || "" });
+    try { if (window.kdTrack) kdTrack("share", { product: key.slice(0, 120), cta: "cal_share" }); } catch (e) {}
+  };
+
+  /* ── 캘린더 상세 시트 ── */
+  function kdCalDateLabel(d) {
+    try { return kdCalMonthLabel(String(d).slice(0, 7) + "-01") + " " + String(d).slice(8, 10) + "일";
+    } catch (e) { return String(d || ""); }
+  }
+  function calKeyOf(it) { return String(it.search || it.title || "").trim(); }
+  function findCal(key) {
+    var k = String(key || "").replace(/\s+/g, "").toLowerCase();
+    if (!k) return null;
+    var list = Array.isArray(KD_CAL_DATA) ? KD_CAL_DATA : [];
+    for (var i = 0; i < list.length; i++) {
+      if (calKeyOf(list[i]).replace(/\s+/g, "").toLowerCase() === k) return list[i];
+    }
+    for (var j = 0; j < list.length; j++) {
+      var t = calKeyOf(list[j]).replace(/\s+/g, "").toLowerCase();
+      if (t && (t.indexOf(k) >= 0 || k.indexOf(t) >= 0)) return list[j];
+    }
+    return null;
+  }
+  window.kdCalSheetClose = function () {
+    var el = document.getElementById("kdCalSheet");
+    if (el) el.classList.remove("open");
+    S.calItem = null;
+  };
+  window.kdCalSheetOpen = function (it) {
+    if (!it) return;
+    S.calItem = it;
+    var body = document.getElementById("kdCalSheetBody");
+    if (!body) return;
+    var st = kdCalStatus(it.d), dd = kdCalDday(it.d);
+    var p = kdCalParse(it.d);
+    var cat = null;
+    try { for (var i = 0; i < KD_CAL_CATS.length; i++) if (KD_CAL_CATS[i].id === it.cat) cat = KD_CAL_CATS[i]; } catch (e) {}
+    var pre = null;
+    try { pre = kdCalPre(it); } catch (e) {}
+    var note = ""; try { note = kdCalNoteText(it); } catch (e) {}
+    var where = ""; try { where = kdCalWhereText(it); } catch (e) {}
+    var price = ""; try { price = kdCalPrice(it); } catch (e) {}
+    var dow = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : "";
+    var dateTxt = p ? (p.d ? p.m + "월 " + p.d + "일" + (dow ? " (" + dow + ")" : "") : p.y + "년 " + p.m + "월") : "일정 미정";
+    var ddText = dd && dd.text ? dd.text : "";
+    var bigDate = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
+    var subDate = p && p.d && dow ? dow + (ddText ? " · " + ddText : "") : (ddText ? ddText + " 발매" : "");
+    body.innerHTML =
+      '<div class="kdcal-sheet-date"><b>' + esc(bigDate) + '</b>' +
+        '<span>' + esc(subDate) + '</span></div>' +
+      '<div class="kdcal-sheet-hero">' +
+        '<div style="min-width:0;flex:1 1 auto;">' +
+          '<h4 class="kdcal-sheet-title">' + esc(it.title || "") + '</h4>' +
+          '<div class="kdc-tags"><span class="kdc-status ' + esc(st.cls) + '">' + esc(st.text) + '</span>' +
+            '<span class="kdc-cat"><i style="--c:' + esc(cat ? cat.color : "#6b7280") + '"></i>' + esc(cat ? cat.label : "") + '</span>' +
+            (it.tag ? '<span class="kdc-tag">' + esc(it.tag) + '</span>' : "") + '</div>' +
+        '</div>' +
+        (it.img ? '<img src="' + esc(it.img) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
+      '</div>' +
+      '<div class="kdcal-sheet-rows">' +
+        '<div><b>발매일</b><span>' + esc(dateTxt) + '</span></div>' +
+        (price ? '<div><b>가격</b><span>' + esc(price) + (note ? " · " + esc(note) : "") + '</span></div>' : "") +
+        (where ? '<div><b>유통</b><span>' + esc(where) + '</span></div>' : "") +
+        (cat ? '<div><b>장르</b><span>' + esc(cat.label) + '</span></div>' : "") +
+      '</div>' +
+      (pre ? '<div class="kdcal-sheet-acts"><a class="primary" href="' + esc(pre.u) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(it.title) + '" data-track-mall="' + esc(pre.m) + '" data-cta="cal_preorder">' + esc(pre.m) + ' 사전예약 ' + esc(fmt(pre.p)) + '</a></div>' : "");
+    var el = document.getElementById("kdCalSheet");
+    if (el) el.classList.add("open");
+    try { if (window.kdTrack) kdTrack("cal_view", { product: String(it.title || "").slice(0, 120), cta: "cal_sheet" }); } catch (e) {}
+  };
+
+  /* ── 딥링크: 상품 (?q=) ── */
+  function norm(s) { return String(s || "").replace(/\s+/g, "").toLowerCase(); }
+  function findLocalProduct(raw) {
+    var q = String(raw || "").trim();
+    if (!q) return null;
+    var hit = null;
+    try { hit = findItem(q); } catch (e) {}
+    if (hit) return hit;
+    var nq = norm(q);
+    var pools = [];
+    try { pools.push(ITEMS, LIVE_ITEMS); } catch (e) {}
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) {
+        var it = pools[p][i];
+        if (String(it.code || "") === q) return it;
+        if (norm(it.title) === nq) return it;
+      }
+    }
+    return null;
+  }
+  function pickLiveMatch(q) {
+    var nq = norm(q);
+    var list = [];
+    try { list = LIVE_ITEMS || []; } catch (e) {}
+    var i, it;
+    for (i = 0; i < list.length; i++) { it = list[i]; if (norm(it.title) === nq) return it; }
+    for (i = 0; i < list.length; i++) { it = list[i]; if (String(it.code || "") === String(q).trim()) return it; }
+    for (i = 0; i < list.length; i++) {
+      it = list[i];
+      var t = norm(it.title);
+      if (t.indexOf(nq) >= 0 || nq.indexOf(t) >= 0) return it;
+    }
+    // 숫자 모델명만 같은 경우(예: 75453) — 제목에 그 숫자가 다 들어간 첫 상품
+    var digits = String(q).replace(/[^0-9]/g, "");
+    if (digits.length >= 4) {
+      for (i = 0; i < list.length; i++) {
+        if (String(list[i].title || "").replace(/[^0-9]/g, "").indexOf(digits) >= 0) return list[i];
+      }
+    }
+    return list[0] || null;
+  }
+  window.kdOpenSharedProduct = function (raw) {
+    var q = String(raw || "").trim();
+    if (!q) return false;
+    var local = findLocalProduct(q);
+    if (local) {
+      window.__kdShareQ = "";
+      try { openDetail(local.id); } catch (e) {}
+      return true;
+    }
+    var qEl = document.getElementById("q");
+    if (qEl) qEl.value = q.slice(0, 60);
+    var p = null;
+    try { p = runLiveSearch(q.slice(0, 60), 1); } catch (e) {}
+    if (!p || typeof p.then !== "function") return false;
+    p.then(function () {
+      var best = pickLiveMatch(q);
+      if (best) { try { openDetail(best.id); } catch (e) {} }
+    }).catch(function () {});
+    window.__kdShareQ = "";
+    return true;
+  };
+
+  /* ── 딥링크: 중고 매물 (?used=&kw=) ── */
+  window.kdOpenSharedUsed = function (id, kw) {
+    var want = String(id || "").trim();
+    if (!want) return false;
+    var query = String(kw || "").trim();
+    try { if (window.kdCloseMap) window.kdCloseMap(); } catch (e) {}
+    try { if (window.kdCalClose) window.kdCalClose(); } catch (e) {}
+    try { goUsedTab(); } catch (e) { return false; }
+    if (query) {
+      var qEl = document.getElementById("q");
+      if (qEl) qEl.value = query;
+      try { loadUsedQuery(query); } catch (e2) {}
+    }
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var list = [];
+      try { list = USED_ITEMS || []; } catch (e) {}
+      var it = null;
+      for (var i = 0; i < list.length; i++) if (String(list[i].id) === want) { it = list[i]; break; }
+      if (it) {
+        clearInterval(timer);
+        var entry = { key: "share", label: "", kind: "model", items: [it], rep: it, price: it.price };
+        try { openUsedDetail(entry); } catch (e) {}
+        try { var li = document.querySelector('#list'); } catch (e) {}
+        return;
+      }
+      if (tries >= 30) { clearInterval(timer); try { showToast("공유된 매물을 찾지 못했어요. 중고 목록에서 확인해 주세요"); } catch (e) {} }
+    }, 300);
+    return true;
+  };
+
+  /* ── 딥링크: 매장 (?store=) ── */
+  window.kdOpenSharedStore = function (id) {
+    var want = String(id || "").trim();
+    if (!want) return false;
+    try { if (window.kdCalClose) window.kdCalClose(); } catch (e) {}
+    try { if (window.kdOpenMap) window.kdOpenMap(); } catch (e) {}
+    if (typeof window.kdFocusStore === "function") {
+      setTimeout(function () { try { window.kdFocusStore(want); } catch (e) {} }, 120);
+    }
+    return true;
+  };
+
+  /* ── 딥링크: 발매 일정 (?cal=) ── */
+  window.kdOpenSharedCal = function (key) {
+    var want = String(key || "").trim();
+    if (!want) return false;
+    try { if (window.kdCalOpen) window.kdCalOpen(); } catch (e) {}
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var it = findCal(want);
+      if (it) {
+        clearInterval(timer);
+        window.kdCalSheetOpen(it);
+        setTimeout(function () {
+          var cards = document.querySelectorAll('#kdCalList .kdc[data-cal-id]');
+          for (var i = 0; i < cards.length; i++) {
+            if (norm(cards[i].getAttribute("data-cal-id")) === norm(calKeyOf(it))) {
+              try { cards[i].scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+              cards[i].classList.add("kdc-flash");
+              (function (c) { setTimeout(function () { c.classList.remove("kdc-flash"); }, 2600); })(cards[i]);
+              break;
+            }
+          }
+        }, 260);
+        return;
+      }
+      if (tries >= 24) clearInterval(timer);
+    }, 250);
+    return true;
+  };
+
+  /* ── 버튼·카드 연결 ── */
+  function el(id) { return document.getElementById(id); }
+  try {
+    var ds = el("detailShareBtn");
+    if (ds) ds.addEventListener("click", function () { if (window.__kdDetailId) window.kdShareItem(window.__kdDetailId); });
+    var us = el("usedDetailShareBtn");
+    if (us) us.addEventListener("click", function () { window.kdShareUsed(); });
+    var cs = el("kdCalShareBtn");
+    if (cs) cs.addEventListener("click", function () { if (S.calItem) window.kdShareCal(S.calItem); });
+    var copyBtn = el("kdShareCopyBtn");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      if (!S.opts) return;
+      var o = S.opts;
+      // 링크만 복사합니다. 붙여넣으면 카톡이 링크 카드(사진·제목·한 줄)로 펼칩니다.
+      kdCopyText(String(o.url || "")).then(function () {
+        showToast("공유 링크를 복사했어요");
+        try { if (window.kdTrack) kdTrack("share_copy", { cta: "share_sheet" }); } catch (e) {}
+        window.kdShareSheetClose();
+      }).catch(function () {
+        showToast("복사에 실패했어요. 주소창의 링크를 복사해 주세요");
+      });
+    });
+  } catch (e) {}
+
+  // 발매 일정 카드: 누르면 상세 시트, 카드 안 공유 아이콘은 바로 공유
+  try {
+    var calList = el("kdCalList");
+    if (calList) calList.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var share = t.closest("[data-cal-share]");
+      if (share) {
+        e.preventDefault(); e.stopPropagation();
+        var key = share.getAttribute("data-cal-share");
+        var hit = findCal(key);
+        if (hit) window.kdShareCal(hit);
+        return;
+      }
+      if (t.closest(".kdc-thumb") || t.closest("a[href]")) return; // 사진 확대·사전예약 링크는 그대로
+      var card = t.closest("[data-cal-id]");
+      if (!card) return;
+      var item = findCal(card.getAttribute("data-cal-id"));
+      if (item) window.kdCalSheetOpen(item);
+    });
+  } catch (e) {}
+
+  /* ── 진입 부트: 공유 링크로 들어오면 그 상품·매물·매장·일정을 바로 엽니다 ── */
+  try {
+    var params = new URLSearchParams(location.search);
+    var q = String(params.get("q") || "").trim();
+    var used = String(params.get("used") || "").trim();
+    var store = String(params.get("store") || "").trim();
+    var cal = String(params.get("cal") || "").trim();
+    if (used) setTimeout(function () { window.kdOpenSharedUsed(used, params.get("kw") || ""); }, 80);
+    else if (store) setTimeout(function () { window.kdOpenSharedStore(store); }, 80);
+    else if (cal) setTimeout(function () { window.kdOpenSharedCal(cal); }, 80);
+    else if (q && window.__kdShareQ !== undefined) window.kdOpenSharedProduct(q);
+  } catch (e) {}
+
+  try { hydrateIcons(); } catch (e) {}
 })();
 </script>
 </body>

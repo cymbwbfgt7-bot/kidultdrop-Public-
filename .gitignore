@@ -18,3 +18,6 @@ seo_preview/
 
 # SEO 생성기의 이미지 생사 캐시(로컬 산출물)
 scripts/seo/thumb-cache.json
+
+# 공유·미리보기 로컬 확인 도구(배포 안 함)
+preview/
