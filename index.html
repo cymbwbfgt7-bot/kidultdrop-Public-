@@ -7055,6 +7055,28 @@ function figureSubOwnsTitleWords() {
 }
 function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
+  // ── 전수 오탐 감사(2026-12-08): 낱말 일부만 겹친 잠화·가전·게임 소프트를 각 탭에서 걸러 냅니다.
+  const tt = String(it.title || "");
+  if (cat === "card" && (sub === "탑로더" || sub === "콜렉트북" || sub === "슬리브" || sub === "슬리브·용품")) {
+    if (!CARD_ACC_OK_RE.test(tt)) return false;
+    if (/자급제|갤럭시|아이폰|휴대폰|스마트폰|노트북|태블릿|모니터|이어폰|스마트워치/i.test(tt)) return false;
+  }
+  if (cat === "card" && sub === "스포츠카드") {
+    if (SPORT_CARD_NOISE_RE.test(tt)) return false;
+    if (!/카드|파니니|panini|topps|톱스|트레이딩/i.test(tt)) return false;
+    if (/FC\s*\d|킥오프|닌텐도|플스|PS[45]|\bEA\b|KONAMI|게임\s*타이틀|온라인\s*게임/i.test(tt)) return false;
+  }
+  if (cat === "game") {
+    if (sub === "스팀덱/UMPC") {
+      if (!/스팀\s*데크|steam\s*deck|umpc|rog\s*ally|리전\s*고|onexplayer|gpd\s*win|아야\s*네오/i.test(tt)) return false;
+      if (/독\b|도킹|허브|케이스|그립|스탠드|거치/i.test(tt) && !/스팀\s*데크\s*(?:oled|본체)|umpc\s*본체/i.test(tt)) return false;
+    }
+    if (sub === "엑스박스" && /플레이스테이션|플스|\bPS[45]\b|닌텐도|스위치/i.test(tt)) return false;
+    if (sub === "플레이스테이션" && /닌텐도|스위치|\bXBOX\b|엑스박스/i.test(tt)) return false;
+    if (sub === "닌텐도 스위치" && /플레이스테이션|플스|\bPS[45]\b|\bXBOX\b|엑스박스/i.test(tt)) return false;
+  }
+  if (cat === "pc" && sub === "마우스" && /미키\s*마우스|마우스\s*(?:인형|키링|패드|커버|그립|스케이트)/i.test(tt)) return false;
+  if (/냉장고|세탁기|건조기|공기청정기|가습기|선풍기|에어컨|전기밥솥|청소기/i.test(tt) && !/데스크|모니터|피규어/i.test(sub)) return false;
   if (cat === "game" && sub3 && sub3 !== "전체") {
     const t3 = String(it.title || "");
     // 소프트 탭: 기기·주변기기는 무조건 제외하고 실물 게임만 남깁니다.
@@ -7150,8 +7172,24 @@ const FIGURE_MATCH3 = {
   "국산 밀리터리": /아카데미|KF-?21|F-?35|F-?15|M1A1|에이브람스|포니\s*2|아반라/i
 };
 
+// 2026-12-08 전수 오탐 감사: '블리치' 헤어제품·'하이큐' 도로안전용품·'아냐' 부츠처럼
+// 낱말 일부만 겹치는 잡화가 피규어 탭에 올라왔습니다. 피규어 탭은 '피규어/프라모델 신호'가 있는 상품만 보여 줍니다.
+const FIGURE_PRODUCT_RE = /피규어|피겨|프라모델|프라\b|건프라|건담|넨도로이드|넨도|figma|figuarts|피겨아츠|룩업|look\s*up|큐포스켓|q\s*posket|스케일|1\s*\/\s*\d{2,3}|조립|모형|미니어처|다이캐스트|토미카|가샤|캡슐|봉제|인형|마스코트|키링|플러시|누이|아크릴\s*스탠드|텐토|소프비|이치방쿠지|제일복권|쿠지|반프레스토|메가하우스|코토부키야|반다이|굿스마일|타카라토미|해즈브로|비스트킹덤|핫토이|블라이스|오시웍스|피코도|palverse|아도케네트|adokenette/i;
+const GAME_SOFT_NOISE_RE = /한글판|정식\s*발매|게임\s*소프트|얼티밋\s*에디션|디럭스\s*에디션|스탠다드\s*에디션|시즌\s*패스/i;
+function isFigureProductTitle(title, sub) {
+  const t = String(title || "");
+  if (sub === "아크릴 진열장" || sub === "장식장·케이스") {
+    if (!/아크릴|쇼케이스|진열장|장식장|피규어\s*장|레고\s*장|디스플레이\s*박스|계단형/i.test(t)) return false;
+    return !/벽난로|거실장|주방|수납장|책장|옷장|와인장|수석장|신발장|냉장고|화장대|사무용|서랍/i.test(t);
+  }
+  if (!FIGURE_PRODUCT_RE.test(t)) return false;
+  if (GAME_SOFT_NOISE_RE.test(t) && !/피규어|프라모델|건프라|넨도로이드/i.test(t)) return false;
+  return true;
+}
+
 function matchFigureSub(title, sub, sub3, itemSub) {
   const t = String(title || "");
+  if (!isFigureProductTitle(t, sub)) return false;
   if (sub === "전체") return FIGURE_BASE_RE.test(t);
   if (sub3 && sub3 !== "전체") {
     const re3 = FIGURE_MATCH3[sub3];
