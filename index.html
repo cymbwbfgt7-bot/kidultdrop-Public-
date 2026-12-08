@@ -7010,8 +7010,8 @@ function popRank(it) {
   if (!it || typeof it !== "object") return popRankCalc(it);
   let sig;
   try {
-    sig = (Number(it.now) || 0) + "|" + (Number(it.orig) || 0) + "|" + String(it.title || "").length + "|" +
-      (Array.isArray(it.malls) ? it.malls.length : 0) + "|" + String(it.tag || "").length + "|" +
+    sig = (Number(it.now) || 0) + "|" + (Number(it.orig) || 0) + "|" + (Number(it.refMedian) || 0) + "|" + String(it.title || "").length + "|" +
+      (Array.isArray(it.malls) ? it.malls.length + ":" + (Number(it.malls[0] && it.malls[0].price) || 0) : 0) + "|" + String(it.tag || "").length + "|" +
       (it.hot ? 1 : 0) + "|" + String(it.cat || "") + "|" + (FEMALE_MODE ? 1 : 0) + "|" +
       String(it.summary || "").length + "|" + (it._jitter === undefined ? 0 : 1);
   } catch (eSig) { return popRankCalc(it); }
