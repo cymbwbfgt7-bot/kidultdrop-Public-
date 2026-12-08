@@ -8228,7 +8228,17 @@ function kdHotThumbFail(img) {
 }
 function makeThumb(it, sm = false) {
   if (it.thumbUrl) {
-    return `<div class="thumb ${sm ? 'sm' : ''}"><img src="${esc(it.thumbUrl)}" alt="${esc(it.title)}" data-pid="${esc(it.id)}" loading="lazy" decoding="async" onerror="kdHotThumbFail(this)" /></div>`;
+    // referrerpolicy 누락 시 일부 몰 CDN이 빈 응답(하얀 박스)을 돌려줍니다 — 2026-12-09
+    // 썸네일이 404면 판매처 사진(data-alt)으로 한 번 바꿔 달고, 그것도 실패하면 카드를 빼고 다음 후보로 채웁니다.
+    let altThumb = "";
+    try {
+      const malls = Array.isArray(it.malls) ? it.malls : [];
+      for (const m of malls) {
+        const u = String((m && (m.thumb || m.img)) || "");
+        if (/^https?:/i.test(u) && u !== it.thumbUrl) { altThumb = u; break; }
+      }
+    } catch (eAlt) {}
+    return `<div class="thumb ${sm ? 'sm' : ''}"><img src="${esc(it.thumbUrl)}" alt="${esc(it.title)}" data-pid="${esc(it.id)}"${altThumb ? ` data-alt="${esc(altThumb)}"` : ""} loading="${sm ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" ${sm ? 'width="44" height="44"' : ""} onerror="kdHotThumbFail(this)" /></div>`;
   }
   return `
     <div class="thumb ${sm ? 'sm' : ''}">
@@ -20402,12 +20412,16 @@ window.openLegalModal = function(kind) {
     var n = Math.max(1, Number(limit) || 5);
     var pool = catPool();
     if (!pool.length) return [];
-    var scored = pool.map(function (it) {
+    var scored = pool.filter(function (it) { return !KD_BAD_HOT.has(String(it.id)); }).map(function (it) {
       var pct = 0;
       try { pct = discountInfo(it).pct || 0; } catch (e) {}
       var s = Math.min(pct, 60) * 1.5;
       try { s += priceBandBonus(Number(it.now) || 0) || 0; } catch (e) {}
       if (it.hot) s += 6;
+      // 여성 모드 카드 탭은 포토카드·탑로더·콜렉트북·슬리브 같은 실사용 용품을 먼저 보여 줍니다.
+      try {
+        if (FEMALE_MODE && activeCat === "card" && /포토카드|탑로더|탑\s*로더|콜렉트북|콜렉트\s*북|슬리브|파샤코레|포카|바인더|덱\s*케이스/i.test(String(it.title || ""))) s += 24;
+      } catch (eFem) {}
       return { it: it, s: s };
     }).sort(function (a, b) { return b.s - a.s; });
     var out = [];
@@ -20419,7 +20433,7 @@ window.openLegalModal = function(kind) {
     try { pct = discountInfo(it).pct || 0; } catch (e) {}
     var buy = {};
     try { buy = dropBuyTarget(it) || {}; } catch (e) { buy = {}; }
-    var mall = buy.naver ? "네이버" : (buy.mall || "최저가");
+    var mall = buy.naver ? "네이버" : (buy.mall || itemMallName(it) || "최저가");
     var hasGo = /^https?:/i.test(String(buy.url || ""));
     var thumb = "";
     try { thumb = makeThumb(it, true); } catch (e) { thumb = ""; }
