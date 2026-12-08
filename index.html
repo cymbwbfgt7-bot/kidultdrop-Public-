@@ -7070,8 +7070,11 @@ const NON_FIGURE_OBJECT_RE = /도로|유도봉|반사경|전선|차량\s*용|안
 function isFigureProductTitle(title, sub) {
   const t = String(title || "");
   if (sub === "아크릴 진열장" || sub === "장식장·케이스") {
-    if (!/아크릴|쇼케이스|진열장|피규어\s*장|레고\s*장|디스플레이\s*박스|계단형/i.test(t)) return false;
-    return !/벽난로|거실장|주방|수납장|책장|옷장|와인장|수석장|신발장|냉장고|화장대|사무용|서랍/i.test(t);
+    if (!/아크릴|쇼케이스|진열장|피규어\s*장(?![가-힣])|레고\s*장(?![가-힣])|디스플레이\s*박스|계단형/i.test(t)) return false;
+    if (/벽난로|거실장|주방|수납장|책장|옷장|와인장|수석장|신발장|냉장고|화장대|사무용|서랍/i.test(t)) return false;
+    // 진열장이 아니라 '진열장에 넣을 피규어'인 상품(예: 쇼케이스 시리즈 피규어)은 뺍니다.
+    if (/피규어\s*$|피규어\s+[A-Z]\d|피규어\s*\(/.test(t) && !/진열장|장식장|아크릴\s*케이스/i.test(t)) return false;
+    return true;
   }
   if (NON_FIGURE_OBJECT_RE.test(t) && !/피규어|프라모델|건프라|넨도로이드|룩업|figuarts/i.test(t)) return false;
   if (!FIGURE_PRODUCT_RE.test(t)) return false;
