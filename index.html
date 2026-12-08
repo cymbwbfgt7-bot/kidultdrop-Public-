@@ -6277,7 +6277,7 @@ const HOT_KEYWORDS = [
 ];
 const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이블|파우치|스트랩|키캡|니퍼|도색|사포|접착제|먼지|리필|커버|클리너|마우스패드|장패드|소모품|교체용/i;
 // 남성 키덜트 취향이 아닌 아이돌·저연령 팬덤 굿즈는 인기순에서 강하게 후순위로 보냅니다.
-const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀|미니특공대|제트캅|터닝메카드|헬로카봇|또봇|옥토넛|타요/i;
+const FANDOM_DOWN_RE = /BTS|방탄|타이니탄|티니탄|아이돌|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|레고\s*[®™]?\s*프렌즈|lego\s*[®™]?\s*friends|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀|미니특공대|제트캅|터닝메카드|헬로카봇|또봇|옥토넛|타요/i;
 const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니케|봇치|귀멸|주술회전|진격의\s*거인|메탈\s*빌드|메탈빌드|핫토이|레고\s*스타워즈|RTX|올레드|스위치\s*2/i;
 // ── 여성 키덜트 모드(Beta) ─────────────────────────────────────
 // 기본은 지금의 남성 취향 큐레이션입니다. 베타에서만 토글이 생기고,
@@ -6594,7 +6594,7 @@ function homeRestSeeds() { return FEMALE_MODE ? FEMALE_REST_SEEDS : REST_SEEDS; 
 // 스포츠카드(수집 수요가 좁은 Panini·Topps·NBA/NFL 등) — 기본 홈 피드에서 뒤로 보냅니다.
 const KD_SPORTS_CARD_RE = /panini|파니니|topps|탑스|upper\s*deck|어퍼덱|nba|nfl|mlb|nhl|hoops|prizm|mosaic|optic|select\s*box|sports\s*card|스포츠\s*카드|야구\s*카드|농구\s*카드|축구\s*카드|KBO\s*카드|K리그\s*카드/i;
 
-const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀|미니특공대|제트캅|터닝메카드|헬로카봇|또봇|옥토넛|타요/i;
+const FANDOM_BLOCK_RE = /BTS|방탄|타이니탄|티니탄|티니핑|하츄핑|산리오|카카오프렌즈|라인프렌즈|레고\s*[®™]?\s*프렌즈|lego\s*[®™]?\s*friends|뽀로로|핑크퐁|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|잔망루피|벨리곰|춘식이|망그러진곰|최고심|몰랑|브레드이발소|치이카와|먼작귀|미니특공대|제트캅|터닝메카드|헬로카봇|또봇|옥토넛|타요/i;
 
 // 실제 상품 사진이 있는지 — 사진 없는 상품은 첫 화면에서 빈 사이트처럼 보이므로 후순위로 보냅니다.
 // (_noimg: 사진 URL은 있지만 실제 로딩에 실패한 상품. kdImgFail 이 표시합니다.)
@@ -7594,6 +7594,74 @@ function ensureGroupSpread(arr, win) {
   return arr;
 }
 
+// ── 대분류 '전체' 소분류 분산 (2026-12-09 사용자 지시) ──────────────────
+// 예전에는 컴퓨터>전체 상단이 RTX 그래픽카드로, 데스크테리어>전체 상단이 모니터암으로
+// 20칸을 도배했습니다. 소분류마다 목표 비중(w)을 정해 두고 라운드로빈으로 채워
+// 모니터·키보드·마우스 / 조명·매트·진열장이 함께 보이게 합니다.
+const CAT_DIVERSE_GROUPS = {
+  pc: [
+    { key: "그래픽카드", w: 3, re: /그래픽카드|지포스|geforce|라데온|radeon|\brtx\b|\bgtx\b/i },
+    { key: "모니터", w: 3, re: /모니터|울트라기어|ultragear|오디세이|odyssey|알파스캔|크로스오버|crossover|벤큐|benq|\d{2,3}\s*hz/i },
+    { key: "키보드", w: 2, re: /키보드|기계식|자석축|래피드\s*트리거|키캡|적축|청축|갈축|핫스왑|텐키리스|aula|독거미/i },
+    { key: "마우스", w: 2, re: /마우스/i },
+    { key: "헤드셋", w: 1, re: /헤드셋|헤드폰|이어폰/i },
+    { key: "부품", w: 2, re: /\bcpu\b|라이젠|ryzen|인텔|코어\s*i[3579]|메인보드|ddr[45]|\bssd\b|nvme|파워\s*서플라이|\bpsu\b|쿨러|수랭|케이스/i },
+    { key: "노트북", w: 1, re: /노트북|그램|\bgram\b/i }
+  ],
+  decor: [
+    { key: "모니터암", w: 3, re: /모니터암|모니터\s*암|모니터\s*(거치대|받침|스탠드)|듀얼\s*모니터|거치대/i },
+    { key: "조명", w: 3, re: /조명|라이트\s*바|라이트바|무드등|램프|스탠드|led/i },
+    { key: "데스크매트", w: 3, re: /데스크\s*매트|장패드|데스크\s*패드|매트|패드/i },
+    { key: "진열장", w: 2, re: /아크릴\s*(진열|장|선반|케이스|쇼케이스)|진열장|장식장|선반|쇼케이스|보관함/i },
+    { key: "스피커", w: 1.5, re: /스피커|사운드바|오디오|앰프/i }
+  ]
+};
+function kdDiverseTopBySub(list, cat, span) {
+  const groups = CAT_DIVERSE_GROUPS[cat];
+  if (!groups || !Array.isArray(list) || list.length < 8) return list;
+  const spanN = Math.min(Math.max(8, Number(span) || 20), list.length);
+  // 그래픽카드만 20~30개가 인기순 상단을 차지하면 앞 20칸 안에서는 섞을 재료가 없습니다.
+  // 그래서 후보 풀을 넉넉히(최대 200칸) 보고, 그 안에서 소분류 비율대로 골라 올립니다.
+  // 후보 풀에서 밀린 상품은 원래 인기순 그대로 뒤에 붙으므로 상품이 사라지지는 않습니다.
+  const poolN = Math.min(list.length, Math.max(spanN * 6, 200));
+  const pool = list.slice(0, poolN);
+  const tail = list.slice(poolN);
+  const buckets = new Map();
+  groups.forEach(g => buckets.set(g.key, []));
+  const etc = [];
+  for (const it of pool) {
+    const t = String((it && it.title) || "");
+    const g = groups.find(gr => gr.re.test(t));
+    if (g) buckets.get(g.key).push(it);
+    else etc.push(it);
+  }
+  // 한 품목만 남을 만큼 카탈로그가 좁으면 섞지 않습니다.
+  let kinds = 0;
+  buckets.forEach(b => { if (b.length) kinds += 1; });
+  if (kinds < 2) return list;
+  const picked = new Set();
+  const out = [];
+  const used = new Map();
+  while (out.length < spanN) {
+    let best = null, bestScore = Infinity;
+    for (const g of groups) {
+      const b = buckets.get(g.key);
+      if (!b || !b.length) continue;
+      const sc = (used.get(g.key) || 0) / g.w;
+      if (sc < bestScore - 1e-9) { bestScore = sc; best = g; }
+    }
+    if (!best) break;
+    const it = buckets.get(best.key).shift();
+    out.push(it);
+    picked.add(it);
+    used.set(best.key, (used.get(best.key) || 0) + 1);
+  }
+  // 분류 안 된 상품·남은 풀은 원래 인기순 그대로 뒤에 붙입니다(상품을 잃지 않게).
+  for (const it of etc) if (!picked.has(it) && out.length < spanN) { out.push(it); picked.add(it); }
+  for (const it of pool) if (!picked.has(it)) out.push(it);
+  return out.concat(tail);
+}
+
 // 여러 판매처 가격의 중앙값을 기준가로 삼아 단종·품절 웃돈 호가를 제거합니다.
 function medianOf(arr) {
   if (!arr.length) return 0;
@@ -7829,6 +7897,8 @@ function isJunkAccessory(it, opts) {
   const cat = String(it.cat || "live");
   // '아크릴 진열장' 탭에서는 케이스·보관함·거치대가 곧 상품입니다(8천~3만원대 진열장이 이 카테고리 1위).
   if (activeCat === "figure" && (activeSub === "아크릴 진열장" || activeSub === "장식장·케이스")) return false;
+  // 데스크테리어 탭도 '모니터암·거치대·아크릴 진열장·데스크매트'처럼 부속품 단어가 곧 상품입니다.
+  if (activeCat === "decor") return false;
   const accessoryCat = cat === "live" || cat === "pc" || cat === "tablet" || cat === "tv" || cat === "figure" || cat === "game";
   if (!accessoryCat) return false;
   const hitWord = ACCESSORY_WORDS.some(w => title.includes(w));
@@ -12475,6 +12545,13 @@ function render() {
       combined = head.concat(tail);
     }
   } catch (eOrd) {}
+  // 대분류 '전체' 상단은 소분류를 라운드로빈으로 섞습니다(그래픽카드·모니터암 도배 방지 — 2026-12-09).
+  // 스크롤을 내린 뒤에 순서를 바꾸면 카드가 튀므로 맨 위에 있을 때만 적용합니다.
+  if (!q && (!activeSub || activeSub === "전체") && (!activeSub3 || activeSub3 === "전체") &&
+      CAT_DIVERSE_GROUPS[activeCat] && combined.length > 8 &&
+      (sortMode === "default" || sortMode === "pop") && (window.scrollY || 0) < 120) {
+    try { combined = kdDiverseTopBySub(combined, activeCat, Math.max(12, displayLimit || 20)); } catch (eDiv) {}
+  }
   filtered = combined;
   // 만화책 탭: 같은 작품(예: 귀멸의 칼날) 세트가 첫 화면을 독점하지 않게
   // 작품당 최대 3개만 앞에 두고 나머지는 뒤로 보냅니다(목록이 40개 이상일 때만).
@@ -14311,9 +14388,11 @@ function runDropSearch(q) {
   if (closeBtn) closeBtn.addEventListener("click", () => { closeSearchDrop(); el.blur(); });
 })();
 
+// 대분류 '전체'는 아래 CAT_MULTI로 여러 품목을 함께 조회합니다. 여기 값은 단일 조회가
+// 필요한 예외 경로에서만 쓰는 대표 검색어입니다(2026-12-09: pc 대표어를 그래픽카드 → 모니터로).
 const CAT_QUERY_BASE = {
   lego: "레고",
-  pc: "그래픽카드",
+  pc: "모니터",
   tablet: "태블릿PC",
   tv: "4K 스마트 TV",
   game: "닌텐도 스위치 PS5",
@@ -14534,14 +14613,16 @@ function isApparelNoise(title) {
 }
 // 대분류 '전체' 탭은 여러 키워드를 섞어 보여 준다.
 const CAT_MULTI = {
-  pc: ["그래픽카드", "모니터", "CPU"],
+  // 컴퓨터>전체: 그래픽카드만 도배되지 않게 모니터·키보드·마우스·헤드셋·부품을 함께 조회합니다.
+  pc: ["그래픽카드", "모니터", "기계식 키보드", "게이밍 마우스", "게이밍 헤드셋", "SSD", "CPU"],
   tablet: ["태블릿PC", "아이패드"],
   tv: ["4K TV", "올레드 TV"],
   game: ["닌텐도 스위치", "PS5", "엑스박스"],
   figure: ["피규어", "건담 프라모델", "마블 피규어", "조이드"],
   lego: ["레고 스타워즈", "레고 테크닉", "레고 닌자고", "레고 마인크래프트"],
   card: ["포켓몬 카드", "유희왕 카드", "원피스 카드게임", "파니니 카드"],
-  decor: ["모니터암", "데스크 조명", "데스크매트"],
+  // 데스크테리어>전체: 모니터암만 뜨지 않게 조명·매트·진열장·스피커를 함께 조회합니다.
+  decor: ["모니터암", "데스크 조명", "데스크매트", "아크릴 진열장", "데스크 스피커"],
   gacha: ["가챠", "캡슐토이", "이치방쿠지", "랜덤피규어"],
   doll: ["젤리캣", "실바니안", "봉제인형", "치이카와 인형"],
   book: ["원피스 만화책", "귀멸의 칼날 만화책", "주술회전 만화책", "슬램덩크 만화책", "드래곤볼 만화책", "나루토 만화책", "진격의 거인 만화책", "체인소맨 만화책", "코믹스 만화책"]
@@ -14786,13 +14867,13 @@ async function kdSearchJsonInner(q, page, cat, tryN, low) {
 // 대분류를 열면 그 대분류의 **모든 소분류**를 백그라운드에서 순차로 미리 데워 둡니다(클릭 시 즉시 표시).
 // 예전에는 상위 2~3개만 데워서 나머지 소분류를 누르면 빈 화면이 길게 남았습니다.
 const PREFETCH_TOP_SUBS = {
-  pc: ["그래픽카드", "모니터"],
+  pc: ["모니터", "키보드", "자석축 키보드", "마우스", "그래픽카드"],
   tablet: ["아이패드 프로/에어", "갤럭시 탭"],
   tv: ["OLED TV", "4K 가성비 TV"],
   game: ["닌텐도 스위치", "플레이스테이션"],
   figure: ["애니", "미소녀", "조이드"],
   card: ["포켓몬", "유희왕", "슬리브·용품"],
-  decor: ["모니터암·거치대", "데스크 조명"],
+  decor: ["데스크 조명", "데스크매트·정리", "스피커·오디오", "모니터암·거치대"],
   gacha: ["캡슐토이", "이치방쿠지"],
   doll: ["젤리캣", "산리오"],
   book: ["원피스", "주술회전"]
@@ -19396,7 +19477,9 @@ window.openLegalModal = function(kind) {
   var GAL_CATS = [
     ["lego", "레고"], ["figure", "피규어"], ["plamo", "프라모델"], ["gacha", "가챠"], ["card", "카드"],
     ["doll", "인형/봉제"], ["goods", "키링/굿즈"], ["sylvanian", "실바니안"], ["game", "게임"],
-    ["decor", "데스크테리어"], ["pc", "컴퓨터"]
+    ["decor", "데스크테리어"], ["pc", "컴퓨터"],
+    // 사이트에서 실제로 파는 대분류를 빠짐없이 넣습니다(2026-12-09 사용자 지시).
+    ["tablet", "태블릿"], ["tv", "TV"], ["book", "만화책"], ["sanrio", "산리오"], ["chiikawa", "치이카와"]
   ];
   var GAL_CAT_LABEL = (function () {
     var m = {};
