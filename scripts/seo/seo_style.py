@@ -268,4 +268,16 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
   .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 """

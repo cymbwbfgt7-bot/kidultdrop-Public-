@@ -280,6 +280,18 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
   .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"실전 꿀팁","item":"https://kidultdrop.com/theme/"},{"@type":"ListItem","position":3,"name":"배송비 포함 레고"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"배송비 때문에 순위가 바뀌는 경우가 있나요?","acceptedAnswer":{"@type":"Answer","text":"비교한 레고 10종 중 2종에서 상품가 1위와 배송비 포함 1위가 갈렸고, 가장 큰 차이는 3,490원입니다. 레고는 무료배송 판매처가 많아 차이가 크지 않지만, 배송비 3,000~3,500원이 붙는 판매처가 상품가만 10~30원 싸면 총액에서는 밀립니다."}},{"@type":"Question","name":"무료배송이면 무조건 싼가요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 무료배송이라도 상품가가 높으면 총액이 더 비쌀 수 있습니다. 이 페이지는 상품가+배송비 총액으로 다시 계산했습니다."}},{"@type":"Question","name":"쿠폰·카드 할인도 반영되나요?","acceptedAnswer":{"@type":"Answer","text":"반영되지 않습니다. 판매처 쿠폰·카드 즉시할인은 결제 단계에서 달라지므로, 총액 차이가 작을 때는 쿠폰 조건을 함께 보세요."}}]}</script>

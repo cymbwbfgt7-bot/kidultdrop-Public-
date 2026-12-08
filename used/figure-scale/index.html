@@ -280,6 +280,18 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
   .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"중고 3사 시세","item":"https://kidultdrop.com/used/"},{"@type":"ListItem","position":3,"name":"스케일 피규어","item":"https://kidultdrop.com/used/figure-scale/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"스케일 피규어 중고 매물","numberOfItems":24,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Product","name":"[미개봉/최저가] 반다이 나의 히어로 아카데미아 츠유 아스이 피규어","offers":{"@type":"Offer","price":13000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":2,"item":{"@type":"Product","name":"포켓몬스터 피규어 판매합니다.","offers":{"@type":"Offer","price":40000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":3,"item":{"@type":"Product","name":"포켓몬 스케일월드 신오지방 3","offers":{"@type":"Offer","price":47000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":4,"item":{"@type":"Product","name":"역시 내 청춘 러브코메디는 잘못됐다 피규어","offers":{"@type":"Offer","price":48000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":5,"item":{"@type":"Product","name":"X-brand 사토미야 시코 피규어 1/6 스케일","offers":{"@type":"Offer","price":60000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":6,"item":{"@type":"Product","name":"블리치 Stirring Souls 볼륨4","offers":{"@type":"Offer","price":60000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":7,"item":{"@type":"Product","name":"제일복권 피규어 드래곤볼 귀멸의칼날","offers":{"@type":"Offer","price":100000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":8,"item":{"@type":"Product","name":"(미개봉) 클레임 시간의 토끼 YUKI 1/7 스케일 미소녀 피규어","offers":{"@type":"Offer","price":110000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":9,"item":{"@type":"Product","name":"아마쿠니 칸코레 카시마 크리스마스ver. 1/7 스케일 피규어","offers":{"@type":"Offer","price":110000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":10,"item":{"@type":"Product","name":"제일복권 하이큐 최강의 도전자","offers":{"@type":"Offer","price":120000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}}]}</script>

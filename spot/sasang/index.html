@@ -280,6 +280,18 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
   .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"동네별 성지","item":"https://kidultdrop.com/spot/"},{"@type":"ListItem","position":3,"name":"부산 사상","item":"https://kidultdrop.com/spot/sasang/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"부산 사상 가챠·피규어 오프라인 매장","numberOfItems":5,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Store","name":"고나토이즈","address":{"@type":"PostalAddress","streetAddress":"부산 사상구 감전천로","addressCountry":"KR"},"telephone":"051-314-8810","geo":{"@type":"GeoCoordinates","latitude":35.137948,"longitude":128.973107}}},{"@type":"ListItem","position":2,"item":{"@type":"Store","name":"프로포즈완구","address":{"@type":"PostalAddress","streetAddress":"부산 사상구 가야대로103번길","addressCountry":"KR"},"telephone":"051-328-0725","geo":{"@type":"GeoCoordinates","latitude":35.153473,"longitude":128.985116}}},{"@type":"ListItem","position":3,"item":{"@type":"Store","name":"하늘완구","address":{"@type":"PostalAddress","streetAddress":"부산 사상구 백양대로","addressCountry":"KR"},"telephone":"051-302-8270","geo":{"@type":"GeoCoordinates","latitude":35.168728,"longitude":128.988297}}},{"@type":"ListItem","position":4,"item":{"@type":"Store","name":"포카드 사상점","address":{"@type":"PostalAddress","streetAddress":"부산 사상구 광장로81번길","addressCountry":"KR"},"geo":{"@type":"GeoCoordinates","latitude":35.163589,"longitude":128.984691}}},{"@type":"ListItem","position":5,"item":{"@type":"Store","name":"깨비게임","address":{"@type":"PostalAddress","streetAddress":"부산 사상구 광장로13번길","addressCountry":"KR"},"telephone":"051-319-5550","geo":{"@type":"GeoCoordinates","latitude":35.164362,"longitude":128.978022}}}]}</script>
@@ -305,27 +317,27 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_26dd8104e0">고나토이즈<span class="badge figure">피규어</span></a><span class="rate">★ 4.3</span></div>
 <div class="shop-meta"><span class="kind">완구 전문매장</span> · 매일 10:00~20:30</div>
 <div class="shop-addr">부산 사상구 감전천로</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B3%A0%EB%82%98%ED%86%A0%EC%9D%B4%EC%A6%88%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%90%EC%A0%84%EC%B2%9C%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B3%A0%EB%82%98%ED%86%A0%EC%9D%B4%EC%A6%88%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%90%EC%A0%84%EC%B2%9C%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513148810">전화 051-314-8810</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B3%A0%EB%82%98%ED%86%A0%EC%9D%B4%EC%A6%88%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%90%EC%A0%84%EC%B2%9C%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B3%A0%EB%82%98%ED%86%A0%EC%9D%B4%EC%A6%88%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%90%EC%A0%84%EC%B2%9C%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513148810">전화 051-314-8810</a><a href="/spot/kd_26dd8104e0/">매장 정보</a></div>
 </li><li class="shop" data-cat="figure">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_1d6dcb8c82">프로포즈완구<span class="badge figure">피규어</span></a><span class="rate">★ 4.1</span></div>
 <div class="shop-meta"><span class="kind">완구 전문매장</span> · 매일 09:00~20:30</div>
 <div class="shop-addr">부산 사상구 가야대로103번길</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%94%84%EB%A1%9C%ED%8F%AC%EC%A6%88%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%80%EC%95%BC%EB%8C%80%EB%A1%9C103%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%94%84%EB%A1%9C%ED%8F%AC%EC%A6%88%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%80%EC%95%BC%EB%8C%80%EB%A1%9C103%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513280725">전화 051-328-0725</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%94%84%EB%A1%9C%ED%8F%AC%EC%A6%88%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%80%EC%95%BC%EB%8C%80%EB%A1%9C103%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%94%84%EB%A1%9C%ED%8F%AC%EC%A6%88%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B0%80%EC%95%BC%EB%8C%80%EB%A1%9C103%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513280725">전화 051-328-0725</a><a href="/spot/kd_1d6dcb8c82/">매장 정보</a></div>
 </li><li class="shop" data-cat="figure">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_f05b01c32b">하늘완구<span class="badge figure">피규어</span></a></div>
 <div class="shop-meta"><span class="kind">완구 전문매장</span> · 영업시간 미확인</div>
 <div class="shop-addr">부산 사상구 백양대로</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%95%98%EB%8A%98%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EB%B0%B1%EC%96%91%EB%8C%80%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EB%B0%B1%EC%96%91%EB%8C%80%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513028270">전화 051-302-8270</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%95%98%EB%8A%98%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EB%B0%B1%EC%96%91%EB%8C%80%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%95%98%EB%8A%98%EC%99%84%EA%B5%AC%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EB%B0%B1%EC%96%91%EB%8C%80%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513028270">전화 051-302-8270</a><a href="/spot/kd_f05b01c32b/">매장 정보</a></div>
 </li><li class="shop" data-cat="card">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_6dbbb2e7a3">포카드 사상점<span class="badge card">카드</span></a></div>
 <div class="shop-meta"><span class="kind">TCG·트레이딩카드</span> · 영업시간 미확인</div>
 <div class="shop-addr">부산 사상구 광장로81번길</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%8F%AC%EC%B9%B4%EB%93%9C%20%EC%82%AC%EC%83%81%EC%A0%90%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C81%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%8F%AC%EC%B9%B4%EB%93%9C%20%EC%82%AC%EC%83%81%EC%A0%90%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C81%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%8F%AC%EC%B9%B4%EB%93%9C%20%EC%82%AC%EC%83%81%EC%A0%90%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C81%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%8F%AC%EC%B9%B4%EB%93%9C%20%EC%82%AC%EC%83%81%EC%A0%90%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C81%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a><a href="/spot/kd_6dbbb2e7a3/">매장 정보</a></div>
 </li><li class="shop" data-cat="game">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_f49520ba1a">깨비게임<span class="badge game">게임</span></a></div>
 <div class="shop-meta"><span class="kind">게임·보드게임</span> · 영업시간 미확인</div>
 <div class="shop-addr">부산 사상구 광장로13번길</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B9%A8%EB%B9%84%EA%B2%8C%EC%9E%84%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C13%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B9%A8%EB%B9%84%EA%B2%8C%EC%9E%84%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C13%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513195550">전화 051-319-5550</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B9%A8%EB%B9%84%EA%B2%8C%EC%9E%84%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C13%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B9%A8%EB%B9%84%EA%B2%8C%EC%9E%84%20%EB%B6%80%EC%82%B0%20%EC%82%AC%EC%83%81%EA%B5%AC%20%EA%B4%91%EC%9E%A5%EB%A1%9C13%EB%B2%88%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0513195550">전화 051-319-5550</a><a href="/spot/kd_f49520ba1a/">매장 정보</a></div>
 </li></ul>
 <p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다.</p>
 </div>
