@@ -308,6 +308,50 @@ def all_stores_page(stores, zones):
 
 
 # ───────────────────────── 상품 허브(전체) ─────────────────────────
+def group_hubs(bulk):
+    """상품군별 허브 /p/lego/ 처럼. /deal/ 허브가 너무 길어지지 않게 나눕니다."""
+    group_en = {
+        "레고": "lego", "건프라": "gundam", "피규어": "figure", "가챠": "gacha",
+        "카드": "card", "캐릭터": "char", "게임": "game", "PC 기어": "pc", "취미": "hobby",
+    }
+    by = {}
+    for d in bulk:
+        by.setdefault(d["group"], []).append(d)
+    urls = []
+    for g, items in by.items():
+        en = group_en.get(g) or "etc"
+        url = f"/p/{en}/"
+        urls.append(url)
+        items = sorted(items, key=lambda d: -len(d["malls"]))
+        rows = "".join(
+            f'<a href="/p/{e(d["slug"])}/">'
+            + G.thumb_html(d["product"].get("thumb"), d["label"], 52)
+            + f'<span><span class="n">{e(d["label"])}</span><span class="p">{won(d["low"])}부터</span>'
+              f'<span class="c">{len(d["malls"])}곳 비교</span></span></a>'
+            for d in items)
+        title = f"{g} 최저가 비교 {len(items)}종 — 판매처별 가격 | 키덜트드롭"
+        desc = (f"{g} {len(items)}종의 판매처별 가격을 한 페이지에 모았습니다. "
+                f"배송비를 더한 최저가와 몰별 차이를 바로 볼 수 있습니다.")
+        body = f"""{G.crumb([("홈", "/"), ("인기제품 최저가", "/deal/"), (g, None)])}
+<h1>{e(g)} 최저가 비교</h1>
+<p class="lead">{len(items)}종의 판매처 가격을 배송비 포함 금액으로 줄을 세웠습니다.</p>
+<div class="stats">
+<div class="s"><div class="k">제품</div><div class="v">{len(items)}<small>종</small></div></div>
+<div class="s"><div class="k">판매처</div><div class="v">{sum(len(d['malls']) for d in items)}<small>곳</small></div></div>
+<div class="s"><div class="k">가장 싼 곳</div><div class="v">{won(min(d['low'] for d in items))}</div></div>
+</div>
+<div class="pgrid">{rows}</div>
+<p class="cap">가격은 각 제품 페이지에 적힌 확인 시각 기준입니다. 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다.</p>
+"""
+        ld = [G.breadcrumb_ld([("홈", "/"), ("인기제품 최저가", "/deal/"), (g, url)]),
+              {"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
+               "url": SITE + url, "description": desc}]
+        os.makedirs(os.path.join(OUT, "p", en), exist_ok=True)
+        open(os.path.join(OUT, "p", en, "index.html"), "w", encoding="utf-8").write(
+            G.page_shell(title, desc, SITE + url, body, jsonld=ld, tab="deal"))
+    return urls
+
+
 def deal_hub_all(curated, bulk, zones):
     url = "/deal/"
     deals = curated + bulk
@@ -330,9 +374,15 @@ def deal_hub_all(curated, bulk, zones):
             + G.thumb_html(d["product"].get("thumb"), d["label"], 52)
             + f'<span><span class="n">{e(G.short_label(d))}</span><span class="p">{won(d["low"])}부터</span>'
               f'<span class="c">{len(d["malls"])}곳 비교</span></span></a>'
-            for d in items)
+            for d in items[:12])
+        aside = f'{len(items):,}종'
+        if len(items) > 12:
+            en = {"레고": "lego", "건프라": "gundam", "피규어": "figure", "가챠": "gacha", "카드": "card",
+                  "캐릭터": "char", "게임": "game", "PC 기어": "pc", "취미": "hobby"}.get(g)
+            if en:
+                aside = f'<a href="/p/{en}/">{len(items):,}종 전체 보기</a>'
         blocks.append(f'<div class="sec" id="g-{e(g)}"><div class="sh"><h2>{e(g)}</h2>'
-                      f'<span class="aside">{len(items):,}종</span></div><div class="pgrid">{rows}</div></div>')
+                      f'<span class="aside">{aside}</span></div><div class="pgrid">{rows}</div></div>')
     body = f"""{G.crumb([("홈", "/"), ("인기제품 최저가", None)])}
 <h1>인기제품 최저가 비교</h1>
 <p class="lead">지금 실제로 많이 찾는 {len(deals):,}종을 판매처별 가격으로 비교했습니다.</p>

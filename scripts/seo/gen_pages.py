@@ -1142,10 +1142,12 @@ def main():
     B.deal_hub_all(deals, bulk, zones)
 
     n_bulk = B.render_deals(bulk, deals, zones)
+    group_urls = B.group_hubs(bulk)
     n_store = B.render_stores(stores, zones, deals + bulk)
     B.all_stores_page(stores, zones)
 
     extra_urls, extra_counts = X.render(ctx, zones, deals, stores)
+    extra_urls += [(u, 0.6, "weekly") for u in group_urls]
     n = write_sitemap(zones, deals, extra_urls, bulk, stores)
     manifest = {
         "generated_at": NOW_LABEL,
