@@ -258,6 +258,11 @@
    "area": "서울",
    "zone": "강남·역삼",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "character",
    "addr": "서울 강남구 강남대로102길 13",
    "place": "지하 1층",
@@ -12767,6 +12772,10 @@
    "area": "부산",
    "zone": "서면·부전",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "부산 부산진구 신천대로50번길 70",
    "place": "1층",
@@ -12862,6 +12871,11 @@
    "area": "부산",
    "zone": "서면·부전",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "character",
    "addr": "부산 부산진구 중앙대로 682",
    "place": "지하 1층",
@@ -12921,7 +12935,8 @@
    "cat": "gacha",
    "cats": [
     "gacha",
-    "kuji"
+    "kuji",
+    "figure"
    ],
    "genre": "gacha",
    "addr": "부산 부산진구 중앙대로 698",
