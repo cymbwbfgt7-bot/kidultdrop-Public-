@@ -20938,6 +20938,8 @@ window.openLegalModal = function(kind) {
       var emptyHtml = '<div class="kd-hot-empty">' + esc(CAT_LABEL[activeCat] || "이 카테고리") + " 핫딜은 잠시 뒤 다시 확인할게요.</div>";
       // 같은 내용으로 다시 그리지 않습니다(탭 전환 시 깜박임 방지).
       if (rail.innerHTML !== emptyHtml) rail.innerHTML = emptyHtml;
+      // 데이터가 늦게 도착했는데 목록 변동 알림을 놓쳤을 수 있으니 2초 간격으로 세 번만 다시 확인합니다.
+      retryEmptyCatDrops(activeCat, activeSub, activeSub3, 1);
       return;
     }
     var html = list.map(topCardHtml).join("");
@@ -20952,6 +20954,20 @@ window.openLegalModal = function(kind) {
       upgradeCatDropsLater(activeCat, activeSub, activeSub3);
     } catch (e) {}
   };
+  // 빈 핫딜 줄은 데이터가 늦게 도착하면 한 번 더 채워 봅니다(최대 3회, 2초 간격).
+  function retryEmptyCatDrops(cat, sub, sub3, n) {
+    if (n > 3) return;
+    setTimeout(function () {
+      try {
+        if (!catMode() || activeCat !== cat || activeSub !== sub || activeSub3 !== sub3) return;
+        var rail = document.getElementById("top3Rail");
+        if (!rail || !rail.querySelector(".kd-hot-empty")) return;
+        _catDropCache.at = 0;
+        if (catDrops(5).length) { renderCatDrops(); return; }
+        retryEmptyCatDrops(cat, sub, sub3, n + 1);
+      } catch (eRetry) {}
+    }, 2000);
+  }
   // 카테고리 목록은 몇 초에 걸쳐 도착합니다. 전환 직후 그린 카드가 빈약하면,
   // 1.2초 뒤 한 번만 다시 계산해 더 나은 상품으로 교체합니다(바뀜이 없으면 그리지 않아 깜박임 없음).
   function upgradeCatDropsLater(cat, sub, sub3) {
