@@ -1297,7 +1297,15 @@ def render(ctx, zones, deals, stores):
     _write("/cal/", cal_hub(months, series, pre))
     urls.append(("/cal/", "0.8", "daily"))
 
-    # 실전 꿀팁
+    # 실전 꿀팁 — 허브 카드 숫자는 실제 매장 데이터에서 계산(페이지 통계와 어긋나지 않게)
+    kuji_n = len([x for x in stores if "kuji" in G.cats_of(x)])
+    hongdae_n = len([x for x in stores if "kuji" in G.cats_of(x) and x["zone"] == "홍대·연남·합정"])
+    card_n = len([x for x in stores if "card" in G.cats_of(x)])
+    for t in THEMES:
+        if t["slug"] == "kuji":
+            t["d"] = f"전국 {kuji_n}곳 · 홍대 {hongdae_n}곳"
+        elif t["slug"] == "card-shops":
+            t["d"] = f"전국 {card_n}곳 · TCG 전문점"
     pages = {
         "kuji": theme_kuji(zones, stores),
         "card-shops": theme_card(zones, stores),
