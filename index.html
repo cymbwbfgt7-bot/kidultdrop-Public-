@@ -19077,6 +19077,10 @@ window.openLegalModal = function(kind) {
   }
   .kg-foot .kg-nick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kg-foot .kg-like { flex: 0 0 auto; }
+  .kg-local {
+    font-style: normal; font-size: 9px; font-weight: 700; color: var(--muted);
+    border: 1px solid var(--line, #eef0f3); border-radius: 4px; padding: 0 3px; margin-left: 2px;
+  }
 
   .kdgal-empty {
     padding: 34px 0 10px; text-align: center;
@@ -19261,6 +19265,35 @@ window.openLegalModal = function(kind) {
   }
 
   /* ────────────────────────── 목록 불러오기 ────────────────────────── */
+  // 서버 저장이 아직 연결되지 않은 동안(베타)에는 올린 글을 이 기기에 저장해 바로 보이게 합니다.
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem("kd_gal_posts");
+      var list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function saveLocal(p) {
+    try {
+      var list = loadLocal();
+      list.unshift(p);
+      localStorage.setItem("kd_gal_posts", JSON.stringify(list.slice(0, 30)));
+    } catch (e) {}
+  }
+  function mergeLocal(posts) {
+    var local = loadLocal().map(function (p) {
+      p.local = true;
+      return p;
+    });
+    var seen = {};
+    var out = [];
+    local.concat(posts || []).forEach(function (p) {
+      if (!p || !p.id || seen[p.id]) return;
+      seen[p.id] = 1;
+      out.push(p);
+    });
+    return out;
+  }
   function loadPosts() {
     KDG.loading = true;
     KDG.err = "";
@@ -19269,13 +19302,14 @@ window.openLegalModal = function(kind) {
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.ok) throw new Error("bad");
-        KDG.posts = Array.isArray(d.posts) ? d.posts : [];
+        KDG.posts = mergeLocal(Array.isArray(d.posts) ? d.posts : []);
         KDG.loading = false;
         renderFeed();
       })
       .catch(function () {
         KDG.loading = false;
-        KDG.err = "자랑 글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
+        KDG.posts = mergeLocal([]);
+        if (!KDG.posts.length) KDG.err = "자랑 글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
         renderFeed();
       });
   }
@@ -19293,7 +19327,7 @@ window.openLegalModal = function(kind) {
       (p.seed ? ' data-seed="1"' : "") + ">" + (p.seed ? '<span class="kg-seed">예시</span>' : "") + "</div>" +
       '<div class="kg-comment">' + esc(p.comment) + "</div>" +
       (tags ? '<div class="kg-tags">' + tags + "</div>" : "") +
-      '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + '</span><span class="kg-like">♡ ' + (Number(p.likes) || 0) + "</span></div>" +
+      '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + (p.local ? ' <i class="kg-local">이 기기</i>' : "") + '</span><span class="kg-like">♡ ' + (Number(p.likes) || 0) + "</span></div>" +
       "</button>"
     );
   }
@@ -19566,14 +19600,32 @@ window.openLegalModal = function(kind) {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ nick: nick, comment: comment, photo: KDG.photo, tags: KDG.tags, cat: (KDG.tags[0] && KDG.tags[0].cat) || "" })
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function (x) {
-        if (!x.ok || !x.d || !x.d.ok) throw new Error((x.d && x.d.error) || "저장하지 못했어요");
-        var p = x.d.post;
-        KDG.posts.unshift(p);
-        KDG.cat = "all";
-        toast("장식장을 올렸어요");
-        openDetailView(p);
+        if (x.ok && x.d && x.d.ok && x.d.post) {
+          var p = x.d.post;
+          KDG.posts.unshift(p);
+          KDG.cat = "all";
+          toast("장식장을 올렸어요");
+          openDetailView(p);
+          return;
+        }
+        // 서버 저장소가 아직 연결되지 않은 베타에서는 이 기기에 저장해 바로 보여 줍니다.
+        if (x.status === 503 || /저장소/.test((x.d && x.d.error) || "")) {
+          var mine = {
+            id: "local" + Date.now().toString(36),
+            nick: nick, comment: comment, cat: (KDG.tags[0] && KDG.tags[0].cat) || "",
+            tags: KDG.tags, photo: KDG.photo, likes: 0, seed: false,
+            local: true, created_at: new Date().toISOString()
+          };
+          saveLocal(mine);
+          KDG.posts.unshift(mine);
+          KDG.cat = "all";
+          toast("이 기기에 저장했어요 (베타)");
+          openDetailView(mine);
+          return;
+        }
+        throw new Error((x.d && x.d.error) || "저장하지 못했어요");
       })
       .catch(function (e) {
         if (btn) { btn.disabled = false; btn.textContent = "올리기"; }
