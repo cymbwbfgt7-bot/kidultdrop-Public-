@@ -5459,10 +5459,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <button class="chip" data-cat="lego">레고</button>
         <button class="chip" data-cat="figure">피규어</button>
         <button class="chip" data-cat="card">카드</button>
-        <button class="chip" data-cat="pc">컴퓨터</button>
-        <button class="chip" data-cat="tablet">태블릿</button>
+        <button class="chip" data-cat="pc">전자·PC</button>
         <button class="chip" data-cat="decor">데스크테리어</button>
-        <button class="chip" data-cat="tv">TV</button>
         <button class="chip" data-cat="game">게임</button>
         <button class="chip" data-cat="book">만화책</button>
       </div>
@@ -5796,8 +5794,9 @@ const SUBCATS = {
     "스피드 챔피언", "닌자고", "해리포터", "반지의 제왕", "포켓몬", "원피스", "아트",
     "마블", "DC/배트맨", "슈퍼마리오", "마인크래프트", "시티", "크리에이터", "미니피규어"
   ],
+  // 2026-12-09: 상단 카테고리 바를 줄이기 위해 TV·태블릿을 '전자·PC' 안의 소분류로 묶었습니다.
   pc: [
-    "전체", "모니터", "키보드", "자석축 키보드", "마우스", "그래픽카드", "CPU", "메인보드", "램", "SSD",
+    "전체", "TV", "태블릿", "모니터", "키보드", "자석축 키보드", "마우스", "그래픽카드", "CPU", "메인보드", "램", "SSD",
     "파워", "쿨러", "케이스", "헤드셋", "노트북"
   ],
   tablet: [
@@ -5833,6 +5832,9 @@ const SUBCATS = {
 
 // 피규어 3단계: 중분류(애니/미소녀) 아래 작품별 소분류
 const SUBCATS_L3 = {
+  // 전자·PC 안으로 묶인 TV·태블릿의 3단 소분류
+  "pc|TV": ["전체", "OLED TV", "게이밍 TV", "이동식/스탠바이미", "4K 가성비 TV", "사운드바"],
+  "pc|태블릿": ["전체", "게이밍 태블릿", "아이패드 프로/에어", "아이패드 미니", "갤럭시 탭", "펜슬/액세서리"],
   "figure|애니": [
     "전체", "진격의 거인", "귀멸의 칼날", "주술회전", "원피스", "체인소맨", "나루토",
     "드래곤볼", "블리치", "나의 히어로 아카데미아", "하이큐", "스파이 패밀리",
@@ -6483,7 +6485,7 @@ const FEMALE_SUBCATS = {
   figure: ["전체", "치이카와", "실바니안", "애니캐릭터", "산리오", "가나디", "젤리캣", "팝마트", "라부부", "크라이베이비", "몬치치", "미피", "봉제인형", "키링"],
   card: ["전체", "포토카드", "탑로더", "콜렉트북", "슬리브", "파샤코레·웨하스", "포켓몬", "원피스", "산리오", "치이카와"],
   book: ["전체", "하이큐", "은혼", "주술회전", "귀멸의 칼날", "블루록", "스파이패밀리", "명탐정 코난", "최애의 아이", "나츠메 우인장"],
-  pc: ["전체", "키보드", "마우스", "노트북", "모니터", "액세서리"]
+  pc: ["전체", "TV", "태블릿", "키보드", "마우스", "노트북", "모니터", "액세서리"]
 };
 // 팝마트 지금 매출 축은 라부부가 아니라 개별 IP(스컬판다·히로노·디무·몰리)입니다 — 2026-12-08.
 const FEM_POPMART_MATCH = {
@@ -6933,6 +6935,30 @@ function isBagaziCard(it) {
   if (now >= 180000) return true;                                   // 18만 원을 넘는 카드 박스는 업자 뻥튀기
   return false;
 }
+// 2026-12-09: TV·태블릿을 '전자·PC' 한 탭으로 묶으면서, 세부 카테고리(tv/tablet)도
+// 전자·PC 목록에 포함되게 매칭합니다(상품 고유 cat은 그대로 둡니다).
+function kdInCat(it, cat) {
+  if (!it) return false;
+  if (cat === "pc") return it.cat === "pc" || it.cat === "tablet" || it.cat === "tv";
+  return it.cat === cat;
+}
+
+// 2026-12-09: 30·36팩/360장 '박스'인데 3만 5천 원 미만인 중국산 가품 의심 카드 박스.
+// 정상 박스보다 터무니없이 싸서(예: 360장 포켓몬 카드 36팩 21,150원) AD·추천에 올리지 않습니다.
+const KD_CARD_BOX_QTY_RE = /(?:30|36)\s*(?:팩|pack)|360\s*장|(?:30|36)\s*세트|박스\s*(?:30|36)\s*(?:팩|장)/i;
+function isFakeCheapCardBox(it) {
+  if (!it) return false;
+  const t = String(it.title || "");
+  if (!KD_CARD_PACK_RE.test(t)) return false;
+  if (KD_CARD_ACC_RE.test(t)) return false;
+  const now = Number(it.now) || 0, orig = Number(it.orig) || 0;
+  if (!(now > 0) || now >= 35000) return false;
+  if (KD_CARD_BOX_QTY_RE.test(t)) return true;
+  // 팩 수가 안 적혀 있어도 '박스'인 카드가 정가의 40% 미만이면 가품 의심으로 봅니다.
+  if (/박스|box/i.test(t) && orig > 0 && now < orig * 0.4) return true;
+  return false;
+}
+
 // AD에 쓰면 안 되는 값: 키링·가챠·캡슐·마스코트·스티커·낱장 단품이 10만 원을 넘는 매물
 const KD_CHEAP_GOODS_RE = /키링|키체인|키홀더|가챠|가샤|캡슐|마스코트|스티커|낱장|단품|아크릴|뱃지|캔뱃지|브로마이드|포토카드|폰케이스|케이스/i;
 function isBadAdItem(c) {
@@ -6942,6 +6968,7 @@ function isBadAdItem(c) {
   const orig = Number(c.orig) || 0;
   if (!(now > 0)) return true;
   if (isBagaziCard(c)) return true;
+  if (isFakeCheapCardBox(c)) return true;   // 가품 의심 초저가 카드 박스는 AD 금지
   if (KD_CHEAP_GOODS_RE.test(t) && now >= 100000) return true;
   if (/카드/i.test(t) && now >= 180000) return true;
   // 부품·소모품이 터무니없이 비싼 매물(램·SSD·보조배터리 등)은 AD로 쓰지 않습니다.
@@ -6995,6 +7022,8 @@ function popRank(it) {
   if (KD_OLD_GPU_RE.test(title)) score -= 120;
   // 해외 카드 박스 바가지·정가 뻥튀기 매물은 어떤 정렬에서도 위로 오지 않게 크게 감점합니다.
   if (isBagaziCard(it)) score -= 320;
+  // 가품 의심 초저가 카드 박스도 추천·인기순 상단에서 배제합니다.
+  if (isFakeCheapCardBox(it)) score -= 300;
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   score += priceBandBonus(now);
@@ -7379,6 +7408,13 @@ const SPORT_CARD_NOISE_RE = /유니폼|저지|축구화|축구공|머플러|응�
 
 function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
+  // 전자·PC 소분류로 묶인 TV·태블릿 — 실제 상품 카테고리(tv/tablet) 기준으로 3단까지 매칭합니다.
+  if (cat === "pc" && (sub === "TV" || sub === "태블릿")) {
+    const subCat = sub === "TV" ? "tv" : "tablet";
+    if (it.cat !== subCat) return false;
+    if (!sub3 || sub3 === "전체") return true;
+    return matchesSub(it, subCat, sub3, "");
+  }
   // ── 전수 오탐 감사(2026-12-08): 낱말 일부만 겹친 잠화·가전·게임 소프트를 각 탭에서 걸러 냅니다.
   const tt = String(it.title || "");
   if (cat === "card" && (sub === "탑로더" || sub === "콜렉트북" || sub === "슬리브" || sub === "슬리브·용품")) {
@@ -8714,7 +8750,7 @@ function todayDropScore(it) {
 function pickTodayDrops(limit, list) {
   const n = Math.max(1, Number(limit) || 5);
   let src = (Array.isArray(list) && list.length ? list : ITEMS)
-    .filter(it => it && it.id && Number(it.now) > 0);
+    .filter(it => it && it.id && Number(it.now) > 0 && !isBagaziCard(it) && !isFakeCheapCardBox(it));
   // 여성 모드 핫딜: 스포츠카드·가전·남성 취향 상품은 빼고, 여성 키워드 상품을 우선 채웁니다.
   if (FEMALE_MODE) {
     const clean = src.filter(it => {
@@ -8788,7 +8824,7 @@ function renderTop3() {
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
   // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
   if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
-    rail.innerHTML = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id)).slice(0, TODAY_DROPS_LIMIT).map(ncDropCardHtml).join("");
+    rail.innerHTML = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d)).slice(0, TODAY_DROPS_LIMIT).map(ncDropCardHtml).join("");
     if (note) note.hidden = false;
     return;
   }
@@ -8834,7 +8870,7 @@ const USED_PLATFORMS = {
   joongna: { name: "중고나라", full: "중고나라", cls: "plat-joongna" },
   bunjang: { name: "번개장터", full: "번개장터", cls: "plat-bunjang" }
 };
-const CHIP_LABEL = { hot: "최저가", lego: "레고", pc: "컴퓨터", figure: "피규어", card: "카드", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임", gacha: "가챠", doll: "인형", book: "만화책" };
+const CHIP_LABEL = { hot: "최저가", lego: "레고", pc: "전자·PC", figure: "피규어", card: "카드", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임", gacha: "가챠", doll: "인형", book: "만화책" };
 const USED_CAT_TITLE_RE = {
   lego: /레고|lego/i,
   pc: /그래픽카드|지포스|rtx|라데온|gtx|cpu|라이젠|인텔|메인보드|\b램\b|ddr|ssd|nvme|파워|쿨러|컴퓨터|본체/i,
@@ -9923,6 +9959,11 @@ function usedTitleMatch(title) {
   if (activeSub && activeSub !== "전체") {
     const re = SUB_MATCH[activeCat + "|" + activeSub];
     if (re) return re.test(t);
+    // 전자·PC로 묶인 TV·태블릿 소분류는 중고 탭에서도 해당 카테고리 기준으로 거릅니다.
+    if (activeCat === "pc" && (activeSub === "TV" || activeSub === "태블릿")) {
+      const g = activeSub === "TV" ? USED_CAT_TITLE_RE.tv : USED_CAT_TITLE_RE.tablet;
+      if (g) return g.test(t);
+    }
   }
   const base = USED_CAT_TITLE_RE[activeCat];
   return base ? base.test(t) : true;
@@ -12441,12 +12482,12 @@ function render() {
     if (activeCat === "fav" && !isFaved(it.id)) return false;
     // 가격 오류·바가지: 0원 상품과 [해외] 업자 카드 박스는 목록에서 뺍니다(직접 검색은 예외).
     if (!(now > 0)) return false;
-    if (!q && isBagaziCard(it)) return false;
+    if (!q && (isBagaziCard(it) || isFakeCheapCardBox(it))) return false;
     // 구형 사무용 GPU·DDR3는 핫딜(할인율) 화면에서도 빠지게 합니다.
     if (!q && sortMode === "hot" && KD_OLD_GPU_RE.test(String(it.title || ""))) return false;
   const matchCat = searchAll ||
       activeCat === "all" ||
-      (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : activeCat === "figure" && FEMALE_MODE ? (it.cat === "figure" || it.cat === "doll") : it.cat === activeCat);
+      (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : activeCat === "figure" && FEMALE_MODE ? (it.cat === "figure" || it.cat === "doll") : kdInCat(it, activeCat));
     if (!q && !isFavView && !FEMALE_MODE && FANDOM_BLOCK_RE.test(String(it.title || ""))) return false;
     // 여성 모드: TV·PC부품·스포츠 카드·생필품 노이즈와 남성 취향 라인은 목록에서 빼고
     // 캐릭터·포켓몬·보태니컬·디즈니 쪽만 남깁니다('컴퓨터' 탭은 예외).
@@ -12484,11 +12525,11 @@ function render() {
       if (activeCat === "card" && isWaferSnackNoise(String(it.title || ""))) return false;
       const now = Number(it.now) || 0;
       if (!(now > 0)) return false;
-      if (!qRaw && isBagaziCard(it)) return false;
+      if (!qRaw && (isBagaziCard(it) || isFakeCheapCardBox(it))) return false;
       if (!qRaw && sortMode === "hot" && KD_OLD_GPU_RE.test(String(it.title || ""))) return false;
       const matchCat = searchAll ||
         activeCat === "all" ||
-        (activeCat === "hot" ? (!!it.hot || !!qRaw) : activeCat === "figure" && FEMALE_MODE ? (it.cat === "figure" || it.cat === "doll") : it.cat === activeCat);
+        (activeCat === "hot" ? (!!it.hot || !!qRaw) : activeCat === "figure" && FEMALE_MODE ? (it.cat === "figure" || it.cat === "doll") : kdInCat(it, activeCat));
       if (!matchCat) return false;
       if (!searchAll && SUBCATS[activeCat] && activeSub !== "전체" && !matchesSub(it, activeCat, activeSub, activeSub3)) return false;
       if (activeMinBudget > 0 && now < activeMinBudget) return false;
@@ -12608,7 +12649,7 @@ function render() {
         if (isJunkAccessory(x)) continue;
         if (FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
         if (activeCat === "book" && !isBookItem(x)) continue;
-        const catOk = activeCat === "figure" && FEMALE_MODE ? (x.cat === "figure" || x.cat === "doll") : x.cat === activeCat;
+        const catOk = activeCat === "figure" && FEMALE_MODE ? (x.cat === "figure" || x.cat === "doll") : kdInCat(x, activeCat);
         if (!catOk) continue;
         // 하위 탭이 있으면 그 탭에 맞는 상품만 채웁니다(엉뚱한 상품으로 채우지 않음).
         if (activeSub && activeSub !== "전체") {
@@ -14613,7 +14654,24 @@ const SUB_QUERY = {
     "자석축 키보드": ["자석축 키보드", "래피드트리거 키보드", "AULA F87", "FL-ESPORTS NX87HE", "한성 마그네톡스"],
     마우스: ["게이밍 마우스", "무선 마우스"],
     헤드셋: ["게이밍 헤드셋", "무선 헤드셋"],
-    노트북: ["게이밍 노트북", "노트북", "LG 그램"]
+    노트북: ["게이밍 노트북", "노트북", "LG 그램"],
+    // TV·태블릿은 대분류를 따로 두지 않고 전자·PC 소분류에서 3단으로 이어집니다.
+    TV: {
+      전체: ["4K TV", "올레드 TV"],
+      "OLED TV": ["LG 올레드 TV", "OLED TV"],
+      "게이밍 TV": ["게이밍 TV 144Hz", "게이밍 TV", "TV 120Hz"],
+      "이동식/스탠바이미": ["스탠바이미", "LG 스탠바이미", "이동식 TV"],
+      "4K 가성비 TV": ["4K TV", "UHD TV", "TV"],
+      사운드바: ["사운드바", "TV 사운드바"]
+    },
+    태블릿: {
+      전체: ["태블릿PC", "아이패드"],
+      "게이밍 태블릿": ["Y700", "리전 Y700", "게이밍 태블릿"],
+      "아이패드 프로/에어": ["아이패드 프로", "아이패드 에어", "아이패드 프로 11"],
+      "아이패드 미니": ["아이패드 미니", "아이패드 미니 7"],
+      "갤럭시 탭": ["갤럭시 탭", "갤럭시 탭 S10"],
+      "펜슬/액세서리": ["애플펜슬", "갤럭시 탭 펜"]
+    }
   },
   tablet: {
     "게이밍 태블릿": ["Y700", "리전 Y700", "게이밍 태블릿"],
@@ -19661,6 +19719,24 @@ window.openLegalModal = function(kind) {
     .bottom-nav .nav-btn { font-size: 8.4px; letter-spacing: -.06em; }
     .bottom-nav .nav-btn .kdgal-ic svg { width: 21px; height: 21px; }
   }
+
+  /* ==========================================================================
+     2026-12-09 · 오늘의 핫딜 카드 여백 마감 (IMG_5266 · IMG_5267)
+     - 카드 썸네일을 64px로 키워 아래 빈 공간을 없애고, 카드 패딩을 줄입니다.
+     - 핫딜 섹션 하단 여백과 카테고리 줄 상단 여백을 좁혀 '최저가' 줄이 붙게 합니다.
+     ========================================================================== */
+  .top3-sec { margin-top: 8px; margin-bottom: 8px; }
+  .top3-sec .sec-head { margin-bottom: 8px; }
+  .top3-card { padding: 7px; gap: 8px; }
+  .top3-card .thumb { width: 64px; height: 64px; border-radius: 10px; }
+  .controls { margin-top: 0; padding-top: 2px; }
+  #chips .chip { padding-top: 9px; padding-bottom: 9px; }
+  @media (max-width: 430px) {
+    .top3-sec { margin-top: 6px; margin-bottom: 7px; }
+    .top3-sec .sec-head { margin-bottom: 7px; }
+    .top3-card { padding: 7px; gap: 7px; }
+    .top3-card .thumb { width: 64px; height: 64px; }
+  }
 </style>
 
 <div id="kdGal" class="kdgal" hidden aria-hidden="true">
@@ -20798,6 +20874,7 @@ window.openLegalModal = function(kind) {
       if (!/^https?:\/\//i.test(String(it.thumbUrl || ""))) return false;
       if (!bandDealOf(it)) return false;                 // 쿠팡·네이버 제휴 상품만
       if (isBagaziCard(it)) return false;                // 해외 카드 박스 바가지 제외
+      if (isFakeCheapCardBox(it)) return false;          // 가품 의심 초저가 카드 박스 제외
       var t = String(it.title || "");
       if (KD_OLD_GPU_RE.test(t)) return false;           // 구형 사무용 GPU 제외
       if (FEMALE_MODE) {
