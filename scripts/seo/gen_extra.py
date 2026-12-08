@@ -755,18 +755,17 @@ def theme_walking(zones):
         z = zmap.get(slug)
         if not z:
             continue
-        segs, total_m = _route(z["stores"], 6)
+        segs, total_m = _spread_pick(z["stores"], 6)
         tot_all += total_m
         steps = "".join(
             f"<li>{e(a['name'])} → {e(b['name'])} <b>{e(_dist_txt(d))}</b></li>" for a, b, d in segs)
         stores = "".join(
             f'<li><a class="mall" href="{e(G.map_link(store=s["id"]))}">'
-            f'<span class="rk"></span><span class="mm"><span class="mn">{e(s["name"])}'
+            f'<span class="rk"></span><span class="mm"><span class="lt">{e(s["name"])}'
             f'{"".join(f"<span class=pf>{CAT_KO.get(c, c)}</span>" for c in G.cats_of(s))}</span>'
             f'<span class="ds">{e(G.fmt_hours(s.get("hours")))}</span></span>'
-            f'<span class="mp" style="font-size:11px">{e(s["addr"].split()[-1] if s.get("addr") else "")}</span>'
             f'<span class="go">지도</span></a></li>'
-            for s in _route_order(z["stores"], 6))
+            for s in ([segs[0][0]] + [b for _, b, _ in segs] if segs else z["stores"][:6]))
         blocks.append(f"""<div class="sec">
 <div class="sh"><h2>{e(label)} 도보 코스</h2><span class="aside">약 {total_m / 1000:.1f}km</span></div>
 <div class="prose"><p>매장 좌표로 계산한 최단 순서입니다. 실제 길·횡단보도에 따라 조금 더 걸릴 수 있습니다.</p></div>
@@ -1193,6 +1192,42 @@ def _route(stores, k=6):
     return segs, total
 
 
+def _spread_pick(stores, k=6, radius=1400):
+    """동네 중심에서 radius 안의 매장 중 서로 멀리 떨어진 k곳을 고릅니다(최대-최소 거리).
+    한 골목에 몰린 매장만 골라 '50m 코스'가 되던 문제를 막습니다."""
+    pts = [s for s in stores if s.get("lat") and s.get("lng")]
+    if not pts:
+        return []
+    cx = sum(s["lat"] for s in pts) / len(pts)
+    cy = sum(s["lng"] for s in pts) / len(pts)
+    center = min(pts, key=lambda s: (s["lat"] - cx) ** 2 + (s["lng"] - cy) ** 2)
+    near = [s for s in pts if (_haversine(center, s) or 0) <= radius] or pts
+    picked = [center]
+    names = {center["name"]}
+    while len(picked) < k and len(picked) < len(near):
+        rest = [s for s in near if s not in picked and s["name"] not in names]
+        if not rest:
+            break
+        nxt = max(rest, key=lambda s: min(_haversine(s, p) or 0 for p in picked))
+        picked.append(nxt)
+        names.add(nxt["name"])
+    # 고른 매장을 가장 가까운 순서로 잇습니다.
+    order = [picked[0]]
+    left = picked[1:]
+    while left:
+        last = order[-1]
+        nxt = min(left, key=lambda s: _haversine(last, s) or 9e9)
+        order.append(nxt)
+        left.remove(nxt)
+    segs = []
+    total = 0
+    for a, b in zip(order, order[1:]):
+        d = _haversine(a, b) or 0
+        total += d
+        segs.append((a, b, d))
+    return segs, total
+
+
 def _route_order(stores, k=6):
     segs, _ = _route(stores, k)
     if not segs:
@@ -1201,6 +1236,8 @@ def _route_order(stores, k=6):
 
 
 def _dist_txt(m):
+    if m < 40:
+        return "같은 건물"
     if m < 400:
         return "약 %d m" % (round(m / 50.0) * 50)
     return "약 %.1f km" % (m / 1000.0)
