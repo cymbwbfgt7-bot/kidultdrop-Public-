@@ -6910,10 +6910,49 @@ function priceBandBonus(now) {
 // 남성 모드 인기순 기준: 키덜트 사용자가 실제로 찾는 핵심 IP·브랜드 (없는 일반 장식 소품은 상단 배제)
 const KIDULT_CORE_IP_RE = /건담|건프라|반다이|핫토이|피그마|SHF|넨도로이드|원피스|드래곤볼|귀멸|주술회전|진격의\s*거인|나루토|블리치|체인소맨|마블|아이언맨|스파이더맨|배트맨|스타워즈|에반게리온|블루\s*아카이브|니케|원신|붕괴|레고|닌텐도|스위치|플스|ps5|포켓몬|유희왕|메탈빌드|메탈\s*빌드|초합금/i;
 
+// 게임 IP 피규어(원신·붕괴·젠레스·블루 아카이브·니케) — 핵심 IP 피규어(+26)와 별도로 +28을 주고 중복 합산은 막습니다.
+const KD_GAME_IP_RE = /원신|붕괴|스타레일|젠레스|존\s*제로|zenless|블루\s*아카이브|blue\s*archive|니케|nikke|명조|명일방주|아르케아/i;
+
+// ── 가격 오류·바가지 필터 (2026-12-09 사용자 지시) ──
+// [해외] 업자가 정가를 부풀려 '거짓 할인'으로 상단에 올리는 카드 박스와, 단품 미끼가·0원 상품을 걸러 냅니다.
+const KD_CARD_PACK_RE = /포켓몬\s*카드|포켓몬카드|pokemon\s*(?:card|tcg)|유희왕|yu-?gi-?oh|원피스\s*카드|원피스카드|one[\s-]*piece\s*card|카드게임|부스터|확장팩|하이클래스|테라스탈/i;
+const KD_CARD_ACC_RE = /슬리브|탑로더|탑\s*로더|바인더|플레이\s*매트|플레이매트|덱\s*케이스|덱케이스|보호\s*캡|카드\s*케이스|소매/i;
+const KD_OVERSEAS_RE = /\[?\s*해외\s*\]?|해외\s*직구|구매\s*대행|병행\s*수입|직수입|해외\s*배송|해외구매/i;
+// 카드 박스·팩인데 [해외]이거나 정가를 부풀린 매물 → 목록·인기순·AD에서 제외
+function isBagaziCard(it) {
+  if (!it) return false;
+  const t = String(it.title || "");
+  if (!KD_CARD_PACK_RE.test(t)) return false;
+  if (KD_CARD_ACC_RE.test(t)) return false;   // 슬리브·탑로더·플레이매트는 카드 박스가 아님
+  const now = Number(it.now) || 0, orig = Number(it.orig) || 0;
+  const ov = KD_OVERSEAS_RE.test(t);
+  if (ov && now >= 60000) return true;                              // 해외 업자 카드 박스는 6만 원대부터 바가지
+  if (ov && orig > now * 1.5 && orig - now >= 30000) return true;   // 정가를 부풀린 거짓 할인
+  if (now >= 180000) return true;                                   // 18만 원을 넘는 카드 박스는 업자 뻥튀기
+  return false;
+}
+// AD에 쓰면 안 되는 값: 키링·가챠·캡슐·마스코트·스티커·낱장 단품이 10만 원을 넘는 매물
+const KD_CHEAP_GOODS_RE = /키링|키체인|키홀더|가챠|가샤|캡슐|마스코트|스티커|낱장|단품|아크릴|뱃지|캔뱃지|브로마이드|포토카드|폰케이스|케이스/i;
+function isBadAdItem(c) {
+  if (!c) return true;
+  const t = String(c.title || "");
+  const now = Number(c.now) || 0;
+  if (!(now > 0)) return true;
+  if (isBagaziCard(c)) return true;
+  if (KD_CHEAP_GOODS_RE.test(t) && now >= 100000) return true;
+  if (/카드/i.test(t) && now >= 180000) return true;
+  return false;
+}
+// 구형 사무용 그래픽카드·DDR3 메모리 (핫딜 영역에서도 제외 — 2026-12-09)
+const KD_OLD_GPU_RE = /GT\s*(?:610|710|730|1030)|GTX\s*(?:750|950|960|1050)|RX\s*(?:550|560)|\bDDR3\b/i;
+
 function popRank(it) {
   const now = Number(it.now) || 0;
   const deal = discountInfo(it);
-  const disc = deal.pct;
+  const origNum = Number(it.orig) || 0;
+  // [해외] 업자가 정가를 부풀린 '거짓 할인'은 할인 가산점을 주지 않습니다(2026-12-09).
+  const fakeDisc = origNum > 0 && now > 0 && origNum > now * 1.9 && (origNum - now) >= 80000;
+  const disc = fakeDisc ? 0 : deal.pct;
   const title = String(it.title || "");
   let boost = 0;
   for (const rule of HOT_KEYWORDS) if (rule.re.test(title)) boost += rule.w;
@@ -6943,12 +6982,14 @@ function popRank(it) {
   // 데스크매트·장패드는 물량이 많아 인기순 최상단을 차지하기 쉬워 충분히 내립니다(2026-12-09 지시).
   if (/데스크\s*매트|장패드|마우스\s*패드|데스크\s*패드/i.test(title)) score -= 34;
   // 구형 사무용 그래픽카드(GT710·GT730·GT1030·GTX750·GTX1050 등)·DDR3 카드는 홈 상단에 올리지 않습니다.
-  if (/GT\s*(?:610|710|730|1030)|GTX\s*(?:750|950|960|1050)|RX\s*(?:550|560)|\bDDR3\b/i.test(title)) score -= 80;
+  if (KD_OLD_GPU_RE.test(title)) score -= 120;
+  // 해외 카드 박스 바가지·정가 뻥튀기 매물은 어떤 정렬에서도 위로 오지 않게 크게 감점합니다.
+  if (isBagaziCard(it)) score -= 320;
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   score += priceBandBonus(now);
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 12;
-  if (/레고|건담|건프라|프라모델|핫토이|마블|스타워즈|스위치\s*2|플스|ps5|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
+  if (FEMALE_MODE && /레고|건담|건프라|프라모델|핫토이|마블|스타워즈|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
   if (KEYIDULT_BOOST_RE.test(title)) score += 16;
   if (FEMALE_MODE && FEM_KEY_RE.test(title)) score += 90;
   // 여성 모드에서는 가챠·캡슐토이·블라인드박스(산리오 가챠·팝마트 라부부·크라이베이비 등)를 가장 위로.
@@ -6957,7 +6998,8 @@ function popRank(it) {
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가|산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|블루록|blue\s*lock/i.test(title)) score += 120;
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가/i.test(title)) score += 105;
   // 2026-12-08 리서치: 팝마트는 라부부가 아니라 스컬판다·히로노·디무·몰리로 팔린다.
-  if (FEMALE_MODE && /스컬판다|히로노|디무|몰리|트윙클|쿠보|skullpanda|hirono|dimoo/i.test(title)) score += 120;
+  // 2026-12-09 사용자 확정: 팝마트는 실바니안 아래로 내립니다(+120 → +70).
+  if (FEMALE_MODE && /스컬판다|히로노|디무|몰리|트윙클|쿠보|skullpanda|hirono|dimoo/i.test(title)) score += 70;
   // 포토카드 용품(탑로더·콜렉트북·파샤코레·웨하스)은 반복 구매가 많은 층입니다.
   if (FEMALE_MODE && /탑로더|탑\s*로더|콜렉트\s*북|콜렉트북|파샤코레|웨하스/i.test(title)) score += 80;
   // 인기순 최상단: 산리오(헬로키티·쿠로미·시나모롤·포차코 등)와 먼작귀(치이카와) 굿즈를 가장 먼저 — 썸네일이 실제로 있는 상품만.
@@ -6969,18 +7011,25 @@ function popRank(it) {
     if (plush && now >= 8000 && now <= 35000) score += 45;
     if (/다마고치|가챠\s*머신|랜덤\s*박스|블라인드\s*박스|게임기|태블릿|노트북|전자사전/i.test(title)) score -= 90;
   }
-  else if (FEMALE_MODE && /실바니안|sylvanian/i.test(title)) score += 85;
-  else if (FEMALE_MODE && /지브리|ghibli|토토로|넨도로이드|nendoroid|룩업|q\s*posket|큐포스켓|하츠네|미쿠|봇치|최애의\s*아이|프리렌|주술회전|귀멸|원신|블루\s*아카이브|스파이\s*패밀리|하이큐|카드캡터|세일러문|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이/i.test(title)) score += 65;
-  // ── 남성 모드(기본 홈) 키덜트 실수요 가산 ──
+  // 여성 모드 상단이 치이카와 가챠로만 차지 않게, 실바니안·젤리캣·지브리/애니 인형도 함께 올립니다(2026-12-09 사용자 지시).
+  // (예전에는 위 if 블록 때문에 이 else if가 아예 실행되지 않았습니다.)
+  if (FEMALE_MODE && /실바니안|sylvanian/i.test(title)) score += 85;
+  if (FEMALE_MODE && /젤리캣|jellycat/i.test(title)) score += 80;
+  if (FEMALE_MODE && /지브리|ghibli|토토로|넨도로이드|nendoroid|룩업|q\s*posket|큐포스켓|하츠네|미쿠|봇치|최애의\s*아이|프리렌|주술회전|귀멸|원신|블루\s*아카이브|스파이\s*패밀리|하이큐|카드캡터|세일러문|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이/i.test(title)) score += 65;
+  // ── 남성 모드(기본 홈) 키덜트 실수요 가산 — 2026-12-09 사용자 확정 순서 ──
   if (!FEMALE_MODE) {
-    // 레고 인기 시리즈: 테크닉·스타워즈·아이콘·아이디어스·닌자고·크리에이터 엑스퍼트·보태니컬
-    if (/레고|lego/i.test(title) && /테크닉|technic|스타워즈|star\s*wars|아이콘|icon|아이디어스|ideas|닌자고|ninjago|크리에이터\s*엑스퍼트|creator\s*expert|보태니컬|botanical|마인크래프트|minecraft/i.test(title)) score += 55;
-    // 반다이 건프라(RG·MG·PG·HG·SD)와 완성품
-    if (/건프라|건담|gunpla|gundam|반다이|bandai|메탈\s*빌드|metal\s*build/i.test(title)) score += 45;
-    // 핫토이·메탈빌드 등 프리미엄 피규어
-    if (/핫토이|hot\s*toys|메탈빌드|metal\s*build|사이드쇼|sideshow/i.test(title)) score += 55;
-    // 국내 수요 높은 TCG: 포켓몬·원피스·유희왕
-    if (/포켓몬\s*카드|포켓몬카드|pokemon\s*tcg|원피스\s*카드|one\s*piece\s*card|유희왕|yu-?gi-?oh|테라스탈|하이클래스|뮤츠|리자몽|부스터\s*박스|부스터팩/i.test(title)) score += 48;
+    // 레고 55 > 포켓몬 카드 48 > 건프라·핫토이 45 > 게임 IP 28 > 핵심 IP 피규어 26
+    // > 스위치2·플스 24 > 원피스 카드 22 > 유희왕 20 — 한 상품에 한 번만 적용(중복 합산 없음)
+    let mb = 0;
+    if (/레고|lego/i.test(title) && /테크닉|technic|스타워즈|star\s*wars|아이콘|icon|아이디어스|ideas|닌자고|ninjago|크리에이터\s*엑스퍼트|creator\s*expert|보태니컬|botanical|마인크래프트|minecraft/i.test(title)) mb = 55;
+    else if (/포켓몬\s*카드|포켓몬카드|pokemon\s*(?:card|tcg)|테라스탈|하이클래스|리자몽|뮤츠/i.test(title)) mb = 48;
+    else if (/건프라|건담|gunpla|gundam|반다이|bandai|핫토이|hot\s*toys|메탈\s*빌드|메탈빌드|metal\s*build|사이드쇼|sideshow/i.test(title)) mb = 45;
+    else if (KD_GAME_IP_RE.test(title)) mb = 28;
+    else if (/피규어|인형|오브제|소품|장식|스노우볼|도자기|트로피/.test(title) && KIDULT_CORE_IP_RE.test(title)) mb = 26;
+    else if (/스위치\s*2|switch\s*2|플스\s*5|플스5|ps5|플레이스테이션\s*5/i.test(title)) mb = 24;
+    else if (/원피스\s*카드|원피스카드|one[\s-]*piece\s*card/i.test(title)) mb = 22;
+    else if (/유희왕|yu-?gi-?oh/i.test(title)) mb = 20;
+    score += mb;
     // 스포츠카드·태블릿/노트북·일반 가전은 기본 홈 상단에서 내립니다(해당 탭에서 그대로 노출).
     if (KD_SPORTS_CARD_RE.test(title)) score -= 160;
     if (/태블릿|tablet|아이패드|ipad|갤럭시\s*탭|노트북|laptop|그램|gram|올레드|oled|qled|4k\s*tv|모니터|냉장고|세탁기|건조기|청소기|공기청정기|전자레인지|에어프라이어|정수기|비데|무선\s*이어폰|이어버드|헤드폰|사운드바|프로젝터/i.test(title)) score -= 60;
@@ -6989,10 +7038,9 @@ function popRank(it) {
   if (!FEMALE_MODE && FANDOM_DOWN_RE.test(title)) score -= 150;
   if (LOW_VALUE_RE.test(title)) score -= 90;
   // 남성 모드: 백화점 인형·도자기 장식 소품처럼 핵심 키덜트 IP가 없고 할인도 없는 일반 피규어·인형은 홈 상단에 올리지 않습니다.
-  // (에네스코 '턱을 괴고 앉은 미키마우스' 같은 장식용 도자기가 피규어 슬롯 2위에 꽂히던 오류 대응)
+  // (핵심 IP 피규어 +26은 위 남성 가산 체인에서 이미 계산됨 — 중복 합산 금지)
   if (!FEMALE_MODE && /피규어|인형|오브제|소품|장식|스노우볼|도자기|트로피/.test(title)) {
     if (!KIDULT_CORE_IP_RE.test(title) && disc < 3) score -= 85;
-    else if (KIDULT_CORE_IP_RE.test(title)) score += 26;
   }
   // 남성 모드: 저장매체·스포츠 카드·콘솔 에디션 같은 액세서리/번들이 홈 상단을 차지하지 않게 감점.
   if (!FEMALE_MODE) {
@@ -7636,8 +7684,7 @@ const CAT_DIVERSE_GROUPS = {
     { key: "스피커", w: 1.5, subs: ["스피커·오디오"], re: /스피커|사운드바|오디오|앰프/i }
   ]
 };
-function kdDiverseTopBySub(list, cat, span) {
-  const groups = CAT_DIVERSE_GROUPS[cat];
+function kdDiverseTopByGroups(list, groups, span) {
   if (!groups || !Array.isArray(list) || list.length < 8) return list;
   const spanN = Math.min(Math.max(8, Number(span) || 20), list.length);
   // 그래픽카드만 20~30개가 인기순 상단을 차지하면 앞 20칸 안에서는 섞을 재료가 없습니다.
@@ -7683,6 +7730,20 @@ function kdDiverseTopBySub(list, cat, span) {
   for (const it of pool) if (!picked.has(it)) out.push(it);
   return out.concat(tail);
 }
+function kdDiverseTopBySub(list, cat, span) {
+  const groups = CAT_DIVERSE_GROUPS[cat];
+  if (!groups) return list;
+  return kdDiverseTopByGroups(list, groups, span);
+}
+// 여성 모드 홈 상단: 치이카와·산리오 1티어 우세는 두되, 실바니안·젤리캣·인형이 함께 섞이게 합니다(2026-12-09 지시).
+const FEM_DIVERSE_GROUPS = [
+  { key: "치이카와", w: 3.2, subs: [], re: /치이카와|ちいかわ|하치와레|모몬가|모몽가|쿠리만쥬|먼작귀/i },
+  { key: "산리오", w: 2.4, subs: [], re: /산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|폼폼푸린|리락쿠마|배드바츠마루/i },
+  { key: "실바니안", w: 1.8, subs: [], re: /실바니안|sylvanian/i },
+  { key: "젤리캣", w: 1.5, subs: [], re: /젤리캣|jellycat/i },
+  { key: "인형·봉제", w: 1.8, subs: [], re: /인형|봉제|누이|마스코트|털인형|쿠션|백참/i },
+  { key: "팝마트", w: 1.0, subs: [], re: /팝마트|스컬판다|히로노|디무|몰리|라부부|크라이베이비/i }
+];
 
 // 여러 판매처 가격의 중앙값을 기준가로 삼아 단종·품절 웃돈 호가를 제거합니다.
 function medianOf(arr) {
@@ -11825,6 +11886,8 @@ function adCandidates(excludeIds, opts) {
   function add(c) {
     if (!c || !c.key || used.has(c.key)) return;
     const title = String(c.title || "");
+    // 가격 오류·바가지 AD 차단: 0원·[해외] 카드 박스·10만 원 넘는 키링/가챠/단품은 광고로도 쓰지 않습니다(2026-12-09 지시).
+    if (isBadAdItem(c)) return;
     if (COSMETIC_NOISE_RE.test(title)) return;   // 화장품·뷰티 광고 제외
     if (FEMALE_MODE && !FEM_AD_GOODS_RE.test(title)) return;   // 여성 모드: 여성 굿즈만
     // 번역투·생활용품(장갑·카와이 플러시 등) AD가 섞이지 않게 합니다.
@@ -11865,7 +11928,25 @@ function adCandidates(excludeIds, opts) {
     if (!url) return;
     add({ key: it.id, title: it.title, now: it.now, orig: it.orig, thumb: it.thumbUrl || it.thumb, url: url, cat: it.cat || cat, sub: it.sub });
   });
+  // 같은 버킷 안에서도 합리적 가격대·할인·인기 상품이 먼저 오도록 정렬합니다.
+  buckets.forEach(b => b.sort((x, y) => adQualityScore(y) - adQualityScore(x)));
   return buckets;
+}
+
+// AD 품질 점수: 5천~12만 원대 실사용 goods + 할인폭 + 인기(popRank)를 함께 봅니다.
+// 너무 싼 미끼가·과도한 고가 업자 매물은 뒤로 밀립니다.
+function adQualityScore(c) {
+  if (!c) return 0;
+  const now = Number(c.now) || 0;
+  const orig = Number(c.orig) || 0;
+  const pct = orig > now && now > 0 ? Math.min(90, Math.round((1 - now / orig) * 100)) : 0;
+  let s = 0;
+  if (now >= 5000 && now <= 120000) s += 30;
+  else if (now > 300000) s -= 30;
+  s += Math.min(pct, 60) * 0.8;
+  try { s += priceBandBonus(now) * 0.5; } catch (e) {}
+  try { s += Math.min(Math.max(popRank(c), 0), 140) * 0.25; } catch (e2) {}
+  return s;
 }
 
 // 매 렌더(새로고침)마다 다른 상품이 돌아가도록 셔플
@@ -11881,11 +11962,11 @@ function shuffledCopy(list) {
 // 목록 길이와 상관없이 요청한 칸 수(count)만큼 AD를 끝까지 채웁니다.
 // (예전에는 최대 7칸에서 끊겨서, 스크롤을 내리면 AD가 사라진 것처럼 보였습니다.)
 // 후보가 모자라면 섞은 목록을 순환 재사용하되, 바로 앞 칸과 같은 상품이 연달아 나오지 않게 합니다.
-function adCardsFor(visibleItems, count, pool) {
+function adCardsFor(visibleItems, count, pool, opts) {
   const need = Math.max(0, Number(count) || 0);
   if (!need) return [];
   const ids = (visibleItems || []).map(x => x && x.id).filter(Boolean);
-  const buckets = adCandidates(ids, { pool: pool || [] });
+  const buckets = adCandidates(ids, Object.assign({}, opts || {}, { pool: pool || [] }));
   const base = [];
   for (const b of buckets) {
     if (!b.length) continue;
@@ -11914,6 +11995,7 @@ function adCardHtml(ad) {
   const slot = adSlotHtml();
   if (slot) return slot;
   if (!ad) return "";
+  if (isBadAdItem(ad)) return "";   // 바가지·0원 매물은 카드로도 그리지 않습니다.
   const now = Number(ad.now) || 0;
   const orig = Number(ad.orig) || 0;
   const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
@@ -12344,6 +12426,11 @@ function render() {
     if (!isFavView && !q && !hasRealImage(it)) return false;
     const now = Number(it.now) || 0;
     if (activeCat === "fav" && !isFaved(it.id)) return false;
+    // 가격 오류·바가지: 0원 상품과 [해외] 업자 카드 박스는 목록에서 뺍니다(직접 검색은 예외).
+    if (!(now > 0)) return false;
+    if (!q && isBagaziCard(it)) return false;
+    // 구형 사무용 GPU·DDR3는 핫딜(할인율) 화면에서도 빠지게 합니다.
+    if (!q && sortMode === "hot" && KD_OLD_GPU_RE.test(String(it.title || ""))) return false;
   const matchCat = searchAll ||
       activeCat === "all" ||
       (activeCat === "fav" ? true : activeCat === "hot" ? (!!it.hot || !!q) : activeCat === "figure" && FEMALE_MODE ? (it.cat === "figure" || it.cat === "doll") : it.cat === activeCat);
@@ -12383,6 +12470,9 @@ function render() {
       if (activeCat === "card" && CARD_NOISE_RE.test(String(it.title || "")) && !CARD_ACC_OK_RE.test(String(it.title || ""))) return false;
       if (activeCat === "card" && isWaferSnackNoise(String(it.title || ""))) return false;
       const now = Number(it.now) || 0;
+      if (!(now > 0)) return false;
+      if (!qRaw && isBagaziCard(it)) return false;
+      if (!qRaw && sortMode === "hot" && KD_OLD_GPU_RE.test(String(it.title || ""))) return false;
       const matchCat = searchAll ||
         activeCat === "all" ||
         (activeCat === "hot" ? (!!it.hot || !!qRaw) : activeCat === "figure" && FEMALE_MODE ? (it.cat === "figure" || it.cat === "doll") : it.cat === activeCat);
@@ -12590,6 +12680,11 @@ function render() {
       CAT_DIVERSE_GROUPS[activeCat] && combined.length > 8 &&
       (sortMode === "default" || sortMode === "pop") && (window.scrollY || 0) < 120) {
     try { combined = kdDiverseTopBySub(combined, activeCat, Math.max(12, displayLimit || 20)); } catch (eDiv) {}
+  }
+  // 여성 모드: 첫 화면 20칸이 치이카와 가챠로만 차지 않게 산리오·실바니안·젤리캣·인형을 섞습니다.
+  if (!q && FEMALE_MODE && (activeCat === "all" || activeCat === "hot") && combined.length > 8 &&
+      (sortMode === "default" || sortMode === "pop") && (window.scrollY || 0) < 120) {
+    try { combined = kdDiverseTopByGroups(combined, FEM_DIVERSE_GROUPS, Math.max(20, displayLimit || 20)); } catch (eDivF) {}
   }
   filtered = combined;
   // 만화책 탭: 같은 작품(예: 귀멸의 칼날) 세트가 첫 화면을 독점하지 않게
@@ -19347,6 +19442,29 @@ window.openLegalModal = function(kind) {
     font-style: normal; font-size: 9px; font-weight: 700; color: var(--muted);
     border: 1px solid var(--line, #eef0f3); border-radius: 4px; padding: 0 3px; margin-left: 2px;
   }
+  /* 자랑 피드 중간 AD 카드 — 글 카드와 같은 격자에 섞이되 광고임을 분명히 */
+  .kg-ad {
+    display: block; width: 100%; padding: 0; border: 0; background: transparent;
+    font-family: inherit; text-align: left; cursor: pointer; color: var(--text);
+    text-decoration: none; -webkit-tap-highlight-color: transparent;
+  }
+  .kg-ad .kg-ad-img { border: 1px solid var(--line, #eef0f3); }
+  .kg-ad-badge {
+    position: absolute; left: 7px; top: 7px; z-index: 2;
+    padding: 2px 6px; border-radius: 6px;
+    background: rgba(17, 19, 24, .62); color: #fff;
+    font-size: 9.5px; font-weight: 800; letter-spacing: .02em;
+  }
+  .kg-ad-title {
+    margin-top: 8px; font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: -.025em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .kg-ad .kg-tag.kg-ad-price { background: var(--surface-2, #f5f6f8); color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kg-ad-cta {
+    flex: 0 0 auto; margin-left: auto; padding: 3px 8px; border-radius: 7px;
+    background: var(--cta, #2f6bff); color: var(--cta-text, #fff);
+    font-size: 10px; font-weight: 800; letter-spacing: -.02em;
+  }
 
   .kdgal-empty {
     padding: 34px 0 10px; text-align: center;
@@ -19844,6 +19962,25 @@ window.openLegalModal = function(kind) {
     );
   }
 
+  // 자랑 탭 인피드 AD — 7칸마다 1칸(2026-12-09 사용자 지시: "자랑탭에다가 ad 중간중간에").
+  // 현재 모드(남/여)에 맞는 제휴 상품을 고르고, 가격 오류·바가지 매물은 애드 풀에서 빠집니다.
+  function galAdHtml(ad) {
+    if (!ad || !ad.url) return "";
+    var now = Number(ad.now) || 0;
+    var orig = Number(ad.orig) || 0;
+    var pct = orig > now && now > 0 ? Math.round((1 - now / orig) * 100) : 0;
+    return (
+      '<a class="kg-ad" href="' + esc(ad.url) + '" target="_blank" rel="noopener sponsored" data-cta="gal_ad" data-track-mall="AD">' +
+      '<div class="kg-img kg-ad-img">' +
+      (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' : "") +
+      '<span class="kg-ad-badge">AD</span></div>' +
+      '<div class="kg-comment kg-ad-title">' + esc(ad.title || "") + "</div>" +
+      '<div class="kg-tags"><span class="kg-tag kg-ad-price">' + (pct > 0 ? pct + "% " : "") + fmt(now) + "</span></div>" +
+      '<div class="kg-foot"><span class="kg-ad-cta">최저가 보기 ›</span></div>' +
+      "</a>"
+    );
+  }
+
   function renderFeed() {
     var body = $("kdGalBody");
     if (!body) return;
@@ -19865,7 +20002,23 @@ window.openLegalModal = function(kind) {
     } else if (!list.length) {
       grid = '<div class="kdgal-empty">아직 이 카테고리 자랑이 없어요.<br>첫 장식장을 올려 주세요.</div>';
     } else {
-      grid = list.map(cardHtml).join("");
+      // 7칸마다 1칸씩 AD를 끼웁니다(홀수·짝수 열이 섞이지 않게 7의 배수 지점).
+      var ads = [];
+      try {
+        var galCat = KDG.cat && KDG.cat !== "all" ? KDG.cat : "";
+        var pool = (typeof ITEMS !== "undefined" && Array.isArray(ITEMS)) ? ITEMS : [];
+        ads = adCardsFor(list, Math.max(1, Math.floor(list.length / 7)), pool, { cat: galCat, sub: "전체", sub3: "전체" }) || [];
+      } catch (eAd) { ads = []; }
+      var parts = [];
+      var adIdx = 0;
+      list.forEach(function (p, i) {
+        parts.push(cardHtml(p));
+        if ((i + 1) % 7 === 0 && adIdx < ads.length) {
+          var adHtml = galAdHtml(ads[adIdx]);
+          if (adHtml) { parts.push(adHtml); adIdx += 1; }
+        }
+      });
+      grid = parts.join("");
     }
     body.innerHTML =
       '<div class="kdgal-lead"><b>오늘 뽑은 가챠 · 조립한 레고 · 책상 위 한 컷</b>' +
@@ -20600,19 +20753,49 @@ window.openLegalModal = function(kind) {
     };
   }
 
-  // 띠배너: 중고·지도·캘린더 탭 상단에 한 줄
+  // 띠배너: 남·여 모드별로 쿠팡·네이버 제휴 상품 중 가장 인기 있는 딱 1개만 (2026-12-09 사용자 확정)
+  function bandDealOf(it) {
+    if (!it) return null;
+    try {
+      var nv = connectLinkOf(it.id);
+      if (nv) return { mall: "네이버", url: nv, price: Number(it.now) || 0 };
+    } catch (e) {}
+    try {
+      var u = adUrlFor(it) || "";
+      if (/coupang\.com/i.test(u)) return { mall: "쿠팡", url: u, price: Number(it.now) || 0 };
+    } catch (e2) {}
+    return null;
+  }
+  function bandScore(it) {
+    var s = 0;
+    try { s += popRank(it); } catch (e) {}
+    try { s += todayDropScore(it) * 0.6; } catch (e2) {}
+    return s;
+  }
   function pickBandItem() {
     var list = [];
     try { list = allItems() || []; } catch (e) {}
-    list = list.filter(function (it) { return it && it.id && Number(it.now) > 0 && /^https?:\/\//i.test(String(it.thumbUrl || "")); });
-    if (list.length) {
-      try {
-        var top = pickTodayDrops(3, list);
-        if (top && top.length) return top[0];
-      } catch (e) {}
-      return list[0];
+    var cand = (list || []).filter(function (it) {
+      if (!it || !it.id || !(Number(it.now) > 0)) return false;
+      if (!/^https?:\/\//i.test(String(it.thumbUrl || ""))) return false;
+      if (!bandDealOf(it)) return false;                 // 쿠팡·네이버 제휴 상품만
+      if (isBagaziCard(it)) return false;                // 해외 카드 박스 바가지 제외
+      var t = String(it.title || "");
+      if (KD_OLD_GPU_RE.test(t)) return false;           // 구형 사무용 GPU 제외
+      if (FEMALE_MODE) {
+        try {
+          if (femNoiseTitle(t, "drop")) return false;
+          if (FEM_TRANSLATION_JUNK_RE.test(t)) return false;
+          if (FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
+        } catch (eF) {}
+      }
+      return true;
+    });
+    if (cand.length) {
+      cand.sort(function (a, b) { return bandScore(b) - bandScore(a); });
+      return cand[0];
     }
-    // 실시간 목록이 아직 없을 때(중고·지도·캘린더를 먼저 연 경우)는 오늘의 핫딜 큐레이션을 그대로 씁니다.
+    // 실시간 목록이 아직 없을 때(중고·지도·캘린더를 먼저 연 경우)는 오늘의 핫딜 큐레이션에서 1개만 씁니다.
     try {
       var fem = (typeof FEMALE_MODE !== "undefined") && FEMALE_MODE;
       var cur = fem && typeof FEM_HOT_AFFILIATE !== "undefined" && FEM_HOT_AFFILIATE.length
