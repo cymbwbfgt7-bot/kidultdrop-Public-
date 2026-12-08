@@ -9222,7 +9222,7 @@ function findNewOfferForUsed(usedTitle, usedPrice) {
   const toks = newRefTokens(t);
   if (!models.length && toks.length < 2) return null; // 신호가 부족하면 아예 미노출
   let best = null;
-  for (const it of allItems()) {
+  for (const it of allItems().concat(NEW_REF_EXTRA)) {
     if (!it || !it.id || String(it.id).startsWith("used-")) continue;
     const now = Number(it.now) || 0;
     if (now < 1000) continue;
@@ -9263,8 +9263,46 @@ function usedNewRefHtml(entry) {
     <button class="unr-go" type="button" onclick="event.stopPropagation();closeUsedDetailAndOpen('${jsq(match.it.id)}')">보러가기 ${icon("arrowRight", 12)}</button>
   </div>`;
 }
-window.closeUsedDetailAndOpen = function (id) {
-  const dt = document.getElementById("usedDetailModal");
+// 중고 매물 제목으로 신품을 한 번 더 찾아 둡니다(모델번호가 있거나 토큰이 2개 이상일 때만).
+// 이미 불러온 상품 풀에 없으면 /api/search 로 같은 모델을 조회해 후보에 더합니다(오매칭은 위 3단 검수가 막습니다).
+const NEW_REF_EXTRA = [];
+let NEW_REF_BUSY = new Set();
+async function kdPrimeNewRef(entry) {
+  const t = String((entry && entry.rep && entry.rep.title) || "");
+  if (!t || NEW_REF_BLOCK_RE.test(t)) return;
+  const models = (t.match(/\b\d{4,6}\b/g) || []).filter(m => !/^(?:19|20)\d\d$/.test(m));
+  const toks = newRefTokens(t);
+  if (!models.length && toks.length < 2) return;
+  if (findNewOfferForUsed(t, entry.rep.price)) return; // 이미 찾았으면 요청 안 함
+  const q = models.length ? models[0] : toks.slice(0, 3).join(" ");
+  if (NEW_REF_BUSY.has(q)) return;
+  NEW_REF_BUSY.add(q);
+  try {
+    const r = await fetch(`/api/search?q=${encodeURIComponent(q)}&page=1`);
+    const d = await r.json();
+    const items = (d && Array.isArray(d.items)) ? d.items.slice(0, 20) : [];
+    for (const it of items) {
+      if (!it || !it.id || String(it.id).startsWith("used-")) continue;
+      if (!NEW_REF_EXTRA.some(x => x.id === it.id)) NEW_REF_EXTRA.push(it);
+    }
+    while (NEW_REF_EXTRA.length > 80) NEW_REF_EXTRA.shift();
+    // 후보에 더한 뒤 다시 매칭 — 찾았으면 열려 있는 중고 상세만 부분 갱신
+    const match = findNewOfferForUsed(t, entry.rep.price);
+    if (match && usedDetailEntry === entry) {
+      const body = document.getElementById("usedDetailBody");
+      if (body && !body.querySelector(".used-dt-newref")) {
+        const head = body.querySelector(".used-dt-head");
+        if (head) head.insertAdjacentHTML("afterend", usedNewRefHtml(entry));
+      }
+    }
+  } catch (e) {
+    /* 조회 실패는 배지 미노출로 끝냅니다 */
+  } finally {
+    NEW_REF_BUSY.delete(q);
+  }
+}
+
+window.closeUsedDetailAndOpen = function (id) {  const dt = document.getElementById("usedDetailModal");
   if (dt) dt.classList.remove("open");
   usedDetailEntry = null;
   try { openDetail(id); } catch (e) {}
@@ -9337,6 +9375,7 @@ async function openUsedDetail(entry) {
   renderUsedDetail(true);
   modal.classList.add("open");
   if (window.kdTrack) { try { kdTrack("used_view", { product: String(entry.rep.title || "").slice(0, 160) }); } catch (e) {} }
+  kdPrimeNewRef(entry);
   const q = usedEntryQuery(entry);
   const hit = USED_EXTRA.get(q);
   const res = await usedFetchExtra(q, !hit || Date.now() - hit.at > 60000);
