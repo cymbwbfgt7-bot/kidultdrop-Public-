@@ -24,6 +24,18 @@
       "has": [{ "type": "host", "value": "kidultdrop-kr-lake.vercel.app" }],
       "destination": "https://kidultdrop.com/:path",
       "statusCode": 301
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "kidultdrop.vercel.app" }],
+      "destination": "https://kidultdrop.com/",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [{ "type": "host", "value": "kidultdrop.vercel.app" }],
+      "destination": "https://kidultdrop.com/:path",
+      "statusCode": 301
     }
   ]
 }
