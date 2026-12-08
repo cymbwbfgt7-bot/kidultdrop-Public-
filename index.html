@@ -7003,7 +7003,25 @@ function isBadAdItem(c) {
 // 구형 사무용 그래픽카드·DDR3 메모리 (핫딜 영역에서도 제외 — 2026-12-09)
 const KD_OLD_GPU_RE = /GT\s*(?:610|710|730|1030)|GTX\s*(?:750|950|960|1050)|RX\s*(?:550|560)|\bDDR3\b/i;
 
+// 인기 점수는 정렬·배지·띠배너에서 반복 호출됩니다. 상품 객체별로 마지막 계산값을 기억해 두고,
+// 가격·제목·판매처 수처럼 점수에 영향을 주는 값이 바뀌였을 때만 다시 계산합니다(2026-12-09 탭 전환 렉).
+const _popRankMemo = new WeakMap();
 function popRank(it) {
+  if (!it || typeof it !== "object") return popRankCalc(it);
+  let sig;
+  try {
+    sig = (Number(it.now) || 0) + "|" + (Number(it.orig) || 0) + "|" + String(it.title || "").length + "|" +
+      (Array.isArray(it.malls) ? it.malls.length : 0) + "|" + String(it.tag || "").length + "|" +
+      (it.hot ? 1 : 0) + "|" + String(it.cat || "") + "|" + (FEMALE_MODE ? 1 : 0) + "|" +
+      String(it.summary || "").length + "|" + (it._jitter === undefined ? 0 : 1);
+  } catch (eSig) { return popRankCalc(it); }
+  const hit = _popRankMemo.get(it);
+  if (hit && hit.sig === sig) return hit.v;
+  const v = popRankCalc(it);
+  try { _popRankMemo.set(it, { sig: sig, v: v }); } catch (eSet) {}
+  return v;
+}
+function popRankCalc(it) {
   const now = Number(it.now) || 0;
   const deal = discountInfo(it);
   const origNum = Number(it.orig) || 0;
