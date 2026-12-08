@@ -248,6 +248,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   .cap{font-size:10.5px}
   .ctacard{flex-wrap:wrap;gap:10px}
   .ctacard .b{margin-left:0;width:100%;justify-content:center}
+  /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
+  .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"동네별 성지","item":"https://kidultdrop.com/spot/"},{"@type":"ListItem","position":3,"name":"청주","item":"https://kidultdrop.com/spot/cheongju/"}]}</script>

@@ -41,8 +41,10 @@
 
 - 상단에 줄글을 두지 않습니다: **핵심 숫자 → 1줄 요약 → 바로 매장/판매처 리스트**.
 - 가격은 본섭과 같은 **배송비 포함 총액** 기준으로 순위를 매기고, 각 줄에 `상품가 + 배송비`를 나눠 적습니다.
-- 상품 썸네일은 생성 시 생사(200/이미지)를 한 번 확인하고 `scripts/seo/thumb-cache.json`에 캐시합니다.
-  죽은 URL은 페이지에 아예 넣지 않아 '깨진 이미지 0'을 유지합니다(에누리는 상품이 내려가면 404).
+- 상품 사진은 생성 전에 생사(200/이미지)를 확인하고 `scripts/seo/thumb-cache.json`에 캐시합니다.
+  대표 사진이 404면 `fetch_deals.py --thumbs`가 같은 상품의 다른 판매처 사진(11번가·G마켓·쿠팡)이나
+  에누리 카탈로그 `og:image`로 바꿔 **42종 전부 사진 100%**를 유지합니다(2026-12-08 76345·31378·HG에어리얼 등 6종).
+  그래도 사진이 없으면 같은 크기의 빈 타일(`.ph`)을 넣어 줄맞춤이 틀어지지 않습니다.
 
 ## 파일
 
@@ -74,10 +76,13 @@ shots/seo/                    검증 스크린샷(beta-*.png = 베타 실접속)
 ```bash
 cd work/brickdrop
 python3 scripts/seo/fetch_deals.py     # 가격 새로 받기(라이브 API, 하루 한 번 권장)
+python3 scripts/seo/fetch_deals.py --thumbs   # 대표 사진이 404인 상품만 다른 판매처 사진으로 교체
 python3 scripts/seo/gen_pages.py       # 페이지 + sitemap 재생성
 python3 scripts/seo/verify_pages.py    # 정적 검수
 LD_LIBRARY_PATH=/workspace/.kdlibs/root/usr/lib/x86_64-linux-gnu \
 FONTCONFIG_FILE=/workspace/fontsconf/fonts.conf python3 scripts/seo/local_check.py
+LD_LIBRARY_PATH=/workspace/.kdlibs/root/usr/lib/x86_64-linux-gnu \
+FONTCONFIG_FILE=/workspace/fontsconf/fonts.conf python3 scripts/seo/live_check.py   # 베타 실접속
 python3 scripts/seo/shoot390.py        # 390px 스크린샷
 ```
 
@@ -97,9 +102,24 @@ git push origin beta                      # Cloudflare Pages 프리뷰 빌드
 - 확인: `python3 scripts/seo/beta_check.py`
 - **`main`에는 push하지 않습니다.** 본섭 반영은 사용자가 베타를 보고 승인한 뒤에만.
 
+## 지도 · 최저가 딥링크 (2026-12-08 추가)
+
+| 페이지 | 버튼 | 링크 |
+|---|---|---|
+| `/spot/{동네}/` | 요약 카드 아래 **검정 CTA** `키덜트드롭 {동네} 지도로 보기` + 상단 헤더 `{동네} 지도` | `/?beta=map&tab=map&area={시도}&zone={동네}` |
+| `/spot/` | **검정 CTA** `키덜트드롭 전체 지도로 보기` | `/?beta=map&tab=map` |
+| `/deal/{제품}/` | `실시간 최저가 보기` | `/?q={검색어}&sort=low&sku={skuid}` |
+
+- `index.html`(beta)이 `tab=map`·`zone`·`area`를 읽어 지도 탭을 열고 그 동네만 골라 줌인합니다(기존 `?beta=map`은 그대로).
+- `?sort=low`는 낮은가격순, `?sku=`는 검색 결과가 도착하는 대로 그 상품 상세 모달을 엽니다(없으면 정렬된 목록).
+- 딥링크 진입(`?q=`·`sort`·`sku`·`beta` 등)에는 웰컴 안내 모달을 띄우지 않습니다.
+
 ## 검증 결과 (2026-12-08)
 
 - 정적 검수: 페이지 74개, **문제 0건** (title·description·canonical·OG·JSON-LD·내부링크·매장 수·가격 정렬)
+- 지도 딥링크: `/spot/hongdae/` CTA 클릭 → 지도 탭 + `서울`·`홍대·연남·합정` 필터, 매장 42곳만 표시(베타 실접속 확인)
+- 최저가 CTA: `/deal/lego-76345/` → 낮은가격순 + 그 상품 상세(59,580원·9곳)가 바로 열림
+- 허브: `/deal/` 42장 사진 100%, 1열 리스트(빈칸 0) / `/spot/` 2열 마지막 홀수 카드는 한 줄로 펼침
 - 로컬 Chromium: URL 75개 200, 내부 링크 603개 200, 390px 가로 넘침 0, 콘솔 에러 0, 깨진 이미지 0
 - 베타 실접속: `/spot/hongdae/`·`/deal/lego-42213/`·`/spot/`·`/deal/` 200, 이미지 정상, 넘침 0, 4xx 리소스 0
 - 스크린샷: `shots/seo/beta-*.png`(베타), `shots/seo/spot-hongdae-390.png` 등(로컬)
