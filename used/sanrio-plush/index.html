@@ -280,6 +280,18 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
   .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"중고 3사 시세","item":"https://kidultdrop.com/used/"},{"@type":"ListItem","position":3,"name":"산리오 인형","item":"https://kidultdrop.com/used/sanrio-plush/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"산리오 인형 중고 매물","numberOfItems":24,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Product","name":"산리오 중형인형팝니다.","offers":{"@type":"Offer","price":3000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":2,"item":{"@type":"Product","name":"산리오 헬로키티 캐릭터 인형 중형 대형","offers":{"@type":"Offer","price":3000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":3,"item":{"@type":"Product","name":"산리오 헬로키티 마이멜로디 중형인형 모음","offers":{"@type":"Offer","price":3000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":4,"item":{"@type":"Product","name":"산리오 인형 싸게 팔아요","offers":{"@type":"Offer","price":3000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":5,"item":{"@type":"Product","name":"산리오(키티,쿠로미,마이멜로디,시나몬롤) 인형 판매","offers":{"@type":"Offer","price":4000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":6,"item":{"@type":"Product","name":"산리오 마이멜로디 좋아하는 공주 모여라","offers":{"@type":"Offer","price":4000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":7,"item":{"@type":"Product","name":"산리오 캐릭터 인형 (깨끗)","offers":{"@type":"Offer","price":5000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":8,"item":{"@type":"Product","name":"산리오 헬로키티 마이멜로디 중형 인형 5종","offers":{"@type":"Offer","price":5000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":9,"item":{"@type":"Product","name":"시나모롤 곰돌이 후드 인형","offers":{"@type":"Offer","price":5000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}},{"@type":"ListItem","position":10,"item":{"@type":"Product","name":"산리오 정품 시나모롤 쿠로미 인형","offers":{"@type":"Offer","price":5000,"priceCurrency":"KRW","availability":"https://schema.org/InStock"}}}]}</script>

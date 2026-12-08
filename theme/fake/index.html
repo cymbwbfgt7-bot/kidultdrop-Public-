@@ -280,6 +280,18 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
   .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"실전 꿀팁","item":"https://kidultdrop.com/theme/"},{"@type":"ListItem","position":3,"name":"가품 구별"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"레고 호환품은 어떻게 구별하나요?","acceptedAnswer":{"@type":"Answer","text":"브릭 스터드에 LEGO 각인이 있는지, 미니피규어 발·다리에 각인이 있는지 확인하세요. 박스 로고와 설명서 인쇄 품질도 다릅니다. ‘호환·자체제작·중국산’ 문구가 제목에 있으면 정품이 아닙니다."}},{"@type":"Question","name":"정품인데 가격이 너무 싸면?","acceptedAnswer":{"@type":"Answer","text":"구성 누락·부품 매물·상태 불량일 가능성이 큽니다. 사진에 없는 부분은 추가 사진을 요청하고, 판매 이력과 후기를 확인하세요."}},{"@type":"Question","name":"중고 거래에서 안전하게 사는 방법은?","acceptedAnswer":{"@type":"Answer","text":"플랫폼 안전결제를 쓰고, 직거래는 공공장소에서 하세요. 계좌 선입금·외부 메신저 유도는 피해야 합니다."}}]}</script>

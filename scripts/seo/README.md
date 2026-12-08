@@ -1,7 +1,24 @@
-# 동네별 성지 · 최저가 · 중고 3사 · 발매 캘린더 · 꿀팁 SEO 랜딩 (베타 프리뷰 배포본)
+# 동네별 성지 · 최저가 · 중고 3사 · 발매 캘린더 · 꿀팁 SEO 랜딩
 
-`https://kidultdrop.com` **본섭(main)에는 아직 올리지 않았습니다.** 지금은 베타 프리뷰
-(`beta` 브랜치 → `https://beta.kidultdrop.pages.dev`)에만 올라가 있습니다.
+`https://kidultdrop.com` 본섬에 올라가 있습니다(2026-12-09부터 main).
+
+## 2026-12-09 확장 (상품 844 · 매장 1,023)
+
+| 종류 | 수 | URL |
+|---|---|---|
+| 상품 페이지(큐레이션) | 46 | `/deal/{slug}/` |
+| 상품 페이지(대량) | 844 | `/p/{상품군}-{SKU}/` |
+| 매장 페이지(개별) | 1,023 | `/spot/{매장ID}/` |
+| 매장 전체 목록 | 1 | `/spot/all/` |
+| 사이트맵 | 2,048 URL | `/sitemap.xml` |
+
+- 대량 상품은 `scripts/seo/fetch_bulk_deals.py` 가 라이브 `/api/search`(검색어 194개)로 후보 2,442종을 모으고,
+  `/api/detail` 로 판매처 2곳 이상 실제 가격이 잡히는 것만 골라 만듭니다. 패션·잡화·식품 제목과
+  레고 호환품은 뻐집니다(`gen_bulk.SKIP`).
+- 매장 페이지는 `data/stores.json` 1,029곳에서 주소·전화가 같은 중복 6건을 합친 1,023곳입니다.
+- 가격 추이: 에누리가 과거 가격을 공개하지 않아 `data/seo_price_history.json` 에 날짜별 최저가를 쌓습니다.
+  2일치 이상이면 선 그래프가 그려지고, 하루치뿐이면 "기록을 쌓는 중"으로 적습니다(하루치에 '역대 최저가' 표기 안 함).
+- 검수: `python3 scripts/seo/verify_bulk.py` (정적 검사 + 390px 표본 렌더, `--all` 이면 전수)
 
 ## 만들어진 것 (2026-12-08 4갈래 확장)
 
@@ -96,30 +113,33 @@ shots/seo/                    검증 스크린샷(used-*, cal-*, theme-*, spot-*
 cd work/brickdrop
 python3 scripts/seo/fetch_deals.py     # 신품 가격(하루 한 번 권장)
 python3 scripts/seo/fetch_used.py      # 중고 3사(하루 한 번 권장)
+python3 scripts/seo/fetch_bulk_deals.py --harvest        # 대량 후보(검색어 194개)
+python3 scripts/seo/fetch_bulk_deals.py --detail 900     # 판매처 확인(하루 한 번 권장)
 python3 scripts/seo/gen_pages.py       # 전체 페이지 + sitemap 재생성
-python3 scripts/seo/verify_pages.py    # 정적 검수
+python3 scripts/seo/verify_bulk.py     # 정적 검사 + 390px 표본 렌더
 LD_LIBRARY_PATH=/workspace/.kdlibs/root/usr/lib/x86_64-linux-gnu \
 FONTCONFIG_FILE=/workspace/fontsconf/fonts.conf python3 scripts/seo/local_check.py
 ```
 
-## 배포 — 베타 프리뷰 (main 금지)
+## 배포
 
 ```bash
 cd work/brickdrop
-git checkout beta
-cp -r seo_preview/spot ./spot
-cp -r seo_preview/deal ./deal
-cp -r seo_preview/used ./used
-cp -r seo_preview/cal ./cal
-cp -r seo_preview/theme ./theme
-cp seo_preview/sitemap.xml ./sitemap.xml
-git add spot deal used cal theme sitemap.xml scripts/seo && git commit -m "feat(seo/beta): …"
-git push origin beta
+python3 scripts/seo/gen_pages.py
+rm -rf p && cp -r seo_preview/p ./p
+rm -rf spot deal used cal theme
+cp -r seo_preview/spot ./spot && cp -r seo_preview/deal ./deal \
+  && cp -r seo_preview/used ./used && cp -r seo_preview/cal ./cal \
+  && cp -r seo_preview/theme ./theme && cp seo_preview/sitemap.xml ./sitemap.xml
+git add p spot deal used cal theme sitemap.xml scripts/seo data/seo_price_history.json data/seo_catalog.json
+git commit -m "feat(seo): 상품 844종·매장 1,023곳 개별 페이지 + 사이트맵 2,048 URL"
+git pull --rebase origin main && git push origin HEAD:main
 ```
 
-- 프리뷰 주소: `https://beta.kidultdrop.pages.dev/spot/hongdae/`, `/used/lego-76345/`, `/cal/2026-12/`, `/theme/kuji/`
-- 확인: `python3 scripts/seo/live_check.py`
-- **`main`에는 push하지 않습니다.** 본섭 반영은 사용자가 베타를 보고 승인한 뒤에만.
+- `index.html`·`vercel.json` 은 다른 작업이 함께 고치므로 이 파이프라인에서 건드리지 않습니다.
+- `seo_preview/` 는 .gitignore 대상(미리보기 폴더)이라 커밋되지 않습니다.
+- 배포 후 `https://kidultdrop.com/sitemap.xml` 과 표본 페이지를 직접 확인합니다
+  (Cloudflare Pages는 없는 경로도 200+index.html로 돌려주므로 크기·title로 진짜 페이지인지 판별).
 
 ## 딥링크
 

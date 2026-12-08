@@ -280,6 +280,18 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
   .grid a:last-child:nth-child(odd){grid-column:1/-1}
 }
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"홈","item":"https://kidultdrop.com/"},{"@type":"ListItem","position":2,"name":"동네별 성지","item":"https://kidultdrop.com/spot/"},{"@type":"ListItem","position":3,"name":"춘천","item":"https://kidultdrop.com/spot/chuncheon/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"춘천 가챠·피규어 오프라인 매장","numberOfItems":5,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Store","name":"춘천가챠","address":{"@type":"PostalAddress","streetAddress":"강원 춘천시 명동길","addressCountry":"KR"},"telephone":"010-5820-1372","geo":{"@type":"GeoCoordinates","latitude":37.880132,"longitude":127.727937}}},{"@type":"ListItem","position":2,"item":{"@type":"Store","name":"굿즈애니멀","address":{"@type":"PostalAddress","streetAddress":"강원 춘천시 삭주로70번길 36","addressCountry":"KR"},"telephone":"033-256-7760","geo":{"@type":"GeoCoordinates","latitude":37.879759,"longitude":127.739856}}},{"@type":"ListItem","position":3,"item":{"@type":"Store","name":"아트박스 춘천","address":{"@type":"PostalAddress","streetAddress":"강원 춘천시 명동길 16","addressCountry":"KR"},"telephone":"0507-1377-2136","geo":{"@type":"GeoCoordinates","latitude":37.879207,"longitude":127.726893}}},{"@type":"ListItem","position":4,"item":{"@type":"Store","name":"한토이춘천점","address":{"@type":"PostalAddress","streetAddress":"강원 춘천시 옛경춘로","addressCountry":"KR"},"telephone":"033-244-7070","geo":{"@type":"GeoCoordinates","latitude":37.844767,"longitude":127.713652}}},{"@type":"ListItem","position":5,"item":{"@type":"Store","name":"게임#더아지트","address":{"@type":"PostalAddress","streetAddress":"강원 춘천시 안마산로","addressCountry":"KR"},"telephone":"033-264-1905","geo":{"@type":"GeoCoordinates","latitude":37.850494,"longitude":127.738352}}}]}</script>
@@ -305,27 +317,27 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_caaba6c442">춘천가챠<span class="badge gacha">가챠</span></a></div>
 <div class="shop-meta"><span class="kind">가챠·캡슐토이</span> · 영업시간 미확인</div>
 <div class="shop-addr">강원 춘천시 명동길</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%EC%B6%98%EC%B2%9C%EA%B0%80%EC%B1%A0%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EC%B6%98%EC%B2%9C%EA%B0%80%EC%B1%A0%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:01058201372">전화 010-5820-1372</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%EC%B6%98%EC%B2%9C%EA%B0%80%EC%B1%A0%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EC%B6%98%EC%B2%9C%EA%B0%80%EC%B1%A0%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:01058201372">전화 010-5820-1372</a><a href="/spot/kd_caaba6c442/">매장 정보</a></div>
 </li><li class="shop" data-cat="figure">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_bf0c84a2bb">굿즈애니멀<span class="badge figure">피규어</span></a></div>
 <div class="shop-meta"><span class="kind">캐릭터·굿즈</span> · 영업시간 미확인</div>
 <div class="shop-addr">강원 춘천시 삭주로70번길 36</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B5%BF%EC%A6%88%EC%95%A0%EB%8B%88%EB%A9%80%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%82%AD%EC%A3%BC%EB%A1%9C70%EB%B2%88%EA%B8%B8%2036" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B5%BF%EC%A6%88%EC%95%A0%EB%8B%88%EB%A9%80%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%82%AD%EC%A3%BC%EB%A1%9C70%EB%B2%88%EA%B8%B8%2036" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0332567760">전화 033-256-7760</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B5%BF%EC%A6%88%EC%95%A0%EB%8B%88%EB%A9%80%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%82%AD%EC%A3%BC%EB%A1%9C70%EB%B2%88%EA%B8%B8%2036" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B5%BF%EC%A6%88%EC%95%A0%EB%8B%88%EB%A9%80%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%82%AD%EC%A3%BC%EB%A1%9C70%EB%B2%88%EA%B8%B8%2036" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0332567760">전화 033-256-7760</a><a href="/spot/kd_bf0c84a2bb/">매장 정보</a></div>
 </li><li class="shop" data-cat="figure">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_3fc14b47ed">아트박스 춘천<span class="badge figure">피규어</span></a><span class="rate">★ 4.2</span></div>
 <div class="shop-meta"><span class="kind">캐릭터·굿즈, 아트박스</span> · 매일 10:30~22:00</div>
 <div class="shop-addr">강원 춘천시 명동길 16</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%EC%95%84%ED%8A%B8%EB%B0%95%EC%8A%A4%20%EC%B6%98%EC%B2%9C%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8%2016" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EC%95%84%ED%8A%B8%EB%B0%95%EC%8A%A4%20%EC%B6%98%EC%B2%9C%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8%2016" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:050713772136">전화 0507-1377-2136</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%EC%95%84%ED%8A%B8%EB%B0%95%EC%8A%A4%20%EC%B6%98%EC%B2%9C%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8%2016" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EC%95%84%ED%8A%B8%EB%B0%95%EC%8A%A4%20%EC%B6%98%EC%B2%9C%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EB%AA%85%EB%8F%99%EA%B8%B8%2016" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:050713772136">전화 0507-1377-2136</a><a href="/spot/kd_3fc14b47ed/">매장 정보</a></div>
 </li><li class="shop" data-cat="figure">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_e754302aac">한토이춘천점<span class="badge figure">피규어</span></a><span class="rate">★ 4.1</span></div>
 <div class="shop-meta"><span class="kind">완구 전문매장</span> · 월~수 10:30~20:30 · 일 휴무</div>
 <div class="shop-addr">강원 춘천시 옛경춘로</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%95%9C%ED%86%A0%EC%9D%B4%EC%B6%98%EC%B2%9C%EC%A0%90%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%98%9B%EA%B2%BD%EC%B6%98%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%95%9C%ED%86%A0%EC%9D%B4%EC%B6%98%EC%B2%9C%EC%A0%90%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%98%9B%EA%B2%BD%EC%B6%98%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0332447070">전화 033-244-7070</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%ED%95%9C%ED%86%A0%EC%9D%B4%EC%B6%98%EC%B2%9C%EC%A0%90%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%98%9B%EA%B2%BD%EC%B6%98%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%ED%95%9C%ED%86%A0%EC%9D%B4%EC%B6%98%EC%B2%9C%EC%A0%90%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%98%9B%EA%B2%BD%EC%B6%98%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0332447070">전화 033-244-7070</a><a href="/spot/kd_e754302aac/">매장 정보</a></div>
 </li><li class="shop" data-cat="game">
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store=kd_7f61a50afe">게임#더아지트<span class="badge game">게임</span></a></div>
 <div class="shop-meta"><span class="kind">게임·보드게임</span> · 영업시간 미확인</div>
 <div class="shop-addr">강원 춘천시 안마산로</div>
-<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B2%8C%EC%9E%84%23%EB%8D%94%EC%95%84%EC%A7%80%ED%8A%B8%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%95%88%EB%A7%88%EC%82%B0%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B2%8C%EC%9E%84%23%EB%8D%94%EC%95%84%EC%A7%80%ED%8A%B8%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%95%88%EB%A7%88%EC%82%B0%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0332641905">전화 033-264-1905</a></div>
+<div class="shop-act"><a href="https://map.kakao.com/?q=%EA%B2%8C%EC%9E%84%23%EB%8D%94%EC%95%84%EC%A7%80%ED%8A%B8%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%95%88%EB%A7%88%EC%82%B0%EB%A1%9C" target="_blank" rel="nofollow noopener">카카오맵</a><a href="https://map.naver.com/p/search/%EA%B2%8C%EC%9E%84%23%EB%8D%94%EC%95%84%EC%A7%80%ED%8A%B8%20%EA%B0%95%EC%9B%90%20%EC%B6%98%EC%B2%9C%EC%8B%9C%20%EC%95%88%EB%A7%88%EC%82%B0%EB%A1%9C" target="_blank" rel="nofollow noopener">네이버지도</a><a href="tel:0332641905">전화 033-264-1905</a><a href="/spot/kd_7f61a50afe/">매장 정보</a></div>
 </li></ul>
 <p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다.</p>
 </div>
