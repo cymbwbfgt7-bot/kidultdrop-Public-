@@ -31,6 +31,7 @@ STORE_DATA_DATE = "2026-12-07"
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zone_content as ZC  # noqa: E402
+import zone_auto as ZA  # noqa: E402
 
 CAT = {
     "gacha": "가챠", "figure": "피규어", "lego": "레고", "card": "카드",
@@ -385,8 +386,10 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
         blocks = jsonld if isinstance(jsonld, list) else [jsonld]
         for b in blocks:
             ld += '<script type="application/ld+json">' + json.dumps(b, ensure_ascii=False, separators=(",", ":")) + "</script>\n"
-    nav_spot = ' class="on"' if tab == "spot" else ""
-    nav_deal = ' class="on"' if tab == "deal" else ""
+    def _on(name):
+        return ' class="on"' if tab == name else ""
+    nav_spot, nav_deal = _on("spot"), _on("deal")
+    nav_used, nav_cal, nav_theme = _on("used"), _on("cal"), _on("theme")
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -416,10 +419,10 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
 <body>
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
-<nav class="nav"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>인기제품 최저가</a></nav>
+<nav class="nav"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>최저가</a><a href="/used/"{nav_used}>중고 시세</a><a href="/cal/"{nav_cal}>발매 캘린더</a><a href="/theme/"{nav_theme}>꿀팁</a></nav>
 <a class="cta" href="{e(cta_href)}">{e(cta_label)}</a>
 </div></header>
-<div class="tabrow"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>인기제품 최저가</a><a href="/">최저가 검색</a></div>
+<div class="tabrow"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>최저가</a><a href="/used/"{nav_used}>중고 시세</a><a href="/cal/"{nav_cal}>발매 캘린더</a><a href="/theme/"{nav_theme}>꿀팁</a><a href="/">최저가 검색</a></div>
 <main class="wrap">
 {body}
 <div class="foot">
@@ -427,6 +430,10 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
 <div class="links">{footer_zones()}</div>
 <h4>인기제품 최저가</h4>
 <div class="links">{footer_deals()}</div>
+<h4>중고 3사 시세 · 발매 캘린더</h4>
+<div class="links">{footer_used()}{footer_cal()}</div>
+<h4>실전 꿀팁</h4>
+<div class="links">{footer_themes()}</div>
 <div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 카카오·구글 지도 검색 결과와 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요.</div>
 </div>
 </main>
@@ -436,7 +443,7 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
 """
 
 
-FOOTER_STATE = {"zones": [], "deals": []}
+FOOTER_STATE = {"zones": [], "deals": [], "used": [], "cal": [], "themes": []}
 RAW_COUNT = 0
 
 
@@ -455,6 +462,18 @@ def footer_zones():
 
 def footer_deals():
     return _dotlinks([(d["label"], f"/deal/{d['slug']}/") for d in FOOTER_STATE["deals"]])
+
+
+def footer_used():
+    return _dotlinks([(u["label"], f"/used/{u['slug']}/") for u in FOOTER_STATE["used"]])
+
+
+def footer_cal():
+    return _dotlinks([(c["label"], c["href"]) for c in FOOTER_STATE["cal"]])
+
+
+def footer_themes():
+    return _dotlinks([(t["label"], f"/theme/{t['slug']}/") for t in FOOTER_STATE["themes"]])
 
 
 def crumb(items):
@@ -485,16 +504,36 @@ def breadcrumb_ld(items):
 # ────────────────────────── 동네별 성지 페이지 ──────────────────────────
 def build_spot_pages(stores):
     zones = []
-    for z in ZC.ZONES:
-        slug = ZC.SLUGS[z["zone"]]
-        ss = [s for s in stores if s["zone"] == z["zone"]]
-        uniq = list(ss)
+    by_zone = {}
+    for s in stores:
+        by_zone.setdefault(s["zone"], []).append(s)
+
+    def add(zone, slug, content):
+        uniq = list(by_zone.get(zone, []))
         uniq.sort(key=lambda s: (CAT_ORDER.index(s["cat"]) if s["cat"] in CAT_ORDER else 9, s["name"]))
-        cnt = {}
-        cnt = count_cats(uniq)
-        zones.append({"slug": slug, "zone": z["zone"], "title": z["title"], "content": z,
-                      "stores": uniq, "cnt": cnt, "region": uniq[0]["region"] if uniq else ""})
-    FOOTER_STATE["zones"] = zones
+        zones.append({"slug": slug, "zone": zone, "title": content["title"], "content": content,
+                      "stores": uniq, "cnt": count_cats(uniq), "region": uniq[0]["region"] if uniq else ""})
+
+    # 1) 손으로 쓴 30곳(문장 품질 기준본)
+    for z in ZC.ZONES:
+        add(z["zone"], ZC.SLUGS[z["zone"]], z)
+
+    # 2) 나머지 전국 주요 상권·구/군 — 매장 5곳 이상만(얇은 페이지 방지), 실데이터로 원고 생성
+    taken = {z["zone"] for z in ZC.ZONES}
+    extras = []
+    for zone, ss in by_zone.items():
+        if zone in taken or zone not in ZA.EXTRA_SLUGS:
+            continue
+        if len(ss) < 5:
+            continue
+        extras.append((len(ss), zone))
+    extras.sort(key=lambda x: (-x[0], ZA.TITLES.get(x[1], x[1])))
+    for n, zone in extras:
+        ss = by_zone[zone]
+        content = ZA.build(zone, ss, ss[0].get("region", ""), ss[0].get("region", ""))
+        add(zone, ZA.EXTRA_SLUGS[zone], content)
+
+    FOOTER_STATE["zones"] = sorted(zones, key=lambda z: -len(z["stores"]))[:26]
     return zones
 
 
@@ -929,12 +968,14 @@ def deal_hub(deals):
     return page_shell(title, desc, SITE + url, body, jsonld=ld, tab="deal")
 
 
-def write_sitemap(zones, deals):
+def write_sitemap(zones, deals, extra=None):
     urls = [(f"{SITE}/", 1.0, "daily"), (f"{SITE}/spot/", 0.9, "weekly"), (f"{SITE}/deal/", 0.9, "daily")]
     for z in zones:
         urls.append((f"{SITE}/spot/{z['slug']}/", 0.8, "monthly"))
     for d in deals:
         urls.append((f"{SITE}/deal/{d['slug']}/", 0.7, "daily"))
+    for rel, pri, freq in (extra or []):
+        urls.append((SITE + rel, pri, freq))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for loc, pri, freq in urls:
@@ -951,8 +992,17 @@ def main():
     RAW_COUNT = len(raw["stores"])
     zones = build_spot_pages(stores)
     deals = load_deals()
-    FOOTER_STATE["deals"] = deals
-    prefetch_thumbs([d["product"].get("thumb") for d in deals])
+    FOOTER_STATE["deals"] = deals[:24]
+
+    import gen_extra as X  # 중고·캘린더·테마 (푸터 링크를 먼저 채우기 위해 렌더 전에 준비)
+    ctx = X.prepare(zones, deals, stores)
+
+    imgs = [d["product"].get("thumb") for d in deals]
+    for ym, items in ctx["months"].items():
+        imgs += [i.get("img") for i in items if i.get("img")][:12]
+    for s in ctx["series"]:
+        imgs += [i.get("img") for i in s["items"] if i.get("img")][:8]
+    prefetch_thumbs(imgs)
 
     made = []
     for z in zones:
@@ -971,7 +1021,8 @@ def main():
     os.makedirs(os.path.join(OUT, "deal"), exist_ok=True)
     open(os.path.join(OUT, "deal/index.html"), "w", encoding="utf-8").write(deal_hub(deals))
 
-    n = write_sitemap(zones, deals)
+    extra_urls, extra_counts = X.render(ctx, zones, deals, stores)
+    n = write_sitemap(zones, deals, extra_urls)
     manifest = {
         "generated_at": NOW_LABEL,
         "zones": [{"slug": z["slug"], "zone": z["zone"], "title": z["title"],
@@ -979,6 +1030,11 @@ def main():
                    "cats": z["cnt"]} for z in zones],
         "deals": [{"slug": d["slug"], "label": d["label"], "group": d["group"],
                    "low": d["low"], "malls": len(d["malls"])} for d in deals],
+        "used": [{"slug": u["slug"], "label": u["label"], "n": u["stats"]["n"],
+                  "median": u["stats"]["median"]} for u in ctx["used"]],
+        "cal_months": sorted(ctx["months"]),
+        "cal_series": [s["slug"] for s in ctx["series"]],
+        "themes": [t["slug"] for t in X.THEMES],
         "merged": MERGED,
         "sitemap_urls": n,
     }
@@ -986,6 +1042,7 @@ def main():
               ensure_ascii=False, indent=1)
     print(f"매장 원본 {len(raw['stores'])}곳 → 중복 제거 후 {len(stores)}곳")
     print(f"동네 페이지 {len(zones)}개, 제품 페이지 {len(deals)}개, 사이트맵 URL {n}개")
+    print(f"중고 {extra_counts['used']}종, 캘린더 {extra_counts['cal_months']}개월·{extra_counts['cal_series']}시리즈, 테마 {extra_counts['themes']}편")
     for kind, slug, c in made[:5]:
         print(" ", kind, slug, c)
     print(f"전체 {len(made)}페이지 생성 완료")

@@ -225,6 +225,35 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .foot .dot{margin:0 5px;color:#d9dde3}
 .foot .legal{max-width:720px;margin-top:18px;font-size:10.5px;line-height:1.7;color:#9aa4b2}
 
+/* ---- 발매 일정 리스트 · 신제품 타일 (used/cal/theme 공통) ---- */
+.callist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cal{display:flex;gap:10px;padding:11px 13px;border-radius:12px;background:var(--kd-tile);align-items:flex-start;min-width:0}
+.cal .cd{flex:0 0 40px;font-size:11px;font-weight:800;color:var(--kd-sub);font-variant-numeric:tabular-nums;padding-top:2px;letter-spacing:-.02em}
+.cal .cb{min-width:0;flex:1 1 auto}
+.cal .ct{font-size:12.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
+.cal .cm{margin-top:2px;font-size:10.5px;font-weight:500;line-height:1.5;color:var(--kd-sub);overflow-wrap:anywhere}
+.cal .cg{flex:0 0 auto;height:26px;display:inline-flex;align-items:center;padding:0 8px;border-radius:6px;
+  background:#ffffff;color:var(--kd-mid);font-size:10.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tgrid a{background:var(--kd-tile);border-radius:12px;padding:9px;min-width:0}
+.tgrid img,.tgrid .ph{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#ffffff;border-radius:9px}
+.tgrid .ph{background:var(--kd-chip)}
+.tgrid .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;
+  font-size:11px;font-weight:600;line-height:1.36;letter-spacing:-.02em;color:var(--kd-ink)}
+.tgrid .d{margin-top:2px;font-size:10px;font-weight:600;color:var(--kd-sub);letter-spacing:-.01em}
+.lt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
+.pf{display:inline-block;margin-left:5px;vertical-align:1px;font-size:9.5px;font-weight:700;padding:2px 5px;
+  border-radius:4px;background:#ffffff;color:var(--kd-sub);letter-spacing:-.01em;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-size:10.5px;font-weight:700;color:var(--kd-sub);padding:6px 6px;border-bottom:1px solid var(--kd-line);white-space:nowrap}
+.tbl td{padding:8px 6px;border-bottom:1px solid var(--kd-line);font-weight:600;color:var(--kd-mid);vertical-align:top}
+.tbl td b{color:var(--kd-ink);font-weight:800}
+.tbl a{color:var(--kd-ink);font-weight:700}
+@media(min-width:760px){
+  .tgrid{grid-template-columns:repeat(4,1fr)}
+}
+
 @media(min-width:760px){
   .stats{max-width:680px}
   .shops{grid-template-columns:1fr 1fr}
@@ -259,10 +288,10 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <body>
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
-<nav class="nav"><a href="/spot/" class="on">동네별 성지</a><a href="/deal/">인기제품 최저가</a></nav>
+<nav class="nav"><a href="/spot/" class="on">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a></nav>
 <a class="cta" href="/?beta=map&amp;tab=map&amp;area=%EC%84%9C%EC%9A%B8&amp;zone=%EA%B1%B4%EB%8C%80%C2%B7%EA%B4%91%EC%A7%84">건대 지도</a>
 </div></header>
-<div class="tabrow"><a href="/spot/" class="on">동네별 성지</a><a href="/deal/">인기제품 최저가</a><a href="/">최저가 검색</a></div>
+<div class="tabrow"><a href="/spot/" class="on">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a><a href="/">최저가 검색</a></div>
 <main class="wrap">
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/spot/">동네별 성지</a><span class="sep">›</span><span>건대·광진</span></div>
 <h1>건대·광진 가챠·피규어 매장 10곳 지도</h1>
@@ -354,14 +383,18 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 
 <div class="sec">
 <div class="sh"><h2>건대·광진에서 많이 찾는 제품</h2><span class="aside"><a href="/deal/">전체 보기</a></span></div>
-<div class="grid"><a href="/deal/gundam-hg-aerial/">건담 HG 1/144 에어리얼<span>건프라 · 17,060원부터</span></a><a href="/deal/gundam-rg-ail-strike/">반다이 RG 1/144 에일 스트라이크 건담<span>건프라 · 28,890원부터</span></a><a href="/deal/academy-kf21/">아카데미과학 KF-21 보라매 4D키트<span>프라모델 · 5,957원부터</span></a><a href="/deal/diecast-sorento/">기아 쏘렌토 다이캐스트<span>피규어 · 8,510원부터</span></a><a href="/deal/venom-action-figure/">베놈 액션 피규어<span>피규어 · 27,590원부터</span></a><a href="/deal/acrylic-figure-case/">아크릴 피규어 진열장<span>피규어 · 7,450원부터</span></a></div>
+<div class="grid"><a href="/deal/gundam-hg-aerial/">건담 HG 1/144 에어리얼<span>건프라 · 17,060원부터</span></a><a href="/deal/gundam-rg-ail-strike/">반다이 RG 1/144 에일 스트라이크 건담<span>건프라 · 28,890원부터</span></a><a href="/deal/gundam-sd-sangokuden/">반다이 SD 건담 삼국전<span>건프라 · 28,620원부터</span></a><a href="/deal/academy-kf21/">아카데미과학 KF-21 보라매 4D키트<span>프라모델 · 5,957원부터</span></a><a href="/deal/diecast-sorento/">기아 쏘렌토 다이캐스트<span>피규어 · 8,510원부터</span></a><a href="/deal/venom-action-figure/">베놈 액션 피규어<span>피규어 · 27,590원부터</span></a></div>
 </div>
 
 <div class="foot">
 <h4>동네별 오프라인 성지</h4>
-<div class="links"><a href="/spot/hongdae/">홍대·연남·합정</a><i class="dot">·</i><a href="/spot/gangnam/">강남·역삼</a><i class="dot">·</i><a href="/spot/seongsu/">성수·왕십리</a><i class="dot">·</i><a href="/spot/myeongdong/">명동·을지로</a><i class="dot">·</i><a href="/spot/yongsan/">용산</a><i class="dot">·</i><a href="/spot/jongno/">종로·광화문</a><i class="dot">·</i><a href="/spot/jamsil/">잠실·송파</a><i class="dot">·</i><a href="/spot/seocho/">서초·국전</a><i class="dot">·</i><a href="/spot/yeongdeungpo/">영등포·여의도</a><i class="dot">·</i><a href="/spot/kondae/">건대·광진</a><i class="dot">·</i><a href="/spot/sinchon/">신촌·서대문</a><i class="dot">·</i><a href="/spot/guro/">구로·신도림</a><i class="dot">·</i><a href="/spot/mokdong/">목동·양천</a><i class="dot">·</i><a href="/spot/suwon/">수원</a><i class="dot">·</i><a href="/spot/bucheon/">부천</a><i class="dot">·</i><a href="/spot/ilsan/">고양·일산</a><i class="dot">·</i><a href="/spot/seongnam/">성남·분당</a><i class="dot">·</i><a href="/spot/bupyeong/">부평</a><i class="dot">·</i><a href="/spot/guwol/">인천 구월·남동</a><i class="dot">·</i><a href="/spot/seomyeon/">부산 서면·부전</a><i class="dot">·</i><a href="/spot/haeundae/">부산 해운대·센텀</a><i class="dot">·</i><a href="/spot/nampo/">부산 남포·광복</a><i class="dot">·</i><a href="/spot/dongnae/">부산 동래·온천장</a><i class="dot">·</i><a href="/spot/daegu-dongseongro/">대구 동성로</a><i class="dot">·</i><a href="/spot/daegu-suseong/">대구 수성·범어</a><i class="dot">·</i><a href="/spot/daejeon-eunhaeng/">대전 은행동</a><i class="dot">·</i><a href="/spot/gwangju-chungjangro/">광주 충장로</a><i class="dot">·</i><a href="/spot/ulsan-seongnam/">울산 성남동</a><i class="dot">·</i><a href="/spot/jeju/">제주</a><i class="dot">·</i><a href="/spot/cheongju/">청주</a></div>
+<div class="links"><a href="/spot/hongdae/">홍대·연남·합정</a><i class="dot">·</i><a href="/spot/suwon/">수원</a><i class="dot">·</i><a href="/spot/seomyeon/">부산 서면·부전</a><i class="dot">·</i><a href="/spot/bupyeong/">부평</a><i class="dot">·</i><a href="/spot/bucheon/">부천</a><i class="dot">·</i><a href="/spot/ilsan/">고양·일산</a><i class="dot">·</i><a href="/spot/guwol/">인천 구월·남동</a><i class="dot">·</i><a href="/spot/gangnam/">강남·역삼</a><i class="dot">·</i><a href="/spot/jamsil/">잠실·송파</a><i class="dot">·</i><a href="/spot/yongsan/">용산</a><i class="dot">·</i><a href="/spot/seocho/">서초·국전</a><i class="dot">·</i><a href="/spot/daegu-dongseongro/">대구 동성로</a><i class="dot">·</i><a href="/spot/cheongju/">청주</a><i class="dot">·</i><a href="/spot/pyeongtaek/">평택</a><i class="dot">·</i><a href="/spot/jongno/">종로·광화문</a><i class="dot">·</i><a href="/spot/seongnam/">성남·분당</a><i class="dot">·</i><a href="/spot/myeongdong/">명동·을지로</a><i class="dot">·</i><a href="/spot/yeongdeungpo/">영등포·여의도</a><i class="dot">·</i><a href="/spot/haeundae/">부산 해운대·센텀</a><i class="dot">·</i><a href="/spot/jeju/">제주</a><i class="dot">·</i><a href="/spot/cheongna-geomdan/">인천 청라·검단</a><i class="dot">·</i><a href="/spot/jeonju/">전주</a><i class="dot">·</i><a href="/spot/changwon/">창원</a><i class="dot">·</i><a href="/spot/cheonan/">천안</a><i class="dot">·</i><a href="/spot/seongsu/">성수·왕십리</a><i class="dot">·</i><a href="/spot/anyang-beomgye/">안양·범계</a></div>
 <h4>인기제품 최저가</h4>
-<div class="links"><a href="/deal/lego-76345/">레고 마블 76345 둠 흉상</a><i class="dot">·</i><a href="/deal/lego-75433/">레고 스타워즈 75433 장고 펫의 스타쉽</a><i class="dot">·</i><a href="/deal/lego-77243/">레고 스피드챔피언 77243 오라클 레드불 RB20 F1</a><i class="dot">·</i><a href="/deal/lego-77256/">레고 스피드챔피언 77256 백 투 더 퓨처 타임머신</a><i class="dot">·</i><a href="/deal/lego-10316/">레고 아이콘 10316 리븐델</a><i class="dot">·</i><a href="/deal/lego-75639/">레고 원피스 75639 고잉 메리호</a><i class="dot">·</i><a href="/deal/lego-31378/">레고 크리에이터 31378 우주 탐사 망원경</a><i class="dot">·</i><a href="/deal/lego-42172/">레고 테크닉 42172 맥라렌 P1</a><i class="dot">·</i><a href="/deal/lego-42213/">레고 테크닉 42213 포드 브롱코 SUV</a><i class="dot">·</i><a href="/deal/gundam-hg-aerial/">건담 HG 1/144 에어리얼</a><i class="dot">·</i><a href="/deal/gundam-rg-ail-strike/">반다이 RG 1/144 에일 스트라이크 건담</a><i class="dot">·</i><a href="/deal/academy-kf21/">아카데미과학 KF-21 보라매 4D키트</a><i class="dot">·</i><a href="/deal/diecast-sorento/">기아 쏘렌토 다이캐스트</a><i class="dot">·</i><a href="/deal/venom-action-figure/">베놈 액션 피규어</a><i class="dot">·</i><a href="/deal/acrylic-figure-case/">아크릴 피규어 진열장</a><i class="dot">·</i><a href="/deal/diecast-palisade/">현대 팰리세이드 다이캐스트</a><i class="dot">·</i><a href="/deal/yugioh-card/">유희왕 카드 부스터</a><i class="dot">·</i><a href="/deal/pokemon-sleeve/">포켓몬 카드 프로텍터 슬리브</a><i class="dot">·</i><a href="/deal/photocard-album/">포토카드 앨범</a><i class="dot">·</i><a href="/deal/collect-book/">포토카드 콜렉트북</a><i class="dot">·</i><a href="/deal/vxe-r1-se/">ATK VXE R1 SE+ 무선 마우스</a><i class="dot">·</i><a href="/deal/aula-f87-pro/">AULA F87 Pro 독거미 키보드</a><i class="dot">·</i><a href="/deal/rtx-5060-ti/">RTX 5060 Ti 8GB 그래픽카드</a><i class="dot">·</i><a href="/deal/sk-hynix-pc801/">SK하이닉스 PC801 1TB SSD</a><i class="dot">·</i><a href="/deal/logitech-gpro-x2/">로지텍 G PRO X2 SUPERSTRIKE</a><i class="dot">·</i><a href="/deal/logitech-g304/">로지텍 G304 무선 마우스</a><i class="dot">·</i><a href="/deal/mx-master-4/">로지텍 MX MASTER 4</a><i class="dot">·</i><a href="/deal/samsung-9100-pro/">삼성전자 9100 PRO M.2 NVMe SSD</a><i class="dot">·</i><a href="/deal/aoc-24g50z/">알파스캔 AOC 24G50Z 260 게이밍 모니터</a><i class="dot">·</i><a href="/deal/mymelody-plush/">마이멜로디 인형</a><i class="dot">·</i><a href="/deal/miffy-monitor-figure/">미피 모니터 피규어</a><i class="dot">·</i><a href="/deal/sanrio-reusable-bag/">산리오 리유저블백</a><i class="dot">·</i><a href="/deal/sanrio-keyring/">산리오 캐릭터 키링</a><i class="dot">·</i><a href="/deal/cinnamoroll-glass/">시나모롤 글라스코디</a><i class="dot">·</i><a href="/deal/cinnamoroll-plush/">시나모롤 인형</a><i class="dot">·</i><a href="/deal/sylvanian-house/">실바니안 하우스</a><i class="dot">·</i><a href="/deal/sylvanian-set/">실바니안패밀리 사막여우 가족 세트</a><i class="dot">·</i><a href="/deal/chiikawa-keyring/">치이카와 인형 키링</a><i class="dot">·</i><a href="/deal/kuromi-plush/">쿠로미 인형</a><i class="dot">·</i><a href="/deal/pochacco-plush/">포차코 인형</a><i class="dot">·</i><a href="/deal/hello-kitty-keyring/">헬로키티 피규어 키링</a><i class="dot">·</i><a href="/deal/labubu/">라부부 인형 키링</a></div>
+<div class="links"><a href="/deal/lego-76345/">레고 마블 76345 둠 흉상</a><i class="dot">·</i><a href="/deal/lego-75433/">레고 스타워즈 75433 장고 펫의 스타쉽</a><i class="dot">·</i><a href="/deal/lego-77243/">레고 스피드챔피언 77243 오라클 레드불 RB20 F1</a><i class="dot">·</i><a href="/deal/lego-77256/">레고 스피드챔피언 77256 백 투 더 퓨처 타임머신</a><i class="dot">·</i><a href="/deal/lego-10316/">레고 아이콘 10316 리븐델</a><i class="dot">·</i><a href="/deal/lego-21065/">레고 아키텍처 21065 사그라다 파밀리아</a><i class="dot">·</i><a href="/deal/lego-75639/">레고 원피스 75639 고잉 메리호</a><i class="dot">·</i><a href="/deal/lego-31378/">레고 크리에이터 31378 우주 탐사 망원경</a><i class="dot">·</i><a href="/deal/lego-42172/">레고 테크닉 42172 맥라렌 P1</a><i class="dot">·</i><a href="/deal/lego-42213/">레고 테크닉 42213 포드 브롱코 SUV</a><i class="dot">·</i><a href="/deal/gundam-hg-aerial/">건담 HG 1/144 에어리얼</a><i class="dot">·</i><a href="/deal/gundam-rg-ail-strike/">반다이 RG 1/144 에일 스트라이크 건담</a><i class="dot">·</i><a href="/deal/gundam-sd-sangokuden/">반다이 SD 건담 삼국전</a><i class="dot">·</i><a href="/deal/academy-kf21/">아카데미과학 KF-21 보라매 4D키트</a><i class="dot">·</i><a href="/deal/diecast-sorento/">기아 쏘렌토 다이캐스트</a><i class="dot">·</i><a href="/deal/venom-action-figure/">베놈 액션 피규어</a><i class="dot">·</i><a href="/deal/acrylic-figure-case/">아크릴 피규어 진열장</a><i class="dot">·</i><a href="/deal/acrylic-display-large/">아크릴 피규어 진열장 대형</a><i class="dot">·</i><a href="/deal/diecast-palisade/">현대 팰리세이드 다이캐스트</a><i class="dot">·</i><a href="/deal/yugioh-card/">유희왕 카드 부스터</a><i class="dot">·</i><a href="/deal/pokemon-sleeve/">포켓몬 카드 프로텍터 슬리브</a><i class="dot">·</i><a href="/deal/photocard-album/">포토카드 앨범</a><i class="dot">·</i><a href="/deal/collect-book/">포토카드 콜렉트북</a><i class="dot">·</i><a href="/deal/vxe-r1-se/">ATK VXE R1 SE+ 무선 마우스</a></div>
+<h4>중고 3사 시세 · 발매 캘린더</h4>
+<div class="links"></div>
+<h4>실전 꿀팁</h4>
+<div class="links"></div>
 <div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 카카오·구글 지도 검색 결과와 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요.</div>
 </div>
 </main>

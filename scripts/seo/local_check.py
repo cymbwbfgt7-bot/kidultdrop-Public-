@@ -32,9 +32,9 @@ def main():
     from playwright.sync_api import sync_playwright
 
     manifest = json.load(open(os.path.join(ROOT, "seo_preview/manifest.json"), encoding="utf-8"))
-    urls = ["/spot/", "/deal/"]
-    urls += [f"/spot/{z['slug']}/" for z in manifest["zones"]]
-    urls += [f"/deal/{d['slug']}/" for d in manifest["deals"]]
+    from urllib.parse import urlparse
+    sm = open(os.path.join(ROOT, "seo_preview/sitemap.xml"), encoding="utf-8").read()
+    urls = [urlparse(u).path for u in re.findall(r"<loc>(.*?)</loc>", sm)]
     urls.append("/")  # 앱 본체는 마지막에(로컬 정적 서버에는 API가 없음)
 
     problems = []
@@ -89,7 +89,11 @@ def main():
         # 스크린샷 (모바일)
         shots = []
         for u, name in [("/spot/hongdae/", "spot-hongdae-390"), ("/deal/lego-42213/", "deal-lego-42213-390"),
-                        ("/spot/", "spot-hub-390"), ("/deal/", "deal-hub-390")]:
+                        ("/spot/", "spot-hub-390"), ("/deal/", "deal-hub-390"),
+                        ("/used/lego-76345/", "used-lego-76345-390"), ("/used/", "used-hub-390"),
+                        ("/cal/2026-12/", "cal-2026-12-390"), ("/cal/lego/", "cal-lego-390"),
+                        ("/theme/kuji/", "theme-kuji-390"), ("/theme/lego-shipping/", "theme-lego-shipping-390"),
+                        ("/theme/", "theme-hub-390"), ("/spot/suwon/", "spot-suwon-390")]:
             page.goto(BASE + u, wait_until="domcontentloaded")
             page.wait_for_timeout(350)
             fp = os.path.join(SHOTS, name + ".png")

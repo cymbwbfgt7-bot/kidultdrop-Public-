@@ -213,6 +213,35 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .foot .dot{margin:0 5px;color:#d9dde3}
 .foot .legal{max-width:720px;margin-top:18px;font-size:10.5px;line-height:1.7;color:#9aa4b2}
 
+/* ---- 발매 일정 리스트 · 신제품 타일 (used/cal/theme 공통) ---- */
+.callist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cal{display:flex;gap:10px;padding:11px 13px;border-radius:12px;background:var(--kd-tile);align-items:flex-start;min-width:0}
+.cal .cd{flex:0 0 40px;font-size:11px;font-weight:800;color:var(--kd-sub);font-variant-numeric:tabular-nums;padding-top:2px;letter-spacing:-.02em}
+.cal .cb{min-width:0;flex:1 1 auto}
+.cal .ct{font-size:12.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
+.cal .cm{margin-top:2px;font-size:10.5px;font-weight:500;line-height:1.5;color:var(--kd-sub);overflow-wrap:anywhere}
+.cal .cg{flex:0 0 auto;height:26px;display:inline-flex;align-items:center;padding:0 8px;border-radius:6px;
+  background:#ffffff;color:var(--kd-mid);font-size:10.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tgrid a{background:var(--kd-tile);border-radius:12px;padding:9px;min-width:0}
+.tgrid img,.tgrid .ph{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#ffffff;border-radius:9px}
+.tgrid .ph{background:var(--kd-chip)}
+.tgrid .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;
+  font-size:11px;font-weight:600;line-height:1.36;letter-spacing:-.02em;color:var(--kd-ink)}
+.tgrid .d{margin-top:2px;font-size:10px;font-weight:600;color:var(--kd-sub);letter-spacing:-.01em}
+.lt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
+.pf{display:inline-block;margin-left:5px;vertical-align:1px;font-size:9.5px;font-weight:700;padding:2px 5px;
+  border-radius:4px;background:#ffffff;color:var(--kd-sub);letter-spacing:-.01em;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-size:10.5px;font-weight:700;color:var(--kd-sub);padding:6px 6px;border-bottom:1px solid var(--kd-line);white-space:nowrap}
+.tbl td{padding:8px 6px;border-bottom:1px solid var(--kd-line);font-weight:600;color:var(--kd-mid);vertical-align:top}
+.tbl td b{color:var(--kd-ink);font-weight:800}
+.tbl a{color:var(--kd-ink);font-weight:700}
+@media(min-width:760px){
+  .tgrid{grid-template-columns:repeat(4,1fr)}
+}
+
 @media(min-width:760px){
   .stats{max-width:680px}
   .shops{grid-template-columns:1fr 1fr}

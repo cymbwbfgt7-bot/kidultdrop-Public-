@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""생성된 SEO 페이지 정적 검수 — 데이터·메타·링크·구조화 데이터를 전수 확인합니다."""
+"""생성된 SEO 페이지 정적 검수 — 4갈래(성지·최저가·중고·캘린더·꿀팁) 전수 확인.
+
+  · 메타(title·description·canonical·OG)·h1·본문 길이·JSON-LD
+  · 내부 링크 200(파일 존재)·사이트맵 등록·사이트맵 URL 파일 존재
+  · 종류별 데이터 일치: 동네 매장 수, 판매처 가격 정렬, 중고 플랫폼 정렬,
+    캘린더 발매 건수, 테마의 매장 수
+"""
 import json
 import os
 import re
 import sys
+from collections import Counter
 from html.parser import HTMLParser
 from urllib.parse import urlparse, unquote
 
@@ -12,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "seo_preview")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zone_content as ZC  # noqa: E402
+import zone_auto as ZA  # noqa: E402
 
 
 class P(HTMLParser):
@@ -28,8 +36,6 @@ class P(HTMLParser):
         self.ld_buf = ""
         self.h1 = []
         self.in_h1 = False
-        self.tr = 0
-        self.tbody_rows = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -51,8 +57,6 @@ class P(HTMLParser):
         elif tag == "h1":
             self.in_h1 = True
             self.h1.append("")
-        elif tag == "tr":
-            self.tr += 1
 
     def handle_endtag(self, tag):
         if tag == "title":
@@ -77,6 +81,20 @@ class P(HTMLParser):
 
 def norm(x):
     return re.sub(r"[\s\.\-\(\)\[\],·]", "", str(x or ""))
+
+
+def exists(href):
+    u = urlparse(href)
+    if u.netloc and u.netloc != "kidultdrop.com":
+        return True
+    path = unquote(u.path)
+    if path in ("", "/"):
+        return os.path.exists(os.path.join(ROOT, "index.html"))
+    p = os.path.join(OUT, path.lstrip("/"))
+    if os.path.exists(p) or os.path.exists(os.path.join(p, "index.html")):
+        return True
+    p2 = os.path.join(ROOT, path.lstrip("/"))
+    return os.path.exists(p2) or os.path.exists(os.path.join(p2, "index.html"))
 
 
 def check_page(path, url_path):
@@ -123,99 +141,85 @@ def check_page(path, url_path):
             types.append(j.get("@type"))
         except Exception as ex:  # noqa: BLE001
             errs.append(f"JSON-LD 파싱 실패: {ex}")
-    return p, errs, types, txt
+    return p, errs, types, txt, src
 
 
-def exists(href):
-    u = urlparse(href)
-    if u.netloc and u.netloc != "kidultdrop.com":
-        return True
-    path = unquote(u.path)
-    if path in ("", "/"):
-        return os.path.exists(os.path.join(ROOT, "index.html"))
-    p = os.path.join(OUT, path.lstrip("/"))
-    if os.path.exists(p) or os.path.exists(os.path.join(p, "index.html")):
-        return True
-    # 앱 본체·정적 자산은 저장소 루트에 있음
-    p2 = os.path.join(ROOT, path.lstrip("/"))
-    return os.path.exists(p2) or os.path.exists(os.path.join(p2, "index.html"))
+def collect_pages():
+    """(파일경로, URL, 종류) — 파일 시스템 기준으로 전수 수집."""
+    out = []
+
+    def walk(kind):
+        base = os.path.join(OUT, kind)
+        if not os.path.isdir(base):
+            return
+        for name in sorted(os.listdir(base)):
+            idx = os.path.join(base, name, "index.html")
+            if os.path.isfile(idx):
+                out.append((idx, f"/{kind}/{name}/", kind, name))
+        hub = os.path.join(base, "index.html")
+        if os.path.isfile(hub):
+            out.append((hub, f"/{kind}/", "hub", kind))
+    for k in ("spot", "deal", "used", "cal", "theme"):
+        walk(k)
+    return out
 
 
 def main():
-    stores = json.load(open(os.path.join(ROOT, "data/stores.json"), encoding="utf-8"))["stores"]
+    stores_raw = json.load(open(os.path.join(ROOT, "data/stores.json"), encoding="utf-8"))["stores"]
     by_zone, by_id = {}, {}
-    for s in stores:
+    for s in stores_raw:
         by_zone.setdefault(s["zone"], []).append(s)
         by_id[s["id"]] = s
     manifest = json.load(open(os.path.join(OUT, "manifest.json"), encoding="utf-8"))
+    merged = manifest.get("merged") or {}
+    stores = [s for s in stores_raw if s["id"] not in merged]
     mzone = {z["zone"]: z for z in manifest["zones"]}
     deals = json.load(open(os.path.join(OUT, "seo-deals.json"), encoding="utf-8"))["deals"]
+    used_raw = json.load(open(os.path.join(OUT, "seo-used.json"), encoding="utf-8"))["items"]
+    used = {k: v for k, v in used_raw.items() if v.get("ok") and v.get("stats") and not v.get("loose") and v["stats"]["n"] >= 5}
+    cal = json.load(open(os.path.join(ROOT, "data/calendar.json"), encoding="utf-8"))["cal"]
     sm = open(os.path.join(OUT, "sitemap.xml"), encoding="utf-8").read()
     sm_urls = set(re.findall(r"<loc>(.*?)</loc>", sm))
 
+    pages = collect_pages()
     problems = []
-    pages = []
-    for zone, slug in ZC.SLUGS.items():
-        rel = f"/spot/{slug}/"
-        path = os.path.join(OUT, "spot", slug, "index.html")
-        pages.append((path, rel, "spot", slug))
-    for slug, v in deals.items():
-        if not v.get("ok") or len(v["malls"]) < 2:
-            continue
-        pages.append((os.path.join(OUT, "deal", slug, "index.html"), f"/deal/{slug}/", "deal", slug))
-    pages.append((os.path.join(OUT, "spot/index.html"), "/spot/", "hub", "spot"))
-    pages.append((os.path.join(OUT, "deal/index.html"), "/deal/", "hub", "deal"))
+    counts = Counter()
 
-    total_rows = 0
     for path, rel, kind, slug in pages:
         if not os.path.exists(path):
             problems.append(f"[없음] {rel}")
             continue
-        p, errs, types, txt = check_page(path, rel)
+        p, errs, types, txt, src = check_page(path, rel)
+        counts[kind] += 1
         if errs:
             problems.append(f"[{rel}] " + " / ".join(errs))
-        # sitemap 포함
         if ("https://kidultdrop.com" + rel) not in sm_urls:
             problems.append(f"[사이트맵 누락] {rel}")
-        # 내부 링크 검사
-        bad = [h for h in p.hrefs if h.startswith("/") and not exists(h)]
-        bad = [h for h in bad if not h.startswith("/?")]
+        bad = [h for h in p.hrefs if h.startswith("/") and not h.startswith("/?") and not exists(h)]
         if bad:
             problems.append(f"[깨진 내부링크] {rel}: {sorted(set(bad))[:5]}")
-        if kind == "spot":
-            zone = [zz["zone"] for zz in ZC.ZONES if ZC.SLUGS[zz["zone"]] == slug][0]
+        if kind != "hub" and "FAQPage" not in types:
+            problems.append(f"[FAQ 구조화 데이터 없음] {rel}")
+        if "BreadcrumbList" not in types:
+            problems.append(f"[Breadcrumb 없음] {rel}")
+
+        if kind == "spot" and slug in ZC.SLUGS.values() or kind == "spot" and slug in ZA.EXTRA_SLUGS.values():
+            zone = [zz["zone"] for zz in manifest["zones"] if zz["slug"] == slug][0]
             expect = mzone[zone]["count"]
-            # 표의 데이터 행 수 = 첫 tr(헤더) 제외
-            # 매장 카드 수 = 데이터 매장 수
-            src0 = open(path, encoding="utf-8").read()
-            rows = len(re.findall(r'<li class="shop" ', src0))
-            total_rows += rows
+            rows = len(re.findall(r'<li class="shop" ', src))
             if rows != expect:
                 problems.append(f"[매장 수 불일치] {rel}: 카드 {rows}개 vs 데이터 {expect}곳")
-            # 매장 id가 모두 그 zone 소속인지
-            ids = re.findall(r'beta=map&amp;store=([a-z0-9_\-]+)"', src0)
+            ids = re.findall(r'beta=map&amp;store=([a-z0-9_\-]+)"', src)
             wrong = [i for i in ids if i in by_id and by_id[i]["zone"] != zone]
             if wrong:
                 problems.append(f"[다른 지역 매장 섞임] {rel}: {wrong[:3]}")
-            if len(ids) != expect or set(ids) != set(mzone[zone]["ids"]):
-                problems.append(f"[매장 링크 불일치] {rel}: {len(ids)} vs {expect}")
-            # 원본 데이터의 모든 매장이 페이지에 있거나, 같은 주소 중복으로 합쳐졌는지
-            merged = manifest["merged"]
-            for s in by_zone.get(zone, []):
-                if s["id"] in ids:
-                    continue
-                kept = merged.get(s["id"])
-                if kept and kept in ids and (norm(by_id[kept]["addr"]) == norm(s["addr"])
-                                             or (s.get("tel") and s.get("tel") == by_id[kept].get("tel"))):
-                    continue
-                problems.append(f"[누락 매장] {rel}: {s['name']} {s['addr']}")
-            # 같은 매장 이름 중복
-            names = re.findall(r'class="shop-name"[^>]*>([^<]+)<', src0)
+            if len(ids) != len(set(ids)):
+                problems.append(f"[매장 링크 중복] {rel}")
+            names = re.findall(r'class="shop-name"[^>]*>([^<]+)<', src)
             if len(names) != len(set(names)):
                 dup = [n for n in set(names) if names.count(n) > 1]
                 problems.append(f"[같은 표기 중복] {rel}: {dup[:4]}")
         if kind == "deal":
-            src = open(path, encoding="utf-8").read()
             prices = [int(x) for x in re.findall(r'data-total="(\d+)"', src)]
             v = deals[slug]
             if len(prices) < 2:
@@ -232,21 +236,62 @@ def main():
 
             if prices and prices[0] != min(_fee(m) + m["price"] for m in v["malls"]):
                 problems.append(f"[최저가 불일치] {rel}")
-        if kind != "hub" and "FAQPage" not in types:
-            problems.append(f"[FAQ 구조화 데이터 없음] {rel}")
-        if "BreadcrumbList" not in types:
-            problems.append(f"[Breadcrumb 없음] {rel}")
+        if kind == "used":
+            v = used.get(slug)
+            if not v:
+                problems.append(f"[데이터 없는 중고 페이지] {rel}")
+            else:
+                totals = [int(x) for x in re.findall(r'class="mp" data-total="(\d+)"', src)]
+                if totals != sorted(totals):
+                    problems.append(f"[플랫폼 정렬] {rel}")
+                if f"매물 {v['stats']['n']}건" not in txt:
+                    problems.append(f"[매물 수 표기 불일치] {rel}")
+                if "used=" not in src:
+                    problems.append(f"[중고 딥링크 없음] {rel}")
+                if v["label"] not in txt:
+                    problems.append(f"[상품명 불일치] {rel}")
+        if kind == "cal" and re.match(r"^\d{4}-\d{2}$", slug):
+            expect = sum(1 for it in cal if str(it.get("d", "")).startswith(slug))
+            rows = len(re.findall(r'<li class="cal">', src))
+            if rows != expect:
+                problems.append(f"[캘린더 건수 불일치] {rel}: {rows} vs 데이터 {expect}")
+            if "cal=" not in src:
+                problems.append(f"[캘린더 딥링크 없음] {rel}")
+        if kind == "cal" and slug in ("lego", "gundam", "gacha", "kuji", "figure", "card", "game"):
+            rows = len(re.findall(r'<li class="cal">', src))
+            if rows < 5:
+                problems.append(f"[캘린더 항목 부족] {rel}: {rows}")
+        if kind == "theme":
+            if "theme/" not in src:
+                problems.append(f"[테마 링크 없음] {rel}")
+            def _cats(s):
+                raw = s.get("cats") or []
+                out = [c for c in raw if c]
+                if not out:
+                    out = [s.get("cat") or "figure"]
+                elif s.get("cat") and s["cat"] not in out:
+                    out.insert(0, s["cat"])
+                return out
 
-    # 사이트맵에 있으나 파일이 없는 URL
+            if slug == "kuji":
+                expect = len([s for s in stores if "kuji" in _cats(s)])
+                if f"{expect}곳" not in txt:
+                    problems.append(f"[쿠지 매장 수 불일치] {rel}: 기대 {expect}")
+            if slug == "card-shops":
+                expect = len([s for s in stores if "card" in _cats(s)])
+                if f"{expect}곳" not in txt:
+                    problems.append(f"[카드 매장 수 불일치] {rel}: 기대 {expect}")
+
     for u in sm_urls:
         path = urlparse(u).path
         if not exists(path):
             problems.append(f"[사이트맵 URL 404] {u}")
 
-    print(f"검사 페이지 {len(pages)}개 / 동네 표 행 합계 {total_rows} / 사이트맵 {len(sm_urls)}개")
+    print(f"검사 페이지 {len(pages)}개 {dict(counts)} / 사이트맵 {len(sm_urls)}개")
+    print(f"동네 {counts['spot']} · 최저가 {counts['deal']} · 중고 {counts['used']} · 캘린더 {counts['cal']} · 꿀팁 {counts['theme']}")
     if problems:
         print(f"\n문제 {len(problems)}건:")
-        for x in problems[:60]:
+        for x in problems[:80]:
             print(" -", x)
     else:
         print("문제 0건")

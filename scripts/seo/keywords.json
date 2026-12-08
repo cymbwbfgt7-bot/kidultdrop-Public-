@@ -778,5 +778,114 @@
   ],
   "group": "캐릭터",
   "note": "가방에 다는 마스코트"
+ },
+ {
+  "slug": "gundam-mg-liberty",
+  "label": "반다이 MG 1/100 건담 리버티 아스트레이 레드 프레임",
+  "q": "MG 1/100 건담 리버티",
+  "must": [
+   "리버티"
+  ],
+  "group": "건프라",
+  "note": "2026년 12월 발매된 MG 신작"
+ },
+ {
+  "slug": "gundam-pg-unicorn",
+  "label": "반다이 PG 1/60 유니콘 건담",
+  "q": "PG 1/60 유니콘 건담",
+  "must": [
+   "유니콘"
+  ],
+  "require": [
+   "PG"
+  ],
+  "group": "건프라",
+  "note": "1/60 최상위 등급 대표작"
+ },
+ {
+  "slug": "gundam-mg-exia",
+  "label": "반다이 MG 1/100 엑시아",
+  "q": "MG 1/100 엑시아",
+  "must": [
+   "엑시아"
+  ],
+  "require": [
+   "MG"
+  ],
+  "group": "건프라",
+  "note": "MG 등급 스테디셀러"
+ },
+ {
+  "slug": "gundam-sd-sangokuden",
+  "label": "반다이 SD 건담 삼국전",
+  "q": "SD 건담 삼국전",
+  "must": [
+   "삼국전"
+  ],
+  "group": "건프라",
+  "note": "SD(비율 변형) 입문 라인"
+ },
+ {
+  "slug": "gundam-30mm",
+  "label": "반다이 30MM 1/144",
+  "q": "30MM 1/144",
+  "must": [
+   "30MM"
+  ],
+  "group": "건프라",
+  "note": "커스텀 조합용 30MM 시리즈"
+ },
+ {
+  "slug": "keyboard-magnetic",
+  "label": "자석축(홀센서) 키보드",
+  "q": "자석축 키보드",
+  "must": [
+   "자석축"
+  ],
+  "group": "PC 기어",
+  "note": "래피드 트리거 커스텀이 되는 자석축 기계식"
+ },
+ {
+  "slug": "skullpanda-figure",
+  "label": "팝마트 스컬판다 피규어",
+  "q": "스컬판다 피규어",
+  "must": [
+   "스컬판다"
+  ],
+  "group": "아트토이",
+  "note": "스컬판다 키링 외 피규어 라인"
+ },
+ {
+  "slug": "chiikawa-big-plush",
+  "label": "치이카와 대형 인형",
+  "q": "치이카와 대형 인형",
+  "must": [
+   "치이카와"
+  ],
+  "require": [
+   "인형"
+  ],
+  "group": "캐릭터",
+  "note": "20cm 이상 대형 봉제"
+ },
+ {
+  "slug": "sylvanian-baby",
+  "label": "실바니안패밀리 아기 세트",
+  "q": "실바니안 아기",
+  "must": [
+   "실바니안"
+  ],
+  "group": "캐릭터",
+  "note": "아기·쌍둥이 단위로 팔리는 실바니안"
+ },
+ {
+  "slug": "acrylic-display-large",
+  "label": "아크릴 피규어 진열장 대형",
+  "q": "아크릴 진열장",
+  "must": [
+   "아크릴"
+  ],
+  "group": "피규어",
+  "note": "1/7·1/6 스케일 수납용 대형 진열장"
  }
 ]

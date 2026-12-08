@@ -1,0 +1,188 @@
+[
+ {
+  "slug": "lego-76345",
+  "label": "레고 마블 76345 둠 흉상",
+  "group": "레고",
+  "q": "레고 76345"
+ },
+ {
+  "slug": "lego-10316",
+  "label": "레고 아이콘 10316 리븐델",
+  "group": "레고",
+  "q": "레고 10316"
+ },
+ {
+  "slug": "lego-75433",
+  "label": "레고 스타워즈 75433 장고 펫의 스타쉽",
+  "group": "레고",
+  "q": "레고 75433"
+ },
+ {
+  "slug": "lego-42213",
+  "label": "레고 테크닉 42213 포드 브롱코",
+  "group": "레고",
+  "q": "레고 42213"
+ },
+ {
+  "slug": "lego-77256",
+  "label": "레고 스피드챔피언 77256 타임머신",
+  "group": "레고",
+  "q": "레고 77256"
+ },
+ {
+  "slug": "lego-31378",
+  "label": "레고 크리에이터 31378 우주 망원경",
+  "group": "레고",
+  "q": "레고 31378"
+ },
+ {
+  "slug": "lego-42172",
+  "label": "레고 테크닉 42172 맥라렌 P1",
+  "group": "레고",
+  "q": "레고 42172"
+ },
+ {
+  "slug": "lego-21065",
+  "label": "레고 아키텍처 21065 사그라다 파밀리아",
+  "group": "레고",
+  "q": "레고 21065"
+ },
+ {
+  "slug": "lego-75639",
+  "label": "레고 원피스 75639 고잉 메리호",
+  "group": "레고",
+  "q": "레고 75639"
+ },
+ {
+  "slug": "gundam-rg",
+  "label": "RG 건담 프라모델",
+  "group": "건프라",
+  "q": "RG 건담"
+ },
+ {
+  "slug": "gundam-mg",
+  "label": "MG 건담 프라모델",
+  "group": "건프라",
+  "q": "MG 건담"
+ },
+ {
+  "slug": "gundam-hg",
+  "label": "HG 건담 프라모델",
+  "group": "건프라",
+  "q": "HG 건담"
+ },
+ {
+  "slug": "gundam-pg",
+  "label": "PG 건담 프라모델",
+  "group": "건프라",
+  "q": "PG 건담"
+ },
+ {
+  "slug": "figure-scale",
+  "label": "스케일 피규어",
+  "group": "피규어",
+  "q": "스케일 피규어"
+ },
+ {
+  "slug": "nendoroid",
+  "label": "넨도로이드",
+  "group": "피규어",
+  "q": "넨도로이드"
+ },
+ {
+  "slug": "pokemon-card",
+  "label": "포켓몬 카드",
+  "group": "카드",
+  "q": "포켓몬 카드"
+ },
+ {
+  "slug": "onepiece-card",
+  "label": "원피스 카드",
+  "group": "카드",
+  "q": "원피스 카드"
+ },
+ {
+  "slug": "yugioh-card",
+  "label": "유희왕 카드",
+  "group": "카드",
+  "q": "유희왕 카드"
+ },
+ {
+  "slug": "chiikawa-plush",
+  "label": "치이카와 인형",
+  "group": "캐릭터",
+  "q": "치이카와 인형"
+ },
+ {
+  "slug": "sanrio-plush",
+  "label": "산리오 인형",
+  "group": "캐릭터",
+  "q": "산리오 인형"
+ },
+ {
+  "slug": "kuromi-plush",
+  "label": "쿠로미 인형",
+  "group": "캐릭터",
+  "q": "쿠로미 인형"
+ },
+ {
+  "slug": "sylvanian",
+  "label": "실바니안패밀리",
+  "group": "캐릭터",
+  "q": "실바니안"
+ },
+ {
+  "slug": "skullpanda",
+  "label": "팝마트 스컬판다",
+  "group": "아트토이",
+  "q": "스컬판다"
+ },
+ {
+  "slug": "labubu",
+  "label": "라부부",
+  "group": "아트토이",
+  "q": "라부부"
+ },
+ {
+  "slug": "crybaby",
+  "label": "크라이베이비",
+  "group": "아트토이",
+  "q": "크라이베이비"
+ },
+ {
+  "slug": "molly",
+  "label": "팝마트 몰리",
+  "group": "아트토이",
+  "q": "몰리 피규어"
+ },
+ {
+  "slug": "switch-game",
+  "label": "스위치 게임 타이틀",
+  "group": "게임",
+  "q": "닌텐도 스위치 게임"
+ },
+ {
+  "slug": "aula-f87",
+  "label": "AULA 독거미 키보드",
+  "group": "PC 기어",
+  "q": "독거미 키보드"
+ },
+ {
+  "slug": "logitech-g304",
+  "label": "로지텍 G304",
+  "group": "PC 기어",
+  "q": "로지텍 G304"
+ },
+ {
+  "slug": "mx-master",
+  "label": "로지텍 MX MASTER",
+  "group": "PC 기어",
+  "q": "MX MASTER"
+ },
+ {
+  "slug": "lego-bulk",
+  "label": "레고 벌크·부품",
+  "group": "레고",
+  "q": "레고 벌크"
+ }
+]
