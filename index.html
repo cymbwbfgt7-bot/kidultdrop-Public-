@@ -20883,7 +20883,7 @@ window.openLegalModal = function(kind) {
           var t = String(it.title || "");
           for (var si = 0; si < subTokens.length; si++) { if (t.indexOf(subTokens[si]) >= 0) { bonus += 25; break; } }
         }
-        try { if (hasRealImage(it)) bonus += 30; } catch (eImg) {}
+        try { if (hasRealImage(it)) bonus += 300; } catch (eImg) {}
         return { it: it, s: p + Math.min(pct, 40) * 0.6 + bonus };
       }).sort(function (a, b) { return b.s - a.s; });
       for (var j = 0; j < fill.length && out.length < n; j++) push(fill[j].it);
@@ -20970,7 +20970,8 @@ window.openLegalModal = function(kind) {
   }
   // 카테고리 목록은 몇 초에 걸쳐 도착합니다. 전환 직후 그린 카드가 빈약하면,
   // 1.2초 뒤 한 번만 다시 계산해 더 나은 상품으로 교체합니다(바뀜이 없으면 그리지 않아 깜박임 없음).
-  function upgradeCatDropsLater(cat, sub, sub3) {
+  function upgradeCatDropsLater(cat, sub, sub3, round) {
+    round = round || 1;
     var tok = (window.__kdCatDropTok = (window.__kdCatDropTok || 0) + 1);
     setTimeout(function () {
       if (window.__kdCatDropTok !== tok) return;
@@ -20981,9 +20982,14 @@ window.openLegalModal = function(kind) {
       _catDropCache.at = 0; // 더 늦게 도착한 상품까지 반영
       var next = catDrops(5);
       var nxt = next.map(function (it) { return String(it.id); }).join(",");
-      if (cur === nxt) return;
-      rail.innerHTML = next.map(topCardHtml).join("");
-    }, 1200);
+      if (cur !== nxt) rail.innerHTML = next.map(topCardHtml).join("");
+      // 아직 사진 없는 카드가 남아 있으면(상품이 덜 도착한 상태) 두 번 더 확인합니다.
+      var noImg = 0;
+      for (var i = 0; i < next.length; i++) {
+        if (!/^https?:\/\//i.test(String(next[i].thumbUrl || ""))) noImg++;
+      }
+      if (noImg > 0 && round < 3) upgradeCatDropsLater(cat, sub, sub3, round + 1);
+    }, round === 1 ? 1200 : 2200);
   }
   function applyTopTitle() {
     var el = document.getElementById("top3Label");
