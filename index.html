@@ -20817,6 +20817,11 @@ window.openLegalModal = function(kind) {
     for (var i = 0; i < scored.length && out.length < n; i++) push(scored[i].it);
     if (out.length < 2) {
       // 사진·하위 탭 조건을 풀고 같은 카테고리의 다른 상품(인기·할인순)으로 보충합니다.
+      // 하위 탭에 맞는 상품·실사진이 있는 상품을 먼저 놓아, 엉뚱한 상품이 1~2위로 오지 않게 합니다.
+      var subTokens = [];
+      try {
+        if (activeSub && activeSub !== "전체") subTokens = String(activeSub).split(/[\/·,\s]+/).filter(function (t) { return t && t.length > 1; });
+      } catch (eTk) { subTokens = []; }
       var all = [];
       try { all = allItems() || []; } catch (eAll) { all = []; }
       var fill = all.filter(function (it) {
@@ -20826,10 +20831,16 @@ window.openLegalModal = function(kind) {
         if (String(it.cat || "") !== String(activeCat)) return false;
         return true;
       }).map(function (it) {
-        var p = 0, pct = 0;
+        var p = 0, pct = 0, bonus = 0;
         try { p = Math.min(Math.max(popRank(it), 0), 140); } catch (eP) { p = 0; }
         try { pct = discountInfo(it).pct || 0; } catch (eD) { pct = 0; }
-        return { it: it, s: p + Math.min(pct, 40) * 0.6 };
+        try { if (activeSub && activeSub !== "전체" && matchesSub(it, activeCat, activeSub, activeSub3)) bonus += 45; } catch (eMS) {}
+        if (subTokens.length) {
+          var t = String(it.title || "");
+          for (var si = 0; si < subTokens.length; si++) { if (t.indexOf(subTokens[si]) >= 0) { bonus += 25; break; } }
+        }
+        try { if (hasRealImage(it)) bonus += 30; } catch (eImg) {}
+        return { it: it, s: p + Math.min(pct, 40) * 0.6 + bonus };
       }).sort(function (a, b) { return b.s - a.s; });
       for (var j = 0; j < fill.length && out.length < n; j++) push(fill[j].it);
     }
@@ -20885,6 +20896,23 @@ window.openLegalModal = function(kind) {
     }
     rail.innerHTML = list.map(topCardHtml).join("");
   }
+  // 카테고리 목록은 몇 초에 걸쳐 도착합니다. 전환 직후 그린 카드가 빈약하면,
+  // 1.2초 뒤 한 번만 다시 계산해 더 나은 상품으로 교체합니다(바뀜이 없으면 그리지 않아 깜박임 없음).
+  function upgradeCatDropsLater(cat, sub, sub3) {
+    var tok = (window.__kdCatDropTok = (window.__kdCatDropTok || 0) + 1);
+    setTimeout(function () {
+      if (window.__kdCatDropTok !== tok) return;
+      if (!catMode() || activeCat !== cat || activeSub !== sub || activeSub3 !== sub3) return;
+      var rail = document.getElementById("top3Rail");
+      if (!rail) return;
+      var cur = [].map.call(rail.querySelectorAll(".top3-card"), function (e) { return String(e.getAttribute("data-item-id") || ""); }).join(",");
+      _catDropCache.at = 0; // 더 늦게 도착한 상품까지 반영
+      var next = catDrops(5);
+      var nxt = next.map(function (it) { return String(it.id); }).join(",");
+      if (cur === nxt) return;
+      rail.innerHTML = next.map(topCardHtml).join("");
+    }, 1200);
+  }
   function applyTopTitle() {
     var el = document.getElementById("top3Label");
     if (!el) return;
@@ -20898,7 +20926,7 @@ window.openLegalModal = function(kind) {
     window.renderTop3 = function () {
       try { applyTopTitle(); } catch (e) {}
       if (catMode()) {
-        try { renderCatDrops(); renderHotBand(); return; } catch (e) {}
+        try { renderCatDrops(); upgradeCatDropsLater(activeCat, activeSub, activeSub3); renderHotBand(); return; } catch (e) {}
       }
       var r = _rt3.apply(this, arguments);
       try { renderHotBand(); } catch (e) {}
@@ -20915,7 +20943,7 @@ window.openLegalModal = function(kind) {
         if (!catMode()) return;
         var rail = document.getElementById("top3Rail");
         if (!rail) return;
-        // 비어 있을 때뿐 아니라 1장만 차 있을 때도 다시 그립니다(늦게 도착한 상품으로 2~8장을 채움).
+        // 비어 있거나 1장 뿐일 때 다시 그립니다(늦게 도착한 상품으로 2~5장을 채움).
         if (!rail.querySelector(".kd-hot-empty") && rail.querySelectorAll(".top3-card").length >= 2) return;
         if (tm) clearTimeout(tm);
         tm = setTimeout(function () {
