@@ -20791,6 +20791,8 @@ window.openLegalModal = function(kind) {
     if (it.hot) s += 6;
     var t = String(it.title || "");
     if (KD_DROP_DESKMAT_RE.test(t)) s -= 60;
+    // 구형 사무용 그래픽카드(GT710·GT730·GT1030·GTX750 등)·DDR3 카드는 카테고리 핫딜에서도 뒤로 보냅니다.
+    try { if (KD_OLD_GPU_RE.test(t)) s -= 120; } catch (eGpu) {}
     if (/해외\s*직구|구매\s*대행|병행\s*수입|직수입/i.test(t)) s -= 20;
     // 여성 모드 카드 탭은 포토카드·탑로더·콜렉트북·슬리브 같은 실사용 용품을 먼저 보여 줍니다.
     try {
