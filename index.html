@@ -18029,8 +18029,9 @@ window.openLegalModal = function(kind) {
   }
   var search = "", hash = "";
   try { search = String(location.search || ""); hash = String(location.hash || ""); } catch (e) {}
-  // 공유·검수·딥링크 진입(?beta=… ?mode=… ?cat=… ?store=…, #used·#fav·#access_token=)에는 방해하지 않습니다.
-  var deep = /[?&](beta|mode|cat|sub|store|map|p)=/.test(search) ||
+  // 공유·검수·딥링크 진입(?beta=… ?mode=… ?cat=… ?store=… ?q=…, #used·#fav·#access_token=)에는 방해하지 않습니다.
+  // SEO 최저가 페이지의 '실시간 최저가 보기'(?q=..&sort=low&sku=..)도 바로 상품이 열려야 해서 함께 뻐졌습니다.
+  var deep = /[?&](beta|mode|cat|sub|store|map|p|q|sort|sku|tab|zone|area)=/.test(search) ||
     /^#(used|fav)\b/.test(hash) || /access_token=/.test(hash);
   if (deep) return;
   try { if (localStorage.getItem(KEY) === today()) return; } catch (e) {}
