@@ -7063,12 +7063,15 @@ const FEM_GOODS_REQUIRED = new Set(["몬치치", "미피", "스컬판다", "히�
 // 낱말 일부만 겹치는 잡화가 피규어 탭에 올라왔습니다. 피규어 탭은 '피규어/프라모델 신호'가 있는 상품만 보여 줍니다.
 const FIGURE_PRODUCT_RE = /피규어|피겨|프라모델|프라\b|건프라|건담|넨도로이드|넨도|figma|figuarts|피겨아츠|룩업|look\s*up|큐포스켓|q\s*posket|스케일|1\s*\/\s*\d{2,3}|조립|모형|미니어처|다이캐스트|토미카|가샤|캡슐|봉제|인형|마스코트|키링|플러시|누이|아크릴\s*스탠드|텐토|소프비|이치방쿠지|제일복권|쿠지|반프레스토|메가하우스|코토부키야|반다이|굿스마일|타카라토미|해즈브로|비스트킹덤|핫토이|블라이스|오시웍스|피코도|palverse|아도케네트|adokenette/i;
 const GAME_SOFT_NOISE_RE = /한글판|정식\s*발매|게임\s*소프트|얼티밋\s*에디션|디럭스\s*에디션|스탠다드\s*에디션|시즌\s*패스/i;
+// 피규어 탭에 '조립'·'1/144' 같은 낱말만 걸려 들어오는 도로안전·생활용품
+const NON_FIGURE_OBJECT_RE = /도로|유도봉|반사경|전선|차량\s*용|안전용품|차량진입|주차|볼라드|콘\s*혼|파라솔|텐트|우산|가위|주방|욕실|화장품|샴푸|사료|간식/i;
 function isFigureProductTitle(title, sub) {
   const t = String(title || "");
   if (sub === "아크릴 진열장" || sub === "장식장·케이스") {
-    if (!/아크릴|쇼케이스|진열장|장식장|피규어\s*장|레고\s*장|디스플레이\s*박스|계단형/i.test(t)) return false;
+    if (!/아크릴|쇼케이스|진열장|피규어\s*장|레고\s*장|디스플레이\s*박스|계단형/i.test(t)) return false;
     return !/벽난로|거실장|주방|수납장|책장|옷장|와인장|수석장|신발장|냉장고|화장대|사무용|서랍/i.test(t);
   }
+  if (NON_FIGURE_OBJECT_RE.test(t) && !/피규어|프라모델|건프라|넨도로이드|룩업|figuarts/i.test(t)) return false;
   if (!FIGURE_PRODUCT_RE.test(t)) return false;
   if (GAME_SOFT_NOISE_RE.test(t) && !/피규어|프라모델|건프라|넨도로이드/i.test(t)) return false;
   return true;
@@ -7087,7 +7090,7 @@ function matchesSub(it, cat, sub, sub3) {
   }
   if (cat === "card" && sub === "스포츠카드") {
     if (SPORT_CARD_NOISE_RE.test(tt)) return false;
-    if (!/카드|파니니|panini|topps|톱스|트레이딩/i.test(tt)) return false;
+    if (!/파니니|panini|topps|톱스|트레이딩|NBA|MLB|NFL|호날두|메시|르브론|오타니|카드\s*(?:팩|박스|세트)/i.test(tt)) return false;
     if (/FC\s*\d|킥오프|닌텐도|플스|PS[45]|\bEA\b|KONAMI|게임\s*타이틀|온라인\s*게임/i.test(tt)) return false;
   }
   if (cat === "game") {
@@ -7187,7 +7190,7 @@ const FIGURE_MATCH3 = {
   원신: /원신|겐신|genshin|벤티|라이덴|후타오|나히다/i,
   "붕괴: 스타레일": /붕괴|스타레일|호요버스|아낙사|카프카|제레/i,
   니케: /니케|NIKKE|승리의\s*여신|바이퍼|라피|아니스/i,
-  리제로: /리제로|Re:?\s*Zero|렘|라무|에밀리아|스바루|베아트리스/i,
+  리제로: /리제로|Re:?\s*Zero|에밀리아|스바루|베아트리스|렘(?!\s*블랑)|라무/i,
   홀로라이브: /홀로라이브|호로라이브|hololive|미오|스이세이|후부키/i,
   우마무스메: /우마무스메|우마\s*무스메|프리티\s*더비|스테이\s*골드|스페셜\s*위크/i,
   러브라이브: /러브\s*라이브|러브라이브|니지가사키|아유무|호노카/i,
