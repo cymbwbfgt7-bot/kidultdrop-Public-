@@ -20810,6 +20810,15 @@ window.openLegalModal = function(kind) {
     var out = [];
     var seen = {};
     var seenTitle = {};
+    var groupN = {};
+    // 같은 종류(모니터암·데스크매트·조명·스피커)가 핫딜 줄을 독점하지 않게 종류당 2장까지.
+    function dropGroup(t) {
+      if (/모니터암|모니터\s*거치대/.test(t)) return "arm";
+      if (/데스크\s*매트|장패드|마우스\s*패드|데스크\s*패드/.test(t)) return "mat";
+      if (/무드등|조명|램프|스탠드/.test(t)) return "lamp";
+      if (/스피커|사운드바|오디오/.test(t)) return "spk";
+      return "";
+    }
     // 같은 상품의 색상·용량만 다른 중복 카드(예: 옐로우·퍼플·블루 선반)는 한 장만 보여 줍니다.
     function dropKey(t) {
       var s = String(t || "").toLowerCase().replace(/\[[^\]]*\]/g, "");
@@ -20820,8 +20829,11 @@ window.openLegalModal = function(kind) {
       if (!it || !it.id || seen[it.id]) return;
       var k = dropKey(it.title);
       if (k.length >= 8 && seenTitle[k]) return;
+      var g = dropGroup(String(it.title || ""));
+      if (g && (groupN[g] || 0) >= 2 && out.length >= 2) return;
       seen[it.id] = 1;
       if (k.length >= 8) seenTitle[k] = 1;
+      if (g) groupN[g] = (groupN[g] || 0) + 1;
       out.push(it);
     }
     var pool = catPool();
