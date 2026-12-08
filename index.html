@@ -18256,14 +18256,19 @@ window.openLegalModal = function(kind) {
     var o = opts || {};
     var url = o.url || siteBase() + "/";
     var title = String(o.title || "키덜트드롭").slice(0, 60);
-    if (navigator.share) {
+    // 휴대폰(터치)에서만 OS 공유 시트를 씁니다. PC 브라우저는 navigator.share 가 있어도
+    // 창이 안 뜨거나 실패하는 경우가 많아, 항상 우리 공유 시트(사진·제목·링크 + 복사)를 보입니다.
+    var touch = false;
+    try { touch = (navigator.maxTouchPoints || 0) > 0 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""); } catch (e) {}
+    if (navigator.share && touch) {
       try {
         navigator.share({ title: title, url: url }).catch(function (err) {
-          if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
+          // 사용자가 OS 시트를 그냥 닫은 경우에는 아무것도 띄우지 않습니다.
+          if (err && err.name === "AbortError") return;
           sheetOpen({ title: title, sub: o.sub, url: url, image: o.image });
         });
         return;
-      } catch (e) {}
+      } catch (e2) {}
     }
     sheetOpen({ title: title, sub: o.sub, url: url, image: o.image });
   };
