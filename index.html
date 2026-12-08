@@ -17372,6 +17372,8 @@ window.openLegalModal = function(kind) {
     if (!r.ok) throw new Error((data && (data.error_description || data.msg || data.message)) || ("HTTP " + r.status));
     return data;
   }
+  // 장식장 자랑 등 다른 스크립트에서도 같은 세션으로 Supabase를 부를 수 있게 노출합니다.
+  window.sbFetch = sbFetch;
 
   async function pullUserData() {
     if (!window.sbUser || !sbToken) return;
@@ -17560,11 +17562,34 @@ window.openLegalModal = function(kind) {
         </div>
         <div class="whybuy" style="margin-bottom:10px;">
           <div class="whybuy-row"><span>로그인 계정</span><strong style="font-size:12.5px;word-break:break-all;">${esc(window.sbUser.email || "")}</strong></div>
+          <div class="whybuy-row"><span>닉네임</span><span style="display:inline-flex;align-items:center;gap:8px;">
+            <strong style="font-size:12.5px;">${esc((window.sbUser.user_metadata && (window.sbUser.user_metadata.nickname || window.sbUser.user_metadata.username)) || window.sbUsername || "설정 안 함")}</strong>
+            <button type="button" id="sbNickBtn" style="border:1px solid var(--line);background:var(--surface);color:var(--text);font-family:inherit;font-size:11px;font-weight:700;border-radius:8px;padding:4px 8px;cursor:pointer;">변경</button>
+          </span></div>
           <div class="whybuy-row"><span>동기화</span><strong style="font-size:12px;color:var(--green);">찜 · 목표가 알림 켜짐</strong></div>
         </div>
         <button type="button" id="sbLogoutBtn" class="auth-btn" style="height:48px;font-weight:700;color:var(--muted);">로그아웃</button>
         <button type="button" class="adp-authlink" onclick="document.getElementById('authBg').classList.remove('open');openAdModal()">사장님이신가요? <b>광고 · 배너 · 입점 문의</b> ›</button>
       `;
+      const nickBtn = document.getElementById("sbNickBtn");
+      if (nickBtn) nickBtn.onclick = async () => {
+        const cur = (window.sbUser.user_metadata && (window.sbUser.user_metadata.nickname || window.sbUser.user_metadata.username)) || window.sbUsername || "";
+        const next = window.prompt("장식장 자랑에 표시할 닉네임을 정해 주세요 (2~12자)", cur);
+        if (next == null) return;
+        const nick = String(next).trim().slice(0, 12);
+        if (nick.length < 2) return showToast("닉네임은 2자 이상으로 정해 주세요");
+        try {
+          if (window.sbFetch) {
+            await window.sbFetch("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { nickname: nick } }) });
+            window.sbUser.user_metadata = Object.assign({}, window.sbUser.user_metadata || {}, { nickname: nick });
+          }
+          try { localStorage.setItem("kd_gal_nick", nick); } catch (e) {}
+          if (typeof showToast === "function") showToast("닉네임을 저장했습니다: " + nick);
+          nickBtn.parentElement.querySelector("strong").textContent = nick;
+        } catch (e) {
+          if (typeof showToast === "function") showToast("닉네임 저장에 실패했어요: " + (e.message || ""));
+        }
+      };
       document.getElementById("sbLogoutBtn").onclick = () => {
         kdClearSession();
         sbToken = "";
@@ -19178,6 +19203,8 @@ window.openLegalModal = function(kind) {
   .kgd-nick { font-size: 13px; font-weight: 800; letter-spacing: -.03em; }
   .kgd-time { font-size: 11px; font-weight: 600; color: var(--muted); }
   .kgd-comment { margin: 10px 0 0; font-size: 14px; font-weight: 600; line-height: 1.55; letter-spacing: -.03em; }
+  .kgd-credit { margin: 8px 0 0; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
+  .kg-seed.kg-official { background: rgba(17, 19, 24, .55); letter-spacing: -.02em; font-weight: 700; }
   .kgd-sec { margin: 18px 0 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
   .kgd-sec span { font-weight: 600; color: var(--muted); }
   .kgd-tags { margin-top: 8px; border-top: 1px solid var(--line, #eef0f3); }
@@ -19263,6 +19290,26 @@ window.openLegalModal = function(kind) {
     font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.03em; cursor: pointer;
   }
   .kgw-submit:disabled { opacity: .5; }
+  .kgw-author {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 12px; border: 1px solid var(--line, #eef0f3); border-radius: 12px; background: var(--surface-2, #fafbfc);
+  }
+  .kgw-author b { font-size: 13px; font-weight: 800; letter-spacing: -.02em; }
+  .kgw-author button {
+    border: 1px solid var(--line, #eef0f3); background: var(--surface, #fff); color: var(--text);
+    font-family: inherit; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 4px 9px; cursor: pointer;
+  }
+  .kgw-login {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    padding: 14px; border: 1px solid var(--line, #eef0f3); border-radius: 12px; background: var(--surface-2, #fafbfc);
+  }
+  .kgw-login b { font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; }
+  .kgw-login span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kgw-login > button {
+    margin-top: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 999px;
+    background: var(--text, #1d1d1f); color: var(--kd-bg, #fff); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .kgw-login > button.kgw-link { background: transparent; color: var(--muted); text-decoration: underline; font-weight: 600; height: auto; padding: 2px 0 0; }
   .kgw-note { margin: 10px 0 0; font-size: 11px; font-weight: 600; line-height: 1.55; color: var(--muted); text-align: center; }
   .kgw-prog { margin-top: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: center; }
 
@@ -19298,6 +19345,15 @@ window.openLegalModal = function(kind) {
   var fmt = function (n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; };
   var toast = function (m) { try { showToast(m); } catch (e) {} };
   var $ = function (id) { return document.getElementById(id); };
+  // 저장소: 기존 키덜트드롭 Supabase(site_events 테이블)를 씁니다.
+  //   gallery_post  = 글(닉네임·한 줄 소개·태그·좋아요 기준)
+  //   gallery_photo = 사진(압축 JPEG 데이터 URL)
+  //   gallery_like  = 좋아요 한 건당 한 행(집계해서 표시)
+  // publishable 키는 이미 사이트에 공개된 값이라 브라우저에서 그대로 씁니다.
+  var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
+  var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
+  var SB_EV = SB_URL + "/rest/v1/site_events";
+  var SB_H = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY };
   var KDG = {
     posts: [],
     cat: "all",
@@ -19336,6 +19392,22 @@ window.openLegalModal = function(kind) {
     }
     return s.length > 22 ? s.slice(0, 22) + "…" : s;
   }
+  // 작성자 닉네임: 계정(user_metadata.nickname → username) → 로컬 캐시 순서.
+  function kdGalUserNick() {
+    try {
+      var u = window.sbUser;
+      if (u && u.user_metadata) {
+        var n = String(u.user_metadata.nickname || u.user_metadata.username || "").trim();
+        if (n) return n.slice(0, 12);
+      }
+      if (window.sbUsername) return String(window.sbUsername).trim().slice(0, 12);
+    } catch (e) {}
+    try { return String(localStorage.getItem("kd_gal_nick") || "").trim().slice(0, 12); } catch (e2) { return ""; }
+  }
+  function kdGalLoggedIn() {
+    try { return !!(window.sbUser); } catch (e) { return false; }
+  }
+
   function catLabel(c) {
     return { lego: "레고", figure: "피규어", gacha: "가챠", doll: "인형", card: "카드", pc: "컴퓨터", tablet: "태블릿", decor: "데스크테리어", book: "만화책", game: "게임", tv: "TV" }[c] || "";
   }
@@ -19370,15 +19442,79 @@ window.openLegalModal = function(kind) {
     });
     return out;
   }
+  function sbPostRow(p) {
+    return {
+      event_type: "gallery_post",
+      session_id: p.id,
+      page_path: "/gallery",
+      meta: {
+        nick: p.nick,
+        comment: p.comment,
+        cat: p.cat || "",
+        tags: p.tags || [],
+        official: !!p.official,
+        credit: p.credit || "",
+        photo: /^https?:/i.test(String(p.photo || "")) ? p.photo : "",
+        created_at: p.created_at
+      }
+    };
+  }
+
   function loadPosts() {
     KDG.loading = true;
     KDG.err = "";
-    var url = "/api/gallery" + (KDG.cat && KDG.cat !== "all" ? "?cat=" + encodeURIComponent(KDG.cat) : "");
-    fetch(url, { headers: { Accept: "application/json" } })
+    var q = SB_EV + "?event_type=eq.gallery_post&select=session_id,meta,created_at&order=created_at.desc&limit=40";
+    if (KDG.cat && KDG.cat !== "all") q += "&meta->>cat=eq." + encodeURIComponent(KDG.cat);
+    fetch(q, { headers: SB_H })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        if (!d || !d.ok) throw new Error("bad");
-        KDG.posts = mergeLocal(Array.isArray(d.posts) ? d.posts : []);
+      .then(function (rows) {
+        if (!Array.isArray(rows)) throw new Error("bad");
+        var posts = rows.map(function (r) {
+          var m = r.meta || {};
+          return {
+            id: r.session_id,
+            nick: m.nick || "",
+            comment: m.comment || "",
+            cat: m.cat || "",
+            tags: Array.isArray(m.tags) ? m.tags : [],
+            official: !!m.official,
+            seed: !!m.official,
+            credit: m.credit || "",
+            photo: m.photo || "",
+            likes: 0,
+            created_at: m.created_at || r.created_at
+          };
+        }).filter(function (p) { return p.id && p.comment; });
+        // 같은 id 글이 여러 행으로 들어온 경우(수정·중복 등록) 최신 행만 남깁니다.
+        var seenId = {};
+        posts = posts.filter(function (p) {
+          if (seenId[p.id]) return false;
+          seenId[p.id] = 1;
+          return true;
+        });
+        var noPhoto = posts.filter(function (p) { return !p.photo; }).map(function (p) { return p.id; });
+        var jobs = [];
+        if (noPhoto.length) {
+          var inList = "(" + noPhoto.slice(0, 40).map(function (id) { return '"' + String(id).replace(/"/g, "") + '"'; }).join(",") + ")";
+          jobs.push(fetch(SB_EV + "?event_type=eq.gallery_photo&session_id=in." + encodeURIComponent(inList) + "&select=session_id,meta", { headers: SB_H })
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (ph) {
+              var mapP = {};
+              (ph || []).forEach(function (row) { mapP[row.session_id] = (row.meta || {}).photo || ""; });
+              posts.forEach(function (p) { if (!p.photo && mapP[p.id]) p.photo = mapP[p.id]; });
+            }).catch(function () {}));
+        }
+        jobs.push(fetch(SB_EV + "?event_type=eq.gallery_like&select=session_id&limit=1000", { headers: SB_H })
+          .then(function (r) { return r.ok ? r.json() : []; })
+          .then(function (lk) {
+            var cnt = {};
+            (lk || []).forEach(function (row) { cnt[row.session_id] = (cnt[row.session_id] || 0) + 1; });
+            posts.forEach(function (p) { p.likes = cnt[p.id] || 0; });
+          }).catch(function () {}));
+        return Promise.all(jobs).then(function () { return posts; });
+      })
+      .then(function (posts) {
+        KDG.posts = mergeLocal(posts);
         KDG.loading = false;
         renderFeed();
       })
@@ -19387,6 +19523,25 @@ window.openLegalModal = function(kind) {
         KDG.posts = mergeLocal([]);
         if (!KDG.posts.length) KDG.err = "자랑 글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
         renderFeed();
+      });
+  }
+
+  // 글 저장: 사진 행 → 글 행 순서로 넣습니다.
+  function sbSavePost(p) {
+    var photoRow = {
+      event_type: "gallery_photo",
+      session_id: p.id,
+      page_path: "/gallery",
+      meta: { photo: p.photo }
+    };
+    return fetch(SB_EV, { method: "POST", headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=minimal" }, SB_H), body: JSON.stringify(photoRow) })
+      .then(function (r1) {
+        if (!r1.ok) throw new Error("photo");
+        return fetch(SB_EV, { method: "POST", headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=minimal" }, SB_H), body: JSON.stringify(sbPostRow(p)) });
+      })
+      .then(function (r2) {
+        if (!r2.ok) throw new Error("post");
+        return p;
       });
   }
 
@@ -19400,7 +19555,7 @@ window.openLegalModal = function(kind) {
       '<button class="kg-card" type="button" data-gid="' + esc(p.id) + '">' +
       '<div class="kg-img"><img src="' + esc(p.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' +
       ' onerror="this.closest(&quot;.kg-img&quot;).classList.add(&quot;broken&quot;)"' +
-      (p.seed ? ' data-seed="1"' : "") + ">" + (p.seed ? '<span class="kg-seed">예시</span>' : "") + "</div>" +
+      (p.seed ? ' data-seed="1"' : "") + ">" + (p.official ? '<span class="kg-seed kg-official">공식 추천 조합</span>' : (p.seed ? '<span class="kg-seed">예시</span>' : "")) + "</div>" +
       '<div class="kg-comment">' + esc(p.comment) + "</div>" +
       (tags ? '<div class="kg-tags">' + tags + "</div>" : "") +
       '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + (p.local ? ' <i class="kg-local">이 기기</i>' : "") + '</span><span class="kg-like">♡ ' + (Number(p.likes) || 0) + "</span></div>" +
@@ -19468,6 +19623,7 @@ window.openLegalModal = function(kind) {
       '<span class="kgd-nick">' + esc(p.nick) + (p.seed ? ' <span class="kg-seed" style="position:static;background:var(--surface-2,#f2f3f5);color:var(--muted);padding:1px 5px;border-radius:5px">예시</span>' : "") + "</span>" +
       '<span class="kdg-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
       '<p class="kgd-comment">' + esc(p.comment) + "</p>" +
+      (p.credit ? '<p class="kgd-credit">사진: ' + esc(p.credit) + "</p>" : "") +
       '<div class="kgd-sec">이 장식장 속 제품 <span>' + (p.tags ? p.tags.length : 0) + "개</span></div>" +
       '<div class="kdg-tags">' + (tags || '<div class="kdgal-empty">연결된 제품이 없어요.</div>') + "</div>" +
       '<div class="kgd-acts"><button type="button" id="kdGalLike"' + (p.liked ? ' class="liked"' : "") + ">♡ 좋아요 " + (Number(p.likes) || 0) + "</button>" +
@@ -19486,7 +19642,14 @@ window.openLegalModal = function(kind) {
     if (btn) { btn.classList.add("liked"); btn.textContent = "♥ 좋아요 " + p.likes; }
     var hit = KDG.posts.filter(function (x) { return x.id === p.id; })[0];
     if (hit) hit.likes = p.likes;
-    fetch("/api/gallery?like=" + encodeURIComponent(p.id), { method: "POST", headers: { Accept: "application/json" } }).catch(function () {});
+    try {
+      localStorage.setItem("kd_gal_liked_" + p.id, "1");
+    } catch (e) {}
+    fetch(SB_EV, {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=minimal" }, SB_H),
+      body: JSON.stringify({ event_type: "gallery_like", session_id: p.id, page_path: "/gallery", meta: { at: new Date().toISOString() } })
+    }).catch(function () {});
   }
 
   function sharePost() {
@@ -19556,13 +19719,31 @@ window.openLegalModal = function(kind) {
       '<div class="kgw-tags" id="kgwTags"></div>' +
       '<div class="kgw-search"><input type="text" id="kgwQ" placeholder="사이트에서 제품 검색 (예: 레고 75454, 치이카와)" autocomplete="off"></div>' +
       '<div class="kgw-res" id="kgwRes"></div>' +
-      '<div class="kgw-lab"><b>닉네임</b><span>실명 대신 아무 이름이나</span></div>' +
-      '<input type="text" id="kgwNick" maxlength="12" value="' + esc(nick) + '" placeholder="예: 브릭도사">' +
+      authorHtml() +
       '<button class="kgw-submit" type="button" id="kgwSubmit">올리기</button>' +
       '<p class="kgw-note">사진은 올릴 때 자동으로 줄여서 저장해요. 얼굴·주소가 찍힌 사진은 올리지 마세요.</p>' +
       "</div>";
     $("kdGal").scrollTop = 0;
     bindWrite();
+  }
+
+  function authorHtml() {
+    var user = (function () { try { return window.sbUser; } catch (e) { return null; } })();
+    var nick = kdGalUserNick();
+    if (user && nick) {
+      return '<div class="kgw-lab"><b>작성자</b><span>계정 닉네임</span></div>' +
+        '<div class="kgw-author"><b>' + esc(nick) + '</b><button type="button" id="kgwNickEdit">변경</button></div>';
+    }
+    if (user) {
+      return '<div class="kgw-lab"><b>닉네임</b><span>한 번만 정하면 계정에 저장돼요</span></div>' +
+        '<input type="text" id="kgwNick" maxlength="12" placeholder="예: 브릭도사">';
+    }
+    return '<div class="kgw-login">' +
+      '<b>로그인하면 닉네임이 계정에 저장돼요</b>' +
+      '<span>다음 글부터 닉네임을 다시 입력하지 않아도 됩니다.</span>' +
+      '<button type="button" id="kgwLoginBtn">로그인 · 내 정보</button>' +
+      '<button type="button" id="kgwNickOnly" class="kgw-link">닉네임만 입력하고 올리기</button>' +
+      '</div>';
   }
 
   function bindWrite() {
@@ -19580,6 +19761,21 @@ window.openLegalModal = function(kind) {
     if (ta) ta.addEventListener("input", function () {
       var c = $("kgwCount");
       if (c) c.textContent = String(ta.value.length) + " / 120";
+    });
+    var loginBtn = $("kgwLoginBtn");
+    if (loginBtn) loginBtn.addEventListener("click", function () {
+      try { openMeModal(); } catch (e) {}
+    });
+    var onlyBtn = $("kgwNickOnly");
+    if (onlyBtn) onlyBtn.addEventListener("click", function () {
+      onlyBtn.parentElement.insertAdjacentHTML("afterend",
+        '<div class="kgw-lab"><b>닉네임</b><span>이 기기에 저장돼요</span></div>' +
+        '<input type="text" id="kgwNick" maxlength="12" placeholder="예: 브릭도사">');
+      onlyBtn.remove();
+    });
+    var editBtn = $("kgwNickEdit");
+    if (editBtn) editBtn.addEventListener("click", function () {
+      try { openMeModal(); } catch (e) {}
     });
     var q = $("kgwQ");
     var tm = null;
@@ -19663,49 +19859,49 @@ window.openLegalModal = function(kind) {
 
   function submitPost() {
     var btn = $("kgwSubmit");
-    var nick = ($("kgwNick") && $("kgwNick").value || "").trim();
+    var accountNick = kdGalUserNick();
+    var typedNick = ($("kgwNick") && $("kgwNick").value || "").trim();
+    var nick = typedNick || accountNick;
     var comment = ($("kgwComment") && $("kgwComment").value || "").trim();
     if (!KDG.photo) return toast("사진을 먼저 올려 주세요");
     if (!comment) return toast("한 줄 소개를 적어 주세요");
     if (!KDG.tags.length) return toast("사진 속 제품을 한 개 이상 골라 주세요");
     if (!nick) return toast("닉네임을 적어 주세요");
     try { localStorage.setItem("kd_gal_nick", nick); } catch (e) {}
+    // 로그인했는데 닉네임이 없던 경우: 계정(user_metadata)에 한 번 저장해 다음부터 자동으로 씁니다.
+    if (kdGalLoggedIn() && !accountNick && typedNick && window.sbFetch) {
+      window.sbFetch("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { nickname: typedNick } }) })
+        .then(function () {
+          try { window.sbUser.user_metadata = Object.assign({}, window.sbUser.user_metadata || {}, { nickname: typedNick }); } catch (e) {}
+        })
+        .catch(function () {});
+    }
     if (btn) { btn.disabled = true; btn.textContent = "올리는 중…"; }
-    fetch("/api/gallery", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ nick: nick, comment: comment, photo: KDG.photo, tags: KDG.tags, cat: (KDG.tags[0] && KDG.tags[0].cat) || "" })
-    })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
-      .then(function (x) {
-        if (x.ok && x.d && x.d.ok && x.d.post) {
-          var p = x.d.post;
-          KDG.posts.unshift(p);
-          KDG.cat = "all";
-          toast("장식장을 올렸어요");
-          openDetailView(p);
-          return;
-        }
-        // 서버 저장소가 아직 연결되지 않은 베타에서는 이 기기에 저장해 바로 보여 줍니다.
-        if (x.status === 503 || /저장소/.test((x.d && x.d.error) || "")) {
-          var mine = {
-            id: "local" + Date.now().toString(36),
-            nick: nick, comment: comment, cat: (KDG.tags[0] && KDG.tags[0].cat) || "",
-            tags: KDG.tags, photo: KDG.photo, likes: 0, seed: false,
-            local: true, created_at: new Date().toISOString()
-          };
-          saveLocal(mine);
-          KDG.posts.unshift(mine);
-          KDG.cat = "all";
-          toast("이 기기에 저장했어요 (베타)");
-          openDetailView(mine);
-          return;
-        }
-        throw new Error((x.d && x.d.error) || "저장하지 못했어요");
+    var mine = {
+      id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      nick: nick,
+      comment: comment,
+      cat: (KDG.tags[0] && KDG.tags[0].cat) || "",
+      tags: KDG.tags,
+      photo: KDG.photo,
+      likes: 0,
+      seed: false,
+      created_at: new Date().toISOString()
+    };
+    sbSavePost(mine)
+      .then(function (p) {
+        KDG.posts.unshift(p);
+        KDG.cat = "all";
+        toast("장식장을 올렸어요");
+        openDetailView(p);
       })
-      .catch(function (e) {
-        if (btn) { btn.disabled = false; btn.textContent = "올리기"; }
-        toast((e && e.message) || "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      .catch(function () {
+        // 서버 저장이 막힌 상황(네트워크·정책)에서는 이 기기에라도 남겨 화면이 비지 않게 합니다.
+        saveLocal(mine);
+        KDG.posts.unshift(Object.assign({}, mine, { local: true }));
+        KDG.cat = "all";
+        toast("이 기기에 저장했어요 (서버 연결 실패)");
+        openDetailView(Object.assign({}, mine, { local: true }));
       });
   }
 
