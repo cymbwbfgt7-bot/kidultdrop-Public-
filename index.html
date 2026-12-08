@@ -49,7 +49,7 @@
   "alternateName": ["KIDULT DROP", "kidultdrop"],
   "url": "https://kidultdrop.com/",
   "inLanguage": "ko-KR",
-  "description": "국내 최초 키덜트 전용 온라인몰·중고 3사 통합 가격비교. 레고·피규어·카드 최저가를 배송비 포함 총액으로 비교하는 키덜트 최저가 트래커."
+  "description": "키덜트드롭 — 레고·피규어·카드·건프라·데스크테리어 최저가를 온라인 1,014곳과 중고 3사에서 배송비 포함 총액으로 비교하는 1인 메이커 가격비교. 직접 만들고 고칩니다."
 }
 </script>
 <meta name="google-adsense-account" content="ca-pub-6596478826945070" />
@@ -6721,6 +6721,29 @@ function kdKeyParts(it) {
   const nums = Array.from(new Set(toks.filter(function (t) { return /^[0-9]+$/.test(t); }))).sort(function (a, b) { return Number(a) - Number(b); }).join(",");
   return { k: k, set: new Set(toks), nums: nums };
 }
+// 모델번호(4~6자리)가 같고 브랜드·시리즈 앞부분이 거의 같은 상품은 같은 물건입니다.
+// 예) '레고 오프월드 샌드크롤러와 머드혼 (75453)' / '레고 오프월드 샌드크롤러 (75453) (14세 이상)'
+// 처럼 꼬리 수식어만 달라 병합 키가 갈라져, 같은 상품이 서로 다른 가격으로 2~3번 보이던 문제.
+function kdSharedModelNum(a, b) {
+  const na = String((a && a.nums) || "").split(",").filter(Boolean);
+  const nb = String((b && b.nums) || "").split(",").filter(Boolean);
+  for (let i = 0; i < na.length; i++) {
+    const n = na[i];
+    if (n.length >= 4 && n.length <= 6 && nb.indexOf(n) >= 0) return n;
+  }
+  return "";
+}
+function kdCommonPrefixLen(a, b) {
+  const x = String(a || ""), y = String(b || "");
+  let i = 0; const n = Math.min(x.length, y.length);
+  while (i < n && x[i] === y[i]) i++;
+  return i;
+}
+function kdSameModelProduct(ga, pb) {
+  if (!kdSharedModelNum(ga, pb)) return false;
+  // 브랜드·시리즈명이 8자 이상 겹쳐야 합니다(다른 브랜드의 같은 숫자 상품은 합치지 않음).
+  return kdCommonPrefixLen(ga.key, pb.k) >= 8;
+}
 // 판매처만 다른 같은 상품: 몰 목록을 합쳐 상세에서 가격 비교가 되게 합니다.
 function kdMergeMalls(into, from) {
   try {
@@ -6787,7 +6810,10 @@ function kdImgFail(img) {
     img.remove();
     if (pid) markNoImg(pid);
     // 사진이 끝까지 안 뜨는 상품은 빈 아이콘 카드로 남기지 않고 목록에서 감춥니다(2026-12-08).
-    if (card) card.classList.add("kd-noimg-card");
+    // 단, 검색 중인 화면에서는 사용자가 찾은 상품이므로 감추지 않고 아이콘 타일로 남깁니다.
+    // (사진 서버가 404를 주는 상품 - 예: 레고 75453 - 이 검색에서 통째로 사라지던 문제)
+    const qNow = String((document.getElementById("q") || {}).value || "").trim();
+    if (card && !qNow) card.classList.add("kd-noimg-card");
   } catch (e) {}
 }
 
@@ -10435,7 +10461,8 @@ function renderDetailSingleSeller(it) {
   const price = Number(it.now) || 0;
   const url = buy.url || it.sourceUrl || it.url || "";
   const delivery = it.delivery || it.ship || it.deliveryText || "";
-  headEl.textContent = "판매처 · 1곳";
+  headEl.textContent = "지금 확인된 최저가 1곳";
+  refreshDetailSellerBadge(it, 1, false);
   const ship = esc(mallShipLabel(delivery));
   const row = url
     ? mallRowHtml({ name: name, price: price, url: url, delivery: delivery }, 0)
@@ -10454,7 +10481,23 @@ function detailSellerTotal(it) {
 }
 
 function mallHeadText(total, shown) {
-  return total > shown ? `전체 ${total}곳 중 최저가 비교 ${shown}곳` : `최저가 비교 · ${shown}곳`;
+  if (!shown) return "";
+  return "배송비 포함 총액순";
+}
+// 상세 헤더의 판매처 배지: '판매처 77곳'만 적으면 77곳을 다 비교한 것처럼 읽힙니다.
+// 실제로 가격을 확인한 몰 수를 앞세우고, 전체 판매처 수는 뒤에 붙입니다.
+function detailSellerBadgeText(it, shown, loading) {
+  const total = detailSellerTotal(it);
+  if (loading || !shown) return total ? `전체 ${total}곳 중 확인 중` : "판매처 확인 중";
+  if (total > shown) return `전체 ${total}곳 중 ${shown}곳 확인`;
+  return `판매처 ${shown}곳 비교`;
+}
+function refreshDetailSellerBadge(it, shown, loading) {
+  const el = document.getElementById("detailSellerBadge");
+  if (!el) return;
+  const txt = detailSellerBadgeText(it, shown, loading);
+  el.textContent = txt;
+  el.hidden = !txt;
 }
 
 function renderDetailMalls(malls, it) {
@@ -10463,6 +10506,7 @@ function renderDetailMalls(malls, it) {
   const list = mallSortByTotal(filterOutlierMalls(malls));
   if (!headEl || !listEl || !list.length) return false;
   headEl.textContent = mallHeadText(detailSellerTotal(it), list.length);
+  refreshDetailSellerBadge(it, list.length, false);
   listEl.innerHTML = list.map(mallRowHtml).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
   if (buyBtn) {
@@ -10488,7 +10532,14 @@ function renderDetailMalls(malls, it) {
       if (totalEl) totalEl.textContent = fmt(bestTotal || nowV);
       updateCardPrice(it);
       // 카드의 할인 배지·정가·시세 게이지도 상세에서 확인된 실제 최저가로 맞춥니다.
-      try { it.low = prodLow > 0 ? Math.min(Number(it.low) || prodLow, prodLow) : it.low; } catch (eL) {}
+      // 시세 게이지의 최저점은 '지금 확인된 판매처의 배송비 포함 최저 총액'입니다.
+      // 상품가만 낮은 몰을 최저점으로 잡으면 목록과 무관한 '최저가보다 N% 높아요'가 나옵니다(2026-12-08).
+      let lowTotal = 0;
+      try {
+        const totals = list.map(m => (Number(m.price) || 0) + mallFee(m.delivery)).filter(v => v > 0);
+        if (totals.length) lowTotal = Math.min.apply(null, totals);
+      } catch (eLT) {}
+      try { it.low = lowTotal > 0 ? Math.min(lowTotal, nowV || lowTotal) : it.low; } catch (eL) {}
       try { if (typeof kdPatchCardPrices === "function") kdPatchCardPrices([it]); } catch (eP) {}
       try { refreshDetailGauge(it); } catch (eG) {}
       if (Number(localStorage.getItem("kd_target_" + it.id) || 0) > 0) renderAlertBadge();
@@ -10507,7 +10558,10 @@ function refreshDetailGauge(it) {
   if (!box) return;
   const now = Number(it.now) || 0;
   if (!now) return;
-  const lowV = Math.min(Number(it.low) || now, now);
+  // 몰 목록에서 확인된 배송비 포함 최저 총액이 있으면 그것을 최저점으로 씁니다.
+  const mi = mallPriceInfo(it);
+  const verLow = mi && mi.bestTotal > 0 ? mi.bestTotal : 0;
+  const lowV = Math.min(verLow || Number(it.low) || now, now);
   const highV = Math.max(Number(it.high) || now, now);
   const avgV = Number(it.refMedian) > 0 && Number(it.refMedian) < highV
     ? Number(it.refMedian)
@@ -11200,6 +11254,9 @@ window.openDetail = function (id) {
   // '지금 최저가'는 배송비를 빼고 몰 목록에서 가장 싼 상품가만 가리킵니다.
   const prodLow = mallInfo ? mallInfo.lowPrice : Number(it.now) || 0;
   const shipInfo = parseDelivery(bestMall && bestMall.delivery);
+  // 몰 목록을 아직 못 받은 실시간 상품은 '최저가보다 N% 높아요'를 단정하지 않습니다
+  // (목록에는 없는 예전 최저가를 기준으로 문구가 나와 상세와 어긋나던 문제 — 2026-12-08).
+  const gaugeNoteFinal = isLive && !mallInfo ? "판매처 가격을 확인하고 있어요." : gaugeNote;
   const shipFee = shipInfo.fee;
   const targetVal = targetOf(it.id);
   const hitTarget = targetVal > 0 && it.now <= targetVal;
@@ -11216,7 +11273,7 @@ window.openDetail = function (id) {
       <div style="min-width:0;flex:1;">
         <div class="detail-tag-row">
           ${(Array.isArray(it.badges) ? it.badges : []).map(b => `<span class="src-badge${b === "해외" ? " overseas" : ""}">${esc(b)}</span>`).join("")}
-          ${it.tag ? `<span class="kidult-tag">${esc(/곳$/.test(it.tag) ? "판매처 " + it.tag : it.tag)}</span>` : ""}
+          <span class="kidult-tag" id="detailSellerBadge"${detailSellerBadgeText(it, isLive ? 0 : getMallList(it).length, isLive) ? "" : " hidden"}>${esc(detailSellerBadgeText(it, isLive ? 0 : getMallList(it).length, isLive))}</span>
           <span class="signal ${hitTarget ? "sig-buy" : sig.cls}">${hitTarget ? "목표가 도달" : sig.label}</span>
         </div>
         <h2 class="detail-title">${esc(it.title)}</h2>
@@ -11241,7 +11298,7 @@ window.openDetail = function (id) {
       <div class="gauge-lab"><span>최저점</span><span>${useRefAvg ? "중앙값" : "평균가"}</span><span>고점</span></div>
       <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
       <div class="gauge-vals"><span class="g">${fmt(lowV)}</span><span>${fmt(avgV2)}</span><span class="h">${fmt(highV)}</span></div>
-      <div class="gauge-note">${gaugeNote}</div>
+      <div class="gauge-note">${gaugeNoteFinal}</div>
     </div>
 
     ${makePriceBandBox(it, deal)}
@@ -11888,8 +11945,35 @@ function kdPaintList(list, parts, emptyHtml) {
   else step();
 }
 
+// 실제 상품 카드가 그려진 목록에 남아 있는 로딩 스켈레톤(안내문+회색 카드)을 걷어냅니다.
+// 스켈레톤은 '아직 아무 카드도 없을 때'만 의미가 있으므로, 카드가 있으면 늘 지웁니다.
+function kdClearGhostSkeleton(list) {
+  if (!list) return false;
+  let removed = false;
+  try {
+    if (list.querySelector(".prod-card")) {
+      list.querySelectorAll(":scope > .skel-note, :scope > .skel-card").forEach(function (el) { el.remove(); removed = true; });
+    }
+  } catch (e) {}
+  return removed;
+}
+
+// 스켈레톤은 '잠깐'만 — 유예(4초)·대기 중 스켈레톤을 깐 뒤에는 반드시 한 번 다시 그려서
+// 카드가 오면 카드로, 아무것도 못 받았으면 안내문으로 바꿉니다(스켈레톤에 멈추는 문제 방지).
+let kdSkeletonReleaseTimer = 0;
+function kdArmSkeletonRelease(sig) {
+  try { clearTimeout(kdSkeletonReleaseTimer); } catch (e) {}
+  const left = Math.max(700, 4000 - (Date.now() - (window.__kdViewAt || 0)) + 150);
+  kdSkeletonReleaseTimer = setTimeout(function () {
+    kdSkeletonReleaseTimer = 0;
+    if (String(window.__kdViewSig || "") !== String(sig || "")) return;
+    try { render(); } catch (e) {}
+  }, left);
+}
+
 // 이미 그려 둔 목록 뒤에 새 카드만 이어 붙입니다(전체를 다시 그리지 않아 깜빡임이 없습니다).
 function kdMarkAppended(list, startIdx) {
+  kdClearGhostSkeleton(list);
   if (!list) return;
   for (let i = Math.max(0, startIdx | 0); i < list.children.length; i++) {
     const el = list.children[i];
@@ -11900,8 +11984,9 @@ function kdListAppend(list, parts) {
   if (!list || !parts || !parts.length) return;
   const token = ++kdPaintSeq;
   window.__kdPaintBusy = true;
-  // 앞서 0건이라 '결과 없음' 안내가 깔려 있었다면, 상품을 덧붙이기 전에 그 안내를 걷어냅니다.
-  // (0건 → 결과 도착 순서에서 안내문이 상품 목록 위에 그대로 남던 문제)
+  // 앞서 0건이라 '결과 없음' 안내나 로딩 스켈레톤이 깔려 있었다면, 상품을 덧붙이기 전에 걷어냅니다.
+  // (0건 → 결과 도착 순서에서 안내문·스켈레톤이 상품 목록 위에 그대로 남던 문제)
+  kdClearGhostSkeleton(list);
   list.querySelectorAll(":scope > .empty-box").forEach(el => el.remove());
   let at = 0;
   const step = () => {
@@ -11969,7 +12054,8 @@ function render() {
   filtered = pool.filter(it => {
     if (!it || !it.id) return false;
     // 사진이 없거나 몰이 준 'No image' 빈 그림인 상품은 목록에 띄우지 않습니다(2026-12-08 사용자 지시).
-    if (!isFavView && !hasRealImage(it)) return false;
+    // 단, 직접 검색한 결과는 그 상품이 맞으므로 사진이 없어도 카드(아이콘 타일)로 보여 줍니다.
+    if (!isFavView && !q && !hasRealImage(it)) return false;
     const now = Number(it.now) || 0;
     if (activeCat === "fav" && !isFaved(it.id)) return false;
   const matchCat = searchAll ||
@@ -11985,9 +12071,9 @@ function render() {
     if (!q && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
     if (!q && activeCat === "lego" && !isLegoTitle(it.title, itemMallName(it))) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
-    const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
-    // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
-    const matchQ = isFavView || !q || hay.includes(q) || (qc && hay.replace(/[\s\-_]+/g, "").includes(qc));
+    const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`;
+    // 'RTX 5090' / 'RTX5090' 은 물론 '레고 75453'처럼 떨어 진 낱말도 모두 포함되면 매칭합니다.
+    const matchQ = isFavView || !q || kdHayHit(hay, q, qc);
     const matchMin = isFavView || !activeMinBudget || now >= activeMinBudget;
     const matchMax = isFavView || !activeMaxBudget || now <= activeMaxBudget;
     return matchCat && matchSub && matchQ && matchMin && matchMax;
@@ -12000,7 +12086,8 @@ function render() {
     const qRaw = (document.getElementById("q").value || "").trim().toLowerCase();
     const liveList = LIVE_ITEMS.filter(it => {
       if (isJunkAccessory(it, { free: !!qRaw })) return false;
-      if (!hasRealImage(it)) return false; // 사진 없는 실시간 상품은 카드로 그리지 않습니다.
+      // 사진 없는 실시간 상품은 피드에서 감추되, 직접 검색한 상품은 보여 줍니다(2026-12-08).
+      if (!hasRealImage(it) && !qRaw) return false;
       if (!qRaw && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (!qRaw && activeCat === "book" && !isBookItem(it)) return false;
       if (!qRaw && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
@@ -12089,10 +12176,26 @@ function render() {
           for (const t of small) { if (!big.has(t)) { all = false; break; } }
           if (all) { keep = g.item; break; }
         }
+        // 그래도 안 묶이면 모델번호가 같은 같은 상품인지 한 번 더 봅니다.
+        if (!keep) {
+          for (let gi = 0; gi < groups.length; gi++) {
+            if (kdSameModelProduct(groups[gi], p)) { keep = groups[gi].item; break; }
+          }
+        }
       }
-      if (keep) { kdMergeMalls(keep, x); continue; }
+      if (keep) {
+        kdMergeMalls(keep, x);
+        // 같은 상품이 다른 가격으로 중복될 때는 더 싼 값을 대표 카드로 씁니다.
+        const kn = Number(keep.now) || 0, xn = Number(x.now) || 0;
+        if (xn > 0 && (!kn || xn < kn)) {
+          keep.now = xn;
+          if (Number(x.orig) > xn) keep.orig = Number(x.orig);
+          if (Number(x.low) > 0 && Number(x.low) < xn) keep.low = Number(x.low);
+        }
+        continue;
+      }
       byKey.set(p.k, x);
-      groups.push({ item: x, set: p.set, nums: p.nums });
+      groups.push({ item: x, set: p.set, nums: p.nums, key: p.k });
       deduped.push(x);
     }
     combined = deduped;
@@ -12233,6 +12336,8 @@ function render() {
   const visibleItems = filtered.slice(0, displayLimit);
   // 보기 전환 직후: 데이터가 6장 미만이면 스켈레톤만 보여 주다가, 첫 묶음이 오면 교체합니다.
   const holdView = !!kdLoadKey && kdLoadKey === kdViewKeyNow() && Date.now() < kdLoadUntil && !usedMode && activeCat !== "fav";
+  // 응답이 15초 넘게 안 오는 요청은 '불러오는 중'으로 치지 않습니다(스켈레톤에 멈추는 문제 방지).
+  const kdPendingFresh = KD_PENDING > 0 && Date.now() - (window.__kdPendingSince || Date.now()) < 15000;
   const skelOnly = holdView && visibleItems.length < 6;
   if (skelOnly && metaEl) metaEl.innerHTML = '상품을 불러오는 중…';
   // 할인율·검색 화면에서는 실제 판매처 중앙값을 받아 할인율 기준을 바로잡습니다.
@@ -12264,7 +12369,9 @@ function render() {
   const sameHead = !!prevPaint && (!prevPaint.head || prevPaint.head === paintHead);
   // 낮은가격·높은가격은 새 상품·바뀐 가격이 앞쪽에 끼어들 수 있어, 뒤에 덧붙이지 않고 항상 전체를 다시 정렬해 그립니다.
   // 그 외 정렬에서는 앞쪽 카드가 그대로면 새로 붙는 뒷부분만 그립니다(이미 보던 카드·사진 깜빡임 없음).
-  const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length < idsNow.length &&
+  // 앞선 그리기가 카드를 하나도 못 그렸다면(스켈레톤만 있던 상태) '앞부분 그대로'가 아닙니다.
+  // 그 상태에서 뒤에만 덧붙이면 스켈레톤이 상품 카드 위에 그대로 남아 목록이 멈춘 것처럼 보입니다(2026-12-08 여성 모드 새로고침).
+  const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length > 0 && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
   const sameIds = !!prevPaint && prevPaint.ids.length === idsNow.length && prevPaint.ids.every((id, i) => idsNow[i] === id);
   if (!skelOnly && sameHead && sameIds && !sameSet) {
@@ -12298,9 +12405,15 @@ function render() {
   } else {
     cardParts = visibleItems.map((it, idx) => cardHtml(it, idx));
   }
-  if (!skelOnly && !cardParts.length && (liveBusy || KD_PENDING > 0) && activeCat !== "fav") cardParts = [skeletonCards(8, kdLoadingNote())];
+  if (!skelOnly && !cardParts.length && (liveBusy || kdPendingFresh) && activeCat !== "fav") {
+    cardParts = [skeletonCards(8, kdLoadingNote())];
+    kdArmSkeletonRelease(kdViewSig);
+  }
   // 응답을 기다리는 중(또는 탭 전환 직후 4초)에는 "상품이 없습니다" 대신 스켈레톤을 유지합니다.
-  if (!skelOnly && !cardParts.length && kdInGrace && activeCat !== "fav" && !q) cardParts = [skeletonCards(8, kdLoadingNote())];
+  if (!skelOnly && !cardParts.length && kdInGrace && activeCat !== "fav" && !q) {
+    cardParts = [skeletonCards(8, kdLoadingNote())];
+    kdArmSkeletonRelease(kdViewSig);
+  }
   if (!skelOnly && sameSet && idsNow.length > 0 && prevPaint.ids.length === idsNow.length && splitAt < 0) {
     // 내용·필터가 그대로면 다시 그리지 않습니다(같은 목록을 반복해서 갈아엎지 않음).
     // 단, 0건(빈 화면)일 때는 스켈레톤 → 안내문 교체를 위해 항상 다시 그립니다.
@@ -12334,6 +12447,8 @@ function render() {
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
       ? `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 검색 결과가 없습니다.<br/>상품명이나 모델번호(예: 10316)로 다시 검색해 주세요.`
+      : !LIVE_ITEMS.length && window.__kdLoadFailedAt && Date.now() - window.__kdLoadFailedAt < 180000
+      ? "상품을 불러오지 못했어요.<br/>잠시 후 <b>실시간 최저가 새로고침</b>을 눌러 다시 시도해 주세요."
       : activeSub && activeSub !== "전체"
       ? `${activeSub} 상품이 아직 없어요. 다른 하위 카테고리를 눌러 보세요.`
       : "해당 카테고리에 등록된 상품이 아직 없습니다."
@@ -12342,6 +12457,10 @@ function render() {
   }
   // 캐시된 썸네일은 onload 가 이미 지나가 있을 수 있어 바로 한 번 훑어 줍니다(즉시 표시).
   kdImgSweep(list);
+  // 검색 중에는 사진이 안 뜨는 카드도 숨기지 않습니다(아이콘 타일로 표시).
+  if (q) {
+    try { list.querySelectorAll(".prod-card.kd-noimg-card").forEach(el => el.classList.remove("kd-noimg-card")); } catch (eNI) {}
+  }
   // 다음에 누를 탭·소분류에서도 사진이 바로 뜨도록 상위 10장 썸네일을 미리 받아 둡니다.
   if (!skelOnly) kdPrefetchThumbs(visibleItems, 10);
   if (!skelOnly && !filtered.length && !liveBusy && KD_PENDING === 0 && activeCat !== "fav" && activeCat !== "hot" && activeCat !== "all" && !q && window.kdReportEmpty) {
@@ -14383,7 +14502,16 @@ const kdApiHi = [];
 const kdApiLo = [];
 const KD_API_MAX = 2;
 // 화면 전환이 생기면 대기 중인 프리페치(낮은 우선순위)는 버려 새 탭 요청이 바로 나가게 합니다.
-function kdApiDropLow() { try { kdApiLo.length = 0; kdApiMem = kdApiMem; } catch (e) {} }
+// 버린 요청의 약속을 그대로 두면 apiSearchJson 의 KD_PENDING 이 영영 줄지 않아
+// '상품을 불러오고 있어요' 스켈레톤이 계속 남으므로, 버린 표시를 돌려주며 정리합니다.
+function kdApiDropLow() {
+  try {
+    while (kdApiLo.length) {
+      const job = kdApiLo.shift();
+      try { job.resolve({ __kdDropped: true }); } catch (e) {}
+    }
+  } catch (e) {}
+}
 function kdApiPump() {
   while (kdApiActive < KD_API_MAX) {
     const job = kdApiHi.length ? kdApiHi.shift() : (kdApiLo.length ? kdApiLo.shift() : null);
@@ -14402,14 +14530,17 @@ function kdApiGate(fn, low) {
   });
 }
 let KD_PENDING = 0;
+// 진행 중 요청이 언제 시작됐는지 — 응답이 영영 안 오는 요청 하나에 스켈레톤이 멈추지 않도록
+// render() 쪽에서 15초 상한을 둡니다.
 async function apiSearchJson(q, page, cat, tryN, low) {
   // 진행 중 요청 수 — 0이 되기 전에는 "상품이 없습니다" 빈 화면을 그리지 않습니다.
+  if (KD_PENDING === 0) window.__kdPendingSince = Date.now();
   KD_PENDING++;
   try {
     return await kdSearchJsonInner(q, page, cat, tryN, low);
   } finally {
     KD_PENDING = Math.max(0, KD_PENDING - 1);
-    if (KD_PENDING === 0) { try { scheduleRender(); } catch (e) {} }
+    if (KD_PENDING === 0) { window.__kdPendingSince = 0; try { scheduleRender(); } catch (e) {} }
   }
 }
 async function kdSearchJsonInner(q, page, cat, tryN, low) {
@@ -14417,9 +14548,13 @@ async function kdSearchJsonInner(q, page, cat, tryN, low) {
   const hit = apiMemGet(key);
   if (hit) return hit;
   let r = null;
+  // 응답이 오지 않는 요청(모바일 네트워크 끊김)은 9초에 끊어 재시도·빈 화면으로 넘어갑니다.
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  const tmo = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (eA) {} }, 9000) : 0;
   try {
-    r = await kdApiGate(() => fetch(`/api/search?q=${encodeURIComponent(q)}&page=${page || 1}&cat=${encodeURIComponent(cat || "")}`), low);
-  } catch (e) { r = null; }
+    r = await kdApiGate(() => fetch(`/api/search?q=${encodeURIComponent(q)}&page=${page || 1}&cat=${encodeURIComponent(cat || "")}`, ctrl ? { signal: ctrl.signal } : undefined), low);
+  } catch (e) { r = null; } finally { if (tmo) clearTimeout(tmo); }
+  if (r && r.__kdDropped) return null; // 화면 전환으로 버려진 요청 — 재시도하지 않고 끝냅니다.
   const n = Number(tryN) || 0;
   // 시드 타임아웃·빈 응답은 1회 자동 재시도(같은 소분류가 0건으로 굳는 문제 방지).
   if (!r || !r.ok) {
@@ -14555,6 +14690,27 @@ const SEARCH_ALIAS = [
 function normQuery(s) {
   return String(s || "").toLowerCase().replace(/[\s\-_.,/·]+/g, "");
 }
+// 검색어 매칭: '레고 75453'처럼 낱말이 떨어져 있어도
+// (제목: '레고 오프월드 샌드크롤러와 머드혼 (75453)') 모든 낱말이 제목 안에 있으면 맞는 것으로 봅니다.
+// 예전에는 질의 전체를 한 덩어리 문자열로만 비교해서 이런 상품이 0건으로 사라졌습니다(2026-12-08 수정).
+function kdQueryTokens(s) {
+  return String(s || "").toLowerCase().split(/[\s+]+/)
+    .map(t => t.replace(/[\s\-_.,/·]+/g, ""))
+    .filter(Boolean);
+}
+function kdHayHit(hay, qRaw, qNorm) {
+  const hayLow = String(hay || "").toLowerCase();
+  const q = String(qRaw || "").trim();
+  if (!q) return true;
+  if (hayLow.includes(q)) return true;
+  const flat = hayLow.replace(/[\s\-_]+/g, "");
+  const qn = qNorm || normQuery(q);
+  if (qn && flat.includes(qn)) return true;
+  const toks = kdQueryTokens(q);
+  if (toks.length < 2) return false;
+  for (let i = 0; i < toks.length; i++) if (flat.indexOf(toks[i]) < 0) return false;
+  return true;
+}
 function searchQueries(q) {
   const base = String(q || "").trim();
   if (!base) return [];
@@ -14604,9 +14760,8 @@ function guessCat(title) {
 }
 // 지금 화면의 검색어로 이 상품이 검색 결과에 포함되는지 (별칭·확장 검색 결과 포함)
 function searchQueryHit(it, qRaw, qNorm, activeQ) {
-  const hay = `${it.title || ""} ${it.code || ""} ${it.catLabel || ""} ${it.sub || ""}`.toLowerCase();
-  if (qRaw && hay.includes(qRaw)) return true;
-  if (qNorm && hay.replace(/[\s\-_]+/g, "").includes(qNorm)) return true;
+  const hay = `${it.title || ""} ${it.code || ""} ${it.catLabel || ""} ${it.sub || ""}`;
+  if (kdHayHit(hay, qRaw, qNorm)) return true;
   if (activeQ && it._q && it._q === activeQ) return true;
   return false;
 }
@@ -14759,11 +14914,13 @@ async function loadHomeMix() {
   moreWrap.style.display = "none";
   const apiBase = "";
   const seen = new Set();
+  let seedFails = 0;
   const fetchSeed = async (k) => {
     try {
       // 시드 응답이 0건·실패면 apiSearchJson 이 1회 자동 재시도합니다.
       const data = await apiSearchJson(k, 1, "");
-      if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
+      if (myToken !== activeReqToken || usedMode) return;
+      if (!data || !Array.isArray(data.items)) { seedFails += 1; return; }
       let changed = false;
       for (const x of data.items) {
         if (!normalizeLiveItem(x)) continue;
@@ -14775,16 +14932,31 @@ async function loadHomeMix() {
         moreWrap.style.display = "block";
         scheduleRender();
       }
-    } catch {}
+    } catch { seedFails += 1; }
   };
   // 1) 남자 키덜트 전환이 높은 핵심 키워드를 먼저 불러 첫 화면부터 채운다.
   await Promise.all(homePrioritySeeds().map(fetchSeed));
   if (myToken === activeReqToken && LIVE_ITEMS.length) render();
+  // 핵심 시드가 통째로 실패했으면(모바일 네트워크 끊김·워커 429·타임아웃) 한 번만 더 시도합니다.
+  // 이 재시도가 없으면 화면이 '불러오는 중'에서 그대로 멈춰 보입니다.
+  if (myToken === activeReqToken && !usedMode && !LIVE_ITEMS.length && seedFails > 0) {
+    await new Promise(res => setTimeout(res, 1200));
+    if (myToken !== activeReqToken || usedMode) return;
+    seedFails = 0;
+    await Promise.all(homePrioritySeeds().map(fetchSeed));
+    if (myToken === activeReqToken && LIVE_ITEMS.length) render();
+  }
   // 2) 나머지 인기 카테고리는 뒤이어 붙인다.
   await Promise.all(homeRestSeeds().map(fetchSeed));
   // 도중에 모드 전환·검색으로 교체됐으면 이 응답은 버립니다(다른 모드의 캐시를 덮어쓰지 않게).
   if (myToken !== activeReqToken) return;
-  if (LIVE_ITEMS.length) setLiveCache(homeKey, LIVE_ITEMS);
+  if (LIVE_ITEMS.length) {
+    window.__kdLoadFailedAt = 0;
+    setLiveCache(homeKey, LIVE_ITEMS);
+  } else {
+    // 하나도 못 받았으면 '0건'이 아니라 '불러오기 실패'로 남기고 지금 화면을 다시 그립니다.
+    try { window.__kdLoadFailedAt = Date.now(); render(); } catch (eFail) {}
+  }
   // 실시간 상품이 도착한 뒤 오늘의 핫딜 줄도 그 모드에 맞게 다시 그립니다.
   try { renderTop3(); } catch (e) {}
 }
@@ -14826,6 +14998,7 @@ async function runLiveMultiSearch(queries, hint) {
     if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
   }
   let added = 0;
+  let fails = 0;
   // 첫 검색어만 2페이지까지, 나머지 검색어는 1페이지씩(워커·원본몰 몰림 방지).
   const plan = list.map((q, i) => (i === 0 ? [1, 2] : [1]));
   await Promise.all(
@@ -14834,7 +15007,8 @@ async function runLiveMultiSearch(queries, hint) {
         plan[qi].map(async (pg) => {
           try {
             const data = await apiSearchJson(q, pg, (hint && hint.cat) || activeCat || "");
-            if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
+            if (myToken !== activeReqToken || usedMode) return;
+            if (!data || !Array.isArray(data.items)) { fails += 1; return; }
             for (const x of data.items) {
               if (!normalizeLiveItem(x, hint, { q: q, qRaw: q })) continue;
               const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
@@ -14848,7 +15022,15 @@ async function runLiveMultiSearch(queries, hint) {
     })
   );
   moreWrap.style.display = added >= 15 ? "block" : "none";
-  if (myToken === activeReqToken && LIVE_ITEMS.length) setLiveCache(cacheKey, LIVE_ITEMS);
+  if (myToken === activeReqToken) {
+    if (LIVE_ITEMS.length) {
+      window.__kdLoadFailedAt = 0;
+      setLiveCache(cacheKey, LIVE_ITEMS);
+    } else if (fails > 0) {
+      // 0건이 아니라 '못 불러옴' — 화면에 그렇게 표시합니다.
+      try { window.__kdLoadFailedAt = Date.now(); } catch (eLF) {}
+    }
+  }
   liveBusy = false;
   render();
 }
@@ -14891,6 +15073,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
     const seen = new Set(LIVE_ITEMS.map(x => x.id));
     for (const x of LIVE_ITEMS) if (x && x.title) seen.add("t:" + String(x.title).replace(/\s+/g, "").slice(0, 70));
     let added = 0;
+    let fails = 0;
     // 별칭·모델명 확장(독거미 → AULA F87, 10316 → 레고 10316)해서 같이 조회합니다.
     const ctx = { q: q, qRaw: String(q).toLowerCase() };
     const queries = page === 1 ? searchQueries(q) : [q];
@@ -14902,7 +15085,8 @@ async function runLiveSearch(q, page = 1, hint = null) {
       jobs.map(async ([qq, pg]) => {
         try {
           const data = await apiSearchJson(qq, pg, (liveHint && liveHint.cat) || activeCat || "");
-          if (myToken !== activeReqToken || usedMode || !data || !Array.isArray(data.items)) return;
+          if (myToken !== activeReqToken || usedMode) return;
+          if (!data || !Array.isArray(data.items)) { fails += 1; return; }
           let changed = false;
           for (const x of data.items) {
             if (!normalizeLiveItem(x, liveHint, ctx)) continue;
@@ -14915,7 +15099,14 @@ async function runLiveSearch(q, page = 1, hint = null) {
       })
     );
     moreWrap.style.display = added >= 15 ? "block" : "none";
-    if (page === 1 && LIVE_ITEMS.length) setLiveCache(q, LIVE_ITEMS);
+    if (page === 1 && myToken === activeReqToken) {
+      if (LIVE_ITEMS.length) {
+        window.__kdLoadFailedAt = 0;
+        setLiveCache(q, LIVE_ITEMS);
+      } else if (fails > 0) {
+        try { window.__kdLoadFailedAt = Date.now(); } catch (eLF2) {}
+      }
+    }
   } catch (err) {} finally {
     if (page === 1 && myToken === activeReqToken) {
       liveBusy = false;
@@ -15237,7 +15428,10 @@ async function loadNextInfinite() {
   } finally {
     loadingMore = false;
     if (LIVE_ITEMS.length + ITEMS.length > liveBefore) kdMoreNote("", 0);
-    else { KD_END_KEY = feedKey; kdMoreNote("마지막 상품까지 다 봤어요", 0); }
+    // 화면에 카드가 한 장도 없는데 '마지막 상품까지 다 봤어요'는 거짓 안내가 됩니다
+    // (검색 결과 0건처럼 보이는 원인 — 2026-12-08). 카드가 있을 때만 끝을 알립니다.
+    else if (kdShownCards() > 0) { KD_END_KEY = feedKey; kdMoreNote("마지막 상품까지 다 봤어요", 0); }
+    else kdMoreNote("", 0);
   }
 }
 
