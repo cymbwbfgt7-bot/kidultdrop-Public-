@@ -19896,6 +19896,7 @@ window.openLegalModal = function(kind) {
       var v = q.value.trim();
       if (v.length < 2) { var r = $("kgwRes"); if (r) r.innerHTML = ""; return; }
       tm = setTimeout(function () { searchProducts(v); }, 350);
+      KDG.qTimer = tm;
     });
   }
 
@@ -20066,6 +20067,7 @@ window.openLegalModal = function(kind) {
     var q = $("kgwQ");
     var v = (q && q.value || "").trim();
     if (v.length < 2) { toast("상품명을 2자 이상 적어 주세요"); return; }
+    if (KDG.qTimer) { clearTimeout(KDG.qTimer); KDG.qTimer = null; }
     var addBtn = $("kgwAdd");
     if (addBtn) addBtn.disabled = true;
     matchAll(v).then(function (res) {
@@ -20111,6 +20113,7 @@ window.openLegalModal = function(kind) {
     // 태그를 하나도 안 골랐어도, 적어 둔 상품명으로 찾아서 붙입니다.
     var typedQ = ($("kgwQ") && $("kgwQ").value || "").trim();
     if (!KDG.tags.length && typedQ) {
+      if (KDG.qTimer) { clearTimeout(KDG.qTimer); KDG.qTimer = null; }
       if (btn) { btn.disabled = true; btn.textContent = "제품 찾는 중…"; }
       matchAll(typedQ).then(function (res) {
         if (btn) { btn.disabled = false; btn.textContent = "올리기"; }
