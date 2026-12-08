@@ -19354,6 +19354,21 @@ window.openLegalModal = function(kind) {
   var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
   var SB_EV = SB_URL + "/rest/v1/site_events";
   var SB_H = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY };
+  // 화면에서 감추는 글: 테스트로 올린 글과, 흰 배경 상품 이미지로 채웠던 초기 시드.
+  // (브라우저용 publishable 키에는 DELETE 권한이 없어 행은 그대로 두고 목록에서만 뺀다.)
+  var GAL_BLOCKED_IDS = {
+    "gmxeuaw34hpp1": 1,
+    "seed-official-chiikawa": 1,
+    "seed-official-pokemon": 1,
+    "seed-official-yugioh": 1,
+    "seed-official-onepiece": 1,
+    "seed-lego-1": 1, "seed-gacha-1": 1, "seed-figure-1": 1, "seed-card-1": 1
+  };
+  function galBlocked(p) {
+    if (!p) return true;
+    if (GAL_BLOCKED_IDS[p.id]) return true;
+    return /^테스터/.test(String(p.nick || ""));
+  }
   var KDG = {
     posts: [],
     cat: "all",
@@ -19440,7 +19455,7 @@ window.openLegalModal = function(kind) {
       seen[p.id] = 1;
       out.push(p);
     });
-    return out;
+    return out.filter(function (p) { return !galBlocked(p); });
   }
   function sbPostRow(p) {
     return {
@@ -19481,7 +19496,7 @@ window.openLegalModal = function(kind) {
             seed: !!m.official,
             credit: m.credit || "",
             photo: m.photo || "",
-            likes: 0,
+            likes: Number(m.likes_base) || 0,
             created_at: m.created_at || r.created_at
           };
         }).filter(function (p) { return p.id && p.comment; });
@@ -19492,6 +19507,7 @@ window.openLegalModal = function(kind) {
           seenId[p.id] = 1;
           return true;
         });
+        posts = posts.filter(function (p) { return !galBlocked(p); });
         var noPhoto = posts.filter(function (p) { return !p.photo; }).map(function (p) { return p.id; });
         var jobs = [];
         if (noPhoto.length) {
@@ -19509,7 +19525,7 @@ window.openLegalModal = function(kind) {
           .then(function (lk) {
             var cnt = {};
             (lk || []).forEach(function (row) { cnt[row.session_id] = (cnt[row.session_id] || 0) + 1; });
-            posts.forEach(function (p) { p.likes = cnt[p.id] || 0; });
+            posts.forEach(function (p) { p.likes = (Number(p.likes) || 0) + (cnt[p.id] || 0); });
           }).catch(function () {}));
         return Promise.all(jobs).then(function () { return posts; });
       })
@@ -19583,8 +19599,8 @@ window.openLegalModal = function(kind) {
       grid = KDG.posts.map(cardHtml).join("");
     }
     body.innerHTML =
-      '<div class="kdgal-lead"><b>내 장식장, 사진 한 장으로 자랑하기</b>' +
-      "<p>사진 속 제품을 눌러 최저가와 중고 3사 시세까지 바로 확인할 수 있어요.</p></div>" +
+      '<div class="kdgal-lead"><b>오늘 뽑은 가챠 · 조립한 레고 · 책상 위 한 컷</b>' +
+      "<p>사진 한 장이면 충분해요. 사진 속 제품을 누르면 최저가랑 중고 시세까지 바로 나와요.</p></div>" +
       '<div class="kdgal-chips" id="kdGalChips">' + chipHtml + "</div>" +
       '<div class="kdgal-grid" id="kdGalGrid">' + grid + "</div>";
     body.scrollTop = 0;
