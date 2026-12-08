@@ -246,6 +246,10 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   .stats{max-width:680px}
   .shops{grid-template-columns:1fr 1fr}
   .grid{grid-template-columns:repeat(3,1fr)}
+  .pgrid{grid-template-columns:1fr 1fr;max-width:100%}
+}
+@media(min-width:1080px){
+  .pgrid{grid-template-columns:1fr 1fr 1fr}
 }
 @media(max-width:640px){
   .wrap{padding:0 16px 56px}
