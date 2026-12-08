@@ -11369,6 +11369,8 @@ window.openDetail = function (id) {
     : `<strong>${useRefAvg ? "중앙값" : "평균가"} 수준</strong>`;
   const mallInfo = mallPriceInfo(it);
   const bestMallList = mallInfo ? mallInfo.list : mallSortByTotal(filterOutlierMalls(getMallList(it)));
+  // 판매처가 한 곳뿐이면 비교할 시세가 없으므로 '최저가·시세 게이지' 강조를 숨깁니다(2026-12-08).
+  const singleSeller = bestMallList.length === 1;
   const bestMall = (mallInfo ? mallInfo.best : bestMallList[0]) || null;
   const bestTotal = mallInfo ? mallInfo.bestTotal : Number(it.now) || 0;
   // '지금 최저가'는 배송비를 빼고 몰 목록에서 가장 싼 상품가만 가리킵니다.
@@ -11414,12 +11416,12 @@ window.openDetail = function (id) {
       <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipNoteHtml(shipInfo)}</span></span></div>
     </div>
 
-    <div class="gauge-box">
+    ${singleSeller ? "" : `<div class="gauge-box">
       <div class="gauge-lab"><span>최저점</span><span>${useRefAvg ? "중앙값" : "평균가"}</span><span>고점</span></div>
       <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
       <div class="gauge-vals"><span class="g">${fmt(lowV)}</span><span>${fmt(avgV2)}</span><span class="h">${fmt(highV)}</span></div>
       <div class="gauge-note">${gaugeNoteFinal}</div>
-    </div>
+    </div>`}
 
     ${makePriceBandBox(it, deal)}
 
