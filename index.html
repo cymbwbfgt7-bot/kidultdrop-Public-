@@ -6986,6 +6986,7 @@ function isBadAdItem(c) {
   if (!(now > 0)) return true;
   if (isBagaziCard(c)) return true;
   if (isFakeCheapCardBox(c)) return true;   // 가품 의심 초저가 카드 박스는 AD 금지
+  if (!FEMALE_MODE && isToddlerToy(c)) return true;   // 남성 모드 AD에 유아·어린이 완구 금지
   if (KD_CHEAP_GOODS_RE.test(t) && now >= 100000) return true;
   if (/카드/i.test(t) && now >= 180000) return true;
   // 부품·소모품이 터무니없이 비싼 매물(램·SSD·보조배터리 등)은 AD로 쓰지 않습니다.
@@ -20899,6 +20900,7 @@ window.openLegalModal = function(kind) {
       if (!bandDealOf(it)) return false;                 // 쿠팡·네이버 제휴 상품만
       if (isBagaziCard(it)) return false;                // 해외 카드 박스 바가지 제외
       if (isFakeCheapCardBox(it)) return false;          // 가품 의심 초저가 카드 박스 제외
+      if (!FEMALE_MODE && isToddlerToy(it)) return false; // 유아·어린이 완구는 띠배너 제외
       var t = String(it.title || "");
       if (KD_OLD_GPU_RE.test(t)) return false;           // 구형 사무용 GPU 제외
       if (FEMALE_MODE) {
