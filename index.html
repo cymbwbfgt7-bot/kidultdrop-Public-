@@ -9402,7 +9402,16 @@ function findNewOfferForUsed(usedTitle, usedPrice) {
       score = 100 + shared;
     } else {
       const hits = shared;
-      if (hits < Math.max(2, Math.ceil(toks.length * 0.7))) continue;
+      // 짧은 제목(3~4낱말)은 사실상 모든 낱말이 겹쳐야 같은 상품입니다
+      // (예: '닌텐도 스위치 라이트 옐로우' ↔ 게임 카트리지, 'bmw s1000rr 브레이크 패드' ↔ 레버).
+      const needHits = toks.length <= 4 ? toks.length : Math.max(2, Math.ceil(toks.length * 0.7));
+      if (hits < needHits) continue;
+      // 버전 숫자(피파 19 ↔ 피파 24)가 다르면 다른 상품입니다.
+      const verNums = (t.match(/(?:^|[^0-9])(\d{2,3})(?=[^0-9]|$)/g) || []).map(x => String(x).replace(/[^0-9]/g, "")).filter(Boolean);
+      if (verNums.length) {
+        const verOk = verNums.some(n => new RegExp("(?:^|[^0-9])" + n + "(?:[^0-9]|$)").test(nt));
+        if (!verOk) continue;
+      }
       score = hits * 10 - Math.abs(nt.length - t.length) * 0.01;
     }
     if (!best || score > best.score || (Math.abs(score - best.score) < 1e-9 && isSeedItem(best.it) && !isSeedItem(it))) best = { it, score, url: buy.url };
