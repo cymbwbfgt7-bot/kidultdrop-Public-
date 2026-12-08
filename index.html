@@ -6305,6 +6305,8 @@ function femBlockedItem(it, cat) {
   if ((cat === "hot" || cat === "all") && !FEM_KEY_RE.test(t)) return true;
   // 여성 모드 카드 탭은 포켓몬·산리오 등 캐릭터 카드 위주로만 보여 줍니다(카드 슬리브·탑로더 같은 카드 용품은 예외).
   if (cat === "card" && CARD_ACC_NOISE_RE.test(t)) return true;
+  // 2026-12-08: 카드 탭에는 '카드 신호'가 있는 상품만 — 팝마트 피규어·스피커가 카드 탭에 섞이던 문제.
+  if (cat === "card" && !/카드|포토|파샤코레|웨하스|TCG|부스터|트레이딩|슬리브|탑로더|콜렉트북|바인더|앨범|아트박스|로모카드|스티커|시트/i.test(t)) return true;
   if (cat === "card" && !FEM_KEY_RE.test(t) && !CARD_ACC_OK_RE.test(t) && !cardGoods) return true;
   // 여성 '최저가' 홈 상단은 캐릭터 굿즈 위주로 — 게임 타이틀·본체·TCG 박스는 홈에서 뺍니다.
   if ((cat === "hot" || cat === "all") && FEM_HOME_NOISE_RE.test(t) && !/인형|피규어|키링|마스코트|가챠|봉제|쿠지/i.test(t)) return true;
