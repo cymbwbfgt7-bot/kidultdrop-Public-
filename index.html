@@ -1904,6 +1904,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .detail-ad-price b { color: var(--cta); font-size: 12px; margin-right: 3px; }
   .detail-ad-price s { font-size: 10.5px; font-weight: 600; color: var(--muted); margin-left: 3px; }
   .detail-ad-go { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--cta); }
+  /* 중고 상세: 동일 상품 신품 최저가 참고 배지 */
+  .used-dt-newref { display: flex; align-items: center; gap: 8px; margin: 9px 0 11px; padding: 9px 10px; border-radius: 11px; background: var(--surface); font-size: 11.5px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+  .used-dt-newref .unr-ico { flex: 0 0 auto; display: inline-flex; color: var(--accent); }
+  .used-dt-newref .unr-body { flex: 1 1 auto; min-width: 0; }
+  .used-dt-newref .unr-body b { color: var(--text); font-weight: 800; }
+  .used-dt-newref .unr-body strong { color: var(--text); font-weight: 800; }
+  .used-dt-newref .unr-body em { font-style: normal; color: var(--muted); }
+  .used-dt-newref .unr-go { flex: 0 0 auto; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+
   /* 목표가 알림: 로그인 없이 이메일로 받기 */
   .target-mail { margin-top: 2px; padding-top: 8px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 5px; }
   .target-mail-head { display: flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 800; color: var(--text); }
@@ -9135,6 +9144,74 @@ function usedDetailStats(entry, picks) {
   return { low, high, avg, n: all.length, cut: all.length - s.length, total };
 }
 
+// ── 중고 상세: '동일 상품 신품 최저가' 참고 배지 (2026-12-08) ───────────────────────
+// 오매칭이 신뢰를 깨므로 3단 검수를 통과한 경우에만 한 줄을 보여 줍니다.
+//  ① 모델번호(4~6자리) 동일 or 핵심 토큰 고도 일치  ② 벌크·부품·파손 매물 제외 + 가격 3배 컷
+//  ③ 실제 이미지·유효한 제휴/몰 URL이 있는 신품만
+const NEW_REF_STOPWORDS = new Set(["레고", "lego", "피규어", "인형", "정품", "미개봉", "새상품", "판매", "한정", "특가", "세트", "박스", "상품", "제품", "중고", "급처", "가격", "무료배송"]);
+const NEW_REF_BLOCK_RE = /벌크|조립\s*(?:만|완료|품)|부품|피규어만|박스만|설명서|파손|정크|가품|호환|짝퉁|레진|도색\s*완료|커스텀|단품만|키링만|비품/i;
+// 하드코딩 시드(ITEMS)인지 — 같은 점수면 실시간/제휴 상품을 우선합니다.
+function isSeedItem(it) {
+  return /^(?:\d{5}|pc-|tab-|tv-|sw2-|ps5-|fig-)/.test(String((it && it.id) || ""));
+}
+function newRefTokens(title) {  return String(title || "").split(/[^0-9a-zA-Z가-힣]+/).filter(w => w.length >= 2 && !NEW_REF_STOPWORDS.has(w.toLowerCase()));
+}
+function findNewOfferForUsed(usedTitle, usedPrice) {
+  const t = String(usedTitle || "");
+  const up = Number(usedPrice) || 0;
+  if (!t || NEW_REF_BLOCK_RE.test(t)) return null;
+  const models = (t.match(/\b\d{4,6}\b/g) || []).filter(m => !/^(?:19|20)\d\d$/.test(m));
+  const toks = newRefTokens(t);
+  if (!models.length && toks.length < 2) return null; // 신호가 부족하면 아예 미노출
+  let best = null;
+  for (const it of allItems()) {
+    if (!it || !it.id || String(it.id).startsWith("used-")) continue;
+    const now = Number(it.now) || 0;
+    if (now < 1000) continue;
+    const nt = String(it.title || "");
+    if (!nt || NEW_REF_BLOCK_RE.test(nt)) continue;
+    // ③ 실제 이미지·유효한 구매 URL이 있는 신품만
+    if (!hasRealImage(it)) continue;
+    const buy = dropBuyTarget(it);
+    if (!/^https?:/i.test(String((buy && buy.url) || ""))) continue;
+    // ② 가격이 3배 이상 벌어지면 다른 상품으로 봅니다.
+    if (up > 0 && (now > up * 3 || now * 3 < up)) continue;
+    let score = 0;
+    if (models.length) {
+      // ① 모델번호가 있으면 반드시 그 번호가 제목에 있어야 합니다(브랜드명만 걸친 매칭 금지).
+      const hit = models.some(m => new RegExp("(?:^|[^0-9])" + m + "(?:[^0-9]|$)").test(nt));
+      if (!hit) continue;
+      score = 100;
+    } else {
+      const hits = toks.filter(w => nt.includes(w));
+      if (hits.length < Math.max(2, Math.ceil(toks.length * 0.7))) continue;
+      score = hits.length * 10 - Math.abs(nt.length - t.length) * 0.01;
+    }
+    if (!best || score > best.score || (Math.abs(score - best.score) < 1e-9 && isSeedItem(best.it) && !isSeedItem(it))) best = { it, score, url: buy.url };
+  }
+  return best;
+}
+function usedNewRefHtml(entry) {
+  const match = findNewOfferForUsed(entry && entry.rep && entry.rep.title, entry && entry.rep && entry.rep.price);
+  if (!match) return "";
+  const np = Number(match.it.now) || 0;
+  const up = Number(entry.rep.price) || 0;
+  if (!np || !up) return "";
+  const diff = np - up;
+  const diffTxt = diff > 0 ? `중고가보다 ${fmt(diff)} 비싸요` : diff < 0 ? `중고가보다 ${fmt(-diff)} 저렴해요` : "같은 가격";
+  return `<div class="used-dt-newref">
+    <span class="unr-ico" aria-hidden="true">${icon("bulb", 14)}</span>
+    <span class="unr-body"><b>참고</b> · 이 제품 신품 최저가 <strong>${fmt(np)}</strong> <em>(${diffTxt})</em></span>
+    <button class="unr-go" type="button" onclick="event.stopPropagation();closeUsedDetailAndOpen('${jsq(match.it.id)}')">보러가기 ${icon("arrowRight", 12)}</button>
+  </div>`;
+}
+window.closeUsedDetailAndOpen = function (id) {
+  const dt = document.getElementById("usedDetailModal");
+  if (dt) dt.classList.remove("open");
+  usedDetailEntry = null;
+  try { openDetail(id); } catch (e) {}
+};
+
 function usedDetailHtml(entry, loading) {
   const rep = entry.rep;
   const picks = usedPlatformPicks(entry);
@@ -9180,6 +9257,7 @@ function usedDetailHtml(entry, loading) {
       <div class="gauge-note">${note}</div>
     </div>
     <div class="used-dt-head"><b>3사 매물</b><span id="usedDtLive">${esc(headNote)}</span></div>
+    ${usedNewRefHtml(entry)}
     ${plats}
     <div class="used-dt-cta">
       <button class="btn${fav ? " on-cmp" : ""}" type="button" onclick="toggleUsedFav('${jsq(rep.id)}')">${fav ? icon("check", 14) + "<span>찜함</span>" : icon("heart", 14) + "<span>찜</span>"}</button>
