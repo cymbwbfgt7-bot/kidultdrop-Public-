@@ -9417,6 +9417,8 @@ function usedNewRefHtml(entry) {
   let openable = false;
   try { openable = !!findItem(match.it.id); } catch (eOp) { openable = false; }
   if (!openable) return "";
+  // 배지 금액과 상세 금액이 어깋나지 않게, 카드·상세와 똑같은 기준(배송비 포함 총액)으로 맞춥니다.
+  try { syncItemNow(match.it); } catch (eSN) {}
   const np = Number(match.it.now) || 0;
   const up = Number(entry.rep.price) || 0;
   if (!np || !up) return "";
