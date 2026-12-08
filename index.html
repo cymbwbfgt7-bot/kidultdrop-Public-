@@ -19141,6 +19141,8 @@ window.openLegalModal = function(kind) {
   .kdgal-chips button.on { border-color: transparent; background: var(--text, #1d1d1f); color: var(--kd-bg, #fff); }
 
   .kdgal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; padding-bottom: 8px; }
+  /* 하단 탭이 떠 있어 마지막 줄이 가려지지 않도록 본문 끝에 여백을 둡니다. */
+  .kdgal-body { padding-bottom: 96px; }
   .kg-card {
     display: block; width: 100%; padding: 0; border: 0; background: transparent;
     font-family: inherit; text-align: left; cursor: pointer; color: var(--text);
@@ -19204,7 +19206,12 @@ window.openLegalModal = function(kind) {
   .kgd-time { font-size: 11px; font-weight: 600; color: var(--muted); }
   .kgd-comment { margin: 10px 0 0; font-size: 14px; font-weight: 600; line-height: 1.55; letter-spacing: -.03em; }
   .kgd-credit { margin: 8px 0 0; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
-  .kg-seed.kg-official { background: rgba(17, 19, 24, .55); letter-spacing: -.02em; font-weight: 700; }
+  .kgd-cats { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .kgd-cats span {
+    padding: 3px 8px; border-radius: 8px;
+    background: var(--surface-2, #f5f6f8); color: var(--muted);
+    font-size: 10.5px; font-weight: 700; letter-spacing: -.02em;
+  }
   .kgd-sec { margin: 18px 0 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
   .kgd-sec span { font-weight: 600; color: var(--muted); }
   .kgd-tags { margin-top: 8px; border-top: 1px solid var(--line, #eef0f3); }
@@ -19235,35 +19242,55 @@ window.openLegalModal = function(kind) {
   .kgd-acts button.liked { color: #f04452; border-color: rgba(240, 68, 82, .35); }
 
   /* 글쓰기 */
-  .kgw { padding: 14px 0 6px; }
-  .kgw-lab { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 7px; }
+  .kgw { padding: 16px 0 30px; }
+  .kgw-lab { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 8px; }
   .kgw-lab b { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
   .kgw-lab span { font-size: 11px; font-weight: 600; color: var(--muted); }
   .kgw-photo {
     position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px;
-    border: 1px dashed var(--line, #dfe3e8); background: var(--surface-2, #fafbfc);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border: 1px dashed rgba(17, 19, 24, .13); background: var(--surface-2, #fafbfc);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
     overflow: hidden; cursor: pointer;
   }
   .kgw-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .kgw-photo .kgw-ph {
+    width: 44px; height: 44px; margin-bottom: 5px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface, #fff); border: 1px solid var(--line, #eef0f3); color: var(--muted);
+  }
   .kgw-photo b { font-size: 12.5px; font-weight: 700; letter-spacing: -.02em; }
   .kgw-photo span { font-size: 11px; font-weight: 600; color: var(--muted); }
-  .kgw-photo.has img + b, .kgw-photo.has img + b + span { display: none; }
+  .kgw-photo.has img + .kgw-ph, .kgw-photo.has img + .kgw-ph + b, .kgw-photo.has img + .kgw-ph + b + span { display: none; }
   .kgw-photo .kgw-re {
     position: absolute; right: 8px; bottom: 8px; z-index: 2;
     height: 28px; padding: 0 10px; border-radius: 999px; border: 0;
     background: rgba(17, 19, 24, .62); color: #fff; font-family: inherit; font-size: 11px; font-weight: 700;
   }
   .kgw textarea, .kgw input[type="text"] {
-    width: 100%; box-sizing: border-box; padding: 11px 12px;
+    display: block; width: 100%; box-sizing: border-box; padding: 12px 13px;
     border: 1px solid var(--line, #eef0f3); border-radius: 12px;
     background: var(--surface, #fff); color: var(--text);
     font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.02em; line-height: 1.5;
-    resize: none; outline: none;
+    resize: none; outline: none; -webkit-appearance: none; appearance: none;
+    transition: border-color .14s ease, box-shadow .14s ease;
   }
-  .kgw textarea:focus, .kgw input[type="text"]:focus { border-color: rgba(47, 107, 255, .45); }
+  .kgw textarea::placeholder, .kgw input[type="text"]::placeholder { color: var(--muted); font-weight: 600; opacity: .8; }
+  .kgw textarea:focus, .kgw input[type="text"]:focus {
+    border-color: rgba(47, 107, 255, .5);
+    box-shadow: 0 0 0 3px rgba(47, 107, 255, .09);
+  }
   .kgw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .kgw-tags:empty { display: none; }
+  .kgw-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kgw-cats button {
+    flex: 0 0 auto; height: 30px; padding: 0 11px;
+    border: 1px solid var(--line, #eef0f3); border-radius: 999px;
+    background: var(--surface, #fff); color: var(--muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.02em;
+    cursor: pointer; transition: background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .kgw-cats button.on { border-color: transparent; background: var(--text, #1d1d1f); color: var(--kd-bg, #fff); }
+  .kgw-cats button:active { transform: scale(.96); }
   .kgw-tag {
     display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
     padding: 6px 8px 6px 10px; border-radius: 10px;
@@ -19272,7 +19299,20 @@ window.openLegalModal = function(kind) {
   .kgw-tag span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kgw-tag i { font-style: normal; color: var(--muted); font-size: 12px; font-weight: 800; }
   .kgw-tag button { border: 0; background: transparent; color: var(--muted); font-size: 13px; line-height: 1; padding: 0 2px; cursor: pointer; }
-  .kgw-search { position: relative; margin-top: 8px; }
+  .kgw-search { position: relative; margin-top: 10px; display: flex; align-items: stretch; gap: 8px; }
+  .kgw-search input { flex: 1 1 auto; min-width: 0; }
+  .kgw-add {
+    flex: 0 0 auto; padding: 0 15px; border: 1px solid var(--line, #eef0f3); border-radius: 12px;
+    background: var(--surface-2, #f5f6f8); color: var(--text);
+    font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
+    transition: transform .12s ease, opacity .12s ease;
+  }
+  .kgw-add:active { transform: scale(.97); }
+  .kgw-add[disabled] { opacity: .5; }
+  .kgw-hintline {
+    margin: 7px 0 0; font-size: 11px; font-weight: 600; line-height: 1.5;
+    color: var(--muted); letter-spacing: -.02em;
+  }
   .kgw-res { margin-top: 8px; border-top: 1px solid var(--line, #eef0f3); }
   .kgw-res:empty { display: none; }
   .kgw-res button {
@@ -19285,10 +19325,12 @@ window.openLegalModal = function(kind) {
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .kgw-res .r-price { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .kgw-submit {
-    width: 100%; height: 50px; margin-top: 22px; border: 0; border-radius: 14px;
+    width: 100%; height: 52px; margin-top: 28px; border: 0; border-radius: 14px;
     background: var(--cta, #2f6bff); color: var(--cta-text, #fff);
     font-family: inherit; font-size: 14px; font-weight: 800; letter-spacing: -.03em; cursor: pointer;
+    transition: opacity .14s ease, transform .12s ease;
   }
+  .kgw-submit:active { transform: scale(.99); }
   .kgw-submit:disabled { opacity: .5; }
   .kgw-author {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -19299,18 +19341,13 @@ window.openLegalModal = function(kind) {
     border: 1px solid var(--line, #eef0f3); background: var(--surface, #fff); color: var(--text);
     font-family: inherit; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 4px 9px; cursor: pointer;
   }
-  .kgw-login {
-    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-    padding: 14px; border: 1px solid var(--line, #eef0f3); border-radius: 12px; background: var(--surface-2, #fafbfc);
+  .kgw-skip {
+    display: block; width: 100%; margin-top: 9px; padding: 0; border: 0; background: transparent;
+    font-family: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: -.02em;
+    color: var(--muted); text-align: left; cursor: pointer;
   }
-  .kgw-login b { font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; }
-  .kgw-login span { font-size: 11px; font-weight: 600; color: var(--muted); }
-  .kgw-login > button {
-    margin-top: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 999px;
-    background: var(--text, #1d1d1f); color: var(--kd-bg, #fff); font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
-  }
-  .kgw-login > button.kgw-link { background: transparent; color: var(--muted); text-decoration: underline; font-weight: 600; height: auto; padding: 2px 0 0; }
-  .kgw-note { margin: 10px 0 0; font-size: 11px; font-weight: 600; line-height: 1.55; color: var(--muted); text-align: center; }
+  .kgw-skip b { font-weight: 700; color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+  .kgw-note { margin: 13px 0 0; font-size: 11px; font-weight: 600; line-height: 1.6; color: var(--muted); text-align: center; }
   .kgw-prog { margin-top: 8px; font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: center; }
 
   /* 하단 탭: 7칸(장식장 자랑 추가) */
@@ -19354,20 +19391,49 @@ window.openLegalModal = function(kind) {
   var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
   var SB_EV = SB_URL + "/rest/v1/site_events";
   var SB_H = { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY };
-  // 화면에서 감추는 글: 테스트로 올린 글과, 흰 배경 상품 이미지로 채웠던 초기 시드.
+  // 자랑 탭 카테고리 — 키덜트드롭 전체 취급군과 1:1로 맞춥니다.
+  // 피드에서는 글 하나가 여러 카테고리에 걸칠 수 있습니다(예: 책상 셋업 = 컴퓨터+데스크테리어+게임).
+  var GAL_CATS = [
+    ["lego", "레고"], ["figure", "피규어"], ["plamo", "프라모델"], ["gacha", "가챠"], ["card", "카드"],
+    ["doll", "인형/봉제"], ["goods", "키링/굿즈"], ["sylvanian", "실바니안"], ["game", "게임"],
+    ["decor", "데스크테리어"], ["pc", "컴퓨터"]
+  ];
+  var GAL_CAT_LABEL = (function () {
+    var m = {};
+    GAL_CATS.forEach(function (c) { m[c[0]] = c[1]; });
+    return m;
+  })();
+  // 화면에서 감추는 글: 테스트로 올린 글과, 흰 배경 상품 이미지·Wikimedia 스톡으로 채웠던 초기 시드.
   // (브라우저용 publishable 키에는 DELETE 권한이 없어 행은 그대로 두고 목록에서만 뺀다.)
-  var GAL_BLOCKED_IDS = {
-    "gmxeuaw34hpp1": 1,
-    "seed-official-chiikawa": 1,
-    "seed-official-pokemon": 1,
-    "seed-official-yugioh": 1,
-    "seed-official-onepiece": 1,
-    "seed-lego-1": 1, "seed-gacha-1": 1, "seed-figure-1": 1, "seed-card-1": 1
-  };
+  var GAL_BLOCKED_IDS = { "gmxeuaw34hpp1": 1 };
   function galBlocked(p) {
     if (!p) return true;
-    if (GAL_BLOCKED_IDS[p.id]) return true;
-    return /^테스터/.test(String(p.nick || ""));
+    var id = String(p.id || "");
+    if (GAL_BLOCKED_IDS[id]) return true;
+    if (/^seed-/i.test(id)) return true;               // 초기 스톡 시드(공식 추천 조합)
+    if (/^테스터/.test(String(p.nick || ""))) return true;
+    if (p.official || p.seed) return true;             // 플래그가 남아 있어도 화면에는 띄우지 않습니다.
+    return false;
+  }
+  // 한 글의 카테고리 목록(코드 배열). 예전 글은 category 문자열 하나뿐이라 그걸 1개짜리로 읽습니다.
+  function galCats(p) {
+    if (!p) return [];
+    var list = Array.isArray(p.cats) ? p.cats : null;
+    if (!list || !list.length) list = p.cat ? [p.cat] : [];
+    var out = [];
+    list.forEach(function (c) {
+      var s = String(c == null ? "" : c).trim();
+      if (!s) return;
+      if (!GAL_CAT_LABEL[s]) {
+        // 한글 라벨('데스크테리어')로 저장된 값도 코드로 맞춰 줍니다.
+        for (var i = 0; i < GAL_CATS.length; i++) if (GAL_CATS[i][1] === s) { s = GAL_CATS[i][0]; break; }
+      }
+      if (out.indexOf(s) < 0) out.push(s);
+    });
+    return out;
+  }
+  function galCatTexts(p) {
+    return galCats(p).map(function (c) { return GAL_CAT_LABEL[c] || ""; }).filter(Boolean);
   }
   var KDG = {
     posts: [],
@@ -19377,6 +19443,9 @@ window.openLegalModal = function(kind) {
     err: "",
     loading: false,
     tags: [],
+    catSel: [],
+    lastQ: "",
+    results: [],
     photo: "",
     uploadOrigin: ""
   };
@@ -19424,7 +19493,7 @@ window.openLegalModal = function(kind) {
   }
 
   function catLabel(c) {
-    return { lego: "레고", figure: "피규어", gacha: "가챠", doll: "인형", card: "카드", pc: "컴퓨터", tablet: "태블릿", decor: "데스크테리어", book: "만화책", game: "게임", tv: "TV" }[c] || "";
+    return GAL_CAT_LABEL[c] || { tablet: "태블릿", book: "만화책", tv: "TV" }[c] || "";
   }
 
   /* ────────────────────────── 목록 불러오기 ────────────────────────── */
@@ -19466,8 +19535,8 @@ window.openLegalModal = function(kind) {
         nick: p.nick,
         comment: p.comment,
         cat: p.cat || "",
+        cats: (Array.isArray(p.cats) && p.cats.length ? p.cats : (p.cat ? [p.cat] : [])),
         tags: p.tags || [],
-        official: !!p.official,
         credit: p.credit || "",
         photo: /^https?:/i.test(String(p.photo || "")) ? p.photo : "",
         created_at: p.created_at
@@ -19478,8 +19547,8 @@ window.openLegalModal = function(kind) {
   function loadPosts() {
     KDG.loading = true;
     KDG.err = "";
-    var q = SB_EV + "?event_type=eq.gallery_post&select=session_id,meta,created_at&order=created_at.desc&limit=40";
-    if (KDG.cat && KDG.cat !== "all") q += "&meta->>cat=eq." + encodeURIComponent(KDG.cat);
+    // 카테고리가 여러 개 붙는 글이라 서버에서 cat 하나로 거르지 않고, 다 받아 화면에서 추립니다.
+    var q = SB_EV + "?event_type=eq.gallery_post&select=session_id,meta,created_at&order=created_at.desc&limit=60";
     fetch(q, { headers: SB_H })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (rows) {
@@ -19491,6 +19560,7 @@ window.openLegalModal = function(kind) {
             nick: m.nick || "",
             comment: m.comment || "",
             cat: m.cat || "",
+            cats: Array.isArray(m.cats) ? m.cats.slice(0, 8) : (m.cat ? [m.cat] : []),
             tags: Array.isArray(m.tags) ? m.tags : [],
             official: !!m.official,
             seed: !!m.official,
@@ -19570,8 +19640,7 @@ window.openLegalModal = function(kind) {
     return (
       '<button class="kg-card" type="button" data-gid="' + esc(p.id) + '">' +
       '<div class="kg-img"><img src="' + esc(p.photo) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' +
-      ' onerror="this.closest(&quot;.kg-img&quot;).classList.add(&quot;broken&quot;)"' +
-      (p.seed ? ' data-seed="1"' : "") + ">" + (p.official ? '<span class="kg-seed kg-official">공식 추천 조합</span>' : (p.seed ? '<span class="kg-seed">예시</span>' : "")) + "</div>" +
+      ' onerror="this.closest(&quot;.kg-img&quot;).classList.add(&quot;broken&quot;)">' + "</div>" +
       '<div class="kg-comment">' + esc(p.comment) + "</div>" +
       (tags ? '<div class="kg-tags">' + tags + "</div>" : "") +
       '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + (p.local ? ' <i class="kg-local">이 기기</i>' : "") + '</span><span class="kg-like">♡ ' + (Number(p.likes) || 0) + "</span></div>" +
@@ -19584,19 +19653,23 @@ window.openLegalModal = function(kind) {
     if (!body) return;
     KDG.view = "feed";
     setHeader("장식장 자랑", false, true);
-    var chips = [["all", "전체"], ["lego", "레고"], ["figure", "피규어"], ["gacha", "가챠"], ["card", "카드"], ["pc", "컴퓨터"]];
+    var chips = [["all", "전체"]].concat(GAL_CATS);
     var chipHtml = chips.map(function (c) {
       return '<button type="button" data-gcat="' + c[0] + '"' + (KDG.cat === c[0] ? ' class="on"' : "") + ">" + c[1] + "</button>";
     }).join("");
+    // 카테고리는 한 글에 여러 개 붙을 수 있습니다. 고른 카테고리를 하나라도 가진 글을 보여 줍니다.
+    var list = (KDG.posts || []).filter(function (p) {
+      return KDG.cat === "all" || galCats(p).indexOf(KDG.cat) >= 0;
+    });
     var grid;
     if (KDG.loading && !KDG.posts.length) {
       grid = '<div class="kdgal-empty">자랑 글을 불러오고 있어요</div>';
     } else if (KDG.err) {
       grid = '<div class="kdgal-empty">' + esc(KDG.err) + "</div>";
-    } else if (!KDG.posts.length) {
+    } else if (!list.length) {
       grid = '<div class="kdgal-empty">아직 이 카테고리 자랑이 없어요.<br>첫 장식장을 올려 주세요.</div>';
     } else {
-      grid = KDG.posts.map(cardHtml).join("");
+      grid = list.map(cardHtml).join("");
     }
     body.innerHTML =
       '<div class="kdgal-lead"><b>오늘 뽑은 가챠 · 조립한 레고 · 책상 위 한 컷</b>' +
@@ -19636,9 +19709,10 @@ window.openLegalModal = function(kind) {
     body.innerHTML =
       '<div class="kgd-img"><img src="' + esc(p.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.closest(&quot;.kgd-img&quot;).classList.add(&quot;broken&quot;)"></div>' +
       '<div class="kgd-head"><span class="kgd-avatar">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
-      '<span class="kgd-nick">' + esc(p.nick) + (p.official ? ' <span class="kg-seed" style="position:static;background:var(--surface-2,#f2f3f5);color:var(--muted);padding:1px 5px;border-radius:5px">공식 추천 조합</span>' : (p.seed ? ' <span class="kg-seed" style="position:static;background:var(--surface-2,#f2f3f5);color:var(--muted);padding:1px 5px;border-radius:5px">예시</span>' : "")) + "</span>" +
+      '<span class="kgd-nick">' + esc(p.nick) + "</span>" +
       '<span class="kdg-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
       '<p class="kgd-comment">' + esc(p.comment) + "</p>" +
+      (galCatTexts(p).length ? '<div class="kgd-cats">' + galCatTexts(p).map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" : "") +
       (p.credit ? '<p class="kgd-credit">사진: ' + esc(p.credit) + "</p>" : "") +
       '<div class="kgd-sec">이 장식장 속 제품 <span>' + (p.tags ? p.tags.length : 0) + "개</span></div>" +
       '<div class="kdg-tags">' + (tags || '<div class="kdgal-empty">연결된 제품이 없어요.</div>') + "</div>" +
@@ -19721,19 +19795,26 @@ window.openLegalModal = function(kind) {
     KDG.view = "write";
     setHeader("자랑하기", true, false);
     KDG.tags = [];
+    KDG.catSel = [];
     KDG.photo = "";
     var nick = "";
     try { nick = localStorage.getItem("kd_gal_nick") || ""; } catch (e) {}
     $("kdGalBody").innerHTML =
       '<div class="kgw">' +
-      '<div class="kgw-photo" id="kgwPhoto"><b>장식장 사진 올리기</b><span>레고·피규어·가챠를 모아 둔 모습 그대로</span>' +
+      '<div class="kgw-photo" id="kgwPhoto">' +
+      '<span class="kgw-ph"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.6" cy="10" r="1.4"/><path d="M21 15.6l-4.6-4.2a2 2 0 0 0-2.7.1L4 20"/></svg></span>' +
+      '<b>장식장 사진 올리기</b><span>레고·피규어·가챠를 모아 둔 모습 그대로</span>' +
       '<button class="kgw-re" type="button" id="kgwRe" hidden>사진 바꾸기</button>' +
       '<input type="file" id="kgwFile" accept="image/*" hidden></div>' +
+      '<div class="kgw-lab"><b>카테고리</b><span>여러 개 골라도 돼요</span></div>' +
+      '<div class="kgw-cats" id="kgwCats">' + writeCatChips() + "</div>" +
       '<div class="kgw-lab"><b>한 줄 소개</b><span id="kgwCount">0 / 120</span></div>' +
       '<textarea id="kgwComment" rows="3" maxlength="120" placeholder="예) 스타워즈 미니피규어만 한 칸에 모으는 중"></textarea>' +
       '<div class="kgw-lab"><b>제품 태그</b><span>최대 5개</span></div>' +
       '<div class="kgw-tags" id="kgwTags"></div>' +
-      '<div class="kgw-search"><input type="text" id="kgwQ" placeholder="사이트에서 제품 검색 (예: 레고 75454, 치이카와)" autocomplete="off"></div>' +
+      '<div class="kgw-search"><input type="text" id="kgwQ" placeholder="정확한 상품명·모델명 (예: 레고 75454)" autocomplete="off" enterkeyhint="done">' +
+      '<button class="kgw-add" type="button" id="kgwAdd">추가</button></div>' +
+      '<p class="kgw-hintline">정확한 상품명이나 모델명을 적어야 알맞은 제품이 자동 매칭돼요. (예: 레고 75454, 넨도로이드 고조)</p>' +
       '<div class="kgw-res" id="kgwRes"></div>' +
       authorHtml() +
       '<button class="kgw-submit" type="button" id="kgwSubmit">올리기</button>' +
@@ -19741,6 +19822,24 @@ window.openLegalModal = function(kind) {
       "</div>";
     $("kdGal").scrollTop = 0;
     bindWrite();
+  }
+
+  function writeCatChips() {
+    return GAL_CATS.map(function (c) {
+      return '<button type="button" data-wcat="' + c[0] + '"' + (KDG.catSel.indexOf(c[0]) >= 0 ? ' class="on"' : "") + ">" + c[1] + "</button>";
+    }).join("");
+  }
+  function toggleWriteCat(code) {
+    if (!code) return;
+    var i = KDG.catSel.indexOf(code);
+    if (i >= 0) {
+      if (KDG.catSel.length <= 1) { toast("카테고리는 하나 이상 골라 주세요"); return; }
+      KDG.catSel.splice(i, 1);
+    } else {
+      KDG.catSel.push(code);
+    }
+    var box = $("kgwCats");
+    if (box) box.innerHTML = writeCatChips();
   }
 
   function authorHtml() {
@@ -19754,12 +19853,13 @@ window.openLegalModal = function(kind) {
       return '<div class="kgw-lab"><b>닉네임</b><span>한 번만 정하면 계정에 저장돼요</span></div>' +
         '<input type="text" id="kgwNick" maxlength="12" placeholder="예: 브릭도사">';
     }
-    return '<div class="kgw-login">' +
-      '<b>로그인하면 닉네임이 계정에 저장돼요</b>' +
-      '<span>다음 글부터 닉네임을 다시 입력하지 않아도 됩니다.</span>' +
-      '<button type="button" id="kgwLoginBtn">로그인 · 내 정보</button>' +
-      '<button type="button" id="kgwNickOnly" class="kgw-link">닉네임만 입력하고 올리기</button>' +
-      '</div>';
+    // 비로그인: 닉네임은 바로 입력하게 두고, 로그인은 한 줄 문구로만 가볍게 권합니다.
+    return '<div class="kgw-lab"><b>닉네임</b><span>최대 12자</span></div>' +
+      '<input type="text" id="kgwNick" maxlength="12" placeholder="예: 브릭도사" autocomplete="nickname" value="' + esc(savedNick()) + '">' +
+      '<button type="button" class="kgw-skip" id="kgwLoginBtn">로그인하면 다음엔 자동 입력돼요 <b>· 로그인하기</b></button>';
+  }
+  function savedNick() {
+    try { return String(localStorage.getItem("kd_gal_nick") || "").trim().slice(0, 12); } catch (e) { return ""; }
   }
 
   function bindWrite() {
@@ -19782,19 +19882,15 @@ window.openLegalModal = function(kind) {
     if (loginBtn) loginBtn.addEventListener("click", function () {
       try { openMeModal(); } catch (e) {}
     });
-    var onlyBtn = $("kgwNickOnly");
-    if (onlyBtn) onlyBtn.addEventListener("click", function () {
-      onlyBtn.parentElement.insertAdjacentHTML("afterend",
-        '<div class="kgw-lab"><b>닉네임</b><span>이 기기에 저장돼요</span></div>' +
-        '<input type="text" id="kgwNick" maxlength="12" placeholder="예: 브릭도사">');
-      onlyBtn.remove();
-    });
     var editBtn = $("kgwNickEdit");
     if (editBtn) editBtn.addEventListener("click", function () {
       try { openMeModal(); } catch (e) {}
     });
     var q = $("kgwQ");
     var tm = null;
+    if (q) q.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); addFromInput(); }
+    });
     if (q) q.addEventListener("input", function () {
       if (tm) clearTimeout(tm);
       var v = q.value.trim();
@@ -19854,8 +19950,106 @@ window.openLegalModal = function(kind) {
         KDG.results = items.map(function (x) {
           return { id: x.id, title: x.title, price: Number(x.now) || 0, thumb: x.thumbUrl, cat: x.cat || "" };
         });
+        KDG.lastQ = q;
       })
       .catch(function () {});
+  }
+
+  /* ── 상품명만 적으면 알아서 1순위 상품을 찾아 태그로 붙입니다 ── */
+  function normKey(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/[\s\-_\/()\[\]{}·.,'"`]+/g, "");
+  }
+  // 진열장·보호용품처럼 딸려 나오는 물건은 상품으로 보지 않습니다(사용자가 그 단어를 직접 썼으면 통과).
+  var TAG_NOISE = ["호환", "케이스", "아크릴", "스티커", "설명서", "전용", "라이트킷", "led", "액자"];
+  function tagNoisy(title, key) {
+    var t = String(title || "").toLowerCase(), k = String(key || "").toLowerCase();
+    for (var i = 0; i < TAG_NOISE.length; i++) {
+      var w = TAG_NOISE[i];
+      if (t.indexOf(w) >= 0 && k.indexOf(w) < 0) return true;
+    }
+    return false;
+  }
+  function modelNumbers(s) {
+    return String(s || "").match(/\d{3,}/g) || [];
+  }
+  // 이름이 얼마나 제대로 맞는지 점수. 4=통째로 들어감, 3=핵심 단어가 거의 다 들어감, 0=버림
+  function matchScore(title, key) {
+    var t = normKey(title), k = normKey(key);
+    if (!k) return 0;
+    // 모델번호(3자리 이상 숫자)를 적었으면 제목에도 그 숫자가 있어야 합니다.
+    var nums = modelNumbers(key);
+    for (var i = 0; i < nums.length; i++) if (t.indexOf(nums[i]) < 0) return 0;
+    if (t.indexOf(k) >= 0) return 4;
+    var toks = String(key).toLowerCase().split(/[\s,]+/).map(normKey).filter(function (x) { return x.length >= 1; });
+    if (!toks.length) return 0;
+    var hit = 0;
+    toks.forEach(function (x) { if (t.indexOf(x) >= 0) hit++; });
+    if (hit < toks.length) return 0;
+    return 3;
+  }
+  function bestMatch(items, name) {
+    var best = null, bestS = 0;
+    (items || []).forEach(function (x) {
+      if (!x || !x.title) return;
+      if (tagNoisy(x.title, name)) return;
+      var s = matchScore(x.title, name);
+      if (s > bestS) { bestS = s; best = x; }
+    });
+    return bestS >= 3 ? best : null;   // 확실하지 않으면 붙이지 않습니다.
+  }
+  function splitNames(v) {
+    return String(v || "").split(/[,，\n]+/).map(function (s) { return s.trim(); })
+      .filter(function (s) { return s.length >= 2; }).slice(0, 5);
+  }
+  function matchOne(name) {
+    var cached = (KDG.lastQ && KDG.lastQ === name && KDG.results) ? KDG.results : null;
+    if (cached && cached.length) return Promise.resolve(bestMatch(cached, name));
+    return fetch("/api/search?q=" + encodeURIComponent(String(name).slice(0, 60)), { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var items = (d && Array.isArray(d.items) ? d.items : []).filter(function (x) {
+          return x && x.id && Number(x.now) > 0 && /^https:\/\//i.test(String(x.thumbUrl || ""));
+        });
+        return bestMatch(items, name);
+      })
+      .catch(function () { return null; });
+  }
+  // 적은 상품명들(쉼표로 여러 개) → 검색 1순위 자동 태그
+  function matchAll(text) {
+    var names = splitNames(text);
+    if (!names.length) return Promise.resolve({ added: 0, missed: [], full: false });
+    return Promise.all(names.map(matchOne)).then(function (list) {
+      var added = 0, missed = [], full = false;
+      list.forEach(function (it, i) {
+        if (!it) { missed.push(names[i]); return; }
+        if (KDG.tags.length >= 5) { full = true; return; }
+        if (KDG.tags.some(function (x) { return x.id === it.id; })) return;
+        KDG.tags.push({ id: it.id, title: it.title, price: Number(it.now) || 0, thumb: it.thumbUrl, cat: it.cat || "" });
+        added++;
+        if (!KDG.catSel.length && it.cat && GAL_CAT_LABEL[it.cat]) KDG.catSel = [it.cat];
+      });
+      renderTags();
+      var cbox = $("kgwCats");
+      if (cbox) cbox.innerHTML = writeCatChips();
+      return { added: added, missed: missed, full: full };
+    });
+  }
+  var NOMATCH = "일치하는 상품을 못 찾았어요. 모델명이나 정확한 상품명을 적어 주세요";
+  function addFromInput() {
+    var q = $("kgwQ");
+    var v = (q && q.value || "").trim();
+    if (v.length < 2) { toast("상품명을 2자 이상 적어 주세요"); return; }
+    var addBtn = $("kgwAdd");
+    if (addBtn) addBtn.disabled = true;
+    matchAll(v).then(function (res) {
+      if (addBtn) addBtn.disabled = false;
+      if (!res.added) { toast(res.full ? "제품 태그는 5개까지 붙일 수 있어요" : NOMATCH); return; }
+      if (q) q.value = "";
+      var r = $("kgwRes");
+      if (r) r.innerHTML = "";
+      KDG.lastQ = "";
+      if (res.missed.length) toast("'" + res.missed[0] + "'은 못 찾았어요");
+    });
   }
 
   function addTag(t) {
@@ -19864,6 +20058,12 @@ window.openLegalModal = function(kind) {
     if (KDG.tags.filter(function (x) { return x.id === t.id; }).length) { toast("이미 넣은 제품이에요"); return; }
     KDG.tags.push(t);
     renderTags();
+    // 처음 붙인 제품이 속한 카테고리를 기본으로 잡아 줍니다(직접 고르면 그대로 둡니다).
+    if (!KDG.catSel.length && t.cat && GAL_CAT_LABEL[t.cat]) {
+      KDG.catSel = [t.cat];
+      var cbox = $("kgwCats");
+      if (cbox) cbox.innerHTML = writeCatChips();
+    }
   }
   function renderTags() {
     var box = $("kgwTags");
@@ -19881,6 +20081,22 @@ window.openLegalModal = function(kind) {
     var comment = ($("kgwComment") && $("kgwComment").value || "").trim();
     if (!KDG.photo) return toast("사진을 먼저 올려 주세요");
     if (!comment) return toast("한 줄 소개를 적어 주세요");
+    // 태그를 하나도 안 골랐어도, 적어 둔 상품명으로 찾아서 붙입니다.
+    var typedQ = ($("kgwQ") && $("kgwQ").value || "").trim();
+    if (!KDG.tags.length && typedQ) {
+      if (btn) { btn.disabled = true; btn.textContent = "제품 찾는 중…"; }
+      matchAll(typedQ).then(function (res) {
+        if (btn) { btn.disabled = false; btn.textContent = "올리기"; }
+        if (!KDG.tags.length) { toast(res.full ? "제품 태그는 5개까지 붙일 수 있어요" : NOMATCH); return; }
+        var qEl = $("kgwQ");
+        if (qEl) qEl.value = "";
+        var rEl = $("kgwRes");
+        if (rEl) rEl.innerHTML = "";
+        submitPost();
+      });
+      return;
+    }
+    if (!KDG.catSel.length) return toast("카테고리를 하나 이상 골라 주세요");
     if (!KDG.tags.length) return toast("사진 속 제품을 한 개 이상 골라 주세요");
     if (!nick) return toast("닉네임을 적어 주세요");
     try { localStorage.setItem("kd_gal_nick", nick); } catch (e) {}
@@ -19897,7 +20113,8 @@ window.openLegalModal = function(kind) {
       id: "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       nick: nick,
       comment: comment,
-      cat: (KDG.tags[0] && KDG.tags[0].cat) || "",
+      cat: KDG.catSel[0] || "",
+      cats: KDG.catSel.slice(),
       tags: KDG.tags,
       photo: KDG.photo,
       likes: 0,
@@ -19938,7 +20155,7 @@ window.openLegalModal = function(kind) {
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           var hit = (d && d.posts || []).filter(function (p) { return p.id === postId; })[0];
-          if (hit) openDetailView(hit);
+          if (hit && !galBlocked(hit)) openDetailView(hit);
         })
         .catch(function () {});
     }
@@ -19969,8 +20186,10 @@ window.openLegalModal = function(kind) {
     }
     var wb = t.closest("#kdGalWriteBtn");
     if (wb) { renderWrite(); return; }
+    var wcat = t.closest("[data-wcat]");
+    if (wcat) { toggleWriteCat(wcat.getAttribute("data-wcat")); return; }
     var chip = t.closest("[data-gcat]");
-    if (chip) { KDG.cat = chip.getAttribute("data-gcat"); KDG.posts = []; renderFeed(); loadPosts(); return; }
+    if (chip) { KDG.cat = chip.getAttribute("data-gcat"); renderFeed(); return; }
     var card = t.closest("[data-gid]");
     if (card) {
       var id = card.getAttribute("data-gid");
@@ -19988,6 +20207,7 @@ window.openLegalModal = function(kind) {
     if (t.closest("#kdGalLike")) { likePost(); return; }
     if (t.closest("#kdGalShare")) { sharePost(); return; }
     if (t.closest("#kgwSubmit")) { submitPost(); return; }
+    if (t.closest("#kgwAdd")) { addFromInput(); return; }
     var rm = t.closest("[data-rm]");
     if (rm) { KDG.tags.splice(Number(rm.getAttribute("data-rm")), 1); renderTags(); return; }
     var pick = t.closest("[data-pick]");
