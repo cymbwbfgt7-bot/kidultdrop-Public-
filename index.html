@@ -5444,7 +5444,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   <section class="top3-sec">
     <div class="sec-head">
-      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span><span id="top3Label">오늘의 핫딜</span><span class="sec-spark" data-icon="flame" data-size="15" aria-hidden="true"></span></div>
+      <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span><span id="top3Label">오늘의 핫딜</span><span class="sec-spark" data-icon="sparkFlameSolid" data-size="15" aria-hidden="true"></span></div>
       <span class="sec-sub" id="todayDropsHint">TOP 5 ›</span>
     </div>
     <div class="top3-rail" id="top3Rail"></div>
@@ -6084,6 +6084,8 @@ const ICONS = {
   user: '<circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c1.1-3.4 3.9-5.2 7.2-5.2s6.1 1.8 7.2 5.2"/>',
   swap: '<path d="M4 8.2h13.2"/><path d="M14 4.6l3.6 3.6-3.6 3.6"/><path d="M20 15.8H6.8"/><path d="M10 12.2l-3.6 3.6L10 19.4"/>',
   flame: '<path d="M12 3.4c2.9 3.7 5.9 5.4 5.9 9.2a5.9 5.9 0 0 1-11.8 0c0-2.2 1-3.7 2.4-5.1"/><path d="M12 20.3c-1.6-1.1-2.6-2.3-2.6-3.9 0-1.2.7-2.1 1.6-3 .4 1.3 1 1.8 1.6 2.6.5-1 .8-1.6.9-2.6.9.9 1.7 1.9 1.7 3.1 0 1.6-1 2.7-2.6 3.8z"/>',
+  // '오늘의 핫딜' 옆 불꽃 — 15px에서도 뭉개지지 않는 단순한 실루엣(2026-12-09).
+  sparkFlameSolid: '<path d="M13.2 2.4c.2 2.6 1.1 4.4 2.6 6 1.7 1.8 3 3.4 3 5.6a6.3 6.3 0 0 1-12.6 0c0-2 1-3.6 2.4-5 .1 1.3.6 2.2 1.4 2.9-.3-3.6.8-6.6 3.2-9.5z"/>',
   star: '<path d="M12 3.8l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.9l5.8-.8z"/>',
   wallet: '<path d="M3.5 8.2A2.2 2.2 0 0 1 5.7 6h12.1a2 2 0 0 1 2 2v1.2"/><path d="M3.5 8.2V18a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2.4"/><path d="M20.5 11.6h-3.9a2.2 2.2 0 0 0 0 4.4h3.9z"/>',
   bell: '<path d="M6.4 9.4a5.6 5.6 0 0 1 11.2 0c0 4.4 1.8 5.6 1.8 5.6H4.6s1.8-1.2 1.8-5.6z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
@@ -7104,7 +7106,9 @@ function popRank(it) {
   // 남성 모드: 저장매체·스포츠 카드·콘솔 에디션 같은 액세서리/번들이 홈 상단을 차지하지 않게 감점.
   if (!FEMALE_MODE) {
     if (/농구\s*카드|nba\s*카드|스포츠\s*카드/.test(title)) score -= 70;
-    if (/micro\s*sd|마이크로\s*sd|sd\s*카드|usb\s*메모리|메모리\s*카드/i.test(title)) score -= 70;
+    // microSD·SD카드·USB 메모리 같은 저장매체는 남성 홈 기본 피드 상단을 차지하지 않게 크게 내립니다.
+    // (전자·PC 탭 저장장치 목록·검색에서는 그대로 보입니다 — 2026-12-09 지시: -180 이상)
+    if (/micro\s*sd|마이크로\s*sd|sd\s*카드|usb\s*메모리|메모리\s*카드/i.test(title)) score -= 260;
     // 데스크테리어는 모니터암이 전체 목록을 도배하지 않게(조명·매트·스피커가 함께 보이도록) 살짝 눌러 줍니다.
     if (it.cat === "decor" && /모니터암|모니터\s*거치대/.test(title)) score -= 34;
   }
@@ -12590,14 +12594,20 @@ function render() {
     // 표시값과 정렬 기준을 반드시 일치시킵니다.
     const pctOf = new Map();
     for (const it of combined) pctOf.set(it, discountInfo(it).pct);
-    combined.sort((a, b) => (pctOf.get(b) - pctOf.get(a)) || (popScore(b) - popScore(a)));
-  } else {
+    // 인기도(popRank)는 비교할 때마다 다시 계산하면 1,300개 정렬에 100ms 넘게 걸립니다
+    // (탭 전환 렉의 주범) — 한 번만 계산해 두고 비교에서는 꺼내 쓰기만 합니다(2026-12-09).
+    const popOfHot = new Map();
+    for (const it of combined) popOfHot.set(it, popScore(it));
+    combined.sort((a, b) => (pctOf.get(b) - pctOf.get(a)) || (popOfHot.get(b) - popOfHot.get(a)));
+  } else if (sortMode === "low" || sortMode === "high") {
     combined.sort((a, b) => {
       const nowA = Number(a.now) || 0, nowB = Number(b.now) || 0;
-      if (sortMode === "low") return nowA - nowB;
-      if (sortMode === "high") return nowB - nowA;
-      return popScore(b) - popScore(a);
+      return sortMode === "low" ? nowA - nowB : nowB - nowA;
     });
+  } else {
+    const popOf = new Map();
+    for (const it of combined) popOf.set(it, popScore(it));
+    combined.sort((a, b) => popOf.get(b) - popOf.get(a));
   }
   // 기본·인기순에서만 실물 사진이 있는 상품을 먼저 보여 줍니다.
   // (할인율·낮은가격·높은가격 같은 숫자 정렬은 사진 유무로 순서를 품지 않습니다 — 2026-12-08)
@@ -12710,7 +12720,10 @@ function render() {
         else if (FEM_FEATURED_RE.test(t)) feat.push(x);
         else rest.push(x);
       });
-      const byPop = (a, b) => popRank(b) - popRank(a);
+      // 인기 점수는 한 번만 계산합니다(정렬 비교마다 popRank 를 다시 돌리면 여성 홈이 느려집니다).
+      const popOfFem = new Map();
+      combined.forEach(x => popOfFem.set(x, popRank(x)));
+      const byPop = (a, b) => popOfFem.get(b) - popOfFem.get(a);
       core.sort(byPop);
       feat.sort(byPop);
       rest.sort(byPop);
@@ -20766,24 +20779,78 @@ window.openLegalModal = function(kind) {
       return true;
     });
   }
+  // 데스크매트·장패드는 물량이 많아 카테고리 핫딜 1위를 차지하기 쉬워 후순위로 내립니다(2026-12-09 지시).
+  var KD_DROP_DESKMAT_RE = /데스크\s*매트|장패드|마우스\s*패드|데스크\s*패드|책상\s*매트/i;
+  function catDropScore(it) {
+    var pct = 0;
+    try { pct = discountInfo(it).pct || 0; } catch (e) {}
+    var s = Math.min(pct, 60) * 1.5;
+    try { s += priceBandBonus(Number(it.now) || 0) || 0; } catch (e2) {}
+    if (it.hot) s += 6;
+    var t = String(it.title || "");
+    if (KD_DROP_DESKMAT_RE.test(t)) s -= 60;
+    if (/해외\s*직구|구매\s*대행|병행\s*수입|직수입/i.test(t)) s -= 20;
+    // 여성 모드 카드 탭은 포토카드·탑로더·콜렉트북·슬리브 같은 실사용 용품을 먼저 보여 줍니다.
+    try {
+      if (FEMALE_MODE && activeCat === "card" && /포토카드|탑로더|탑\s*로더|콜렉트북|콜렉트\s*북|슬리브|파샤코레|포카|바인더|덱\s*케이스/i.test(t)) s += 24;
+    } catch (eFem) {}
+    return s;
+  }
+  var _catDropCache = { key: "", n: 0, at: 0, list: [] };
   function catDrops(limit) {
-    var n = Math.max(1, Number(limit) || 5);
-    var pool = catPool();
-    if (!pool.length) return [];
-    var scored = pool.filter(function (it) { return !KD_BAD_HOT.has(String(it.id)); }).map(function (it) {
-      var pct = 0;
-      try { pct = discountInfo(it).pct || 0; } catch (e) {}
-      var s = Math.min(pct, 60) * 1.5;
-      try { s += priceBandBonus(Number(it.now) || 0) || 0; } catch (e) {}
-      if (it.hot) s += 6;
-      // 여성 모드 카드 탭은 포토카드·탑로더·콜렉트북·슬리브 같은 실사용 용품을 먼저 보여 줍니다.
-      try {
-        if (FEMALE_MODE && activeCat === "card" && /포토카드|탑로더|탑\s*로더|콜렉트북|콜렉트\s*북|슬리브|파샤코레|포카|바인더|덱\s*케이스/i.test(String(it.title || ""))) s += 24;
-      } catch (eFem) {}
-      return { it: it, s: s };
-    }).sort(function (a, b) { return b.s - a.s; });
+    // 카테고리 핫딜은 2장 이상은 반드시 채웁니다(1장만 나와 오른쪽 절반이 비는 문제 — 2026-12-09).
+    var n = Math.max(2, Number(limit) || 5);
+    var cacheKey = [activeCat, activeSub, activeSub3, FEMALE_MODE ? 1 : 0, LIVE_ITEMS.length, (LIVE_ITEMS[0] && LIVE_ITEMS[0].id) || "", ITEMS.length].join("|");
+    // 같은 탭을 오가도 다시 정렬하지 않도록 10초만 재사용합니다(늦게 도착한 상품은 곧 반영).
+    if (_catDropCache.key === cacheKey && _catDropCache.n === n && (Date.now() - _catDropCache.at) < 10000) return _catDropCache.list;
     var out = [];
-    for (var i = 0; i < scored.length && out.length < n; i++) out.push(scored[i].it);
+    var seen = {};
+    function push(it) {
+      if (!it || !it.id || seen[it.id]) return;
+      seen[it.id] = 1;
+      out.push(it);
+    }
+    var pool = catPool();
+    var scored = pool.filter(function (it) { return !KD_BAD_HOT.has(String(it.id)); })
+      .map(function (it) { return { it: it, s: catDropScore(it) }; })
+      .sort(function (a, b) { return b.s - a.s; });
+    for (var i = 0; i < scored.length && out.length < n; i++) push(scored[i].it);
+    if (out.length < 2) {
+      // 사진·하위 탭 조건을 풀고 같은 카테고리의 다른 상품(인기·할인순)으로 보충합니다.
+      var all = [];
+      try { all = allItems() || []; } catch (eAll) { all = []; }
+      var fill = all.filter(function (it) {
+        if (!it || !it.id || !(Number(it.now) > 0)) return false;
+        if (KD_BAD_HOT.has(String(it.id))) return false;
+        if (isBagaziCard(it) || isFakeCheapCardBox(it)) return false;
+        if (String(it.cat || "") !== String(activeCat)) return false;
+        return true;
+      }).map(function (it) {
+        var p = 0, pct = 0;
+        try { p = Math.min(Math.max(popRank(it), 0), 140); } catch (eP) { p = 0; }
+        try { pct = discountInfo(it).pct || 0; } catch (eD) { pct = 0; }
+        return { it: it, s: p + Math.min(pct, 40) * 0.6 };
+      }).sort(function (a, b) { return b.s - a.s; });
+      for (var j = 0; j < fill.length && out.length < n; j++) push(fill[j].it);
+    }
+    if (out.length < 2) {
+      // 카테고리 표기가 달라도 들어오는 상품(예: 피규어로 수집된 가챠)까지 넓혀 한 번 더 채웁니다.
+      var all2 = [];
+      try { all2 = allItems() || []; } catch (eAll2) { all2 = []; }
+      var fill2 = all2.filter(function (it) {
+        if (!it || !it.id || !(Number(it.now) > 0)) return false;
+        if (KD_BAD_HOT.has(String(it.id))) return false;
+        if (isBagaziCard(it) || isFakeCheapCardBox(it)) return false;
+        if (FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
+        try { return kdInCat(it, activeCat); } catch (eC) { return false; }
+      }).map(function (it) {
+        var p = 0;
+        try { p = Math.min(Math.max(popRank(it), 0), 140); } catch (eP2) { p = 0; }
+        return { it: it, s: p };
+      }).sort(function (a, b) { return b.s - a.s; });
+      for (var k = 0; k < fill2.length && out.length < n; k++) push(fill2[k].it);
+    }
+    _catDropCache = { key: cacheKey, n: n, at: Date.now(), list: out };
     return out;
   }
   function topCardHtml(it, idx) {
@@ -20847,7 +20914,9 @@ window.openLegalModal = function(kind) {
       new MutationObserver(function () {
         if (!catMode()) return;
         var rail = document.getElementById("top3Rail");
-        if (!rail || !rail.querySelector(".kd-hot-empty")) return;
+        if (!rail) return;
+        // 비어 있을 때뿐 아니라 1장만 차 있을 때도 다시 그립니다(늦게 도착한 상품으로 2~8장을 채움).
+        if (!rail.querySelector(".kd-hot-empty") && rail.querySelectorAll(".top3-card").length >= 2) return;
         if (tm) clearTimeout(tm);
         tm = setTimeout(function () {
           tm = null;
@@ -20891,7 +20960,17 @@ window.openLegalModal = function(kind) {
     try { s += todayDropScore(it) * 0.6; } catch (e2) {}
     return s;
   }
+  // 띠배너 1개를 고르는 계산은 전체 상품을 훑기 때문에, 같은 데이터에서는 90초간 결과를 재사용합니다.
+  // (documentElement class 변화·4초 타이머·탭 전환마다 다시 정렬해 화면이 버벅이던 원인 — 2026-12-09)
+  var _bandPick = { key: "", at: 0, item: null };
   function pickBandItem() {
+    var bandKey = [FEMALE_MODE ? 1 : 0, LIVE_ITEMS.length, (LIVE_ITEMS[0] && LIVE_ITEMS[0].id) || "", ITEMS.length].join("|");
+    if (_bandPick.key === bandKey && (Date.now() - _bandPick.at) < 90000) return _bandPick.item;
+    var res = pickBandItemRaw();
+    _bandPick = { key: bandKey, at: Date.now(), item: res };
+    return res;
+  }
+  function pickBandItemRaw() {
     var list = [];
     try { list = allItems() || []; } catch (e) {}
     var cand = (list || []).filter(function (it) {
@@ -20913,8 +20992,11 @@ window.openLegalModal = function(kind) {
       return true;
     });
     if (cand.length) {
-      cand.sort(function (a, b) { return bandScore(b) - bandScore(a); });
-      return cand[0];
+      // bandScore(안에 popRank 가 있음)도 비교할 때마다 다시 계산하면 느립니다 — 한 번만 계산합니다.
+      var scoreOf = {};
+      var scored = cand.map(function (it) { var s = 0; try { s = bandScore(it); } catch (eB) { s = 0; } scoreOf[it.id] = s; return it; });
+      scored.sort(function (a, b) { return (scoreOf[b.id] || 0) - (scoreOf[a.id] || 0); });
+      return scored[0];
     }
     // 실시간 목록이 아직 없을 때(중고·지도·캘린더를 먼저 연 경우)는 오늘의 핫딜 큐레이션에서 1개만 씁니다.
     try {
@@ -21057,6 +21139,37 @@ window.openLegalModal = function(kind) {
   })();
 })();
 </script>
+
+<style>
+  /* ===== 2026-12-09 · 핫딜 제목·간격·탭 밑줄 마감 ===== */
+  /* (1) '오늘의 핫딜' 제목과 불꽃 아이콘을 같은 높이에 나란히 — 아이콘은 선명한 단색 실루엣 */
+  .top3-sec .sec-title { display: inline-flex; align-items: center; gap: 5px; line-height: 1; }
+  .top3-sec .sec-title #top3Label { display: inline-block; line-height: 1.15; }
+  .top3-sec .sec-spark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; flex: 0 0 auto; transform: translateY(-0.5px);
+  }
+  .top3-sec .sec-spark .ic { width: 15px; height: 15px; display: block; fill: currentColor; stroke: none; }
+  .top3-sec .sec-spark .ic path { fill: currentColor; stroke: none; }
+
+  /* (2) 제목 ↔ 핫딜 카드 ↔ 최저가 탭 간격을 5px로 촘촘·균일하게 */
+  .top3-sec { margin-bottom: 3px; }
+  .top3-sec .sec-head { margin-bottom: 5px; }
+  .top3-sec .top3-rail { padding-bottom: 0; }
+  .controls { margin-top: 0; padding-top: 2px; }
+
+  /* (3) 활성 카테고리 밑줄을 회색 border-bottom과 같은 Y에 겹쳐 한 줄로 보이게 */
+  #chips .chip { box-shadow: none !important; }
+  #chips .chip.active { position: relative !important; box-shadow: none !important; }
+  #chips .chip.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 2px; border-radius: 2px 2px 0 0; background: currentColor;
+  }
+
+  /* (4) 인기순·할인율·낮은가격·높은가격: 밑줄 없이 굵기·글자색만으로 구분 */
+  .list-meta .sort-pill { padding-bottom: 0; }
+  .list-meta .sort-pill.active::after { display: none !important; }
+</style>
 
 </body>
 </html>
