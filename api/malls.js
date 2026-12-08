@@ -221,21 +221,28 @@ export const MALLS = [
 const BY_KEY = new Map(MALLS.map((m) => [m.key, m]));
 
 // ── 공통 유틸 ───────────────────────────────────────────────
+// 카드 창(수 KB)을 통째로 clean() 하는 호출이 많아, 없는 문자는 정규식 패스를 아예 건너뜁니다.
+// (태그·엔티티·nbsp 가 없으면 걸러낼 것도 없습니다. 순서·결과는 예전과 같습니다.)
 function clean(s) {
-  return String(s == null ? "" : s)
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\u00a0/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  let t = String(s == null ? "" : s);
+  if (t.indexOf("<") >= 0) {
+    t = t.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]*>/g, " ");
+  }
+  if (t.indexOf("&") >= 0) {
+    t = t
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, " ");
+  }
+  if (t.indexOf("\u00a0") >= 0) t = t.replace(/\u00a0/g, " ");
+  return t.replace(/\s+/g, " ").trim();
 }
 function num(s) {
   return Number(String(s || "").replace(/[^\d]/g, "")) || 0;
 }
+const PRICE_WON_RE = /([\d][\d,]{2,})\s*원/;
+const PRICE_WON_SIGN_RE = /₩\s*([\d,]{3,})/;
 function absUrl(base, u) {
   const s = String(u || "").trim();
   if (!s) return "";
@@ -249,7 +256,13 @@ function absUrl(base, u) {
   }
 }
 function priceOf(txt) {
-  const t = clean(txt);
+  const raw = String(txt == null ? "" : txt);
+  // 태그가 전혀 없는 흔한 텍스트는 clean() 을 거치지 않고 바로 찾습니다(같은 결과).
+  if (raw.indexOf("<") < 0 && raw.indexOf("&") < 0) {
+    const q = PRICE_WON_RE.exec(raw) || PRICE_WON_SIGN_RE.exec(raw);
+    return q ? num(q[1]) : 0;
+  }
+  const t = clean(raw);
   const m = t.match(/([\d][\d,]{2,})\s*원/) || t.match(/₩\s*([\d,]{3,})/);
   return m ? num(m[1]) : 0;
 }
@@ -269,7 +282,12 @@ const SOLD_OUT_RE =
 const SOLD_OUT_TITLE_RE =
   /[[(（【]\s*(?:일시\s*)?(?:품절|판매\s*종료|재고\s*없음|sold\s*out|soldout)\s*[\])）】]|^\s*(?:sold\s*out|품절)\s*[\])\]）】]?\s*[:\-]/i;
 function soldOutSeg(seg) {
-  const s = String(seg == null ? "" : seg)
+  const raw = String(seg == null ? "" : seg);
+  // 빠른 탈출구: 원문에 품절 신호가 아예 없으면(카드 대부분) 아래 값비싼 정규화(주석·스크립트·
+  // displaynone·class 값 4단계 replace)를 건너뜁니다. 정규화는 글자를 '지우기만' 하므로,
+  // 원문에 없던 신호가 정규화 뒤에 생길 수는 없습니다(결과 동일).
+  if (!SOLD_OUT_RE.test(raw)) return false;
+  const s = raw
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
@@ -319,27 +337,41 @@ function normImg(base, u) {
 }
 // 상품 카드의 이미지는 제목 앞에 오는 경우가 대부분이라 제목 직전 이미지를 우선합니다.
 // 고도몰 일부 스킨은 지연 로딩이라 src가 1x1 placeholder이고 data-original에 실제 주소가 있습니다.
+// 정규식을 미리 컴파인해 둡니다. (예전에는 이미지 태그 하나마다 new RegExp 5번을 만들었습니다.)
+const IMG_ATTR_RES = ["data-original", "data-src", "data-lazy", "data-echo", "src"].map((attr) =>
+  new RegExp(`${attr}\\s*=\\s*["']([^"']+)["']`, "i")
+);
+const IMG_SRCSET_RE = /srcset\s*=\s*["']([^"']+)["']/i;
+
 function imgUrls(tag) {
   const out = [];
-  for (const attr of ["data-original", "data-src", "data-lazy", "data-echo", "src"]) {
-    const m = tag.match(new RegExp(`${attr}\\s*=\\s*["']([^"']+)["']`, "i"));
+  for (const re of IMG_ATTR_RES) {
+    const m = tag.match(re);
     if (m) out.push(m[1]);
   }
-  const ss = tag.match(/srcset\s*=\s*["']([^"']+)["']/i);
+  const ss = tag.match(IMG_SRCSET_RE);
   if (ss) {
     const first = ss[1].split(",")[0].trim().split(/\s+/)[0];
     if (first) out.push(first);
   }
   return out;
 }
+// 제목 앞쪽 구간을 뒤에서부터 훑어 쓸 만한 이미지를 찾습니다. (matchAll 배열 생성 제거)
 function imgBefore(html, from, to, base) {
   const seg = html.slice(Math.max(0, from - 1000), to);
-  const tags = [...seg.matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
-  for (let i = tags.length - 1; i >= 0; i--) {
-    for (const u of imgUrls(tags[i])) {
-      const ok = normImg(base, u);
-      if (ok) return ok;
+  let at = seg.lastIndexOf("<img");
+  while (at >= 0) {
+    const next = seg.charAt(at + 4);
+    const isImgTag = next === ">" || next === "/" || next === " " || next === "\n" || next === "\t" || next === "\r" || next === "";
+    const end = isImgTag ? seg.indexOf(">", at) : -1;
+    if (end > at) {
+      for (const u of imgUrls(seg.slice(at, end + 1))) {
+        const ok = normImg(base, u);
+        if (ok) return ok;
+      }
     }
+    if (at === 0) break;
+    at = seg.lastIndexOf("<img", at - 1);
   }
   return "";
 }
@@ -954,6 +986,17 @@ function parseKujisa(html, base, asset) {
 // 스킨마다 제목·가격이 <p class="name">·<li class="price"> 또는 <strong class="name">·<li class="price">
 // 또는 <p class="proName">·<li rel="판매가"> 로 달라, 네 가지를 모두 받습니다.
 // 데스크톱 UA는 JS 챌린지(veritas-hub)에 막혀 302 되므로 mall.mobile=1 로 모바일 UA를 씁니다.
+const CAFE24_HREF_RE =
+  /href=["']([^"']*?(?:product\/detail\.html\?product_no=|\/product\/)(\d+)[^"']*)["']/g;
+// 카드 근처(2.5KB)에서 같은 상품 번호의 링크를 찾습니다. (상품마다 new RegExp 로 컴파인하던 것을 정적 정규식으로)
+function findCafe24Href(near, uid) {
+  CAFE24_HREF_RE.lastIndex = 0;
+  let m;
+  while ((m = CAFE24_HREF_RE.exec(near))) {
+    if (m[2] === uid) return m[1];
+  }
+  return "";
+}
 function parseCafe24m(html, base, asset) {
   const src = String(html);
   const occ = [];
@@ -988,8 +1031,12 @@ function parseCafe24m(html, base, asset) {
     // 표시됩니다(2026-12-07 IMG_5160: 호비랜드푸치 토도아오이). 그래서 카드 안에 품절 신호가 있으면 뺍니다.
     if (soldOutSeg(win)) continue;
     // '상품명 :', '판매가 :' 처럼 숨김 라벨을 제목에 섞지 않습니다.
-    win = win.replace(/<(span|strong|em)[^>]*displaynone[^>]*>[\s\S]*?<\/\1>/gi, " ");
-    win = win.replace(/<strong[^>]*class=["'][^"']*\btitle\b[^"']*["'][^>]*>[\s\S]{0,120}?<\/strong>/gi, " ");
+    if (win.indexOf("displaynone") >= 0) {
+      win = win.replace(/<(span|strong|em)[^>]*displaynone[^>]*>[\s\S]*?<\/\1>/gi, " ");
+    }
+    if (win.indexOf("title") >= 0) {
+      win = win.replace(/<strong[^>]*class=["'][^"']*\btitle\b[^"']*["'][^>]*>[\s\S]{0,120}?<\/strong>/gi, " ");
+    }
     const hit = cardTitle(win, [
       /<(?:p|strong|div|span) class=["'](?:name|proName)[^"']*["'][^>]*>([\s\S]{0,400}?)<\/(?:p|strong|div|span)>/i,
       /class=["'][^"']*\bprd-name\b[^"']*["'][^>]*>([\s\S]{0,300}?)<\//i,
@@ -1043,11 +1090,7 @@ function parseCafe24m(html, base, asset) {
     seen.add(uid);
     // anchorBoxId 기반으로 잡은 스킨은 href가 없어, 카드 주변에서 같은 상품 번호의 링크를 찾아 붙입니다.
     let href = occ[k].href || "";
-    if (!href) {
-      const near = src.slice(i, i + 2500);
-      const mHref = near.match(new RegExp(`href=["']([^"']*?(?:product/detail\\.html\\?product_no=|/product/)${uid}(?:[/?"'&]|$)[^"']*)["']`));
-      if (mHref) href = mHref[1];
-    }
+    if (!href) href = findCafe24Href(src.slice(i, i + 2500), uid);
     const url = href ? absUrl(base, href) : `${base}/product/${uid}`;
     out.push({ uid, title, price, img, url });
   }

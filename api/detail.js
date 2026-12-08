@@ -199,25 +199,58 @@ function median(nums) {
   return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
 }
 
+// 카탈로그 HTML 은 400KB 안팁에 ld+json 스크립트가 하나 들어 있고, 그 본문에 상품 설명이 있습니다.
+// 문서 전문을 정규식으로 훑지 않고 indexOf 로 스크립트 본문만 잘라냅니다.
+function firstLdJsonBody(html) {
+  const s = String(html || "");
+  let at = s.indexOf("application/ld+json");
+  while (at >= 0) {
+    const open = s.lastIndexOf("<script", at);
+    if (open >= 0 && open > s.lastIndexOf(">", at)) {
+      const tagEnd = s.indexOf(">", at);
+      const close = tagEnd > 0 ? s.indexOf("</script", tagEnd) : -1;
+      if (tagEnd > 0 && close > tagEnd) return s.slice(tagEnd + 1, close);
+    }
+    at = s.indexOf("application/ld+json", at + 1);
+  }
+  return "";
+}
+
 function descriptionOf(html) {
-  const ldMatch = html.match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
+  // 1MB 문서 전문을 정규식으로 훑지 않고, ld+json 스크립트 본문만 잘라 옵니다.
+  const ldMatch = firstLdJsonBody(html);
   if (!ldMatch) return "";
   try {
-    const ld = JSON.parse(ldMatch[1]);
+    const ld = JSON.parse(ldMatch);
     return ld && ld.description ? String(ld.description) : "";
   } catch {
     return "";
   }
 }
 
+// 카탈로그 HTML 은 상품·몰 메타데이터가 전부 한 덩어리(JSON 문자열)로 들어 있습니다.
+// 앞뒤 헤더·푸터를 잘라내고 제안 목록 구간만 정규화하도록 구간을 계산합니다.
+const OFFER_REGION_FROM = "shopName";
+const OFFER_REGION_TO = "bridgePageLink";
+
 // 판매처별 (몰, 가격, 배송, 이동링크). 카드할인 전용(cardLowest) 행은 실제 상품가가 아니라 제외합니다.
 function parseOffers(html) {
   const map = new Map();
-  const normalized = String(html || "").replace(/\\"/g, '"').replace(/\\u0026/g, "&");
+  const full = String(html || "");
+  const first = full.indexOf(OFFER_REGION_FROM);
+  if (first < 0) return [];
+  // 판매처 목록은 한 구간에 모여 있고(앞뒤는 헤더·다른 섹션), 그 바깥에는 "shopName" 키가 없습니다.
+  // 구간 밖까지 이스케이프를 풀면 400KB 문자열을 두 번 더 만듭니다.
+  const lastLink = full.lastIndexOf(OFFER_REGION_TO);
+  // 마지막 판매처 링크 뒤(값·남은 필드)까지 넉넉히 포함합니다. 그 뒤는 판매처 목록이 아닌 다른 섹션입니다.
+  const end = lastLink > first ? Math.min(full.length, lastLink + 2500) : full.length;
+  const region = full.slice(Math.max(0, first - 200), end);
+  const normalized = region.replace(/\\"/g, '"');
+  const unescaped = normalized.indexOf("\\u0026") >= 0 ? normalized.replace(/\\u0026/g, "&") : normalized;
   const offerRe =
     /"shopName":"([^"]+)","deliveryText":"([^"]*)","plno":"([^"]*)","price":(\d+)([\s\S]{0,900}?)"bridgePageLink":"(https:\/\/www\.enuri\.com\/move\/Redirect\.jsp[^"]+)"/g;
   let m;
-  while ((m = offerRe.exec(normalized)) !== null) {
+  while ((m = offerRe.exec(unescaped)) !== null) {
     const mallName = m[1].trim();
     const delivery = m[2].trim();
     const price = parseInt(m[4], 10);
