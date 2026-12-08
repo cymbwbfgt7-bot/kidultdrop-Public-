@@ -9211,6 +9211,7 @@ function usedDetailStats(entry, picks) {
 //  ③ 실제 이미지·유효한 제휴/몰 URL이 있는 신품만
 const NEW_REF_STOPWORDS = new Set(["레고", "lego", "피규어", "인형", "정품", "미개봉", "새상품", "판매", "한정", "특가", "세트", "박스", "상품", "제품", "중고", "급처", "가격", "무료배송"]);
 const NEW_REF_BLOCK_RE = /벌크|조립\s*(?:만|완료|품)|부품|피규어만|박스만|설명서|파손|정크|가품|호환|짝퉁|레진|도색\s*완료|커스텀|단품만|키링만|비품/i;
+const NEW_REF_APPAREL_NOISE_RE = /스카프|머플러|블라우스|원피스|가디건|슬랙스|청바지|운동화|스니커즈|구두|선크림|화장품|립스틱|향수|사료|간식/i;
 // 하드코딩 시드(ITEMS)인지 — 같은 점수면 실시간/제휴 상품을 우선합니다.
 function isSeedItem(it) {
   return /^(?:\d{5}|pc-|tab-|tv-|sw2-|ps5-|fig-)/.test(String((it && it.id) || ""));
@@ -9230,7 +9231,7 @@ function findNewOfferForUsed(usedTitle, usedPrice) {
     const now = Number(it.now) || 0;
     if (now < 1000) continue;
     const nt = String(it.title || "");
-    if (!nt || NEW_REF_BLOCK_RE.test(nt)) continue;
+    if (!nt || NEW_REF_BLOCK_RE.test(nt) || NEW_REF_APPAREL_NOISE_RE.test(nt)) continue;
     // ③ 실제 이미지·유효한 구매 URL이 있는 신품만
     if (!hasRealImage(it)) continue;
     const buy = dropBuyTarget(it);
@@ -9239,8 +9240,9 @@ function findNewOfferForUsed(usedTitle, usedPrice) {
     if (up > 0 && (now > up * 3 || now * 3 < up)) continue;
     let score = 0;
     if (models.length) {
-      // ① 모델번호가 있으면 반드시 그 번호가 제목에 있어야 합니다(브랜드명만 걸친 매칭 금지).
-      const hit = models.some(m => new RegExp("(?:^|[^0-9])" + m + "(?:[^0-9]|$)").test(nt));
+      // ① 모델번호가 있으면 반드시 독립 경계로 일치해야 하며(A42178 등 차단), 레고 매물은 신품도 레고여야 합니다.
+      if (/레고|lego/i.test(t) && !/레고|lego/i.test(nt)) continue;
+      const hit = models.some(m => new RegExp("(?:^|[^0-9a-zA-Z])" + m + "(?:[^0-9a-zA-Z]|$)").test(nt));
       if (!hit) continue;
       score = 100;
     } else {
@@ -9279,7 +9281,7 @@ async function kdPrimeNewRef(entry) {
   const base = findNewOfferForUsed(t, entry.rep.price);
   // 실시간 상품으로 이미 찾았으면 더 조회하지 않습니다. 고정 시드(가격이 낡을 수 있음)만 있으면 한 번 더 조회합니다.
   if (base && !isSeedItem(base.it)) return;
-  const q = models.length ? models[0] : toks.slice(0, 3).join(" ");
+  const q = models.length ? (/레고|lego/i.test(t) ? "레고 " + models[0] : models[0]) : toks.slice(0, 3).join(" ");
   if (NEW_REF_BUSY.has(q)) return;
   NEW_REF_BUSY.add(q);
   try {
