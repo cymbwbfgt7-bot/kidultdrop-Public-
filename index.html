@@ -19243,8 +19243,7 @@ window.openLegalModal = function(kind) {
   .kdgal-lead p { margin: 5px 0 0; font-size: 12px; font-weight: 500; line-height: 1.5; color: var(--muted); letter-spacing: -.02em; }
 
   .kdgal-chips {
-    display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px;
-    scrollbar-width: none; -ms-overflow-style: none;
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 14px;
   }
   .kdgal-chips::-webkit-scrollbar { display: none; }
   .kdgal-chips button {
@@ -19509,11 +19508,11 @@ window.openLegalModal = function(kind) {
   // 자랑 탭 카테고리 — 키덜트드롭 전체 취급군과 1:1로 맞춥니다.
   // 피드에서는 글 하나가 여러 카테고리에 걸칠 수 있습니다(예: 책상 셋업 = 컴퓨터+데스크테리어+게임).
   var GAL_CATS = [
-    ["lego", "레고"], ["figure", "피규어"], ["plamo", "프라모델"], ["gacha", "가챠"], ["card", "카드"],
-    ["doll", "인형/봉제"], ["goods", "키링/굿즈"], ["sylvanian", "실바니안"], ["game", "게임"],
-    ["decor", "데스크테리어"], ["pc", "컴퓨터"],
-    // 사이트에서 실제로 파는 대분류를 빠짐없이 넣습니다(2026-12-09 사용자 지시).
-    ["tablet", "태블릿"], ["tv", "TV"], ["book", "만화책"], ["sanrio", "산리오"], ["chiikawa", "치이카와"]
+    // 피규어·가챠를 맨 앞줄에, 나머지는 판매 대분류 순서대로(2026-12-09 사용자 지시).
+    ["figure", "피규어"], ["gacha", "가챠"], ["lego", "레고"], ["card", "카드"],
+    ["doll", "인형/봉제"], ["goods", "키링/굿즈"], ["book", "만화책"], ["sanrio", "산리오"], ["chiikawa", "치이카와"],
+    ["sylvanian", "실바니안"], ["plamo", "프라모델"], ["game", "게임"],
+    ["decor", "데스크테리어"], ["pc", "컴퓨터"], ["tablet", "태블릿"], ["tv", "TV"]
   ];
   var GAL_CAT_LABEL = (function () {
     var m = {};
