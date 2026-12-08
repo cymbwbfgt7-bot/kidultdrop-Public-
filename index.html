@@ -9273,7 +9273,9 @@ async function kdPrimeNewRef(entry) {
   const models = (t.match(/\b\d{4,6}\b/g) || []).filter(m => !/^(?:19|20)\d\d$/.test(m));
   const toks = newRefTokens(t);
   if (!models.length && toks.length < 2) return;
-  if (findNewOfferForUsed(t, entry.rep.price)) return; // 이미 찾았으면 요청 안 함
+  const base = findNewOfferForUsed(t, entry.rep.price);
+  // 실시간 상품으로 이미 찾았으면 더 조회하지 않습니다. 고정 시드(가격이 낡을 수 있음)만 있으면 한 번 더 조회합니다.
+  if (base && !isSeedItem(base.it)) return;
   const q = models.length ? models[0] : toks.slice(0, 3).join(" ");
   if (NEW_REF_BUSY.has(q)) return;
   NEW_REF_BUSY.add(q);
@@ -9290,9 +9292,16 @@ async function kdPrimeNewRef(entry) {
     const match = findNewOfferForUsed(t, entry.rep.price);
     if (match && usedDetailEntry === entry) {
       const body = document.getElementById("usedDetailBody");
-      if (body && !body.querySelector(".used-dt-newref")) {
+      if (!body) return;
+      const old = body.querySelector(".used-dt-newref");
+      const html = usedNewRefHtml(entry);
+      if (!html) return;
+      if (old) {
+        if (isSeedItem(match.it)) return; // 시드보다 나쁘면 그대로
+        old.outerHTML = html;
+      } else {
         const head = body.querySelector(".used-dt-head");
-        if (head) head.insertAdjacentHTML("afterend", usedNewRefHtml(entry));
+        if (head) head.insertAdjacentHTML("afterend", html);
       }
     }
   } catch (e) {
