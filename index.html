@@ -20020,7 +20020,9 @@ window.openLegalModal = function(kind) {
       var ads = [];
       try {
         var galCat = KDG.cat && KDG.cat !== "all" ? KDG.cat : "";
-        var pool = (typeof ITEMS !== "undefined" && Array.isArray(ITEMS)) ? ITEMS : [];
+        var live = (window.__kdFiltered && window.__kdFiltered.length) ? window.__kdFiltered : [];
+        var seeds = (typeof ITEMS !== "undefined" && Array.isArray(ITEMS)) ? ITEMS : [];
+        var pool = live.length ? live.concat(seeds) : seeds;
         ads = adCardsFor(list, Math.max(1, Math.floor(list.length / 7)), pool, { cat: galCat, sub: "전체", sub3: "전체" }) || [];
       } catch (eAd) { ads = []; }
       var parts = [];
