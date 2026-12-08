@@ -6987,6 +6987,12 @@ const GAME_SOFT_MATCH3 = {
   "게임 타이틀": (t) => GAME_SOFT_OK_RE.test(t) && !/닌텐도|스위치|switch|플레이스테이션|\bps5\b|플스/i.test(t)
 };
 const GAME_HW_ONLY_RE = /본체|콘솔|슬림|디지털\s*에디션|블루레이\s*(?:드라이브|에디션)|1TB|512GB|825GB/i;
+// 여성 모드 '피규어/인형'의 캐릭터·봉제인형·키링 하위 칩에서는 상품명에 봉제·키링·아크릴 같은
+// 단어가 들어가는 것이 정상입니다(그 단어가 곧 상품). 그래서 FIGURE_NOISE_RE(부속품·굿즈 차단)를
+// 이 하위 칩에서는 적용하지 않습니다. 2026-12-08
+function figureSubOwnsTitleWords() {
+  return !!(FEMALE_MODE && activeCat === "figure" && activeSub && activeSub !== "전체" && FEM_PF_SUB_MATCH[activeSub]);
+}
 function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
   if (cat === "game" && sub3 && sub3 !== "전체") {
@@ -8953,7 +8959,7 @@ async function usedFetchExtra(q, force) {
       if (isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && FANDOM_BLOCK_RE.test(t))) return false;
       if (FEMALE_MODE && femNoiseTitle(t, activeCat === "pc" ? "pc" : "used")) return false;
       if (extraNoise && extraNoise.test(t)) return false;
-      if (!USED_QUERY && activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
+      if (!USED_QUERY && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(t)) return false;
       if (!USED_QUERY && activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
       return true;
     }).map(x => Object.assign({}, x, {
@@ -9396,7 +9402,7 @@ function buildUsedResults(results, queries, freeQuery) {
     if (!freeQuery && FEMALE_MODE && femNoiseTitle(t, activeCat === "pc" ? "pc" : "used")) return false;
     if (!freeQuery && FEMALE_MODE && FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
     if (!freeQuery && extraNoise && extraNoise.test(t)) return false;
-    if (!freeQuery && activeCat === "figure" && FIGURE_NOISE_RE.test(t)) return false;
+    if (!freeQuery && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(t)) return false;
     if (!freeQuery && activeCat === "card" && CARD_NOISE_RE.test(t)) return false;
     if (!freeQuery && !usedTitleMatch(t)) return false;
     return true;
@@ -11541,7 +11547,7 @@ function render() {
     // 카테고리 탭에서만 거르고, 직접 검색어를 넣었을 때는 그대로 보여 줍니다.
     if (!q && activeCat === "book" && !isBookItem(it)) return false;
     // 피규어 탭에는 게임칩·만화책이 절대 섞이지 않게(직접 검색 전에는 전부 차단).
-    if (!q && activeCat === "figure" && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
+    if (!q && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
     if (!q && activeCat === "lego" && !isLegoTitle(it.title)) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
@@ -11562,7 +11568,7 @@ function render() {
       if (!hasRealImage(it)) return false; // 사진 없는 실시간 상품은 카드로 그리지 않습니다.
       if (!qRaw && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (!qRaw && activeCat === "book" && !isBookItem(it)) return false;
-      if (!qRaw && activeCat === "figure" && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
+      if (!qRaw && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
       if (!qRaw && activeCat === "lego" && !isLegoTitle(it.title)) return false;
       // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
       if (activeCat === "card" && CARD_ACC_NOISE_RE.test(String(it.title || ""))) return false;
@@ -14170,7 +14176,7 @@ function normalizeLiveItem(x, hint, ctx) {
       );
       if (hitAcc && now < 30000) return false;
     }
-    if (hintCat === "figure" && FIGURE_NOISE_RE.test(title)) return false;
+    if (hintCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(title)) return false;
     if (hintCat === "card" && CARD_ACC_NOISE_RE.test(title)) return false;
     if (hintCat === "card" && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return false;
     const clsHint = classifyLive(x);
