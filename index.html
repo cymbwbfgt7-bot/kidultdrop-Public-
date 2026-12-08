@@ -6917,7 +6917,7 @@ const KD_GAME_IP_RE = /원신|붕괴|스타레일|젠레스|존\s*제로|zenless
 
 // ── 가격 오류·바가지 필터 (2026-12-09 사용자 지시) ──
 // [해외] 업자가 정가를 부풀려 '거짓 할인'으로 상단에 올리는 카드 박스와, 단품 미끼가·0원 상품을 걸러 냅니다.
-const KD_CARD_PACK_RE = /포켓몬\s*카드|포켓몬카드|pokemon\s*(?:card|tcg)|유희왕|yu-?gi-?oh|원피스\s*카드|원피스카드|one[\s-]*piece\s*card|카드게임|부스터|확장팩|하이클래스|테라스탈/i;
+const KD_CARD_PACK_RE = /포켓몬\s*카드|포켓몬카드|포켓몬\s*(?:tcg|트레이딩)|pokemon\s*(?:card|tcg)|유희왕|yu-?gi-?oh|원피스\s*카드|원피스카드|one[\s-]*piece\s*card|카드게임|부스터|확장팩|하이클래스|테라스탈/i;
 const KD_CARD_ACC_RE = /슬리브|탑로더|탑\s*로더|바인더|플레이\s*매트|플레이매트|덱\s*케이스|덱케이스|보호\s*캡|카드\s*케이스|소매/i;
 const KD_OVERSEAS_RE = /\[?\s*해외\s*\]?|해외\s*직구|구매\s*대행|병행\s*수입|직수입|해외\s*배송|해외구매/i;
 // 카드 박스·팩인데 [해외]이거나 정가를 부풀린 매물 → 목록·인기순·AD에서 제외
@@ -6945,7 +6945,10 @@ function kdInCat(it, cat) {
 
 // 2026-12-09: 30·36팩/360장 '박스'인데 3만 5천 원 미만인 중국산 가품 의심 카드 박스.
 // 정상 박스보다 터무니없이 싸서(예: 360장 포켓몬 카드 36팩 21,150원) AD·추천에 올리지 않습니다.
-const KD_CARD_BOX_QTY_RE = /(?:30|36)\s*(?:팩|pack)|360\s*장|(?:30|36)\s*세트|박스\s*(?:30|36)\s*(?:팩|장)/i;
+// 360장·36팩은 국내 정품 박스 규격이 아니라서 3.5만 원 미만이면 곷 가품으로 봅니다.
+const KD_CARD_FAKE_QTY_RE = /360\s*(?:장|개입|개|팩)|36\s*(?:팩|pack)/i;
+// 국내 30팩 정품 박스도 3만원대 할인이 흔해서, 해외·영어판·프록시 표기가 있거나 2만원 미만일 때만 가품으로 봅니다.
+const KD_CARD_30PACK_RE = /30\s*(?:팩|pack)/i;
 function isFakeCheapCardBox(it) {
   if (!it) return false;
   const t = String(it.title || "");
@@ -6953,9 +6956,11 @@ function isFakeCheapCardBox(it) {
   if (KD_CARD_ACC_RE.test(t)) return false;
   const now = Number(it.now) || 0, orig = Number(it.orig) || 0;
   if (!(now > 0) || now >= 35000) return false;
-  if (KD_CARD_BOX_QTY_RE.test(t)) return true;
-  // 팩 수가 안 적혀 있어도 '박스'인 카드가 정가의 40% 미만이면 가품 의심으로 봅니다.
-  if (/박스|box/i.test(t) && orig > 0 && now < orig * 0.4) return true;
+  const overseas = KD_OVERSEAS_RE.test(t) || /영어판|english|프록시|proxy|중국|짝퉁|카피/i.test(t);
+  if (KD_CARD_FAKE_QTY_RE.test(t)) return true;
+  if (KD_CARD_30PACK_RE.test(t) && (overseas || now < 20000)) return true;
+  // 팩 수가 안 적혀 있어도 해외 '박스' 카드가 정가의 40% 미만이면 가품 의심으로 봅니다.
+  if (overseas && /박스|box/i.test(t) && orig > 0 && now < orig * 0.4) return true;
   return false;
 }
 
