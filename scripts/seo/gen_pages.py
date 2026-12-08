@@ -613,7 +613,7 @@ def spot_page(z, all_zones):
 <div class="stats">{stats_html}</div>
 {chips_html}
 {zone_map_btn}
-
+<div class="sec">
 <div class="sh"><h2>매장 <i>{total}</i>곳</h2><span class="aside">{STORE_DATA_DATE} 지도 기준</span></div>
 <ul class="shops">{''.join(cards)}</ul>
 <p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다.</p>
