@@ -6353,7 +6353,17 @@ function isCharHomeNoise(title) {
   return !(COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t));
 }
 function isKidultNoiseTitle(title) {
-  return isPetBaitNoise(title) || isFashionCharmNoise(title) || isInfantToyNoise(title) || isCharHomeNoise(title);
+  return isPetBaitNoise(title) || isFashionCharmNoise(title) || isInfantToyNoise(title) || isCharHomeNoise(title) || isKeywordSpamTitle(title);
+}
+// 캐릭터 이름을 열 개씩 붙여 노출만 노리는 키워드 도배·아동용 잡화 상품(2026-12-09 지시).
+function isKeywordSpamTitle(title) {
+  const t = String(title || "");
+  if (!t) return false;
+  if (/키움하우스|유아\s*장난감|어린이\s*장난감|아동\s*장난감|펜토미노|원목\s*퍼즐/i.test(t)) return true;
+  const toks = ["루피", "나미", "쵸퍼", "조로", "우소프", "에이스", "프랭키", "브룩", "로빈", "피카츄", "리자몽", "탄지로", "네즈코", "젠이츠", "이노스케", "고죠", "스쿠나", "메구미"];
+  let n = 0;
+  for (const x of toks) if (t.indexOf(x) >= 0) n += 1;
+  return n >= 5;
 }
 // 화장품·뷰티는 키덜트 상품이 아니므로 광고·상품 목록 어디에도 넣지 않습니다.
 const COSMETIC_NOISE_RE = /핸드크림|립밤|립스틱|립글로스|립\s*케어|바디워시|바디로션|로션|샴푸|컨디셔너|선크림|선스프레이|선케어|클렌징|화장품|마스크팩|에센스|세럼|토너|향수|퍼퓸|핸드워시|비누|치약|네일|매니큐어|아이섀도|파운데이션|쿠션\s*팩트|미스트|보습크림|수분크림|아이크림|앰플|클렌저|바디크림|헤어\s*에센스|트리트먼트|멀티\s*컬러\s*파우더|파우더|팩트|블러셔|컨실러|아이브로우|아이라이너/i;
@@ -11506,8 +11516,8 @@ window.openDetail = function (id) {
   // 평균가도 최고가(웃돈 호가)에 끌려 올라가지 않도록, 중앙값을 알면 그 값을 기준으로 씁니다.
   const refAvg = Number(deal.ref) > 0 && (deal.base === "ref" || deal.base === "median") ? Number(deal.ref) : 0;
   const useRefAvg = refAvg > 0 && refAvg < highV;
-  const avgV2 = useRefAvg ? refAvg : avgV;
-  const avgGap2 = avgV2 - Number(it.now || 0);
+  const avgV2 = Math.round(useRefAvg ? refAvg : avgV);
+  const avgGap2 = avgV2 - Math.round(Number(it.now || 0));
   const avgDiffHtml2 = avgGap2 > 0
     ? `<strong class="diff">${fmt(avgGap2)} 저렴</strong>`
     : `<strong>${useRefAvg ? "중앙값" : "평균가"} 수준</strong>`;
