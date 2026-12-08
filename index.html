@@ -15364,11 +15364,28 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
 
   // data/stores.json 을 먼저 읽고, 실패하면 위 fallback 으로 그립니다.
   // (매장이 500곳으로 늘어나도 이 파일만 교체하면 되도록 데이터를 페이지 밖으로 뺐습니다.)
+  // 한 매장이 여러 장르를 같이 팔면 data/stores.json 의 cats 배열(예: ["figure","kuji"])을 그대로 읽습니다.
+  // cats 가 없는 예전 데이터는 대표 분류(cat) 하나만 쓰는 것과 같습니다.
+  var STORE_CATS = { lego: 1, figure: 1, game: 1, card: 1, gacha: 1, kuji: 1, tech: 1 };
+  function storeCatList(s) {
+    var out = [], raw = (s && s.cats) || [], i;
+    if (raw && raw.length) {
+      for (i = 0; i < raw.length; i++) {
+        var c = String(raw[i] || "");
+        if (STORE_CATS[c] && out.indexOf(c) < 0) out.push(c);
+      }
+    }
+    var main = String((s && s.cat) || "");
+    if (!out.length) out.push(main);
+    else if (main && out.indexOf(main) < 0) out.unshift(main);
+    return out;
+  }
   function normStore(s) {
     var o = {
       id: String((s && s.id) || ""),
       name: String((s && s.name) || ""),
       cat: String((s && s.cat) || "figure"),
+      cats: null,
       area: String((s && s.area) || "기타"),
       zone: String((s && s.zone) || ""),
       lat: Number(s && s.lat), lng: Number(s && s.lng),
@@ -15377,6 +15394,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       desc: (s && s.desc) || "", note: (s && s.note) || ""
     };
     if (!o.zone) o.zone = o.area;
+    o.cats = storeCatList(s);
     return o;
   }
 
@@ -15484,7 +15502,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   // 상단 검색창 문구로 매장을 찾습니다(매장명·지역·주소·장르·설명).
   function storeMatchesQuery(s, q) {
     if (!q) return true;
-    var hay = qflat([s.name, s.addr, s.place, s.desc, s.area, s.zone, s.tel, CAT_LABEL[s.cat] || "", s.cat || ""].join(" "));
+    var catWords = storeCatList(s).map(function (c) { return (CAT_LABEL[c] || "") + " " + c; }).join(" ");
+    var hay = qflat([s.name, s.addr, s.place, s.desc, s.area, s.zone, s.tel, CAT_LABEL[s.cat] || "", s.cat || "", catWords].join(" "));
     var tokens = String(q).toLowerCase().split(/\s+/).map(qflat).filter(Boolean);
     if (!tokens.length) return true;
     for (var i = 0; i < tokens.length; i++) if (hay.indexOf(tokens[i]) < 0) return false;
@@ -15494,9 +15513,16 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   function storeText(s) { return [s.name, s.desc, s.place, s.note].join(" "); }
   function catMatch(s, cat) {
     if (cat === "all") return true;
+    var cs = storeCatList(s);
+    if (cs.indexOf(cat) >= 0) return true;
+    // cats 배열이 없는 매장도 이름·설명에 단서가 있으면 쿠지·전자기기로 찾아 줍니다(기존 동작 유지).
     if (cat === "kuji") return s.cat === "kuji" || KUJI_RE.test(storeText(s));
     if (cat === "tech") return s.cat === "tech" || TECH_RE.test(storeText(s));
-    return s.cat === cat;
+    return false;
+  }
+  // 상세 카드·목록 카드의 장르 줄: 여러 장르면 "피규어·건프라 · 쿠지"처럼 모두 적습니다.
+  function catLabelText(s) {
+    return storeCatList(s).map(function (c) { return CAT_LABEL[c] || ""; }).filter(Boolean).join(" · ");
   }
   function visibleStores() {
     return STORES.filter(function (s) {
@@ -15579,7 +15605,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     return '<article class="kdm-card' + (state.selected === s.id ? " on" : "") + '" data-store="' + esc(s.id) + '">' +
       '<div class="kdm-top"><span class="kdm-dot ' + esc(s.cat) + '"></span><div>' +
         '<div class="kdm-name">' + esc(s.name) + '</div>' +
-        '<div class="kdm-tags">' + esc(CAT_LABEL[s.cat] || "") + " · " + esc(s.area) + (s.zone && s.zone !== s.area ? " " + esc(s.zone) : "") + '</div>' +
+        '<div class="kdm-tags">' + esc(catLabelText(s)) + " · " + esc(s.area) + (s.zone && s.zone !== s.area ? " " + esc(s.zone) : "") + '</div>' +
       '</div></div>' +
       '<p class="kdm-desc">' + esc(s.desc) + '</p>' +
       '<div class="kdm-info">' +
@@ -16333,7 +16359,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<span class="kdmd-dot" style="background:' + esc(CAT_COLOR[s.cat] || "#6b7280") + '"></span>' +
         '<div class="kdmd-main">' +
           '<div class="kdmd-name">' + esc(s.name) + '</div>' +
-          '<div class="kdmd-tags">' + esc(CAT_LABEL[s.cat] || "") + " · " + esc(s.area) + (s.zone && s.zone !== s.area ? " " + esc(s.zone) : "") + '</div>' +
+          '<div class="kdmd-tags">' + esc(catLabelText(s)) + " · " + esc(s.area) + (s.zone && s.zone !== s.area ? " " + esc(s.zone) : "") + '</div>' +
         '</div>' +
         '<button type="button" class="kdmd-close" data-kdmd-close aria-label="매장 상세 닫기">×</button>' +
       '</div>' +

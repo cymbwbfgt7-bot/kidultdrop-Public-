@@ -188,6 +188,25 @@ def fmt_hours(h):
     return s or raw
 
 
+def cats_of(s):
+    """매장이 실제로 같이 파는 장르 목록. cats 배열이 없으면 대표 분류(cat) 하나."""
+    raw = s.get("cats") or []
+    out = [c for c in raw if c in CAT]
+    if not out:
+        out = [s.get("cat") or "figure"]
+    elif s.get("cat") and s["cat"] not in out:
+        out.insert(0, s["cat"])
+    return out
+
+
+def count_cats(stores):
+    cnt = {}
+    for s in stores:
+        for c in cats_of(s):
+            cnt[c] = cnt.get(c, 0) + 1
+    return cnt
+
+
 def split_note(n):
     """'피규어·프라모델, 구글 평점 4.4' → ('피규어·프라모델', '4.4')."""
     t = str(n or "").strip()
@@ -472,8 +491,7 @@ def build_spot_pages(stores):
         uniq = list(ss)
         uniq.sort(key=lambda s: (CAT_ORDER.index(s["cat"]) if s["cat"] in CAT_ORDER else 9, s["name"]))
         cnt = {}
-        for s in uniq:
-            cnt[s["cat"]] = cnt.get(s["cat"], 0) + 1
+        cnt = count_cats(uniq)
         zones.append({"slug": slug, "zone": z["zone"], "title": z["title"], "content": z,
                       "stores": uniq, "cnt": cnt, "region": uniq[0]["region"] if uniq else ""})
     FOOTER_STATE["zones"] = zones
@@ -498,8 +516,8 @@ def shop_card(s):
             f'<a href="{e(naver_url(s))}" target="_blank" rel="nofollow noopener">네이버지도</a>']
     if tel:
         acts.append(f'<a href="tel:{e(re.sub(r"[^0-9+]", "", tel))}">전화 {e(tel)}</a>')
-    return f"""<li class="shop" data-cat="{e(s['cat'])}">
-<div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store={e(s['id'])}">{e(s['name'])}<span class="badge {e(s['cat'])}">{CAT.get(s['cat'], '기타')}</span></a>{rate}</div>
+    return f"""<li class="shop" data-cat="{e(' '.join(cats_of(s)))}">
+<div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store={e(s['id'])}">{e(s['name'])}{''.join(f'<span class="badge {e(c)}">{CAT.get(c, '기타')}</span>' for c in cats_of(s))}</a>{rate}</div>
 <div class="shop-meta">{' · '.join(meta)}</div>
 <div class="shop-addr">{e(s.get('addr') or s.get('place') or '주소 확인 필요')}</div>
 <div class="shop-act">{''.join(acts)}</div>
@@ -511,12 +529,15 @@ def spot_page(z, all_zones):
     total = len(z["stores"])
     counts = z["cnt"]
     gacha = counts.get("gacha", 0)
+    kuji = counts.get("kuji", 0)
     fmt = {"total": total, "gacha": gacha, "lego": counts.get("lego", 0),
+           "kuji": kuji,
            "figure": counts.get("figure", 0), "card": counts.get("card", 0)}
     url = f"/spot/{z['slug']}/"
     title = f"{c['title']} 가챠·피규어 매장 {total}곳 지도·주소·영업시간 | 키덜트드롭"
-    desc = (f"{c['title']}에서 가챠·피규어·레고·카드를 파는 오프라인 매장 {total}곳을 주소·영업시간·지도 링크로 정리했습니다. "
-            f"가챠 {gacha}곳, 피규어 {fmt['figure']}곳. 방문 전 확인할 점과 도는 순서도 함께 적었습니다.")
+    desc = (f"{c['title']}에서 가챠·피규어·쿠지·레고·카드를 파는 오프라인 매장 {total}곳을 주소·영업시간·지도 링크로 정리했습니다. "
+            f"가챠 {gacha}곳" + (f", 쿠지 {kuji}곳" if kuji else "") +
+            f", 피규어 {fmt['figure']}곳. 방문 전 확인할 점과 도는 순서도 함께 적었습니다.")
 
     # 핵심 숫자: 매장 + 가장 많은 카테고리 2개
     top_cats = sorted([(k, v) for k, v in counts.items() if v], key=lambda x: -x[1])[:2]

@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-12-07",
+ "updated_at": "2026-12-08",
  "source": "Kakao Local·Google Maps 장소 검색 + 수기 검수 + OSM 역지오코딩(주소 한글화)",
- "note": "전국 키덜트 오프라인 매장(가챠·피규어·쿠지·레고·게임·전자기기·카드). 영업시간·좌표는 지도 제공자 기준이라 방문 전 확인 권장. 2026-12-07 카페·베이커리·음식점·키즈카페·체험시설 등 판매 매장이 아닌 38곳을 정화.",
- "count": 1014,
+ "note": "전국 키덜트 오프라인 매장(가챠·피규어·쿠지·레고·게임·전자기기·카드). 영업시간·좌표는 지도 제공자 기준이라 방문 전 확인 권장. 2026-12-07 카페·베이커리·음식점·키즈카페·체험시설 등 판매 매장이 아닌 38곳을 정화. 2026-12-08 매장별 복수 취급 품목(cats) 보강 — 가챠·쿠지·피규어를 같이 파는 매장이 각 장르 필터에 모두 나오도록 정리하고, 홍대·연남·합정에 빠져 있던 쿠지 취급 매장 15곳을 추가.",
+ "count": 1029,
  "stores": [
   {
    "id": "kd_16ed410ddc",
@@ -809,6 +809,10 @@
    "area": "서울",
    "zone": "건대·광진",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "서울 광진구 능동로 131",
    "place": "",
@@ -885,6 +889,10 @@
    "area": "서울",
    "zone": "건대·광진",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "서울 광진구 아차산로 242",
    "place": "2층",
@@ -1265,6 +1273,11 @@
    "area": "서울",
    "zone": "구로·신도림",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "서울 구로구 새말로 97",
    "place": "3층",
@@ -1303,6 +1316,10 @@
    "area": "서울",
    "zone": "구로·신도림",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "서울 구로구 새말로 97",
    "place": "2층",
@@ -1322,6 +1339,11 @@
    "area": "서울",
    "zone": "구로·신도림",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "서울 구로구 새말로 97",
    "place": "3층",
@@ -2348,6 +2370,11 @@
    "area": "서울",
    "zone": "서초·국전",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "toy",
    "addr": "서울 서초구 효령로 304",
    "place": "",
@@ -2367,6 +2394,11 @@
    "area": "서울",
    "zone": "서초·국전",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "toy",
    "addr": "서울 서초구 효령로 304",
    "place": "",
@@ -2461,18 +2493,23 @@
    "region": "서울",
    "area": "서울",
    "zone": "서초·국전",
-   "area_detail": "서초·국전",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "figure",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "서울 서초구 효령로 304",
    "place": "국제전자센터 9F 62호",
    "hours": "11:00~20:00",
-   "tel": "010-9526-7330",
    "lat": 37.484732,
    "lng": 127.017804,
    "url": "",
    "note": "이치방쿠지·피규어·봉제인형을 한자리에서. 쿠지 라인업이 자주 바뀐다.",
-   "desc": "이치방쿠지·피규어·봉제인형을 한자리에서. 쿠지 라인업이 자주 바뀐다."
+   "desc": "이치방쿠지·피규어·봉제인형을 한자리에서. 쿠지 라인업이 자주 바뀐다.",
+   "area_detail": "서초·국전",
+   "tel": "010-9526-7330"
   },
   {
    "id": "kd_441c6b6afe",
@@ -3469,6 +3506,10 @@
    "area": "서울",
    "zone": "용산",
    "cat": "kuji",
+   "cats": [
+    "kuji",
+    "figure"
+   ],
    "genre": "kuji",
    "addr": "서울 용산구 한강대로23길 55",
    "place": "7층",
@@ -4057,18 +4098,23 @@
    "region": "서울",
    "area": "서울",
    "zone": "잠실·송파",
-   "area_detail": "잠실·송파",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "character",
    "addr": "서울 송파구 올림픽로 240",
    "place": "",
    "hours": "월 10:00~20:40 · 화 10:00~20:40 · 수 10:00~20:40",
-   "tel": "070-4131-7343",
    "lat": 37.511857,
    "lng": 127.09697,
    "url": "https://maps.google.com/?cid=4245120731213530375&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
    "note": "캐릭터·굿즈, 애니메이트, 구글 평점 4.6",
-   "desc": "캐릭터·굿즈, 애니메이트, 구글 평점 4.6"
+   "desc": "캐릭터·굿즈, 애니메이트, 구글 평점 4.6",
+   "area_detail": "잠실·송파",
+   "tel": "070-4131-7343"
   },
   {
    "id": "kd_2ca94a3723",
@@ -4856,6 +4902,11 @@
    "area": "서울",
    "zone": "홍대·연남·합정",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "figure",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "서울 마포구 홍익로6길 30",
    "place": "",
@@ -4931,18 +4982,22 @@
    "region": "서울",
    "area": "서울",
    "zone": "홍대·연남·합정",
-   "area_detail": "홍대·연남·합정",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha"
+   ],
    "genre": "character",
    "addr": "서울 마포구 양화로 188",
    "place": "",
    "hours": "월 11:00~21:40 · 화 11:00~21:40 · 수 11:00~21:40",
-   "tel": "02-3144-7357",
    "lat": 37.558054,
    "lng": 126.926082,
    "url": "https://maps.google.com/?cid=6978816397170871031&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
    "note": "캐릭터·굿즈, 애니메이트, 구글 평점 4.4",
-   "desc": "캐릭터·굿즈, 애니메이트, 구글 평점 4.4"
+   "desc": "캐릭터·굿즈, 애니메이트, 구글 평점 4.4",
+   "area_detail": "홍대·연남·합정",
+   "tel": "02-3144-7357"
   },
   {
    "id": "kd_6db1a8d318",
@@ -4951,6 +5006,10 @@
    "area": "서울",
    "zone": "홍대·연남·합정",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "kuji"
+   ],
    "genre": "character",
    "addr": "서울 마포구 월드컵로3길 27",
    "place": "",
@@ -5027,6 +5086,10 @@
    "area": "서울",
    "zone": "홍대·연남·합정",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "서울 마포구 와우산로29길 66",
    "place": "",
@@ -5046,6 +5109,11 @@
    "area": "서울",
    "zone": "홍대·연남·합정",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "서울 마포구 홍익로6길 14",
    "place": "2층",
@@ -5141,6 +5209,10 @@
    "area": "서울",
    "zone": "홍대·연남·합정",
    "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
    "genre": "kuji",
    "addr": "서울 마포구 와우산로35길 19",
    "place": "",
@@ -5331,6 +5403,10 @@
    "area": "서울",
    "zone": "홍대·연남·합정",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "서울 마포구 양화로18안길 40",
    "place": "지하1층",
@@ -5350,6 +5426,11 @@
    "area": "서울",
    "zone": "홍대·연남·합정",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "서울 마포구 와우산로29길 48-11",
    "place": "",
@@ -5368,18 +5449,23 @@
    "region": "서울",
    "area": "서울",
    "zone": "홍대·연남·합정",
-   "area_detail": "홍대·연남·합정",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "서울 마포구 양화로18안길 8",
    "place": "지층",
    "hours": "13:00~21:00",
-   "tel": "010-8223-7922",
    "lat": 37.556604,
    "lng": 126.925068,
    "url": "",
    "note": "중고·신품 피규어 물량이 많은 매장. 건프라와 스케일 피규어 매입도 해서 상태 좋은 중고를 찾기 좋다.",
-   "desc": "중고·신품 피규어 물량이 많은 매장. 건프라와 스케일 피규어 매입도 해서 상태 좋은 중고를 찾기 좋다."
+   "desc": "중고·신품 피규어 물량이 많은 매장. 건프라와 스케일 피규어 매입도 해서 상태 좋은 중고를 찾기 좋다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": "010-8223-7922"
   },
   {
    "id": "kd_536ef893b5",
@@ -5399,6 +5485,347 @@
    "desc": "완구 전문매장",
    "area_detail": "홍대·연남·합정",
    "tel": "02-322-5622"
+  },
+  {
+   "id": "ichibankuji-hongdae",
+   "name": "이치방쿠지 홍대점 (제일복권 공식)",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "figure"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 양화로 188",
+   "place": "AK&홍대 5층",
+   "hours": "매일 11:00~22:00",
+   "lat": 37.557825,
+   "lng": 126.9263745,
+   "url": "https://maps.google.com/?cid=5623172691525530344",
+   "note": "제일복권(이치방쿠지) 공식 판매점, 구글 평점 4.5",
+   "desc": "대원미디어가 운영하는 이치방쿠지 공식 판매점. 키오스크로 회차별 남은 상을 확인하고 뽑는 방식이고, 반프레스토 피규어와 굿즈도 함께 진열한다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": "02-322-2177"
+  },
+  {
+   "id": "ggcomic-hongdae",
+   "name": "지지코믹마켓 홍대점",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로29길 69",
+   "place": "3층",
+   "hours": "매일 12:00~03:00",
+   "lat": 37.5567035,
+   "lng": 126.925377,
+   "url": "https://maps.google.com/?cid=10085436385363674979",
+   "note": "제일복권·자체 쿠지",
+   "desc": "이치방쿠지 제품과 자체 쿠지를 같이 돌리는 홍대 쿠지샵. 늦은 밤까지 문을 연다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "aniplaza-hongdae",
+   "name": "애니플라자",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "figure"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로29라길 7",
+   "place": "1층 101호",
+   "hours": "화~일 14:00~21:00 · 월 휴무",
+   "lat": 37.5554267,
+   "lng": 126.9273662,
+   "url": "https://maps.google.com/?cid=12427524475861636150",
+   "note": "제일복권 벽면 진열·피규어, 구글 평점 3.8",
+   "desc": "제일복권(이치방쿠지)을 벽면에 빼곡히 걸어 둔 홍대 굿즈샵. 안쪽에 피규어 물량도 많고 가격대가 조금 낮은 편이다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": "070-4007-1999"
+  },
+  {
+   "id": "jsstore-hongdae",
+   "name": "제이에스스토어 홍대점",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로29길 48-24",
+   "place": "1층",
+   "hours": "매일 12:00~20:45",
+   "lat": 37.5562889,
+   "lng": 126.9280997,
+   "url": "https://maps.google.com/?cid=17817624206179633216",
+   "note": "쿠지·가챠 대량 진열, 구글 평점 4.5",
+   "desc": "쿠지 회차와 가챠 머신을 함께 대량으로 들여놓은 매장. 홍대 안쪽 골목에 있어 붐빌 때도 천천히 볼 수 있다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": "02-337-3338"
+  },
+  {
+   "id": "deokjungmuhyu-hongdae",
+   "name": "덕중무휴",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로35길 53",
+   "place": "지하 1층",
+   "hours": "",
+   "lat": 37.5564444,
+   "lng": 126.9279018,
+   "url": "https://maps.google.com/?cid=2124104912518255025",
+   "note": "쿠지·가챠",
+   "desc": "쿠지와 가챠를 같이 취급하는 지하 매장. 굿즈·가챠/쿠지·피규어 취급으로 등록돼 있다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "lastone-hongdae",
+   "name": "라스트원 홍대",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로29길 37",
+   "place": "2층",
+   "hours": "월~금 14:00~20:00 · 토·일 13:00~20:30",
+   "lat": 37.5553439,
+   "lng": 126.9278826,
+   "url": "https://maps.google.com/?cid=18260542333589980516",
+   "note": "제일복권·라스트원, 구글 평점 4.9",
+   "desc": "쿠지 32종·가챠 47종을 들여놓은 홍대 쿠지샵. 마감이 빠르니 저녁 방문 전에 확인하는 편이 좋다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": "0507-1392-2788"
+  },
+  {
+   "id": "mowazle-hongdae",
+   "name": "모와즐 홍대점",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 양화로18안길 12",
+   "place": "지층",
+   "hours": "",
+   "lat": 37.5566729,
+   "lng": 126.9253334,
+   "url": "https://maps.google.com/?cid=627321214246471874",
+   "note": "쿠지·가챠·굿즈, 구글 평점 3.3",
+   "desc": "가챠 67종·쿠지 25종을 함께 취급하는 매장. 홍대입구역 8번 출구 쪽 골목에 있다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "deokmokeul-hongdae",
+   "name": "덕모클 홍대점",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 양화로18안길 7",
+   "place": "지하 1층",
+   "hours": "매일 12:00~21:00",
+   "lat": 37.5568453,
+   "lng": 126.9251047,
+   "url": "https://maps.google.com/?cid=7896927807169494795",
+   "note": "가챠·쿠지·굿즈",
+   "desc": "가챠 34종·쿠지 23종을 함께 두는 지하 상점. 홍대입구역에서 걸어서 2분 거리다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": "0507-1307-3152"
+  },
+  {
+   "id": "theku-hongdae",
+   "name": "더쿠 홍대입구점",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 홍익로6길 38",
+   "place": "지하 1층",
+   "hours": "매일 12:00~21:00",
+   "lat": 37.5558912,
+   "lng": 126.9237765,
+   "url": "https://maps.google.com/?cid=17838750048721572945",
+   "note": "쿠지 17종·가챠 98종, 구글 평점 4.2",
+   "desc": "가챠 98종·쿠지 17종을 갖춘 지하 매장. 굿즈와 쿠지를 같이 보기 좋다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": "010-8950-8869"
+  },
+  {
+   "id": "kukuspace-hongdae",
+   "name": "쿠쿠 스페이스 KUKU SPACE",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 잔다리로 45",
+   "place": "1층",
+   "hours": "매일 11:30~20:00",
+   "lat": 37.5521193,
+   "lng": 126.918589,
+   "url": "https://maps.google.com/?cid=15797880183646205541",
+   "note": "쿠지·가챠, 구글 평점 4.5",
+   "desc": "가챠 102종과 쿠지를 함께 두는 매장. 쿠지도(kujido) 쿠지샵 목록에도 올라 있다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "dunibu-hongdae",
+   "name": "두니부 홍대",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 신촌로4길 14",
+   "place": "지하 1층",
+   "hours": "",
+   "lat": 37.5573564,
+   "lng": 126.9283255,
+   "url": "https://maps.google.com/?cid=17401249709941178991",
+   "note": "쿠지·가챠 대형 매장",
+   "desc": "가챠 284종을 갖춘 대형 매장으로 쿠지도 소량 운영한다. 신촌 방향 골목에 있다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "kujippop-hongdae",
+   "name": "쿠지뽑고가냥 홍대점",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로29길 32",
+   "place": "3층",
+   "hours": "",
+   "lat": 37.5554057,
+   "lng": 126.9283249,
+   "url": "https://maps.google.com/?cid=640911936013363910",
+   "note": "쿠지 26종 전문",
+   "desc": "쿠지 26종을 들여놓은 쿠지 전문 매장. 같은 이름의 2호점도 홍대에 있다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "akibacomics-hongdae",
+   "name": "아키바코믹스",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로23길 8",
+   "place": "",
+   "hours": "매일 10:00~23:00",
+   "lat": 37.5534693,
+   "lng": 126.924748,
+   "url": "https://maps.google.com/?cid=1674152932720144511",
+   "note": "쿠지 49종·가챠 25종, 구글 평점 4.1",
+   "desc": "쿠지 49종·가챠 25종을 함께 취급하는 매장. 늦은 시간까지 열어 둔다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "torimo-hongdae",
+   "name": "토리모상점",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji",
+    "gacha"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 양화로18안길 20",
+   "place": "2층 201호",
+   "hours": "화~목 13:00~20:00 · 금·토 12:00~21:00 · 일 12:00~20:00 · 월 휴무",
+   "lat": 37.5567497,
+   "lng": 126.925687,
+   "url": "https://maps.google.com/?cid=1162121413958635851",
+   "note": "가챠·쿠지·굿즈, 구글 평점 5",
+   "desc": "가챠 57종·쿠지 10종을 두는 2층 매장. 월요일은 쉰다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
+  },
+  {
+   "id": "hoemarket-hongdae",
+   "name": "호에마켓",
+   "region": "서울",
+   "area": "서울",
+   "zone": "홍대·연남·합정",
+   "cat": "kuji",
+   "cats": [
+    "kuji"
+   ],
+   "genre": "kuji",
+   "addr": "서울 마포구 와우산로29길 48-14",
+   "place": "",
+   "hours": "월~목 13:00~21:00 · 금~일 11:00~21:00",
+   "lat": 37.5559471,
+   "lng": 126.9277909,
+   "url": "https://maps.google.com/?cid=1729131145506693109",
+   "note": "굿즈·쿠지, 구글 평점 4.3",
+   "desc": "가챠 7종·쿠지 3종을 함께 파는 굿즈숍. 피규어프레소 에프피점 바로 옆이라 같이 들르기 좋다.",
+   "area_detail": "홍대·연남·합정",
+   "tel": ""
   },
   {
    "id": "kd_f367488f7c",
@@ -7383,6 +7810,10 @@
    "area": "경기",
    "zone": "수원",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "경기 수원시 화서문로31번길 14-10",
    "place": "",
@@ -7401,18 +7832,22 @@
    "region": "경기",
    "area": "경기",
    "zone": "수원",
-   "area_detail": "수원",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "경기 수원시 팔달구 덕영대로 924",
    "place": "AK플라자 수원 5F",
    "hours": "10:30~20:00 (금~일 20:30)",
-   "tel": "031-240-1710",
    "lat": 37.265592,
    "lng": 127.00018,
    "url": "",
    "note": "수원역 AK플라자 건프라 공식 매장. 수원 유일이라 주말 재고 소진이 빠르다.",
-   "desc": "수원역 AK플라자 건프라 공식 매장. 수원 유일이라 주말 재고 소진이 빠르다."
+   "desc": "수원역 AK플라자 건프라 공식 매장. 수원 유일이라 주말 재고 소진이 빠르다.",
+   "area_detail": "수원",
+   "tel": "031-240-1710"
   },
   {
    "id": "kd_2b9269a5f8",
@@ -9758,6 +10193,11 @@
    "area": "경기",
    "zone": "화성·동탄",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "character",
    "addr": "경기 화성시 병점1로",
    "place": "3층",
@@ -10784,6 +11224,10 @@
    "area": "인천",
    "zone": "부평",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "kuji"
+   ],
    "genre": "figure",
    "addr": "인천 부평구 시장로29번길 8",
    "place": "지하 1층",
@@ -12474,18 +12918,22 @@
    "region": "부산",
    "area": "부산",
    "zone": "서면·부전",
-   "area_detail": "서면·부전",
    "cat": "gacha",
+   "cats": [
+    "gacha",
+    "kuji"
+   ],
    "genre": "gacha",
    "addr": "부산 부산진구 중앙대로 698",
    "place": "지하 1층",
    "hours": "평일 13:00~22:00 · 주말 12:00~22:00",
-   "tel": "",
    "lat": 35.155019,
    "lng": 129.059478,
    "url": "",
    "note": "가챠와 이치방쿠지 중심 매장. 포켓몬 카드도 소량 취급한다.",
-   "desc": "가챠와 이치방쿠지 중심 매장. 포켓몬 카드도 소량 취급한다."
+   "desc": "가챠와 이치방쿠지 중심 매장. 포켓몬 카드도 소량 취급한다.",
+   "area_detail": "서면·부전",
+   "tel": ""
   },
   {
    "id": "kd_b3d037c9dc",
@@ -13063,18 +13511,22 @@
    "region": "부산",
    "area": "부산",
    "zone": "해운대·센텀",
-   "area_detail": "해운대·센텀",
    "cat": "kuji",
+   "cats": [
+    "kuji",
+    "figure"
+   ],
    "genre": "kuji",
    "addr": "부산 해운대구 센텀남대로 35",
    "place": "지하 2층",
    "hours": "월 10:30~20:00 · 화 10:30~20:00 · 수 10:30~20:00",
-   "tel": "",
    "lat": 35.168922,
    "lng": 129.129631,
    "url": "https://maps.google.com/?cid=13580812150901216204&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
    "note": "이치방쿠지·제일복권, 구글 평점 5",
-   "desc": "이치방쿠지·제일복권, 구글 평점 5"
+   "desc": "이치방쿠지·제일복권, 구글 평점 5",
+   "area_detail": "해운대·센텀",
+   "tel": ""
   },
   {
    "id": "kd_86fcfe17c5",
@@ -14963,18 +15415,23 @@
    "region": "광주",
    "area": "광주",
    "zone": "충장로·동구",
-   "area_detail": "충장로·동구",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "gacha",
+    "kuji"
+   ],
    "genre": "character",
    "addr": "광주 동구 충장로 80-9",
    "place": "2층",
    "hours": "",
-   "tel": "",
    "lat": 35.148015,
    "lng": 126.915687,
    "url": "https://maps.google.com/?cid=9246142581168297692&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
    "note": "캐릭터·굿즈, 구글 평점 5",
-   "desc": "캐릭터·굿즈, 구글 평점 5"
+   "desc": "캐릭터·굿즈, 구글 평점 5",
+   "area_detail": "충장로·동구",
+   "tel": ""
   },
   {
    "id": "kd_3b99bc4332",
@@ -19162,18 +19619,22 @@
    "region": "제주",
    "area": "제주",
    "zone": "제주",
-   "area_detail": "제주",
    "cat": "figure",
+   "cats": [
+    "figure",
+    "kuji"
+   ],
    "genre": "character",
    "addr": "제주 제주시 가령로",
    "place": "",
    "hours": "",
-   "tel": "",
    "lat": 33.50339,
    "lng": 126.537104,
    "url": "https://maps.google.com/?cid=969655544672268375&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
    "note": "캐릭터·굿즈, 구글 평점 5",
-   "desc": "캐릭터·굿즈, 구글 평점 5"
+   "desc": "캐릭터·굿즈, 구글 평점 5",
+   "area_detail": "제주",
+   "tel": ""
   },
   {
    "id": "kd_21788bbcf2",
