@@ -35,6 +35,7 @@ const DDL = `CREATE TABLE IF NOT EXISTS gallery_posts (
 const SEED_POSTS = [
   {
     id: "seed-lego-1",
+    likes: 7,
     nick: "브릭도사",
     comment: "스타워즈 미니피규어만 한 칸에 모으는 중. 그로구는 앞줄에 두면 사진이 잘 나와요.",
     cat: "lego",
@@ -46,6 +47,7 @@ const SEED_POSTS = [
   },
   {
     id: "seed-gacha-1",
+    likes: 4,
     nick: "치이카와집사",
     comment: "작은 굿즈는 아크릴 케이스 한 칸에 모으면 먼지 안 묻어서 좋아요.",
     cat: "gacha",
@@ -56,6 +58,7 @@ const SEED_POSTS = [
   },
   {
     id: "seed-figure-1",
+    likes: 3,
     nick: "프라모델러",
     comment: "RG는 계단식으로 두면 뒤에 있는 것도 안 가려져요. 높이 순으로 정리하면 깔끔합니다.",
     cat: "figure",
@@ -66,6 +69,7 @@ const SEED_POSTS = [
   },
   {
     id: "seed-card-1",
+    likes: 2,
     nick: "카드수집가",
     comment: "카드는 슬리브에 넣고 세워 두면 휘지 않아요. 박스는 접어서 뒤쪽에 보관 중.",
     cat: "card",
@@ -174,7 +178,7 @@ export async function onRequestGet(context) {
 
   if (!db) {
     // D1 바인딩이 없어도 화면이 비지 않게 예시 글만 그대로 내려줍니다(읽기 전용).
-    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ likes: 0, seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
+    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
   }
 
   const photoId = url.searchParams.get("photo");
@@ -214,7 +218,7 @@ export async function onRequestGet(context) {
     const origin = url.origin;
     return json({ ok: true, posts: (rows.results || []).map(r => rowToPost(r, origin)) });
   } catch (e) {
-    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ likes: 0, seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
+    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
   }
 }
 
