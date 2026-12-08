@@ -107,6 +107,61 @@ function homonymBlocked(q, title) {
   return false;
 }
 
+// ── 캐릭터 탭 낚시·패션 잡화 노이즈 (2026-12-08) ─────────────────────────────
+// ① '가나디'처럼 캐릭터명에 반려동물·견종 단어만 끼워 넣은 비브랜드 스팸(현관매트·말티즈 쿠션·닥스훈트 차키링).
+//    정식 브랜드·콜라보(스파오·모란카노·롯데제과·보다나·로이체·나안아·듀아아)는 그대로 둡니다.
+// ② 명품·패션 키링/백참, 자동차 스마트키 케이스. ③ 유아·아동 완구와 애착인형.
+// index.html 의 같은 이름 함수와 규칙을 맞춰 두어야 합니다(한쪽만 고치면 화면과 API가 어깋납니다).
+const NOISE_CHAR_RE =
+  /가나디|ganadi|치이카와|ちいかわ|산리오|시나모롤|쿠로미|마이멜로디|포차코|헬로키티|젤리캣|라부부|크라이베이비|몬치치|실바니안|미피|리락쿠마|먼작귀|하치와레|한교동|디즈니|포켓몬|피카츄|키즈키즈/i;
+const PET_STRONG_RE =
+  /댕댕이|댕댕|멍뭉이|반려동물|반려견|반려묘|애견|냥이|말티즈|닥스훈트|포메라니안|푸들|시바견|웰시코기|바둑이|치와와|비숑|스피츠|진돗개|시츄|요크셔테리어|골든리트리버|래브라도|푸피|puppy|doggy/i;
+const PET_WEAK_RE = /강아지|고양이|펫샵|애완견|애완동물|\bpets?\b/i;
+const PET_SUPPLY_RE =
+  /매트|방석|계단|하우스|하네스|목줄|리드줄|배변|패드|사료|간식|츄르|캣타워|스크래처|이동장|켄넬|노즈워크|산책|미끄럼방지|쿠션|베개|바디필로우|플러시|자동차|차량|대시보드|내비게이션/i;
+const COLLAB_BRAND_RE = /스파오|SPPG|SPRLG|SPFZ|모란카노|롯데제과|보다나|로이체|나안아|듀아아/i;
+// 정식 라이선스 제품 신호(제조사·캐릭터 브랜드) — 반려동물 단어·유아 완구 단어가 섞여도 정품 굿즈라면 그대로 둡니다.
+const LICENSE_BRAND_RE = /산리오|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|한교동|키즈키즈|산엑스|세키구치|반다이|타카라토미|굿스마일|반프레스토|팝마트|디즈니|disney|미키|미니마우스|픽사|토이스토리|포켓몬|피카츄|치이카와|먼작귀|하치와레|젤리캣|미피|리락쿠마|몬치치|라부부|크라이베이비|실바니안/i;
+const KEYRING_WORD_RE =
+  /키링|키홀더|키\s*홀더|키체인|백참|가방고리|가방\s*고리|열쇠고리|열쇠\s*고리|키지갑|키\s*지갑|키케이스|키\s*케이스/i;
+const FASHION_CHARM_BRAND_RE =
+  /루이비통|프라다|버버리|구찌|보테가베네타|샤넬|에르메스|미우미우|셀린느|디올|발망|헤지스|폴스미스|생로랑|니나스파리|라일리|코치|마이클코어스|몽블랑|페라가모|발렌시아가|지방시|톰브라운|막스마라|에트로|베르사체|네파|아디다스|나이키|노스페이스|컨버스|뉴발란스|디스커버리|챔피언|타미힐피거|지오다노|유니클로|스콰즈|엘케이트/i;
+const AUTO_ACCESSORY_RE = /스마트키|차키|자동차|차량|키케이스|키\s*케이스|키지갑|키\s*지갑|대시보드|핸들/i;
+const FASHION_FORM_RE =
+  /소가죽|천연가죽|인조가죽|가죽|레더|폭스퍼|폭스\s*퍼|퍼\s*키링|밍크|진주|리본\s*키링|쁘띠|스카프/i;
+const INFANT_TOY_RE =
+  /티니핑|하츄핑|뽀로로|핑크퐁|아기상어|콩순이|위시캣|엉덩이탐정|꼬마버스|타요|터닝메카드|헬로카봇|또봇|옥토넛|미니특공대|브레드이발소|슈퍼윙스|누리토이즈|매직캐슬|손가락인형|손인형|애착인형|퍼피구조대|포우패트롤|paw\s*patrol|로블록스|rob[l]?ox/i;
+function isPetBaitNoise(title) {
+  const t = String(title || "");
+  if (!t || !NOISE_CHAR_RE.test(t)) return false;
+  if (COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t)) return false;
+  if (PET_STRONG_RE.test(t)) return true;
+  return PET_WEAK_RE.test(t) && (PET_SUPPLY_RE.test(t) || KEYRING_WORD_RE.test(t));
+}
+function isFashionCharmNoise(title) {
+  const t = String(title || "");
+  if (!t || !KEYRING_WORD_RE.test(t)) return false;
+  if (NOISE_CHAR_RE.test(t) || COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t)) return false;
+  if (FASHION_CHARM_BRAND_RE.test(t)) return true;
+  if (AUTO_ACCESSORY_RE.test(t)) return true;
+  return FASHION_FORM_RE.test(t);
+}
+function isInfantToyNoise(title) {
+  const t = String(title || "");
+  if (!t || !INFANT_TOY_RE.test(t)) return false;
+  return !(NOISE_CHAR_RE.test(t) || COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t));
+}
+// ④ 캐릭터 이름만 붙은 매트·러그 같은 생활잡화(가나디 발매트·현관매트).
+const CHAR_HOME_NOISE_RE = /발매트|현관매트|화장실매트|주방매트|욕실매트|러그|카페트|발판|욕실화/i;
+function isCharHomeNoise(title) {
+  const t = String(title || "");
+  if (!t || !NOISE_CHAR_RE.test(t) || !CHAR_HOME_NOISE_RE.test(t)) return false;
+  return !(COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t));
+}
+function isKidultNoiseTitle(title) {
+  return isPetBaitNoise(title) || isFashionCharmNoise(title) || isInfantToyNoise(title) || isCharHomeNoise(title);
+}
+
 // 전문몰 결과를 기존 fromFigureFarm()과 같은 카드 형태로 정규화합니다.
 function mallItem(o) {
   const price = o.price;
@@ -781,6 +836,8 @@ export default async function handler(req, res) {
     // 품절 상품(제목·배지 표기)과 동음이의어 잡화(골프채·여성 의류)는 에누리·전문몰 구분 없이 버립니다.
     if (SOLD_OUT_TITLE_RE.test(String(x.title || ""))) continue;
     if (homonymBlocked(q, x.title)) continue;
+    // 캐릭터 낚시(반려동물 스팸)·명품/패션 백참·유아 완구는 탭과 무관하게 응답에서 뺀다.
+    if (isKidultNoiseTitle(x.title)) continue;
     if (/품절|sold[\s_-]*out/i.test(String(x.tag || "")) || (x.badges || []).some((b) => /품절|sold[\s_-]*out/i.test(String(b)))) continue;
     if (cat === "book") {
       // 만화책 탭: 일반 도서·피규어가 섞이지 않게 만화·코믹스 신호가 있는 상품만 남깁니다.

@@ -4558,17 +4558,21 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root[data-mode="female"] .chips .chip.chip-fem { display: inline-flex; }
   :root[data-mode="female"] .chips .chip[data-cat="tv"],
   :root[data-mode="female"] .chips .chip[data-cat="doll"] { display: none; }
+  /* 최저가 → 피규어/인형 → 가챠 → 카드 → 레고 → 데스크테리어 → 게임 → 컴퓨터 → 태블릿 → 만화책
+     (카드가 레고 바로 앞에 옵니다 — 2026-12-08 사용자 지시) */
   :root[data-mode="female"] .chips .chip[data-cat="hot"] { order: 0; }
-  :root[data-mode="female"] .chips .chip[data-cat="gacha"] { order: 2; }
   :root[data-mode="female"] .chips .chip[data-cat="figure"] { order: 1; }
-  :root[data-mode="female"] .chips .chip[data-cat="doll"] { order: 3; }
-  :root[data-mode="female"] .chips .chip[data-cat="decor"] { order: 4; }
-  :root[data-mode="female"] .chips .chip[data-cat="lego"] { order: 5; }
-  :root[data-mode="female"] .chips .chip[data-cat="game"] { order: 6; }
-  :root[data-mode="female"] .chips .chip[data-cat="pc"] { order: 7; }
-  :root[data-mode="female"] .chips .chip[data-cat="tablet"] { order: 8; }
-  :root[data-mode="female"] .chips .chip[data-cat="card"] { order: 9; }
+  :root[data-mode="female"] .chips .chip[data-cat="gacha"] { order: 2; }
+  :root[data-mode="female"] .chips .chip[data-cat="card"] { order: 3; }
+  :root[data-mode="female"] .chips .chip[data-cat="lego"] { order: 4; }
+  :root[data-mode="female"] .chips .chip[data-cat="doll"] { order: 5; }
+  :root[data-mode="female"] .chips .chip[data-cat="decor"] { order: 6; }
+  :root[data-mode="female"] .chips .chip[data-cat="game"] { order: 7; }
+  :root[data-mode="female"] .chips .chip[data-cat="pc"] { order: 8; }
+  :root[data-mode="female"] .chips .chip[data-cat="tablet"] { order: 9; }
   :root[data-mode="female"] .chips .chip[data-cat="book"] { order: 10; }
+  /* 사진이 없거나 끝까지 로딩되지 않은 상품 카드는 화면에서 감춥니다(빈 아이콘 카드 금지). */
+  .prod-card.kd-noimg-card { display: none !important; }
 
   /* ── 여성 키덜트 모드(Beta) ────────────────────────────────── */
   /* 하트 버튼 대신 [남성 | 여성] 두 칸짜리 슬라이드 토글 — 탭으로도 드래그로도 넘어갑니다. */
@@ -5372,13 +5376,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <button class="chip chip-fem" data-cat="gacha">가챠</button>
         <button class="chip chip-fem" data-cat="doll">인형</button>
         <button class="chip" data-cat="lego">레고</button>
-        <button class="chip" data-cat="pc">컴퓨터</button>
         <button class="chip" data-cat="figure">피규어</button>
+        <button class="chip" data-cat="card">카드</button>
+        <button class="chip" data-cat="pc">컴퓨터</button>
         <button class="chip" data-cat="tablet">태블릿</button>
         <button class="chip" data-cat="decor">데스크테리어</button>
         <button class="chip" data-cat="tv">TV</button>
         <button class="chip" data-cat="game">게임</button>
-        <button class="chip" data-cat="card">카드</button>
         <button class="chip" data-cat="book">만화책</button>
       </div>
       <div class="chips-fade" aria-hidden="true"></div>
@@ -5933,102 +5937,6 @@ const ITEMS = [
     malls: [{ name: "컬렉티킷", price: 50000, url: "https://search.shopping.naver.com/search/all?query=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }, { name: "11번가", price: 54150, url: "https://search.11st.co.kr/Search.tmall?kwd=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }, { name: "쿠팡", price: 55380, url: "https://www.coupang.com/np/search?q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84&lptag=AF9289787" }, { name: "롯데ON", price: 56160, url: "https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84" }],
     url: "https://www.coupang.com/np/search?q=RG%20%EC%82%AC%EC%9E%90%EB%B9%84&lptag=AF9289787"
   },
-  {
-    id: "card-pkm-terastal", cat: "card", sub: "포켓몬", catLabel: "카드 · 포켓몬", code: "SV8a", tag: "하이클래스팩",
-    title: "포켓몬 TCG 스칼렛&바이올렛 하이클래스팩 테라스탈 페스타 ex 박스 (한글판)",
-    release: "2025.01", summary: "10팩 · 한글판 · 미개봉 박스",
-    specs: [["발매", "2025년 1월 (한글판)"], ["구성", "부스터 10팩 / 박스"], ["언어", "한글판 정품"], ["특징", "리자몽 ex SAR 수록"]],
-    now: 63000, orig: 68000, low: 58000, high: 67000, avg: 63500,
-    hot: true,
-    history: [67000, 66200, 65400, 64700, 64000, 63400, 63000],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "KREAM", price: 63000, url: "https://kream.co.kr/products/430328" }, { name: "번개장터", price: 61800, url: "https://m.bunjang.co.kr/search/products?q=테라스탈페스타" }, { name: "네이버", price: 64200, url: "https://search.shopping.naver.com/search/all?query=포켓몬카드테라스탈페스타" }, { name: "쿠팡", price: 65900, url: "https://www.coupang.com/np/search?q=포켓몬카드테라스탈페스타&lptag=AF9289787" }],
-    url: "https://kream.co.kr/products/430328"
-  },
-  {
-    id: "card-pkm-obsidian", cat: "card", sub: "포켓몬", catLabel: "카드 · 포켓몬", code: "SV3", tag: "인기 확장팩",
-    title: "포켓몬 TCG 스칼렛&바이올렛 흑염의 지배자 부스터 박스 (한글판)",
-    release: "2023.08", summary: "30팩 · 한글판 · 미개봉",
-    specs: [["발매", "2023년 8월 (한글판)"], ["구성", "부스터 30팩 / 박스"], ["언어", "한글판 정품"], ["특징", "리자몽 ex 수록 세트"]],
-    now: 47500, orig: 52000, low: 45000, high: 51000, avg: 48200,
-    hot: false,
-    history: [52000, 50800, 49800, 48900, 48100, 47800, 47500],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "번개장터", price: 46900, url: "https://m.bunjang.co.kr/search/products?q=흑염의지배자" }, { name: "네이버", price: 47500, url: "https://search.shopping.naver.com/search/all?query=포켓몬흑염의지배자박스" }, { name: "쿠팡", price: 49800, url: "https://www.coupang.com/np/search?q=포켓몬흑염의지배자&lptag=AF9289787" }, { name: "11번가", price: 51000, url: "https://search.11st.co.kr/Search.tmall?kwd=포켓몬흑염의지배자" }],
-    url: "https://search.shopping.naver.com/search/all?query=포켓몬흑염의지배자박스"
-  },
-  {
-    id: "card-ygo-qcac", cat: "card", sub: "유희왕", catLabel: "카드 · 유희왕", code: "QCAC", tag: "고수요",
-    title: "유희왕 OCG QUARTER CENTURY CHRONICLE side:UNITY 부스터 박스",
-    release: "2024.02", summary: "15팩 · OCG · 미개봉",
-    specs: [["발매", "2024년 (OCG)"], ["구성", "부스터 15팩 / 박스"], ["언어", "일본판 OCG"], ["특징", "25주년 기념 하이레어 수록"]],
-    now: 44000, orig: 48000, low: 41500, high: 47000, avg: 44800,
-    hot: true,
-    history: [48000, 47000, 46100, 45300, 44700, 44300, 44000],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "네이버", price: 44000, url: "https://search.shopping.naver.com/search/all?query=유희왕QCAC부스터박스" }, { name: "번개장터", price: 42800, url: "https://m.bunjang.co.kr/search/products?q=유희왕QCAC" }, { name: "쿠팡", price: 45500, url: "https://www.coupang.com/np/search?q=유희왕QCAC&lptag=AF9289787" }, { name: "11번가", price: 47000, url: "https://search.11st.co.kr/Search.tmall?kwd=유희왕QCAC" }],
-    url: "https://search.shopping.naver.com/search/all?query=유희왕QCAC부스터박스"
-  },
-  {
-    id: "card-ygo-sd", cat: "card", sub: "유희왕", catLabel: "카드 · 유희왕", code: "SD", tag: "입문 덱",
-    title: "유희왕 OCG 스트럭처덱 푸른 눈의 백룡 (한글판)",
-    release: "2024.09", summary: "스트럭처덱 1개 · 한글판",
-    specs: [["발매", "2024년 (한글판)"], ["구성", "스트럭처덱 1개 (40장+)"], ["언어", "한글판 정품"], ["특징", "초보 입문용 완성 덱"]],
-    now: 14900, orig: 16500, low: 14200, high: 16000, avg: 15200,
-    hot: false,
-    history: [16500, 16100, 15700, 15400, 15100, 15000, 14900],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "네이버", price: 14900, url: "https://search.shopping.naver.com/search/all?query=유희왕스트럭처덱푸른눈의백룡" }, { name: "쿠팡", price: 15600, url: "https://www.coupang.com/np/search?q=유희왕스트럭처덱&lptag=AF9289787" }, { name: "11번가", price: 16000, url: "https://search.11st.co.kr/Search.tmall?kwd=유희왕스트럭처덱" }],
-    url: "https://search.shopping.naver.com/search/all?query=유희왕스트럭처덱푸른눈의백룡"
-  },
-  {
-    id: "card-op-07", cat: "card", sub: "원피스", catLabel: "카드 · 원피스", code: "OPK-07", tag: "한글판 박스",
-    title: "원피스 카드게임 OPK-07 부스터 박스 (한글판)",
-    release: "2024.09", summary: "24팩 · 한글판 · 미개봉",
-    specs: [["발매", "2024년 (한글판)"], ["구성", "부스터 24팩 / 박스"], ["언어", "한글판 정품"], ["특징", "500년 후의 미래"]],
-    now: 118000, orig: 132000, low: 112000, high: 129000, avg: 120500,
-    hot: true,
-    history: [132000, 129000, 126000, 123500, 121000, 119500, 118000],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "KREAM", price: 118000, url: "https://kream.co.kr/search?keyword=원피스카드OPK-07" }, { name: "번개장터", price: 116000, url: "https://m.bunjang.co.kr/search/products?q=원피스카드OPK07" }, { name: "네이버", price: 121000, url: "https://search.shopping.naver.com/search/all?query=원피스카드OPK-07박스" }, { name: "쿠팡", price: 129000, url: "https://www.coupang.com/np/search?q=원피스카드부스터박스&lptag=AF9289787" }],
-    url: "https://kream.co.kr/search?keyword=원피스카드OPK-07"
-  },
-  {
-    id: "card-op-03", cat: "card", sub: "원피스", catLabel: "카드 · 원피스", code: "OPK-03", tag: "가격 상승",
-    title: "원피스 카드게임 OPK-03 강대한 적 부스터 박스 (한글판)",
-    release: "2023.02", summary: "24팩 · 한글판 · 미개봉",
-    specs: [["발매", "2023년 (한글판)"], ["구성", "부스터 24팩 / 박스"], ["언어", "한글판 정품"], ["특징", "절판 이후 시세 상승"]],
-    now: 68000, orig: 75000, low: 64000, high: 73000, avg: 69500,
-    hot: false,
-    history: [62000, 63500, 64900, 66200, 67100, 67600, 68000],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "번개장터", price: 68000, url: "https://m.bunjang.co.kr/search/products?q=원피스OPK03" }, { name: "네이버", price: 69500, url: "https://search.shopping.naver.com/search/all?query=원피스카드OPK-03" }, { name: "KREAM", price: 70000, url: "https://kream.co.kr/search?keyword=원피스카드OPK-03" }, { name: "쿠팡", price: 73000, url: "https://www.coupang.com/np/search?q=원피스카드강대한적&lptag=AF9289787" }],
-    url: "https://m.bunjang.co.kr/search/products?q=원피스OPK03"
-  },
-  {
-    id: "card-sports-nba", cat: "card", sub: "스포츠카드", catLabel: "카드 · 스포츠", code: "PANINI", tag: "NBA",
-    title: "파니니 NBA 2025-26 프리즘 블래스터 박스",
-    release: "2025.11", summary: "블래스터 1박스 · NBA · 영문판",
-    specs: [["발매", "2025-26 시즌"], ["구성", "블래스터 박스 (6팩)"], ["언어", "영문판 (해외)"], ["특징", "파니니 프리즘 시리즈"]],
-    now: 46900, orig: 55000, low: 44000, high: 53000, avg: 48200,
-    hot: true,
-    history: [55000, 52500, 50600, 49100, 48000, 47300, 46900],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "네이버", price: 46900, url: "https://search.shopping.naver.com/search/all?query=파니니NBA프리즘블래스터" }, { name: "쿠팡", price: 48900, url: "https://www.coupang.com/np/search?q=파니니NBA카드&lptag=AF9289787" }, { name: "11번가", price: 52000, url: "https://search.11st.co.kr/Search.tmall?kwd=파니니NBA" }, { name: "번개장터", price: 53000, url: "https://m.bunjang.co.kr/search/products?q=파니니NBA" }],
-    url: "https://search.shopping.naver.com/search/all?query=파니니NBA프리즘블래스터"
-  },
-  {
-    id: "card-sports-topps", cat: "card", sub: "스포츠카드", catLabel: "카드 · 스포츠", code: "TOPPS", tag: "MLB",
-    title: "탑스 2025 MLB 시리즈 1 블래스터 박스",
-    release: "2025.02", summary: "블래스터 1박스 · MLB · 영문판",
-    specs: [["발매", "2025년"], ["구성", "블래스터 박스 (7팩)"], ["언어", "영문판 (해외)"], ["특징", "탑스 시리즈 1 기본 세트"]],
-    now: 38500, orig: 44000, low: 36500, high: 42000, avg: 39500,
-    hot: false,
-    history: [44000, 42500, 41200, 40100, 39300, 38800, 38500],
-    thumbUrl: "",  // 가짜 AI 박스 이미지 제거 — 실사 크롤링 전까지 카테고리 아이콘으로 표시
-    malls: [{ name: "네이버", price: 38500, url: "https://search.shopping.naver.com/search/all?query=탑스2025MLB시리즈1" }, { name: "쿠팡", price: 39900, url: "https://www.coupang.com/np/search?q=탑스MLB카드&lptag=AF9289787" }, { name: "11번가", price: 42000, url: "https://search.11st.co.kr/Search.tmall?kwd=탑스MLB" }],
-    url: "https://search.shopping.naver.com/search/all?query=탑스2025MLB시리즈1"
-  }
 ];
 
 let activeCat = "hot";
@@ -6253,6 +6161,56 @@ const FEM_BULK_RE = /(?:^|[^0-9])\d{2,}\s*(?:EA|ea|개입|입|매|장|팩|봉|�
 const FEM_HOME_NOISE_RE = /닌텐도\s*스위치|스위치\s*2\s*에디션|게임\s*타이틀|플레이스테이션|\bps5\b|엑스박스|xbox|\bTCG\b|트레이딩\s*카드|부스터\s*(?:박스|팩)|스칼렛|바이올렛|카드\s*(?:팩|박스)/i;
 // 캐릭터 브랜드라도 '세트'만 있고 굿즈 형태가 전혀 없으면 생활용품(휴지 등)으로 봅니다.
 const FEM_GOODS_KEEP_RE = /인형|피규어|키링|키홀더|마스코트|봉제|가챠|쿠지|레고|블록|파우치|무드등|케이스|텀블러|접시|가방|스티커|아크릴/i;
+// ── 캐릭터 탭 낚시·패션 잡화 노이즈 (2026-12-08 사용자 지시) ─────────────
+// ① '가나디'처럼 캐릭터명에 반려동물·견종 단어만 끼워 넣어 검색에 걸리게 만든 비브랜드 스팸
+//    (현관매트·화장실매트·말티즈 쿠션·닥스훈트 가죽 차키링 등).
+//    정식 브랜드·콜라보(스파오·모란카노·롯데제과·보다나·로이체·나안아·듀아아)는 반려동물 단어가 붙어도 그대로 둡니다.
+const NOISE_CHAR_RE = /가나디|ganadi|치이카와|ちいかわ|산리오|시나모롤|쿠로미|마이멜로디|포차코|헬로키티|젤리캣|라부부|크라이베이비|몬치치|실바니안|미피|리락쿠마|먼작귀|하치와레|한교동|디즈니|포켓몬|피카츄|키즈키즈/i;
+const PET_STRONG_RE = /댕댕이|댕댕|멍뭉이|반려동물|반려견|반려묘|애견|냥이|말티즈|닥스훈트|포메라니안|푸들|시바견|웰시코기|바둑이|치와와|비숑|스피츠|진돗개|시츄|요크셔테리어|골든리트리버|래브라도|푸피|puppy|doggy/i;
+const PET_WEAK_RE = /강아지|고양이|펫샵|애완견|애완동물|\bpets?\b/i;
+const PET_SUPPLY_RE = /매트|방석|계단|하우스|하네스|목줄|리드줄|배변|패드|사료|간식|츄르|캣타워|스크래처|이동장|켄넬|노즈워크|산책|미끄럼방지|쿠션|베개|바디필로우|플러시|자동차|차량|대시보드|내비게이션/i;
+const COLLAB_BRAND_RE = /스파오|SPPG|SPRLG|SPFZ|모란카노|롯데제과|보다나|로이체|나안아|듀아아/i;
+// 정식 라이선스 제품 신호(제조사·캐릭터 브랜드) — 반려동물 단어·유아 완구 단어가 섞여도 정품 굿즈라면 그대로 둡니다.
+const LICENSE_BRAND_RE = /산리오|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|한교동|키즈키즈|산엑스|세키구치|반다이|타카라토미|굿스마일|반프레스토|팝마트|디즈니|disney|미키|미니마우스|픽사|토이스토리|포켓몬|피카츄|치이카와|먼작귀|하치와레|젤리캣|미피|리락쿠마|몬치치|라부부|크라이베이비|실바니안/i;
+const KEYRING_WORD_RE = /키링|키홀더|키\s*홀더|키체인|백참|가방고리|가방\s*고리|열쇠고리|열쇠\s*고리|키지갑|키\s*지갑|키케이스|키\s*케이스/i;
+function isPetBaitNoise(title) {
+  const t = String(title || "");
+  if (!t || !NOISE_CHAR_RE.test(t)) return false;
+  if (COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t)) return false;
+  if (PET_STRONG_RE.test(t)) return true;
+  return PET_WEAK_RE.test(t) && (PET_SUPPLY_RE.test(t) || KEYRING_WORD_RE.test(t));
+}
+// ② 명품·패션 키링/백참, 자동차 스마트키 케이스처럼 키덜트 캐릭터와 무관한 잡화.
+//    캐릭터·정식 콜라보 키링은 브랜드 단어가 섞여도 그대로 둡니다.
+const FASHION_CHARM_BRAND_RE = /루이비통|프라다|버버리|구찌|보테가베네타|샤넬|에르메스|미우미우|셀린느|디올|발망|헤지스|폴스미스|생로랑|니나스파리|라일리|코치|마이클코어스|몽블랑|페라가모|발렌시아가|지방시|톰브라운|막스마라|에트로|베르사체|네파|아디다스|나이키|노스페이스|컨버스|뉴발란스|디스커버리|챔피언|타미힐피거|지오다노|유니클로|스콰즈|엘케이트/i;
+const AUTO_ACCESSORY_RE = /스마트키|차키|자동차|차량|키케이스|키\s*케이스|키지갑|키\s*지갑|대시보드|핸들/i;
+const FASHION_FORM_RE = /소가죽|천연가죽|인조가죽|가죽|레더|폭스퍼|폭스\s*퍼|퍼\s*키링|밍크|진주|리본\s*키링|쁘띠|스카프/i;
+function isFashionCharmNoise(title) {
+  const t = String(title || "");
+  if (!t || !KEYRING_WORD_RE.test(t)) return false;
+  if (NOISE_CHAR_RE.test(t) || COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t)) return false;
+  if (FASHION_CHARM_BRAND_RE.test(t)) return true;
+  if (AUTO_ACCESSORY_RE.test(t)) return true;
+  return FASHION_FORM_RE.test(t);
+}
+// ③ 유아·아동 완구와 애착인형 (뽀로로·콩순이·티니핑·핑크퐁·위시캣·손인형 등).
+//    젤리캣·미피처럼 키덜트가 실제로 사는 캐릭터 브랜드는 '애착인형'이라는 단어가 있어도 남깁니다.
+const INFANT_TOY_RE = /티니핑|하츄핑|뽀로로|핑크퐁|아기상어|콩순이|위시캣|엉덩이탐정|꼬마버스|타요|터닝메카드|헬로카봇|또봇|옥토넛|미니특공대|브레드이발소|슈퍼윙스|누리토이즈|매직캐슬|손가락인형|손인형|애착인형|퍼피구조대|포우패트롤|paw\s*patrol|로블록스|rob[l]?ox/i;
+function isInfantToyNoise(title) {
+  const t = String(title || "");
+  if (!t || !INFANT_TOY_RE.test(t)) return false;
+  return !(NOISE_CHAR_RE.test(t) || COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t));
+}
+// ④ 캐릭터 이름만 붙은 매트·러그 같은 생활잡화(가나디 발매트·현관매트).
+const CHAR_HOME_NOISE_RE = /발매트|현관매트|화장실매트|주방매트|욕실매트|러그|카페트|발판|욕실화/i;
+function isCharHomeNoise(title) {
+  const t = String(title || "");
+  if (!t || !NOISE_CHAR_RE.test(t) || !CHAR_HOME_NOISE_RE.test(t)) return false;
+  return !(COLLAB_BRAND_RE.test(t) || LICENSE_BRAND_RE.test(t));
+}
+function isKidultNoiseTitle(title) {
+  return isPetBaitNoise(title) || isFashionCharmNoise(title) || isInfantToyNoise(title) || isCharHomeNoise(title);
+}
 // 화장품·뷰티는 키덜트 상품이 아니므로 광고·상품 목록 어디에도 넣지 않습니다.
 const COSMETIC_NOISE_RE = /핸드크림|립밤|립스틱|립글로스|립\s*케어|바디워시|바디로션|로션|샴푸|컨디셔너|선크림|선스프레이|선케어|클렌징|화장품|마스크팩|에센스|세럼|토너|향수|퍼퓸|핸드워시|비누|치약|네일|매니큐어|아이섀도|파운데이션|쿠션\s*팩트|미스트|보습크림|수분크림|아이크림|앰플|클렌저|바디크림|헤어\s*에센스|트리트먼트|멀티\s*컬러\s*파우더|파우더|팩트|블러셔|컨실러|아이브로우|아이라이너/i;
 // 여성 모드 광고는 여성 굿즈(캐릭터 인형·가챠·쿠지·키링 등)만 노출합니다.
@@ -6269,6 +6227,8 @@ const FEM_LEGO_KEEP_RE = /보태니컬|botanical|플라워|꽃|장미|난초|분
 function femNoiseTitle(title, cat) {
   const t = String(title || "");
   if (!t) return false;
+  // 캐릭터 낚시(반려동물·견종 스팸) · 명품/패션 백참 · 유아 완구는 어느 탭에서도 뺀다.
+  if (isKidultNoiseTitle(t)) return true;
   // 게이밍 주변기기(G PRO·래피드트리거)는 '컴퓨터' 탭에서만 보입니다.
   if (cat !== "pc" && /(?:^|\s)G\s*PRO|래피드\s*트리거|게이밍\s*(?:키보드|마우스|헤드셋)/i.test(t)) return true;
   if (cat !== "pc" && FEM_HW_NOISE_RE.test(t) && !(FEM_KEY_RE.test(t) || /파스텔|감성|무드|큐트|러블리/i.test(t))) return true;
@@ -6449,8 +6409,8 @@ const FEMALE_SUB_QUERY = {
   "figure|크라이베이비": ["크라이베이비", "크라이베이비 인형", "CRYBABY", "크라이베이비 피규어"],
   "figure|몬치치": ["몬치치"],
   "figure|미피": ["미피"],
-  "figure|봉제인형": ["봉제인형", "애니 인형"],
-  "figure|키링": ["키링", "백참"],
+  "figure|봉제인형": ["치이카와 봉제인형", "산리오 봉제인형", "젤리캣 인형", "몬치치 인형", "미피 봉제인형", "리락쿠마 봉제인형", "가나디 인형", "디즈니 봉제인형"],
+  "figure|키링": ["치이카와 키링", "산리오 인형 키링", "라부부 키링", "몬치치 키링", "가나디 키링", "미피 키링", "크라이베이비 키링", "리락쿠마 키링"],
   "card|포켓몬": ["포켓몬 카드", "포켓몬 카드 151", "포켓몬 TCG", "포켓몬 카드 박스"],
   "card|산리오": ["산리오 카드", "시나모롤 카드"],
   "card|치이카와": ["치이카와 카드"],
@@ -6668,11 +6628,8 @@ function kdImgFail(img) {
     if (box) box.classList.add("noimg");
     img.remove();
     if (pid) markNoImg(pid);
-    const list = card && card.parentElement;
-    if (card && list && list.id === "list") {
-      const idx = [...list.children].indexOf(card);
-      if (idx >= 0 && idx < (FEMALE_MODE ? 20 : 6)) list.appendChild(card);
-    }
+    // 사진이 끝까지 안 뜨는 상품은 빈 아이콘 카드로 남기지 않고 목록에서 감춥니다(2026-12-08).
+    if (card) card.classList.add("kd-noimg-card");
   } catch (e) {}
 }
 
@@ -7452,6 +7409,8 @@ function isJunkAccessory(it, opts) {
   if (!title.trim() || now <= 0) return true;
   // 옷·수영복·패션 잡화는 카드·피규어·만화책 어느 탭에도 넣지 않습니다(원피스/막스마라/아레나 수영복 오탐).
   if (isApparelNoise(title)) return true;
+  // 캐릭터 낚시·패션 잡화·유아 완구 노이즈 (2026-12-08).
+  if (isKidultNoiseTitle(title)) return true;
   // 화장품·뷰티(핸드크림·샴푸·파우더 등)는 키덜트 상품이 아니므로 어느 탭에도 넣지 않습니다.
   if (COSMETIC_NOISE_RE.test(title)) return true;
   // 골프채·조이드 동음이의어 오탐(미즈노 아이언·T-ZOID 드라이버 등)은 어느 탭에도 넣지 않습니다.
@@ -11568,6 +11527,8 @@ function render() {
   const searchAll = !!q && (activeCat === "all" || activeCat === "hot");
   filtered = pool.filter(it => {
     if (!it || !it.id) return false;
+    // 사진이 없거나 몰이 준 'No image' 빈 그림인 상품은 목록에 띄우지 않습니다(2026-12-08 사용자 지시).
+    if (!isFavView && !hasRealImage(it)) return false;
     const now = Number(it.now) || 0;
     if (activeCat === "fav" && !isFaved(it.id)) return false;
   const matchCat = searchAll ||
@@ -11598,6 +11559,7 @@ function render() {
     const qRaw = (document.getElementById("q").value || "").trim().toLowerCase();
     const liveList = LIVE_ITEMS.filter(it => {
       if (isJunkAccessory(it, { free: !!qRaw })) return false;
+      if (!hasRealImage(it)) return false; // 사진 없는 실시간 상품은 카드로 그리지 않습니다.
       if (!qRaw && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (!qRaw && activeCat === "book" && !isBookItem(it)) return false;
       if (!qRaw && activeCat === "figure" && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
@@ -13749,7 +13711,7 @@ const SUB_QUERY = {
     포켓몬: ["포켓몬 카드"],
     유희왕: ["유희왕 카드"],
     원피스: ["원피스 카드게임", "원피스 TCG 부스터"],
-    스포츠카드: ["파니니 카드"],
+    스포츠카드: ["파니니 NBA", "탑스 MLB", "파니니 프리즘", "스포츠카드"],
     "슬리브·용품": ["카드 슬리브", "포카 슬리브", "탑로더", "드래곤쉴드", "덱케이스", "카드 프로텍터"]
   }
 };
