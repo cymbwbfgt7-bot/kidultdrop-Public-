@@ -19998,30 +19998,45 @@ window.openLegalModal = function(kind) {
       cat: x.cat || ""
     };
   }
-  function bestMatch(items, name) {
-    var best = null, bestS = 0;
+  // 고른 카테고리·한 줄 소개의 맥락은 '같은 이름이 여러 개일 때' 줄을 세우는 데만 씁니다.
+  function bestMatch(items, name, ctx) {
+    var best = null, bestKey = -1;
+    var ctxCats = (ctx && ctx.cats) || [];
+    var ctxText = String((ctx && ctx.text) || "");
     (items || []).forEach(function (x) {
       if (!x || !x.title) return;
       if (tagNoisy(x.title, name)) return;
       var s = matchScore(x.title, name);
-      if (s > bestS) { bestS = s; best = x; }
+      if (s < 3) return;                       // 이름 자체가 안 맞으면 맥락과 상관없이 버립니다.
+      var bonus = 0;
+      if (x.cat && ctxCats.indexOf(x.cat) >= 0) bonus += 2;
+      var label = x.cat ? (GAL_CAT_LABEL[x.cat] || "") : "";
+      if (label && ctxText.indexOf(label) >= 0) bonus += 1;
+      var key = s * 10 + bonus;
+      if (key > bestKey) { bestKey = key; best = x; }
     });
-    return bestS >= 3 ? normItem(best) : null;   // 확실하지 않으면 붙이지 않습니다.
+    return best ? normItem(best) : null;       // 확실하지 않으면 붙이지 않습니다.
   }
   function splitNames(v) {
     return String(v || "").split(/[,，\n]+/).map(function (s) { return s.trim(); })
       .filter(function (s) { return s.length >= 2; }).slice(0, 5);
   }
-  function matchOne(name) {
+  function matchCtx() {
+    return {
+      cats: (KDG.catSel || []).slice(),
+      text: String(($("kgwComment") && $("kgwComment").value) || "")
+    };
+  }
+  function matchOne(name, ctx) {
     var cached = (KDG.lastQ && KDG.lastQ === name && KDG.results) ? KDG.results : null;
-    if (cached && cached.length) return Promise.resolve(bestMatch(cached, name));
+    if (cached && cached.length) return Promise.resolve(bestMatch(cached, name, ctx));
     return fetch("/api/search?q=" + encodeURIComponent(String(name).slice(0, 60)), { headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         var items = (d && Array.isArray(d.items) ? d.items : []).filter(function (x) {
           return x && x.id && Number(x.now) > 0 && /^https:\/\//i.test(String(x.thumbUrl || ""));
         });
-        return bestMatch(items, name);
+        return bestMatch(items, name, ctx);
       })
       .catch(function () { return null; });
   }
@@ -20029,7 +20044,8 @@ window.openLegalModal = function(kind) {
   function matchAll(text) {
     var names = splitNames(text);
     if (!names.length) return Promise.resolve({ added: 0, missed: [], full: false });
-    return Promise.all(names.map(matchOne)).then(function (list) {
+    var ctx = matchCtx();
+    return Promise.all(names.map(function (n) { return matchOne(n, ctx); })).then(function (list) {
       var added = 0, missed = [], full = false;
       list.forEach(function (it, i) {
         if (!it) { missed.push(names[i]); return; }
