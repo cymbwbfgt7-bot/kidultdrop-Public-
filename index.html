@@ -19987,6 +19987,17 @@ window.openLegalModal = function(kind) {
     if (hit < toks.length) return 0;
     return 3;
   }
+  // 검색 결과와 미리 받아 둔 목록의 모양이 달라서 하나로 맞춥니다.
+  function normItem(x) {
+    if (!x) return null;
+    return {
+      id: x.id,
+      title: x.title,
+      now: Number(x.now != null ? x.now : x.price) || 0,
+      thumbUrl: x.thumbUrl || x.thumb || "",
+      cat: x.cat || ""
+    };
+  }
   function bestMatch(items, name) {
     var best = null, bestS = 0;
     (items || []).forEach(function (x) {
@@ -19995,7 +20006,7 @@ window.openLegalModal = function(kind) {
       var s = matchScore(x.title, name);
       if (s > bestS) { bestS = s; best = x; }
     });
-    return bestS >= 3 ? best : null;   // 확실하지 않으면 붙이지 않습니다.
+    return bestS >= 3 ? normItem(best) : null;   // 확실하지 않으면 붙이지 않습니다.
   }
   function splitNames(v) {
     return String(v || "").split(/[,，\n]+/).map(function (s) { return s.trim(); })
