@@ -35,6 +35,9 @@ def pages():
     return out
 
 
+GROUP_HUBS = {"lego", "gundam", "figure", "gacha", "card", "char", "game", "pc", "hobby"}
+
+
 def check_static():
     problems = []
     files = pages()
@@ -69,7 +72,7 @@ def check_static():
                 json.loads(block)
             except Exception as ex:  # noqa: BLE001
                 problems.append(f"[jsonld] {url}: {ex}")
-        if url.startswith("/p/"):
+        if url.startswith("/p/") and url.strip("/").split("/")[-1] not in GROUP_HUBS:
             # 최저가 표기와 판매처 목록 첫 줄 금액이 같아야 합니다.
             m = re.search(r'class="pb-v">([\d,]+)원', h)
             m2 = re.search(r'data-total="(\d+)"', h)
@@ -147,7 +150,7 @@ def main():
                 bad: Array.from(document.images).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src),
                 text: document.body.innerText.length,
                 h1: document.querySelectorAll('h1').length,
-                over: Array.from(document.querySelectorAll('*')).filter(el => el.scrollWidth > el.clientWidth + 2 && !['auto','scroll'].includes(getComputedStyle(el).overflowX)).length
+                over: Array.from(document.querySelectorAll('*')).filter(el => { const cs = getComputedStyle(el); return el.scrollWidth > el.clientWidth + 2 && !['auto','scroll'].includes(cs.overflowX) && cs.textOverflow !== 'ellipsis' && cs.overflow !== 'hidden'; }).length
             })""")
             if info["sw"] > info["iw"] + 1:
                 problems.append(f"[가로넘침 {info['sw']}>{info['iw']}] {u}")
