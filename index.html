@@ -6926,7 +6926,9 @@ function isBagaziCard(it) {
   if (KD_CARD_ACC_RE.test(t)) return false;   // 슬리브·탑로더·플레이매트는 카드 박스가 아님
   const now = Number(it.now) || 0, orig = Number(it.orig) || 0;
   const ov = KD_OVERSEAS_RE.test(t);
+  const packOnly = /낱팩|1\s*팩|한\s*팩|single\s*pack|\bpack\b/i.test(t) && !/박스|box/i.test(t);
   if (ov && now >= 60000) return true;                              // 해외 업자 카드 박스는 6만 원대부터 바가지
+  if (ov && packOnly && now >= 15000) return true;                  // 해외 낱팩이 1만 5천 원을 넘으면 바가지
   if (ov && orig > now * 1.5 && orig - now >= 30000) return true;   // 정가를 부풀린 거짓 할인
   if (now >= 180000) return true;                                   // 18만 원을 넘는 카드 박스는 업자 뻥튀기
   return false;
