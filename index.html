@@ -14286,6 +14286,7 @@ document.getElementById("subchips").addEventListener("click", e => {
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: "전체", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   renderSubchips();
   render();
+  try { if (window.kdRefreshTopDrop) window.kdRefreshTopDrop(); } catch (eDrop) {}
   triggerCatLive();
 });
 
@@ -14299,6 +14300,7 @@ document.getElementById("subsubchips").addEventListener("click", e => {
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: String(activeSub3 || ""), mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   render();
+  try { if (window.kdRefreshTopDrop) window.kdRefreshTopDrop(); } catch (eDrop3) {}
   triggerCatLive();
 });
 
@@ -20805,9 +20807,19 @@ window.openLegalModal = function(kind) {
     if (_catDropCache.key === cacheKey && _catDropCache.n === n && (Date.now() - _catDropCache.at) < 10000) return _catDropCache.list;
     var out = [];
     var seen = {};
+    var seenTitle = {};
+    // 같은 상품의 색상·용량만 다른 중복 카드(예: 옐로우·퍼플·블루 선반)는 한 장만 보여 줍니다.
+    function dropKey(t) {
+      var s = String(t || "").toLowerCase().replace(/\[[^\]]*\]/g, "");
+      s = s.replace(/(옐로우|퍼플|핑크|블루|그린|화이트|블랙|레드|오렌지|베이지|그레이|브라운|민트|네이비|실버|골드|옵션|색상|컬러|\d+\s*(?:개|장|팩|mm))/g, "");
+      return s.replace(/[^가-힣a-z0-9]+/g, "").slice(0, 28);
+    }
     function push(it) {
       if (!it || !it.id || seen[it.id]) return;
+      var k = dropKey(it.title);
+      if (k.length >= 8 && seenTitle[k]) return;
       seen[it.id] = 1;
+      if (k.length >= 8) seenTitle[k] = 1;
       out.push(it);
     }
     var pool = catPool();
@@ -20891,11 +20903,23 @@ window.openLegalModal = function(kind) {
     if (!rail) return;
     var list = catDrops(5);
     if (!list.length) {
-      rail.innerHTML = '<div class="kd-hot-empty">' + esc(CAT_LABEL[activeCat] || "이 카테고리") + " 핫딜은 잠시 뒤 다시 확인할게요.</div>";
+      var emptyHtml = '<div class="kd-hot-empty">' + esc(CAT_LABEL[activeCat] || "이 카테고리") + " 핫딜은 잠시 뒤 다시 확인할게요.</div>";
+      // 같은 내용으로 다시 그리지 않습니다(탭 전환 시 깜박임 방지).
+      if (rail.innerHTML !== emptyHtml) rail.innerHTML = emptyHtml;
       return;
     }
-    rail.innerHTML = list.map(topCardHtml).join("");
+    var html = list.map(topCardHtml).join("");
+    if (rail.innerHTML !== html) rail.innerHTML = html;
   }
+  // 하위 탭을 바꿀 때도 카테고리 핫딜을 새 조건으로 다시 그립니다(예전에는 이전 탭 상품이 남았음).
+  window.kdRefreshTopDrop = function () {
+    try {
+      if (typeof catMode !== "function" || !catMode()) return;
+      _catDropCache.at = 0;
+      renderCatDrops();
+      upgradeCatDropsLater(activeCat, activeSub, activeSub3);
+    } catch (e) {}
+  };
   // 카테고리 목록은 몇 초에 걸쳐 도착합니다. 전환 직후 그린 카드가 빈약하면,
   // 1.2초 뒤 한 번만 다시 계산해 더 나은 상품으로 교체합니다(바뀜이 없으면 그리지 않아 깜박임 없음).
   function upgradeCatDropsLater(cat, sub, sub3) {
