@@ -8218,6 +8218,13 @@ const KD_BAD_HOT = new Set();
 function kdHotThumbFail(img) {
   try {
     const id = String(img.getAttribute("data-pid") || "");
+    // 첫 썸네일이 404면 같은 상품의 판매처 사진으로 한 번 갈아 끼우고, 그것도 실패하면 카드를 빼고 다음 후보로 채웁니다.
+    const alt = String(img.getAttribute("data-alt") || "");
+    if (alt && img.getAttribute("data-alt-tried") !== "1") {
+      img.setAttribute("data-alt-tried", "1");
+      img.setAttribute("src", alt);
+      return;
+    }
     if (id) KD_BAD_HOT.add(id);
     const card = img.closest(".top3-card");
     // 고정 제휴 카드는 썸네일이 깨져도 카드를 숨기지 않고 빈 박스로 남깁니다.
