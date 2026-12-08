@@ -7600,20 +7600,20 @@ function ensureGroupSpread(arr, win) {
 // 모니터·키보드·마우스 / 조명·매트·진열장이 함께 보이게 합니다.
 const CAT_DIVERSE_GROUPS = {
   pc: [
-    { key: "그래픽카드", w: 3, re: /그래픽카드|지포스|geforce|라데온|radeon|\brtx\b|\bgtx\b/i },
-    { key: "모니터", w: 3, re: /모니터|울트라기어|ultragear|오디세이|odyssey|알파스캔|크로스오버|crossover|벤큐|benq|\d{2,3}\s*hz/i },
-    { key: "키보드", w: 2, re: /키보드|기계식|자석축|래피드\s*트리거|키캡|적축|청축|갈축|핫스왑|텐키리스|aula|독거미/i },
-    { key: "마우스", w: 2, re: /마우스/i },
-    { key: "헤드셋", w: 1, re: /헤드셋|헤드폰|이어폰/i },
-    { key: "부품", w: 2, re: /\bcpu\b|라이젠|ryzen|인텔|코어\s*i[3579]|메인보드|ddr[45]|\bssd\b|nvme|파워\s*서플라이|\bpsu\b|쿨러|수랭|케이스/i },
-    { key: "노트북", w: 1, re: /노트북|그램|\bgram\b/i }
+    { key: "그래픽카드", w: 3, subs: ["그래픽카드"], re: /그래픽카드|지포스|geforce|라데온|radeon|\brtx\b|\bgtx\b/i },
+    { key: "모니터", w: 3, subs: ["모니터"], re: /모니터|울트라기어|ultragear|오디세이|odyssey|알파스캔|크로스오버|crossover|벤큐|benq|\d{2,3}\s*hz/i },
+    { key: "키보드", w: 2, subs: ["키보드", "자석축 키보드"], re: /키보드|기계식|자석축|래피드\s*트리거|키캡|적축|청축|갈축|핫스왑|텐키리스|aula|독거미/i },
+    { key: "마우스", w: 2, subs: ["마우스"], re: /마우스/i },
+    { key: "헤드셋", w: 1, subs: ["헤드셋"], re: /헤드셋|헤드폰|이어폰/i },
+    { key: "부품", w: 2, subs: ["CPU", "메인보드", "램", "SSD", "파워", "쿨러", "케이스"], re: /\bcpu\b|라이젠|ryzen|인텔|코어\s*i[3579]|메인보드|ddr[45]|\bssd\b|nvme|파워\s*서플라이|\bpsu\b|쿨러|수랭|케이스/i },
+    { key: "노트북", w: 1, subs: ["노트북"], re: /노트북|그램|\bgram\b/i }
   ],
   decor: [
-    { key: "모니터암", w: 3, re: /모니터암|모니터\s*암|모니터\s*(거치대|받침|스탠드)|듀얼\s*모니터|거치대/i },
-    { key: "조명", w: 3, re: /조명|라이트\s*바|라이트바|무드등|램프|스탠드|led/i },
-    { key: "데스크매트", w: 3, re: /데스크\s*매트|장패드|데스크\s*패드|매트|패드/i },
-    { key: "진열장", w: 2, re: /아크릴\s*(진열|장|선반|케이스|쇼케이스)|진열장|장식장|선반|쇼케이스|보관함/i },
-    { key: "스피커", w: 1.5, re: /스피커|사운드바|오디오|앰프/i }
+    { key: "모니터암", w: 3, subs: ["모니터암·거치대"], re: /모니터암|모니터\s*암|모니터\s*(거치대|받침|스탠드)|듀얼\s*모니터|거치대/i },
+    { key: "조명", w: 3, subs: ["데스크 조명"], re: /조명|라이트\s*바|라이트바|무드등|램프|스탠드|led/i },
+    { key: "데스크매트", w: 3, subs: ["데스크매트·정리"], re: /데스크\s*매트|장패드|데스크\s*패드|매트|패드/i },
+    { key: "진열장", w: 2, subs: ["아크릴 진열장"], re: /아크릴\s*(진열|장|선반|케이스|쇼케이스)|진열장|장식장|선반|쇼케이스|보관함/i },
+    { key: "스피커", w: 1.5, subs: ["스피커·오디오"], re: /스피커|사운드바|오디오|앰프/i }
   ]
 };
 function kdDiverseTopBySub(list, cat, span) {
@@ -7631,7 +7631,9 @@ function kdDiverseTopBySub(list, cat, span) {
   const etc = [];
   for (const it of pool) {
     const t = String((it && it.title) || "");
-    const g = groups.find(gr => gr.re.test(t));
+    const s = String((it && it.sub) || "");
+    const g = groups.find(gr => gr.subs && gr.subs.indexOf(s) >= 0) ||
+              groups.find(gr => gr.re.test(t));
     if (g) buckets.get(g.key).push(it);
     else etc.push(it);
   }
@@ -14627,6 +14629,18 @@ const CAT_MULTI = {
   doll: ["젤리캣", "실바니안", "봉제인형", "치이카와 인형"],
   book: ["원피스 만화책", "귀멸의 칼날 만화책", "주술회전 만화책", "슬램덩크 만화책", "드래곤볼 만화책", "나루토 만화책", "진격의 거인 만화책", "체인소맨 만화책", "코믹스 만화책"]
 };
+// 대분류 '전체'를 여러 검색어로 한 번에 받을 때, 검색어마다 어느 소분류로 받아들일지 정합니다.
+// (예: '데스크 조명'으로 찾은 '오아 플라이트'처럼 제목에 '조명'이 없는 상품도 그 소분류로 신뢰하고 받습니다.)
+const CAT_MULTI_SUB = {
+  pc: {
+    "그래픽카드": "그래픽카드", "모니터": "모니터", "기계식 키보드": "키보드",
+    "게이밍 마우스": "마우스", "게이밍 헤드셋": "헤드셋", "SSD": "SSD", "CPU": "CPU"
+  },
+  decor: {
+    "모니터암": "모니터암·거치대", "데스크 조명": "데스크 조명", "데스크매트": "데스크매트·정리",
+    "아크릴 진열장": "아크릴 진열장", "데스크 스피커": "스피커·오디오"
+  }
+};
 
 function triggerCatLive() {
   if (usedMode) {
@@ -15257,7 +15271,7 @@ async function runLiveMultiSearch(queries, hint) {
   const myToken = ++activeReqToken;
   kdApiDropLow();
   const moreWrap = document.getElementById("liveMoreWrap");
-  const cacheKey = "multi:" + list.join("|");
+  const cacheKey = "multi2:" + list.join("|");
   liveQuery = list[0];
   livePage = 2;
   const cached = getLiveCache(cacheKey);
@@ -15286,16 +15300,19 @@ async function runLiveMultiSearch(queries, hint) {
   let fails = 0;
   // 첫 검색어만 2페이지까지, 나머지 검색어는 1페이지씩(워커·원본몰 몰림 방지).
   const plan = list.map((q, i) => (i === 0 ? [1, 2] : [1]));
+  const subMap = (hint && hint.cat && CAT_MULTI_SUB[hint.cat]) || null;
   await Promise.all(
     list.map(async (q, qi) => {
       await Promise.all(
         plan[qi].map(async (pg) => {
           try {
-            const data = await apiSearchJson(q, pg, (hint && hint.cat) || activeCat || "");
+            // 검색어마다 소분류 힌트를 따로 줘서, 제목에 검색어가 그대로 없어도 그 탭 상품으로 받아들입니다.
+            const h = (subMap && subMap[q]) ? Object.assign({}, hint, { sub: subMap[q], sub3: "전체" }) : hint;
+            const data = await apiSearchJson(q, pg, (h && h.cat) || activeCat || "");
             if (myToken !== activeReqToken || usedMode) return;
             if (!data || !Array.isArray(data.items)) { fails += 1; return; }
             for (const x of data.items) {
-              if (!normalizeLiveItem(x, hint, { q: q, qRaw: q })) continue;
+              if (!normalizeLiveItem(x, h, { q: q, qRaw: q })) continue;
               const tkey = "t:" + String(x.title || "").replace(/\s+/g, "").slice(0, 70);
               if (seen.has(x.id) || seen.has(tkey)) continue;
               seen.add(x.id); seen.add(tkey); LIVE_ITEMS.push(x); added++;
