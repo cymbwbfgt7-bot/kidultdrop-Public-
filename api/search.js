@@ -284,16 +284,10 @@ function parseEnuriHtml(html, target) {
       // 에누리를 거쳐 나가 수수료가 0원입니다(12/07 아웃바운드 60건 중 에누리 경유 18건 = 30%).
       // 에누리는 링크프라이스 미승인이라 랩할 수 없으므로 이 행을 목록에서 아예 빼고, 수수료가 붙는
       // 제휴 목적지만 남깁니다. 같은 가격이면 배열 순서가 유지되므로(안정 정렬) 제휴 몰을 앞에 둡니다.
-      const mallList = [
-        { name: "쿠팡 검색", price: low, url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787` },
-        { name: "G마켓 검색", price: low, url: `https://browse.gmarket.co.kr/search?keyword=${eq}` },
-        { name: "옥션 검색", price: low, url: `https://browse.auction.co.kr/search?keyword=${eq}` },
-        { name: "롯데ON 검색", price: low, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${eq}` },
-        // 네이버·11번가·SSG 는 링크프라이스 미승인(제휴 없음)이라 뒤에 둡니다.
-        { name: "네이버 검색", price: low, url: `https://search.shopping.naver.com/search/all?query=${eq}` },
-        { name: "11번가 검색", price: low, url: `https://search.11st.co.kr/Search.tmall?kwd=${eq}` },
-        { name: "SSG 검색", price: low, url: `https://www.ssg.com/search.ssg?query=${eq}` }
-      ].map((mall) => ({ ...mall, url: toAffiliateUrl(mall.name, mall.url) }));
+      // ⚠ 2026-12-08: 예전에는 '쿠팡 검색·G마켓 검색…' 7개 단순 검색 링크를 같은 가격으로 붙여
+      // '7곳에서 비교했다'처럼 보이게 했습니다(실제 판매처 수와 무관). 이제 목록 카드는
+      // 실제로 확인된 판매처 수(tag의 offerCount)만 표기하고, 몰별 목록은 상세(/api/detail)에서
+      // 진짜 판매처 이름·가격으로 채웁니다. 카드의 '최저가' 버튼은 아래 url로 바로 나갑니다.
       return {
         id: `live-${sku || Math.random().toString(36).slice(2, 8)}`,
         cat: "live",
@@ -319,8 +313,10 @@ function parseEnuriHtml(html, target) {
         hot: true,
         history: [high, Math.round((low + high) / 2), low],
         url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787`,
-        malls: mallList,
-        source: "enuri"
+        malls: [],
+        source: "enuri",
+        // 실제 판매처 수(에누리 집계). 목록 카드는 이 값만 "N곳"으로 표기합니다.
+        offerCount: Number(offers.offerCount) || 0
       };
     })
     .filter(Boolean);

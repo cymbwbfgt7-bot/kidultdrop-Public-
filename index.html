@@ -1916,6 +1916,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .target-mail-note { font-size: 10.5px; color: var(--muted); line-height: 1.4; }
   .target-mail-note.err { color: #e5493a; font-weight: 700; }
   .target-mail-note.ok { color: var(--green); font-weight: 700; }
+  /* 알림 안내: 앱 출시 전에는 이 기기 알림함에서만 알려 드립니다(이메일·웹푸시 없음) */
+  .target-notice { margin-top: 2px; padding: 9px 10px; border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.5; display: flex; align-items: flex-start; gap: 6px; }
+  .target-notice em { font-style: normal; color: var(--text); font-weight: 800; }
+  .target-notice .ico-wrap { flex: 0 0 auto; margin-top: 1px; }
 
   /* 내 정보 */
   #meBody {
@@ -5672,11 +5676,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 const SUBCATS = {
   lego: [
     "전체", "스타워즈", "테크닉", "아이콘", "아이디어스", "아키텍처",
-    "스피드 챔피언", "닌자고", "해리포터", "마블", "DC/배트맨",
-    "슈퍼마리오", "마인크래프트", "시티", "크리에이터", "미니피규어"
+    "스피드 챔피언", "닌자고", "해리포터", "반지의 제왕", "포켓몬", "원피스", "아트",
+    "마블", "DC/배트맨", "슈퍼마리오", "마인크래프트", "시티", "크리에이터", "미니피규어"
   ],
   pc: [
-    "전체", "모니터", "키보드", "마우스", "그래픽카드", "CPU", "메인보드", "램", "SSD",
+    "전체", "모니터", "키보드", "자석축 키보드", "마우스", "그래픽카드", "CPU", "메인보드", "램", "SSD",
     "파워", "쿨러", "케이스", "헤드셋", "노트북"
   ],
   tablet: [
@@ -5690,7 +5694,7 @@ const SUBCATS = {
     "조이콘/프로콘", "스팀덱/UMPC", "듀얼센스"
   ],
   figure: [
-    "전체", "애니", "미소녀", "마블/DC", "건담", "조이드", "자동차", "장식장·케이스"
+    "전체", "건담", "애니", "미소녀", "마블/DC", "조이드", "자동차", "아크릴 진열장"
   ],
   card: [
     "전체", "포켓몬", "유희왕", "원피스", "스포츠카드", "슬리브·용품"
@@ -5730,7 +5734,11 @@ const SUBCATS_L3 = {
     "전체", "봇치 더 록", "5등분의 신부", "최애의 아이", "하츠네 미쿠", "블루 아카이브",
     "원신", "붕괴: 스타레일", "니케", "리제로", "홀로라이브", "우마무스메",
     "러브라이브", "소드 아트 온라인", "유루캠"
-  ]
+  ],
+  // 건프라/프라모델 등급 — 실제 구매가 몰리는 단위가 등급명입니다(EG 8,400원·HG 1.5만·MGSD 10.8만).
+  "figure|건담": ["전체", "EG", "HG", "RG", "MG", "MGSD", "PG", "SD/BB", "국산 밀리터리"],
+  // 팝마트는 '라부부'가 아니라 개별 IP로 검색됩니다(공식몰 인기 상위 = 스컬판다·히로노·디무·몰리).
+  "figure|팝마트": ["전체", "스컬판다", "히로노", "디무", "몰리", "트윙클트윙클", "쿠보"]
 };
 
 const CAT_SVG = {
@@ -6139,7 +6147,7 @@ const KEYIDULT_BOOST_RE = /원신|붕괴|스타레일|블루\s*아카이브|니�
 // 기본은 지금의 남성 취향 큐레이션입니다. 베타에서만 토글이 생기고,
 // 켜면 액센트가 로즈로 바뀌며 산리오·치이카와·실바니안 같은 캐릭터 굿즈가 상위로 옵니다.
 let FEMALE_MODE = false;
-const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|몬치치|지브리|보태니컬|디즈니|큐포스켓|동물의\s*숲|동물의숲|커비|가나디|가챠|가샤폰|팝마트|라부부|크라이베이비|넨도로이드|키링|백참|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|미피|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬|포켓몬|pok[eé]mon|피카츄|이부이|티니핑|로지텍|오로라|MX\s*Keys|AULA|렉슨|G715|G705|포카드|포토카드|파샤코레|웨하스|로르카나|하이큐|귀멸|주술회전|프리렌|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이|카드캡터|세일러문|스파이\s*패밀리/i;
+const FEM_KEY_RE = /산리오|치이카와|실바니안|젤리캣|몬치치|지브리|보태니컬|디즈니|큐포스켓|동물의\s*숲|동물의숲|커비|가나디|가챠|가샤폰|팝마트|라부부|크라이베이비|넨도로이드|키링|백참|헬로키티|마이멜로디|쿠로미|시나모롤|포차코|폼폼푸린|미피|봉제|인형|프린세스|공주|큐티|파스텔|리락쿠마|다마고치|쿠지|아크릴\s*스탠드|레고\s*플라워|레고\s*아이콘\s*보태니컬|포켓몬|pok[eé]mon|피카츄|이부이|티니핑|로지텍|오로라|MX\s*Keys|AULA|렉슨|G715|G705|포카드|포토카드|파샤코레|웨하스|하이큐|귀멸|주술회전|프리렌|은혼|블루록|문호\s*스트레이독스|도쿄\s*리벤저스|명탐정\s*코난|사카모토\s*데이즈|진격의\s*거인|헌터\s*[xX×]\s*헌터|나츠메|앙스타|앙상블\s*스타|프로세카|프로젝트\s*세카이|카드캡터|세일러문|스파이\s*패밀리/i;
 // 여성 모드에서 걸러 낼 남성향 피규어·프라모델 라인. 캐릭터명(다스베이더·스톰트루퍼)과
 // 제조사(반다이)는 '스타워즈'·'건담' 없이 제목만 적히는 일이 많아 따로 넣습니다.
 // '반다이'는 치이카와·산리오 가챠도 만들기 때문에 단독으로 막으면 여성 탭이 비어 버립니다.
@@ -6271,7 +6279,7 @@ function femBlockedItem(it, cat) {
   if (femNoiseTitle(t, cat)) return true;
   if (cat === "lego" && femLegoNoise(t)) return true;
   // 카드 탭에서는 포켓몬·산리오뿐 아니라 원피스·유희왕·포토카드 같은 실제 카드 상품도 보여 줍니다.
-  const cardGoods = cat === "card" && /카드|카드게임|\bTCG\b|부스터|포토|파샤코레|웨하스|로르카나|슬리브|탑로더|프로텍터|덱\s*케이스/i.test(t);
+  const cardGoods = cat === "card" && /카드|카드게임|\bTCG\b|부스터|포토|파샤코레|웨하스|슬리브|탑로더|콜렉트북|프로텍터|덱\s*케이스/i.test(t);
   if (cat !== "pc" && !FEM_KEY_RE.test(t) && !cardGoods && (FEM_MALE_RE.test(t) || (it && it.cat === "pc"))) return true;
   // 여성 모드 '최저가'·'전체' 피드는 여성 취향 키워드가 있는 상품만 남깁니다(남성 카탈로그 혼입 방지).
   if ((cat === "hot" || cat === "all") && !FEM_KEY_RE.test(t)) return true;
@@ -6325,7 +6333,7 @@ const FEMALE_CAT_MULTI = {
   lego: ["레고 보태니컬", "레고 디즈니", "레고 프렌즈", "레고 동물의 숲", "레고 포켓몬", "레고 해리포터", "레고 아이디어", "레고 아트"],
   pc: ["로지텍 오로라", "MX Keys Mini", "G715", "G705", "로지텍 리프트", "AULA F75", "렉슨 미나", "화이트 키보드", "파스텔 마우스"],
   game: ["닌텐도 스위치", "동물의 숲", "별의 커비", "포켓몬 스칼렛", "포켓몬 게임"],
-  card: ["포켓몬 카드", "산리오 포토카드", "치이카와 카드", "디즈니 로르카나", "애니 포토카드", "파샤코레", "웨하스 카드", "하이큐 포토카드", "블루록 포토카드", "포토카드", "이치방쿠지 카드"],
+  card: ["포켓몬 카드", "원피스 카드", "애니 포토카드", "하이큐 포토카드", "블루록 포토카드", "포토카드", "탑로더", "콜렉트북", "포카 슬리브", "파샤코레", "반다이 웨하스", "산리오 포토카드", "치이카와 카드"],
   book: ["치이카와 만화", "블루록 만화책", "하이큐 만화책", "산리오 만화", "만화 전집", "학습만화", "코믹스 만화책", "카드캡터 체리 만화"]
 };
 // 여성 모드 '피규어/인형' 탭 — 피규어와 인형을 하나로 합친 하위 칩(요청된 순서)
@@ -6333,9 +6341,26 @@ const FEMALE_SUBCATS = {
   lego: ["전체", "보태니컬", "디즈니", "프렌즈", "동물의 숲", "포켓몬", "해리포터", "인테리어"],
   gacha: ["전체", "캡슐토이", "가샤폰", "이치방쿠지", "팝마트", "랜덤피규어"],
   figure: ["전체", "치이카와", "실바니안", "애니캐릭터", "산리오", "가나디", "젤리캣", "팝마트", "라부부", "크라이베이비", "몬치치", "미피", "봉제인형", "키링"],
-  card: ["전체", "포켓몬", "산리오", "치이카와", "디즈니 로르카나", "포토카드", "파샤코레", "웨하스", "슬리브·용품"],
+  card: ["전체", "포토카드", "탑로더", "콜렉트북", "슬리브", "파샤코레·웨하스", "포켓몬", "원피스", "산리오", "치이카와"],
   book: ["전체", "하이큐", "은혼", "주술회전", "귀멸의 칼날", "블루록", "스파이패밀리", "명탐정 코난", "최애의 아이", "나츠메 우인장"],
   pc: ["전체", "키보드", "마우스", "노트북", "모니터", "액세서리"]
+};
+// 팝마트 지금 매출 축은 라부부가 아니라 개별 IP(스컬판다·히로노·디무·몰리)입니다 — 2026-12-08.
+const FEM_POPMART_MATCH = {
+  "스컬판다": /스컬판다|skullpanda/i,
+  "히로노": /히로노|hirono|小野/i,
+  "디무": /디무|dimoo/i,
+  "몰리": /몰리|molly(?!\s*커피)/i,
+  "트윙클트윙클": /트윙클|twinkle/i,
+  "쿠보": /쿠보|kubo/i
+};
+const FEM_POPMART_QUERY = {
+  "스컬판다": "스컬판다",
+  "히로노": "히로노",
+  "디무": "디무",
+  "몰리": "몰리",
+  "트윙클트윙클": "트윙클트윙클",
+  "쿠보": "쿠보"
 };
 // 여성 모드 '애니캐릭터' 작품별 소분류 매처
 const FEM_ANIME_MATCH = {
@@ -6412,12 +6437,14 @@ const FEMALE_SUB_QUERY = {
   "figure|봉제인형": ["치이카와 봉제인형", "산리오 봉제인형", "젤리캣 인형", "몬치치 인형", "미피 봉제인형", "리락쿠마 봉제인형", "가나디 인형", "디즈니 봉제인형"],
   "figure|키링": ["치이카와 키링", "산리오 인형 키링", "라부부 키링", "몬치치 키링", "가나디 키링", "미피 키링", "크라이베이비 키링", "리락쿠마 키링"],
   "card|포켓몬": ["포켓몬 카드", "포켓몬 카드 151", "포켓몬 TCG", "포켓몬 카드 박스"],
-  "card|산리오": ["산리오 카드", "시나모롤 카드"],
-  "card|치이카와": ["치이카와 카드"],
-  "card|디즈니 로르카나": ["디즈니 로르카나", "로르카나 카드"],
+  "card|원피스": ["원피스 카드", "원피스 카드게임", "원피스 TCG", "원피스 부스터"],
+  "card|산리오": ["산리오 카드", "시나모롤 카드", "산리오 포토카드"],
+  "card|치이카와": ["치이카와 카드", "치이카와 포토카드"],
   "card|포토카드": ["애니 포토카드", "하이큐 포토카드", "주술회전 포토카드", "귀멸의 칼날 포토카드", "블루록 포토카드", "문호 스트레이독스 포토카드", "도쿄 리벤저스 포토카드", "명탐정 코난 포토카드", "사카모토 데이즈 포토카드", "진격의 거인 포토카드", "헌터헌터 포토카드", "스파이패밀리 포토카드", "최애의 아이 포토카드", "나츠메 우인장 포토카드", "앙스타 포토카드", "프로세카 포토카드", "하츠네 미쿠 포토카드", "카드캡터 사쿠라 카드", "세일러문 카드", "지브리 카드"],
-  "card|파샤코레": ["파샤코레"],
-  "card|웨하스": ["웨하스 카드"],
+  "card|탑로더": ["탑로더", "35pt 탑로더", "포토카드 탑로더", "탑로더 슬리브", "탑로더 100매"],
+  "card|콜렉트북": ["콜렉트북", "포토카드 콜렉트북", "포카 바인더", "포토카드 앨범", "콜렉트북 4포켓"],
+  "card|슬리브": ["포토카드 슬리브", "카드 슬리브", "포카 슬리브", "하드 슬리브"],
+  "card|파샤코레·웨하스": ["파샤코레", "파샤코레 박스", "파샤코레 앙스타", "파샤코레 블루록", "반다이 웨하스", "웨하스 카드", "치이카와 웨하스", "산리오 웨하스"],
   "card|슬리브·용품": ["카드 슬리브", "포카 슬리브", "탑로더", "카드 프로텍터", "드래곤쉴드", "덱케이스"],
   "doll|봉제인형": ["몬치치 인형", "봉제인형", "시나모롤 인형"],
   "book|전권·세트": ["만화 전권", "만화책 세트"],
@@ -6894,6 +6921,10 @@ const SUB_MATCH = {
   "lego|동물의 숲": /동물의\s*숲|동숲|animal\s*crossing/i,
   "lego|포켓몬": /포켓몬|pok[eé]mon|피카츄|이부이|꼬부기|파이리|잠만보|뮤츠|리자몽/i,
   "lego|인테리어": /인테리어|아이콘|아이디어|아트|아키텍처|architecture|모듈러|빌딩/i,
+  "lego|반지의 제왕": /반지의\s*제왕|리븐델|바라두드|미나스\s*티리스|로한|lorien|로리엔/i,
+  "lego|원피스": /원피스|one\s*piece|고잉\s*메리호|밀짚모자|루피/i,
+  "lego|아트": /아트|반\s*고흐|고흐|클림트|모네|명화|별이\s*빛나는\s*밤|키스\b/i,
+  "pc|자석축 키보드": /자석축|래피드\s*트리거|마그네톡스|홀\s*이펙트|홀\s*이펙트\s*키보드|AULA\s*F87|AULA\s*F108|NX87HE|커세어\s*빵가드|뱅가드\s*pro/i,
   "pc|액세서리": /액세서리|케이스|파우치|거치대|받침|허브|케이블/i,
   "book|원피스": /원피스|one\s*piece/i,
   "book|주술회전": /주술회전|고죠/i,
@@ -6920,6 +6951,7 @@ const SUB_MATCH = {
   "figure|마블/DC": /마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|블랙\s*위도우|호크아이|핫토이|핫토이즈|울버린|데드풀|타노스|디씨|DC\s*코믹스|\bDC\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/i,
   "figure|스타워즈": /스타워즈|star\s*wars|다스\s*베이더|만달로리안|스톰트루퍼|클론\s*트루퍼|제다이|요다|카일로\s*렌|보바\s*펫|한\s*솔로|블랙\s*시리즈/i,
   "figure|건담": /건담|건프라|프라모델|gunpla|gundam|메탈\s*로봇혼|하이\s*그레이드|마스터\s*그레이드|퍼펙트\s*그레이드|리얼\s*그레이드/i,
+  "figure|아크릴 진열장": /장식장|진열장|아크릴\s*(?:케이스|장식장|쇼케이스)|쇼케이스|계단형|보관함|유리장|피규어\s*장|디스플레이\s*박스/i,
   "figure|조이드": /조이드|zoids|코토부키야|타카라토미|\bHMM\b/i,
   "figure|자동차": /토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824]|1\s*[:/]\s*64|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠|BMW|테슬라/i,
   "figure|장식장·케이스": /장식장|진열장|아크릴|쇼케이스|보관함|유리장|피규어\s*장/i,
@@ -6929,10 +6961,12 @@ const SUB_MATCH = {
   "card|스포츠카드": /파니니|panini|탑스|topps|\bnba\b|\bmlb\b|\bnfl\b|축구\s*카드|야구\s*카드|스포츠\s*카드|호날루|메시|르브론|오타니/i,
   "card|산리오": /산리오|시나모롤|쿠로미|마이멜로디|포차코|헬로키티|폼폼푸린/i,
   "card|치이카와": /치이카와|ちいかわ/i,
-  "card|디즈니 로르카나": /로르카나|lorcana|디즈니/i,
   "card|포토카드": /포토카드|photocard/i,
-  "card|파샤코레": /파샤|ぱしゃこれ|pashacore/i,
-  "card|웨하스": /웨하스|wafer/i,
+  // 파샤코레와 웨하스는 둘 다 '반다이 식완 카드'라 하나로 묶었습니다(2026-12-08 요칭).
+  "card|파샤코레·웨하스": /파샤|ぱしゃこれ|pashacore|에모카|웨하스|wafer/i,
+  "card|탑로더": /탑로더|탑\s*로더|toploader|35pt/i,
+  "card|콜렉트북": /콜렉트북|콜렉트\s*북|collect\s*book|포카\s*바인더|포토카드\s*앨범|포카\s*앨범|4포켓/i,
+  "card|슬리브": /슬리브|sleeve|하드\s*슬리브/i,
   // 카드 용품만: 러그·매트리스·완구·생활용품은 제외(예: '플레이 매트'로 딸려온 러그).
   "card|슬리브·용품": /^(?!.*(?:러그|매트리스|요가|주방|욕실|장난감|완구|인형|하우스|방석|카페트|타일|자급제|갤럭시|아이폰|휴대폰|스마트폰|노트북|태블릿|모니터|이어폰)).*(?:슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|카드\s*용품|포카\s*슬리브|카드\s*프로텍터|프로텍터|플레이\s*매트)/i,
   "decor|모니터암·거치대": /모니터암|모니터\s*거치대|듀얼\s*모니터|거치대|모니터\s*스탠드/i,
@@ -6991,6 +7025,8 @@ const GAME_HW_ONLY_RE = /본체|콘솔|슬림|디지털\s*에디션|블루레이
 // 단어가 들어가는 것이 정상입니다(그 단어가 곧 상품). 그래서 FIGURE_NOISE_RE(부속품·굿즈 차단)를
 // 이 하위 칩에서는 적용하지 않습니다. 2026-12-08
 function figureSubOwnsTitleWords() {
+  // '아크릴 진열장'은 케이스·보관함이 곧 상품이라 부속품 단어 차단을 적용하지 않습니다.
+  if (activeCat === "figure" && (activeSub === "아크릴 진열장" || activeSub === "장식장·케이스")) return true;
   return !!(FEMALE_MODE && activeCat === "figure" && activeSub && activeSub !== "전체" && FEM_PF_SUB_MATCH[activeSub]);
 }
 function matchesSub(it, cat, sub, sub3) {
@@ -7029,7 +7065,16 @@ function matchesSub(it, cat, sub, sub3) {
     const are = FEM_ANIME_MATCH[sub3];
     if (are) return are.test(String(it.title || ""));
   }
+  // 팝마트 하위 칩은 개별 IP(스컬판다·히로노·디무·몰리)로 좁혀 봅니다.
+  if (FEMALE_MODE && cat === "figure" && sub === "팝마트" && sub3 && sub3 !== "전체") {
+    const pre = FEM_POPMART_MATCH[sub3];
+    if (pre) return pre.test(String(it.title || ""));
+  }
   if (FEMALE_MODE && cat === "figure" && FEM_PF_SUB_MATCH[sub]) return FEM_PF_SUB_MATCH[sub].test(String(it.title || ""));
+  if (cat === "card" && sub === "스포츠카드") {
+    const st = String(it.title || "");
+    if (SPORT_CARD_NOISE_RE.test(st)) return false;
+  }
   if (cat === "figure") return matchFigureSub(it.title, sub, sub3, it.sub);
   if (it.sub === sub) return true;
   const re = SUB_MATCH[cat + "|" + sub];
@@ -7069,7 +7114,16 @@ const FIGURE_MATCH3 = {
   우마무스메: /우마무스메|우마\s*무스메|프리티\s*더비|스테이\s*골드|스페셜\s*위크/i,
   러브라이브: /러브\s*라이브|러브라이브|니지가사키|아유무|호노카/i,
   "소드 아트 온라인": /소드\s*아트\s*온라인|\bSAO\b|아스나|키리토|리파/i,
-  유루캠: /유루캠|유루\s*캠프|시마\s*린|나데시코|치아키/i
+  유루캠: /유루캠|유루\s*캠프|시마\s*린|나데시코|치아키/i,
+  // 건프라 등급 — 실제 구매 단위가 등급명입니다(EG 8,400원 · HG 1.5만 · MGSD 10.8만).
+  EG: /(?:^|[^A-Za-z])EG(?:[^A-Za-z]|$)|엔트리\s*그레이드/i,
+  HG: /(?:^|[^A-Za-z])HG(?:[^A-Za-z]|$)|하이\s*그레이드/i,
+  RG: /(?:^|[^A-Za-z])RG(?:[^A-Za-z]|$)|리얼\s*그레이드/i,
+  MG: /(?:^|[^A-Za-z])MG(?:[^A-Za-z]|$)|마스터\s*그레이드/i,
+  MGSD: /MGSD/i,
+  PG: /(?:^|[^A-Za-z])PG(?:[^A-Za-z]|$)|퍼펙트\s*그레이드/i,
+  "SD/BB": /(?:^|[^A-Za-z])SD(?:[^A-Za-z]|$)|BB\s*전사|SD\s*건담/i,
+  "국산 밀리터리": /아카데미|KF-?21|F-?35|F-?15|M1A1|에이브람스|포니\s*2|아반라/i
 };
 
 function matchFigureSub(title, sub, sub3, itemSub) {
@@ -7351,7 +7405,16 @@ function isLegoTitle(title) {
 // 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
 const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|컬렉션\s*파일|파일\s*세트|도색|니퍼|퍼티|퍼즐|피규어|이치방\s*쿠지|제일복권|쿠지\s*피규어/i;
 // 카드 탭에서도 정상 상품으로 남기는 카드 용품(슬리브·탑로더·덱케이스·바인더) — CARD_NOISE_RE 의 예외
-const CARD_ACC_OK_RE = /카드\s*슬리브|포카\s*슬리브|슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|바인더|플레이\s*매트|컬렉션\s*파일|카드\s*보관|카드\s*케이스/i;
+const CARD_ACC_OK_RE = /카드\s*슬리브|포카\s*슬리브|슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|바인더|플레이\s*매트|컬렉션\s*파일|카드\s*보관|카드\s*케이스|콜렉트\s*북|콜렉트북|포카\s*앨범|포토카드\s*앨범|에모카/i;
+// 식품 '웨하스'와 수집용 '반다이 웨하스(카드)'를 구분하기 — 일반 과자만 걸렀니다(2026-12-08).
+function isWaferSnackNoise(title) {
+  const t = String(title || "");
+  if (!/웨하스/i.test(t)) return false;
+  if (/반다이|bandai|카드|스티커|シール|수집|컬렉션|랜덤|캐릭터|피규어|식완|쇼쿠간|한정/i.test(t)) return false;
+  return true;
+}
+// 스포츠 카드 탭에서 유니폼·응원용품 같은 카드 아닌 물건을 걸러 냅니다.
+const SPORT_CARD_NOISE_RE = /유니폼|저지|축구화|축구공|머플러|응원\s*(?:도구|용품|봉)|사인볼|사인\s*볼|액자|포스터|티셔츠|모자|양말/i;
 // 카드 용품 검색어에 걸린 상품인지(슬리브 예외 통과 판단)
 const CARD_ACC_KEY_RE = /카드\s*슬리브|포카\s*슬리브|탑로더|탑\s*로더|덱실드|드래곤\s*쉴드|카드\s*바인더|덱케이스|덱\s*케이스|카드\s*용품/i;
 // '탑로더' 같은 말이 우연히 들어간 가방·카메라 가방·의류는 카드 용품이 아닙니다(로우프로 탑로더 백 등).
@@ -7433,6 +7496,11 @@ function isJunkAccessory(it, opts) {
   const freeSearch = !!(opts && opts.free);
   if (!freeSearch && (catHint === "card" || String(it.cat || "") === "card") && CARD_ACC_NOISE_RE.test(title)) return true;
   if (!freeSearch && (catHint === "card" || String(it.cat || "") === "card") && CARD_NOISE_RE.test(title) && !CARD_ACC_OK_RE.test(title)) return true;
+  // 카드 용품·식완 카드 칩에서는 2~3천원대가 정상 상품입니다(탑로더 25매·반다이 웨하스).
+  // 1원 미끼가격만 걸러 내고, 5천원 미만 차단·부속품 휴리스틱은 적용하지 않습니다.
+  if (String(activeCat || "") === "card" && /^(탑로더|콜렉트북|슬리브|슬리브·용품|파샤코레·웨하스)$/.test(String(activeSub || ""))) {
+    return now < 1000 || now > 50000000;
+  }
   if (isBaitPrice(now)) return true;
   // 직접 검색한 결과는 5천원 미만 소품도 그대로 보여 줍니다(키링·스티커 등).
   if (now < 5000 && !(opts && opts.free)) return true;
@@ -7445,6 +7513,8 @@ function isJunkAccessory(it, opts) {
   if ((String(activeCat || "") === "card" || CARD_ACC_KEY_RE.test(title)) && CARD_ACC_OK_RE.test(title)) return false;
   // 레고·피규어·게임 타이틀은 부속품 워드가 제목에 있어도 상품일 확률이 높아 가격 기준으로만 거른다.
   const cat = String(it.cat || "live");
+  // '아크릴 진열장' 탭에서는 케이스·보관함·거치대가 곧 상품입니다(8천~3만원대 진열장이 이 카테고리 1위).
+  if (activeCat === "figure" && (activeSub === "아크릴 진열장" || activeSub === "장식장·케이스")) return false;
   const accessoryCat = cat === "live" || cat === "pc" || cat === "tablet" || cat === "tv" || cat === "figure" || cat === "game";
   if (!accessoryCat) return false;
   const hitWord = ACCESSORY_WORDS.some(w => title.includes(w));
@@ -10042,7 +10112,7 @@ function renderDetailSingleSeller(it) {
   const row = url
     ? mallRowHtml({ name: name, price: price, url: url, delivery: delivery }, 0)
     : `<div class="mall-row best"><span class="mall-meta"><span class="mall-name">${icon("trophy", 13)}${esc(name)}</span><span class="mall-ship">${ship}</span></span><strong>${fmt(price)}</strong></div>`;
-  listEl.innerHTML = row + `<div class="mall-single-note">단독 판매처(또는 직구) 상품으로, 위 판매처가 현재 확인된 최저가입니다.</div>`;
+  listEl.innerHTML = row + `<div class="mall-single-note">지금 확인된 최저가 판매처예요. 판매처 목록을 불러오지 못했을 때는 이 한 곳만 보여 드리고, 아래 <b>최저가 바로가기</b>로 바로 이동할 수 있어요.</div>`;
   return true;
 }
 
@@ -10089,12 +10159,62 @@ function renderDetailMalls(malls, it) {
       const totalEl = document.getElementById("detailBestTotal");
       if (totalEl) totalEl.textContent = fmt(bestTotal || nowV);
       updateCardPrice(it);
+      // 카드의 할인 배지·정가·시세 게이지도 상세에서 확인된 실제 최저가로 맞춥니다.
+      try { it.low = prodLow > 0 ? Math.min(Number(it.low) || prodLow, prodLow) : it.low; } catch (eL) {}
+      try { if (typeof kdPatchCardPrices === "function") kdPatchCardPrices([it]); } catch (eP) {}
+      try { refreshDetailGauge(it); } catch (eG) {}
       if (Number(localStorage.getItem("kd_target_" + it.id) || 0) > 0) renderAlertBadge();
     }
     const noteEl = document.getElementById("detailShipNote");
     if (noteEl) noteEl.innerHTML = shipNoteHtml(parseDelivery(best.delivery));
   }
   return true;
+}
+
+// 상세에서 실제 최저가가 확인되면 '시세 게이지'의 최저점·위치·문구도 그 값으로 다시 그립니다.
+// (카드 가격만 바뀌고 게이지가 예전 최저가를 가리키던 문제 — 2026-12-08)
+function refreshDetailGauge(it) {
+  if (!it) return;
+  const box = document.querySelector("#detailBody .gauge-box");
+  if (!box) return;
+  const now = Number(it.now) || 0;
+  if (!now) return;
+  const lowV = Math.min(Number(it.low) || now, now);
+  const highV = Math.max(Number(it.high) || now, now);
+  const avgV = Number(it.refMedian) > 0 && Number(it.refMedian) < highV
+    ? Number(it.refMedian)
+    : (Number(it.avg) > 0 ? Number(it.avg) : Math.round((lowV + highV) / 2));
+  const pos = highV > lowV ? Math.max(2, Math.min(98, ((now - lowV) / (highV - lowV)) * 100)) : 50;
+  const pin = box.querySelector(".gauge-pin");
+  if (pin) pin.style.left = pos + "%";
+  const vals = box.querySelectorAll(".gauge-vals span");
+  if (vals.length >= 3) {
+    vals[0].textContent = fmt(lowV);
+    vals[1].textContent = fmt(avgV);
+    vals[2].textContent = fmt(highV);
+  }
+  const gapLow = lowV > 0 ? Math.round(((now - lowV) / lowV) * 100) : 0;
+  const note = box.querySelector(".gauge-note");
+  if (note) {
+    note.innerHTML = gapLow <= 2
+      ? "지금이 <b>가장 싼 가격</b>이에요."
+      : gapLow <= 10
+      ? `최저가보다 <b>${gapLow}%</b> 높아요. 조금 더 기다려 볼까요?`
+      : `최저가보다 <b>${gapLow}%</b> 비싸요. 목표가를 걸어 두면 알려 드릴게요.`;
+  }
+  // 카드 사진 위 할인 배지(%)도 같은 기준으로 다시 씁니다.
+  try {
+    const deal = discountInfo(it);
+    const pct = deal.pct;
+    document.querySelectorAll(".card[data-item-id]").forEach(card => {
+      if (card.dataset.itemId !== String(it.id)) return;
+      const badge = card.querySelector(".disc-badge");
+      if (pct > 0) {
+        if (badge) badge.textContent = pct + "%";
+        else { const img = card.querySelector(".card-img"); if (img) img.insertAdjacentHTML("afterbegin", `<span class="disc-badge">${pct}%</span>`); }
+      } else if (badge) badge.remove();
+    });
+  } catch (e) {}
 }
 
 // ── 알리익스프레스 해외직구 참고가 ──────────────────────────────
@@ -10861,6 +10981,11 @@ window.openDetail = function (id) {
   loadAliOffers(it);
   kdOverseasBox(it, bestTotal || Number(it.now) || 0);
 
+  // 실시간 상품: 카탈로그 번호가 없는 항목(판매처 이동 링크만 있는 상품)은 바로 대표 판매처 1곳으로 그립니다.
+  if (isLive && (!/^\d+$/.test(sku) || !location.protocol.startsWith("http"))) {
+    renderDetailSingleSeller(it);
+    return;
+  }
   if (isLive && /^\d+$/.test(sku) && location.protocol.startsWith("http")) {
     const cachedMalls = DETAIL_CACHE.get(sku);
     if (cachedMalls && cachedMalls.length) {
@@ -11573,6 +11698,7 @@ function render() {
       // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
       if (activeCat === "card" && CARD_ACC_NOISE_RE.test(String(it.title || ""))) return false;
       if (activeCat === "card" && CARD_NOISE_RE.test(String(it.title || "")) && !CARD_ACC_OK_RE.test(String(it.title || ""))) return false;
+      if (activeCat === "card" && isWaferSnackNoise(String(it.title || ""))) return false;
       const now = Number(it.now) || 0;
       const matchCat = searchAll ||
         activeCat === "all" ||
@@ -11683,7 +11809,9 @@ function render() {
             String(activeSub).split("/").some(tk => tk && String(x.title || "").includes(tk));
           if (!rel) continue;
         }
-        if (activeCat === "card" && activeSub === "슬리브·용품" && !CARD_ACC_OK_RE.test(String(x.title || ""))) continue;
+        if (activeCat === "card" && (activeSub === "슬리브·용품" || activeSub === "탑로더" || activeSub === "콜렉트북" || activeSub === "슬리브") && !CARD_ACC_OK_RE.test(String(x.title || ""))) continue;
+        // 카드 탭에서 일반 과자 웨하스는 카드가 아닙니다.
+        if (activeCat === "card" && isWaferSnackNoise(String(x.title || ""))) continue;
         have.add(x.id);
         combined.push(x);
       }
@@ -12078,16 +12206,9 @@ function makeTargetBox(it) {
         <button class="target-chip" type="button" onclick="fillTargetInput('${it.id}', ${p15})">-15%</button>
         ${tNum > 0 ? `<button class="target-chip clear" type="button" onclick="setTarget('${it.id}', '');openDetail('${it.id}')">해제</button>` : ''}
       </div>
-      <div class="target-mail">
-        <div class="target-mail-head">
-          <span class="t-with-ico">${icon("mail", 13)}<span>이메일로 알림 받기</span></span>
-          <span style="font-weight:600;color:var(--muted);font-size:10.5px;">로그인 없이</span>
-        </div>
-        <div class="target-mail-row">
-          <input id="tMail_${it.id}" class="target-mail-input" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" value="${esc(kdAlertEmail())}" />
-          <button id="tMailBtn_${it.id}" class="target-mail-btn" type="button" onclick="applyTargetMail('${it.id}')">신청</button>
-        </div>
-        <div class="target-mail-note" id="tMailNote_${it.id}">위 목표가 이하로 내려가면 이 이메일로 알려 드려요.</div>
+      <div class="target-notice">
+        ${icon("bell", 13)}
+        <span>목표가 이하로 내려가면 이 기기의 <em>알림함</em>에서 알려 드려요. <em>푸시 알림은 앱 출시 때</em> 함께 열어요.</span>
       </div>
     </div>
   `;
@@ -13580,7 +13701,11 @@ const SUB_QUERY = {
     아이디어스: ["레고 아이디어스", "LEGO Ideas"],
     아키텍처: ["레고 아키텍처", "LEGO Architecture"],
     "DC/배트맨": ["레고 배트맨", "레고 DC"],
-    미니피규어: ["레고 미니피규어", "레고 피규어"]
+    미니피규어: ["레고 미니피규어", "레고 피규어"],
+    "반지의 제왕": ["레고 반지의 제왕", "레고 리븐델", "레고 10316", "레고 바라두르"],
+    포켓몬: ["레고 포켓몬", "레고 레쿠쟈", "레고 피카츄"],
+    원피스: ["레고 원피스", "레고 고잉 메리호", "레고 밀짚모자"],
+    아트: ["레고 아트", "레고 반 고흐", "레고 클림트"]
   },
   gacha: {
     캡슐토이: ["가챠", "캡슐토이", "가샤폰"],
@@ -13624,6 +13749,7 @@ const SUB_QUERY = {
     쿨러: ["CPU 쿨러", "수랭 쿨러"],
     케이스: ["컴퓨터 케이스", "미니타워 케이스"],
     키보드: ["기계식 키보드", "무선 키보드"],
+    "자석축 키보드": ["자석축 키보드", "래피드트리거 키보드", "AULA F87", "FL-ESPORTS NX87HE", "한성 마그네톡스"],
     마우스: ["게이밍 마우스", "무선 마우스"],
     헤드셋: ["게이밍 헤드셋", "무선 헤드셋"],
     노트북: ["게이밍 노트북", "노트북", "LG 그램"]
@@ -13702,9 +13828,20 @@ const SUB_QUERY = {
     },
     "마블/DC": ["마블 피규어", "배트맨 피규어", "핫토이"],
     스타워즈: ["스타워즈 피규어", "핫토이 스타워즈", "블랙시리즈"],
-    건담: ["건담 프라모델", "건프라", "MG 건담"],
+    건담: {
+      전체: ["건담 프라모델", "건프라", "MG 건담"],
+      EG: ["EG 건담", "엔트리 그레이드", "반다이 EG"],
+      HG: ["HG 건담", "HG 1/144", "하이 그레이드"],
+      RG: ["RG 건담", "RG 1/144", "리얼 그레이드"],
+      MG: ["MG 건담", "MG 1/100", "마스터 그레이드"],
+      MGSD: ["MGSD", "MGSD 크샤트리아", "MGSD 건담"],
+      PG: ["PG 건담", "퍼펙트 그레이드", "PG 1/60"],
+      "SD/BB": ["SD 건담", "BB 전사", "SD 건담 월드"],
+      "국산 밀리터리": ["아카데미과학", "KF-21 보라매", "F-35A 프라모델", "M1A1 에이브람스"]
+    },
     조이드: ["코토부키야 조이드", "타카라토미 조이드", "조이드 프라모델"],
     자동차: ["토미카", "다이캐스트", "미니카"],
+    "아크릴 진열장": ["피규어 장식장", "아크릴 피규어 진열장", "계단형 아크릴 케이스", "레고 진열장", "피규어 쇼케이스"],
     "장식장·케이스": ["피규어 장식장", "레고 진열장", "아크릴 케이스"]
   },
   decor: {
@@ -13718,7 +13855,11 @@ const SUB_QUERY = {
     유희왕: ["유희왕 카드"],
     원피스: ["원피스 카드게임", "원피스 TCG 부스터"],
     스포츠카드: ["파니니 NBA", "탑스 MLB", "파니니 프리즘", "스포츠카드"],
-    "슬리브·용품": ["카드 슬리브", "포카 슬리브", "탑로더", "드래곤쉴드", "덱케이스", "카드 프로텍터"]
+    "슬리브·용품": ["카드 슬리브", "포카 슬리브", "탑로더", "드래곤쉴드", "덱케이스", "카드 프로텍터"],
+    탑로더: ["탑로더", "35pt 탑로더", "포토카드 탑로더", "탑로더 슬리브"],
+    콜렉트북: ["콜렉트북", "포토카드 콜렉트북", "포카 바인더", "포토카드 앨범"],
+    슬리브: ["포토카드 슬리브", "카드 슬리브", "포카 슬리브"],
+    "파샤코레·웨하스": ["파샤코레", "파샤코레 박스", "파샤코레 앙스타", "파샤코레 블루록", "반다이 웨하스", "웨하스 카드", "치이카와 웨하스", "산리오 웨하스"]
   }
 };
 
@@ -13752,6 +13893,8 @@ const ONEPIECE_OK_RE = /원피스\s*(?:카드|TCG|부스터|박스|덱|스타트
 function isApparelNoise(title) {
   const t = String(title || "");
   if (!t) return false;
+  // 가나디 정식 브랜드 상품(스파오 파자마·내의 콜라보 등)은 의류라도 키덜트 라인으로 남깁니다(2026-12-08).
+  if (/가나디|ganadi/i.test(t)) return false;
   if (APPAREL_NOISE_RE.test(t)) return true;
   // TCG·만화·피규어 키워드가 전혀 없는 단순 '원피스'(드레스) 상품은 키덜트 상품이 아닙니다.
   if (/원피스/.test(t) && !ONEPIECE_OK_RE.test(t)) return true;
@@ -13807,6 +13950,11 @@ function triggerCatLive() {
   if (FEMALE_MODE && activeCat === "figure" && activeSub === "애니캐릭터" && activeSub3 && activeSub3 !== "전체") {
     const aq = FEM_ANIME_QUERY[activeSub3] || activeSub3;
     runLiveSearch(aq, 1, hint);
+    return;
+  }
+  // 팝마트 안의 개별 IP(스컬판다·히로노·디무·몰리)는 그 IP 이름으로 조회합니다.
+  if (FEMALE_MODE && activeCat === "figure" && activeSub === "팝마트" && activeSub3 && activeSub3 !== "전체") {
+    runLiveSearch(FEM_POPMART_QUERY[activeSub3] || activeSub3, 1, hint);
     return;
   }
   // 여성 모드에서는 하위 탭도 여성 취향 키워드로 조회합니다.
@@ -14084,7 +14232,16 @@ const SEARCH_ALIAS = [
   [/^아우라|아우라\s*키보드/, ["AULA F87"]],
   [/^풀배열$/, ["AULA F108"]],
   [/^리븐델$/, ["레고 10316"]],
-  [/^밀레니엄\s*팔콘$/, ["레고 75375"]]
+  [/^밀레니엄\s*팔콘$/, ["레고 75375"]],
+  // 2026-12-08: 실제로 많이 치는 줄임말·별칭
+  [/^먼작귀|먼작귀/, ["치이카와"]],
+  [/^포카$|^포카\b/, ["포토카드"]],
+  [/^콜북$|콜북/, ["콜렉트북"]],
+  [/^탑꾸$|탑꾸/, ["탑로더"]],
+  [/^백참$/, ["키링"]],
+  [/^갓챠$/, ["가챠"]],
+  [/^프라모델$/, ["건프라"]],
+  [/^콜렉트북$/, ["콜렉트북 포토카드"]]
 ];
 function normQuery(s) {
   return String(s || "").toLowerCase().replace(/[\s\-_.,/·]+/g, "");

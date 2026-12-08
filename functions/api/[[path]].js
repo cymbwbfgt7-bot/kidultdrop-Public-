@@ -63,9 +63,9 @@ const CACHE_RULES = {
   },
   "/api/detail": {
     params: ["sku"],
-    fresh: 180,
-    stale: 900,
-    cc: "public, s-maxage=180, stale-while-revalidate=900"
+    fresh: 600,
+    stale: 1800,
+    cc: "public, s-maxage=600, stale-while-revalidate=1800"
   },
   "/api/refs": {
     params: ["skus"],
@@ -97,7 +97,8 @@ const SNAP_KIND_BY_PATH = { "/api/search": "search", "/api/used": "used" };
 // 이걸 올리지 않으면 예전 payload 가 최대 45분간 그대로 서빙되어 수수료 0원 링크가 계속 살아 있습니다.
 // (2026-12-08 v3: 캐릭터 탭 노이즈 제거 — 가나디 반려동물 스팸·명품/패션 백찬·유아 완구를 응답에서 제외)
 // 이걸 올리지 않으면 예전 payload 가 최대 45분간 그대로 서빙되어 노이즈가 계속 보입니다.
-const SNAP_VERSION = "v3";
+// (2026-12-08 v4: 실시간 상품의 가짜 '검색 몰 7곳' 제거 · 카드/피규어/컴퓨터 새 소분류 쿼리)
+const SNAP_VERSION = "v4";
 const SNAP_MAX_AGE_MS = 45 * 60 * 1000; // 45분 넘은 스냅샷은 쓰지 않고 실시간으로 넘깁니다(워머 30분 주기 + 여유)
 const SNAP_MAX_CHARS = 900 * 1024; // D1 행 한도(1MB) 아래. 넘는 응답은 저장하지 않고 매번 실시간
 const SNAP_CC = "public, s-maxage=60, stale-while-revalidate=240";
