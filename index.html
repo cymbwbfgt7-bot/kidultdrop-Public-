@@ -11275,7 +11275,8 @@ window.openCompareModal = function() {
       <div class="cmp-hero-price">${fmt(x.now)}</div>
       <div class="cmp-hero-sub">${esc(String(x.catLabel || "").split(" · ")[0] || "-")}</div>
     </div>`;
-  const mallN = (x) => (Array.isArray(x.malls) && x.malls.length ? x.malls.length : (x.isLive ? 1 : 1));
+  // 실시간 상품은 몰 목록을 상세에서 채우므로, 비교표에는 실제 확인된 판매처 수(offerCount)를 씁니다.
+  const mallN = (x) => (Array.isArray(x.malls) && x.malls.length ? x.malls.length : (Number(x.offerCount) > 0 ? Number(x.offerCount) : 1));
   const cleanSpecs = (x) => (Array.isArray(x.specs) ? x.specs : []).filter(row => row && !/https?:/.test(String(row[1] || "")));
   const aSpecs = cleanSpecs(a), bSpecs = cleanSpecs(b);
   const maxRows = Math.min(Math.max(aSpecs.length, bSpecs.length), 4);
