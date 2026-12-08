@@ -7053,6 +7053,30 @@ function figureSubOwnsTitleWords() {
   if (activeCat === "figure" && (activeSub === "아크릴 진열장" || activeSub === "장식장·케이스")) return true;
   return !!(FEMALE_MODE && activeCat === "figure" && activeSub && activeSub !== "전체" && FEM_PF_SUB_MATCH[activeSub]);
 }
+// 캐릭터·IP 하위 칩(치이카와·몬치치·미피·팝마트 IP 등)에서 '굿즈 형태'가 있어야 보여 줍니다.
+// (몬치치 런치백·미피 캐리어·몰리 사료·쿠보 가위 같은 잠화 차단 — 2026-12-08)
+const FIGURE_GOODS_FORM_RE = /인형|키링|키홀더|피규어|봉제|마스코트|쿠션|플러시|플러쉬|누이|아크릴|스탠드|가챠|캡슐|쿠지|블라인드|미니어처|백찬|스트랩|굿즈|피겨|스퀴시|피규어\s*세트|랜덤\s*박스|토이/i;
+const POPMART_BAD_RE = /사료|간식|렌치|가위|헤어|네크리스|목걸이|반지|머그|셔츠|캐리어|애견|반려견|반려묘/i;
+const FEM_GOODS_REQUIRED = new Set(["몬치치", "미피", "스컬판다", "히로노", "디무", "몰리", "트윙클트윙클", "쿠보"]);
+
+// 2026-12-08 전수 오탐 감사: '블리치' 헤어제품·'하이큐' 도로안전용품·'아냐' 부츠처럼
+// 낱말 일부만 겹치는 잡화가 피규어 탭에 올라왔습니다. 피규어 탭은 '피규어/프라모델 신호'가 있는 상품만 보여 줍니다.
+const FIGURE_PRODUCT_RE = /피규어|피겨|프라모델|프라\b|건프라|건담|넨도로이드|넨도|figma|figuarts|피겨아츠|룩업|look\s*up|큐포스켓|q\s*posket|스케일|1\s*\/\s*\d{2,3}|조립|모형|미니어처|다이캐스트|토미카|가샤|캡슐|봉제|인형|마스코트|키링|플러시|누이|아크릴\s*스탠드|텐토|소프비|이치방쿠지|제일복권|쿠지|반프레스토|메가하우스|코토부키야|반다이|굿스마일|타카라토미|해즈브로|비스트킹덤|핫토이|블라이스|오시웍스|피코도|palverse|아도케네트|adokenette/i;
+const GAME_SOFT_NOISE_RE = /한글판|정식\s*발매|게임\s*소프트|얼티밋\s*에디션|디럭스\s*에디션|스탠다드\s*에디션|시즌\s*패스/i;
+function isFigureProductTitle(title, sub) {
+  const t = String(title || "");
+  if (sub === "아크릴 진열장" || sub === "장식장·케이스") {
+    if (!/아크릴|쇼케이스|진열장|장식장|피규어\s*장|레고\s*장|디스플레이\s*박스|계단형/i.test(t)) return false;
+    return !/벽난로|거실장|주방|수납장|책장|옷장|와인장|수석장|신발장|냉장고|화장대|사무용|서랍/i.test(t);
+  }
+  if (!FIGURE_PRODUCT_RE.test(t)) return false;
+  if (GAME_SOFT_NOISE_RE.test(t) && !/피규어|프라모델|건프라|넨도로이드/i.test(t)) return false;
+  return true;
+}
+
+const CARD_ACC_OK_RE = /카드\s*슬리브|포카\s*슬리브|슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|바인더|플레이\s*매트|컬렉션\s*파일|카드\s*보관|카드\s*케이스|콜렉트\s*북|콜렉트북|포카\s*앨범|포토카드\s*앨범|에모카/i;
+const SPORT_CARD_NOISE_RE = /유니폼|저지|축구화|축구공|머플러|응원\s*(?:도구|용품|봉)|사인볼|사인\s*볼|액자|포스터|티셔츠|모자|양말/i;
+
 function matchesSub(it, cat, sub, sub3) {
   if (!sub || sub === "전체") return true;
   // ── 전수 오탐 감사(2026-12-08): 낱말 일부만 겹친 잠화·가전·게임 소프트를 각 탭에서 걸러 냅니다.
@@ -7076,6 +7100,9 @@ function matchesSub(it, cat, sub, sub3) {
     if (sub === "닌텐도 스위치" && /플레이스테이션|플스|\bPS[45]\b|\bXBOX\b|엑스박스/i.test(tt)) return false;
   }
   if (cat === "pc" && sub === "마우스" && /미키\s*마우스|마우스\s*(?:인형|키링|패드|커버|그립|스케이트)/i.test(tt)) return false;
+  if (cat === "pc" && sub === "액세서리" && !/케이스|파우치|거치대|받침|허브|케이블|키캡|마우스\s*패드|장패드|팜레스트|스탠드|보강판|슬리브|쿨러|방진|먼지/i.test(tt)) return false;
+  if (cat === "pc" && sub === "액세서리" && /주얼리|브로치|반지|목걸이|귀걸이|헤어/i.test(tt)) return false;
+  if (cat === "card" && /스피커|턴테이블|이어폰|헤드폰|주얼리|브로치|머그|가위|렌지|사료|캐리어/i.test(tt)) return false;
   if (/냉장고|세탁기|건조기|공기청정기|가습기|선풍기|에어컨|전기밥솥|청소기/i.test(tt) && !/데스크|모니터|피규어/i.test(sub)) return false;
   if (cat === "game" && sub3 && sub3 !== "전체") {
     const t3 = String(it.title || "");
@@ -7114,9 +7141,14 @@ function matchesSub(it, cat, sub, sub3) {
   // 팝마트 하위 칩은 개별 IP(스컬판다·히로노·디무·몰리)로 좁혀 봅니다.
   if (FEMALE_MODE && cat === "figure" && sub === "팝마트" && sub3 && sub3 !== "전체") {
     const pre = FEM_POPMART_MATCH[sub3];
-    if (pre) return pre.test(String(it.title || ""));
+    if (!pre || !pre.test(tt) || POPMART_BAD_RE.test(tt)) return false;
+    return FIGURE_GOODS_FORM_RE.test(tt) || /팝마트|pop\s*mart/i.test(tt);
   }
-  if (FEMALE_MODE && cat === "figure" && FEM_PF_SUB_MATCH[sub]) return FEM_PF_SUB_MATCH[sub].test(String(it.title || ""));
+  if (FEMALE_MODE && cat === "figure" && FEM_PF_SUB_MATCH[sub]) {
+    if (!FEM_PF_SUB_MATCH[sub].test(tt) || POPMART_BAD_RE.test(tt)) return false;
+    if (FEM_GOODS_REQUIRED.has(sub)) return FIGURE_GOODS_FORM_RE.test(tt) || /팝마트|pop\s*mart/i.test(tt);
+    return true;
+  }
   if (cat === "card" && sub === "스포츠카드") {
     const st = String(it.title || "");
     if (SPORT_CARD_NOISE_RE.test(st)) return false;
@@ -7171,21 +7203,6 @@ const FIGURE_MATCH3 = {
   "SD/BB": /(?:^|[^A-Za-z])SD(?:[^A-Za-z]|$)|BB\s*전사|SD\s*건담/i,
   "국산 밀리터리": /아카데미|KF-?21|F-?35|F-?15|M1A1|에이브람스|포니\s*2|아반라/i
 };
-
-// 2026-12-08 전수 오탐 감사: '블리치' 헤어제품·'하이큐' 도로안전용품·'아냐' 부츠처럼
-// 낱말 일부만 겹치는 잡화가 피규어 탭에 올라왔습니다. 피규어 탭은 '피규어/프라모델 신호'가 있는 상품만 보여 줍니다.
-const FIGURE_PRODUCT_RE = /피규어|피겨|프라모델|프라\b|건프라|건담|넨도로이드|넨도|figma|figuarts|피겨아츠|룩업|look\s*up|큐포스켓|q\s*posket|스케일|1\s*\/\s*\d{2,3}|조립|모형|미니어처|다이캐스트|토미카|가샤|캡슐|봉제|인형|마스코트|키링|플러시|누이|아크릴\s*스탠드|텐토|소프비|이치방쿠지|제일복권|쿠지|반프레스토|메가하우스|코토부키야|반다이|굿스마일|타카라토미|해즈브로|비스트킹덤|핫토이|블라이스|오시웍스|피코도|palverse|아도케네트|adokenette/i;
-const GAME_SOFT_NOISE_RE = /한글판|정식\s*발매|게임\s*소프트|얼티밋\s*에디션|디럭스\s*에디션|스탠다드\s*에디션|시즌\s*패스/i;
-function isFigureProductTitle(title, sub) {
-  const t = String(title || "");
-  if (sub === "아크릴 진열장" || sub === "장식장·케이스") {
-    if (!/아크릴|쇼케이스|진열장|장식장|피규어\s*장|레고\s*장|디스플레이\s*박스|계단형/i.test(t)) return false;
-    return !/벽난로|거실장|주방|수납장|책장|옷장|와인장|수석장|신발장|냉장고|화장대|사무용|서랍/i.test(t);
-  }
-  if (!FIGURE_PRODUCT_RE.test(t)) return false;
-  if (GAME_SOFT_NOISE_RE.test(t) && !/피규어|프라모델|건프라|넨도로이드/i.test(t)) return false;
-  return true;
-}
 
 function matchFigureSub(title, sub, sub3, itemSub) {
   const t = String(title || "");
@@ -7482,7 +7499,6 @@ function itemMallName(it) {
 // 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
 const CARD_NOISE_RE = /슬리브|실드|앨범|바인더|탑로더|탑\s*로더|플레이\s*매트|덱\s*케이스|보호\s*(필름|캡)|스탠드|거치대|파우치|키링|인형|봉제|티셔츠|후드|맨투맨|가방|모자|양말|쿠션|아크릴\s*(스탠드|키링|피규어)|스티커|포스터|머그|우산|지갑|보관함|카드\s*케이스|컬렉션\s*파일|파일\s*세트|도색|니퍼|퍼티|퍼즐|피규어|이치방\s*쿠지|제일복권|쿠지\s*피규어/i;
 // 카드 탭에서도 정상 상품으로 남기는 카드 용품(슬리브·탑로더·덱케이스·바인더) — CARD_NOISE_RE 의 예외
-const CARD_ACC_OK_RE = /카드\s*슬리브|포카\s*슬리브|슬리브|탑로더|탑\s*로더|드래곤\s*쉴드|덱케이스|덱\s*케이스|카드\s*바인더|바인더|플레이\s*매트|컬렉션\s*파일|카드\s*보관|카드\s*케이스|콜렉트\s*북|콜렉트북|포카\s*앨범|포토카드\s*앨범|에모카/i;
 // 식품 '웨하스'와 수집용 '반다이 웨하스(카드)'를 구분하기 — 일반 과자만 걸렀니다(2026-12-08).
 function isWaferSnackNoise(title) {
   const t = String(title || "");
@@ -7491,7 +7507,6 @@ function isWaferSnackNoise(title) {
   return true;
 }
 // 스포츠 카드 탭에서 유니폼·응원용품 같은 카드 아닌 물건을 걸러 냅니다.
-const SPORT_CARD_NOISE_RE = /유니폼|저지|축구화|축구공|머플러|응원\s*(?:도구|용품|봉)|사인볼|사인\s*볼|액자|포스터|티셔츠|모자|양말/i;
 // 카드 용품 검색어에 걸린 상품인지(슬리브 예외 통과 판단)
 const CARD_ACC_KEY_RE = /카드\s*슬리브|포카\s*슬리브|탑로더|탑\s*로더|덱실드|드래곤\s*쉴드|카드\s*바인더|덱케이스|덱\s*케이스|카드\s*용품/i;
 // '탑로더' 같은 말이 우연히 들어간 가방·카메라 가방·의류는 카드 용품이 아닙니다(로우프로 탑로더 백 등).
