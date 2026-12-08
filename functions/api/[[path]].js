@@ -183,19 +183,42 @@ async function snapshotStore(env, path, url, response) {
   const key = snapshotKeyFor(path, url);
   if (!key) return;
   if (response.headers.get("x-kd-degraded") === "1") return;
+  // 건수는 핸들러가 이미 헤더로 알려 줍니다(x-kd-count / x-kd-daangn).
+  // 예전에는 응답 본문(최대 900KB)을 JSON.parse 해서 읽었는데, 그 파싱을 없앴습니다(헤더가 없을 때만 본문 파싱).
+  let count = 0;
+  const countHeader = response.headers.get("x-kd-count");
+  if (countHeader == null) {
+    try {
+      const data = JSON.parse(await response.clone().text());
+      if (!data || data.ok === false) return;
+      count = Number(data.count) || 0;
+    } catch (e) {
+      return;
+    }
+  } else {
+    count = Number(countHeader) || 0;
+  }
+  if (!(count > 0)) return; // 0건은 저장하지 않습니다(일시 장애가 굳는 걸 막기 위해).
+  // 중고는 당근이 비어 있으면 불완전한 응답이므로 저장하지 않고, 기존 스냅샷을 그대로 둡니다.
+  if (path === "/api/used") {
+    const dgHeader = response.headers.get("x-kd-daangn");
+    if (dgHeader != null) {
+      if (!(Number(dgHeader) > 0)) return;
+    } else {
+      try {
+        const data = JSON.parse(await response.clone().text());
+        if (!(data && data.platforms && data.platforms.daangn && data.platforms.daangn.count > 0)) return;
+      } catch (e) {
+        return;
+      }
+    }
+  }
   let text;
-  let data;
   try {
     text = await response.clone().text();
-    data = JSON.parse(text);
   } catch (e) {
     return;
   }
-  if (!data || data.ok === false) return;
-  const count = Number(data.count) || 0;
-  if (!(count > 0)) return; // 0건은 저장하지 않습니다(일시 장애가 굳는 걸 막기 위해).
-  // 중고는 당근이 비어 있으면 불완전한 응답이므로 저장하지 않고, 기존 스냅샷을 그대로 둡니다.
-  if (path === "/api/used" && !(data.platforms && data.platforms.daangn && data.platforms.daangn.count > 0)) return;
   if (text.length > SNAP_MAX_CHARS) return;
   const ms = Number(response.headers.get("x-kd-ms")) || 0;
   try {

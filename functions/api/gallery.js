@@ -1,0 +1,285 @@
+// 장식장 자랑(사진 + 제품 최저가 태그) API — Cloudflare Pages Function
+//
+// 2026-12-08 신규. 기존 Pages Functions(api/[[path]].js)가 쓰는 D1 바인딩(env.SNAPSHOTS)을
+// 그대로 재사용해 표를 스스로 만듭니다(별도 마이그레이션·외부 키 불필요).
+//   GET  /api/gallery              → 최근 글 목록(사진은 /api/gallery?photo=<id> 로 따로)
+//   GET  /api/gallery?photo=<id>   → 글 사진(데이터 URL을 이미지로 디코드, 1년 캐시)
+//   POST /api/gallery              → 새 글 등록(닉네임·한 줄 소개·사진·제품 태그 1~5개)
+//   POST /api/gallery?like=<id>    → 좋아요 +1
+//
+// 사진은 압축된 JPEG 데이터 URL(≈100KB)을 D1 TEXT로 보관합니다. D1 행 한도(1MB) 아래라 안전하고,
+// 저장소 버킷·정책 설정 없이 바로 동작합니다. 초기 화면이 비지 않도록 예시 글 4개를 자동으로 넣습니다.
+
+const MAX_PHOTO_CHARS = 700 * 1024; // base64 문자열 기준 (원본 ≈ 500KB)
+const MAX_COMMENT = 120;
+const MAX_NICK = 12;
+const MAX_TAGS = 5;
+const LIST_LIMIT = 24;
+
+const DDL = `CREATE TABLE IF NOT EXISTS gallery_posts (
+  id TEXT PRIMARY KEY,
+  nick TEXT NOT NULL,
+  comment TEXT NOT NULL,
+  cat TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '[]',
+  photo TEXT,
+  photo_kind TEXT NOT NULL DEFAULT 'data',
+  photo_type TEXT NOT NULL DEFAULT 'image/jpeg',
+  likes INTEGER NOT NULL DEFAULT 0,
+  is_seed INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  ip TEXT
+)`;
+
+// 예시 글: 실제 판매 중인 상품과 상품 사진으로 채웁니다(가짜 후기 아님 — 화면에 '예시'로 표시).
+const SEED_POSTS = [
+  {
+    id: "seed-lego-1",
+    likes: 7,
+    nick: "브릭도사",
+    comment: "스타워즈 미니피규어만 한 칸에 모으는 중. 그로구는 앞줄에 두면 사진이 잘 나와요.",
+    cat: "lego",
+    tags: [
+      { id: "mn-ohbrick-15227", title: "레고 75454 그로구 미니피규어 (sw1520)", price: 16110, thumb: "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/87b0d15aa6913.png?w=500", cat: "lego" },
+      { id: "mn-ohbrick-15538", title: "레고 스타워즈 75451 현상금 사냥꾼 엠보 (sw1532)", price: 25110, thumb: "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/02e7a358abb59.png?w=500", cat: "lego" }
+    ],
+    photo: "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/87b0d15aa6913.png?w=500"
+  },
+  {
+    id: "seed-gacha-1",
+    likes: 4,
+    nick: "치이카와집사",
+    comment: "작은 굿즈는 아크릴 케이스 한 칸에 모으면 먼지 안 묻어서 좋아요.",
+    cat: "gacha",
+    tags: [
+      { id: "ff-ea1c01cf923e74bcbd186979b3f79f59", title: "치이카와 먼작귀 WADOLL 봉제 인형 키링", price: 15000, thumb: "https://toyntech.wisacdn.com/_data/product/item/1530680763/977edf7d8aafa1736e57515ec99d0bb2.jpg", cat: "gacha" }
+    ],
+    photo: "https://toyntech.wisacdn.com/_data/product/item/1530680763/977edf7d8aafa1736e57515ec99d0bb2.jpg"
+  },
+  {
+    id: "seed-figure-1",
+    likes: 3,
+    nick: "프라모델러",
+    comment: "RG는 계단식으로 두면 뒤에 있는 것도 안 가려져요. 높이 순으로 정리하면 깔끔합니다.",
+    cat: "figure",
+    tags: [
+      { id: "fb-408337", title: "반다이 RG RX-78-2 건담 Ver.2.0 (1/144)", price: 55300, thumb: "https://m.media-amazon.com/images/I/611kG6Nk6cL._AC_SS600_.jpg", cat: "figure" }
+    ],
+    photo: "https://m.media-amazon.com/images/I/611kG6Nk6cL._AC_SS600_.jpg"
+  },
+  {
+    id: "seed-card-1",
+    likes: 2,
+    nick: "카드수집가",
+    comment: "카드는 슬리브에 넣고 세워 두면 휘지 않아요. 박스는 접어서 뒤쪽에 보관 중.",
+    cat: "card",
+    tags: [
+      { id: "mn-riantcg-pokemon-card-25th-anniversary-promo-pack-japanese-sealed-1pack", title: "포켓몬 카드 25주년 프로모 팩 (일본판·미개봉)", price: 190000, thumb: "https://riantcg.com/cdn/shop/files/117217217818761850_927953544.png", cat: "card" }
+    ],
+    photo: "https://riantcg.com/cdn/shop/files/117217217818761850_927953544.png"
+  }
+];
+
+let schemaReady = false;
+
+async function ensureSchema(db) {
+  if (schemaReady) return;
+  await db.prepare(DDL).run();
+  schemaReady = true;
+}
+
+async function seedIfEmpty(db) {
+  try {
+    const row = await db.prepare("SELECT COUNT(*) AS n FROM gallery_posts").first();
+    if (row && Number(row.n) > 0) return;
+    const now = Date.now();
+    const stmts = SEED_POSTS.map((p, i) =>
+      db
+        .prepare(
+          "INSERT OR IGNORE INTO gallery_posts (id,nick,comment,cat,tags,photo,photo_kind,photo_type,likes,is_seed,created_at,ip) " +
+            "VALUES (?1,?2,?3,?4,?5,?6,'url','image/jpeg',?7,1,?8,'seed')"
+        )
+        .bind(p.id, p.nick, p.comment, p.cat, JSON.stringify(p.tags), p.photo, [7, 4, 3, 2][i] || 0, new Date(now - i * 42 * 60000).toISOString())
+    );
+    if (stmts.length) await db.batch(stmts);
+  } catch (e) {
+    /* 이미 들어갔거나 동시 요청이면 무시 */
+  }
+}
+
+function cors(extra) {
+  return Object.assign(
+    {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer"
+    },
+    extra || {}
+  );
+}
+
+function json(body, status, extra) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: cors(Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, extra || {}))
+  });
+}
+
+function cleanText(v, limit) {
+  return String(v == null ? "" : v)
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+    .trim()
+    .slice(0, limit);
+}
+
+function safeTag(t) {
+  if (!t || typeof t !== "object") return null;
+  const id = cleanText(t.id, 80);
+  const title = cleanText(t.title, 90);
+  if (!id || !title) return null;
+  const price = Math.max(0, Math.min(100000000, Number(t.price) || 0));
+  const thumb = /^https?:\/\//i.test(String(t.thumb || "")) ? String(t.thumb).slice(0, 500) : "";
+  const cat = cleanText(t.cat, 12);
+  return { id, title, price, thumb, cat };
+}
+
+function rowToPost(r, origin) {
+  let tags = [];
+  try {
+    tags = JSON.parse(r.tags || "[]");
+    if (!Array.isArray(tags)) tags = [];
+  } catch (e) {
+    tags = [];
+  }
+  const isData = r.photo_kind === "data";
+  return {
+    id: r.id,
+    nick: r.nick,
+    comment: r.comment,
+    cat: r.cat || "",
+    tags,
+    photo: isData ? origin + "/api/gallery?photo=" + encodeURIComponent(r.id) : r.photo,
+    likes: Number(r.likes) || 0,
+    seed: Number(r.is_seed) === 1,
+    created_at: r.created_at
+  };
+}
+
+export async function onRequestOptions() {
+  return new Response(null, { status: 204, headers: cors() });
+}
+
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const db = env && env.SNAPSHOTS;
+
+  if (!db) {
+    // D1 바인딩이 없어도 화면이 비지 않게 예시 글만 그대로 내려줍니다(읽기 전용).
+    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
+  }
+
+  const photoId = url.searchParams.get("photo");
+  if (photoId) {
+    try {
+      const row = await db.prepare("SELECT photo, photo_kind, photo_type FROM gallery_posts WHERE id = ?1").bind(String(photoId).slice(0, 80)).first();
+      if (!row || !row.photo) return new Response("not found", { status: 404, headers: cors() });
+      if (row.photo_kind !== "data") return Response.redirect(row.photo, 302);
+      const m = /^data:([^;,]+)?(;base64)?,(.*)$/.exec(row.photo);
+      if (!m) return new Response("bad image", { status: 500, headers: cors() });
+      const type = m[1] || row.photo_type || "image/jpeg";
+      const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Response(bytes, {
+        status: 200,
+        headers: cors({
+          "Content-Type": type,
+          "Cache-Control": "public, max-age=31536000, immutable"
+        })
+      });
+    } catch (e) {
+      return new Response("error", { status: 500, headers: cors() });
+    }
+  }
+
+  try {
+    await ensureSchema(db);
+    await seedIfEmpty(db);
+    const cat = cleanText(url.searchParams.get("cat"), 12);
+    const limit = Math.max(1, Math.min(LIST_LIMIT, Number(url.searchParams.get("limit")) || LIST_LIMIT));
+    const sel = "SELECT id,nick,comment,cat,tags,photo,photo_kind,likes,is_seed,created_at FROM gallery_posts";
+    const rows =
+      cat && cat !== "all"
+        ? await db.prepare(sel + " WHERE cat = ?1 ORDER BY created_at DESC LIMIT ?2").bind(cat, limit).all()
+        : await db.prepare(sel + " ORDER BY created_at DESC LIMIT ?1").bind(limit).all();
+    const origin = url.origin;
+    return json({ ok: true, posts: (rows.results || []).map(r => rowToPost(r, origin)) });
+  } catch (e) {
+    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
+  }
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const db = env && env.SNAPSHOTS;
+  if (!db) return json({ ok: false, error: "저장소를 준비 중이에요. 잠시 뒤 다시 시도해 주세요." }, 503);
+
+  const likeId = url.searchParams.get("like");
+  try {
+    await ensureSchema(db);
+    if (likeId) {
+      await db.prepare("UPDATE gallery_posts SET likes = likes + 1 WHERE id = ?1").bind(String(likeId).slice(0, 80)).run();
+      const row = await db.prepare("SELECT likes FROM gallery_posts WHERE id = ?1").bind(String(likeId).slice(0, 80)).first();
+      return json({ ok: true, likes: row ? Number(row.likes) || 0 : 0 });
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch (e) {
+      return json({ ok: false, error: "요청을 읽지 못했어요." }, 400);
+    }
+    const nick = cleanText(body && body.nick, MAX_NICK);
+    const comment = cleanText(body && body.comment, MAX_COMMENT);
+    const photo = String((body && body.photo) || "");
+    const rawTags = Array.isArray(body && body.tags) ? body.tags.slice(0, MAX_TAGS) : [];
+    const tags = rawTags.map(safeTag).filter(Boolean);
+
+    if (!nick) return json({ ok: false, error: "닉네임을 적어 주세요." }, 400);
+    if (!comment) return json({ ok: false, error: "한 줄 소개를 적어 주세요." }, 400);
+    if (!tags.length) return json({ ok: false, error: "사진 속 제품을 한 개 이상 골라 주세요." }, 400);
+    if (!/^data:image\/(jpeg|png|webp);base64,/i.test(photo)) return json({ ok: false, error: "사진을 올려 주세요." }, 400);
+    if (photo.length > MAX_PHOTO_CHARS) return json({ ok: false, error: "사진 용량이 커요. 조금 작은 사진으로 다시 시도해 주세요." }, 413);
+
+    // 스팸 방지: 같은 IP에서 10분에 3건까지만.
+    const ip = request.headers.get("CF-Connecting-IP") || "";
+    if (ip) {
+      const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const c = await db.prepare("SELECT COUNT(*) AS n FROM gallery_posts WHERE ip = ?1 AND created_at >= ?2").bind(ip, since).first();
+      if (c && Number(c.n) >= 3) return json({ ok: false, error: "잠깐 쉬어 가요. 10분 뒤에 다시 올릴 수 있어요." }, 429);
+    }
+
+    const typeMatch = /^data:(image\/[a-z]+);base64,/i.exec(photo);
+    const id = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const createdAt = new Date().toISOString();
+    const cat = cleanText((body && body.cat) || (tags[0] && tags[0].cat) || "", 12);
+    await db
+      .prepare(
+        "INSERT INTO gallery_posts (id,nick,comment,cat,tags,photo,photo_kind,photo_type,likes,is_seed,created_at,ip) " +
+          "VALUES (?1,?2,?3,?4,?5,?6,'data',?7,0,0,?8,?9)"
+      )
+      .bind(id, nick, comment, cat, JSON.stringify(tags), photo, (typeMatch && typeMatch[1]) || "image/jpeg", createdAt, ip)
+      .run();
+
+    return json({
+      ok: true,
+      post: { id, nick, comment, cat, tags, photo: url.origin + "/api/gallery?photo=" + id, likes: 0, seed: false, created_at: createdAt }
+    });
+  } catch (e) {
+    return json({ ok: false, error: "저장 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요." }, 500);
+  }
+}

@@ -32,16 +32,18 @@ function isUsedNoise(title) {
 }
 
 function clean(s) {
-  return String(s == null ? "" : s)
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  let t = String(s == null ? "" : s);
+  if (t.indexOf("<") >= 0) t = t.replace(/<[^>]*>/g, " ");
+  if (t.indexOf("&") >= 0) {
+    t = t
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&nbsp;/g, " ");
+  }
+  return t.replace(/\s+/g, " ").trim();
 }
 
 async function fetchText(url, headers, timeoutMs) {
@@ -96,13 +98,30 @@ const DAANGN_RETRY_WAIT_MS = 8200; // 첫 시도가 짧게 빗나간 뒤 다시 
 const FAST_JOBS_MS = 1200; // fast=1 에서 중고나라·번개장터를 기다려 주는 상한(보통 0.3~0.6초)
 const FAST_DAANGN_FRESH_MS = 60 * 1000; // 1분 안에 받은 당근이면 fast=1 에서도 갱신을 걸지 않습니다.
 
+// 페이지 전체(400KB)를 정규식으로 훑지 않고 'application/ld+json' 위치를 indexOf 로 찾아
+// 스크립트 본문만 잘라서 돌려줍니다(예전 matchAll 과 결과 동일).
+function forEachLdJson(html, fn) {
+  const s = String(html || "");
+  let at = s.indexOf("application/ld+json");
+  while (at >= 0) {
+    const open = s.lastIndexOf("<script", at);
+    const tagEnd = open >= 0 && open > s.lastIndexOf(">", at) ? s.indexOf(">", at) : -1;
+    const close = tagEnd > 0 ? s.indexOf("</script", tagEnd) : -1;
+    if (tagEnd > 0 && close > tagEnd) {
+      fn(s.slice(tagEnd + 1, close));
+      at = s.indexOf("application/ld+json", close);
+      continue;
+    }
+    at = s.indexOf("application/ld+json", at + 1);
+  }
+}
+
 function parseDaangnHtml(html) {
-  const blocks = [...String(html).matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)];
   const items = [];
   const seen = new Set();
-  for (const b of blocks) {
+  forEachLdJson(html, (body) => {
     let data;
-    try { data = JSON.parse(b[1]); } catch (e) { continue; }
+    try { data = JSON.parse(body); } catch (e) { return; }
     const list = Array.isArray(data && data.itemListElement) ? data.itemListElement : [];
     for (const entry of list) {
       const it = (entry && entry.item) || {};
@@ -125,7 +144,7 @@ function parseDaangnHtml(html) {
         url: link
       });
     }
-  }
+  });
   return items;
 }
 
