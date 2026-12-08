@@ -25,7 +25,7 @@
   window.__kdCalBeta = true;
 })();
 </script>
-<meta name="description" content="키덜트드롭(KIDULT DROP) - 국내 최초 키덜트 전용 온라인몰·중고 3사 통합 가격비교. 레고·피규어·카드 최저가를 배송비 포함 총액으로 비교하고, 찜·목표가 알림·장바구니까지 한 번에 관리하는 키덜트 최저가 트래커." />
+<meta name="description" content="키덜트드롭(KIDULT DROP) — 레고·피규어·카드·건프라·데스크테리어 최저가를 온라인 1,014곳과 중고 3사(당근·중고나라·번개장터)에서 배송비 포함 총액으로 비교합니다. 직접 만들고 고치는 1인 프로젝트." />
 <meta name="theme-color" content="#ffffff" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <link rel="canonical" href="https://kidultdrop.com/" />
@@ -33,7 +33,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="키덜트드롭" />
 <meta property="og:title" content="키덜트드롭 · 레고 · 피규어 · 카드 최저가" />
-<meta property="og:description" content="키덜트드롭(KIDULT DROP) - 국내 최초 키덜트 전용 온라인몰·중고 3사 통합 가격비교. 레고·피규어·카드 최저가를 배송비 포함 총액으로 비교하는 키덜트 최저가 트래커." />
+<meta property="og:description" content="레고·피규어·카드·건프라 최저가를 온라인 1,014곳과 중고 3사에서 배송비 포함 총액으로 비교합니다. 직접 만들고 고치는 키덜트 가격비교." />
 <meta property="og:url" content="https://kidultdrop.com/" />
 <meta property="og:locale" content="ko_KR" />
 <script type="application/ld+json">
@@ -5275,7 +5275,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
         </div>
         <div>
-          <div class="kdw-t">900여 몰 · 중고 3사 실구매가 비교</div>
+          <div class="kdw-t">온라인 1,014곳 · 중고 3사 실구매가 비교</div>
           <div class="kdw-d">배송비까지 더한 총액으로 가장 싼 곳을 찾아요</div>
         </div>
       </div>
@@ -6137,7 +6137,18 @@ const HOT_KEYWORDS = [
   { re: /y700|게이밍\s*태블릿|리전\s*탭|legion\s*y/i, w: 18 },
   { re: /올레드|oled/i, w: 14 },
   { re: /레고/i, w: 12 },
-  { re: /듀얼센스|아이패드\s*프로|울트라기어|스탠바이미/i, w: 9 }
+  { re: /듀얼센스|아이패드\s*프로|울트라기어|스탠바이미/i, w: 9 },
+  // 2026-12-08 리서치(notes_trend_research.md) — 지금 실제로 결제되는 남성 키덜트 상품
+  { re: /42213|브롱코/i, w: 34 },
+  { re: /77256|타임머신/i, w: 34 },
+  { re: /75639|고잉\s*메리호/i, w: 34 },
+  { re: /10316|리븐델|반지의\s*제왕/i, w: 36 },
+  { re: /21333|별이\s*빛나는\s*밤|반\s*고흐/i, w: 32 },
+  { re: /11377|미나스\s*티리스|바라두드/i, w: 30 },
+  { re: /mgsd|크샤트리아/i, w: 36 },
+  { re: /아크릴\s*(?:진열장|케이스|장식장)|피규어\s*진열장|계단형/i, w: 26 },
+  { re: /자석축|래피드\s*트리거|\bF108\b|독거미|aula/i, w: 30 },
+  { re: /G\s*PRO\s*X2|VXE\s*R1|슈퍼\s*스트라이크/i, w: 24 }
 ];
 const LOW_VALUE_RE = /보호필름|필름|케이스|스티커|거치대|케이블|파우치|스트랩|키캡|니퍼|도색|사포|접착제|먼지|리필|커버|클리너|마우스패드|장패드|소모품|교체용/i;
 // 남성 키덜트 취향이 아닌 아이돌·저연령 팬덤 굿즈는 인기순에서 강하게 후순위로 보냅니다.
@@ -6727,6 +6738,10 @@ function popRank(it) {
   // 피규어/인형 탭 노출 순서: 치이카와 → 실바니안 → 애니캐릭터(지브리·넨도로이드 등).
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가|산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|블루록|blue\s*lock/i.test(title)) score += 120;
   if (FEMALE_MODE && /치이카와|ちいかわ|하치와레|모몬가/i.test(title)) score += 105;
+  // 2026-12-08 리서치: 팝마트는 라부부가 아니라 스컬판다·히로노·디무·몰리로 팔린다.
+  if (FEMALE_MODE && /스컬판다|히로노|디무|몰리|트윙클|쿠보|skullpanda|hirono|dimoo/i.test(title)) score += 120;
+  // 포토카드 용품(탑로더·콜렉트북·파샤코레·웨하스)은 반복 구매가 많은 층입니다.
+  if (FEMALE_MODE && /탑로더|탑\s*로더|콜렉트\s*북|콜렉트북|파샤코레|웨하스/i.test(title)) score += 80;
   // 인기순 최상단: 산리오(헬로키티·쿠로미·시나모롤·포차코 등)와 먼작귀(치이카와) 굿즈를 가장 먼저 — 썸네일이 실제로 있는 상품만.
   if (FEMALE_MODE && hasRealImage(it) && /산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|폼폼푸린|리락쿠마|치이카와|ちいかわ|하치와레|우사기|모몬가|모몽가|쿠리만쥬|먼작귀/i.test(title)) score += 260;
   // '진짜 귀여운 굿즈'(마스코트·키링·털인형·백참)를 위로, 다마고치·전자기기·가챠 머신은 아래로.
@@ -7395,11 +7410,26 @@ const FIGURE_NOISE_RE = /\bTEE\b|티셔츠|후드|맨투맨|트러커|자켓|재
 // 레고 탭에 섞여 들어온 카드(포켓몬·파니니·PSA 등) 판별 — 몰 이름에 '레고'가 들어가도(보레고)
 // 상품이 카드면 레고 탭에서 뺍니다. 레고 탭 상품은 제목에 레고/블록/세트번호가 있어야 합니다.
 const CARD_TITLE_RE = /포켓몬\s*카드|파니니|panini|\bpsa\b|유희왕|원피스\s*카드|탑로더|탑\s*로더|슬리브|스포츠\s*카드|\btcg\b|부스터|카드게임|부스터팩|콘텐더스|옵틱|프리즘|스타디움\s*클럽/i;
-function isLegoTitle(title) {
+// '보레고'(리셀샵)·'오레고'처럼 '레고'가 다른 낱말 안에 들어간 경우 — 레고가 아닙니다(2026-12-08 제보).
+// 보레고는 카드 탭에서만 카드 상품으로 허용하고, 레고 탭에서는 운동화·CD·의류까지 섞여 들어옵니다.
+const LEGO_FAKE_BRAND_RE = /보레고|오레고|어레고/i;
+const NOT_LEGO_ITEM_RE = /나이키|아디다스|조던|뉴발란스|컨버스|호카|아식스|운동화|스니커즈|신발|슬리퍼|샌들|크록스|샌달|(?:^|[^가-힣A-Za-z])CD(?:[^가-힣A-Za-z]|$)|음반|LP\s*음반|핸드\s*사인|사인\s*포토|포토\s*카드\s*사인|유니폼|저지|티셔츠|후드|맨투맨|가방|모자|양말|향수|화장품|립밤|다이어리|문구/i;
+function isLegoTitle(title, mallName) {
   const t = String(title || "");
   if (!t) return false;
-  if (CARD_TITLE_RE.test(t) && !/레고|lego/i.test(t)) return false;
+  if (LEGO_FAKE_BRAND_RE.test(t)) return false;
+  if (mallName && LEGO_FAKE_BRAND_RE.test(String(mallName))) return false;
+  const hasLego = /레고|lego/i.test(t.replace(LEGO_FAKE_BRAND_RE, ""));
+  if (!hasLego) return false;
+  if (NOT_LEGO_ITEM_RE.test(t)) return false;
+  if (CARD_TITLE_RE.test(t) && !hasLego) return false;
   return /레고|lego|블록|brick|\b(?:10|21|40|60|70|75|76)\d{3}\b/i.test(t);
+}
+// 레고 탭 아이템의 판매처 이름(스크래퍼 결과는 catLabel·release 에 몰 이름이 들어갑니다).
+function itemMallName(it) {
+  if (!it) return "";
+  const first = Array.isArray(it.malls) && it.malls[0] ? String(it.malls[0].name || "") : "";
+  return first || String(it.release || "") || String(it.catLabel || "").split(" · ")[0] || "";
 }
 
 // 트레이딩 카드 탭에서 걸러 낼 부속품·굿즈 (슬리브·앨범·의류 등 카드 자체가 아닌 것)
@@ -8277,7 +8307,7 @@ function renderTop3() {
     rail.innerHTML = FEM_HOT_AFFILIATE.map(ncDropCardHtml).join("");
     return;
   }
-  const hotBase = (FEMALE_MODE ? allItems() : ITEMS).filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")));
+  const hotBase = allItems().filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")));
   const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null);
   rail.innerHTML = top.map((it, idx) => {
     const pct = discountInfo(it).pct;
@@ -11335,8 +11365,9 @@ function syncItemNow(it) {
   const info = mallPriceInfo(it);
   if (!info || !info.bestTotal) return it;
   const now = Number(it.now) || 0;
-  // 20% 넘게 벌어지면 단종·다른 상품의 호가일 수 있어 값을 바꾸지 않습니다.
-  if (now && (info.bestTotal > now * 1.2 || info.bestTotal < now * 0.8)) return it;
+  // 상세에서 확인된 실제 판매처 최저가를 카드에도 그대로 씁니다.
+  // 위로 40%·아래로 40%를 넘어서면 단종·다른 상품의 호가일 수 있어 값을 바꾸지 않습니다.
+  if (now && (info.bestTotal > now * 1.4 || info.bestTotal < now * 0.6)) return it;
   it.now = info.bestTotal;
   if (Number(it.low) > it.now) it.low = it.now;
   return it;
@@ -11637,7 +11668,10 @@ function render() {
   list.classList.remove("used-list");
   kdRepairSnapshots();
 
-  const pool = activeCat === "fav" ? allItems() : ITEMS;
+  // 목록의 원천은 실시간 수집분입니다. 예전 코드에는 레고·PC 하드코딩 시드 16종(ITEMS)이 항상 섮여
+  // 고정 가격(예: 레고 75453 256,410원)이 지금 시세(251,530원)와 어긒나게 카드로 남았습니다.
+  // 이제 실시간 결과가 하나라도 있으면 시드는 쓰지 않고, 네트워크가 막혔을 때만 화면이 비지 않게 씁니다.
+  const pool = activeCat === "fav" ? allItems() : (LIVE_ITEMS.length ? [] : ITEMS);
   // 찜 탭은 보기 모드와 상관없이 담은 상품을 모두 보여 줍니다(모드 필터·예산·검색어 미적용).
   const isFavView = activeCat === "fav";
   // 검색어를 직접 넣은 경우에는 카테고리·하위 탭에 묶지 않고 전체에서 찾습니다.
@@ -11673,7 +11707,7 @@ function render() {
     if (!q && activeCat === "book" && !isBookItem(it)) return false;
     // 피규어 탭에는 게임칩·만화책이 절대 섞이지 않게(직접 검색 전에는 전부 차단).
     if (!q && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
-    if (!q && activeCat === "lego" && !isLegoTitle(it.title)) return false;
+    if (!q && activeCat === "lego" && !isLegoTitle(it.title, itemMallName(it))) return false;
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`.toLowerCase();
     // 'RTX 5090' / 'RTX5090' 처럼 띄어쓰기가 달라도 같은 검색어로 매칭합니다.
@@ -11694,7 +11728,7 @@ function render() {
       if (!qRaw && FEMALE_MODE && femBlockedItem(it, activeCat)) return false;
       if (!qRaw && activeCat === "book" && !isBookItem(it)) return false;
       if (!qRaw && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(String(it.title || ""))) return false;
-      if (!qRaw && activeCat === "lego" && !isLegoTitle(it.title)) return false;
+      if (!qRaw && activeCat === "lego" && !isLegoTitle(it.title, itemMallName(it))) return false;
       // 카드 탭에 다른 탭에서 들어온 키링·피규어·쿠지 굿즈가 새지 않게(카드 슬리브·탑로더는 예외).
       if (activeCat === "card" && CARD_ACC_NOISE_RE.test(String(it.title || ""))) return false;
       if (activeCat === "card" && CARD_NOISE_RE.test(String(it.title || "")) && !CARD_ACC_OK_RE.test(String(it.title || ""))) return false;
@@ -11747,10 +11781,9 @@ function render() {
       return popScore(b) - popScore(a);
     });
   }
-  // 기본·인기·할인순에서는 실물 사진이 있는 상품을 먼저 보여 줍니다.
-  // (사진이 없어 아이콘 자리표시자가 뜨는 상품이 1·2등에 서면 빈 사이트처럼 보입니다.)
-  // 단, 검색 중에는 검색어와 맞는 상품 순서를 우선합니다.
-  if ((sortMode === "default" || sortMode === "pop" || sortMode === "hot") && !q) {
+  // 기본·인기순에서만 실물 사진이 있는 상품을 먼저 보여 줍니다.
+  // (할인율·낮은가격·높은가격 같은 숫자 정렬은 사진 유무로 순서를 품지 않습니다 — 2026-12-08)
+  if ((sortMode === "default" || sortMode === "pop") && !q) {
     combined = combined
       .map((it, i) => ({ it, i, img: hasRealImage(it) ? 1 : 0 }))
       .sort((a, b) => (b.img - a.img) || (a.i - b.i))

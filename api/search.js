@@ -638,6 +638,19 @@ async function fromFigurebang(kw) {
 }
 
 // 한 몰에 여러 키워드(작품명 + 캐릭터명·넨도로이드)를 동시에 던져 결과를 합칩니다.
+// 레고 탭 오탐 차단(2026-12-08 제보): '보레고'는 리셀샵 이름인데 '레고'가 들어 있어
+// 운동화·CD·의류까지 레고 탭에 섞였습니다. 레고 탭 응답은 제목에 진짜 레고 신호가 있을 때만 남깁니다.
+const LEGO_FAKE_BRAND_RE = /보레고|오레고|어레고/i;
+const NOT_LEGO_ITEM_RE = /나이키|아디다스|조던|뉴발란스|컨버스|호카|아식스|운동화|스니커즈|신발|슬리퍼|샌들|크록스|(?:^|[^가-힣A-Za-z])CD(?:[^가-힣A-Za-z]|$)|음반|핸드\s*사인|사인\s*포토|유니폼|저지|티셔츠|후드|맨투맨|가방|모자|양말|향수|화장품|립밤|다이어리/i;
+function isRealLegoItem(title, mallName) {
+  const t = String(title || "");
+  if (!t) return false;
+  if (LEGO_FAKE_BRAND_RE.test(t) || LEGO_FAKE_BRAND_RE.test(String(mallName || ""))) return false;
+  if (!/레고|lego/i.test(t.replace(LEGO_FAKE_BRAND_RE, ""))) return false;
+  if (NOT_LEGO_ITEM_RE.test(t)) return false;
+  return true;
+}
+
 async function collectMall(keywords, fn) {
   const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
   const settled = await Promise.allSettled(list.map((kw) => fn(kw)));
@@ -832,6 +845,8 @@ export default async function handler(req, res) {
     // 품절 상품(제목·배지 표기)과 동음이의어 잡화(골프채·여성 의류)는 에누리·전문몰 구분 없이 버립니다.
     if (SOLD_OUT_TITLE_RE.test(String(x.title || ""))) continue;
     if (homonymBlocked(q, x.title)) continue;
+    // 레고 탭: '보레고'·운동화·CD·의류 같은 비(非)레고 상품은 응답에서 아예 뺍니다.
+    if (cat === "lego" && !isRealLegoItem(x.title, (Array.isArray(x.malls) && x.malls[0] && x.malls[0].name) || x.release || "")) continue;
     // 캐릭터 낚시(반려동물 스팸)·명품/패션 백참·유아 완구는 탭과 무관하게 응답에서 뺀다.
     if (isKidultNoiseTitle(x.title)) continue;
     if (/품절|sold[\s_-]*out/i.test(String(x.tag || "")) || (x.badges || []).some((b) => /품절|sold[\s_-]*out/i.test(String(b)))) continue;
