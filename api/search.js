@@ -7,14 +7,16 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 function clean(s) {
-  return String(s == null ? "" : s)
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  let t = String(s == null ? "" : s);
+  if (t.indexOf("<") >= 0) t = t.replace(/<[^>]*>/g, " ");
+  if (t.indexOf("&") >= 0) {
+    t = t
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, " ");
+  }
+  return t.replace(/\s+/g, " ").trim();
 }
 
 // 몰별 응답을 60~120초 메모리에 캐시해 같은 인스턴스에서 반복 호출 비용을 줄입니다.
@@ -260,10 +262,28 @@ function enuriUrls(q, page) {
   ];
 }
 
+// 페이지 전체(1MB)를 정규식으로 훑지 않고, 'application/ld+json' 문자열 위치를 indexOf 로 찾은 뒤
+// 필요한 구간(script 본문)만 잘라냅니다. (같은 결과, 스캔 비용은 몇 배 작음)
+function firstLdJsonBody(html) {
+  const s = String(html || "");
+  let at = s.indexOf("application/ld+json");
+  while (at >= 0) {
+    const open = s.lastIndexOf("<script", at);
+    const prevClose = s.lastIndexOf(">", at);
+    if (open >= 0 && open > prevClose) {
+      const tagEnd = s.indexOf(">", at);
+      const close = tagEnd > 0 ? s.indexOf("</script", tagEnd) : -1;
+      if (tagEnd > 0 && close > tagEnd) return s.slice(tagEnd + 1, close);
+    }
+    at = s.indexOf("application/ld+json", at + 1);
+  }
+  return "";
+}
+
 function parseEnuriHtml(html, target) {
-  const match = String(html || "").match(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/i);
-  if (!match) return [];
-  const parsed = JSON.parse(match[1]);
+  const body = firstLdJsonBody(html);
+  if (!body) return [];
+  const parsed = JSON.parse(body);
   const raw = Array.isArray(parsed.itemListElement) ? parsed.itemListElement : [];
   return raw
     .map((entry) => {
@@ -350,7 +370,7 @@ async function enuriSearch(q, page, budget, diag) {
       const got = await fetchEnuriHtml(target, left);
       served = true;
       const items = parseEnuriHtml(got.html, target);
-      diag.push({ url: target.slice(0, 60), ms: Date.now() - t0, bytes: got.bytes, gz: got.gz, len: got.html.length, ld: /ld\+json/i.test(got.html), items: items.length });
+      diag.push({ url: target.slice(0, 60), ms: Date.now() - t0, bytes: got.bytes, gz: got.gz, len: got.html.length, ld: got.html.indexOf("application/ld+json") >= 0, items: items.length });
       if (items.length) return items;
     } catch (e) {
       lastErr = e;
