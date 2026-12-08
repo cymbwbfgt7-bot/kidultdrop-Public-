@@ -19620,7 +19620,7 @@ window.openLegalModal = function(kind) {
     body.innerHTML =
       '<div class="kgd-img"><img src="' + esc(p.photo) + '" alt="" referrerpolicy="no-referrer" onerror="this.closest(&quot;.kgd-img&quot;).classList.add(&quot;broken&quot;)"></div>' +
       '<div class="kgd-head"><span class="kgd-avatar">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
-      '<span class="kgd-nick">' + esc(p.nick) + (p.seed ? ' <span class="kg-seed" style="position:static;background:var(--surface-2,#f2f3f5);color:var(--muted);padding:1px 5px;border-radius:5px">예시</span>' : "") + "</span>" +
+      '<span class="kgd-nick">' + esc(p.nick) + (p.official ? ' <span class="kg-seed" style="position:static;background:var(--surface-2,#f2f3f5);color:var(--muted);padding:1px 5px;border-radius:5px">공식 추천 조합</span>' : (p.seed ? ' <span class="kg-seed" style="position:static;background:var(--surface-2,#f2f3f5);color:var(--muted);padding:1px 5px;border-radius:5px">예시</span>' : "")) + "</span>" +
       '<span class="kdg-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
       '<p class="kgd-comment">' + esc(p.comment) + "</p>" +
       (p.credit ? '<p class="kgd-credit">사진: ' + esc(p.credit) + "</p>" : "") +
