@@ -7857,32 +7857,59 @@ function cardThumb(it, idx) {
 // 배송비 문구를 해석합니다.
 // 예전 구현은 /무료|없음|0원/ 로 검사해서 "3,000원"·"3,500원"처럼 0원으로 끝나는
 // 유료배송 금액까지 무료로 읽었습니다(그래서 모든 몰이 '무료배송'으로 보였습니다).
-function parseDelivery(text) {
+// 2026-12-08: 판매처별 배송비가 달라 enuri의 '무료배송' 한 줄만으로 0원이라 단정할 수 없는 몰.
+// (예: CJ온스타일 레고 31134 — 사이트엔 '무료배송'이나 실제로는 5만원 미만 배송비 4,000원)
+const KD_SHIP_DOUBT_RE = /CJ온스타일|cjonstyle|CJmall/i;
+
+function parseDelivery(text, mallName) {
   const raw = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
-  if (!raw) return { known: false, fee: 0, free: false, conditional: false, text: "" };
+  if (!raw) return { known: false, fee: 0, free: false, conditional: false, feeUnknown: true, text: "" };
   const conditional = /이상|부터|조건|구매\s*시|미만/.test(raw);
+  // '50,000원 이상 무료' / '5만원 이상 무료' 의 기준금액
+  let threshold = 0;
+  const t1 = raw.match(/([\d,]+)\s*원\s*(?:이상|부터)/);
+  const t2 = raw.match(/(\d+)\s*만\s*원\s*(?:이상|부터)/);
+  if (t2) threshold = (Number(t2[1]) || 0) * 10000;
+  else if (t1) threshold = Number(String(t1[1]).replace(/,/g, "")) || 0;
   if (/무료|없음|서비스/.test(raw)) {
-    return { known: true, fee: 0, free: !conditional, conditional, text: raw };
+    if (!conditional) {
+      // 판매처별 배송비 상이 몰은 '무료'라고 단정하지 않고 확인 필요로 남깁니다.
+      const doubtful = KD_SHIP_DOUBT_RE.test(String(mallName || ""));
+      if (doubtful) return { known: true, fee: 0, free: false, conditional: true, feeUnknown: true, text: raw, threshold: 0 };
+      return { known: true, fee: 0, free: true, conditional: false, feeUnknown: false, text: raw, threshold: 0 };
+    }
+    // 조건부 무료: 같은 줄에 실제 배송비가 적혀 있으면 그 금액을 씁니다(예: '4,000원, 5만원 이상 무료').
+    const rest = raw.replace(/([\d,]+)\s*원\s*(?:이상|부터)/g, " ").replace(/(\d+)\s*만\s*원\s*(?:이상|부터)/g, " ");
+    const feeM = rest.match(/([\d,]+)\s*원/);
+    const fee = feeM ? Number(feeM[1].replace(/,/g, "")) || 0 : 0;
+    return { known: true, fee, free: false, conditional: true, feeUnknown: !feeM, text: raw, threshold };
   }
   const m = raw.match(/([\d,]+)\s*원/);
   if (m) {
     const fee = Number(m[1].replace(/,/g, "")) || 0;
-    return { known: true, fee, free: fee === 0, conditional, text: raw };
+    return { known: true, fee, free: fee === 0, conditional, feeUnknown: false, text: raw, threshold };
   }
-  if (/착불|별도|미정/.test(raw)) return { known: true, fee: 0, free: false, conditional: false, text: raw };
-  return { known: false, fee: 0, free: false, conditional: false, text: raw };
+  if (/착불|별도|미정/.test(raw)) return { known: true, fee: 0, free: false, conditional: false, feeUnknown: true, text: raw, threshold };
+  return { known: false, fee: 0, free: false, conditional: false, feeUnknown: true, text: raw, threshold };
 }
 
-function mallFee(text) {
-  const d = parseDelivery(text);
+function mallFee(text, mallName) {
+  const d = parseDelivery(text, mallName);
   return d.known ? d.fee : 0;
 }
 
+// 배송비가 '확정'된 판매처인지(0원 무료 포함). 조건부·판매처별 상이는 false.
+function shipKnown(delivery, mallName) {
+  const d = parseDelivery(delivery, mallName);
+  return !!d.known && !d.feeUnknown;
+}
+
 // 몰 목록에 표시할 배송 문구. 모르는 값은 '무료배송'이라고 단정하지 않습니다.
-function mallShipLabel(delivery) {
-  const d = parseDelivery(delivery);
+function mallShipLabel(delivery, mallName) {
+  const d = parseDelivery(delivery, mallName);
   if (!d.known) return "배송비 미확인";
   if (d.fee > 0) return /^배송비/.test(d.text) ? d.text : `배송비 ${d.text}`;
+  if (d.feeUnknown) return d.threshold ? `조건부 무료(${d.threshold.toLocaleString("ko-KR")}원 이상)` : "배송비 판매처 확인";
   if (d.conditional) return "조건부 무료";
   if (d.free) return "무료배송";
   if (/착불/.test(d.text)) return "착불";
@@ -8466,7 +8493,7 @@ function dropBuyTarget(it) {
     url: t && t.url ? t.url : "",
     mall: (t && t.name) || (best && best.name) || "",
     naver: false,
-    total: best ? (Number(best.price) || 0) + mallFee(best.delivery) : (Number(item.now) || 0)
+    total: best ? (Number(best.price) || 0) + mallFee(best.delivery, best.name) : (Number(item.now) || 0)
   };
 }
 
@@ -10170,7 +10197,7 @@ function kdMallKey(name) {
 // 판매처별 배송비(1건 기준). '무료'는 0원, 금액이 적힌 값은 그 금액,
 // 조건부 무료·미확인은 기본 3,000원으로 계산합니다.
 function kdShipFeeOf(mall) {
-  const d = parseDelivery(mall && mall.delivery);
+  const d = parseDelivery(mall && mall.delivery, mall && mall.name);
   if (!d.known || d.conditional) return KD_SHIP_BASE_FEE;
   return Math.max(0, Number(d.fee) || 0);
 }
@@ -10483,21 +10510,29 @@ function kdRepairSnapshots() {
 }
 
 function mallSortByTotal(list) {
-  return [...list].sort((a, b) => (Number(a.price) + mallFee(a.delivery)) - (Number(b.price) + mallFee(b.delivery)));
+  // 배송비가 확정된 판매처를 먼저, 조건부·확인 필요 판매처는 뒤로 보냅니다.
+  // (배송비 0원으로 단정해 엉뚱한 판매처를 1등으로 올리지 않기 위함 — 2026-12-08)
+  const knownOf = (m) => (shipKnown(m && m.delivery, m && m.name) ? 0 : 1);
+  return [...list].sort((a, b) => {
+    const ka = knownOf(a), kb = knownOf(b);
+    if (ka !== kb) return ka - kb;
+    return (Number(a.price) + mallFee(a.delivery, a.name)) - (Number(b.price) + mallFee(b.delivery, b.name));
+  });
 }
 
 function mallRowHtml(m, idx) {
-  const fee = mallFee(m.delivery);
+  const fee = mallFee(m.delivery, m.name);
+  const known = shipKnown(m.delivery, m.name);
   const total = (Number(m.price) || 0) + fee;
-  const best = idx === 0;
-  const ship = mallShipLabel(m.delivery);
+  const best = idx === 0 && known;
+  const ship = mallShipLabel(m.delivery, m.name);
   return `
     <a class="mall-row ${best ? "best" : ""}" href="${esc(safeUrl(toAffiliateUrl(m.name, m.url)))}" data-track-mall="${esc(m.name)}" data-cta="mall_row" target="_blank" rel="noopener">
       <span class="mall-meta">
         <span class="mall-name">${best ? icon("trophy", 13) : ""}${esc(m.name)}</span>
         <span class="mall-ship">${esc(ship)}</span>
       </span>
-      <strong>${fmt(total)}</strong>
+      <strong>${fmt(total)}${known ? "" : ' <em class="ship-plus">+배송비</em>'}</strong>
     </a>`;
 }
 
@@ -10566,7 +10601,7 @@ function renderDetailSingleSeller(it) {
   const delivery = it.delivery || it.ship || it.deliveryText || "";
   headEl.textContent = "지금 확인된 최저가 1곳";
   refreshDetailSellerBadge(it, 1, false);
-  const ship = esc(mallShipLabel(delivery));
+  const ship = esc(mallShipLabel(delivery, name));
   const row = url
     ? mallRowHtml({ name: name, price: price, url: url, delivery: delivery }, 0)
     : `<div class="mall-row best"><span class="mall-meta"><span class="mall-name">${icon("trophy", 13)}${esc(name)}</span><span class="mall-ship">${ship}</span></span><strong>${fmt(price)}</strong></div>`;
@@ -10624,7 +10659,7 @@ function renderDetailMalls(malls, it) {
     const nowV = Number(it.now) || 0;
     const info = mallPriceInfo(it);
     const best = (info && info.best) || list[0];
-    const bestTotal = (Number(best.price) || 0) + mallFee(best.delivery);
+    const bestTotal = (Number(best.price) || 0) + mallFee(best.delivery, best.name);
     const prodLow = info ? info.lowPrice : Math.min(...list.map(m => Number(m.price) || 0).filter(Boolean));
     if (nowV) {
       const nowEl = document.getElementById("detailNowPrice");
@@ -10639,7 +10674,7 @@ function renderDetailMalls(malls, it) {
       // 상품가만 낮은 몰을 최저점으로 잡으면 목록과 무관한 '최저가보다 N% 높아요'가 나옵니다(2026-12-08).
       let lowTotal = 0;
       try {
-        const totals = list.map(m => (Number(m.price) || 0) + mallFee(m.delivery)).filter(v => v > 0);
+        const totals = list.map(m => (Number(m.price) || 0) + mallFee(m.delivery, m.name)).filter(v => v > 0);
         if (totals.length) lowTotal = Math.min.apply(null, totals);
       } catch (eLT) {}
       try { it.low = lowTotal > 0 ? Math.min(lowTotal, nowV || lowTotal) : it.low; } catch (eL) {}
@@ -10648,7 +10683,7 @@ function renderDetailMalls(malls, it) {
       if (Number(localStorage.getItem("kd_target_" + it.id) || 0) > 0) renderAlertBadge();
     }
     const noteEl = document.getElementById("detailShipNote");
-    if (noteEl) noteEl.innerHTML = shipNoteHtml(parseDelivery(best.delivery));
+    if (noteEl) noteEl.innerHTML = shipNoteHtml(parseDelivery(best.delivery, best.name));
   }
   return true;
 }
@@ -11146,7 +11181,7 @@ window.kdSaveItemImage = function (id) {
       g.fillText((i + 1) + ". " + nm, PAD, rowY);
 
       var fee = 0;
-      try { fee = mallFee(m.delivery); } catch (e) {}
+      try { fee = mallFee(m.delivery, m.name); } catch (e) {}
       var total = (Number(m.price) || 0) + (fee || 0);
       g.fillStyle = "#111318";
       g.font = "800 34px " + MONO;
@@ -11375,7 +11410,7 @@ window.openDetail = function (id) {
   const bestTotal = mallInfo ? mallInfo.bestTotal : Number(it.now) || 0;
   // '지금 최저가'는 배송비를 빼고 몰 목록에서 가장 싼 상품가만 가리킵니다.
   const prodLow = mallInfo ? mallInfo.lowPrice : Number(it.now) || 0;
-  const shipInfo = parseDelivery(bestMall && bestMall.delivery);
+  const shipInfo = parseDelivery(bestMall && bestMall.delivery, bestMall && bestMall.name);
   // 몰 목록을 아직 못 받은 실시간 상품은 '최저가보다 N% 높아요'를 단정하지 않습니다
   // (목록에는 없는 예전 최저가를 기준으로 문구가 나와 상세와 어긋나던 문제 — 2026-12-08).
   const gaugeNoteFinal = isLive && !mallInfo ? "판매처 가격을 확인하고 있어요." : gaugeNote;
@@ -11787,8 +11822,9 @@ function shipPoint(it) {
   const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && Number(m.price) > 0) : [];
   if (!malls.length) return { text: "", kind: "unknown" };
   const best = mallSortByTotal(malls)[0];
-  const d = parseDelivery(best.delivery);
+  const d = parseDelivery(best.delivery, best.name);
   if (!d.known) return { text: "", kind: "unknown" };
+  if (d.feeUnknown) return { text: d.threshold ? `조건부 무료(${d.threshold.toLocaleString("ko-KR")}원 이상)` : "배송비 판매처 확인", kind: "plain" };
   // 카드 가격이 '배송비 포함 총액'임을 알 수 있게 표기합니다.
   if (d.fee > 0) return { text: `배송비 ${d.fee.toLocaleString("ko-KR")}원 포함`, kind: "plain" };
   if (d.conditional) return { text: "조건부 무료", kind: "plain" };
@@ -11803,7 +11839,7 @@ function mallPriceInfo(it) {
   const priced = list.filter(m => Number(m.price) > 0);
   if (priced.length < 2) return null; // 몰이 한 곳뿐이면 시세 기준으로 쓰지 않습니다.
   const best = priced[0];
-  const fee = mallFee(best.delivery);
+  const fee = mallFee(best.delivery, best.name);
   return {
     list,
     best,
@@ -18984,6 +19020,7 @@ window.openLegalModal = function(kind) {
   .kd-hotband .hb-go { flex: 0 0 auto; color: var(--muted); font-size: 13px; line-height: 1; }
 
   /* ── 상품 카드 한 줄 가격 훅(연한 회색) ── */
+  .mall-row .ship-plus { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: -.02em; }
   .kd-diff {
     margin-top: -1px; font-size: 10.5px; font-weight: 600; letter-spacing: -.02em;
     color: var(--muted); line-height: 1.35;
