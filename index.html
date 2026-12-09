@@ -22487,6 +22487,8 @@ window.openLegalModal = function(kind) {
   }
   window.kdGalOpen = openGallery;
   window.kdGalClose = closeGallery;
+  // 글쓰기 진입점을 밖에서도 부를 수 있게 열어 둡니다(우하단 FAB가 안 먹는 경우의 안전망).
+  window.kdGalWrite = renderWrite;
 
   /* 상세 하단 CTA 바(B안) — 대표 최저가 상품의 상세 모달로 이어집니다. */
   (function wireCta() {
@@ -22509,6 +22511,15 @@ window.openLegalModal = function(kind) {
       if (KDG.view === "write") return;
       renderWrite();
     });
+    // 캡처 단계 안전망: 어떤 이유로 위 핸들러가 붙지 않아도 FAB는 항상 글쓰기로 이어집니다.
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (!t.closest("#kdGalFab")) return;
+      if (document.documentElement.classList.contains("gal-write")) return;
+      e.preventDefault();
+      renderWrite();
+    }, true);
   })();
 
   /* 이벤트 위임 */
