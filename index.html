@@ -4590,13 +4590,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         줄 안쪽이 세로로 스크롤되며 글씨가 잘리던 문제.
         — 가로 스크롤 컨테이너의 세로 스크롤을 아예 막고, 그 줄에서는 가로 팬만 받습니다.
      ========================================================================== */
-  #chips, #subchips, #subsubchips, .controls .chips, .top3-rail {
+  #chips, #subchips, #subsubchips, .controls .chips {
     overflow-x: auto !important;
     overflow-y: hidden !important;
     touch-action: pan-x;
     overscroll-behavior-x: contain;
     overscroll-behavior-y: none;
   }
+  /* 핫딜 가로 줄은 세로 스크롤만 막고(안쪽 말림 방지), 세로 페이지 스크롤은 그대로 둡니다. */
+  .top3-rail { overflow-y: hidden !important; }
   #chips { align-items: center; padding-top: 1px; padding-bottom: 1px; }
 
   /* ── 2) 키덜트존 글쓰기 화면: 하단 플로팅 탭 바가 입력칸·등록 버튼을 가리지 않게 숨김 ── */
