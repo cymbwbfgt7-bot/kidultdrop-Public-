@@ -5543,7 +5543,7 @@ const BOOK_OK_RE = /만화|코믹|단행본|전권|세트|도서|소설|북|책|
 // 악세서리·잡화(목걸이·팔찌·모자·가방 등)는 카드·피규어·레고·만화책 탭에 넣지 않습니다.
 // (열쇠고리·키링·아크릴 스탠드처럼 덕질 소품으로 보는 물건은 막지 않습니다. 직접 검색은 허용.)
 const ACCESSORY_NOISE_RE = /목걸이|팔찌|반지(?!\s*의\s*제왕)|귀걸이|발찌|초커|펜던트|커플링|볼캡|모자|양말|슬리퍼|가방|백팩|에코백|파우치|지갑|우산/i;
-const BOOK_NOISE_RE = /피규어|가챠|가샤|프라모델|건프라|건담|인형|완구|레고|블럭|아크릴|키링|스탠드|포토카드|카드\s*(?:게임|팩|슬리브|프로텍터)|슬리브|티셔츠|후드|가방|머그|쿠션|문구|노트|다이어리|eBook|e-?book|전자\s*책|전자책|리디북스|리디\s*셀렉트|크레마|밀리의\s*서재|오디오북|오디오\s*북|웹소설|직소\s*퍼즐|퍼즐|일러스트\s*도감|도감|작법|드로잉|컬러링|스티커\s*북|\[고화질|\[Mr\.\s*스릴러\]|무삭제판|대여|목걸이|팔찌|반지(?!\s*의\s*제왕)|귀걸이|발찌|초커|펜던트|커플링|볼캡|모자|양말|슬리퍼|가방|백팩|에코백|파우치|지갑|우산/i;
+const BOOK_NOISE_RE = /피규어|가챠|가샤|프라모델|건프라|건담|인형|완구|레고|블럭|아크릴|키링|스탠드|포토카드|카드\s*(?:게임|팩|슬리브|프로텍터)|슬리브|티셔츠|후드|가방|머그|쿠션|문구|노트|다이어리|eBook|e-?book|전자\s*책|전자책|리디북스|리디\s*셀렉트|크레마|밀리의\s*서재|오디오북|오디오\s*북|웹소설|직소\s*퍼즐|퍼즐|일러스트\s*도감|도감|작법|드로잉|컬러링|스티커\s*북|\[고화질|\[Mr\.\s*스릴러\]|무삭제판|대여|목걸이|팔찌|반지(?!\s*의\s*제왕)|귀걸이|발찌|초커|펜던트|커플링|볼캡|모자|양말|슬리퍼|가방|백팩|에코백|파우치|지갑|우산|장갑|텀블러|보온\s*컵|목도리|머플러|방한/i;
 // 아동·학습만화와 교양서는 만화책 탭에서 뺍니다(일본 만화 단행본 위주). ※ 한국 웹툰·로판(외모지상주의·격기3반·이번 생은 가주가 등)은 허용합니다.
 const BOOK_KIDS_RE = /학습\s*만화|마법천자문|메이플\s*스토리|흔한\s*남매|설민석|에그박사|why\s*[?？]?\s*|\bwhy\b|과학\s*만화|수학\s*만화|역사\s*만화|한국사\s*만화|위인\s*전집|전래\s*동화|명작\s*동화|유아|아동|초등|어린이|그림책|동화책|학습지|문제집|참고서|수험서|자격증|토익|토플|영어\s*교재|영어\s*원서|용선생|그리스\s*로마\s*신화|로마\s*신화|신화\s*\d+|세계사|한국사|고전\s*만화|자두야|쿠키런|브레드이발소|캐치!?\s*티니핑|알사탕|푸바오|삼국지|초한지|만화\s*백과|백과|성경\s*만화|만화\s*성경|고전|수호지|서유기|경제\s*만화|논술|인물\s*만화|만화로\s*보는|교과서/i;
 function isBookItem(it) {
@@ -7806,18 +7806,23 @@ const FEM_HOT_AFFILIATE = [
     thumb: "https://shop-phinf.pstatic.net/20250508_209/1746699156568YA3Xy_JPEG/1283211733407308_407918272.jpg?type=f500_500"
   }
 ];
-// ── 33종 제휴 링크 자동 매칭 (2026-12-07 발급: 네이버 쇼핑 커넥트 8 + 쿠팡 파트너스 25) ──────
+// ── 제휴 링크 자동 매칭 (2026-12-07 발급: 네이버 쇼핑 커넥트 8 + 쿠팡 파트너스 25, 2026-12-09 점검) ──
 // 출처: work/brickdrop/work_aff_extra.json · 수수료 네이버 5~14% · 쿠팡 3%.
 // 상품명이나 검색어가 k(matchKeywords)와 '엄격하게' 맞을 때만 그 제휴 링크를 씁니다.
 //  · 모델번호·영숫자 토큰(75345·G102·RG19)은 앞뒤 글자를 확인해 G102 ↔ G102IC 오매칭을 막습니다.
 //  · 한글 키워드는 띄어쓰기·특수문자를 지운 뒤 통째로 들어 있을 때만 맞습니다.
+// 2026-12-09 리뷰 전수 점검: 네이버 8종은 상품 페이지에서 평점·리뷰를 직접 확인했습니다.
+//  · 먼작귀 2027 캘린더 4.98·1,031 / 치이카와 타월 4.97·384 / 띠부씰앨범 4.9·1,362
+//  · LED 산리오 하트봉 4.92·830 / 넨도로이드 레제 4.98·934 / 포켓몬카드 앨범 4.85·1,808
+//  · 뺀 것: 포켓몬 배틀파트너즈 1박스(챠밍포) — 실조회 리뷰 8건·평점 4.88로 10건 미만이라 교체.
+//  · 쿠팡 25종은 이 자동화 환경에서 쿠팡이 접속을 막아(Access Denied) 2026-12-07 수집값 기준입니다.
 const AFF_EXTRA = [
   {n:"nc",c:"figure",m:"덕질메이트",t:"먼작귀 치이카와 데스크 캘린더 2027년 달력 탁상용 캐릭터 나가노 굿즈",p:9000,o:9000,l:"https://naver.me/xnO7OOt7",r:1,i:"https://shop-phinf.pstatic.net/20261014_288/1791915631835zuIDK_JPEG/11909189857799534_1399244357.jpg",k:["먼작귀 2027 데스크 캘린더", "치이카와 2027 캘린더", "먼작귀 캘린더"]},
   {n:"nc",c:"figure",m:"덕질메이트",t:"먼작귀 치이카와 타월 수건 단품 1P 세면 자카드 페이스 타올 굿즈 핑크",p:13800,o:15800,l:"https://naver.me/GUT4T0Mj",r:2,i:"https://shop-phinf.pstatic.net/20241012_91/1728731020786QBAnS_PNG/76395938760561036_1455184711.png",k:["먼작귀 타월", "치이카와 타월", "먼작귀 수건"]},
   {n:"nc",c:"card",m:"잇템잡화점",t:"띠부씰앨범 포켓몬 띠부씰 크보 스티커 도감 바인더 북 산리오 치이카와",p:13900,o:20000,l:"https://naver.me/FfsIs8ze",r:3,i:"https://shop-phinf.pstatic.net/20250508_209/1746699156568YA3Xy_JPEG/1283211733407308_407918272.jpg",k:["띠부씰앨범", "띠부띠부씰 북", "띠부씰 바인더"]},
   {n:"nc",c:"figure",m:"주주봉봉샵",t:"LED 산리오 하트봉 인형꽃다발 학예회 발표회 재롱잔치 졸업식 입학식 응원봉 시나모롤 핑크",p:17900,o:25000,l:"https://naver.me/IIDLDgqy",r:4,i:"https://shop-phinf.pstatic.net/20261101_169/1793515627903KR8iY_JPEG/19008958026293579_713915376.jpg",k:["LED 산리오 하트봉", "시나모롤 인형꽃다발", "산리오 하트봉"]},
   {n:"nc",c:"figure",m:"굿스마일컴퍼니 by PW",t:"넨도로이드 레제 l 체인소맨",p:82000,o:82000,l:"https://naver.me/5IfWfkQL",r:5,i:"https://shop-phinf.pstatic.net/20250926_234/1758852842195cvvuE_JPEG/92985733319323193_888946105.jpg",k:["넨도로이드 레제", "체인소맨 레제 넨도"]},
-  {n:"nc",c:"card",m:"챠밍포",t:"포켓몬카드 배틀파트너즈 1박스",p:42000,o:42000,l:"https://naver.me/5Xcsc0Cm",r:6,i:"https://shop-phinf.pstatic.net/20250323_284/1742657886301DWtLf_PNG/14954771812328314_1668333030.png",k:["배틀파트너즈 1박스", "포켓몬 배틀파트너즈 박스"]},
+  {n:"nc",c:"figure",m:"오로라월드",t:"[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",p:5500,o:22900,l:"https://naver.me/xcg89rr6",r:6,i:"https://shop-phinf.pstatic.net/20261102_189/1793598509259iNd57_JPEG/127731329369056475_1461073551.jpg",k:["산리오 50주년 키링", "마이멜로디 키링", "쿠로미 인형 키링"]},
   {n:"nc",c:"card",m:"잇템잡화점",t:"포켓몬카드 앨범 도감 바인더 보관함 슬리브 원피스카드",p:11700,o:15000,l:"https://naver.me/5CCMCLqE",r:7,i:"https://shop-phinf.pstatic.net/20230407_88/16808518010630WgKg_JPEG/81987696705613879_2051640138.jpg",k:["포켓몬카드 앨범", "카드 바인더 보관함", "포켓몬 카드 도감"]},
   {n:"nc",c:"card",m:"데일리케이 공식몰",t:"데일리케이 PSA 등급 카드 케이스 포켓몬 원피스 스포츠 CGC CCG",p:10900,o:15000,l:"https://naver.me/FEgLgmK8",r:8,i:"https://shop-phinf.pstatic.net/20260805_17/1785898732077Uav8c_JPEG/101407622871880685_1814800861.jpg",k:["PSA 카드 케이스", "등급 카드 케이스", "데일리케이 카드케이스"]},
   {n:"cp",c:"lego",m:"쿠팡",t:"레고 스타워즈 501 클론 트루퍼TM 배틀 팩 75345, 혼합색상, 1개",p:26400,o:26400,l:"https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=7129459193",r:9,i:"https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/vendor_inventory/8189/838612db63a90c4929c3f038cb2c899b1d292dead6b5667748ae5cfea20d.jpg",k:["75345", "클론 트루퍼 배틀 팩", "501 클론 트루퍼"]},
@@ -20503,6 +20508,8 @@ window.openLegalModal = function(kind) {
   function kdCatPoolOk(it, cat) {
     if (!it || !it.id || !(Number(it.now) > 0)) return false;
     if (KD_BAD_HOT.has(String(it.id))) return false;
+    // 리뷰 0건으로 확인된 상품·스토어는 카테고리 핫딜 후보에서 뺍니다(2026-12-09).
+    if (kdZeroReviewItem(it)) return false;
     if (isBagaziCard(it) || isFakeCheapCardBox(it)) return false;
     var t = String(it.title || "");
     if (!t) return false;
@@ -20517,6 +20524,45 @@ window.openLegalModal = function(kind) {
     if (FEMALE_MODE && femBlockedItem(it, cat)) return false;
     return true;
   }
+  // ── 리뷰 수 기반 핫딜 품질 (2026-12-09 사용자 지시) ──────────────────────
+  // 몰이 리뷰 수를 내려주면(it.reviews·reviewCount, 또는 에누리 집계 summary '리뷰 N') 리뷰가 많은
+  // 상품을 위로 올리고, '리뷰 0건'으로 확인된 상품은 핫딜 줄에서 뺍니다. 리뷰 수를 아예 안 내려주는
+  // 몰은 -1(모름)로 두어, 후보가 말라 핫딜 줄이 비는 일이 없게 합니다.
+  function kdReviewCount(it) {
+    try {
+      var o = it || {};
+      var keys = ["reviews", "reviewCount", "reviewCnt", "review_count", "revCount"];
+      for (var i = 0; i < keys.length; i++) {
+        var v = o[keys[i]];
+        if (v === undefined || v === null || v === "") continue;
+        var n = Number(String(v).replace(/[^0-9.]/g, ""));
+        if (isFinite(n)) return Math.max(0, Math.round(n));
+      }
+      var m = String(o.summary || "").match(/리뷰\s*([\d,]+)/);
+      if (m) return Number(String(m[1]).replace(/,/g, "")) || 0;
+    } catch (e) {}
+    return -1;
+  }
+  // '리뷰 0건'으로 직접 확인된 영세·신규 스토어(2026-12-09 여성 핫딜 1위 점검에서 확인).
+  var KD_ZERO_REVIEW_MALLS = /헬로픽픽|율바구니|헤벤부티크/;
+  function kdZeroReviewItem(it) {
+    try {
+      if (kdReviewCount(it) === 0) return true;
+      var names = [];
+      if (it && Array.isArray(it.malls)) it.malls.forEach(function (m) { if (m && m.name) names.push(String(m.name)); });
+      try { var mn = itemMallName(it); if (mn) names.push(String(mn)); } catch (eMn) {}
+      if (it && it.mall) names.push(String(it.mall));
+      for (var i = 0; i < names.length; i++) if (KD_ZERO_REVIEW_MALLS.test(names[i])) return true;
+    } catch (e) {}
+    return false;
+  }
+  // 리뷰 가산점: 1건 4점 · 10건 15점 · 100건 28점 · 1,000건 42점(50건 이상 +8) — 0건은 -70.
+  function kdReviewBoost(it) {
+    var n = kdReviewCount(it);
+    if (n < 0) return 0;
+    if (n === 0) return -70;
+    return Math.min(Math.log10(n + 1) * 14, 42) + (n >= 50 ? 8 : 0);
+  }
   // 데스크매트·장패드는 물량이 많아 카테고리 핫딜 1위를 차지하기 쉬워 후순위로 내립니다(2026-12-09 지시).
   var KD_DROP_DESKMAT_RE = /데스크\s*매트|장패드|마우스\s*패드|데스크\s*패드|책상\s*매트/i;
   function catDropScore(it) {
@@ -20525,6 +20571,8 @@ window.openLegalModal = function(kind) {
     var s = Math.min(pct, 60) * 1.5;
     try { s += priceBandBonus(Number(it.now) || 0) || 0; } catch (e2) {}
     if (it.hot) s += 6;
+    // 리뷰 많은 인기 상품을 먼저, 리뷰 0건으로 확인된 상품은 크게 내립니다(2026-12-09).
+    s += kdReviewBoost(it);
     // 카테고리 핫딜도 제휴 링크로 나가는 '진짜 핫딜'만 — 네이버·쿠팡을 먼저(2026-12-09 사용자 지시).
     try { if (kdHasAffiliateMall(it)) s += 34; } catch (eAff) {}
     try { if (kdDealRank(it) >= 3) s += 26; } catch (eAff2) {}
@@ -20549,6 +20597,7 @@ window.openLegalModal = function(kind) {
     var out = [];
     var seen = {};
     var seenTitle = {};
+    var seenBuy = {};
     var groupN = {};
     // 같은 종류(모니터암·데스크매트·조명·스피커)가 핫딜 줄을 독점하지 않게 종류당 2장까지.
     function dropGroup(t) {
@@ -20566,11 +20615,17 @@ window.openLegalModal = function(kind) {
     }
     function push(it) {
       if (!it || !it.id || seen[it.id]) return;
+      // 같은 상품이 판매처만 달리해 여러 장 뜨지 않게 — 구매 목적지가 같으면 한 장만(예: 72151 이브이 3장).
+      var bk = "";
+      try { var bt = dropBuyTarget(it) || {}; bk = String(bt.url || ""); } catch (eB) { bk = ""; }
+      if (bk) bk = bk.replace(/^https?:\/\//i, "").replace(/[?&](utm_[^&]*|NaPm=[^&]*)/gi, "").slice(0, 140);
+      if (bk && seenBuy[bk]) return;
       var k = dropKey(it.title);
       if (k.length >= 8 && seenTitle[k]) return;
       var g = dropGroup(String(it.title || ""));
       if (g && (groupN[g] || 0) >= 2 && out.length >= 2) return;
       seen[it.id] = 1;
+      if (bk) seenBuy[bk] = 1;
       if (k.length >= 8) seenTitle[k] = 1;
       if (g) groupN[g] = (groupN[g] || 0) + 1;
       out.push(it);
@@ -20585,7 +20640,7 @@ window.openLegalModal = function(kind) {
       try { if (kdHasAffiliateMall(it)) return 1; } catch (eT) {}
       return 0;
     };
-    var scored = pool.filter(function (it) { return !KD_BAD_HOT.has(String(it.id)); })
+    var scored = pool.filter(function (it) { return !KD_BAD_HOT.has(String(it.id)) && !kdZeroReviewItem(it); })
       .map(function (it) { return { it: it, s: catDropScore(it), t: tierOf(it) }; })
       .sort(function (a, b) { return (b.t - a.t) || (b.s - a.s); });
     for (var i = 0; i < scored.length && out.length < n; i++) push(scored[i].it);
