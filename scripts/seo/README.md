@@ -187,6 +187,21 @@ git pull --rebase origin main && git push origin HEAD:main
 
 ### 구조화 데이터 (JSON-LD)
 - 상품: `Product` + `AggregateOffer`(KRW·lowPrice·highPrice·offerCount·availability) + `sku`·`category`·`url`.
+- **2026-12-09 GSC 지적(판매자 목록 192건·제품 스니펫 559건) 대응**:
+  - `image` 는 상품 사진이 죽었으면 `img/og-default.png` 로 대체해 **항상** 넣습니다(누락 0건).
+  - `description` 은 페이지에 보이는 값(규격·판매처 수·배송비 포함 최저/최고가·가격 확인 시각)으로 만듭니다.
+    에누리 안내문('가격비교 사이트 에누리에서…')은 상품 설명이 아니라서 버립니다.
+  - `brand` 는 catLabel 앞머리 → `data/seo_catalog.json` → 상품명 앞머리(영문 브랜드) 순으로만 뽑고,
+    `mpn` 은 상품명 괄호 안 모델·세트 번호를 씁니다. 표기가 없는 상품은 비워 둡니다(지어내지 않음). 814/890 보강.
+  - `AggregateOffer.seller`(키덜트드롭)는 뺐습니다 — 직접 파는 상품이 아니라 판매처 가격을 모은 페이지입니다.
+  - **중고(/used/) 매물은 `Product`+`Offer`(판매자 목록)로 표시하지 않습니다.** 개인 간 거래라 반품·배송 조건과
+    매물 사진을 보증할 수 없어, GSC가 요구하는 `image`·`hasMerchantReturnPolicy`·`shippingDetails`를
+    사실대로 채울 수 없습니다. 대신 매물 목록은 이름·앱 링크만 가진 `ItemList` 로 적습니다.
+  - `review`/`aggregateRating` 은 넣지 않습니다. 구글 가이드가 **다른 사이트의 리뷰·평점 집계를 금지**하고
+    ('Don't aggregate reviews or ratings from other websites'), 평점이 페이지에 보여야 하는데
+    키덜트드롭 자체 리뷰가 아직 없습니다(에누리 리뷰 수만 있음).
+- 검수: `python3 scripts/seo/verify_meta.py` — OG·JSON-LD 전수(2,056페이지) 검사,
+  모든 `Product`(ItemList 중첩 포함)의 `name`·`image`·`description`·`offers`·판매자 목록 필수값까지 확인. **문제 0건**.
 - 매장: `LocalBusiness`(name·address·telephone·geo·`openingHoursSpecification`·areaServed).
   영업시간 글자(`매일 10:00~21:00`, `월 10:00~20:30 · 화 …`)를 요일별 스펙으로 바꾸고,
   `월 휴무`처럼 시간이 없는 값은 넣지 않습니다(1,023곳 중 415곳이 스펙 보유, 나머지는 영업시간 미확인·휴무 표기).

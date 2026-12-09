@@ -176,14 +176,16 @@ def used_page(u, all_used, deal_by_slug):
         f'<a href="/used/{e(x["slug"])}/">{e(x["label"])}<span>{won(x["stats"]["median"])} · 매물 {x["stats"]["n"]}건</span></a>'
         for x in others[:6])
 
+    # 2026-12-09 GSC '판매자 목록' 심각한 문제(image 누락) 대응:
+    # 중고 3사 매물은 파는 사람이 개인이고 사진도 수시로 내려가며, 반품·배송 조건을 우리가 보증할 수 없습니다.
+    # 그래서 매물 1건을 Product+Offer(판매자 목록)로 표시하지 않고, 페이지 안 매물 목록은
+    # 이름·링크만 가진 ItemList 로 적습니다. 없는 반품·배송 정책을 지어내지 않습니다.
     ld_item = {
         "@context": "https://schema.org", "@type": "ItemList",
         "name": f"{label} 중고 매물", "numberOfItems": len(u.get("items", [])),
         "itemListElement": [
-            {"@type": "ListItem", "position": i + 1,
-             "item": {"@type": "Product", "name": it["title"],
-                      "offers": {"@type": "Offer", "price": it["price"], "priceCurrency": "KRW",
-                                 "availability": "https://schema.org/InStock"}}}
+            {"@type": "ListItem", "position": i + 1, "name": it["title"],
+             "url": SITE + "/?used=" + urllib.parse.quote(it["id"]) + "&kw=" + urllib.parse.quote(q)}
             for i, it in enumerate(sorted(u.get("items", []), key=lambda x: x["price"])[:10])
         ],
     }

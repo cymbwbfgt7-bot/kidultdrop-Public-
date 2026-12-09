@@ -834,6 +834,91 @@ def spot_page(z, all_zones):
                       cta_href=zone_map_href, cta_label=f"{short} 지도")
 
 
+# ─────────────── 구조화 데이터용 상품 식별 정보(브랜드·부품번호·설명) ───────────────
+# 구글은 Product 에 image·description 과 함께 전역 식별자(brand/gtin/mpn)를 권장합니다.
+# 아래 값은 모두 페이지에 이미 보이는 사실에서만 뽑습니다.
+BRAND_JUNK = {"전체 몰", "전체몰", "실시간", "실시간 시세", "기타", "종합몰", "오픈마켓", "전체"}
+_BRAND_VOCAB = None
+CATALOG_FILE = os.path.join(ROOT, "data/seo_catalog.json")
+_CATALOG_BRAND = None
+NOT_BRAND_EN = {"USB", "LED", "RGB", "PRO", "NEW", "SET", "MINI", "PLUS", "MAX", "HDMI", "SSD",
+                "HDD", "NVME", "IPS", "UHD", "QHD", "FHD", "PC", "TV", "DIY", "AIO", "OTG",
+                "SALE", "HOT", "TYPE", "THE", "BEST", "FOR", "AND"}
+
+
+def catalog_brand(sku):
+    """data/seo_catalog.json(에누리 카테고리 수집본)의 SKU별 브랜드."""
+    global _CATALOG_BRAND
+    if _CATALOG_BRAND is None:
+        _CATALOG_BRAND = {}
+        try:
+            data = json.load(open(CATALOG_FILE, encoding="utf-8"))
+            for c in (data.get("categories") or {}).values():
+                for it in c.get("items") or []:
+                    b = str(it.get("brand") or "").strip()
+                    if b and it.get("sku"):
+                        _CATALOG_BRAND[str(it["sku"])] = b
+        except Exception:  # noqa: BLE001
+            _CATALOG_BRAND = {}
+    return _CATALOG_BRAND.get(str(sku or ""), "")
+
+
+def _brand_from_catlabel(p):
+    """카탈로그 분류 '레고 · 61개 판매처' 의 앞머리를 브랜드/시리즈 이름으로 씁니다."""
+    first = str((p or {}).get("catLabel") or "").split(" · ")[0].strip()
+    if not first or first in BRAND_JUNK or first.endswith("몰") or len(first) > 20:
+        return ""
+    if re.search(r"\d{3,}", first):
+        return ""
+    return first
+
+
+def set_brand_vocab(deals):
+    """데이터 전체의 catLabel 앞머리에서 브랜드 사전을 만듭니다.
+    catLabel 이 '전체 몰'처럼 비어 있는 상품도 상품명 앞머리로 브랜드를 찾을 수 있게 합니다."""
+    global _BRAND_VOCAB
+    _BRAND_VOCAB = {b for b in (_brand_from_catlabel(d.get("product") or {}) for d in deals) if b}
+    return _BRAND_VOCAB
+
+
+def product_brand(d):
+    p = d.get("product") or {}
+    b = _brand_from_catlabel(p) or catalog_brand(p.get("sku"))
+    if b:
+        return b
+    title = str(p.get("title") or d.get("label") or "").strip()
+    # ① 데이터에서 본 적 있는 브랜드로 시작하면 그것 (예: '레고 스티치 (43249)' → 레고)
+    for name in sorted(_BRAND_VOCAB or (), key=len, reverse=True):
+        if title.startswith(name):
+            return name
+    # ② 영문 브랜드로 시작하는 상품명(Nintendo·CORSAIR·8bitdo 등)은 앞머리를 브랜드로 봅니다.
+    #    규격·기능어(USB·LED·RGB 등)는 브랜드가 아니므로 제외합니다.
+    first = (title.split() or [""])[0]
+    if re.fullmatch(r"[A-Za-z][A-Za-z0-9&\+\-\.]{1,19}", first or "") and first.upper() not in NOT_BRAND_EN:
+        return first
+    return ""
+
+
+def product_mpn(p):
+    """상품명 괄호 안의 모델·세트 번호(예: '레고 스티치 (43249)' → 43249)를 제조사 부품번호로 씁니다."""
+    m = re.search(r"\(([A-Za-z0-9][A-Za-z0-9\-\.]{2,19})\)", str((p or {}).get("title") or ""))
+    return m.group(1) if m else ""
+
+
+def product_desc(d, n, low_total, high_total):
+    """상품 설명 — 규격(있으면) + 판매처 수 + 배송비 포함 최저/최고가 + 확인 날짜.
+    에누리 안내문('가격비교 사이트 에누리에서…')은 상품 설명이 아니므로 쓰지 않습니다."""
+    raw = str((d.get("product") or {}).get("description") or "").strip()
+    if raw.startswith("가격비교 사이트") or len(raw) < 4:
+        raw = ""
+    bits = []
+    if raw:
+        bits.append(spec_line(spec_pairs(raw), 4))
+    bits.append(f"{d['label']} 판매처 {n}곳 가격 비교")
+    bits.append(f"배송비 포함 최저 {won(low_total)} · 최고 {won(high_total)}")
+    return (". ".join(b for b in bits if b) + f". {_price_when(d)} 확인.")[:480]
+
+
 def pick_deals_for_cats(cats, n):
     deals = FOOTER_STATE["deals"]
     group_map = {"gacha": ["가챠", "캐릭터", "아트토이"], "figure": ["피규어", "건프라", "프라모델", "아트토이"],
@@ -878,6 +963,19 @@ def short_label(d):
         return lab[len(g) + 1:]
     return lab
 
+def _price_when(d):
+    """가격 스냅샷을 실제로 확인한 날짜·시각. 페이지를 다시 만들었다고 '오늘 확인'으로 적으면 사실과 달라집니다."""
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})", str((d or {}).get("fetched_at") or ""))
+    if not m:
+        return NOW_LABEL
+    return f"{m.group(1)}년 {m.group(2)}월 {m.group(3)}일 {m.group(4)}:{m.group(5)}"
+
+
+def _price_date(d):
+    """'2026년 12월 08일' — 가격 스냅샷 날짜만."""
+    return " ".join(_price_when(d).split(" ")[:3])
+
+
 def buy_tips(d):
     """상품군별로 실제로 갈리는 구매 기준. 같은 문장을 500장에 복사하지 않기 위해 나눕니다."""
     g = d.get("group") or ""
@@ -921,7 +1019,7 @@ def deal_page(d, all_deals, zones):
     diff = high_total - low_total
     n = len(ms)
     title = f"{d['label']} 최저가 {won(low_total)} · {n}곳 가격 비교 | 키덜트드롭"
-    desc = (f"{d['label']} 최저가 {won(low_total)}(배송비 포함). {TODAY.strftime('%Y년 %m월 %d일')} 기준 "
+    desc = (f"{d['label']} 최저가 {won(low_total)}(배송비 포함). {_price_date(d)} 기준 "
             f"판매처 {n}곳의 상품가와 배송비를 더한 값입니다. 가장 비싼 곳보다 {won(diff)} 저렴합니다.")
     if len(desc) > 160:
         desc = (f"{d['label']} 최저가 {won(low_total)}(배송비 포함). 판매처 {n}곳을 "
@@ -970,7 +1068,7 @@ def deal_page(d, all_deals, zones):
     fee_txt = "무료배송" if low_fee == 0 else f"배송비 {won(low_fee)} 별도"
     faq_items = [
         (f"{d['label']} 최저가는 얼마인가요?",
-         f"{TODAY.strftime('%Y년 %m월 %d일')} {NOW_LABEL[-5:]} 기준, 이 페이지에서 확인한 판매처 {n}곳 가운데 배송비까지 더한 금액이 가장 낮은 곳은 "
+         f"{_price_when(d)} 기준, 이 페이지에서 확인한 판매처 {n}곳 가운데 배송비까지 더한 금액이 가장 낮은 곳은 "
          f"{won(low_total)}입니다(상품가 {won(low_price)} · {fee_txt}). 가장 비싼 곳은 배송비 포함 {won(high_total)}으로 {won(diff)} 차이가 났습니다. "
          f"가격은 수시로 바뀌므로 구매 전 키덜트드롭에서 실시간 가격을 다시 확인하세요."),
         ("가격은 배송비를 포함한 건가요?",
@@ -981,15 +1079,26 @@ def deal_page(d, all_deals, zones):
     ]
     faq_html = "".join(f'<details><summary>{e(q)}</summary><p class="a">{e(a)}</p></details>' for q, a in faq_items)
 
+    # 2026-12-09 GSC '제품 스니펫' 개선 권장(image·description·전역 식별자) 대응:
+    #  · image 는 절대 URL 하나를 항상 넣습니다. 상품 사진이 죽었으면 브랜드 배너로 대체(누락 0건).
+    #  · description 은 페이지에 보이는 값(규격·판매처 수·최저/최고가)으로 만듭니다. 에누리 안내문은 상품 설명이 아니라 버립니다.
+    #  · brand/mpn 은 상품명·카탈로그 분류에 적힌 사실에서만 뽑습니다(추측해서 지어내지 않음).
+    ld_img = (abs_url(p.get("thumb")) if (p.get("thumb") and thumb_ok(p.get("thumb"))) else SITE + OG_DEFAULT)
+    ld_brand = product_brand(d)
+    ld_mpn = product_mpn(p)
     ld_product = {
         "@context": "https://schema.org",
         "@type": "Product",
         "name": d["label"],
-        "description": (str(p.get("description") or "") or f"{d['label']} 가격 비교")[:300],
+        "description": product_desc(d, n, low_total, high_total),
         "url": SITE + url,
-        **( {"image": p["thumb"]} if thumb_ok(p.get("thumb")) else {}),
+        "image": [ld_img],
         **( {"sku": str(p.get("sku"))} if p.get("sku") else {}),
+        **( {"mpn": ld_mpn} if ld_mpn else {}),
+        **( {"brand": {"@type": "Brand", "name": ld_brand}} if ld_brand else {}),
         **( {"category": d["group"]} if d.get("group") else {}),
+        # AggregateOffer = 이 페이지가 직접 파는 상품이 아니라 판매처 여러 곳의 가격을 모은 '가격 비교'임을 뜻합니다.
+        # seller 를 키덜트드롭으로 적으면 판매 주체를 잘못 말하게 되어 넣지 않습니다(구매는 각 판매처에서).
         "offers": {
             "@type": "AggregateOffer",
             "priceCurrency": "KRW",
@@ -997,8 +1106,8 @@ def deal_page(d, all_deals, zones):
             "highPrice": high_total,
             "offerCount": n,
             "availability": "https://schema.org/InStock",
+            "itemCondition": "https://schema.org/NewCondition",
             "url": SITE + url,
-            "seller": {"@type": "Organization", "name": "키덜트드롭"},
         },
     }
     ld_faq = {"@context": "https://schema.org", "@type": "FAQPage",
@@ -1164,6 +1273,8 @@ def main():
 
     import gen_bulk as B
     bulk = B.load_bulk_deals()
+    # 브랜드 사전은 큐레이션+대량 상품 전체의 catLabel 에서 먼저 만듭니다(렌더 전).
+    set_brand_vocab(deals + bulk)
 
     import gen_extra as X  # 중고·캘린더·테마 (푸터 링크를 먼저 채우기 위해 렌더 전에 준비)
     ctx = X.prepare(zones, deals, stores)
