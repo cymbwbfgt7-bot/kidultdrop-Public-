@@ -4583,6 +4583,36 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-sheet-acts a, .kdcal-sheet-acts button { flex: 1 1 0; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; cursor: pointer; }
   .kdcal-sheet-acts .primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
 </style>
+<style>
+  /* ==========================================================================
+     2026-12-10 · 실기기 제보 마지막 폴리싱
+     1) 가로 카테고리 탭 줄을 손가락으로 가로 스와이프할 때 세로로 살짝 흔들리면
+        줄 안쪽이 세로로 스크롤되며 글씨가 잘리던 문제.
+        — 가로 스크롤 컨테이너의 세로 스크롤을 아예 막고, 그 줄에서는 가로 팬만 받습니다.
+     ========================================================================== */
+  #chips, #subchips, #subsubchips, .controls .chips, .top3-rail {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: none;
+  }
+  #chips { align-items: center; padding-top: 1px; padding-bottom: 1px; }
+
+  /* ── 2) 키덜트존 글쓰기 화면: 하단 플로팅 탭 바가 입력칸·등록 버튼을 가리지 않게 숨김 ── */
+  html.gal-write .bottom-nav { display: none !important; }
+  html.gal-write .kdgal { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  html.gal-write .kdgal-body { padding-bottom: 24px; }
+  html.gal-write .kgw { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
+  /* ── 3) '핀 없이 상품명만 적기'와 '상품 링크(선택)' 칸을 선으로 분리 ── */
+  .kgw-url { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line, #eef0f3); }
+  .kgw-url-lab { display: flex; align-items: baseline; justify-content: space-between; }
+  .kgw-url-lab b { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
+  .kgw-url-lab span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kgw-search { scroll-margin-bottom: 140px; }
+  #kgwUrl, #kgwQ { scroll-margin-bottom: 140px; }
+</style>
 </head>
 <body>
 <div class="kdw" id="kdw" hidden>
@@ -5727,7 +5757,8 @@ const BOOK_NOISE_RE = /피규어|가챠|가샤|프라모델|건프라|건담|인
 // 같은 '만화' 글자가 들어가도 책이 아닌 캐릭터 잡화(칫솔컵·쿠키틀·그릇·러그·스티커 등)는 만화책 탭에서 뺍니다(2026-12-09).
 const BOOK_GOODS_RE = /칫솔|치약|컵|그릇|접시|쿠키|베이킹|얼음틀|러그|카페트|매트|스티커|자석|파우치|케이스|인형|키링|봉제|쿠션|피규어|아크릴|다이어리|폰케이스|머그|정리함|정리대|거치대|볼펜|형광펜|액자|포스터|달력|캘린더|우산|에코백|식기|화분|장갑|목도리|머플러|방한|텀블러|보온/i;
 // 아동·학습만화와 교양서는 만화책 탭에서 뺍니다(일본 만화 단행본 위주). ※ 한국 웹툰·로판(외모지상주의·격기3반·이번 생은 가주가 등)은 허용합니다.
-const BOOK_KIDS_RE = /학습\s*만화|마법천자문|메이플\s*스토리|흔한\s*남매|설민석|에그박사|why\s*[?？]?\s*|\bwhy\b|과학\s*만화|수학\s*만화|역사\s*만화|한국사\s*만화|위인\s*전집|전래\s*동화|명작\s*동화|유아|아동|초등|어린이|그림책|동화책|학습지|문제집|참고서|수험서|자격증|토익|토플|영어\s*교재|영어\s*원서|용선생|그리스\s*로마\s*신화|로마\s*신화|신화\s*\d+|세계사|한국사|고전\s*만화|자두야|쿠키런|브레드이발소|캐치!?\s*티니핑|알사탕|푸바오|삼국지|초한지|만화\s*백과|백과|성경\s*만화|만화\s*성경|고전|수호지|서유기|경제\s*만화|논술|인물\s*만화|만화로\s*보는|교과서/i;
+// 2026-12-10: 아동용 게임 코믹스(겜툰 스페셜솔져·좀비고등학교)도 만화책 탭에서 뺍니다.
+const BOOK_KIDS_RE = /겜툰|스페셜솔져|좀비\s*고등학교|학습\s*만화|마법천자문|메이플\s*스토리|흔한\s*남매|설민석|에그박사|why\s*[?？]?\s*|\bwhy\b|과학\s*만화|수학\s*만화|역사\s*만화|한국사\s*만화|위인\s*전집|전래\s*동화|명작\s*동화|유아|아동|초등|어린이|그림책|동화책|학습지|문제집|참고서|수험서|자격증|토익|토플|영어\s*교재|영어\s*원서|용선생|그리스\s*로마\s*신화|로마\s*신화|신화\s*\d+|세계사|한국사|고전\s*만화|자두야|쿠키런|브레드이발소|캐치!?\s*티니핑|알사탕|푸바오|삼국지|초한지|만화\s*백과|백과|성경\s*만화|만화\s*성경|고전|수호지|서유기|경제\s*만화|논술|인물\s*만화|만화로\s*보는|교과서/i;
 function isBookItem(it) {
   const t = String((it && it.title) || "");
   if (!t) return false;
@@ -5736,6 +5767,8 @@ function isBookItem(it) {
   if (BOOK_KIDS_RE.test(t)) return false;
   return BOOK_OK_RE.test(t);
 }
+// 성인 키덜트 실수요가 높은 만화 작품 — 만화책 탭 인기순 상단을 이 작품들로 채웁니다(2026-12-10).
+const BOOK_HIT_RE = /원피스|주술회전|귀멸의\s*괁날|귀칼|진격의\s*거인|슬램덩크|체인소\s*맨|체인소맨|드래곤볼|드래곤\s*볼|나루토|하이큐|단다단|블루록|최애의\s*아이|스파이\s*패밀리|명탐정\s*코난|베르세르크|죠죠|은혼|원펀맨|도쿄\s*리벤저스|헌터\s*헌터|나츠메|세일러문|카드캡터/i;
 // 인형·가챠 탭에 섞여 드는 의류·잡화·가전은 걸러 냅니다(몬치치 콜라보 옷·가방 등).
 const FEM_APPAREL_RE = /내의|티셔츠|맨투맨|후드|니트|원피스|셔츠|팬츠|자켓|코트|가디건|슬리브|가방|백팩|비치백|런치백|파우치|지갑|양말|모자|신발|핸디팬|선풍기|넥쿨러|쿨러|가습기|공기청정|화장품|립밤|립스틱|립\s*앤|치크|크림|로션|샴푸|향수|우산|텀블러|머그|카드\s*포켓|폰케이스|이불|침구|타월|수건|헤어롤|캐리어|장패드/i;
 // 2030 여성 실구매 트렌드(인형·백참·가챠·데스크테리어·포켓몬) 기반 시드.
@@ -12384,6 +12417,27 @@ function render() {
     } catch (eDivF) { window.__kdFemDiv = "err"; }
   }
   filtered = combined;
+  // 만화책 탭 인기순: 성인 키덜트 인기작(원피스·주술회전·귀멸의 칼날·진격의 거인·슬램덩크·체인소맨·드래곤볼 등)을
+  // 작품별로 한 권씩 돌아가며 상단에 배치합니다. 아동용 게임 코믹스는 위 isBookItem에서 이미 빠집니다(2026-12-10).
+  if (!q && activeCat === "book" && (sortMode === "default" || sortMode === "pop")) {
+    const hitGroups = new Map(), others = [];
+    for (const x of filtered) {
+      const t = String((x && x.title) || "");
+      if (!BOOK_HIT_RE.test(t)) { others.push(x); continue; }
+      const k = kdSeriesKey(x);
+      if (!hitGroups.has(k)) hitGroups.set(k, []);
+      hitGroups.get(k).push(x);
+    }
+    if (hitGroups.size) {
+      const groups = [...hitGroups.values()].map(g => g.slice(0, 3));
+      const head = [];
+      for (let round = 0; round < 3; round++) {
+        for (const g of groups) if (g[round]) head.push(g[round]);
+      }
+      const seenHit = new Set(head.map(x => x.id));
+      filtered = head.concat(filtered.filter(x => !seenHit.has(x.id)));
+    }
+  }
   // 만화책 탭: 같은 작품(예: 귀멸의 칼날) 세트가 첫 화면을 독점하지 않게
   // 작품당 최대 3개만 앞에 두고 나머지는 뒤로 보냅니다(목록이 40개 이상일 때만).
   if (!q && activeCat === "book" && filtered.length >= 40) {
@@ -21842,15 +21896,16 @@ window.openLegalModal = function(kind) {
       '<div class="kgw-lab"><b>한 줄 소개</b><span id="kgwCount">0 / 120</span></div>' +
       '<textarea id="kgwComment" rows="3" maxlength="120" placeholder="예) 스타워즈 미니피규어만 한 칸에 모으는 중"></textarea>' +
       '<div class="kgw-lab"><b>핀 없이 상품명만 적기</b><span>자동 매칭</span></div>' +
-      '<div class="kgw-url">' +
-      '<input type="url" id="kgwUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="상품 링크(URL) 붙여넣기 (선택)">' +
-      '<span class="kgw-urlhint" id="kgwUrlHint">선택 (필수 아님) · 상품 링크(URL)를 넣으면 더 정확한 상품이 매칭돼요</span>' +
-      '</div>' +
-      '<div class="kgw-tags" id="kgwTags"></div>' +
       '<div class="kgw-search"><input type="text" id="kgwQ" placeholder="정확한 상품명·모델명 (예: 레고 75454)" autocomplete="off" enterkeyhint="done">' +
       '<button class="kgw-add" type="button" id="kgwAdd">추가</button></div>' +
       '<p class="kgw-hintline">핀을 찍지 않아도 여기 적은 상품명으로 알아서 찾아 붙여요. 정확한 상품명·모델명일수록 잘 맞아요. (예: 레고 75454, 넨도로이드 고조)</p>' +
       '<div class="kgw-res" id="kgwRes"></div>' +
+      '<div class="kgw-tags" id="kgwTags"></div>' +
+      '<div class="kgw-url">' +
+      '<div class="kgw-url-lab"><b>상품 링크</b><span>선택 (필수 아님)</span></div>' +
+      '<input type="url" id="kgwUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="상품 링크(URL) 붙여넣기">' +
+      '<span class="kgw-urlhint" id="kgwUrlHint">상품 링크(URL)를 넣으면 더 정확한 상품이 매칭돼요</span>' +
+      '</div>' +
       authorHtml() +
       '<button class="kgw-submit" type="button" id="kgwSubmit">올리기</button>' +
       '<p class="kgw-note">사진은 올릴 때 자동으로 줄여서 저장해요. 얼굴·주소가 찍힌 사진은 올리지 마세요.</p>' +
@@ -22109,7 +22164,7 @@ window.openLegalModal = function(kind) {
       uIn.addEventListener("blur", function () {
         var hint = $("kgwUrlHint");
         var raw = String(uIn.value || "").trim();
-        if (!raw) { if (hint) { hint.textContent = "선택 (필수 아님) · 상품 링크(URL)를 넣으면 더 정확한 상품이 매칭돼요"; hint.classList.remove("warn"); } return; }
+        if (!raw) { if (hint) { hint.textContent = "상품 링크(URL)를 넣으면 더 정확한 상품이 매칭돼요"; hint.classList.remove("warn"); } return; }
         var ok = affiliateUrl(raw);
         if (!ok) {
           if (hint) { hint.textContent = "http:// 또는 https://로 시작하는 상품 링크만 넣을 수 있어요"; hint.classList.add("warn"); }
