@@ -7784,7 +7784,7 @@ const NAVER_CONNECT_DROPS = [
     thumb: "https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/vendor_inventory/7da3/e94584078d66e031dba9868da058edaaeb177e613a102fc41e2069540135.jpg"
   }
 ];
-// ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 6종 ----
+// ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 5종 ----
 // 수수료 5% naver.me 제휴 링크 · 정확한 할인가/스토어명 · 네이버 CDN 500x500 썸네일.
 //
 // 2026-12-09 교체: 1등이던 '치이카와 누이구루미'(헬로픽픽)가 평점 0.0·리뷰 0건에
@@ -7799,6 +7799,7 @@ const NAVER_CONNECT_DROPS = [
 // 2026-12-09 추가: 2번 자리(라부부 바로 앞)에 치이카와 인형·키링을 넣었습니다.
 //  · 치이카와 투명 소품 키링 파우치(덕질메이트) 4.93 · 리뷰 29건 · 24,000→19,000원(20% 할인) · 181명 구매
 //  (브랜드 커넥트 '치이카와 인형·키링' 검색에서 리뷰가 있는 유일한 인형/키링 상품—나머지 인형류는 대부분 리뷰 0건)
+// 2026-12-09 사용자 지시 "일단 5까지만 두자": 6번째(띠부씰앨범)는 빼고 정확히 5종만 노출합니다.
 const FEM_HOT_AFFILIATE = [
   {
     id: "aff-sanrio-50th-keyring", cat: "figure", title: "[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",
@@ -7824,11 +7825,6 @@ const FEM_HOT_AFFILIATE = [
     id: "aff-chiikawa-towel", cat: "figure", title: "먼작귀 치이카와 타월 수건 단품 1P 세면 자카드 페이스 타올 핑크",
     now: 13800, orig: 15800, mall: "덕질메이트", link: "https://naver.me/GUT4T0Mj",
     thumb: "https://shop-phinf.pstatic.net/20241012_91/1728731020786QBAnS_PNG/76395938760561036_1455184711.png?type=f500_500"
-  },
-  {
-    id: "aff-ttibusil-album", cat: "card", title: "띠부씰앨범 포켓몬 띠부씰 크보 스티커 도감 바인더 북 산리오 치이카와",
-    now: 13900, orig: 20000, mall: "잇템잡화점", link: "https://naver.me/FfsIs8ze",
-    thumb: "https://shop-phinf.pstatic.net/20250508_209/1746699156568YA3Xy_JPEG/1283211733407308_407918272.jpg?type=f500_500"
   }
 ];
 // ── 제휴 링크 자동 매칭 (2026-12-07 발급: 네이버 쇼핑 커넥트 8 + 쿠팡 파트너스 25, 2026-12-09 점검) ──
@@ -8196,7 +8192,7 @@ function renderTop3() {
     return;
   }
   if (note) note.hidden = true;
-  // 여성 모드에서는 네이버 쇼핑 커넥트 제휴 6종을 그대로 1~6순위로 보여 줍니다.
+  // 여성 모드에서는 네이버 쇼핑 커넥트 제휴 5종을 그대로 1~5순위로 보여 줍니다.
   if (FEMALE_MODE && FEM_HOT_AFFILIATE.length) {
     rail.innerHTML = FEM_HOT_AFFILIATE.map(ncDropCardHtml).join("");
     // 카드 수가 6장이면 제목 옆 표기도 TOP 6으로 맞춥니다(2026-12-09 치이카와 추가).
@@ -19382,6 +19378,7 @@ window.openLegalModal = function(kind) {
     feedSeed: "",
     orderKey: "",
     orderList: []
+  };
   // 글의 핀 목록 — 예전 글(핀 없음)은 빈 배열이라 예전 화면 그대로 동작합니다.
   function galPins(p) {
     var raw = p && p.pins;
