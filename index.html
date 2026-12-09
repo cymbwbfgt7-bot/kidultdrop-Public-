@@ -7944,66 +7944,60 @@ const NAVER_CONNECT_LINKS = {
 // 썸네일은 상품마다 다른 원격 URL을 씁니다(같은 파일명을 재사용하면 서비스 워커 캐시에
 // 전날 사진이 남습니다). KST_DAY 키는 다른 곳에서 쓰므로 남겨 둡니다.
 //
-// 2026-12-09 교체: '리뷰 0건' 상품을 없애고 리뷰 많은 인기 상품으로 바꿨습니다.
-//  · 뺀 것: 반다이 MG 유니콘 OVA(프로젝트G, 리뷰 16건) · AULA F108(펀키스, 할인 0%)
-//            · ATK VXE R1 SE+(펀키스, 할인 0%)
-//  · 실조회: 넨도로이드 레제 4.98·리뷰 934 / 포켓몬카드 앨범 4.85·리뷰 1,808 (2026-12-09)
-//  · 쿠팡 3종은 이 브라우저에서 쿠팡이 접속을 막아(Access Denied) 2026-12-07 수집값
-//    기준입니다(리뷰 BMW 105 · 아스트레이 708 · G102 26,428).
+// 2026-12-10 교체: 브랜드 커넥트에서 실조회한 '리뷰 30건↑ · 평점 4.8↑ 또는 공식 브랜드
+// 스토어' 상품만 5종 넣었습니다(리뷰 0~10건 영세 스토어는 수수료가 높아도 제외).
+//  · 로지텍코리아 공식 G304 LIGHTSPEED 화이트 4.93·5,123 · 41% 할인 · 수수료 5%
+//  · 다얼유 EK106PRO 클라우드축 화이트 4.92·5,470 · 37% 할인 · 수수료 5%
+//  · 반다이 RG 아스트레이 레드프레임(프로젝트G) 4.88·32 · 34% 할인 · 수수료 5%
+//  · 삼성 포터블 SSD T7 1TB 그레이(삼성공식파트너 케이원정보기술) 4.92·2,751 · 30% 할인
+//  · 레고 테크닉 42226 BMW M4 GT3 EVO(쿠팡) 리뷰 105 · 22% 할인
 const KST_DAY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const NAVER_CONNECT_DROPS = [
   {
-    id: "nc-lego-42226-m4gt3", cat: "lego", rank: 1, brand: "레고",
+    id: "nc-logitech-g304-white", cat: "pc", rank: 1, brand: "로지텍",
+    title: "로지텍 G304 LIGHTSPEED 무선 게이밍 마우스 화이트",
+    now: 34900, orig: 59900, mall: "로지텍공식스토어",
+    link: "https://naver.me/GkISvFpa",
+    thumb: "https://shop-phinf.pstatic.net/20260203_2/17700803690374C3YI_JPEG/32543828185205836_1238066018.jpg?type=f500_500"
+  },
+  {
+    id: "nc-dareu-ek106pro", cat: "pc", rank: 2, brand: "다얼유",
+    title: "다얼유 EK106PRO 유무선 기계식 키보드 풀배열 화이트, 클라우드축",
+    now: 49000, orig: 79000, mall: "다얼유 게이밍샵",
+    link: "https://naver.me/xpjhNyEX",
+    thumb: "https://shop-phinf.pstatic.net/20250702_215/1751447753431xHT74_JPEG/3050480397809762_920264636.jpg?type=f500_500"
+  },
+  {
+    id: "nc-bandai-rg-astray", cat: "figure", rank: 3, brand: "반다이",
+    title: "반다이 RG 1/144 건담 아스트레이 레드 프레임",
+    now: 32900, orig: 50000, mall: "프로젝트G",
+    link: "https://naver.me/xllamJR3",
+    thumb: "https://shop-phinf.pstatic.net/20261028_30/1793181406508p6gCY_JPEG/61198242632388880_1471578167.jpg?type=f500_500"
+  },
+  {
+    id: "nc-samsung-t7-1tb", cat: "pc", rank: 4, brand: "삼성전자",
+    title: "삼성 포터블 외장 SSD T7 파우치 세트 1TB, 그레이",
+    now: 390000, orig: 557150, mall: "케이원정보기술",
+    link: "https://naver.me/GuCFjnMi",
+    thumb: "https://shop-phinf.pstatic.net/20260805_76/1785912231240fGDiy_JPEG/120045207352164305_1067360931.jpg?type=f500_500"
+  },
+  {
+    id: "nc-lego-42226-m4gt3", cat: "lego", rank: 5, brand: "레고",
     title: "레고 테크닉 42226 BMW M4 GT3 EVO 레이스카",
     now: 70120, orig: 89900, mall: "쿠팡",
     link: "https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=9393872359",
     thumb: "https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/retail/images/2026/02/23/15/4/a3811577-9989-4b3a-aebd-55fbacbb1afc.png"
-  },
-  {
-    id: "nc-bandai-rg-astray", cat: "figure", rank: 2, brand: "반다이",
-    title: "반다이 RG 1/144 건담 아스트레이 레드프레임",
-    now: 33500, orig: 36400, mall: "쿠팡",
-    link: "https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=285528563",
-    thumb: "https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/vendor_inventory/1b6d/59555d2e89f3a6748d8d27dc30ba1aff7d3b510959ce113d99d42f73606b.jpg"
-  },
-  {
-    id: "nc-gsc-nendoroid-reze", cat: "figure", rank: 3, brand: "굿스마일",
-    title: "굿스마일 넨도로이드 레제 (체인소맨)",
-    now: 82000, orig: 82000, mall: "굿스마일컴퍼니 by PW",
-    link: "https://naver.me/5IfWfkQL",
-    thumb: "https://shop-phinf.pstatic.net/20250926_234/1758852842195cvvuE_JPEG/92985733319323193_888946105.jpg?type=f500_500"
-  },
-  {
-    id: "nc-pokemon-card-album", cat: "card", rank: 4, brand: "잇템잡화점",
-    title: "포켓몬카드 앨범 도감 바인더 보관함 슬리브 원피스카드",
-    now: 11700, orig: 15000, mall: "잇템잡화점",
-    link: "https://naver.me/5CCMCLqE",
-    thumb: "https://shop-phinf.pstatic.net/20230407_88/16808518010630WgKg_JPEG/81987696705613879_2051640138.jpg?type=f500_500"
-  },
-  {
-    id: "nc-logitech-g102", cat: "pc", rank: 5, brand: "로지텍",
-    title: "로지텍 G102 2세대 LIGHTSYNC 게이밍 유선마우스 (블랙)",
-    now: 16420, orig: 28900, mall: "쿠팡",
-    link: "https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=9595729489",
-    thumb: "https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/vendor_inventory/7da3/e94584078d66e031dba9868da058edaaeb177e613a102fc41e2069540135.jpg"
   }
 ];
 // ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 5종 ----
 // 수수료 5% naver.me 제휴 링크 · 정확한 할인가/스토어명 · 네이버 CDN 500x500 썸네일.
 //
-// 2026-12-09 교체: 1등이던 '치이카와 누이구루미'(헬로픽픽)가 평점 0.0·리뷰 0건에
-// '최근 오픈한 스토어'라 처참했고, 실바니안(율바구니)·젤리캣(헤벤부티크)도 0건이라 뺐습니다.
-// 새 5종은 전부 실조회한 리뷰 384~8,090건·평점 4.85 이상 상품입니다(2026-12-09).
-//  · 산리오 50주년 키링(오로라월드 공식몰) 4.9 · 1,030건 · 75% 할인 · 무료 N배송
-//  · 라부부 마카롱(팝마트 공식) 4.9 · 8,090건
-//  · LED 산리오 하트봉(주주봉봉샵) 4.92 · 830건 · 28% 할인
-//  · 치이카와 타월(덕질메이트) 4.97 · 384건 · 12% 할인
-//  · 띠부씰앨범(잇템잡화점) 4.9 · 1,362건 · 30% 할인
-//
-// 2026-12-09 추가: 2번 자리(라부부 바로 앞)에 치이카와 인형·키링을 넣었습니다.
-//  · 치이카와 투명 소품 키링 파우치(덕질메이트) 4.93 · 리뷰 29건 · 24,000→19,000원(20% 할인) · 181명 구매
-//  (브랜드 커넥트 '치이카와 인형·키링' 검색에서 리뷰가 있는 유일한 인형/키링 상품—나머지 인형류는 대부분 리뷰 0건)
-// 2026-12-09 사용자 지시 "일단 5까지만 두자": 6번째(띠부씰앨범)는 빼고 정확히 5종만 노출합니다.
+// 2026-12-10 교체: 리뷰 0건 스토어를 걷어내고 실조회 리뷰 180건↑·평점 4.9↑ 상품만 남겼습니다.
+//  · 산리오 50주년 마이멜로디·쿠로미 키링(오로라월드 공식몰) 4.9·1,030 · 75% 할인 · 무료 N배송
+//  · 헬로키티 프린세스 인형 키링(21세기 문방구) 4.95·188 · 25% 할인
+//  · 키티 인형 키링 우드 태닝키티(희잇) 4.88·267 · 37% 할인 · 수수료 8%
+//  · 치이카와 타월(덕질메이트) 4.97·384 · 12% 할인
+//  · 라부부 테이스티 마카롱(팝마트코리아 공식) 4.9·8,090 · 정가 판매
 const FEM_HOT_AFFILIATE = [
   {
     id: "aff-sanrio-50th-keyring", cat: "figure", title: "[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",
@@ -8011,24 +8005,24 @@ const FEM_HOT_AFFILIATE = [
     thumb: "https://shop-phinf.pstatic.net/20261102_189/1793598509259iNd57_JPEG/127731329369056475_1461073551.jpg?type=f500_500"
   },
   {
-    id: "aff-chiikawa-keyring-pouch", cat: "figure", title: "먼작귀 치이카와 투명 소품 키링 파우치 인형 보관 별지퍼 나가노 굿즈",
-    now: 19000, orig: 24000, mall: "덕질메이트", link: "https://naver.me/5yh1lfqT",
-    thumb: "https://shop-phinf.pstatic.net/20260922_56/1790064093162nd6Sv_JPEG/124196964252450100_1811069100.jpg?type=f500_500"
+    id: "aff-kitty-tanning-keyring", cat: "figure", title: "키티 인형 키링 우드 태닝키티 열쇠고리 백참 산리오",
+    now: 9900, orig: 15900, mall: "희잇", link: "https://naver.me/x3crCpYp",
+    thumb: "https://shop-phinf.pstatic.net/20260430_195/17775233285244GQTz_JPEG/111656191599647665_943024269.jpg?type=f500_500"
   },
   {
-    id: "aff-popmart-labubu-macaron", cat: "gacha", title: "[팝마트] 라부부 테이스티 마카롱 페이스 인형 시리즈",
-    now: 24000, orig: 24000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/FFqUSoa1",
-    thumb: "https://shop-phinf.pstatic.net/20231115_284/1700023374765stGYU_JPEG/12004277340532140_939064972.jpg?type=f500_500"
-  },
-  {
-    id: "aff-sanrio-heart-bong", cat: "figure", title: "LED 산리오 하트봉 인형꽃다발 시나모롤 (학예회·발표회·입학식 응원봉)",
-    now: 17900, orig: 25000, mall: "주주봉봉샵", link: "https://naver.me/IIDLDgqy",
-    thumb: "https://shop-phinf.pstatic.net/20261101_169/1793515627903KR8iY_JPEG/19008958026293579_713915376.jpg?type=f500_500"
+    id: "aff-hellokitty-princess-keyring", cat: "figure", title: "헬로키티 프린세스 인형 키링 산리오 커스텀 백꾸 블랙 화이트 DIY 드레스 키티",
+    now: 14900, orig: 20000, mall: "21세기 문방구", link: "https://naver.me/5RAIikoF",
+    thumb: "https://shop-phinf.pstatic.net/20260304_251/1772619650455sWgJy_PNG/22592003558036639_249081091.png?type=f500_500"
   },
   {
     id: "aff-chiikawa-towel", cat: "figure", title: "먼작귀 치이카와 타월 수건 단품 1P 세면 자카드 페이스 타올 핑크",
     now: 13800, orig: 15800, mall: "덕질메이트", link: "https://naver.me/GUT4T0Mj",
     thumb: "https://shop-phinf.pstatic.net/20241012_91/1728731020786QBAnS_PNG/76395938760561036_1455184711.png?type=f500_500"
+  },
+  {
+    id: "aff-popmart-labubu-macaron", cat: "gacha", title: "[팝마트] 라부부 테이스티 마카롱 페이스 인형 시리즈",
+    now: 24000, orig: 24000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/FFqUSoa1",
+    thumb: "https://shop-phinf.pstatic.net/20231115_284/1700023374765stGYU_JPEG/12004277340532140_939064972.jpg?type=f500_500"
   }
 ];
 // ── 제휴 링크 자동 매칭 (2026-12-07 발급: 네이버 쇼핑 커넥트 8 + 쿠팡 파트너스 25, 2026-12-09 점검) ──
