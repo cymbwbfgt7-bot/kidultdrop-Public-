@@ -10644,7 +10644,7 @@ function detailAdHtml(it) {
     return '<div class="detail-ad-wrap">' +
       '<div class="detail-ad-head"><span class="detail-ad-badge">AD</span><span>함께 많이 보는 최저가</span></div>' +
       '<a class="detail-ad-card" href="' + esc(ad.url) + '" target="_blank" rel="noopener sponsored" data-cta="detail_ad" data-track-mall="AD">' +
-        '<span class="detail-ad-thumb">' + (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdAdImgErr(this)" data-cat="' + esc(ad.cat || "") + '" />' : '') + '</span>' +
+        '<span class="detail-ad-thumb">' + (ad.thumb ? '<img src="' + esc(kdAdThumbUrl(ad.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdAdImgErr(this)" data-cat="' + esc(ad.cat || "") + '" />' : '') + '</span>' +
         '<span class="detail-ad-body">' +
           '<span class="detail-ad-title">' + esc(ad.title) + '</span>' +
           '<span class="detail-ad-price">' + (pct ? '<b>' + pct + '%</b>' : '') + now.toLocaleString('ko-KR') + '원' +
@@ -11473,6 +11473,18 @@ function adCardsFor(visibleItems, count, pool, opts) {
   return out.slice(0, need);
 }
 
+// AD 카드 사진은 에누리처럼 원본이 자주 죽는 호스트만 프록시(/api/img)로 먼저 받습니다.
+// 에누리 신규 카탈로그 사진은 직접 부르면 404라 회색 자리가 한 번 번쩍이는데, 프록시가 곷바로
+// 카탈로그 대표사진으로 바꿔 주므로 404 없이 한 번에 떠니다(2026-12-09).
+function kdAdThumbUrl(u) {
+  const s = String(u || "").trim();
+  if (!s) return "";
+  if (/^https?:\/\/(?:photo\d*\.enuri\.info|image\.enuri\.info|img\.enuri\.info)\//i.test(s)) {
+    return "/api/img?url=" + encodeURIComponent(s);
+  }
+  return s;
+}
+
 function adCardHtml(ad) {
   const slot = adSlotHtml();
   if (slot) return slot;
@@ -11483,7 +11495,7 @@ function adCardHtml(ad) {
   const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
   return `<article class="card ad-card" aria-label="광고">
     <div class="card-img ad-img">
-      ${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdAdImgErr(this)" data-cat="${esc(ad.cat || "")}" />` : ""}
+      ${ad.thumb ? `<img src="${esc(kdAdThumbUrl(ad.thumb))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdAdImgErr(this)" data-cat="${esc(ad.cat || "")}" />` : ""}
       <span class="ad-img-fb" aria-hidden="true">${(CAT_SVG[ad.cat] || CAT_SVG.lego) || ""}</span>
       <span class="ad-badge">AD</span>
     </div>
@@ -19784,7 +19796,7 @@ window.openLegalModal = function(kind) {
     return (
       '<a class="kg-ad" href="' + esc(ad.url) + '" target="_blank" rel="noopener sponsored" data-cta="gal_ad" data-track-mall="AD">' +
       '<div class="kg-img kg-ad-img' + (ad.thumb ? "" : " broken") + '">' +
-      (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' : "") +
+      (ad.thumb ? '<img src="' + esc(kdAdThumbUrl(ad.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' : "") +
       '<span class="kg-img-fb" aria-hidden="true">' + kdCatSvg(ad.cat) + "</span>" +
       '<span class="kg-ad-badge">AD</span></div>' +
       '<div class="kg-comment kg-ad-title">' + esc(ad.title || "") + "</div>" +
