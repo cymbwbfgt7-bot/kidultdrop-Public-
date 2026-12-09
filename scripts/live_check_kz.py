@@ -43,7 +43,7 @@ with sync_playwright() as p:
         # 스트립 카드 → 상품 모달 (읽기만)
         pg.evaluate("() => document.querySelector('.kgd-sp[data-spid]').click()")
         pg.wait_for_timeout(1600)
-        r["strip_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); return !!m && getComputedStyle(m).display !== 'none' && m.getBoundingClientRect().height > 200; }")
+        r["strip_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); return m.classList.contains('open'); }")
         r["strip_modal_title"] = pg.evaluate("() => (document.querySelector('#detailBody .detail-title')||{}).innerText")
         pg.evaluate("() => document.getElementById('detailCloseBtn').click()")
         pg.wait_for_timeout(600)

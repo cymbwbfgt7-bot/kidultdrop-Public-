@@ -21148,7 +21148,7 @@ window.openLegalModal = function(kind) {
 
   // 스트립 카드 → 연결된 제품 모달 / 직접 입력 핀은 키워드 검색
   function galStripOpen(tagList, i) {
-    var t = (Array.isArray(tagList) || [])[Number(i)];
+    var t = Array.isArray(tagList) ? tagList[Number(i)] : null;
     if (!t) return;
     if (t.text) { pinKeywordSearch(t.text); return; }
     openProduct(t);

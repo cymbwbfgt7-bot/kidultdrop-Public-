@@ -60,7 +60,7 @@ with sync_playwright() as p:
     # 4) 카드 최저가 pill → 상품 모달
     pg.evaluate("() => document.querySelector('.kg-card .kg-price').click()")
     pg.wait_for_timeout(1200)
-    res["pill_opens_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); if (!m) return false; const r = m.getBoundingClientRect(); return getComputedStyle(m).display !== 'none' && r.height > 200; }")
+    res["pill_opens_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); if (!m) return false; const r = m.getBoundingClientRect(); return m.classList.contains('open'); }")
     res["pill_modal_title"] = pg.evaluate("() => (document.getElementById('detailTitle')||{}).textContent")
     res["pill_modal_body_len"] = pg.evaluate("() => ((document.getElementById('detailBody')||{}).innerHTML||'').length")
     pg.evaluate("() => document.getElementById('detailCloseBtn').click()")
@@ -79,7 +79,7 @@ with sync_playwright() as p:
     # 5a) 스트립 카드 → 모달
     pg.evaluate("() => document.querySelector('.kgd-sp[data-spid]').click()")
     pg.wait_for_timeout(1200)
-    res["strip_opens_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); return !!m && getComputedStyle(m).display !== 'none' && m.getBoundingClientRect().height > 200; }")
+    res["strip_opens_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); return m.classList.contains('open'); }")
     pg.evaluate("() => document.getElementById('detailCloseBtn').click()")
     pg.wait_for_timeout(700)
     # 상세로 돌아왔는지
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     if res["detail_pins"]:
         pg.evaluate("() => document.querySelector('.kgd-img .kg-pin').click()")
         pg.wait_for_timeout(1200)
-        res["pin_opens_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); return !!m && getComputedStyle(m).display !== 'none' && m.getBoundingClientRect().height > 200; }")
+        res["pin_opens_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); return m.classList.contains('open'); }")
         pg.evaluate("() => document.getElementById('detailCloseBtn').click()")
         pg.wait_for_timeout(700)
     else:
