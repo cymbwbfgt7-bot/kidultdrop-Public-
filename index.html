@@ -3325,6 +3325,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .top3-price { min-width: 0; overflow: hidden; }
   .top3-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* 6자리 이상 가격(예: 122,040원)이 말줄임표로 잘리지 않게 폭에 맞춰 글자를 줄입니다(2026-12-09). */
+  .top3-now.now-long { font-size: 11px; letter-spacing: -0.05em; }
+  .top3-now.now-xlong { font-size: 10px; letter-spacing: -0.06em; }
   .top3-foot {
     display: flex;
     align-items: center;
@@ -5165,6 +5168,14 @@ let openCharts = {};
 let compareIds = [];
 
 function fmt(n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; }
+// 핫딜 카드 가격이 카드 폭보다 길어지면 말줄임표로 잘리므로, 자릿수에 따라 글자를 줄입니다(2026-12-09).
+//  7자 이하(95,910원)는 기본 12.5px · 8~9자(122,040원) 11px · 10자 이상(1,068,710원) 10px
+function priceSizeClass(n) {
+  const len = fmt(n).length;
+  if (len >= 10) return "now-xlong";
+  if (len >= 8) return "now-long";
+  return "";
+}
 
 // ---- 인라인 SVG 아이콘 세트 (이모지 대신 사용) ----
 const ICONS = {
@@ -8150,7 +8161,7 @@ function ncDropCardHtml(d, idx) {
         <div class="top3-name">${esc(d.title)}</div>
         <div class="top3-price">
           ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : ""}
-          <span class="top3-now">${fmt(now)}</span>
+          <span class="top3-now ${priceSizeClass(now)}">${fmt(now)}</span>
         </div>
         <div class="top3-foot">
           <span class="top3-mall">${esc(mall)}</span>
@@ -8193,7 +8204,7 @@ function renderTop3() {
           <div class="top3-name">${esc(it.title)}</div>
           <div class="top3-price">
             ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : ""}
-            <span class="top3-now">${fmt(it.now)}</span>
+            <span class="top3-now ${priceSizeClass(it.now)}">${fmt(it.now)}</span>
           </div>
           <div class="top3-foot">
             <span class="top3-mall">${esc(mall)}</span>
