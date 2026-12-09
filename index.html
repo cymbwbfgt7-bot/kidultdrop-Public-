@@ -19055,6 +19055,7 @@ window.openLegalModal = function(kind) {
   .kgd-tag img {
     flex: 0 0 auto; width: 46px; height: 46px; border-radius: 10px; object-fit: cover;
     background: var(--surface-2, #f5f6f8);
+    cursor: pointer; /* 썸네일 직접 클릭도 상품 정보로 (2026-12-09) */
   }
   .kgd-tag.broken img { display: none; }
   .kgd-tag.broken .kgd-tag-noimg, .kgd-tag.broken::before {
@@ -19070,6 +19071,8 @@ window.openLegalModal = function(kind) {
   .kgd-tag .t-price em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--muted); margin-right: 4px; }
   .kgd-tag .t-go { flex: 0 0 auto; color: var(--muted); font-size: 15px; }
   .kgd-acts { display: flex; gap: 8px; margin: 18px 0 4px; }
+  /* 사진·글 바로 아래에 오는 좋아요·공유 줄(2026-12-09) */
+  .kgd-acts-top { margin: 14px 0 0; }
   .kgd-acts button {
     flex: 1 1 0; height: 44px; border-radius: 12px;
     border: 1px solid var(--line, #eef0f3); background: var(--surface, #fff); color: var(--text);
@@ -19296,6 +19299,66 @@ window.openLegalModal = function(kind) {
   function galCatTexts(p) {
     return galCats(p).map(function (c) { return GAL_CAT_LABEL[c] || ""; }).filter(Boolean);
   }
+
+  /* ── 피드 정렬 (2026-12-09 사용자 지시) ─────────────────────────────
+     1) 실제 유저 글은 운영자·시드 글(gal-*, seed-*, official/seed/isSeed)보다 항상 위 풀.
+     2) 각 풀 안에서는 새로고침(페이지 로드·글 목록 재조회)마다 가중 랜덤 순서 —
+        좋아요가 많을수록 위에 올 확률만 살짝 우대 (weight = 1 + ln(1+likes) * 0.6).
+     3) 한 번 뽑은 순서는 같은 화면 안에서 고정 — 좋아요를 누르거나 모달을 열었다 닫아도
+        카드 위치가 튀지 않습니다(시드가 같으면 같은 순서). */
+  var GAL_SEED_RE = /^(gal|seed)[-_]/i;
+  function galIsSeedPost(p) {
+    if (!p) return true;
+    if (GAL_SEED_RE.test(String(p.id || ""))) return true;
+    return !!(p.official || p.seed || p.isSeed);
+  }
+  function galFeedRng(seed) {   // xorshift32 — 같은 시드면 항상 같은 수열
+    var s = (seed >>> 0) || 0x9e3779b9;
+    return function () {
+      s ^= (s << 13); s >>>= 0;
+      s ^= (s >>> 17);
+      s ^= (s << 5); s >>>= 0;
+      return s / 4294967296;
+    };
+  }
+  function galFeedHash(str) {
+    var h = 2166136261, s = String(str || "");
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function galFeedWeight(p) {
+    var likes = Math.max(0, Number(p && p.likes) || 0);
+    return 1 + Math.log1p(likes) * 0.6;
+  }
+  // 가중 랜덤 비복원 추출 — 매번 남은 글에서 무게 비례로 하나를 뽑습니다.
+  function galWeightedShuffle(pool, seed) {
+    var rnd = galFeedRng(seed);
+    var rest = pool.slice(), out = [];
+    while (rest.length) {
+      var total = 0, i;
+      for (i = 0; i < rest.length; i++) total += galFeedWeight(rest[i]);
+      var pick = rnd() * total, acc = 0, k = rest.length - 1;
+      for (i = 0; i < rest.length; i++) {
+        acc += galFeedWeight(rest[i]);
+        if (pick <= acc) { k = i; break; }
+      }
+      out.push(rest.splice(k, 1)[0]);
+    }
+    return out;
+  }
+  // 유저 글 풀 → 시드 글 풀 순서로 이어 붙인 목록. 같은 화면에서는 결과를 재사용합니다.
+  function galOrderedFeed(list) {
+    var ids = list.map(function (p) { return String(p.id); }).join(",");
+    var key = String(KDG.feedSeed || "") + "|" + KDG.cat + "|" + ids;
+    if (KDG.orderKey === key && Array.isArray(KDG.orderList) && KDG.orderList.length === list.length) return KDG.orderList;
+    var userPosts = [], seedPosts = [];
+    list.forEach(function (p) { (galIsSeedPost(p) ? seedPosts : userPosts).push(p); });
+    var base = galFeedHash(KDG.feedSeed || "kdgal");
+    var ordered = galWeightedShuffle(userPosts, base).concat(galWeightedShuffle(seedPosts, base ^ 0x85ebca6b));
+    KDG.orderKey = key;
+    KDG.orderList = ordered;
+    return ordered;
+  }
   var KDG = {
     posts: [],
     cat: "all",
@@ -19314,8 +19377,11 @@ window.openLegalModal = function(kind) {
     pinIdx: -1,        // 지금 연결 중인 핀 번호(-1이면 없음)
     pinResults: [],    // 핀 연결용 검색 결과
     photoW: 0,
-    photoH: 0
-  };
+    photoH: 0,
+    // 2026-12-09 피드 가중 랜덤 정렬용 — 로드마다 새 시드, 화면 안에서는 순서 고정
+    feedSeed: "",
+    orderKey: "",
+    orderList: []
   // 글의 핀 목록 — 예전 글(핀 없음)은 빈 배열이라 예전 화면 그대로 동작합니다.
   function galPins(p) {
     var raw = p && p.pins;
@@ -19485,6 +19551,10 @@ window.openLegalModal = function(kind) {
   function loadPosts() {
     KDG.loading = true;
     KDG.err = "";
+    // 새로고침(= 글 목록을 새로 부를 때)마다 피드 순서를 새로 뽑습니다.
+    KDG.feedSeed = String(Date.now()) + ":" + Math.random().toString(36).slice(2);
+    KDG.orderKey = "";
+    KDG.orderList = [];
     // 카테고리가 여러 개 붙는 글이라 서버에서 cat 하나로 거르지 않고, 다 받아 화면에서 추립니다.
     var q = SB_EV + "?event_type=eq.gallery_post&select=session_id,meta,created_at&order=created_at.desc&limit=500";
     fetch(q, { headers: SB_H })
@@ -19625,6 +19695,8 @@ window.openLegalModal = function(kind) {
     var list = (KDG.posts || []).filter(function (p) {
       return KDG.cat === "all" || galCats(p).indexOf(KDG.cat) >= 0;
     });
+    // 유저 글 우선 + 풀별 가중 랜덤(좋아요 많을수록 살짝 위) — 같은 화면에서는 순서 고정.
+    list = galOrderedFeed(list);
     var grid;
     if (KDG.loading && !KDG.posts.length) {
       grid = '<div class="kdgal-empty">자랑 글을 불러오고 있어요</div>';
@@ -19699,7 +19771,7 @@ window.openLegalModal = function(kind) {
       }
       return (
         '<button class="kgd-tag" type="button" data-pid="' + esc(t.id) + '">' +
-        (t.thumb ? '<img src="' + esc(galPhotoUrl(t.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' : '<span class="kgd-tag-noimg"></span>') +
+        (t.thumb ? '<img src="' + esc(galPhotoUrl(t.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-tagid="' + esc(t.id) + '" onerror="kdGalImgErr(this)">' : '<span class="kgd-tag-noimg"></span>') +
         '<span class="t-main"><span class="t-name">' + esc(t.title) + "</span>" +
         '<span class="t-price"><em>최저</em>' + fmt(t.price) + "</span></span>" +
         '<span class="t-go">›</span></button>'
@@ -19713,10 +19785,11 @@ window.openLegalModal = function(kind) {
       '<p class="kgd-comment">' + esc(p.comment) + "</p>" +
       (galCatTexts(p).length ? '<div class="kgd-cats">' + galCatTexts(p).map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" : "") +
       (p.credit ? '<p class="kgd-credit">사진: ' + esc(p.credit) + "</p>" : "") +
+      // 2026-12-09 사용자 지시: 좋아요·공유를 태그 상품 목록 위로 — 사진·글 바로 아래에서 먼저 보이게.
+      '<div class="kgd-acts kgd-acts-top"><button type="button" id="kdGalLike"' + (p.liked ? ' class="liked"' : "") + ">♡ 좋아요 " + (Number(p.likes) || 0) + "</button>" +
+      '<button type="button" id="kdGalShare">공유</button></div>' +
       '<div class="kgd-sec">이 장식장 속 제품 <span>' + (tagList.length || 0) + "개</span></div>" +
-      '<div class="kdg-tags">' + (tags || '<div class="kdgal-empty">연결된 제품이 없어요.</div>') + "</div>" +
-      '<div class="kgd-acts"><button type="button" id="kdGalLike"' + (p.liked ? ' class="liked"' : "") + ">♡ 좋아요 " + (Number(p.likes) || 0) + "</button>" +
-      '<button type="button" id="kdGalShare">공유</button></div>';
+      '<div class="kdg-tags">' + (tags || '<div class="kdgal-empty">연결된 제품이 없어요.</div>') + "</div>";
     var wrap = $("kdGal");
     if (wrap) wrap.scrollTop = 0;
   }
@@ -20445,6 +20518,15 @@ window.openLegalModal = function(kind) {
       var pin2 = galPins(KDG.cur)[Number(kpin.getAttribute("data-kpin"))];
       if (pin2 && pin2.text) pinKeywordSearch(pin2.text);
       return;
+    }
+    // 태그 상품 썸네일을 직접 눌러도 상품 정보 모달로 (2026-12-09 사용자 지시: "상품이미지누르면 상품정보뜨는거").
+    // 카드(data-gid)보다 먼저 처리해, 상세·피드 어느 쪽 썸네일이든 상품 정보가 우선 열립니다.
+    var tagImg = t.closest("img[data-tagid]");
+    if (tagImg) {
+      var hostT = tagImg.closest("[data-gid]");
+      var postT = hostT ? KDG.posts.filter(function (x) { return x.id === hostT.getAttribute("data-gid"); })[0] : KDG.cur;
+      var tagT = postT && (postT.tags || []).filter(function (x) { return x.id === tagImg.getAttribute("data-tagid"); })[0];
+      if (tagT) { openProduct(tagT); return; }
     }
     var card = t.closest("[data-gid]");
     if (card) {
