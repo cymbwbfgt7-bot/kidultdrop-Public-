@@ -24,6 +24,8 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "seo_preview")  # 승인 전까지는 배포되지 않는 폴더에 만듭니다
 SITE = "https://kidultdrop.com"
+# 공유 미리보기 기본 이미지 (1200×630 브랜드 배너) — 예전엔 정사각 로고(icon-512)만 나갔습니다.
+OG_DEFAULT = "/img/og-default.png"
 TODAY = datetime.date.today()
 NOW_LABEL = datetime.datetime.now().strftime("%Y년 %m월 %d일 %H:%M")
 STORE_DATA_DATE = "2026-12-07"
@@ -56,6 +58,18 @@ REGION_ORDER = ["서울", "경기", "인천", "부산", "대구", "대전", "광
 
 def e(s):
     return html.escape(str(s or ""), quote=True)
+
+
+def abs_url(u):
+    """og:image/og:url 로 나갈 주소를 절대 URL로 만듭니다.
+    상품 사진은 외부 CDN 절대 주소인데 예전에는 앞에 SITE를 또 붙여
+    'https://kidultdrop.comhttps://image.enuri.info/…' 같은 깨진 주소가 나갔습니다."""
+    s = str(u or "").strip()
+    if not s:
+        return SITE + OG_DEFAULT
+    if re.match(r"^https?://", s, re.I):
+        return s
+    return SITE + "/" + s.lstrip("/")
 
 
 def won(n):
@@ -452,12 +466,17 @@ SCROLL_FIX = """<script>
 </script>"""
 
 
-def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가"):
+def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가"):
     ld = ""
     if jsonld:
         blocks = jsonld if isinstance(jsonld, list) else [jsonld]
         for b in blocks:
             ld += '<script type="application/ld+json">' + json.dumps(b, ensure_ascii=False, separators=(",", ":")) + "</script>\n"
+    # og:image 는 절대 URL 하나로. 기본 배너처럼 크기를 아는 이미지에만 width/height 를 붙입니다.
+    og_image_url = abs_url(og_img)
+    og_image_wh = ('<meta property="og:image:width" content="1200">\n'
+                   '<meta property="og:image:height" content="630">\n'
+                   if og_image_url.endswith("/img/og-default.png") else "")
     def _on(name):
         return ' class="on"' if tab == name else ""
     nav_spot, nav_deal = _on("spot"), _on("deal")
@@ -476,12 +495,13 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{e(canonical)}">
-<meta property="og:image" content="{SITE}{e(og_img)}">
+<meta property="og:image" content="{e(og_image_url)}">
+{og_image_wh}<meta property="og:image:alt" content="{e(title)}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(desc)}">
-<meta name="twitter:image" content="{SITE}{e(og_img)}">
+<meta name="twitter:image" content="{e(og_image_url)}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/assets/favicon-64.png" type="image/png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -516,7 +536,8 @@ def page_shell(title, desc, canonical, body, og_img="/assets/icon-512.png", json
 
 
 FOOTER_STATE = {"zones": [], "deals": [], "used": [], "cal": [], "themes": []}
-RAW_COUNT = 0
+RAW_COUNT = 0      # 지도 원본 매장 수 (중복 포함, 1,029)
+STORE_COUNT = 0    # 중복 6건을 합친 실제 매장 수 = /spot/all/ 페이지 수 (1,023)
 
 
 def _dotlinks(items):
@@ -559,6 +580,32 @@ def crumb(items):
             out.append('<span class="sep">›</span>')
     out.append("</div>")
     return "".join(out)
+
+
+DAY_EN = {"월": "Monday", "화": "Tuesday", "수": "Wednesday", "목": "Thursday",
+          "금": "Friday", "토": "Saturday", "일": "Sunday"}
+
+
+def hours_spec(hours):
+    """'매일 10:00~21:00' · '월 10:00~20:30 · 화 …' 같은 영업시간 글자를 schema.org
+    openingHoursSpecification 목록으로 바꿉니다. '월 휴무'·'확인 필요'처럼 시간이 없는
+    항목은 건너뜁니다(없는 시간을 지어내지 않습니다)."""
+    raw = str(hours or "").strip()
+    if not raw:
+        return []
+    out = []
+    for part in [x.strip() for x in raw.split("·") if x.strip()]:
+        m = re.match(r"^(매일|[월화수목금토일][월화수목금토일,\s]*)\s*(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})", part)
+        if not m:
+            continue
+        days, opens, closes = m.group(1), m.group(2).zfill(5), m.group(3).zfill(5)
+        day_list = list(DAY_EN) if days == "매일" else [d for d in days if d in DAY_EN]
+        for d in day_list:
+            ent = {"@type": "OpeningHoursSpecification", "dayOfWeek": "https://schema.org/" + DAY_EN[d],
+                   "opens": opens, "closes": closes}
+            if ent not in out:
+                out.append(ent)
+    return out
 
 
 def breadcrumb_ld(items):
@@ -939,7 +986,10 @@ def deal_page(d, all_deals, zones):
         "@type": "Product",
         "name": d["label"],
         "description": (str(p.get("description") or "") or f"{d['label']} 가격 비교")[:300],
+        "url": SITE + url,
         **( {"image": p["thumb"]} if thumb_ok(p.get("thumb")) else {}),
+        **( {"sku": str(p.get("sku"))} if p.get("sku") else {}),
+        **( {"category": d["group"]} if d.get("group") else {}),
         "offers": {
             "@type": "AggregateOffer",
             "priceCurrency": "KRW",
@@ -1005,7 +1055,7 @@ def deal_page(d, all_deals, zones):
 <div class="grid">{zone_html}</div>
 </div>
 """
-    return page_shell(title, desc, SITE + url, body, og_img=(p.get("thumb") if img_ok else "/assets/icon-512.png"),
+    return page_shell(title, desc, SITE + url, body, og_img=(p.get("thumb") if img_ok else OG_DEFAULT),
                       jsonld=[ld_crumb, ld_product, ld_faq], og_type="product", tab="deal")
 
 
@@ -1014,7 +1064,7 @@ def spot_hub(zones):
     url = "/spot/"
     title = "동네별 가챠·피규어 오프라인 성지 지도 모음 | 키덜트드롭"
     total = sum(len(z["stores"]) for z in zones)
-    desc = (f"전국 {len(zones)}개 동네의 가챠·피규어·레고·카드 오프라인 매장 {total}곳을 지역별로 정리했습니다. "
+    desc = (f"전국 가챠·피규어·레고·카드 오프라인 매장 {STORE_COUNT:,}곳을 {len(zones)}개 동네별로 정리했습니다. "
             "홍대·강남·성수부터 부산 서면·대구 동성로까지, 주소와 영업시간, 지도 링크를 함께 볼 수 있습니다.")
     by_region = {}
     for z in zones:
@@ -1029,14 +1079,14 @@ def spot_hub(zones):
         blocks.append(f'<div class="sec"><div class="sh"><h2>{e(region)}</h2><span class="aside">{len(by_region[region])}곳</span></div><div class="grid">{items}</div></div>')
     body = f"""{crumb([("홈", "/"), ("동네별 성지", None)])}
 <h1>동네별 가챠·피규어 오프라인 성지</h1>
-<p class="lead">전국 매장 {RAW_COUNT:,}곳 가운데 사람이 많이 찾는 {len(zones)}개 동네 {total}곳을 모았습니다. 매장 1곳마다 주소·영업시간·지도를 따로 정리했습니다.</p>
+<p class="lead">전국 매장 {STORE_COUNT:,}곳을 매장 1곳당 1페이지로 주소·영업시간·지도까지 정리했고, 그중 사람이 많이 찾는 {len(zones)}개 동네는 동네별 페이지에서 한 번에 볼 수 있습니다.</p>
 <div class="stats">
 <div class="s"><div class="k">동네</div><div class="v">{len(zones)}<small>곳</small></div></div>
-<div class="s"><div class="k">매장</div><div class="v">{total}<small>곳</small></div></div>
-<div class="s"><div class="k">전국 지도</div><div class="v">{RAW_COUNT:,}<small>곳</small></div></div>
+<div class="s"><div class="k">동네별 매장</div><div class="v">{total}<small>곳</small></div></div>
+<div class="s"><div class="k">전체 매장</div><div class="v">{STORE_COUNT:,}<small>곳</small></div></div>
 </div>
 <a class="btn map" href="{e(map_link())}" title="키덜트드롭 전체 지도 열기"><span>키덜트드롭 전체 지도로 보기</span><span class="ar" aria-hidden="true">→</span></a>
-<div class="ctacard"><div><div class="t">전국 매장 {RAW_COUNT:,}곳 전체 목록</div><div class="d">지역별로 매장 1곳씩 주소·영업시간·지도를 볼 수 있습니다.</div></div><a class="b" href="/spot/all/">전체 보기</a></div>
+<div class="ctacard"><div><div class="t">전국 매장 {STORE_COUNT:,}곳 전체 목록</div><div class="d">지역별로 매장 1곳씩 주소·영업시간·지도를 볼 수 있습니다.</div></div><a class="b" href="/spot/all/">전체 보기</a></div>
 {''.join(blocks)}
 <p class="cap">매장 정보는 카카오·구글 지도 검색 결과를 {STORE_DATA_DATE} 기준으로 정리했습니다. 영업시간은 바뀔 수 있으니 방문 전 확인하세요.</p>
 """
@@ -1105,8 +1155,9 @@ def write_sitemap(zones, deals, extra=None, bulk=None, stores=None):
 
 def main():
     stores, raw = load_stores()
-    global RAW_COUNT
+    global RAW_COUNT, STORE_COUNT
     RAW_COUNT = len(raw["stores"])
+    STORE_COUNT = len(stores)
     zones = build_spot_pages(stores)
     deals = load_deals()
     FOOTER_STATE["deals"] = deals[:24]

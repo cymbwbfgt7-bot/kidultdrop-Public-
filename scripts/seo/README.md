@@ -173,3 +173,26 @@ git pull --rebase origin main && git push origin HEAD:main
   가는 링크는 아직 없습니다.
 - 본섭 반영 시에는 `spot/`·`deal/`·`used/`·`cal/`·`theme/`·`sitemap.xml` 복사 + main push +
   서치콘솔·네이버 서치어드바이저 사이트맵 재제출이 필요합니다.
+
+## 2026-12-09 추가 — 공유 미리보기(OG)·구조화 데이터·IndexNow
+
+### 공유 미리보기 (동적 OG)
+- `page_shell(og_img=...)` 의 기본 이미지를 `img/og-default.png`(1200×630 브랜드 배너)로 바꿨습니다.
+  배너 원본은 `downloads/kidultdrop-flyer-v4-wide.png` (생성: `work/kd_flyer3/make_wide_v4.py`).
+- **버그 수정**: 상품 사진처럼 절대 URL 인 값을 `SITE + og_img` 로 이어 붙여
+  `https://kidultdrop.comhttps://image.enuri.info/…` 라는 깨진 `og:image` 가 나가던 것을 `abs_url()` 로 고쳤습니다.
+- `/p/{상품}/` 은 **상품명 + 최저가 + 실제 상품 사진**(`og:title`·`og:description`·`og:image`),
+  `/spot/{매장}/` 은 **매장명 + 동네/품목 + 주소·영업시간**이 OG에 들어갑니다.
+- 기본 배너에는 `og:image:width/height`(1200×630)를 함께 넣고, `og:image:alt` 도 붙였습니다.
+
+### 구조화 데이터 (JSON-LD)
+- 상품: `Product` + `AggregateOffer`(KRW·lowPrice·highPrice·offerCount·availability) + `sku`·`category`·`url`.
+- 매장: `LocalBusiness`(name·address·telephone·geo·`openingHoursSpecification`·areaServed).
+  영업시간 글자(`매일 10:00~21:00`, `월 10:00~20:30 · 화 …`)를 요일별 스펙으로 바꾸고,
+  `월 휴무`처럼 시간이 없는 값은 넣지 않습니다(1,023곳 중 415곳이 스펙 보유, 나머지는 영업시간 미확인·휴무 표기).
+- 검수: `python3 scripts/seo/verify_meta.py` — OG·JSON-LD 전수(2,056페이지) 검사, **문제 0건**.
+
+### IndexNow (네이버·빙 즉시 색인)
+- 키 파일: 저장소 루트 `9310b372f7fb69a0dd1710c62e625adf.txt` → `https://kidultdrop.com/9310b372f7fb69a0dd1710c62e625adf.txt`
+- 제출: `scripts/ping_indexnow.sh` (sitemap.xml 의 URL 을 500개씩 `https://api.indexnow.org/indexnow` 로 전송)
+  - `scripts/ping_indexnow.sh --dry-run` / `--limit 50` / `--url <URL>` (여러 번) / `--endpoint`

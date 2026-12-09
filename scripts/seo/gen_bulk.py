@@ -124,6 +124,7 @@ def store_page(s, zone, same_zone, zones, deals):
     addr = str(s.get("addr") or s.get("place") or "").strip()
     zone_title = zone["title"] if zone else (s.get("zone") or "")
     zone_href = f"/spot/{zone['slug']}/" if zone else "/spot/"
+    spec = G.hours_spec(s.get("hours"))
     others = [x for x in same_zone if x["id"] != s["id"]]
     rate_txt = f" · 구글 평점 {rating}" if rating else ""
 
@@ -202,6 +203,7 @@ def store_page(s, zone, same_zone, zones, deals):
                          "addressRegion": s.get("region") or "", "addressCountry": "KR"}} if addr else {}),
         **( {"geo": {"@type": "GeoCoordinates", "latitude": s["lat"], "longitude": s["lng"]}}
             if s.get("lat") and s.get("lng") else {}),
+        **( {"openingHoursSpecification": spec} if spec else {}),
         "areaServed": zone_title,
         "additionalType": "https://schema.org/ToyStore",
     }
@@ -247,6 +249,7 @@ def store_page(s, zone, same_zone, zones, deals):
 """
     short = G.zone_short(s.get("zone") or "")
     return G.page_shell(title, desc, SITE + url, body, jsonld=[ld_crumb, ld_biz, ld_faq], tab="spot",
+                        og_img=G.OG_DEFAULT,
                         cta_href=map_href, cta_label=f"{short} 지도")
 
 

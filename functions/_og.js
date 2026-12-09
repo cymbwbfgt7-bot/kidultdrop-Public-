@@ -2,7 +2,7 @@
    같은 규칙을 씁니다. 색인(data/og-index.json)에 없는 상품만 라이브 /api/search 로 한 번 더 찾습니다.
    사진은 상품·일정의 실제 원본(썸네일)만 쓰고, 가격·로고를 박은 합성 이미지는 만들지 않습니다. */
 
-export const OG_FALLBACK_IMAGE = "assets/icon-512.png";
+export const OG_FALLBACK_IMAGE = "img/og-default.png";
 
 export function normKey(s) {
   return String(s == null ? "" : s).replace(/\s+/g, "").toLowerCase();
