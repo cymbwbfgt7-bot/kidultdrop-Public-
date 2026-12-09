@@ -23709,15 +23709,18 @@ window.openLegalModal = function(kind) {
   }
   // 우하단 '＋ 자랑하기' — 글쓰기 진입점(다른 스크립트가 일찍 끝나도 항상 동작하도록 여기서 한 번 더 묶습니다).
   function bindFab() {
-    var fab = document.getElementById("kdGalFab");
-    if (!fab || fab.__kdFab) return;
-    fab.__kdFab = true;
-    fab.addEventListener("click", function (e) {
+    if (window.__kdFabDoc) return;
+    window.__kdFabDoc = true;
+    // 요소에 직접 붙이면 다른 스크립트가 같은 버튼을 다시 그리며 리스너가 사라질 수 있어,
+    // 문서 캡처 단계에서 '＋ 자랑하기' 클릭만 골라 글쓰기로 보냅니다.
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest || !t.closest("#kdGalFab")) return;
       if (document.documentElement.classList.contains("gal-write")) return;
       if (typeof window.kdGalWrite !== "function") return;
       e.preventDefault();
       window.kdGalWrite();
-    });
+    }, true);
   }
   function init() {
     var sheets = document.querySelectorAll(".modal-bg > .modal");
