@@ -19836,7 +19836,7 @@ window.openLegalModal = function(kind) {
     ["figure", "피규어"], ["gacha", "가챠"], ["chiikawa", "치이카와"], ["sanrio", "산리오"], ["lego", "레고"],
     ["card", "카드"], ["doll", "인형/봉제"], ["goods", "키링/굿즈"], ["book", "만화책"], ["sylvanian", "실바니안"],
     ["plamo", "프라모델"], ["game", "게임"],
-    ["decor", "데스크테리어"], ["pc", "컴퓨터"], ["tablet", "태블릿"], ["tv", "TV"]
+    ["decor", "데스크테리어"], ["pc", "전자·PC"]
   ];
   var GAL_CAT_LABEL = (function () {
     var m = {};
@@ -19868,6 +19868,10 @@ window.openLegalModal = function(kind) {
         // 한글 라벨('데스크테리어')로 저장된 값도 코드로 맞춰 줍니다.
         for (var i = 0; i < GAL_CATS.length; i++) if (GAL_CATS[i][1] === s) { s = GAL_CATS[i][0]; break; }
       }
+      // 2026-12-09: 홈에서 TV·태블릿을 '전자·PC' 하나로 묶어서 자랑탭도 pc 하나로 합쳤습니다.
+      // 예전에 저장된 tv/tablet(또는 'TV'·'태블릿' 라벨)은 pc 로 옮겨 칩 필터에서 빠지지 않게 합니다.
+      var lower = s.toLowerCase();
+      if (lower === "tv" || lower === "tablet" || s === "태블릿") s = "pc";
       if (out.indexOf(s) < 0) out.push(s);
     });
     return out;
@@ -19959,7 +19963,7 @@ window.openLegalModal = function(kind) {
   }
 
   function catLabel(c) {
-    return GAL_CAT_LABEL[c] || { tablet: "태블릿", book: "만화책", tv: "TV" }[c] || "";
+    return GAL_CAT_LABEL[c] || { tablet: "전자·PC", tv: "전자·PC", book: "만화책" }[c] || "";
   }
 
   /* ────────────────────────── 목록 불러오기 ────────────────────────── */
@@ -20097,15 +20101,19 @@ window.openLegalModal = function(kind) {
       });
   }
 
-  function cardHtml(p) {
+  function cardHtml(p, idx) {
     var tagList = p.tags || [];
     var tags = tagList.slice(0, 1).map(function (t) {
       return '<span class="kg-tag">' + esc(tagName(t.title)) + (t.price ? " · " + fmt(t.price) : "") + "</span>";
     }).join("");
     if (tagList.length > 1) tags += '<span class="kg-tag kg-tag-more">+' + (tagList.length - 1) + "</span>";
+    // 2026-12-09: 모든 카드가 lazy 라 iOS 웹뷰 첫 화면 상단 카드가 회색 빈칸으로 남았습니다.
+    // 화면에 바로 보이는 앞 10장은 즉시 로드(eager·high)하고 그 뒤만 lazy 로 둡니다.
+    var eager = typeof idx === "number" && idx < 10;
+    var loadAttr = eager ? ' loading="eager" fetchpriority="high" decoding="async"' : ' loading="lazy" decoding="async" fetchpriority="low"';
     return (
       '<button class="kg-card" type="button" data-gid="' + esc(p.id) + '">' +
-      '<div class="kg-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt="" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer"' +
+      '<div class="kg-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt=""' + loadAttr + ' referrerpolicy="no-referrer"' +
       ' onerror="kdGalImgErr(this)">' + "</div>" +
       '<div class="kg-comment">' + esc(p.comment) + "</div>" +
       (tags ? '<div class="kg-tags">' + tags + "</div>" : "") +
@@ -20166,7 +20174,7 @@ window.openLegalModal = function(kind) {
       var parts = [];
       var adIdx = 0;
       list.forEach(function (p, i) {
-        parts.push(cardHtml(p));
+        parts.push(cardHtml(p, i));
         if ((i + 1) % 7 === 0 && adIdx < ads.length) {
           var adHtml = galAdHtml(ads[adIdx]);
           if (adHtml) { parts.push(adHtml); adIdx += 1; }
