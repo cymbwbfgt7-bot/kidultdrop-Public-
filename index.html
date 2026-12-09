@@ -5544,12 +5544,15 @@ const BOOK_OK_RE = /만화|코믹|단행본|전권|세트|도서|소설|북|책|
 // (열쇠고리·키링·아크릴 스탠드처럼 덕질 소품으로 보는 물건은 막지 않습니다. 직접 검색은 허용.)
 const ACCESSORY_NOISE_RE = /목걸이|팔찌|반지(?!\s*의\s*제왕)|귀걸이|발찌|초커|펜던트|커플링|볼캡|모자|양말|슬리퍼|가방|백팩|에코백|파우치|지갑|우산/i;
 const BOOK_NOISE_RE = /피규어|가챠|가샤|프라모델|건프라|건담|인형|완구|레고|블럭|아크릴|키링|스탠드|포토카드|카드\s*(?:게임|팩|슬리브|프로텍터)|슬리브|티셔츠|후드|가방|머그|쿠션|문구|노트|다이어리|eBook|e-?book|전자\s*책|전자책|리디북스|리디\s*셀렉트|크레마|밀리의\s*서재|오디오북|오디오\s*북|웹소설|직소\s*퍼즐|퍼즐|일러스트\s*도감|도감|작법|드로잉|컬러링|스티커\s*북|\[고화질|\[Mr\.\s*스릴러\]|무삭제판|대여|목걸이|팔찌|반지(?!\s*의\s*제왕)|귀걸이|발찌|초커|펜던트|커플링|볼캡|모자|양말|슬리퍼|가방|백팩|에코백|파우치|지갑|우산|장갑|텀블러|보온\s*컵|목도리|머플러|방한/i;
+// 같은 '만화' 글자가 들어가도 책이 아닌 캐릭터 잡화(칫솔컵·쿠키틀·그릇·러그·스티커 등)는 만화책 탭에서 뺍니다(2026-12-09).
+const BOOK_GOODS_RE = /칫솔|치약|컵|그릇|접시|쿠키|베이킹|얼음틀|러그|카페트|매트|스티커|자석|파우치|케이스|인형|키링|봉제|쿠션|피규어|아크릴|다이어리|폰케이스|머그|정리함|정리대|거치대|볼펜|형광펜|액자|포스터|달력|캘린더|우산|에코백|식기|화분|장갑|목도리|머플러|방한|텀블러|보온/i;
 // 아동·학습만화와 교양서는 만화책 탭에서 뺍니다(일본 만화 단행본 위주). ※ 한국 웹툰·로판(외모지상주의·격기3반·이번 생은 가주가 등)은 허용합니다.
 const BOOK_KIDS_RE = /학습\s*만화|마법천자문|메이플\s*스토리|흔한\s*남매|설민석|에그박사|why\s*[?？]?\s*|\bwhy\b|과학\s*만화|수학\s*만화|역사\s*만화|한국사\s*만화|위인\s*전집|전래\s*동화|명작\s*동화|유아|아동|초등|어린이|그림책|동화책|학습지|문제집|참고서|수험서|자격증|토익|토플|영어\s*교재|영어\s*원서|용선생|그리스\s*로마\s*신화|로마\s*신화|신화\s*\d+|세계사|한국사|고전\s*만화|자두야|쿠키런|브레드이발소|캐치!?\s*티니핑|알사탕|푸바오|삼국지|초한지|만화\s*백과|백과|성경\s*만화|만화\s*성경|고전|수호지|서유기|경제\s*만화|논술|인물\s*만화|만화로\s*보는|교과서/i;
 function isBookItem(it) {
   const t = String((it && it.title) || "");
   if (!t) return false;
   if (BOOK_NOISE_RE.test(t)) return false;
+  if (BOOK_GOODS_RE.test(t)) return false;
   if (BOOK_KIDS_RE.test(t)) return false;
   return BOOK_OK_RE.test(t);
 }
@@ -7822,7 +7825,7 @@ const AFF_EXTRA = [
   {n:"nc",c:"card",m:"잇템잡화점",t:"띠부씰앨범 포켓몬 띠부씰 크보 스티커 도감 바인더 북 산리오 치이카와",p:13900,o:20000,l:"https://naver.me/FfsIs8ze",r:3,i:"https://shop-phinf.pstatic.net/20250508_209/1746699156568YA3Xy_JPEG/1283211733407308_407918272.jpg",k:["띠부씰앨범", "띠부띠부씰 북", "띠부씰 바인더"]},
   {n:"nc",c:"figure",m:"주주봉봉샵",t:"LED 산리오 하트봉 인형꽃다발 학예회 발표회 재롱잔치 졸업식 입학식 응원봉 시나모롤 핑크",p:17900,o:25000,l:"https://naver.me/IIDLDgqy",r:4,i:"https://shop-phinf.pstatic.net/20261101_169/1793515627903KR8iY_JPEG/19008958026293579_713915376.jpg",k:["LED 산리오 하트봉", "시나모롤 인형꽃다발", "산리오 하트봉"]},
   {n:"nc",c:"figure",m:"굿스마일컴퍼니 by PW",t:"넨도로이드 레제 l 체인소맨",p:82000,o:82000,l:"https://naver.me/5IfWfkQL",r:5,i:"https://shop-phinf.pstatic.net/20250926_234/1758852842195cvvuE_JPEG/92985733319323193_888946105.jpg",k:["넨도로이드 레제", "체인소맨 레제 넨도"]},
-  {n:"nc",c:"figure",m:"오로라월드",t:"[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",p:5500,o:22900,l:"https://naver.me/xcg89rr6",r:6,i:"https://shop-phinf.pstatic.net/20261102_189/1793598509259iNd57_JPEG/127731329369056475_1461073551.jpg",k:["산리오 50주년 키링", "마이멜로디 키링", "쿠로미 인형 키링"]},
+  {n:"nc",c:"figure",m:"오로라월드",t:"[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",p:5500,o:22900,l:"https://naver.me/xcg89rr6",r:6,i:"https://shop-phinf.pstatic.net/20261102_189/1793598509259iNd57_JPEG/127731329369056475_1461073551.jpg",k:["산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념"]},
   {n:"nc",c:"card",m:"잇템잡화점",t:"포켓몬카드 앨범 도감 바인더 보관함 슬리브 원피스카드",p:11700,o:15000,l:"https://naver.me/5CCMCLqE",r:7,i:"https://shop-phinf.pstatic.net/20230407_88/16808518010630WgKg_JPEG/81987696705613879_2051640138.jpg",k:["포켓몬카드 앨범", "카드 바인더 보관함", "포켓몬 카드 도감"]},
   {n:"nc",c:"card",m:"데일리케이 공식몰",t:"데일리케이 PSA 등급 카드 케이스 포켓몬 원피스 스포츠 CGC CCG",p:10900,o:15000,l:"https://naver.me/FEgLgmK8",r:8,i:"https://shop-phinf.pstatic.net/20260805_17/1785898732077Uav8c_JPEG/101407622871880685_1814800861.jpg",k:["PSA 카드 케이스", "등급 카드 케이스", "데일리케이 카드케이스"]},
   {n:"cp",c:"lego",m:"쿠팡",t:"레고 스타워즈 501 클론 트루퍼TM 배틀 팩 75345, 혼합색상, 1개",p:26400,o:26400,l:"https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=7129459193",r:9,i:"https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/vendor_inventory/8189/838612db63a90c4929c3f038cb2c899b1d292dead6b5667748ae5cfea20d.jpg",k:["75345", "클론 트루퍼 배틀 팩", "501 클론 트루퍼"]},
@@ -7929,6 +7932,9 @@ function affExtraBuyTarget(it) {
   const now = Number(it.now) || 0;
   const p = Number(m.p) || 0;
   if (now > 0 && p > 0 && p > now + Math.min(AFF_EXTRA_MAX_UP_WON, now * 0.03)) return null;
+  // 표시가보다 훨씬 싼 제휴 상품은 다른 상품일 가능성이 큽니다(오매칭 차단 — 2026-12-09).
+  //  예: '나사 아르테미스 우주 발사(10341)' 106만원 매물에 '42221 나사 로켓' 8만원 상품이 붙던 문제.
+  if (now > 0 && p > 0 && p < now * 0.6) return null;
   return affExtraTargetOf(m, it);
 }
 function affExtraTargetOf(m, it) {
@@ -20598,6 +20604,7 @@ window.openLegalModal = function(kind) {
     var seen = {};
     var seenTitle = {};
     var seenBuy = {};
+    var titleKeys = [];
     var groupN = {};
     // 같은 종류(모니터암·데스크매트·조명·스피커)가 핫딜 줄을 독점하지 않게 종류당 2장까지.
     function dropGroup(t) {
@@ -20622,11 +20629,19 @@ window.openLegalModal = function(kind) {
       if (bk && seenBuy[bk]) return;
       var k = dropKey(it.title);
       if (k.length >= 8 && seenTitle[k]) return;
+      // 같은 상품명에 배지·옵션만 붙은 중복(예: '로지텍 G705 오로라 켈렉션' / '… (정품)')도 한 장만.
+      if (k.length >= 10) {
+        for (var tk = 0; tk < titleKeys.length; tk++) {
+          var other = titleKeys[tk];
+          if (other.length < 10) continue;
+          if ((other.indexOf(k) === 0 || k.indexOf(other) === 0) && Math.abs(other.length - k.length) <= 4) return;
+        }
+      }
       var g = dropGroup(String(it.title || ""));
       if (g && (groupN[g] || 0) >= 2 && out.length >= 2) return;
       seen[it.id] = 1;
       if (bk) seenBuy[bk] = 1;
-      if (k.length >= 8) seenTitle[k] = 1;
+      if (k.length >= 8) { seenTitle[k] = 1; titleKeys.push(k); }
       if (g) groupN[g] = (groupN[g] || 0) + 1;
       out.push(it);
     }
