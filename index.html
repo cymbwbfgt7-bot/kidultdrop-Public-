@@ -20742,7 +20742,7 @@ window.openLegalModal = function(kind) {
       '<span class="top3-rank">' + (idx + 1) + "위</span>" + thumb +
       '<div class="top3-meta"><div class="top3-name">' + esc(it.title) + "</div>" +
       '<div class="top3-price">' + (pct > 0 ? '<span class="top3-pct">' + pct + "%</span>" : "") +
-      '<span class="top3-now">' + fmt(it.now) + "</span></div>" +
+      '<span class="top3-now ' + priceSizeClass(it.now) + '">' + fmt(it.now) + "</span></div>" +
       '<div class="top3-foot"><span class="top3-mall">' + esc(mall) + "</span>" +
       (hasGo ? '<a class="top3-go" href="' + esc(buy.url) + '" target="_blank" rel="noopener sponsored" onclick="event.stopPropagation()">최저가›</a>' : "") +
       "</div></div></div>"
