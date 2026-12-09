@@ -20793,6 +20793,13 @@ window.openLegalModal = function(kind) {
       .then(function (posts) {
         KDG.posts = mergeLocal(posts);
         KDG.loading = false;
+        // 공유 링크(?gal=)로 상세를 먼저 연 경우, 목록이 늦게 도착하면 '다른 장식장'만 뒤에 채워 줍니다.
+        if (KDG.view === "detail" && KDG.cur && !document.querySelector(".kgd-more")) {
+          try {
+            var dBody = $("kdGalBody");
+            if (dBody) dBody.insertAdjacentHTML("beforeend", galMoreHtml(KDG.cur));
+          } catch (em) {}
+        }
         // 공유 링크(?gal=)로 연 상세가 먼저 떴으면 피드로 덮어쓰지 않습니다(2026-12-09).
         if (KDG.view === "detail") return;
         renderFeed();
@@ -21117,10 +21124,31 @@ window.openLegalModal = function(kind) {
       '<div class="kgd-acts-inline">' +
       '<button type="button" id="kdGalLike"' + (p.liked ? ' class="liked"' : "") + ' aria-label="좋아요">' + likeInner(p) + "</button>" +
       '<button type="button" id="kdGalShare" aria-label="공유">' + GAL_SHARE_ICON + "<span>공유</span></button>" +
-      "</div></div>";
+      "</div></div>" +
+      galMoreHtml(p);
     var wrap = $("kdGal");
     if (wrap) wrap.scrollTop = 0;
     renderCta(tagList);
+  }
+
+  // 상세 하단 '다른 장식장' — 같은 카테고리 글을 먼저 보여 줘, 사진이 끝난 뒤 빈 화면으로 끝나지 않게 합니다.
+  function galMoreHtml(p) {
+    var all = (KDG.posts || []).filter(function (x) { return x && x.id !== p.id; });
+    if (!all.length) return "";
+    var cats = galCats(p);
+    var pick = all.filter(function (x) {
+      var c = galCats(x);
+      return cats.some(function (k) { return c.indexOf(k) >= 0; });
+    });
+    if (pick.length < 4) {
+      all.forEach(function (x) { if (pick.length < 4 && pick.indexOf(x) < 0) pick.push(x); });
+    }
+    pick = pick.slice(0, 4);
+    if (!pick.length) return "";
+    return '<div class="kgd-more"><div class="kgd-more-h"><b>다른 장식장</b><span>' +
+      esc(cats.length ? (GAL_CAT_LABEL[cats[0]] || "") : "") + "</span></div>" +
+      '<div class="kdgal-grid kgd-more-grid">' +
+      pick.map(function (x, i) { return cardHtml(x, i); }).join("") + "</div></div>";
   }
 
   // 사진 바로 아래 '사진 속 제품 N · 최저가 바로 보기' 가로 미니 카드 스트립 (시안 B)
@@ -22965,6 +22993,14 @@ window.openLegalModal = function(kind) {
   }
   .kgd-sp .sp-p em { font-style: normal; margin-right: 3px; font-size: 9.5px; font-weight: 600; color: var(--muted); }
   .kgd-sp .sp-p.off { color: var(--muted); font-weight: 650; }
+
+  /* ── 상세 하단 '다른 장식장' ── */
+  .kgd-more { margin: 26px 0 4px; padding-top: 18px; border-top: 1px solid var(--line, #eef0f3); }
+  .kgd-more-h { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+  .kgd-more-h b { font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
+  .kgd-more-h span { font-size: 11px; font-weight: 650; color: var(--muted); letter-spacing: -.02em; }
+  .kgd-more-grid { gap: 14px 8px; }
+  html.gal-detail .kgd-more-grid .kg-title { font-size: 12px; }
 
   /* 핫딜 썸네일이 404면 '?' 대신 카테고리 기본 그림 */
   .thumb-fallback { display: flex; align-items: center; justify-content: center; background: var(--surface-2, #f5f6f8); }
