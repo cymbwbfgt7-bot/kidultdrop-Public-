@@ -21166,8 +21166,9 @@ window.openLegalModal = function(kind) {
             if (dBody) dBody.insertAdjacentHTML("beforeend", galMoreHtml(KDG.cur));
           } catch (em) {}
         }
-        // 공유 링크(?gal=)로 연 상세가 먼저 떴으면 피드로 덮어쓰지 않습니다(2026-12-09).
-        if (KDG.view === "detail") return;
+        // 공유 링크(?gal=)로 연 상세나 '자랑하기' 글쓰기가 먼저 떴으면 피드로 덮어쓰지 않습니다.
+        // (글 목록이 늦게 도착해 방금 연 글쓰기 화면이 사라지던 문제, 2026-12-10)
+        if (KDG.view === "detail" || KDG.view === "write") return;
         renderFeed();
         // 목록이 늦게 도착했을 때는 이제 목록에서 바로 열어 줍니다.
         kdGalOpenWanted();
@@ -21176,7 +21177,7 @@ window.openLegalModal = function(kind) {
         KDG.loading = false;
         KDG.posts = mergeLocal([]);
         if (!KDG.posts.length) KDG.err = "자랑 글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.";
-        if (KDG.view === "detail") return;
+        if (KDG.view === "detail" || KDG.view === "write") return;
         renderFeed();
       });
   }
