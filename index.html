@@ -3615,14 +3615,14 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdroute-x:active { transform: scale(.94); }
 
   /* 매장 상세 카드 — 동선 담기 / 이 매장 취급 품목 최저가 보기 */
-  .kdmd-route-acts { display: flex; gap: 7px; margin-top: 8px; }
-  .kdmd-route-acts button { flex: 1 1 0; min-width: 0; height: 36px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.015em; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kdmd-route-acts { display: flex; gap: 6px; margin-top: 6px; }
+  .kdmd-route-acts button { flex: 1 1 0; min-width: 0; height: 34px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.015em; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kdmd-route-acts button:active { transform: scale(.98); }
   .kdmd-route-acts .kdmd-add.on { border-color: var(--kdr); background: var(--kdr-soft); color: var(--kdr); }
   .kdmd-route-acts .kdmd-low { flex: 1.25 1 0; background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
 
   /* 코스가 켜져 있을 때 지도 위에 뜨는 '전체 지도' 칩 — 지도 라벨을 덜 가리게 작고 또렷하게 */
-  .kdmap-allclear { position: absolute; top: 9px; right: 9px; z-index: 1200; height: 28px; padding: 0 8px 0 10px; border-radius: 999px; border: 1px solid rgba(17, 19, 24, .07); background: rgba(255, 255, 255, .95); color: #1b1d23; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.025em; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(17, 19, 24, .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; }
+  .kdmap-allclear { position: absolute; top: 9px; right: 9px; z-index: 1200; height: 28px; padding: 0 10px 0 7px; border-radius: 999px; border: 1px solid rgba(17, 19, 24, .07); background: rgba(255, 255, 255, .95); color: #1b1d23; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.025em; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(17, 19, 24, .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; }
   .kdmap-allclear[hidden] { display: none; }
   .kdmap-allclear:active { transform: scale(.97); }
   .kdmap-allclear span { width: 15px; height: 15px; border-radius: 50%; background: rgba(17, 19, 24, .06); color: #6b7280; font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
@@ -3640,13 +3640,41 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
      핀(또는 핀 옆 이름 라벨)을 누르면 스크롤 없이 바로 이 카드가 뜹니다.
      네이버 지도·카카오맵처럼 지도 아래쪽에 매장명·주소·영업시간·길찾기 버튼을 모읍니다. */
   .kdmap-detail {
-    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1200;
+    position: relative; margin: 8px 0 0; z-index: 12;
     background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-    box-shadow: 0 14px 34px rgba(12, 14, 19, .24), 0 0 0 1px rgba(12, 14, 19, .03);
-    padding: 12px 13px 11px; color: var(--text);
-    animation: kdmd-in .16s ease-out;
+    box-shadow: 0 8px 22px rgba(12, 14, 19, .10), 0 0 0 1px rgba(12, 14, 19, .02);
+    padding: 11px 12px 10px; color: var(--text);
+    animation: kdmd-in .18s ease-out;
   }
   .kdmap-detail[hidden] { display: none; }
+  /* 나만의 동선 만들기 — 평소엔 얇은 1줄, 담는 중엔 가로 칩 + 공유/완료만 */
+  .kdmy { margin: 8px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+  .kdmy-row { display: flex; align-items: center; gap: 6px; min-height: 28px; }
+  .kdmy-t { font-size: 12px; line-height: 1; flex: 0 0 auto; }
+  .kdmy-row b { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.025em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kdmy-row .kdmy-start { flex: 0 0 auto; height: 28px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--cta); background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; white-space: nowrap; }
+  .kdmy-row .kdmy-start:active { transform: scale(.97); }
+  .kdmy.on .kdmy-row { display: none; }
+  .kdmy-stops { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 1px 0; }
+  .kdmy-stops[hidden] { display: none; }
+  .kdmy-stops::-webkit-scrollbar { display: none; }
+  .kdmy-stop { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; max-width: 42vw; height: 26px; padding: 0 2px 0 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); font-size: 11px; font-weight: 700; color: var(--text); }
+  .kdmy-stop i { font-style: normal; flex: 0 0 auto; width: 15px; height: 15px; border-radius: 50%; background: var(--kdr); color: var(--kdr-ink); font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .kdmy-stop b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kdmy-stop button { flex: 0 0 auto; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; line-height: 1; cursor: pointer; }
+  .kdmy-stop button:active { background: var(--line); }
+  .kdmy-hint { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: -.02em; white-space: nowrap; }
+  .kdmy-arrow { flex: 0 0 auto; font-size: 9px; color: var(--muted); opacity: .55; }
+  .kdmy-acts { display: flex; align-items: center; gap: 5px; margin-top: 7px; }
+  .kdmy-acts[hidden] { display: none; }
+  .kdmy-acts button { height: 30px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; white-space: nowrap; }
+  .kdmy-acts button:active { transform: scale(.97); }
+  .kdmy-acts .kdmy-share { flex: 1 1 auto; background: var(--kdr); border-color: var(--kdr); color: var(--kdr-ink); }
+  .kdmy-acts .kdmy-share[disabled] { background: var(--surface-2); border-color: var(--line); color: var(--muted); opacity: .55; cursor: default; transform: none; }
+  .kdmy-acts .kdmy-done { flex: 0 0 auto; min-width: 62px; color: var(--text); }
+  :root[data-theme="dark"] .kdmy { background: #23262c; border-color: rgba(255,255,255,.10); }
+  :root[data-theme="dark"] .kdmy-stop { background: #2b2f36; border-color: rgba(255,255,255,.12); }
+  :root[data-theme="dark"] .kdmy-acts button { background: #2b2f36; border-color: rgba(255,255,255,.12); }
   @keyframes kdmd-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .kdmd-head { display: flex; align-items: flex-start; gap: 7px; }
   .kdmd-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex: 0 0 auto; }
@@ -3659,16 +3687,15 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmd-info span { display: flex; gap: 6px; min-width: 0; }
   .kdmd-info b { flex: 0 0 26px; color: var(--muted); font-weight: 700; }
   .kdmd-info i { font-style: normal; min-width: 0; flex: 1 1 auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .kdmd-acts { display: flex; gap: 8px; margin-top: 10px; }
-  .kdmd-acts a, .kdmd-acts button { flex: 1 1 0; min-width: 0; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .kdmd-acts { display: flex; gap: 6px; margin-top: 8px; }
+  .kdmd-acts a, .kdmd-acts button { flex: 1 1 0; min-width: 0; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; white-space: nowrap; }
   .kdmd-acts .kdmd-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
   .kdmd-acts a:active, .kdmd-acts button:active { transform: scale(.98); }
-  /* 카드가 지도 아래를 덮는 동안에도 지도 저작권 표기는 카드 위로 올려 항상 보이게 합니다. */
-  .kdmap-stage.has-detail .maplibregl-ctrl-attrib { margin-bottom: calc(var(--kdmd-h, 150px) + 6px); }
   @media (max-width: 560px) {
-    .kdmap-detail { left: 7px; right: 7px; bottom: 7px; padding: 9px 10px 8px; }
+    .kdmap-detail { padding: 9px 10px 8px; }
     .kdmd-name { font-size: 13.5px; }
-    .kdmd-acts a, .kdmd-acts button { height: 38px; font-size: 12px; }
+    .kdmd-acts a, .kdmd-acts button { height: 32px; font-size: 11.5px; }
+    .kdmd-route-acts button { height: 34px; }
   }
   :root[data-theme="dark"] .kdmap-detail { background: #23262c; border-color: rgba(255, 255, 255, .10); box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04); }
   :root[data-theme="dark"] .kdmd-close { background: #2b2f36; border-color: rgba(255, 255, 255, .12); color: #c7ccd6; }
@@ -4713,15 +4740,29 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdmap-filters" id="kdMapZones" hidden></div>
     <div class="kdmap-stage" id="kdMapStage">
       <div class="kdmap-canvas" id="kdMapCanvas"></div>
-      <button class="kdmap-allclear" id="kdMapAllClear" type="button" hidden>전체 지도<span aria-hidden="true">✕</span></button>
-      <div class="kdmap-detail" id="kdMapDetail" role="region" aria-label="선택한 매장 상세 정보" hidden></div>
+      <button class="kdmap-allclear" id="kdMapAllClear" type="button" hidden><span aria-hidden="true">✕</span>동선 닫기</button>
     </div>
     <div class="kdmap-meta"><span id="kdMapMeta">핀을 누르면 매장 정보가 바로 열립니다</span><span id="kdMapHint"></span></div>
+    <!-- 선택한 매장 카드 — 지도를 덮지 않도록 지도 바깥(지도와 테마별 동선 사이)에 놓습니다 -->
+    <div class="kdmap-detail" id="kdMapDetail" role="region" aria-label="선택한 매장 상세 정보" hidden></div>
+    <!-- 나만의 동선 만들기 — 매장 카드와 '테마별 추천 성지 동선' 사이의 얇은 1줄 카드 -->
+    <section class="kdmy" id="kdMyRoute" aria-label="나만의 동선 만들기">
+      <div class="kdmy-row">
+        <span class="kdmy-t" aria-hidden="true">🗺️</span>
+        <b>나만의 동선 만들기</b>
+        <button type="button" class="kdmy-start" id="kdMyStart">코스 짜기</button>
+      </div>
+      <div class="kdmy-stops" id="kdMyStops" hidden></div>
+      <div class="kdmy-acts" id="kdMyActs" hidden>
+        <button type="button" class="kdmy-share" id="kdMyShare">공유</button>
+        <button type="button" class="kdmy-done" id="kdMyDone">완료</button>
+      </div>
+    </section>
     <div class="kdroute" id="kdRoute">
       <div class="kdroute-head">
         <div class="kdroute-title">
           <span class="kdroute-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.3"/><circle cx="18" cy="5" r="2.3"/><path d="M8.3 19h5.2a3.5 3.5 0 0 0 0-7h-2.9a3.5 3.5 0 0 1 0-7h5.1"/></svg></span>
-          <b>테마별 성지 동선</b>
+          <b>테마별 추천 성지 동선</b>
           <small id="kdRouteNote">테마를 골라 하루 동선을 짜 보세요</small>
         </div>
         <button class="kdroute-share" id="kdRouteShare" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4"/><path d="m7.6 8.4 4.4-4.4 4.4 4.4"/><path d="M5 14.2v4.3A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4.3"/></svg>1초 공유</button>
@@ -4731,11 +4772,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <div class="kdroute-bar" id="kdRouteBar" hidden>
         <span class="kdroute-sum" id="kdRouteSum"></span>
         <button type="button" id="kdRouteOpt" hidden>순서 정리</button>
-        <button type="button" id="kdRouteClear">전체 지도</button>
+        <button type="button" id="kdRouteClear">✕ 동선 닫기</button>
       </div>
       <div class="kdroute-hint" id="kdRouteHint" hidden></div>
     </div>
-    <ol class="kdroute-list" id="kdRouteList" hidden></ol>
     <ol class="kdroute-list" id="kdRouteList" hidden></ol>
     <div class="kdm-list" id="kdMapList"></div>
     <div class="kdmap-more-wrap"><button class="kdmap-more" id="kdMapMore" type="button" hidden>매장 더 보기</button></div>
@@ -15857,6 +15897,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       name: String((s && s.name) || ""),
       cat: String((s && s.cat) || "figure"),
       cats: null,
+      genre: String((s && s.genre) || ""),
       area: String((s && s.area) || "기타"),
       zone: String((s && s.zone) || ""),
       lat: Number(s && s.lat), lng: Number(s && s.lng),
@@ -15970,7 +16011,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     { id: "all", label: "전체", tag: "전체", desc: "가챠·피규어·레고 한 바퀴" },
     { id: "gacha", label: "가챠", tag: "가챠", desc: "가챠·쿠지 전문 매장만" },
     { id: "anime", label: "애니·피규어·굿즈", tag: "애니·굿즈", desc: "애니 굿즈·피규어 매장만" },
-    { id: "build", label: "레고·건프라", tag: "건프라·레고", desc: "건프라·프라모델·레고 매장만" }
+    { id: "build", label: "레고·건프라", tag: "건프라·레고", desc: "건프라·프라모델·레고 매장만" },
+    { id: "card", label: "카드(TCG)", tag: "카드", desc: "트레이딩 카드·TCG 전문 매장만" },
+    { id: "kuji", label: "이치방쿠지", tag: "이치방쿠지", desc: "이치방쿠지·제일복권 취급 매장만" },
+    { id: "character", label: "소품샵·산리오", tag: "소품샵", desc: "캐릭터 소품샵·산리오·카카오프렌즈" }
   ];
   // zones: data/stores.json 의 실제 세부 권역 이름 · max: 한 코스에 담을 매장 수
   var ROUTE_PLACES = [
@@ -16083,11 +16127,16 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (String((s && s.cat) || "") === "lego") return true;
     return ROUTE_BUILD_RE.test(String((s && s.name) || ""));
   }
+  // 소품샵 테마 — 캐릭터 굿즈를 파는 매장(산리오·카카오프렌즈·팝마트·도토리숲 등 공식샵 포함)
+  var ROUTE_SOPSANG_RE = /산리오|카카오프렌즈|팝마트|도토리숲|시나모롤|소품샵|굿즈샵/;
   function routeThemeMatch(s, themeId) {
     var cats = storeCatList(s), main = String((s && s.cat) || ""), i;
     if (themeId === "build") return routeIsBuild(s);
     if (themeId === "gacha") return main === "gacha" || main === "kuji";
     if (themeId === "anime") return !routeIsBuild(s) && (cats.indexOf("figure") >= 0 || cats.indexOf("kuji") >= 0);
+    if (themeId === "card") return cats.indexOf("card") >= 0;
+    if (themeId === "kuji") return cats.indexOf("kuji") >= 0;
+    if (themeId === "character") return String((s && s.genre) || "") === "character" || ROUTE_SOPSANG_RE.test(String((s && s.name) || ""));
     // 전체 — 가챠·쿠지·피규어·레고를 한 바퀴
     for (i = 0; i < cats.length; i++) if (cats[i] === "figure" || cats[i] === "gacha" || cats[i] === "kuji" || cats[i] === "lego") return true;
     return false;
@@ -16156,6 +16205,9 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (themeId === "build") return Math.min(placeMax, 5);
     if (themeId === "anime") return Math.min(placeMax, 7);
     if (themeId === "gacha") return Math.min(placeMax, 8);
+    if (themeId === "card") return Math.min(placeMax, 6);
+    if (themeId === "kuji") return Math.min(placeMax, 8);
+    if (themeId === "character") return Math.min(placeMax, 7);
     return placeMax;
   }
   function routeDefFor(themeId, placeId) {
@@ -16505,7 +16557,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var b = new maplibregl.LngLatBounds();
     ROUTE.stops.forEach(function (s) { b.extend([s.lng, s.lat]); });
     var dd = $("kdMapDetail");
-    var padB = (dd && !dd.hidden ? (dd.offsetHeight || 0) : 0) + 66;
+    var padB = 66;   // 매장 카드는 지도 밖(아래)에 있어 지도 여백에 더하지 않습니다
     try {
       state.map.fitBounds(b, {
         // 위쪽은 '전체 지도' 칩(9~37px)과 겹치지 않게, 오른쪽은 확대 버튼을 피해 여유를 둡니다.
@@ -16553,11 +16605,13 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var bar = $("kdRouteBar"), sum = $("kdRouteSum"), list = $("kdRouteList");
     var hint = $("kdRouteHint"), share = $("kdRouteShare"), opt = $("kdRouteOpt");
     var n = ROUTE.stops.length;
+    var custom = !!(ROUTE.custom && ROUTE.on && n > 0);
     var allBtn = $("kdMapAllClear");
-    if (allBtn) allBtn.hidden = !(ROUTE.on && n > 0);
-    if (share) share.hidden = !(ROUTE.on && n >= 2);
-    if (bar) bar.hidden = !(ROUTE.on && n > 0);
-    if (opt) opt.hidden = !(ROUTE.custom && n > 1);
+    if (allBtn) allBtn.hidden = !(ROUTE.on && n > 0);   // 추천 코스·내 동선이 켜졌을 때만 보입니다
+    if (share) share.hidden = !(ROUTE.on && n >= 2 && !custom);
+    if (bar) bar.hidden = !(ROUTE.on && n > 0 && !custom);
+    if (opt) opt.hidden = !(ROUTE.custom && n > 1 && !custom);
+    renderMyRoute();
     if (hint) {
       hint.hidden = !(ROUTE.custom && n === 0);
       if (!hint.hidden) hint.innerHTML = '지도에서 매장을 누르고 <b>동선에 담기</b>를 누르면 번호 순서대로 이어 드려요.<br>다 담았으면 오른쪽 위 <b>1초 공유</b>로 친구에게 링크를 보내세요.';
@@ -16575,7 +16629,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       sum.innerHTML = tag + '<span class="kdroute-sumtext">' + txt + '</span>';
     } else if (sum) { sum.innerHTML = ""; }
     if (!list) return;
-    if (!(ROUTE.on && n > 0)) { list.hidden = true; list.innerHTML = ""; return; }
+    if (!(ROUTE.on && n > 0) || custom) { list.hidden = true; list.innerHTML = ""; return; }
     list.hidden = false;
     var parts = [];
     for (var i = 0; i < ROUTE.stops.length; i++) {
@@ -16588,6 +16642,80 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '</li>');
     }
     list.innerHTML = parts.join("");
+  }
+  // 지도·매장 카드 바로 아래의 '나만의 동선 만들기' — 평소엔 1줄, 담는 중엔 칩+공유/완료만.
+  function renderMyRoute() {
+    var box = $("kdMyRoute");
+    if (!box) return;
+    var on = !!(ROUTE.on && ROUTE.custom);
+    box.classList.toggle("on", on);
+    var stopsBox = $("kdMyStops"), acts = $("kdMyActs");
+    if (!on) {
+      if (stopsBox) { stopsBox.hidden = true; stopsBox.innerHTML = ""; }
+      if (acts) acts.hidden = true;
+      return;
+    }
+    if (stopsBox) {
+      stopsBox.hidden = false;
+      if (ROUTE.stops.length) {
+        stopsBox.innerHTML = ROUTE.stops.map(function (s, i) {
+          return (i ? '<span class="kdmy-arrow" aria-hidden="true">→</span>' : "") +
+            '<span class="kdmy-stop" data-kdmy-go="' + esc(s.id) + '"><i>' + (i + 1) + '</i><b>' + esc(s.name) + '</b>' +
+            '<button type="button" data-kdmy-x="' + esc(s.id) + '" aria-label="' + esc(s.name) + ' 빼기">✕</button></span>';
+        }).join("");
+      } else {
+        stopsBox.innerHTML = '<span class="kdmy-hint">지도에서 매장을 눌러 담아 보세요</span>';
+      }
+    }
+    if (acts) acts.hidden = false;
+    var sh = $("kdMyShare");
+    if (sh) sh.disabled = ROUTE.stops.length < 2;
+  }
+  var myRouteWired = false;
+  function wireMyRoute() {
+    if (myRouteWired) return;
+    var box = $("kdMyRoute");
+    if (!box) return;
+    myRouteWired = true;
+    box.addEventListener("click", function (e) {
+      var x = e.target.closest("[data-kdmy-x]");
+      if (x) { e.preventDefault(); e.stopPropagation(); routeRemove(x.getAttribute("data-kdmy-x")); return; }
+      var g = e.target.closest("[data-kdmy-go]");
+      if (g) { e.preventDefault(); e.stopPropagation(); selectStore(g.getAttribute("data-kdmy-go"), "map"); return; }
+    });
+    var start = $("kdMyStart");
+    if (start) start.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); startCustomRoute(); });
+    var sh = $("kdMyShare");
+    if (sh) sh.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (ROUTE.stops.length >= 2) shareRoute(); });
+    var done = $("kdMyDone");
+    if (done) done.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); clearRouteKeepView(); });
+  }
+  // '전체 지도'·'완료'로 돌아갈 때 화면이 튀지 않게 — 스크롤 위치를 잡아 두고 오버레이만 걷어냅니다.
+  function clearRouteKeepView() {
+    var y = 0;
+    try { y = window.scrollY || window.pageYOffset || 0; } catch (e0) {}
+    // 지도 카메라는 그대로 — 경로선·번호 핀만 걷어냅니다.
+    var cam = null;
+    try {
+      if (state.map && state.map.getCenter) {
+        var c = state.map.getCenter();
+        cam = { lng: c.lng, lat: c.lat, zoom: state.map.getZoom(), pitch: state.map.getPitch(), bearing: state.map.getBearing() };
+      }
+    } catch (eC) { cam = null; }
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (eB) {}
+    clearRoute(true);
+    if (cam) {
+      try {
+        state.map.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing });
+      } catch (eJ) {
+        try { state.map.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom }); } catch (eJ2) {}
+      }
+    }
+    try { window.scrollTo({ top: y, behavior: "auto" }); } catch (e1) {}
+    requestAnimationFrame(function () {
+      try { window.scrollTo({ top: y, behavior: "auto" }); } catch (e2) {}
+      if (cam) { try { state.map.jumpTo({ center: [cam.lng, cam.lat], zoom: cam.zoom }); } catch (e3) {} }
+    });
   }
   function applyCourse(courseId, byUser) {
     var parts = String(courseId || "").split(":");
@@ -16641,8 +16769,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       drawRoute();
     }
     renderRouteChips(); renderRoutePanel();
-    scrollRouteMap();
-    rtoast("지도에서 매장을 눌러 '동선에 담기'를 눌러 주세요");
+    rtoast("지도에서 매장을 눌러 담아 보세요");
   }
   function routeAdd(s) {
     if (!s) return;
@@ -16656,9 +16783,9 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     ROUTE.on = true;
     ROUTE.stops = ROUTE.stops.concat([s]);
     ROUTE.label = routeCommonZone(ROUTE.stops) || "내 동선";
+    // 담을 때마다 지도가 다시 맞춰지면(리핏) 위치가 튀어서 연속 담기가 어렵습니다 → 화면 그대로 둡니다.
     renderRouteChips(); renderRoutePanel(); drawRoute();
-    if (wasEmpty) fitRoute();
-    rtoast("동선에 담았어요 · " + ROUTE.stops.length + "곳");
+    rtoast(wasEmpty ? "동선에 담았어요 · 지도에서 다른 매장도 이어 담아 보세요" : "동선에 담았어요 · " + ROUTE.stops.length + "곳");
     rtrack("route_add", { store: String(s.id || ""), n: ROUTE.stops.length });
   }
   function routeRemove(id) {
@@ -16784,9 +16911,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       rtoast("걷기 좋은 순서로 다시 이었어요");
     });
     var clr = $("kdRouteClear");
-    if (clr) clr.addEventListener("click", function () { clearRoute(); });
+    if (clr) clr.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); clearRouteKeepView(); });
     var allClr = $("kdMapAllClear");
-    if (allClr) allClr.addEventListener("click", function () { clearRoute(); });
+    if (allClr) allClr.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); clearRouteKeepView(); });
+    wireMyRoute();
     var list = $("kdRouteList");
     if (list) list.addEventListener("click", function (e) {
       var x = e.target.closest("[data-route-x]");
@@ -17707,11 +17835,25 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<button type="button" class="kdmd-share" data-kdmd-share="' + esc(s.id) + '" aria-label="매장 공유" title="공유">' + icon("share", 16) + '</button>' +
       '</div>' +
       '<div class="kdmd-route-acts">' +
-        '<button type="button" class="kdmd-add' + (routeHas(s.id) ? ' on' : '') + '" data-kdmd-route="' + esc(s.id) + '">' + (routeHas(s.id) ? '동선에서 빼기' : '동선에 담기') + '</button>' +
+        '<button type="button" class="kdmd-add' + (routeHas(s.id) ? ' on' : '') + '" data-kdmd-route="' + esc(s.id) + '">' + (routeHas(s.id) ? '✓ 담김' : '＋ 동선에 추가') + '</button>' +
         '<button type="button" class="kdmd-low" data-kdmd-low="' + esc(s.id) + '">' + esc(lowestLabel(s)) + ' 최저가 보기 →</button>' +
       '</div>';
   }
 
+  // 카드가 지도 아래로 내려갔으니, 핀을 눌렀을 때 카드 전체가 화면에 들어오도록만 살짝 올립니다.
+  function revealDetail(d) {
+    try {
+      var r = d.getBoundingClientRect();
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (!vh) return;
+      var below = r.bottom - (vh - 14);
+      var above = 64 - r.top;
+      if (below > 0 || above > 0) {
+        var y = (window.scrollY || window.pageYOffset || 0) + (below > 0 ? below : -above);
+        window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+      }
+    } catch (e) {}
+  }
   function openDetail(s) {
     var stage = $("kdMapStage");
     if (!stage || !s) return;
@@ -17720,9 +17862,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (!d) return;
     d.innerHTML = detailHtml(s);
     d.hidden = false;
-    stage.classList.add("has-detail");
-    // 카드 높이만큼 지도 저작권 표기를 올립니다.
-    stage.style.setProperty("--kdmd-h", Math.max(0, d.offsetHeight || 0) + "px");
+    revealDetail(d);
   }
 
   function closeDetail(redraw) {
@@ -17733,7 +17873,6 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       var d = detailEl();
       if (d) { d.hidden = true; d.innerHTML = ""; }
       stage.classList.remove("has-detail");
-      stage.style.removeProperty("--kdmd-h");
     }
     Array.prototype.forEach.call(document.querySelectorAll("#kdMapList .kdm-card.on"), function (c) { c.classList.remove("on"); });
     if (redraw !== false && had) drawMarkers(false);
@@ -17762,11 +17901,17 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       el.classList.toggle("on", el.getAttribute("data-store") === id);
     });
     openDetail(s);
-    if (where === "map") {
-      var cv = $("kdMapCanvas");
-      if (cv && cv.scrollIntoView) cv.scrollIntoView({ behavior: "smooth", block: "center" });
-    } else if (where === "list" && card && card.scrollIntoView) {
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    // 핀·목록 어느 쪽에서 골라도 '지도 + 그 아래 매장 카드'가 한 화면에 오게 맞춥니다.
+    var dd = detailEl();
+    if (dd && !dd.hidden) {
+      if (where === "list") {
+        try {
+          var tb2 = document.querySelector(".topbar");
+          var topPad = tb2 ? tb2.getBoundingClientRect().height + 8 : 70;
+          var y2 = (window.scrollY || window.pageYOffset || 0) + dd.getBoundingClientRect().top - topPad - 210;
+          window.scrollTo({ top: Math.max(0, y2), behavior: "smooth" });
+        } catch (e2) { revealDetail(dd); }
+      }
     }
     // 핀을 누르면 그 매장이 지도 아래 뜬 상세 카드에 가리지 않도록 카드 높이만큼 위로 올려 맞춥니다.
     if (state.map) {
@@ -20303,6 +20448,15 @@ window.openLegalModal = function(kind) {
     margin: 7px 0 0; font-size: 11px; font-weight: 600; line-height: 1.5;
     color: var(--muted); letter-spacing: -.02em;
   }
+  /* 상품 링크(선택) — 상품명 입력 바로 아래에 붙는 한 줄 입력칸 */
+  .kgw-url { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .kgw-url input { width: 100%; height: 38px; padding: 0 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: -.01em; }
+  .kgw-url input::placeholder { color: var(--muted); font-weight: 500; opacity: .85; }
+  .kgw-url input:focus { outline: none; border-color: var(--kdr); background: var(--surface); box-shadow: 0 0 0 3px var(--kdr-faint); }
+  .kgw-urlhint { font-size: 10.5px; font-weight: 600; line-height: 1.45; color: var(--muted); letter-spacing: -.02em; }
+  .kgw-urlhint.warn { color: #d9534f; }
+  .kgw-tag .kgw-tag-url { font-style: normal; font-size: 9.5px; font-weight: 800; color: var(--kdr); background: var(--kdr-soft); border-radius: 5px; padding: 1px 4px; }
+  :root[data-theme="dark"] .kgw-url input { background: #23262c; border-color: rgba(255,255,255,.10); }
   .kgw-res { margin-top: 8px; border-top: 1px solid var(--line, #eef0f3); }
   .kgw-res:empty { display: none; }
   .kgw-res button {
@@ -21564,6 +21718,15 @@ window.openLegalModal = function(kind) {
 
   /* 제품 태그 → 상품 상세 모달(신품 최저가 + 중고 3사 + 제휴 링크) */
   function openProduct(t) {
+    // 글쓸 때 넣은 상품 링크가 있으면 그 판매 페이지로 바로 보냅니다(쿠팡은 제휴 코드 유지).
+    if (t && t.url) {
+      var goUrl = affiliateUrl(t.url);
+      if (goUrl) {
+        try { window.kdTrack && window.kdTrack("gal_tag_url", { url: String(goUrl).slice(0, 160) }); } catch (e0) {}
+        try { window.open(goUrl, "_blank", "noopener"); } catch (e1) { location.href = goUrl; }
+        return;
+      }
+    }
     if (!t || !t.id) return;
     var go = function (it) {
       try { rememberItem(it); } catch (e) {}
@@ -21596,6 +21759,31 @@ window.openLegalModal = function(kind) {
   }
 
   /* ────────────────────────── 글쓰기 ────────────────────────── */
+  // 유저가 붙여넣은 상품 링크 — 쿠팡은 제휴 코드(lptag)를 붙여 수익 연결이 끊기지 않게 합니다.
+  function affiliateUrl(u) {
+    var raw = String(u || "").trim();
+    if (!/^https?:\/\//i.test(raw)) return "";
+    try {
+      var url = new URL(raw);
+      var host = url.hostname.toLowerCase();
+      if (host === "coupang.com" || /\.coupang\.com$/.test(host)) url.searchParams.set("lptag", "AF9289787");
+      if (/^linkprice\.com$|^\w*\.linkprice\.com$/.test(host) && !url.searchParams.get("u")) return raw;
+      return url.toString();
+    } catch (e) { return ""; }
+  }
+  function writeUrlValue() {
+    var el = $("kgwUrl");
+    if (!el) return "";
+    var raw = String(el.value || "").trim();
+    if (!raw) return "";
+    var ok = affiliateUrl(raw);
+    if (!ok) {
+      var hint = $("kgwUrlHint");
+      if (hint) { hint.textContent = "http:// 또는 https://로 시작하는 상품 링크만 넣을 수 있어요"; hint.classList.add("warn"); }
+      return "";
+    }
+    return ok;
+  }
   function renderWrite() {
     KDG.view = "write";
     try { document.documentElement.classList.remove("gal-detail"); } catch (e) {}
@@ -21610,6 +21798,7 @@ window.openLegalModal = function(kind) {
     KDG.pinResults = [];
     KDG.photoW = 0;
     KDG.photoH = 0;
+    KDG.url = "";
     var nick = "";
     try { nick = localStorage.getItem("kd_gal_nick") || ""; } catch (e) {}
     $("kdGalBody").innerHTML =
@@ -21635,6 +21824,10 @@ window.openLegalModal = function(kind) {
       '<div class="kgw-lab"><b>한 줄 소개</b><span id="kgwCount">0 / 120</span></div>' +
       '<textarea id="kgwComment" rows="3" maxlength="120" placeholder="예) 스타워즈 미니피규어만 한 칸에 모으는 중"></textarea>' +
       '<div class="kgw-lab"><b>핀 없이 상품명만 적기</b><span>자동 매칭</span></div>' +
+      '<div class="kgw-url">' +
+      '<input type="url" id="kgwUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="상품 링크(URL) 붙여넣기 — 예: https://www.coupang.com/vp/products/…)">' +
+      '<span class="kgw-urlhint" id="kgwUrlHint">선택 (필수 아님) · 상품 링크(URL)를 넣으면 더 정확한 상품이 매칭돼요</span>' +
+      '</div>' +
       '<div class="kgw-tags" id="kgwTags"></div>' +
       '<div class="kgw-search"><input type="text" id="kgwQ" placeholder="정확한 상품명·모델명 (예: 레고 75454)" autocomplete="off" enterkeyhint="done">' +
       '<button class="kgw-add" type="button" id="kgwAdd">추가</button></div>' +
@@ -21889,6 +22082,26 @@ window.openLegalModal = function(kind) {
       tm = setTimeout(function () { searchProducts(v); }, 350);
       KDG.qTimer = tm;
     });
+    // 상품 링크(선택) — 붙여넣고 나가면 쿠팡 제휴 코드까지 정리해 보여 줍니다.
+    var uIn = $("kgwUrl");
+    if (uIn) {
+      uIn.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.keyCode === 13) e.preventDefault();
+      });
+      uIn.addEventListener("blur", function () {
+        var hint = $("kgwUrlHint");
+        var raw = String(uIn.value || "").trim();
+        if (!raw) { if (hint) { hint.textContent = "선택 (필수 아님) · 상품 링크(URL)를 넣으면 더 정확한 상품이 매칭돼요"; hint.classList.remove("warn"); } return; }
+        var ok = affiliateUrl(raw);
+        if (!ok) {
+          if (hint) { hint.textContent = "http:// 또는 https://로 시작하는 상품 링크만 넣을 수 있어요"; hint.classList.add("warn"); }
+          return;
+        }
+        uIn.value = ok;
+        KDG.url = ok;
+        if (hint) { hint.textContent = "이 링크로 상품을 연결해요 · 등록하면 상품 카드를 누를 때 이 링크로 이동해요"; hint.classList.remove("warn"); }
+      });
+    }
   }
 
   function compress(f) {
@@ -22069,6 +22282,8 @@ window.openLegalModal = function(kind) {
     if (!t) return;
     if (KDG.tags.length >= 5) { toast("제품 태그는 5개까지 붙일 수 있어요"); return; }
     if (KDG.tags.filter(function (x) { return x.id === t.id; }).length) { toast("이미 넣은 제품이에요"); return; }
+    var linkUrl = writeUrlValue();
+    if (linkUrl && !t.url) t.url = linkUrl;   // 링크를 넣었으면 그 상품 카드가 정확한 상품으로 이어집니다
     KDG.tags.push(t);
     renderTags();
     // 처음 붙인 제품이 속한 카테고리를 기본으로 잡아 줍니다(직접 고르면 그대로 둡니다).
@@ -22082,7 +22297,7 @@ window.openLegalModal = function(kind) {
     var box = $("kgwTags");
     if (!box) return;
     box.innerHTML = KDG.tags.map(function (t, i) {
-      return '<span class="kgw-tag"><span>' + esc(tagName(t.title)) + "</span>" + (t.price ? '<em style="font-style:normal;color:var(--muted);font-weight:600">' + fmt(t.price) + "</em>" : "") + '<button type="button" data-rm="' + i + '" aria-label="삭제">✕</button></span>';
+      return '<span class="kgw-tag"><span>' + esc(tagName(t.title)) + "</span>" + (t.url ? ' <em class="kgw-tag-url">링크</em>' : "") + (t.price ? '<em style="font-style:normal;color:var(--muted);font-weight:600">' + fmt(t.price) + "</em>" : "") + '<button type="button" data-rm="' + i + '" aria-label="삭제">✕</button></span>';
     }).join("");
   }
 
@@ -22138,7 +22353,13 @@ window.openLegalModal = function(kind) {
       comment: comment,
       cat: KDG.catSel[0] || "",
       cats: KDG.catSel.slice(),
-      tags: pinTags.length ? pinTags : KDG.tags,
+      tags: (function () {
+        // 링크를 넣었으면 대표 상품(첫 태그)에 붙여, 그 카드가 정확한 상품으로 이어지게 합니다.
+        var list = pinTags.length ? pinTags : KDG.tags;
+        var u = writeUrlValue();
+        if (u && list.length && !list[0].url) list[0].url = u;
+        return list;
+      })(),
       pins: pinPins,
       photoW: KDG.photoW,
       photoH: KDG.photoH,
@@ -23387,6 +23608,87 @@ window.openLegalModal = function(kind) {
   .ad-img.img-broken .ad-img-fb { display: flex; }
   .ad-img.img-broken img { visibility: hidden; }
 </style>
+
+<script>
+/* ── 모바일 바텀시트: 아래로 끌어내려 닫기 (2026-12-10) ───────────────
+   상단 핸들·헤더를 잡고 내리거나, 시트 본문이 맨 위(scrollTop<=0)일 때만 반응합니다.
+   본문을 위로 스크롤하는 중에는 손대지 않아 스크롤과 부딪히지 않습니다. */
+(function () {
+  "use strict";
+  var CLOSE_PX = 70;      // 이만큼 끌어내리면 닫기
+  var START_PX = 8;       // 이만큼 움직여야 '끌어내리는 중'으로 판단
+  function bind(sheet) {
+    if (!sheet || sheet.__kdSwipe) return;
+    sheet.__kdSwipe = true;
+    var bg = sheet.parentElement;
+    var y0 = 0, dy = 0, pulling = false, decided = false, active = false, startAt = 0;
+    function reset(animate) {
+      sheet.style.transition = animate ? "transform .22s cubic-bezier(.22,.61,.36,1)" : "none";
+      sheet.style.transform = "translate3d(0,0,0)";
+      if (animate) setTimeout(function () { try { sheet.style.transition = ""; sheet.style.transform = ""; } catch (e) {} }, 240);
+    }
+    function close() {
+      sheet.style.transition = "transform .2s ease-in";
+      var h = sheet.getBoundingClientRect().height || 320;
+      sheet.style.transform = "translate3d(0," + h + "px,0)";
+      setTimeout(function () {
+        try { bg.classList.remove("open"); } catch (e) {}
+        try { sheet.style.transition = ""; sheet.style.transform = ""; } catch (e2) {}
+        try { sheet.scrollTop = 0; } catch (e3) {}
+        if (window.kdTrack) { try { window.kdTrack("sheet_swipe_close", { id: sheet.id || "" }); } catch (e4) {} }
+      }, 190);
+    }
+    sheet.addEventListener("touchstart", function (e) {
+      if (!bg || !bg.classList.contains("open")) return;
+      if (e.touches.length !== 1) return;
+      var t = e.touches[0];
+      var head = e.target.closest && e.target.closest(".modal-head");
+      var atTop = (sheet.scrollTop || 0) <= 0;
+      if (!head && !atTop) { active = false; return; }
+      active = true; pulling = false; decided = false; dy = 0;
+      y0 = t.clientY; startAt = Date.now();
+    }, { passive: true });
+    sheet.addEventListener("touchmove", function (e) {
+      if (!active || e.touches.length !== 1) return;
+      var t = e.touches[0];
+      var d = t.clientY - y0;
+      if (!decided) {
+        if (Math.abs(d) < START_PX) return;
+        decided = true;
+        // 위로 올리는 동작이면 이 시트는 손대지 않고 본문 스크롤에 맡깁니다.
+        if (d < 0) { active = false; return; }
+        // 헤더가 아닌 곳에서 끌어내리려면 본문이 맨 위여야 합니다.
+        if ((sheet.scrollTop || 0) > 0) { active = false; return; }
+        pulling = true;
+      }
+      if (!pulling) return;
+      dy = Math.max(0, d);
+      if (e.cancelable) e.preventDefault();
+      sheet.style.transition = "none";
+      sheet.style.transform = "translate3d(0," + Math.min(dy, 600) + "px,0)";
+      sheet.style.opacity = String(Math.max(0.4, 1 - dy / 520));
+    }, { passive: false });
+    function end() {
+      if (!active) return;
+      active = false;
+      if (!pulling) return;
+      pulling = false;
+      sheet.style.opacity = "";
+      if (dy >= CLOSE_PX) close(); else reset(true);
+      dy = 0;
+    }
+    sheet.addEventListener("touchend", end, { passive: true });
+    sheet.addEventListener("touchcancel", end, { passive: true });
+  }
+  function init() {
+    var sheets = document.querySelectorAll(".modal-bg > .modal");
+    for (var i = 0; i < sheets.length; i++) bind(sheets[i]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  window.kdBindSheets = init;
+})();
+</script>
 
 </body>
 </html>

@@ -134,6 +134,20 @@ function cleanText(v, limit) {
     .slice(0, limit);
 }
 
+// 글쓸 때 유저가 붙여넣은 상품 링크 — 저장은 http(s)만, 쿠팡은 제휴 코드(lptag)를 붙여 둡니다.
+function safeUrl(v) {
+  const raw = String(v || "").trim();
+  if (!/^https?:\/\//i.test(raw) || raw.length > 500 || /\s/.test(raw)) return "";
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase();
+    if (host === "coupang.com" || /\.coupang\.com$/.test(host)) url.searchParams.set("lptag", "AF9289787");
+    return url.toString();
+  } catch (e) {
+    return "";
+  }
+}
+
 function safeTag(t) {
   if (!t || typeof t !== "object") return null;
   const id = cleanText(t.id, 80);
@@ -142,7 +156,10 @@ function safeTag(t) {
   const price = Math.max(0, Math.min(100000000, Number(t.price) || 0));
   const thumb = /^https?:\/\//i.test(String(t.thumb || "")) ? String(t.thumb).slice(0, 500) : "";
   const cat = cleanText(t.cat, 12);
-  return { id, title, price, thumb, cat };
+  const url = safeUrl(t.url);
+  const out = { id, title, price, thumb, cat };
+  if (url) out.url = url;
+  return out;
 }
 
 function rowToPost(r, origin) {
