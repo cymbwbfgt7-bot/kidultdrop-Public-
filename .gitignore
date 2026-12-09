@@ -21,3 +21,6 @@ scripts/seo/thumb-cache.json
 
 # 공유·미리보기 로컬 확인 도구(배포 안 함)
 preview/
+
+# 키덜트존 시안 A+B 캡처 산출물(로컬)
+shots/
