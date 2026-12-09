@@ -408,10 +408,18 @@ function parseEnuriHtml(html, target) {
  */
 const ENURI_DIAG = new Map();
 async function fromEnuri(q, page, timeoutMs) {
+  // 같은 검색어·페이지는 2분간 메모리에서 바로 돌려줍니다(에누리 HTML 2MB 파싱이 가장 무거운 구간).
+  // 유료 플랜에서도 상품이 늦게 뜨는 체감을 줄이는 데 그대로 도움이 됩니다(2026-12-09).
+  const ck = "enuri|" + String(q || "") + "|" + (Number(page) || 1);
+  const cached = cacheGet(ck);
+  if (cached) return cached;
   const budget = Math.max(1500, Number(timeoutMs) || ENURI_TIMEOUT_MS);
   const diag = [];
   try {
-    return await enuriSearch(q, page, budget, diag);
+    const items = await enuriSearch(q, page, budget, diag);
+    // 빈 결과는 캐시하지 않습니다(상류가 잠깐 비였을 때 2분 동안 0건으로 굳지 않게).
+    if (Array.isArray(items) && items.length) cacheSet(ck, items);
+    return items;
   } finally {
     if (ENURI_DIAG.size > 40) ENURI_DIAG.clear();
     ENURI_DIAG.set(`${q}|${page}`, diag);
