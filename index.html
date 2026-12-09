@@ -16478,13 +16478,23 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         map.on("mouseleave", id, function () { try { map.getCanvas().style.cursor = ""; } catch (e) {} });
       });
     }
-    if (ROUTE.on) { pushRouteData(); paintRouteTheme(); ROUTE_DIM = null; setPinDim(ROUTE.stops.length > 0); }
+    if (ROUTE.on) { pushRouteData(); paintRouteTheme(); paintRouteDash(); ROUTE_DIM = null; setPinDim(ROUTE.stops.length > 0); }
   }
   function drawRoute() {
     if (!state.map) return;
     ensureRouteLayers(state.map);
     pushRouteData();
+    paintRouteDash();
     setPinDim(ROUTE.on && ROUTE.stops.length > 0);
+  }
+  // 한 건물·골목 안에 다 모인 코스(국전·아이파크몰)는 직선이 별 모양으로 보여서,
+  // 선 대신 점선 가이드로 바꾸고 방향 화살표는 감춥니다.
+  function paintRouteDash() {
+    if (!state.map) return;
+    var small = !!(ROUTE.on && ROUTE.stops.length >= 3 && routeMetrics(ROUTE.stops).m < 160);
+    try { if (state.map.getLayer("kd_route_line")) state.map.setPaintProperty("kd_route_line", "line-dasharray", small ? [0.35, 1.35] : null); } catch (e1) {}
+    try { if (state.map.getLayer("kd_route_line")) state.map.setPaintProperty("kd_route_line", "line-width", small ? 3 : null); } catch (e1b) {}
+    try { if (state.map.getLayer("kd_route_arrow")) state.map.setLayoutProperty("kd_route_arrow", "visibility", small ? "none" : "visible"); } catch (e2) {}
   }
   function fitRoute() {
     if (!state.map || !ROUTE.on || !ROUTE.stops.length) return;
