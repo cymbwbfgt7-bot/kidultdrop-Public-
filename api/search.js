@@ -6,6 +6,18 @@ import { harden, methodAllowed, cleanText, intIn, oneOf, publicError } from "./_
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+// Intl(ko-KR)은 첫 호출에서 ICU 로케일 데이터를 만들어 8~14ms 를 씁니다(콜드 아이솔레이트 1회).
+// 세 자리 콤마는 아래 수동 함수로 같은 결과를 훨씬 싸게 냅니다.
+function won(n) {
+  const v = Number(n);
+  // 가격은 항상 정수라 아래 정수 경로로 처리합니다. 혹시 소수·NaN·-0 이 들어오면 예전과 똑같이 Intl 로 넘깁니다.
+  if (!Number.isFinite(v) || Math.round(v) !== v || Object.is(v, -0)) return v.toLocaleString("ko-KR");
+  let s = String(v);
+  let out = "";
+  while (s.length > 3) { out = "," + s.slice(-3) + out; s = s.slice(0, -3); }
+  return s + out;
+}
+
 function clean(s) {
   let t = String(s == null ? "" : s);
   if (t.indexOf("<") >= 0) t = t.replace(/<[^>]*>/g, " ");
@@ -181,7 +193,7 @@ function mallItem(o) {
     summary: `${o.mallName} 실시간 판매가`,
     specs: [
       ["판매처", o.mallName],
-      ["가격", `${price.toLocaleString("ko-KR")}원`],
+      ["가격", `${won(price)}원`],
       ["상품 페이지", o.url]
     ],
     now: price,
@@ -253,6 +265,55 @@ function enuriQueries(q, cat) {
 const ENV = (typeof process !== "undefined" && process.env) || {};
 const ENURI_TIMEOUT_MS = Math.max(2500, Number(ENV.ENURI_TIMEOUT_MS || 6500));
 
+// Uint8Array 안에서 ASCII 문자열의 위치를 찾습니다(TypedArray.indexOf 는 숫자 비교만 해서 문자열 needle 이 안 됩니다).
+function indexOfAscii(buf, str, from) {
+  const n = str.length;
+  const first = str.charCodeAt(0);
+  const last = buf.length - n;
+  for (let i = Math.max(0, from); i <= last; i++) {
+    if (buf[i] !== first) continue;
+    let k = 1;
+    while (k < n && buf[i + k] === str.charCodeAt(k)) k++;
+    if (k === n) return i;
+  }
+  return -1;
+}
+
+function lastIndexOfAscii(buf, str, from) {
+  const n = str.length;
+  const first = str.charCodeAt(0);
+  for (let i = Math.min(from, buf.length - n); i >= 0; i--) {
+    if (buf[i] !== first) continue;
+    let k = 1;
+    while (k < n && buf[i + k] === str.charCodeAt(k)) k++;
+    if (k === n) return i;
+  }
+  return -1;
+}
+
+// 에누리 검색 HTML(약 1MB) 전체를 UTF-8 디코딩하지 않고, 우리가 쓰는 schema.org ItemList(ld+json)가
+// 끝나는 지점까지만 잘라 디코딩합니다. 자르는 규칙은 firstLdJsonBody 와 똑같습니다(같은 스크립트를 찾음).
+// 안전장치:
+//   · 컷 지점 뒤로 넉넉한 여유(LD_CUT_MARGIN)를 더 둡니다.
+//   · "ld+json"을 하나도 못 찾거나 컷이 본문 끝이면 전체를 그대로 디코딩합니다(폴백).
+//   · 잘린 끝이 다중바이트 문자 중간이더라도 그 바이트는 파싱하지 않는 구간입니다.
+//   · 전문몰(브릭투게더 등)은 상품 누락 위험이 있어 이번에는 자르지 않습니다.
+const LD_CUT_MARGIN = 1024;
+function ldJsonCut(buf) {
+  let at = indexOfAscii(buf, "application/ld+json", 0);
+  while (at >= 0) {
+    const open = lastIndexOfAscii(buf, "<script", at);
+    const prevClose = lastIndexOfAscii(buf, ">", at);
+    if (open >= 0 && open > prevClose) {
+      const tagEnd = indexOfAscii(buf, ">", at);
+      const close = tagEnd > 0 ? indexOfAscii(buf, "</script", tagEnd) : -1;
+      if (tagEnd > 0 && close > tagEnd) return Math.min(buf.length, close + LD_CUT_MARGIN);
+    }
+    at = indexOfAscii(buf, "application/ld+json", at + 1);
+  }
+  return buf.length;
+}
+
 function enuriUrls(q, page) {
   return [
     // 최종 주소(권장) — 301 왕복 제거
@@ -322,7 +383,7 @@ function parseEnuriHtml(html, target) {
         specs: [
           ["브랜드", it.brand?.name || "-"],
           ["입점 쇼핑몰", `${offers.offerCount || 1}곳`],
-          ["최저가 / 최고가", high > low ? `${low.toLocaleString("ko-KR")}원 / ${high.toLocaleString("ko-KR")}원` : `${low.toLocaleString("ko-KR")}원 (이상 고점 제외)`],
+          ["최저가 / 최고가", high > low ? `${won(low)}원 / ${won(high)}원` : `${won(low)}원 (이상 고점 제외)`],
           ["원본 카탈로그", it.url || target]
         ],
         now: low,
@@ -411,7 +472,11 @@ async function fetchEnuriHtml(url, timeoutMs) {
       const inflated = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
       buf = new Uint8Array(await new Response(inflated).arrayBuffer());
     }
-    return { html: decodeText(buf, "utf-8"), bytes: buf.length, gz };
+    // 이 페이지에서 쓰는 것은 schema.org ItemList(ld+json) 하나뿐이고 그 스크립트는 문서 앞쪽에 있습니다.
+    // 뒤따르는 목록 HTML(전체의 대부분)은 디코딩하지 않습니다. (결과 동일 — firstLdJsonBody 가 보는 구간만 남김)
+    const cut = ldJsonCut(buf);
+    const dec = cut < buf.length ? buf.subarray(0, cut) : buf;
+    return { html: decodeText(dec, "utf-8"), bytes: buf.length, gz };
   } finally {
     clearTimeout(timer);
   }
@@ -457,7 +522,7 @@ async function fromFigureFarm(q) {
       summary: "피규어팜 실시간 판매가",
       specs: [
         ["판매처", "피규어팜"],
-        ["가격", `${price.toLocaleString("ko-KR")}원`],
+        ["가격", `${won(price)}원`],
         ["상품 페이지", detailUrl]
       ],
       now: price,
@@ -945,7 +1010,9 @@ export default async function handler(req, res) {
     if (it.url) it.url = toAffiliateUrl("", String(it.url));
   }
 
-  res.setHeader("Cache-Control", "public, s-maxage=150, stale-while-revalidate=600");
+  // 2026-12-09 무료 워커 경량화: 몰 가격은 분 단위로만 바뀌므로 검색 엣지 캐시를 150초 → 600초로 늘렸습니다
+  // (functions/api/[[path]].js 의 /api/search fresh 값과 맞춰야 합니다).
+  res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=600");
   const payload = { ok: true, query: q, count: items.length, items, sources };
   if (oneOf(String(req.query?.debug || ""), ["1"], "")) payload.enuriDiag = ENURI_DIAG.get(`${q}|${page}`) || [];
   res.setHeader("x-kd-count", String(items.length));

@@ -83,14 +83,25 @@ const MERCHANTS = [
   { slug: "072com", hosts: ["072.com", "ttang.com"], names: ["땡처리닷컴", "땡처리", "072com"] }
 ];
 
+// new URL() 은 한 번에 수 µs~십수 µs 입니다. 응답 조립에서 같은 주소를 4~5번 파싱하므로
+// (isEnuriUrl → toAffiliateUrl → isAlreadyAffiliate → slugForUrl) 작은 메모로 접습니다.
+// 결과는 주소 문자열만으로 결정되므로 캐시해도 값은 같습니다.
+const HOST_MEM = new Map();
+const HOST_MEM_MAX = 2000;
 function parseHost(url) {
+  const key = typeof url === "string" ? url : String(url);
+  const hit = HOST_MEM.get(key);
+  if (hit !== undefined) return hit;
+  let host = "";
   try {
-    const u = new URL(url);
-    if (u.protocol !== "http:" && u.protocol !== "https:") return "";
-    return u.hostname.toLowerCase().replace(/^www\./, "");
+    const u = new URL(key);
+    if (u.protocol === "http:" || u.protocol === "https:") host = u.hostname.toLowerCase().replace(/^www\./, "");
   } catch {
-    return "";
+    host = "";
   }
+  if (HOST_MEM.size >= HOST_MEM_MAX) HOST_MEM.clear();
+  HOST_MEM.set(key, host);
+  return host;
 }
 
 function hostMatches(host, allowed) {
@@ -110,12 +121,25 @@ function normName(name) {
     .replace(/[\s()\[\]{}·.,'"`_-]/g, "");
 }
 
+// 별칭 정규화(normName)는 모듈 로드 때 한 번만 계산해 둡니다.
+// (예전에는 호출마다 MERCHANTS 50여 곳의 별칭을 다시 정규화했습니다.)
+// 같은 별칭이 여러 몰에 있으면 앞선 몰이 이기는 예전 find() 순서와 같게 만듭니다.
+const NAME_INDEX = (() => {
+  const m = new Map();
+  for (const mer of MERCHANTS) {
+    for (const alias of mer.names) {
+      const k = normName(alias);
+      if (k && !m.has(k)) m.set(k, mer.slug);
+    }
+  }
+  return m;
+})();
+
 /** 쇼핑몰 이름으로 승인된 링크프라이스 머천트 slug 찾기 (없으면 "") */
 export function merchantSlugForName(name) {
   const n = normName(name);
   if (!n) return "";
-  const found = MERCHANTS.find((m) => m.names.some((alias) => normName(alias) === n));
-  return found ? found.slug : "";
+  return NAME_INDEX.get(n) || "";
 }
 
 function isAlreadyAffiliate(url) {

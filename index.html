@@ -15142,8 +15142,10 @@ async function kdSearchJsonInner(q, page, cat, tryN, low) {
   return data;
 }
 
-// 대분류를 열면 그 대분류의 **모든 소분류**를 백그라운드에서 순차로 미리 데워 둡니다(클릭 시 즉시 표시).
-// 예전에는 상위 2~3개만 데워서 나머지 소분류를 누르면 빈 화면이 길게 남았습니다.
+// 대분류를 열면 그 대분류의 **핵심 소분류 3~5개**만 백그라운드에서 미리 데워 둡니다(클릭 시 즉시 표시).
+// 2026-12-09 무료 워커 경량화: 예전에는 탭을 열 때마다 소분류 85개를 순차로 크롤해 워커 CPU·요청을
+// 크게 썼습니다. 지금은 PREFETCH_TOP_SUBS 의 상위 3~5개만 데우고, 나머지는 그 소분류를 처음 누를 때
+// 평소처럼 불러옵니다(결과 목록은 예전과 같고, 미리 데운 범위만 좁혔습니다).
 const PREFETCH_TOP_SUBS = {
   pc: ["모니터", "키보드", "자석축 키보드", "마우스", "그래픽카드"],
   tablet: ["아이패드 프로/에어", "갤럭시 탭"],
@@ -15174,9 +15176,9 @@ function prefetchSubs(cat) {
   if (!all || all.length < 2) return;
   const rest = all.filter(s => s && s !== "전체");
   if (!rest.length) return;
-  // 상위 소분류를 먼저, 그 다음 나머지 전부 — 1페이지 1회씩 순차로.
+  // 상위 소분류 3~5개만 1페이지 1회씩 순차로. (목록에 없는 대분류는 앞쪽 5개)
   const prio = (PREFETCH_TOP_SUBS[cat] || []).filter(s => rest.indexOf(s) >= 0);
-  const picks = prio.concat(rest.filter(s => prio.indexOf(s) < 0));
+  const picks = (prio.length ? prio : rest).slice(0, 5);
   PREFETCH_DONE[pkey] = true;
   let i = 0;
   const next = () => {

@@ -8,7 +8,7 @@
 // 실제 서빙은 /api/search · /api/used 가 하고(이 파일을 거치지 않음), 여기서는 운영 점검만 합니다.
 // payload(상품 JSON)는 내려보내지 않습니다.
 
-const SNAP_MAX_AGE_S = 45 * 60; // functions/api/[[path]].js 의 SNAP_MAX_AGE_MS 와 같은 값
+const SNAP_MAX_AGE_S = 3 * 3600; // functions/api/[[path]].js 의 SNAP_MAX_AGE_MS 와 같은 값(2026-12-09 45분→3시간)
 // functions/api/[[path]].js 의 SNAP_VERSION 과 같은 값. 스냅샷 kind 에 `search@v2` 처럼 붙어 있습니다.
 const SNAP_VERSION = "v4";
 

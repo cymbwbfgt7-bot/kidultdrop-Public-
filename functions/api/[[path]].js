@@ -45,15 +45,15 @@ const RATE_LIMIT = 300; // 분당 IP당 요청 수
 // params: 캐시 키에 넣는 쿼리 파라미터(핸들러가 실제로 읽는 값만)
 // cc    : 클라이언트·중간 캐시에 내려보내는 Cache-Control
 //
-// 값 근거: 몰 가격은 분 단위로만 바뀌므로 검색 150초, 중고 매물은 올라오고 내려가는 속도가
-// 빨라 90초, 상품 상세(판매처 목록)는 180초, 판매처 중앙값(refs)은 10분이면 충분합니다.
+// 값 근거: 몰 가격은 분 단위로만 바뀌므로 검색 600초(2026-12-09 무료 티어 경량화로 150→600), 중고 매물은
+// 올라오고 내려가는 속도가 빨라 90초, 상품 상세(판매처 목록)는 180초, 판매처 중앙값(refs)은 10분이면 충분합니다.
 // swr 구간은 fresh 의 4~6배로 두어, 인기 검색어는 사실상 항상 캐시로 응답합니다.
 const CACHE_RULES = {
   "/api/search": {
     params: ["q", "cat", "page"],
-    fresh: 150,
+    fresh: 600,
     stale: 600,
-    cc: "public, s-maxage=150, stale-while-revalidate=600"
+    cc: "public, s-maxage=600, stale-while-revalidate=600"
   },
   "/api/used": {
     params: ["q"],
@@ -99,7 +99,7 @@ const SNAP_KIND_BY_PATH = { "/api/search": "search", "/api/used": "used" };
 // 이걸 올리지 않으면 예전 payload 가 최대 45분간 그대로 서빙되어 노이즈가 계속 보입니다.
 // (2026-12-08 v4: 실시간 상품의 가짜 '검색 몰 7곳' 제거 · 카드/피규어/컴퓨터 새 소분류 쿼리)
 const SNAP_VERSION = "v4";
-const SNAP_MAX_AGE_MS = 45 * 60 * 1000; // 45분 넘은 스냅샷은 쓰지 않고 실시간으로 넘깁니다(워머 30분 주기 + 여유)
+const SNAP_MAX_AGE_MS = 180 * 60 * 1000; // 3시간 — 2026-12-09 무료 티어 경량화로 45분→3시간(워머 주기 + 여유)
 const SNAP_MAX_CHARS = 900 * 1024; // D1 행 한도(1MB) 아래. 넘는 응답은 저장하지 않고 매번 실시간
 const SNAP_CC = "public, s-maxage=60, stale-while-revalidate=240";
 

@@ -223,6 +223,18 @@ const BY_KEY = new Map(MALLS.map((m) => [m.key, m]));
 // ── 공통 유틸 ───────────────────────────────────────────────
 // 카드 창(수 KB)을 통째로 clean() 하는 호출이 많아, 없는 문자는 정규식 패스를 아예 건너뜁니다.
 // (태그·엔티티·nbsp 가 없으면 걸러낼 것도 없습니다. 순서·결과는 예전과 같습니다.)
+// Intl(ko-KR)은 첫 호출에서 ICU 로케일 데이터를 만들어 8~14ms 를 씁니다(콜드 아이솔레이트 1회).
+// 세 자리 콤마는 아래 수동 함수로 같은 결과를 훨씬 싸게 냅니다.
+function won(n) {
+  const v = Number(n);
+  // 가격은 항상 정수라 아래 정수 경로로 처리합니다. 혹시 소수·NaN·-0 이 들어오면 예전과 똑같이 Intl 로 넘깁니다.
+  if (!Number.isFinite(v) || Math.round(v) !== v || Object.is(v, -0)) return v.toLocaleString("ko-KR");
+  let s = String(v);
+  let out = "";
+  while (s.length > 3) { out = "," + s.slice(-3) + out; s = s.slice(0, -3); }
+  return s + out;
+}
+
 function clean(s) {
   let t = String(s == null ? "" : s);
   if (t.indexOf("<") >= 0) {
@@ -897,8 +909,8 @@ function parseShopify(html, base, asset) {
     }
     if (!title) continue;
     let price = 0;
-    const won = [...win.matchAll(/₩\s*([\d,]{3,})/g)].map((x) => num(x[1])).filter((v) => v >= 500);
-    if (won.length) price = won[0];
+    const wonPrices = [...win.matchAll(/₩\s*([\d,]{3,})/g)].map((x) => num(x[1])).filter((v) => v >= 500);
+    if (wonPrices.length) price = wonPrices[0];
     if (!price) {
       const p = win.match(/"price"\s*:\s*"?(\d{4,})/);
       if (p) price = num(p[1]) > 1000000 ? Math.round(num(p[1]) / 100) : num(p[1]);
@@ -1218,7 +1230,7 @@ function mallItem(mall, o) {
     summary: `${mall.label} 실시간 판매가`,
     specs: [
       ["판매처", mall.label],
-      ["가격", `${o.price.toLocaleString("ko-KR")}원`],
+      ["가격", `${won(o.price)}원`],
       ["상품 페이지", o.url]
     ],
     now: o.price,
