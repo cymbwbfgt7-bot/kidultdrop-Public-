@@ -19191,9 +19191,22 @@ window.openLegalModal = function(kind) {
   .bottom-nav .nav-btn { font-size: 9px; letter-spacing: -.045em; }
   .bottom-nav .nav-btn .kdgal-ic svg { width: 22px; height: 22px; display: block; }
   .bottom-nav .nav-btn.active .kdgal-ic svg { stroke-width: 2.1; }
+
+  /* 2026-12-09 사용자 지적("HOT좀짤렸네") — HOT pill의 글자 4면이 잘리지 않게
+     버튼의 overflow를 열고, 배지를 아이콘 안쪽·위로 여유 있게 올립니다. */
+  .bottom-nav .nav-btn { overflow: visible; padding-top: 9px; }
+  .bottom-nav .nav-btn > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .bottom-nav .nav-hot,
+  .bottom-nav .nav-hot.kdgal-hot {
+    top: -1px; right: -7px;
+    padding: 2px 4.5px; font-size: 5.8px; line-height: 1.15;
+    box-shadow: none;
+  }
   @media (max-width: 400px) {
     .bottom-nav .nav-btn { font-size: 8.4px; letter-spacing: -.06em; }
     .bottom-nav .nav-btn .kdgal-ic svg { width: 21px; height: 21px; }
+    .bottom-nav .nav-hot,
+    .bottom-nav .nav-hot.kdgal-hot { top: -1px; right: -6px; padding: 2px 4px; font-size: 5.6px; }
   }
 
   /* ==========================================================================
