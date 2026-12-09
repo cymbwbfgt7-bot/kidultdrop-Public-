@@ -19767,8 +19767,8 @@ window.openLegalModal = function(kind) {
         );
       }
       return (
-        '<button class="kgd-tag" type="button" data-pid="' + esc(t.id) + '">' +
-        (t.thumb ? '<img src="' + esc(galPhotoUrl(t.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-tagid="' + esc(t.id) + '" onerror="kdGalImgErr(this)">' : '<span class="kgd-tag-noimg"></span>') +
+        '<button class="kgd-tag" type="button" data-pid="' + esc(t.id) + '" data-tagidx="' + i + '">' +
+        (t.thumb ? '<img src="' + esc(galPhotoUrl(t.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-tagid="' + esc(t.id) + '" data-tagidx="' + i + '" onerror="kdGalImgErr(this)">' : '<span class="kgd-tag-noimg"></span>') +
         '<span class="t-main"><span class="t-name">' + esc(t.title) + "</span>" +
         '<span class="t-price"><em>최저</em>' + fmt(t.price) + "</span></span>" +
         '<span class="t-go">›</span></button>'
@@ -20516,14 +20516,23 @@ window.openLegalModal = function(kind) {
       if (pin2 && pin2.text) pinKeywordSearch(pin2.text);
       return;
     }
-    // 태그 상품 썸네일을 직접 눌러도 상품 정보 모달로 (2026-12-09 사용자 지시: "상품이미지누르면 상품정보뜨는거").
-    // 카드(data-gid)보다 먼저 처리해, 상세·피드 어느 쪽 썸네일이든 상품 정보가 우선 열립니다.
-    var tagImg = t.closest("img[data-tagid]");
-    if (tagImg) {
-      var hostT = tagImg.closest("[data-gid]");
+    // 태그 상품 썸네일·목록을 눌러도 상품 정보 모달로 (2026-12-09 사용자 지시: "상품이미지누르면 상품정보뜨는거").
+    // 핀으로 붙인 글(galPins)과 예전 태그 글이 섞여 있어, 화면에 그린 목록과 같은 순서(data-tagidx)로 찾습니다.
+    var tagHit = t.closest("[data-tagidx]");
+    if (tagHit) {
+      var hostT = tagHit.closest("[data-gid]");
       var postT = hostT ? KDG.posts.filter(function (x) { return x.id === hostT.getAttribute("data-gid"); })[0] : KDG.cur;
-      var tagT = postT && (postT.tags || []).filter(function (x) { return x.id === tagImg.getAttribute("data-tagid"); })[0];
-      if (tagT) { openProduct(tagT); return; }
+      if (postT) {
+        var pinsT = galPins(postT);
+        var listT = pinsT.length
+          ? pinsT.map(function (pin) { return pin.text ? { text: pin.text } : { id: pin.id, title: pin.title, price: pin.price, thumb: pin.thumb, cat: pin.cat }; })
+          : (postT.tags || []);
+        var tagT = listT[Number(tagHit.getAttribute("data-tagidx"))];
+        if (tagT) {
+          if (tagT.text) { pinKeywordSearch(tagT.text); } else { openProduct(tagT); }
+          return;
+        }
+      }
     }
     var card = t.closest("[data-gid]");
     if (card) {
