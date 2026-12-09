@@ -7597,6 +7597,8 @@ function kdHotThumbFail(img) {
       img.setAttribute("src", alt);
       return;
     }
+    // 2026-12-09: 에누리 신규 카탈로그 사진처럼 원본이 404면 /api/img 프록시가 카탈로그 대표사진으로 되살려 줍니다.
+    if (typeof window.kdImgHealStep === "function" && window.kdImgHealStep(img)) return;
     const card = img.closest(".top3-card");
     const thumb = img.closest(".thumb");
     if (id) KD_BAD_HOT.add(id);
@@ -10642,7 +10644,7 @@ function detailAdHtml(it) {
     return '<div class="detail-ad-wrap">' +
       '<div class="detail-ad-head"><span class="detail-ad-badge">AD</span><span>함께 많이 보는 최저가</span></div>' +
       '<a class="detail-ad-card" href="' + esc(ad.url) + '" target="_blank" rel="noopener sponsored" data-cta="detail_ad" data-track-mall="AD">' +
-        '<span class="detail-ad-thumb">' + (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />' : '') + '</span>' +
+        '<span class="detail-ad-thumb">' + (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdAdImgErr(this)" data-cat="' + esc(ad.cat || "") + '" />' : '') + '</span>' +
         '<span class="detail-ad-body">' +
           '<span class="detail-ad-title">' + esc(ad.title) + '</span>' +
           '<span class="detail-ad-price">' + (pct ? '<b>' + pct + '%</b>' : '') + now.toLocaleString('ko-KR') + '원' +
@@ -11481,7 +11483,8 @@ function adCardHtml(ad) {
   const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
   return `<article class="card ad-card" aria-label="광고">
     <div class="card-img ad-img">
-      ${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}
+      ${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdAdImgErr(this)" data-cat="${esc(ad.cat || "")}" />` : ""}
+      <span class="ad-img-fb" aria-hidden="true">${(CAT_SVG[ad.cat] || CAT_SVG.lego) || ""}</span>
       <span class="ad-badge">AD</span>
     </div>
     <div class="card-body">
@@ -11494,6 +11497,22 @@ function adCardHtml(ad) {
       <a class="ad-cta" href="${esc(ad.url)}" target="_blank" rel="noopener sponsored" data-track-mall="AD" data-cta="ad_card">최저가 보기 ›</a>
     </div>
   </article>`;
+}
+
+// 메인 그리드 AD 카드 사진이 안 뜨면 ① 404·핫링크 차단이면 /api/img 프록시(에누리 사진 되살림)
+// ② 그래도 안 되면 카테고리 아이콘 자리로 — 빈 회색 박스를 남기지 않습니다(2026-12-09).
+function kdAdImgErr(img) {
+  try {
+    const src = String(img.getAttribute("src") || "");
+    if (img.getAttribute("data-imgstep") !== "1" && /^https?:/i.test(src) && !/\/api\/img/.test(src)) {
+      img.setAttribute("data-imgstep", "1");
+      img.setAttribute("src", "/api/img?url=" + encodeURIComponent(src));
+      return;
+    }
+    const box = img.closest(".ad-img") || img.closest(".card-img");
+    if (box) box.classList.add("img-broken");
+    else img.style.display = "none";
+  } catch (e) {}
 }
 
 function cardBuyTarget(it) {
@@ -18964,11 +18983,14 @@ window.openLegalModal = function(kind) {
     border-radius: 12px; background: var(--surface-2, #f5f6f8);
   }
   .kg-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .kg-img.broken { display: flex; align-items: center; justify-content: center; }
-  .kg-img.broken img { display: none; }
-  .kg-img.broken::after {
-    content: "사진을 불러오지 못했어요"; color: var(--muted); font-size: 10.5px; font-weight: 600; text-align: center; padding: 0 8px;
+  /* 사진이 끝까지 안 뜨면(404·핫링크 차단) 회색 안내 문구 대신 카테고리 아이콘을 놓습니다 — 2026-12-09 */
+  .kg-img.broken img { visibility: hidden; }
+  .kg-img-fb {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    color: var(--muted); opacity: .5;
   }
+  .kg-img-fb svg { width: 42%; height: 42%; max-width: 76px; max-height: 76px; }
+  .kg-img.broken .kg-img-fb { display: flex; }
   .kg-img .kg-seed {
     position: absolute; left: 7px; top: 7px;
     padding: 2px 6px; border-radius: 6px;
@@ -19029,7 +19051,9 @@ window.openLegalModal = function(kind) {
   .kgd-img { width: 100%; min-height: 160px; margin: 14px 0 0; border-radius: 16px; overflow: hidden; background: var(--surface-2, #f5f6f8); display: flex; align-items: center; justify-content: center; }
   .kgd-img img { width: 100%; display: block; }
   .kgd-img.broken img { display: none; }
-  .kgd-img.broken::after { content: "사진을 불러오지 못했어요"; color: var(--muted); font-size: 12px; font-weight: 600; }
+  .kgd-img-fb { display: none; align-items: center; justify-content: center; width: 100%; min-height: 160px; color: var(--muted); opacity: .5; }
+  .kgd-img-fb svg { width: 76px; height: 76px; }
+  .kgd-img.broken .kgd-img-fb { display: flex; }
   .kgd-head { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; }
   .kgd-avatar {
     width: 30px; height: 30px; border-radius: 999px; flex: 0 0 auto;
@@ -19077,7 +19101,13 @@ window.openLegalModal = function(kind) {
     cursor: pointer; /* 썸네일 직접 클릭도 상품 정보로 (2026-12-09) */
   }
   .kgd-tag.broken img { display: none; }
-  .kgd-tag.broken .kgd-tag-noimg, .kgd-tag.broken::before {
+  .kgd-tag .kgd-tag-fb {
+    display: none; flex: 0 0 auto; width: 60px; height: 60px; border-radius: 12px;
+    background: #fff; align-items: center; justify-content: center; color: var(--muted); opacity: .5;
+  }
+  .kgd-tag .kgd-tag-fb svg { width: 62%; height: 62%; }
+  .kgd-tag.broken .kgd-tag-fb { display: flex; }
+  .kgd-tag.broken .kgd-tag-noimg {
     content: ""; flex: 0 0 auto; width: 60px; height: 60px; border-radius: 12px;
     background: #fff;
   }
@@ -19482,20 +19512,37 @@ window.openLegalModal = function(kind) {
     }
     return s;
   }
-  // 사진이 한 번 안 뜨면 캐시를 피해 한 번 더 받아 보고, 그래도 안 되면 '사진을 불러오지 못했어요' 자리로 바꿉니다.
+  // 사진이 한 번 안 뜨면 ① 캐시를 피해 한 번 더 받고 ② 이미지 프록시(/api/img)로 바꿉니다.
+  //    프록시는 에누리에서 사진이 404 난 상품을 카탈로그 대표사진으로 되살려 줍니다(2026-12-09).
+  // ③ 그래도 안 되면 '사진을 불러오지 못했어요' 회색 문구 대신 카테고리 아이콘 자리로 바꿉니다.
+  function kdImgHealStep(img) {
+    var step = img.getAttribute("data-imgstep") || "0";
+    var src = img.getAttribute("src") || "";
+    if (step === "0") {
+      img.setAttribute("data-imgstep", "1");
+      if (src) img.setAttribute("src", src + (src.indexOf("?") >= 0 ? "&" : "?") + "r=1");
+      return true;
+    }
+    if (step === "1") {
+      img.setAttribute("data-imgstep", "2");
+      var base = src.replace(/[?&]r=1$/, "");
+      if (base && !/^\/api\/img/.test(base) && !/^data:/.test(base)) {
+        try { base = new URL(base, location.href).href; } catch (e) {}
+        img.setAttribute("src", "/api/img?url=" + encodeURIComponent(base));
+        return true;
+      }
+    }
+    return false;
+  }
   window.kdGalImgErr = function (img) {
     try {
-      if (!img.getAttribute("data-retry")) {
-        img.setAttribute("data-retry", "1");
-        var src = img.getAttribute("src") || "";
-        if (src) img.setAttribute("src", src + (src.indexOf("?") >= 0 ? "&" : "?") + "r=1");
-        return;
-      }
+      if (kdImgHealStep(img)) return;
       var box = img.closest(".kg-img") || img.closest(".kgd-img") || img.closest(".kgd-tag");
       if (box) box.classList.add("broken");
       else img.style.display = "none";
     } catch (e) {}
   };
+  window.kdImgHealStep = kdImgHealStep;
 
   function timeAgo(iso) {
     var t = Date.parse(iso || "") || 0;
@@ -19697,8 +19744,16 @@ window.openLegalModal = function(kind) {
       });
   }
 
+  // 카테고리 아이콘(사진 자리 대체용) — CAT_SVG 전역 정의를 그대로 씁니다.
+  function kdCatSvg(cat) {
+    try { if (cat && CAT_SVG[cat]) return CAT_SVG[cat]; } catch (e) {}
+    try { return CAT_SVG.lego || ""; } catch (e2) { return ""; }
+  }
+
   function cardHtml(p, idx) {
     var tagList = p.tags || [];
+    var fbCat = "lego";
+    try { fbCat = (galCats(p) || [])[0] || "lego"; } catch (eCat) {}
     var tags = tagList.slice(0, 1).map(function (t) {
       return '<span class="kg-tag">' + esc(tagName(t.title)) + (t.price ? " · " + fmt(t.price) : "") + "</span>";
     }).join("");
@@ -19710,7 +19765,8 @@ window.openLegalModal = function(kind) {
     return (
       '<button class="kg-card" type="button" data-gid="' + esc(p.id) + '">' +
       '<div class="kg-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt=""' + loadAttr + ' referrerpolicy="no-referrer"' +
-      ' onerror="kdGalImgErr(this)">' + pinDotsHtml(p, "cover") + "</div>" +
+      ' onerror="kdGalImgErr(this)">' + pinDotsHtml(p, "cover") +
+      '<span class="kg-img-fb" aria-hidden="true">' + kdCatSvg(fbCat) + "</span></div>" +
       '<div class="kg-comment">' + esc(p.comment) + "</div>" +
       (tags ? '<div class="kg-tags">' + tags + "</div>" : "") +
       '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + (p.local ? ' <i class="kg-local">이 기기</i>' : "") + '</span><span class="kg-like">♡ ' + (Number(p.likes) || 0) + "</span></div>" +
@@ -19727,8 +19783,9 @@ window.openLegalModal = function(kind) {
     var pct = orig > now && now > 0 ? Math.round((1 - now / orig) * 100) : 0;
     return (
       '<a class="kg-ad" href="' + esc(ad.url) + '" target="_blank" rel="noopener sponsored" data-cta="gal_ad" data-track-mall="AD">' +
-      '<div class="kg-img kg-ad-img">' +
+      '<div class="kg-img kg-ad-img' + (ad.thumb ? "" : " broken") + '">' +
       (ad.thumb ? '<img src="' + esc(ad.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' : "") +
+      '<span class="kg-img-fb" aria-hidden="true">' + kdCatSvg(ad.cat) + "</span>" +
       '<span class="kg-ad-badge">AD</span></div>' +
       '<div class="kg-comment kg-ad-title">' + esc(ad.title || "") + "</div>" +
       '<div class="kg-tags"><span class="kg-tag kg-ad-price">' + (pct > 0 ? pct + "% " : "") + fmt(now) + "</span></div>" +
@@ -19916,6 +19973,7 @@ window.openLegalModal = function(kind) {
       return (
         '<button class="kgd-tag" type="button" data-pid="' + esc(t.id) + '" data-tagidx="' + i + '">' +
         (t.thumb ? '<img src="' + esc(galPhotoUrl(t.thumb)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-tagid="' + esc(t.id) + '" data-tagidx="' + i + '" onerror="kdGalImgErr(this)">' : '<span class="kgd-tag-noimg"></span>') +
+        '<span class="kgd-tag-fb" aria-hidden="true">' + kdCatSvg(t.cat) + "</span>" +
         '<span class="t-main"><span class="t-name">' + esc(t.title) + "</span>" +
         '<span class="t-price"><em>최저</em>' + (pr.price > 0 ? "<b>" + fmt(pr.price) + "</b>" : "") +
         '<span class="mall" data-mall="' + esc(t.id) + '">' + esc(mall) + "</span></span></span>" +
@@ -19924,7 +19982,8 @@ window.openLegalModal = function(kind) {
     }).join("");
     var catTexts = galCatTexts(p);
     body.innerHTML =
-      '<div class="kgd-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' + pinDotsHtml(p, "contain") + '</div>' +
+      '<div class="kgd-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' + pinDotsHtml(p, "contain") +
+      '<span class="kgd-img-fb" aria-hidden="true">' + kdCatSvg((galCats(p) || [])[0]) + "</span></div>" +
       '<div class="kgd-head"><span class="kgd-avatar">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
       '<span class="kgd-nick">' + esc(p.nick) + "</span>" +
       '<span class="kdg-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
@@ -21500,6 +21559,14 @@ window.openLegalModal = function(kind) {
   .thumb-fallback { display: flex; align-items: center; justify-content: center; background: var(--surface-2, #f5f6f8); }
   .thumb-fallback .thumb-fb { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--muted); opacity: .5; }
   .thumb-fallback .thumb-fb svg { width: 58%; height: 58%; }
+  /* 메인 그리드 AD 카드 — 사진이 끝까지 안 뜨면 아이콘 자리(빈 회색 박스 방지, 2026-12-09) */
+  .ad-img .ad-img-fb {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    color: var(--muted); opacity: .5; background: var(--surface-2, #f5f6f8);
+  }
+  .ad-img .ad-img-fb svg { width: 40%; height: 40%; max-width: 72px; max-height: 72px; }
+  .ad-img.img-broken .ad-img-fb { display: flex; }
+  .ad-img.img-broken img { visibility: hidden; }
 </style>
 
 </body>

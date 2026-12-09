@@ -139,6 +139,67 @@ function rateLimited(ip) {
   return cur.n > RATE_LIMIT;
 }
 
+// ── 에누리 상품 사진 404 되살리기 (2026-12-09) ──────────────────────────────
+// 에누리 검색 JSON-LD 의 image(photo3.enuri.info/data/images/service/big/…/
+// <카탈로그ID>.jpg)는 신규 카탈로그에서 자주 404 입니다. 같은 상품의 에누리 카탈로그
+// 페이지(price.enuri.com/catalog/<ID>)에는 og:image 로 실제 사진(img.danuri.io/…webp)이
+// 들어 있어, 원본이 죽었을 때 그것으로 대신 받아 옵니다.
+// (예: 레고 43298 = /big/148939000/148939651.jpg → 404, og:image 는 200)
+const ENURI_PHOTO_HOST_RE = /^(?:photo\d*\.enuri\.info|image\.enuri\.info|img\.enuri\.info)$/i;
+const ENURI_CATALOG_ID_RE = /\/(\d{6,12})\.(?:jpe?g|png|webp)$/i;
+
+function enuriCatalogId(target) {
+  if (!ENURI_PHOTO_HOST_RE.test(target.hostname)) return "";
+  const m = ENURI_CATALOG_ID_RE.exec(target.pathname);
+  return m ? m[1] : "";
+}
+
+function ogImageFromHtml(html) {
+  // <meta property="og:image" content="…"> — 속성 순서가 뒤집힌 경우도 함께 봅니다.
+  const tags = String(html || "").match(/<meta\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    if (!/og:image/i.test(tag) || /og:image:(?:width|height|alt|type)/i.test(tag)) continue;
+    const c = tag.match(/content=["']([^"']+)["']/i);
+    if (c && /^https:\/\//i.test(c[1])) return c[1].replace(/&amp;/g, "&");
+  }
+  return "";
+}
+
+async function healEnuriPhoto(target) {
+  const id = enuriCatalogId(target);
+  if (!id) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), FETCH_MS);
+  let imgUrl = "";
+  try {
+    const r = await fetch(`https://price.enuri.com/catalog/${id}`, {
+      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "ko-KR,ko;q=0.9" },
+      redirect: "follow",
+      signal: ctrl.signal,
+      cf: { cacheEverything: true, cacheTtl: IMG_CACHE_TTL_S }
+    });
+    if (!r.ok) return null;
+    imgUrl = ogImageFromHtml(await r.text());
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!imgUrl) return null;
+  let img;
+  try {
+    img = new URL(imgUrl);
+  } catch (e) {
+    return null;
+  }
+  if (img.protocol !== "https:") return null;
+  try {
+    return await fetchUpstream(img, null);
+  } catch (e) {
+    return null;
+  }
+}
+
 async function fetchUpstream(target, cfExtra) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_MS);
@@ -237,6 +298,7 @@ async function handle(context) {
 
   let upstream = null;
   let resized = false;
+  let healedFrom = "";
 
   // 리사이징은 `?resize=1` 명시 요청에서만 1회 시도합니다(이중 왕복 · 3초 지연 방지).
   // 실패하거나 리사이징을 못 쓰는 플랜이면 같은 응답의 본문(원본)을 그대로 씁니다 — 재요청 없음.
@@ -263,8 +325,15 @@ async function handle(context) {
     }
   }
   if (!upstream.ok) {
-    // 업스트림이 4xx/5xx를 주면 우리도 짧은 JSON 오류로 돌려보내고, 브라우저 <img>는 onerror → 폴백으로 넘어갑니다.
-    return json(404, { ok: false, error: "upstream_error" }, { "x-kd-img-upstream": String(upstream.status) });
+    // 원본이 죽은 에누리 상품 사진이면 카탈로그 대표사진(og:image)으로 한 번 더 시도합니다.
+    const before = upstream.status;
+    const healed = await healEnuriPhoto(target);
+    if (!healed || !healed.ok) {
+      // 업스트림이 4xx/5xx를 주면 우리도 짧은 JSON 오류로 돌려보내고, 브라우저 <img>는 onerror → 폴백으로 넘어갑니다.
+      return json(404, { ok: false, error: "upstream_error" }, { "x-kd-img-upstream": String(before) });
+    }
+    upstream = healed;
+    healedFrom = "enuri-catalog";
   }
 
   const ct = String(upstream.headers.get("content-type") || "").toLowerCase();
@@ -282,7 +351,8 @@ async function handle(context) {
   }
 
   const out = imageResponse(upstream, {
-    "x-kd-img": resized ? "resized" : "original",
+    "x-kd-img": healedFrom ? "healed" : resized ? "resized" : "original",
+    ...(healedFrom ? { "x-kd-heal": healedFrom } : {}),
     "x-kd-img-host": target.hostname,
     "x-kd-img-cache": cacheable && cache ? "MISS" : "OFF"
   });
