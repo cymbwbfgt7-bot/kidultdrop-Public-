@@ -16005,7 +16005,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   function routeMetricText(stops) {
     var m = routeMetrics(stops);
     // 아이파크몰·테크노마트처럼 한 건물 안에 다 모여 있으면 거리·도보 대신 건물 안이라고 쑙니다.
-    if (stops.length >= 3 && m.m < 160) return { m: m, text: "한 건물 안", share: "한 건물 안" };
+    if (stops.length >= 3 && (m.m < 160 || (stops.length >= 4 && m.m < 450))) return { m: m, text: "한 건물·골목 안", share: "한 건물·골목 안" };
     var t = m.km + "km · 도보 약 " + m.min + "분";
     return { m: m, text: t, share: t };
   }
