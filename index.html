@@ -21232,6 +21232,8 @@ window.openLegalModal = function(kind) {
       if (found) return go(found);
     } catch (e0) {}
     // 목록에 없으면 같은 이름으로 한 번 찾아 실제 판매처·가격을 채운 뒤 엽니다.
+    // (검색이 2~3초 걸리는 상품도 있어, 누른 직후 바로 반응이 보이도록 안내만 띄웁니다.)
+    try { toast("최저가 확인 중…"); } catch (eT) {}
     fetch("/api/search?q=" + encodeURIComponent(String(t.title || "").slice(0, 40)), { headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
