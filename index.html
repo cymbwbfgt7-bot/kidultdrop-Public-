@@ -19836,7 +19836,7 @@ window.openLegalModal = function(kind) {
         var nm = d && d.ok ? galMallName(d.malls) : "";
         GAL_MALL_CACHE[id] = nm;
         if (!nm) return;
-        var cur = document.querySelector('.kdg-tag .t-price .mall[data-mall="' + id + '"]');
+        var cur = document.querySelector('.kgd-tag .t-price .mall[data-mall="' + id + '"]');
         if (cur && !cur.textContent) cur.textContent = nm;
       })
       .catch(function () {});
