@@ -204,11 +204,15 @@ async function healEnuriPhoto(target) {
     return null;
   }
   if (img.protocol !== "https:") return null;
+  // 엣지에서는 img.danuri.io 가 504 를 주는 파일(.jpeg)이 있습니다. 그때는 브라우저(국내 회선)가
+  // 직접 받도록 주소만 넘겨 줍니다 — 302 는 <img> 가 그대로 따라갑니다.
   try {
-    return await fetchUpstream(img, null);
+    const r = await fetchUpstream(img, null);
+    if (r && r.ok) return { res: r };
   } catch (e) {
-    return null;
+    /* 아래에서 리다이렉트로 넘김 */
   }
+  return { redirect: img.href };
 }
 
 async function fetchUpstream(target, cfExtra) {
@@ -232,6 +236,23 @@ async function fetchUpstream(target, cfExtra) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// 프록시가 받지 못한 사진은 브라우저가 직접 받도록 넘깁니다(302). <img> 는 리다이렉트를 그대로 따라갑니다.
+function redirectTo(href, upstreamStatus) {
+  return new Response(null, {
+    status: 302,
+    headers: Object.assign(
+      {
+        location: href,
+        "cache-control": "public, max-age=1800",
+        "x-kd-img": "redirect",
+        "x-kd-img-upstream": String(upstreamStatus || "")
+      },
+      SECURITY_HEADERS,
+      CORS
+    )
+  });
 }
 
 function imageResponse(upstream, extra) {
@@ -336,15 +357,22 @@ async function handle(context) {
     }
   }
   if (!upstream.ok) {
-    // 원본이 죽은 에누리 상품 사진이면 카탈로그 대표사진(og:image)으로 한 번 더 시도합니다.
+    // 원본이 죽은 에누리 상품 사진이면 카탈로그 대표사진(og:image)으로 다시 시도합니다.
     const before = upstream.status;
     const healed = await healEnuriPhoto(target);
-    if (!healed || !healed.ok) {
+    if (healed && healed.res && healed.res.ok) {
+      upstream = healed.res;
+      healedFrom = "enuri-catalog";
+    } else if (healed && healed.redirect) {
+      return redirectTo(healed.redirect, before);
+    } else if (before === 451 || before === 403 || before === 429 || before >= 500) {
+      // 해외 IP 지역차단(451)·핫링크 차단(403)·우리 엣지 한도/장애(429·5xx)는 사용자 브라우저가
+      // 원본을 직접 받으면 정상인 경우가 많습니다. 프록시 대신 주소만 넘깁니다.
+      return redirectTo(target.href, before);
+    } else {
       // 업스트림이 4xx/5xx를 주면 우리도 짧은 JSON 오류로 돌려보내고, 브라우저 <img>는 onerror → 폴백으로 넘어갑니다.
       return json(404, { ok: false, error: "upstream_error" }, { "x-kd-img-upstream": String(before) });
     }
-    upstream = healed;
-    healedFrom = "enuri-catalog";
   }
 
   const ct = String(upstream.headers.get("content-type") || "").toLowerCase();
