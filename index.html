@@ -21142,7 +21142,7 @@ window.openLegalModal = function(kind) {
         '<span class="sp-p">' + (pr.price > 0 ? "<em>최저</em>" + fmt(pr.price) : "<em>가격</em>확인 중") + "</span></span></button>";
     }).join("");
     return '<div class="kgd-strip"><div class="kgd-strip-h"><b>사진 속 제품 <i>' + list.length + "</i></b>" +
-      '<span class="h-go">최저가 바로 보기 ›</span></div>' +
+      '<button class="h-go" type="button" data-spall="' + list.length + '">최저가 바로 보기 ›</button></div>' +
       '<div class="kgd-strip-row">' + cards + "</div></div>";
   }
 
@@ -21986,6 +21986,13 @@ window.openLegalModal = function(kind) {
     var spb = t.closest("[data-spid]");
     if (spb) {
       if (KDG.cur) galStripOpen(galTagListOf(KDG.cur), spb.getAttribute("data-spid"));
+      return;
+    }
+    // 스트립 헤더 '최저가 바로 보기' — 그 글에서 가장 싼 제품 모달로
+    if (t.closest("[data-spall]")) {
+      var allCheap = KDG.cur ? galCheapest(KDG.cur) : null;
+      if (allCheap && allCheap.tag) openProduct(allCheap.tag);
+      else if (KDG.cur) toast("연결된 제품 가격을 확인 중이에요");
       return;
     }
     var ktx = t.closest("[data-ktx]");
@@ -22914,7 +22921,12 @@ window.openLegalModal = function(kind) {
   .kgd-strip-h b { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
   .kgd-strip-h b i { font-style: normal; font-weight: 800; color: var(--accent, #191f28); }
   :root[data-mode="female"] .kgd-strip-h b i { color: var(--accent, #d94b80); }
-  .kgd-strip-h .h-go { margin-left: auto; font-size: 10.5px; font-weight: 650; color: var(--muted); letter-spacing: -.02em; }
+  .kgd-strip-h .h-go {
+    margin-left: auto; padding: 0; border: 0; background: transparent;
+    font-family: inherit; font-size: 10.5px; font-weight: 650; color: var(--muted);
+    letter-spacing: -.02em; cursor: pointer;
+  }
+  .kgd-strip-h .h-go:active { opacity: .55; }
   .kgd-strip-row {
     display: flex; gap: 8px; margin-top: 9px; padding: 0 12px 1px;
     overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
