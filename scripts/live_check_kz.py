@@ -42,7 +42,7 @@ with sync_playwright() as p:
           head: (document.querySelector('.kgd-strip-h')||{}).innerText})""")
         # 스트립 카드 → 상품 모달 (읽기만)
         pg.evaluate("() => document.querySelector('.kgd-sp[data-spid]').click()")
-        pg.wait_for_timeout(1600)
+        pg.wait_for_timeout(5200)
         r["strip_modal"] = pg.evaluate("() => { const m = document.getElementById('detailModal'); return m.classList.contains('open'); }")
         r["strip_modal_title"] = pg.evaluate("() => (document.querySelector('#detailBody .detail-title')||{}).innerText")
         pg.evaluate("() => document.getElementById('detailCloseBtn').click()")
