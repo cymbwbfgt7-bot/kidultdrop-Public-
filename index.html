@@ -23707,9 +23707,22 @@ window.openLegalModal = function(kind) {
     sheet.addEventListener("touchend", end, { passive: true });
     sheet.addEventListener("touchcancel", end, { passive: true });
   }
+  // 우하단 '＋ 자랑하기' — 글쓰기 진입점(다른 스크립트가 일찍 끝나도 항상 동작하도록 여기서 한 번 더 묶습니다).
+  function bindFab() {
+    var fab = document.getElementById("kdGalFab");
+    if (!fab || fab.__kdFab) return;
+    fab.__kdFab = true;
+    fab.addEventListener("click", function (e) {
+      if (document.documentElement.classList.contains("gal-write")) return;
+      if (typeof window.kdGalWrite !== "function") return;
+      e.preventDefault();
+      window.kdGalWrite();
+    });
+  }
   function init() {
     var sheets = document.querySelectorAll(".modal-bg > .modal");
     for (var i = 0; i < sheets.length; i++) bind(sheets[i]);
+    bindFab();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
