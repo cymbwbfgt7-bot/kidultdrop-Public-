@@ -147,6 +147,9 @@ function rateLimited(ip) {
 // (예: 레고 43298 = /big/148939000/148939651.jpg → 404, og:image 는 200)
 const ENURI_PHOTO_HOST_RE = /^(?:photo\d*\.enuri\.info|image\.enuri\.info|img\.enuri\.info)$/i;
 const ENURI_CATALOG_ID_RE = /\/(\d{6,12})\.(?:jpe?g|png|webp)$/i;
+// 같은 상품(피드 AD·상품 카드·상세)이 여러 번 불려도 카탈로그 페이지는 한 번만 받도록 isolate 메모리에 둡니다.
+const CATALOG_IMG_MEM = new Map();
+const CATALOG_IMG_TTL = 3600000;
 
 function enuriCatalogId(target) {
   if (!ENURI_PHOTO_HOST_RE.test(target.hostname)) return "";
@@ -168,22 +171,30 @@ function ogImageFromHtml(html) {
 async function healEnuriPhoto(target) {
   const id = enuriCatalogId(target);
   if (!id) return null;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_MS);
   let imgUrl = "";
-  try {
-    const r = await fetch(`https://price.enuri.com/catalog/${id}`, {
-      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "ko-KR,ko;q=0.9" },
-      redirect: "follow",
-      signal: ctrl.signal,
-      cf: { cacheEverything: true, cacheTtl: IMG_CACHE_TTL_S }
-    });
-    if (!r.ok) return null;
-    imgUrl = ogImageFromHtml(await r.text());
-  } catch (e) {
-    return null;
-  } finally {
-    clearTimeout(timer);
+  const memo = CATALOG_IMG_MEM.get(id);
+  if (memo && Date.now() - memo.t < CATALOG_IMG_TTL) imgUrl = memo.u;
+  if (!imgUrl) {
+    // 카탈로그 페이지(300~450KB)가 느릴 때를 감안해 조금 더 기다립니다.
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const r = await fetch(`https://price.enuri.com/catalog/${id}`, {
+        headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml", "Accept-Language": "ko-KR,ko;q=0.9" },
+        redirect: "follow",
+        signal: ctrl.signal,
+        cf: { cacheEverything: true, cacheTtl: IMG_CACHE_TTL_S }
+      });
+      if (r.ok) imgUrl = ogImageFromHtml(await r.text());
+    } catch (e) {
+      imgUrl = "";
+    } finally {
+      clearTimeout(timer);
+    }
+    if (imgUrl) {
+      if (CATALOG_IMG_MEM.size > 400) CATALOG_IMG_MEM.clear();
+      CATALOG_IMG_MEM.set(id, { u: imgUrl, t: Date.now() });
+    }
   }
   if (!imgUrl) return null;
   let img;
