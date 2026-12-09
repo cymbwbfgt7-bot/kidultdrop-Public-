@@ -3654,7 +3654,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmy-row b { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.025em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kdmy-row .kdmy-start { flex: 0 0 auto; height: 28px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--cta); background: var(--cta); color: var(--cta-text); font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; white-space: nowrap; }
   .kdmy-row .kdmy-start:active { transform: scale(.97); }
-  .kdmy.on .kdmy-row { display: none; }
+  .kdmy.on .kdmy-row { min-height: 22px; }
+  .kdmy.on .kdmy-row .kdmy-start { display: none; }
+  .kdmy.on .kdmy-row b { font-size: 12px; color: var(--muted); }
+  .kdmy.on .kdmy-row b em { font-style: normal; font-weight: 800; color: var(--kdr); }
   .kdmy-stops { display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 1px 0; }
   .kdmy-stops[hidden] { display: none; }
   .kdmy-stops::-webkit-scrollbar { display: none; }
@@ -4749,7 +4752,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <section class="kdmy" id="kdMyRoute" aria-label="나만의 동선 만들기">
       <div class="kdmy-row">
         <span class="kdmy-t" aria-hidden="true">🗺️</span>
-        <b>나만의 동선 만들기</b>
+        <b id="kdMyTitle">나만의 동선 만들기</b>
         <button type="button" class="kdmy-start" id="kdMyStart">코스 짜기</button>
       </div>
       <div class="kdmy-stops" id="kdMyStops" hidden></div>
@@ -16650,6 +16653,12 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var on = !!(ROUTE.on && ROUTE.custom);
     box.classList.toggle("on", on);
     var stopsBox = $("kdMyStops"), acts = $("kdMyActs");
+    var title = $("kdMyTitle");
+    if (title) {
+      title.innerHTML = on
+        ? (ROUTE.stops.length ? '나만의 동선 <em>' + ROUTE.stops.length + '곳</em>' : '나만의 동선')
+        : "나만의 동선 만들기";
+    }
     if (!on) {
       if (stopsBox) { stopsBox.hidden = true; stopsBox.innerHTML = ""; }
       if (acts) acts.hidden = true;
@@ -16793,6 +16802,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     for (var i = 0; i < ROUTE.stops.length; i++) if (ROUTE.stops[i].id !== id) out.push(ROUTE.stops[i]);
     if (out.length === ROUTE.stops.length) return;
     ROUTE.stops = out;
+    rtoast("동선에서 뺐어요");
     ROUTE.custom = true; ROUTE.id = "";
     ROUTE.label = out.length ? (routeCommonZone(out) || "내 동선") : "내 동선";
     if (!out.length) ROUTE.on = true;   // 빈 '내 동선' 상태로 남겨 안내 문구를 보여 줍니다
@@ -17913,19 +17923,25 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         } catch (e2) { revealDetail(dd); }
       }
     }
-    // 핀을 누르면 그 매장이 지도 아래 뜬 상세 카드에 가리지 않도록 카드 높이만큼 위로 올려 맞춥니다.
+    // 매장 카드는 지도 밖(아래)으로 내려갔으니, 이미 화면에 보이는 핀이면 카메라를 건드리지 않습니다.
+    // (핀을 누를 때마다 확대·이동하면 다른 핀이 사라져 연속으로 담기 어렵습니다.)
     if (state.map) {
-      var dd = $("kdMapDetail");
-      var pad = (dd && !dd.hidden ? dd.offsetHeight : 0) + 26;
+      var keepCam = false;
       try {
-        state.map.easeTo({
-          center: [s.lng, s.lat],
-          zoom: Math.max(state.map.getZoom(), 16),
-          offset: [0, -Math.round(pad / 2)],
-          duration: 420
-        });
-      } catch (e3) {
-        try { state.map.easeTo({ center: [s.lng, s.lat], zoom: 16, duration: 380 }); } catch (e4) {}
+        var pt = state.map.project([s.lng, s.lat]);
+        var cvb = $("kdMapCanvas").getBoundingClientRect();
+        keepCam = pt.x > 44 && pt.x < cvb.width - 44 && pt.y > 54 && pt.y < cvb.height - 54;
+      } catch (eP) { keepCam = false; }
+      if (!keepCam) {
+        try {
+          state.map.easeTo({
+            center: [s.lng, s.lat],
+            zoom: Math.max(state.map.getZoom(), 14),
+            duration: 380
+          });
+        } catch (e3) {
+          try { state.map.easeTo({ center: [s.lng, s.lat], duration: 340 }); } catch (e4) {}
+        }
       }
     }
     drawMarkers(false);
