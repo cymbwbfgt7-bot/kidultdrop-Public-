@@ -21259,20 +21259,22 @@ window.openLegalModal = function(kind) {
 <style>
   /* ===== 2026-12-09 · 핫딜 제목·간격·탭 밑줄 마감 ===== */
   /* (1) '오늘의 핫딜' 제목과 불꽃 아이콘을 같은 높이에 나란히 — 아이콘은 선명한 단색 실루엣 */
-  .top3-sec .sec-title { display: inline-flex; align-items: center; gap: 5px; line-height: 1; }
+  /* 아이콘 15px 는 글자 잉크보다 작아 공중에 뜠 것처럼 보였습니다. 17px 로 키워 잉크 아래끝을
+     글자 베이스라인에 닿게 맞추고, 아이콘 안쪽 여백(2.4/24)만큼 왼쪽을 당겨 간격을 4~5px로 보이게 했습니다. */
+  .top3-sec .sec-title { display: inline-flex; align-items: center; gap: 4px; line-height: 1; }
   .top3-sec .sec-title #top3Label { display: inline-block; line-height: 1.15; }
   .top3-sec .sec-spark {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 15px; height: 15px; flex: 0 0 auto; transform: translateY(-0.5px);
+    width: 17px; height: 17px; flex: 0 0 auto; margin-left: -4px;
   }
-  .top3-sec .sec-spark .ic { width: 15px; height: 15px; display: block; fill: currentColor; stroke: none; }
+  .top3-sec .sec-spark .ic { width: 17px; height: 17px; display: block; fill: currentColor; stroke: none; }
   .top3-sec .sec-spark .ic path { fill: currentColor; stroke: none; }
 
-  /* (2) 제목 ↔ 핫딜 카드 ↔ 최저가 탭 간격을 5px로 촘촘·균일하게 */
-  .top3-sec { margin-bottom: 3px; }
-  .top3-sec .sec-head { margin-bottom: 5px; }
+  /* (2) 제목 ↔ 핫딜 카드 ↔ 최저가 탭 사이에 숨통 — 상하 여백을 넉넉하게 */
+  .top3-sec { margin-top: 12px; margin-bottom: 14px; }
+  .top3-sec .sec-head { margin-bottom: 10px; }
   .top3-sec .top3-rail { padding-bottom: 0; }
-  .controls { margin-top: 0; padding-top: 2px; }
+  .controls { margin-top: 6px; padding-top: 0; }
 
   /* (3) 활성 카테고리 밑줄을 회색 border-bottom과 같은 Y에 겹쳐 한 줄로 보이게 */
   #chips .chip { box-shadow: none !important; }
