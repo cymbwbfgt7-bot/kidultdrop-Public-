@@ -20629,19 +20629,23 @@ window.openLegalModal = function(kind) {
       if (bk && seenBuy[bk]) return;
       var k = dropKey(it.title);
       if (k.length >= 8 && seenTitle[k]) return;
-      // 같은 상품명에 배지·옵션만 붙은 중복(예: '로지텍 G705 오로라 켈렉션' / '… (정품)')도 한 장만.
+      // 같은 상품명에 배지·옵션만 붙은 중복(예: '로지텍 G705 오로라 컬렉션' / '… (정품)')도 한 장만.
+      // 가격까지 같으면 상품군 접미사(에: '주변기기 패키지')만 다른 경우도 한 장만.
       if (k.length >= 10) {
         for (var tk = 0; tk < titleKeys.length; tk++) {
           var other = titleKeys[tk];
-          if (other.length < 10) continue;
-          if ((other.indexOf(k) === 0 || k.indexOf(other) === 0) && Math.abs(other.length - k.length) <= 4) return;
+          if (other.k.length < 10) continue;
+          if (!(other.k.indexOf(k) === 0 || k.indexOf(other.k) === 0)) continue;
+          var diff = Math.abs(other.k.length - k.length);
+          if (diff <= 4) return;
+          if (diff <= 12 && other.now > 0 && Math.abs(other.now - (Number(it.now) || 0)) < 1) return;
         }
       }
       var g = dropGroup(String(it.title || ""));
       if (g && (groupN[g] || 0) >= 2 && out.length >= 2) return;
       seen[it.id] = 1;
       if (bk) seenBuy[bk] = 1;
-      if (k.length >= 8) { seenTitle[k] = 1; titleKeys.push(k); }
+      if (k.length >= 8) { seenTitle[k] = 1; titleKeys.push({ k: k, now: Number(it.now) || 0 }); }
       if (g) groupN[g] = (groupN[g] || 0) + 1;
       out.push(it);
     }
