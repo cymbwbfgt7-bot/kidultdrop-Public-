@@ -13019,7 +13019,7 @@ window.renderMeBody = function() {
   const uname = window.sbUsername || (user && user.user_metadata && user.user_metadata.username) || (user && user.email ? String(user.email).split("@")[0] : "");
   el.innerHTML = `
     <div class="me-card">
-      <div class="me-avatar">${icon("user", 21)}</div>
+      <div class="me-avatar" id="meAvatar" role="button" tabindex="0" onclick="window.kdProfile&&window.kdProfile.open()">${(window.kdProfile ? window.kdProfile.inner() : icon("user", 21))}</div>
       <div style="min-width:0;flex:1;">
         <div class="me-name">${user ? esc(uname || "로그인됨") : "로그인하지 않았습니다"}</div>
         <div class="me-sub">${user ? esc(user.email || "") : "로그인하시면 찜과 목표가 알림이 다른 기기에서도 이어집니다"}</div>
@@ -13037,6 +13037,7 @@ window.renderMeBody = function() {
       <span class="adp-go">문의하기 ›</span>
     </button>
     <div class="me-list">
+      <div class="me-row"><span class="t-with-ico">${icon("user", 15)}프로필 사진</span><button type="button" id="meAvBtn">${(window.kdProfile && window.kdProfile.get()) ? "변경" : "설정"}</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("bulb", 15)}카테고리·몰·개선 요청</span><button type="button" id="meReqBtn">요청하기</button></div>
       ${(window.kdIsAdmin && window.kdIsAdmin()) ? `<div class="me-row"><span class="t-with-ico">${icon("clipboard", 15)}들어온 요구사항 <b class="me-req-new" id="meReqNew" hidden>0</b></span><button type="button" id="meAdminReqBtn">보기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("trend", 15)}방문 통계 (24시간)</span><button type="button" id="meAdminStatsBtn">보기</button></div>` : ""}
@@ -13049,6 +13050,8 @@ window.renderMeBody = function() {
   `;
   const rqBtn = document.getElementById("meReqBtn");
   if (rqBtn) rqBtn.onclick = () => { document.getElementById("meModal").classList.remove("open"); window.openReqModal(); };
+  const avBtn = document.getElementById("meAvBtn");
+  if (avBtn) avBtn.onclick = () => { if (window.kdProfile) window.kdProfile.open(); };
   const arBtn = document.getElementById("meAdminReqBtn");
   if (arBtn) arBtn.onclick = () => { document.getElementById("meModal").classList.remove("open"); window.openAdminReqModal(); };
   const asBtn = document.getElementById("meAdminStatsBtn");
@@ -19997,8 +20000,31 @@ window.openLegalModal = function(kind) {
     background: var(--kd-bg, #fff);
     border-bottom: 1px solid var(--line, #eef0f3);
   }
-  .kdgal-htitle { font-size: 18px; font-weight: 800; letter-spacing: -.035em; }
+  .kdgal-htitle { font-size: 18px; font-weight: 800; letter-spacing: -.035em; display: inline-flex; align-items: center; }
+  /* 브랜드 점 — 제목 끝에 작게. AI 티 나는 배지 대신 타이포그래피만으로 마감(2026-12-10) */
+  .kdgal-hdot {
+    flex: 0 0 auto; width: 5px; height: 5px; margin: 2px 0 0 4px;
+    border-radius: 999px; background: var(--accent, #ff3f57);
+  }
+  .kdgal-hdot[hidden] { display: none; }
   .kdgal-head .sp { flex: 1 1 auto; }
+  /* 제목 오른쪽 미니 필터 — 한 줄 안에서 헤더 높이를 늘이지 않습니다. */
+  .kdgal-htools { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; }
+  .kdgal-htools[hidden] { display: none; }
+  .kdgal-htools .h-chip {
+    height: 28px; padding: 0 10px; border: 0; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--surface-2, #f2f4f6); color: var(--muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.02em;
+    cursor: pointer; transition: background .12s ease, color .12s ease;
+  }
+  .kdgal-htools .h-chip svg { width: 13px; height: 13px; display: block; }
+  .kdgal-htools .h-chip.on { background: var(--text, #191f28); color: var(--kd-bg, #fff); }
+  .kdgal-htools .h-chip.on svg { fill: currentColor; }
+  :root[data-mode="female"] .kdgal-htools .h-chip.on { background: var(--accent, #d94b80); color: #fff; }
+  @media (max-width: 360px) {
+    .kdgal-htools .h-chip { padding: 0 8px; font-size: 11px; }
+  }
   .kdgal-back {
     flex: 0 0 auto; width: 30px; height: 30px; margin-left: -6px;
     display: inline-flex; align-items: center; justify-content: center;
@@ -20354,6 +20380,14 @@ window.openLegalModal = function(kind) {
     .top3-card { padding: 7px; gap: 7px; }
     .top3-card .thumb { width: 64px; height: 64px; }
   }
+
+  /* 2026-12-10 · 프사·검색창 마감 */
+  .kgw-author { justify-content: flex-start; }
+  .kgw-author b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .me-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+  .me-avatar svg { width: 22px; height: 22px; display: block; }
+  .me-avatar[role="button"] { cursor: pointer; }
+  .kgd-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 </style>
 
 <div id="kdGal" class="kdgal" hidden aria-hidden="true">
@@ -20362,17 +20396,42 @@ window.openLegalModal = function(kind) {
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
     <div class="kdgal-htitle" id="kdGalHeadTitle">키덜트존</div>
+    <span class="kdgal-hdot" aria-hidden="true"></span>
     <span class="sp"></span>
+    <div class="kdgal-htools" id="kdGalHeadTools" hidden>
+      <button type="button" class="h-chip" data-gmy="1" id="kdGalMine">내 글</button>
+      <button type="button" class="h-chip h-like" data-glike="1" id="kdGalLikeOnly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.1c-1.2-.8-7.4-4.8-9.1-9.2C1.5 7.1 3.7 4 7 4c2 0 3.7 1.1 5 2.9C13.3 5.1 15 4 17 4c3.3 0 5.5 3.1 4.1 6.9-1.7 4.4-7.9 8.4-9.1 9.2z"/></svg>좋아요</button>
+    </div>
     <button id="kdGalWriteBtn" class="kdgal-write" type="button">자랑하기</button>
   </div>
   <div class="kdgal-body" id="kdGalBody"></div>
 </div>
 <!-- 상세(B안) 전용 하단 CTA — 상세 화면에서 연결된 최저가 상품이 있을 때만 보입니다. -->
 <div id="kdGalCta" class="kdgal-cta" hidden aria-hidden="true"></div>
-<!-- 피드 우하단 ＋ FAB — 인라인 작성바와 같은 글쓰기 화면을 엽니다. -->
+<!-- 우하단 '＋ 자랑하기' — 글쓰기 진입점(2026-12-10 사용자 확정: 동그라미 대신 알약) -->
 <button id="kdGalFab" class="kdgal-fab" type="button" aria-label="자랑하기 글쓰기">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>
+  <span>자랑하기</span>
 </button>
+
+<!-- 프로필 사진(프사) 설정 시트 — 내 정보·키덜트존 검색창 아바타에서 엽니다. 로그인 흐름에는 넣지 않습니다. -->
+<div class="modal-bg" id="kdAvModal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>프로필 사진</h3>
+      <button class="modal-close" type="button" id="kdAvClose">닫기</button>
+    </div>
+    <div class="kdav-body">
+      <div class="kdav-prev" id="kdAvPrev"></div>
+      <p class="kdav-hint">정사각형으로 가운데를 잘라 128×128로 저장해요.<br>10~25KB 안팎으로 자동 압축돼 사이트가 가볍습니다.</p>
+      <div class="kdav-btns">
+        <button type="button" class="kdav-pick" id="kdAvPick">사진 선택</button>
+        <button type="button" class="kdav-del" id="kdAvDel">삭제</button>
+      </div>
+      <input type="file" id="kdAvFile" accept="image/*" hidden>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -20522,11 +20581,148 @@ window.openLegalModal = function(kind) {
     pinResults: [],    // 핀 연결용 검색 결과
     photoW: 0,
     photoH: 0,
-    // 2026-12-09 피드 가중 랜덤 정렬용 — 로드마다 새 시드, 화면 안에서는 순서 고정
-    feedSeed: "",
-    orderKey: "",
-    orderList: []
+    // 2026-12-10 검색·프사
+    q: "",             // 키덜트존 검색어(본문·제품명·닉네임)
+    mineOnly: false,   // 상단 '내 글' 필터
+    likeOnly: false,   // 상단 '♡ 좋아요' 필터
+    avCache: {},       // 글 id → 작성자 프사(data URL)
+    avDone: {}         // 프사 조회를 이미 시도한 글 id
   };
+
+  /* ── 프로필 사진(프사) ──────────────────────────────────────────────────
+     · 이 기기 localStorage(kd_gal_photo)에 저장하고, 로그인 상태면 계정
+       metadata.avatar 에도 같이 넣어 다른 기기에서 이어집니다.
+     · 사용자 확정(2026-12-10): 로그인·가입 흐름에는 어떤 프사 단계도 넣지 않고,
+       '내 정보' 화면과 키덜트존 상단 아바타에서만 열립니다. */
+  var PROF_KEY = "kd_gal_photo";
+  var KD_SIL_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8.1" r="4.05"/><path d="M12 13.9c4.32 0 7.72 2.5 8.2 6.7.06.5-.34.9-.85.9H4.65c-.51 0-.91-.4-.85-.9.48-4.2 3.88-6.7 8.2-6.7z"/></svg>';
+  var KG_SEARCH_SVG = '<svg class="q-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.7"/><path d="M20.4 20.4l-4.3-4.3"/></svg>';
+  function profAccountAvatar() {
+    try {
+      var u = window.sbUser;
+      var a = u && u.user_metadata && u.user_metadata.avatar;
+      return (a && /^data:image\//.test(String(a))) ? String(a) : "";
+    } catch (e) { return ""; }
+  }
+  function profGet() {
+    try { var v = localStorage.getItem(PROF_KEY); if (v) return v; } catch (e) {}
+    var a = profAccountAvatar();
+    if (a) { try { localStorage.setItem(PROF_KEY, a); } catch (e2) {} }
+    return a;
+  }
+  function profInner() {
+    var src = profGet();
+    return src ? '<img src="' + esc(src) + '" alt="">' : KD_SIL_SVG;
+  }
+  function profHtml(size) {
+    var n = Number(size) || 36;
+    return '<span class="kd-av" style="width:' + n + 'px;height:' + n + 'px">' + profInner() + "</span>";
+  }
+  function profRefresh() {
+    var nodes = document.querySelectorAll("[data-kdav]");
+    for (var i = 0; i < nodes.length; i++) nodes[i].innerHTML = profInner();
+    // 키덜트존 상단 아바타는 버튼 자체가 자리라서 통째로 다시 그립니다.
+    var my = $("kdGalMyAv");
+    if (my) my.innerHTML = profHtml(36);
+    var me = $("meModal");
+    if (me && me.classList.contains("open") && typeof window.renderMeBody === "function") window.renderMeBody();
+  }
+  function profPutAccount(av) {
+    if (!kdGalLoggedIn() || !window.sbFetch) return;
+    window.sbFetch("/auth/v1/user", { method: "PUT", body: JSON.stringify({ data: { avatar: av || "" } }) })
+      .then(function () {
+        try { window.sbUser.user_metadata = Object.assign({}, window.sbUser.user_metadata || {}, { avatar: av || "" }); } catch (e) {}
+      })
+      .catch(function () {});
+  }
+  function profSave(dataUrl) {
+    if (!dataUrl) return;
+    try { localStorage.setItem(PROF_KEY, dataUrl); } catch (e) {}
+    profPutAccount(dataUrl);
+    profRefresh();
+  }
+  function profClear() {
+    try { localStorage.removeItem(PROF_KEY); } catch (e) {}
+    // 계정 metadata의 예전 값이 바로 되살아나지 않도록 메모리에서도 먼저 지웁니다.
+    try { if (window.sbUser) window.sbUser.user_metadata = Object.assign({}, window.sbUser.user_metadata || {}, { avatar: "" }); } catch (eM) {}
+    profPutAccount("");
+    profRefresh();
+  }
+  function openAvatarSheet() {
+    var m = $("kdAvModal");
+    if (!m) return;
+    var prev = $("kdAvPrev");
+    if (prev) prev.innerHTML = profHtml(96);
+    var del = $("kdAvDel");
+    if (del) del.disabled = !profGet();
+    m.classList.add("open");
+  }
+  function closeAvatarSheet() {
+    var m = $("kdAvModal");
+    if (m) m.classList.remove("open");
+  }
+  // 올린 사진 → 정사각형 가운데 크롭 128×128 JPEG(quality ~0.75)로 줄여 저장.
+  // 화질을 낮추며 10~25KB 안으로 맞추고, 그래도 크면 112·96px로 한 단계씩 줄입니다.
+  function avatarFromFile(f) {
+    if (!f || !/^image\//.test(f.type || "")) { toast("이미지 파일을 골라 주세요"); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || img.width || 0;
+        var h = img.naturalHeight || img.height || 0;
+        var side = Math.min(w, h) || 1;
+        var sx = Math.max(0, (w - side) / 2), sy = Math.max(0, (h - side) / 2);
+        var sizes = [128, 112, 96];
+        var qs = [0.78, 0.7, 0.62];
+        var out = "";
+        for (var si = 0; si < sizes.length && !out; si++) {
+          for (var qi = 0; qi < qs.length; qi++) {
+            var px = sizes[si];
+            var c = document.createElement("canvas");
+            c.width = px; c.height = px;
+            var g = c.getContext("2d");
+            if (!g) break;
+            g.fillStyle = "#fff"; g.fillRect(0, 0, px, px);   // 투명 PNG → 흰 배경
+            try { g.imageSmoothingQuality = "high"; } catch (eS) {}
+            g.drawImage(img, sx, sy, side, side, 0, 0, px, px);
+            out = c.toDataURL("image/jpeg", qs[qi]);
+            if (out.length <= 29000) break;   // base64 29,000자 ≈ 원본 21KB
+            out = "";
+          }
+        }
+        if (!out) { toast("사진을 줄이지 못했어요. 다른 사진으로 해 주세요"); return; }
+        profSave(out);
+        var prev = $("kdAvPrev"); if (prev) prev.innerHTML = profHtml(96);
+        var del = $("kdAvDel"); if (del) del.disabled = false;
+        toast("프로필 사진을 저장했어요");
+      };
+      img.onerror = function () { toast("이미지를 읽지 못했어요"); };
+      img.src = String(fr.result || "");
+    };
+    fr.onerror = function () { toast("파일을 읽지 못했어요"); };
+    fr.readAsDataURL(f);
+  }
+  (function wireAvatarSheet() {
+    var m = $("kdAvModal");
+    if (!m) return;
+    var pick = $("kdAvPick"), file = $("kdAvFile"), del = $("kdAvDel"), close = $("kdAvClose");
+    if (pick && file) pick.addEventListener("click", function () { file.click(); });
+    if (file) file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      try { file.value = ""; } catch (eV) {}
+      if (f) avatarFromFile(f);
+    });
+    if (del) del.addEventListener("click", function () {
+      profClear();
+      var prev = $("kdAvPrev"); if (prev) prev.innerHTML = profHtml(96);
+      del.disabled = true;
+      toast("프로필 사진을 지웠어요");
+    });
+    if (close) close.addEventListener("click", closeAvatarSheet);
+  })();
+  window.kdProfile = { get: profGet, inner: profInner, html: profHtml, refresh: profRefresh, save: profSave, clear: profClear, open: openAvatarSheet };
+
   // 글의 핀 목록 — 예전 글(핀 없음)은 빈 배열이라 예전 화면 그대로 동작합니다.
   function galPins(p) {
     var raw = p && p.pins;
@@ -20830,8 +21026,21 @@ window.openLegalModal = function(kind) {
       })
       .then(function (r2) {
         if (!r2.ok) throw new Error("post");
+        // 프사가 있으면 글과 함께 저장 — 상세를 열 때 작성자 아바타로 씁니다.
+        if (p.av) sbSaveAvatar(p.id, p.av).catch(function () {});
         return p;
       });
+  }
+  // 프사 한 건 저장(글당 한 행). 상세 화면에서만 불러 피드 용량을 늘리지 않습니다.
+  function sbSaveAvatar(id, av) {
+    if (!id || !av) return Promise.resolve();
+    var row = {
+      event_type: "gallery_avatar",
+      session_id: id,
+      page_path: "/gallery",
+      meta: { av: String(av).slice(0, 60000) }
+    };
+    return fetch(SB_EV, { method: "POST", headers: Object.assign({ "Content-Type": "application/json", Prefer: "return=minimal" }, SB_H), body: JSON.stringify(row) });
   }
 
   // 카테고리 아이콘(사진 자리 대체용) — CAT_SVG 전역 정의를 그대로 씁니다.
@@ -20934,6 +21143,104 @@ window.openLegalModal = function(kind) {
     return user.slice().sort(cmp).concat(seed.slice().sort(cmp));
   }
 
+  /* ── 키덜트존 검색 (2026-12-10 사용자 지시) ─────────────────────────
+     상단 검색창 한 줄에서 본문·제품명(태그)·닉네임·카테고리로 피드를 즉시 좁힙니다.
+     입력 중에는 그리드만 다시 그려 포커스·커서가 풀리지 않게 합니다. */
+  function galMatches(p, q) {
+    if (!q) return true;
+    var raw = String(q).toLowerCase();
+    var nq = raw.replace(/\s+/g, "");
+    if (!nq) return true;
+    var hay = [p && p.comment, p && p.nick];
+    (p && Array.isArray(p.tags) ? p.tags : []).forEach(function (t) { if (t) hay.push(t.title || t.text || ""); });
+    (p && Array.isArray(p.pins) ? p.pins : []).forEach(function (t) { if (t) hay.push(t.title || t.text || ""); });
+    try { galCats(p).forEach(function (c) { hay.push(GAL_CAT_LABEL[c] || ""); }); } catch (e) {}
+    var s = hay.join(" ").toLowerCase();
+    return s.indexOf(raw) >= 0 || s.replace(/\s+/g, "").indexOf(nq) >= 0;
+  }
+  // 이 기기에서 좋아요를 눌러 둔 글 — 상세 하트·‘♡ 좋아요’ 필터가 같은 기준을 씁니다.
+  function galLiked(p) {
+    if (!p) return false;
+    if (p.liked) return true;
+    try { return localStorage.getItem("kd_gal_liked_" + p.id) === "1"; } catch (e) { return false; }
+  }
+  function galFeedList() {
+    var q = KDG.q || "";
+    // 카테고리는 한 글에 여러 개 붙을 수 있습니다. 고른 카테고리를 하나라도 가진 글을 보여 줍니다.
+    var list = (KDG.posts || []).filter(function (p) {
+      if (!(KDG.cat === "all" || galCats(p).indexOf(KDG.cat) >= 0)) return false;
+      return galMatches(p, q);
+    });
+    if (KDG.mineOnly) {
+      var myNick = kdGalUserNick();
+      list = list.filter(function (p) { return p.local || (myNick && p.nick === myNick); });
+    }
+    if (KDG.likeOnly) list = list.filter(galLiked);
+    // 유저 글 우선 + 정렬(추천=가중 랜덤은 화면 안에서 순서 고정).
+    // 검색 중에는 결과마다 순서가 튀지 않도록 최신·인기 기준으로 고정합니다.
+    if (q) {
+      var cmp = (KDG.sort === "hot")
+        ? function (a, b) { return (Number(b.likes) || 0) - (Number(a.likes) || 0) || (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0); }
+        : function (a, b) { return (Date.parse(b.created_at) || 0) - (Date.parse(a.created_at) || 0); };
+      return list.slice().sort(cmp);
+    }
+    return galSortedFeed(list);
+  }
+  function galEmptyHtml() {
+    if (KDG.loading && !(KDG.posts || []).length) return '<div class="kdgal-empty">자랑 글을 불러오고 있어요</div>';
+    if (KDG.err) return '<div class="kdgal-empty">' + esc(KDG.err) + "</div>";
+    if (KDG.q) return '<div class="kdgal-empty">‘' + esc(KDG.q) + '’에 맞는 장식장이 없어요.<br>다른 낱말로 찾아보세요.</div>';
+    if (KDG.mineOnly) return '<div class="kdgal-empty">아직 내가 올린 장식장이 없어요.<br>‘＋ 자랑하기’로 첫 장식장을 올려 보세요.</div>';
+    if (KDG.likeOnly) return '<div class="kdgal-empty">좋아요한 장식장이 아직 없어요.<br>마음에 드는 장식장에 ♡를 놀러 보세요.</div>';
+    return '<div class="kdgal-empty">아직 이 카테고리 자랑이 없어요.<br>첫 장식장을 올려 주세요.</div>';
+  }
+  function galGridHtml(list) {
+    if ((KDG.loading && !(KDG.posts || []).length) || KDG.err || !list.length) return galEmptyHtml();
+    // 7칸마다 1칸씩 AD를 끼웁니다(홀수·짝수 열이 섞이지 않게 7의 배수 지점).
+    var ads = [];
+    try {
+      var galCat = KDG.cat && KDG.cat !== "all" ? KDG.cat : "";
+      var live = (window.__kdFiltered && window.__kdFiltered.length) ? window.__kdFiltered : [];
+      var seeds = (typeof ITEMS !== "undefined" && Array.isArray(ITEMS)) ? ITEMS : [];
+      var pool = live.length ? live.concat(seeds) : seeds;
+      ads = adCardsFor(list, Math.max(1, Math.floor(list.length / 7)), pool, { cat: galCat, sub: "전체", sub3: "전체" }) || [];
+    } catch (eAd) { ads = []; }
+    var parts = [];
+    var adIdx = 0;
+    list.forEach(function (p, i) {
+      parts.push(cardHtml(p, i));
+      if ((i + 1) % 7 === 0 && adIdx < ads.length) {
+        var adHtml = galAdHtml(ads[adIdx]);
+        if (adHtml) { parts.push(adHtml); adIdx += 1; }
+      }
+    });
+    return parts.join("");
+  }
+  // 검색어 입력 → 그리드·개수만 다시 그림(입력 포커스 유지)
+  function galRefreshGrid() {
+    var gridEl = $("kdGalGrid");
+    if (!gridEl) return;
+    var list = galFeedList();
+    gridEl.innerHTML = galGridHtml(list);
+    var cnt = $("kdGalCount");
+    if (cnt) cnt.textContent = String(list.length);
+  }
+  function bindGalSearch() {
+    var qi = $("kdGalQ");
+    if (!qi) return;
+    var tm = null;
+    qi.addEventListener("input", function () {
+      KDG.q = String(qi.value || "").trim();
+      var box = qi.parentElement;
+      if (box) box.classList.toggle("hasq", !!qi.value);
+      if (tm) clearTimeout(tm);
+      tm = setTimeout(galRefreshGrid, 110);
+    });
+    qi.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); qi.blur(); }
+    });
+  }
+
   function renderFeed() {
     var body = $("kdGalBody");
     if (!body) return;
@@ -20946,55 +21253,22 @@ window.openLegalModal = function(kind) {
     var chipHtml = chips.map(function (c) {
       return '<button type="button" data-gcat="' + c[0] + '"' + (KDG.cat === c[0] ? ' class="on"' : "") + ">" + c[1] + "</button>";
     }).join("");
-    // 카테고리는 한 글에 여러 개 붙을 수 있습니다. 고른 카테고리를 하나라도 가진 글을 보여 줍니다.
-    var list = (KDG.posts || []).filter(function (p) {
-      return KDG.cat === "all" || galCats(p).indexOf(KDG.cat) >= 0;
-    });
-    // 유저 글 우선 + 정렬(추천=가중 랜덤은 화면 안에서 순서 고정).
-    list = galSortedFeed(list);
-    var grid;
-    if (KDG.loading && !KDG.posts.length) {
-      grid = '<div class="kdgal-empty">자랑 글을 불러오고 있어요</div>';
-    } else if (KDG.err) {
-      grid = '<div class="kdgal-empty">' + esc(KDG.err) + "</div>";
-    } else if (!list.length) {
-      grid = '<div class="kdgal-empty">아직 이 카테고리 자랑이 없어요.<br>첫 장식장을 올려 주세요.</div>';
-    } else {
-      // 7칸마다 1칸씩 AD를 끼웁니다(홀수·짝수 열이 섞이지 않게 7의 배수 지점).
-      var ads = [];
-      try {
-        var galCat = KDG.cat && KDG.cat !== "all" ? KDG.cat : "";
-        var live = (window.__kdFiltered && window.__kdFiltered.length) ? window.__kdFiltered : [];
-        var seeds = (typeof ITEMS !== "undefined" && Array.isArray(ITEMS)) ? ITEMS : [];
-        var pool = live.length ? live.concat(seeds) : seeds;
-        ads = adCardsFor(list, Math.max(1, Math.floor(list.length / 7)), pool, { cat: galCat, sub: "전체", sub3: "전체" }) || [];
-      } catch (eAd) { ads = []; }
-      var parts = [];
-      var adIdx = 0;
-      list.forEach(function (p, i) {
-        parts.push(cardHtml(p, i));
-        if ((i + 1) % 7 === 0 && adIdx < ads.length) {
-          var adHtml = galAdHtml(ads[adIdx]);
-          if (adHtml) { parts.push(adHtml); adIdx += 1; }
-        }
-      });
-      grid = parts.join("");
-    }
-    var nick = kdGalUserNick();
-    var av = nick ? nick.slice(0, 1) : "나";
+    var list = galFeedList();
+    var grid = galGridHtml(list);
     var sorts = [["rec", "추천"], ["new", "최신"], ["hot", "인기"]];
     var segHtml = sorts.map(function (s) {
       return '<button type="button" data-gsort="' + s[0] + '"' + ((KDG.sort || "rec") === s[0] ? ' class="on"' : "") + ' role="tab">' + s[1] + "</button>";
     }).join("");
     body.innerHTML =
-      '<div class="kdgal-wb">' +
-      '<span class="kdgal-wb-av" aria-hidden="true">' + esc(av) + "</span>" +
-      '<button class="kdgal-wb-btn" type="button" id="kdGalWriteBar"><span>오늘 지른 거 자랑하기</span></button>' +
-      '<button class="kdgal-wb-cam" type="button" id="kdGalCam" aria-label="사진 올리기">' + KG_CAM_SVG + "</button>" +
-      "</div>" +
+      '<div class="kdgal-srch">' +
+      '<button class="kdgal-myav" type="button" id="kdGalMyAv" aria-label="프로필 사진 바꾸기">' + profHtml(36) + "</button>" +
+      '<div class="kdgal-q' + (KDG.q ? " hasq" : "") + '">' + KG_SEARCH_SVG +
+      '<input id="kdGalQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" aria-label="키덜트존 검색" placeholder="장식장 · 제품 · 닉네임 검색" value="' + esc(KDG.q) + '">' +
+      '<button class="qx" type="button" id="kdGalQx" aria-label="검색어 지우기">✕</button>' +
+      "</div></div>" +
       '<div class="kdgal-chips" id="kdGalChips">' + chipHtml + "</div>" +
       '<div class="kdgal-sort">' +
-      '<span class="s-n"><b>' + list.length + "</b>개의 장식장</span>" +
+      '<span class="s-n"><b id="kdGalCount">' + list.length + "</b>개의 장식장</span>" +
       '<div class="s-seg" role="tablist" aria-label="정렬">' + segHtml + "</div>" +
       '<button class="s-rf" type="button" id="kdGalRefresh" aria-label="새로고침">' + KG_REFRESH_SVG + "</button>" +
       "</div>" +
@@ -21002,6 +21276,10 @@ window.openLegalModal = function(kind) {
     body.scrollTop = 0;
     var wrap = $("kdGal");
     if (wrap) wrap.scrollTop = 0;
+    bindGalSearch();
+    var mineBtn = $("kdGalMine"), likeBtn = $("kdGalLikeOnly");
+    if (mineBtn) mineBtn.classList.toggle("on", !!KDG.mineOnly);
+    if (likeBtn) likeBtn.classList.toggle("on", !!KDG.likeOnly);
   }
 
   function setHeader(title, back, write) {
@@ -21011,6 +21289,12 @@ window.openLegalModal = function(kind) {
     if (b) b.hidden = !back;
     var w = $("kdGalWriteBtn");
     if (w) w.hidden = !write;
+    // '내 글 · ♡ 좋아요' 미니 필터는 피드(제목 줄)에서만 보입니다.
+    var tools = $("kdGalHeadTools");
+    if (tools) tools.hidden = !!back;
+    // 브랜드 점은 '키덜트존' 워드마크에만 붙입니다(자랑하기·상세 설명 제목에는 없음).
+    var dot = document.querySelector(".kdgal-hdot");
+    if (dot) dot.hidden = title !== "키덜트존";
   }
 
   /* ────────────────────────── 상세 ────────────────────────── */
@@ -21100,6 +21384,7 @@ window.openLegalModal = function(kind) {
     if (!p) return;
     KDG.cur = p;
     KDG.view = "detail";
+    try { if (!p.liked && galLiked(p)) p.liked = true; } catch (eL) {}
     setHeader("키덜트존", true, false);
     // 상세(B안) — 하단 탭을 숨기고 상세 전용 CTA 바를 씁니다.
     try { document.documentElement.classList.add("gal-detail"); } catch (e) {}
@@ -21109,15 +21394,16 @@ window.openLegalModal = function(kind) {
     var tagList = galTagListOf(p);
     var catTexts = galCatTexts(p);
     body.innerHTML =
-      // 작성자 줄을 사진 위로 올려, 사진 → 제품 스트립이 바로 이어지게 했습니다(시안 B).
-      '<div class="kgd-head"><span class="kgd-avatar">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
+      // 사진 → 본문 → '사진 속 제품' 스트립 → 카테고리·하트·공유 → 다른 장식장
+      // (2026-12-10 사용자 지정 순서. 작성자 줄은 사진 위 그대로 둡니다.)
+      '<div class="kgd-head"><span class="kgd-avatar kd-av" data-avpid="' + esc(p.id) + '">' + galAvInner(p) + "</span>" +
       '<span class="kgd-nick">' + esc(p.nick) + "</span>" +
       '<span class="kgd-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
       '<div class="kgd-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' + pinDotsHtml(p, "contain") +
       '<span class="kgd-img-fb" aria-hidden="true">' + kdCatSvg((galCats(p) || [])[0]) + "</span></div>" +
-      galStripHtml(tagList) +
       '<p class="kgd-comment">' + esc(p.comment) + "</p>" +
       (p.credit ? '<p class="kgd-credit">사진: ' + esc(p.credit) + "</p>" : "") +
+      galStripHtml(tagList) +
       // 본문 아래 한 줄: 카테고리 칩(좌) + ♡ N · 공유(우). 흰 박스 두 개는 없앴습니다(2026-12-09 B안).
       '<div class="kgd-meta">' +
       (catTexts.length ? '<div class="kgd-cats">' + catTexts.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" : "<span></span>") +
@@ -21129,6 +21415,34 @@ window.openLegalModal = function(kind) {
     var wrap = $("kdGal");
     if (wrap) wrap.scrollTop = 0;
     renderCta(tagList);
+    galLoadAvatar(p);
+  }
+
+  /* ── 상세 작성자 프사 ─────────────────────────────────────────
+     내 글(같은 닉네임)은 이 기기의 프사를 바로 쓰고, 남의 글은 그 글이 올라올 때
+     저장한 gallery_avatar 행을 상세를 열 때 한 번만 불러옵니다(피드 용량을 늘리지 않기 위해). */
+  function galAvSrc(p) {
+    if (!p) return "";
+    try { if (p.nick && p.nick === kdGalUserNick()) { var mine = profGet(); if (mine) return mine; } } catch (e) {}
+    return KDG.avCache[p.id] || "";
+  }
+  function galAvInner(p) {
+    var src = galAvSrc(p);
+    return src ? '<img src="' + esc(src) + '" alt="">' : KD_SIL_SVG;
+  }
+  function galLoadAvatar(p) {
+    if (!p || !p.id || galAvSrc(p) || KDG.avDone[p.id]) return;
+    KDG.avDone[p.id] = 1;
+    fetch(SB_EV + "?event_type=eq.gallery_avatar&session_id=eq." + encodeURIComponent(p.id) + "&select=meta&limit=1", { headers: SB_H })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var av = rows && rows[0] && rows[0].meta && rows[0].meta.av;
+        if (!av || !/^data:image\//.test(String(av))) return;
+        KDG.avCache[p.id] = String(av);
+        var host = document.querySelector('.kgd-avatar[data-avpid="' + p.id + '"]');
+        if (host) host.innerHTML = '<img src="' + esc(String(av)) + '" alt="">';
+      })
+      .catch(function () {});
   }
 
   // 상세 하단 '다른 장식장' — 같은 카테고리 글을 먼저 보여 줘, 사진이 끝난 뒤 빈 화면으로 끝나지 않게 합니다.
@@ -21495,7 +21809,7 @@ window.openLegalModal = function(kind) {
     var nick = kdGalUserNick();
     if (user && nick) {
       return '<div class="kgw-lab"><b>작성자</b><span>계정 닉네임</span></div>' +
-        '<div class="kgw-author"><b>' + esc(nick) + '</b><button type="button" id="kgwNickEdit">변경</button></div>';
+        '<div class="kgw-author"><span class="kd-av" style="width:30px;height:30px">' + profInner() + '</span><b>' + esc(nick) + '</b><button type="button" id="kgwNickEdit">변경</button></div>';
     }
     if (user) {
       return '<div class="kgw-lab"><b>닉네임</b><span>한 번만 정하면 계정에 저장돼요</span></div>' +
@@ -21829,6 +22143,7 @@ window.openLegalModal = function(kind) {
       photoW: KDG.photoW,
       photoH: KDG.photoH,
       photo: KDG.photo,
+      av: profGet(),
       likes: 0,
       seed: false,
       created_at: new Date().toISOString()
@@ -21978,8 +22293,30 @@ window.openLegalModal = function(kind) {
     if (wcat) { toggleWriteCat(wcat.getAttribute("data-wcat")); return; }
     var chip = t.closest("[data-gcat]");
     if (chip) { KDG.cat = chip.getAttribute("data-gcat"); renderFeed(); return; }
-    // 인라인 작성바·카메라 → 기존 자랑하기 글쓰기 화면(모달) 바로 열기
-    if (t.closest("#kdGalWriteBar") || t.closest("#kdGalCam")) { renderWrite(); return; }
+    // 상단 미니 필터 — 내 글 / 좋아요
+    if (t.closest("#kdGalMine")) {
+      if (!KDG.mineOnly && !kdGalUserNick()) { toast("닉네임을 정하면 내 글만 모아 볼 수 있어요"); return; }
+      KDG.mineOnly = !KDG.mineOnly;
+      renderFeed();
+      return;
+    }
+    if (t.closest("#kdGalLikeOnly")) {
+      KDG.likeOnly = !KDG.likeOnly;
+      renderFeed();
+      return;
+    }
+    // 상단 검색창 아바타 → 프사 설정 시트 (2026-12-10: 로그인 흐름이 아니라 여기·내 정보에서만)
+    if (t.closest("#kdGalMyAv")) { openAvatarSheet(); return; }
+    // 검색어 지우기 — 그리드만 다시 그림
+    if (t.closest("#kdGalQx")) {
+      var qEl2 = $("kdGalQ");
+      if (qEl2) { qEl2.value = ""; qEl2.focus(); }
+      KDG.q = "";
+      var qBox2 = qEl2 && qEl2.parentElement;
+      if (qBox2) qBox2.classList.remove("hasq");
+      galRefreshGrid();
+      return;
+    }
     // 정렬: 추천(가중 랜덤) · 최신 · 인기
     var gs = t.closest("[data-gsort]");
     if (gs) {
@@ -22805,43 +23142,76 @@ window.openLegalModal = function(kind) {
      - 상세: 사진 바로 아래 '사진 속 제품 N' 가로 스트립
      라이트·다크·여성(핑크) 모드는 테마 변수(--kd-bg·--surface-2·--text·--accent)로 따라갑니다.
      ========================================================================== */
-  .kdgal-body { padding: 0 14px 96px; }
+  /* 다른 탭(.wrap 16px)과 같은 좌우 여백 — 2026-12-10 사용자 지적(IMG_5309) */
+  .kdgal-body { padding: 0 16px 96px; }
   html.gal-detail .kdgal-body { padding-bottom: 10px; }
   .kdgal-head { padding-bottom: 8px; }
 
-  /* ── 페이스북형 인라인 작성바 ── */
-  .kdgal-wb { display: flex; align-items: center; gap: 8px; margin: 11px 0 9px; }
-  .kdgal-wb-av {
-    flex: 0 0 auto; width: 36px; height: 36px; border-radius: 999px;
+  /* ── 상단 검색창: [프사] + 장식장 · 제품 · 닉네임 검색 (2026-12-10) ── */
+  .kdgal-srch { display: flex; align-items: center; gap: 8px; margin: 11px 0 10px; }
+  .kdgal-myav {
+    flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px;
+    background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease;
+  }
+  .kdgal-myav:active { transform: scale(.95); }
+  .kdgal-myav .kd-av { width: 100%; height: 100%; }
+  .kdgal-q { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+  .kdgal-q > .q-ic {
+    position: absolute; left: 13px; width: 16px; height: 16px;
+    color: var(--muted); pointer-events: none; display: block;
+  }
+  .kdgal-q input {
+    width: 100%; box-sizing: border-box; height: 40px; padding: 0 36px 0 36px;
+    border: 0; border-radius: 999px; background: var(--surface-2, #f2f4f6); color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.02em;
+    -webkit-appearance: none; appearance: none; outline: none;
+  }
+  .kdgal-q input::placeholder { color: var(--muted); font-weight: 600; opacity: .9; }
+  .kdgal-q input::-webkit-search-cancel-button,
+  .kdgal-q input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+  .kdgal-q .qx {
+    position: absolute; right: 6px; width: 28px; height: 28px; padding: 0;
+    border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 13px; line-height: 1; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+  }
+  .kdgal-q.hasq .qx { display: inline-flex; }
+  .kdgal-q .qx:active { background: rgba(17, 19, 24, .06); }
+
+  /* ── 프로필 사진(프사): 미설정 = 사람 실루엣, 설정 = 원형 크롭 ── */
+  .kd-av {
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 800; letter-spacing: -.02em; color: #fff;
-    background: linear-gradient(145deg, #ffc4d6, #ff8fab);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), 0 1px 3px rgba(224, 86, 138, .18);
+    border-radius: 999px; overflow: hidden; background: var(--surface-2, #eef0f3);
+    color: #b7bdc6; flex: 0 0 auto; vertical-align: middle;
   }
-  .kdgal-wb-btn {
-    flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 15px;
-    display: flex; align-items: center; border: 0; border-radius: 999px;
-    background: var(--surface-2, #f2f4f6); color: var(--muted);
-    font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.025em;
-    text-align: left; cursor: pointer; transition: transform .12s ease;
+  .kd-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kd-av svg { width: 74%; height: 74%; display: block; }
+  :root[data-theme="dark"] .kd-av { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .46); }
+
+  /* 프사 설정 시트 */
+  .kdav-body { padding: 4px 0 8px; text-align: center; }
+  .kdav-prev { display: flex; justify-content: center; margin: 10px 0 2px; }
+  .kdav-prev .kd-av { width: 96px; height: 96px; }
+  .kdav-hint { margin: 12px 0 0; font-size: 11.5px; font-weight: 600; line-height: 1.6; color: var(--muted); letter-spacing: -.02em; }
+  .kdav-btns { display: flex; gap: 8px; margin-top: 18px; }
+  .kdav-btns button {
+    flex: 1 1 0; height: 46px; border-radius: 12px; font-family: inherit;
+    font-size: 13.5px; font-weight: 800; letter-spacing: -.025em; cursor: pointer;
   }
-  .kdgal-wb-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kdgal-wb-cam {
-    flex: 0 0 auto; width: 38px; height: 38px; border: 0; border-radius: 999px;
-    background: transparent; color: var(--muted); cursor: pointer;
-    display: inline-flex; align-items: center; justify-content: center; transition: transform .12s ease;
-  }
-  .kdgal-wb-cam svg { width: 23px; height: 23px; }
-  :root[data-mode="female"] .kdgal-wb-cam { color: var(--accent, #e0568a); }
-  .kdgal-wb-btn:active, .kdgal-wb-cam:active { transform: scale(.97); }
+  .kdav-pick { border: 0; background: var(--cta, #2f6bff); color: var(--cta-text, #fff); }
+  .kdav-del { border: 1px solid var(--line, #eef0f3); background: var(--surface, #fff); color: var(--muted); }
+  .kdav-del[disabled] { opacity: .45; }
 
   /* ── 카테고리 칩: 3줄 → 한 줄 가로 스크롤 ── */
   .kdgal-chips {
     display: flex; flex-wrap: nowrap; gap: 6px;
     overflow-x: auto; overflow-y: hidden;
-    margin: 0 -14px; padding: 0 14px 10px;
+    margin: 0 -16px; padding: 0 16px 10px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch;
     scroll-snap-type: x proximity;
+    /* 스냅이 첫 칩을 패딩 밖(0px)으로 당겨 붙이지 않도록 스크롤 패딩을 같이 둡니다. */
+    scroll-padding-left: 16px; scroll-padding-right: 16px;
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), rgba(0, 0, 0, 0));
     mask-image: linear-gradient(90deg, #000 calc(100% - 26px), rgba(0, 0, 0, 0));
   }
@@ -22920,17 +23290,19 @@ window.openLegalModal = function(kind) {
   .kg-ad .kg-foot { margin-top: 3px; }
   .kg-ad .kg-price em { color: #f04452; }
 
-  /* ── 우하단 ＋ FAB ── */
+  /* ── 우하단 '＋ 자랑하기' 알약 FAB (오늘의집 스타일) ── */
   .kdgal-fab {
-    position: fixed; right: 15px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 67;
-    display: none; align-items: center; justify-content: center;
-    width: 52px; height: 52px; border: 0; border-radius: 999px;
+    position: fixed; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 67;
+    display: none; align-items: center; gap: 5px;
+    height: 46px; padding: 0 17px 0 12px; border: 0; border-radius: 999px;
     background: var(--text, #191f28); color: var(--kd-bg, #fff); cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.03em;
     box-shadow: 0 8px 20px rgba(17, 19, 24, .26), 0 0 0 3px var(--kd-bg, #fff);
     transition: transform .14s ease;
   }
-  .kdgal-fab svg { width: 24px; height: 24px; }
-  .kdgal-fab:active { transform: scale(.94); }
+  .kdgal-fab svg { width: 18px; height: 18px; display: block; }
+  .kdgal-fab span { display: block; line-height: 1; }
+  .kdgal-fab:active { transform: scale(.95); }
   html.gal-mode .kdgal-fab { display: flex; }
   html.gal-detail .kdgal-fab, html.gal-write .kdgal-fab { display: none; }
   :root[data-mode="female"] .kdgal-fab { background: var(--accent, #d94b80); color: #fff; }
