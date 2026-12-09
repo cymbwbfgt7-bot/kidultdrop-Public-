@@ -20562,11 +20562,13 @@ window.openLegalModal = function(kind) {
     } catch (e) {}
     return false;
   }
-  // 리뷰 가산점: 1건 4점 · 10건 15점 · 100건 28점 · 1,000건 42점(50건 이상 +8) — 0건은 -70.
+  // 리뷰 가산점: 10건 15점 · 100건 28점 · 1,000건 42점(50건 이상 +8).
+  // 10건 미만은 사실상 리뷰가 없는 신상품·영세 매물로 보고 뒤로 보내며, 리뷰 0건은 -70.
   function kdReviewBoost(it) {
     var n = kdReviewCount(it);
     if (n < 0) return 0;
     if (n === 0) return -70;
+    if (n < 10) return -6;
     return Math.min(Math.log10(n + 1) * 14, 42) + (n >= 50 ? 8 : 0);
   }
   // 데스크매트·장패드는 물량이 많아 카테고리 핫딜 1위를 차지하기 쉬워 후순위로 내립니다(2026-12-09 지시).
