@@ -116,27 +116,109 @@ async function fetchOnce(url, budgetMs) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ── 상품번호(모델번호) → 에누리 카탈로그 ID 해석 ──────────────────────
+// /api/detail 의 sku 는 원래 에누리 내부 카탈로그 ID(8~11자리)입니다. 그런데 사용자·검색
+// 딥링크에서는 레고 세트번호 같은 상품 모델번호(75447·76345 등 5~7자리)가 그대로 들어옵니다.
+// 그 값으로 catalog/{번호} 를 부르면 에누리에 그런 카탈로그가 없어 404 → 몰 목록이 통째로
+// 비었습니다(2026-12-09 제보: sku=75447·76345 가 upstream_unavailable).
+// 404 일 때만 에누리 검색으로 같은 번호의 상품을 찾아 그 카탈로그 ID 로 다시 조회합니다.
+const SEARCH_CATALOG_URL = (num) => `https://price.enuri.com/search?keyword=${encodeURIComponent(num)}`;
+// 모델번호로 볼 수 있는 길이. 에누리 카탈로그 ID 는 8자리 이상이라 겹치지 않습니다.
+const MODEL_NUMBER_MAX_LEN = 7;
+
+// 에누리 검색 HTML 의 schema.org ItemList(ld+json)에서 [{sku, name}] 만 뽑습니다.
+function searchSkus(html) {
+  const body = firstLdJsonBody(html);
+  if (!body) return [];
+  let parsed;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return [];
+  }
+  const els = Array.isArray(parsed && parsed.itemListElement) ? parsed.itemListElement : [];
+  const out = [];
+  for (const entry of els) {
+    const it = (entry && entry.item) || {};
+    const id = String(it.sku || "").replace(/[^0-9]/g, "");
+    if (!id) continue;
+    out.push({ sku: id, name: String(it.name || "") });
+  }
+  return out;
+}
+
+// 검색 결과에서 요청한 번호의 상품을 고릅니다.
+// ① 번호가 앞뒤로 다른 숫자·영문에 붙지 않은(=독립된) 상품만 후보로 둡니다.
+//    'DCWA75447I2'·'16075447'·'754474' 같은 코드 일부는 여기서 걸러집니다.
+// ② 그중 "(75447)" 처럼 번호가 괄호로 정식 표기된 상품(에누리 카탈로그 대표 상품)을 먼저,
+//    다음은 제목에 브랜드(레고 등)가 붙은 상품, 나머지는 에누리 관련도 순으로 씁니다.
+const BRAND_HINT_RE = /레고|lego|반다이|bandai|타카라토미|굿스마일|코토부키야|메가하우스/i;
+function pickModelSku(num, cands) {
+  if (!cands.length) return "";
+  const token = new RegExp("(^|[^0-9A-Za-z])" + num + "([^0-9A-Za-z]|$)");
+  const parens = new RegExp("[(\\[]\\s*" + num + "\\s*[)\\]]");
+  const strict = cands.filter((c) => token.test(c.name));
+  if (!strict.length) return "";
+  const exact = strict.filter((c) => parens.test(c.name));
+  if (exact.length) return exact[0].sku;
+  const branded = strict.filter((c) => BRAND_HINT_RE.test(c.name));
+  if (branded.length) return branded[0].sku;
+  return strict[0].sku;
+}
+
+async function resolveCatalogSku(num, attempts, left) {
+  const url = SEARCH_CATALOG_URL(num);
+  const r = await fetchOnce(url, Math.min(left(), 5000));
+  attempts.push({
+    stage: "model-search",
+    url: `https://price.enuri.com/search?keyword=${num}`,
+    try: 1,
+    status: r.status,
+    error: r.error || ""
+  });
+  if (!r.ok || !r.html) return "";
+  const cands = searchSkus(r.html);
+  const hit = pickModelSku(num, cands);
+  attempts[attempts.length - 1].candidates = cands.length;
+  if (hit) attempts[attempts.length - 1].resolved = hit;
+  return hit;
+}
+
 // 카탈로그 HTML 을 가져옵니다. 실패하면 300ms 뒤 한 번 더, 그래도 안 되면 보조 도메인으로.
+// 404(카탈로그 없음)면 상품 모델번호로 보고 search→ID 해석을 한 번 거친 뒤 그 ID 로 다시 부릅니다.
 // attempts 는 ?debug=1 일 때만 응답에 실어 원인 파악에 씁니다.
-async function fetchCatalog(sku, attempts) {
+async function fetchCatalog(sku, attempts, meta) {
   const startedAt = Date.now();
   const left = () => TOTAL_BUDGET_MS - (Date.now() - startedAt);
 
-  for (const url of catalogUrls(sku)) {
-    for (let tryNo = 1; tryNo <= 2; tryNo++) {
-      if (left() < 1200) return "";
-      const r = await fetchOnce(url, left());
-      attempts.push({ url, try: tryNo, status: r.status, ms: Date.now() - startedAt, error: r.error || "" });
-      if (r.ok && r.html) return r.html;
-      // 404 는 이 SKU 에 카탈로그 페이지가 없다는 뜻이라 같은 주소를 반복하지 않습니다.
-      if (r.status === 404) break;
-      if (tryNo === 1) {
-        if (left() < RETRY_DELAY_MS + 1500) break;
-        await sleep(RETRY_DELAY_MS);
+  const tryId = async (id) => {
+    for (const url of catalogUrls(id)) {
+      for (let tryNo = 1; tryNo <= 2; tryNo++) {
+        if (left() < 1200) return "";
+        const r = await fetchOnce(url, left());
+        attempts.push({ url, try: tryNo, status: r.status, ms: Date.now() - startedAt, error: r.error || "" });
+        if (r.ok && r.html) return r.html;
+        // 404 는 이 SKU 에 카탈로그 페이지가 없다는 뜻이라 같은 주소를 반복하지 않습니다.
+        if (r.status === 404) break;
+        if (tryNo === 1) {
+          if (left() < RETRY_DELAY_MS + 1500) break;
+          await sleep(RETRY_DELAY_MS);
+        }
       }
     }
-  }
-  return "";
+    return "";
+  };
+
+  const direct = await tryId(sku);
+  if (direct) return direct;
+
+  // 404 로 끝났고 상품 모델번호 길이라면, 에누리 검색으로 카탈로그 ID 를 찾아 한 번 더 조회합니다.
+  const sawCatalog404 = attempts.some((a) => !a.stage && a.status === 404);
+  if (!sawCatalog404 || String(sku).length > MODEL_NUMBER_MAX_LEN || left() < 3000) return "";
+  const resolved = await resolveCatalogSku(sku, attempts, left);
+  if (!resolved || resolved === sku) return "";
+  if (meta) meta.catalogSku = resolved;
+  return await tryId(resolved);
 }
 
 // 에누리 bridgePageLink 는 쇼핑몰 이동 페이지(HTML)를 돌려주고, 실제 목적지는
@@ -325,9 +407,11 @@ export default async function handler(req, res) {
       return sendDetail(res, out, "HIT");
     }
 
-    // 2) 업스트림 조회(5.5초 + 1회 재시도 + 보조 도메인)
-    const html = await fetchCatalog(sku, attempts);
+    // 2) 업스트림 조회(5.5초 + 1회 재시도 + 보조 도메인, 404면 상품번호→카탈로그 ID 해석 후 재조회)
+    const meta = {};
+    const html = await fetchCatalog(sku, attempts, meta);
     if (html) {
+      const catalogSku = meta.catalogSku || sku;
       const description = descriptionOf(html);
       const sortedAll = parseOffers(html);
       const malls = await buildMalls(sortedAll);
@@ -337,8 +421,10 @@ export default async function handler(req, res) {
         description,
         malls,
         offerCount: sortedAll.length,
-        sourceUrl: `https://price.enuri.com/catalog/${sku}`
+        sourceUrl: `https://price.enuri.com/catalog/${catalogSku}`
       };
+      // 요청이 상품번호(레고 세트번호 등)였고 카탈로그 ID 로 해석해서 받은 경우에만 표기합니다.
+      if (catalogSku !== sku) payload.catalogSku = catalogSku;
       if (malls.length) await detailCacheWrite(sku, payload, waitUntil);
       const out = { ...payload, cached: false };
       if (debug) out.attempts = attempts;
