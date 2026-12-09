@@ -147,41 +147,63 @@ function searchSkus(html) {
   return out;
 }
 
-// 검색 결과에서 요청한 번호의 상품을 고릅니다.
+// 검색 결과에서 요청한 번호의 상품 후보를 순서대로 뽑습니다.
 // ① 번호가 앞뒤로 다른 숫자·영문에 붙지 않은(=독립된) 상품만 후보로 둡니다.
 //    'DCWA75447I2'·'16075447'·'754474' 같은 코드 일부는 여기서 걸러집니다.
 // ② 그중 "(75447)" 처럼 번호가 괄호로 정식 표기된 상품(에누리 카탈로그 대표 상품)을 먼저,
-//    다음은 제목에 브랜드(레고 등)가 붙은 상품, 나머지는 에누리 관련도 순으로 씁니다.
+//    다음은 제목에 브랜드(레고 등)가 붙은 상품을 봅니다. 브랜드도 괄호도 없는 행(사업자 코드가
+//    우연히 같은 숫자를 가진 옷·잡화)은 엉뚱한 상품이라 해석 대상에서 뺍니다.
+// ③ 에누리 판매처 상품번호(10자리 이상)는 /catalog 페이지가 아예 없으므로(항상 404) 먼저 시도하지 않습니다.
 const BRAND_HINT_RE = /레고|lego|반다이|bandai|타카라토미|굿스마일|코토부키야|메가하우스/i;
-function pickModelSku(num, cands) {
-  if (!cands.length) return "";
+const CATALOG_ID_MAX_LEN = 9; // 카탈로그 번호는 7~9자리, 판매처 상품번호는 11자리 관측(2026-12-09 실측)
+function rankModelSkus(num, cands, limit) {
   const token = new RegExp("(^|[^0-9A-Za-z])" + num + "([^0-9A-Za-z]|$)");
   const parens = new RegExp("[(\\[]\\s*" + num + "\\s*[)\\]]");
   const strict = cands.filter((c) => token.test(c.name));
-  if (!strict.length) return "";
-  const exact = strict.filter((c) => parens.test(c.name));
-  if (exact.length) return exact[0].sku;
-  const branded = strict.filter((c) => BRAND_HINT_RE.test(c.name));
-  if (branded.length) return branded[0].sku;
-  return strict[0].sku;
+  const tiers = [
+    strict.filter((c) => parens.test(c.name)),
+    strict.filter((c) => BRAND_HINT_RE.test(c.name))
+  ];
+  const out = [];
+  const seen = new Set();
+  for (const list of tiers) {
+    for (const c of list) {
+      if (seen.has(c.sku) || c.sku.length > CATALOG_ID_MAX_LEN) continue;
+      seen.add(c.sku);
+      out.push(c.sku);
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
 }
 
-async function resolveCatalogSku(num, attempts, left) {
+// 카탈로그 상세 페이지의 상품명(ld+json name)에 요청한 번호가 들어 있는지 확인합니다.
+// 해석이 틀렸을 때(다른 상품의 카탈로그로 연결) 엉뚱한 몰 목록을 보여 주지 않기 위한 안전장치입니다.
+function catalogNameHas(html, num) {
+  const ld = ldProduct(html);
+  const name = String((ld && ld.name) || "");
+  if (!name) return false;
+  const token = new RegExp("(^|[^0-9A-Za-z])" + num + "([^0-9A-Za-z]|$)");
+  return token.test(name);
+}
+
+async function resolveModelSkus(num, attempts, left) {
   const url = SEARCH_CATALOG_URL(num);
   const r = await fetchOnce(url, Math.min(left(), 5000));
-  attempts.push({
+  const log = {
     stage: "model-search",
     url: `https://price.enuri.com/search?keyword=${num}`,
     try: 1,
     status: r.status,
     error: r.error || ""
-  });
-  if (!r.ok || !r.html) return "";
+  };
+  attempts.push(log);
+  if (!r.ok || !r.html) return [];
   const cands = searchSkus(r.html);
-  const hit = pickModelSku(num, cands);
-  attempts[attempts.length - 1].candidates = cands.length;
-  if (hit) attempts[attempts.length - 1].resolved = hit;
-  return hit;
+  log.candidates = cands.length;
+  const list = rankModelSkus(num, cands, 3);
+  if (list.length) log.resolveTo = list[0];
+  return list;
 }
 
 // 카탈로그 HTML 을 가져옵니다. 실패하면 300ms 뒤 한 번 더, 그래도 안 되면 보조 도메인으로.
@@ -212,13 +234,23 @@ async function fetchCatalog(sku, attempts, meta) {
   const direct = await tryId(sku);
   if (direct) return direct;
 
-  // 404 로 끝났고 상품 모델번호 길이라면, 에누리 검색으로 카탈로그 ID 를 찾아 한 번 더 조회합니다.
+  // 404 로 끝났고 상품 모델번호 길이라면, 에누리 검색으로 카탈로그 번호를 찾아 다시 조회합니다.
+  // 후보는 3개까지 시도하되, 카탈로그 상품명에 그 번호가 있을 때만 채택합니다(오매칭 방지).
   const sawCatalog404 = attempts.some((a) => !a.stage && a.status === 404);
   if (!sawCatalog404 || String(sku).length > MODEL_NUMBER_MAX_LEN || left() < 3000) return "";
-  const resolved = await resolveCatalogSku(sku, attempts, left);
-  if (!resolved || resolved === sku) return "";
-  if (meta) meta.catalogSku = resolved;
-  return await tryId(resolved);
+  const candidates = await resolveModelSkus(sku, attempts, left);
+  for (const id of candidates) {
+    if (left() < 2500) break;
+    const html = await tryId(id);
+    if (!html) continue;
+    if (!catalogNameHas(html, sku)) {
+      attempts.push({ stage: "model-verify", url: `https://price.enuri.com/catalog/${id}`, try: 1, status: 200, rejected: "name_mismatch" });
+      continue;
+    }
+    if (meta) meta.catalogSku = id;
+    return html;
+  }
+  return "";
 }
 
 // 에누리 bridgePageLink 는 쇼핑몰 이동 페이지(HTML)를 돌려주고, 실제 목적지는
@@ -300,13 +332,18 @@ function firstLdJsonBody(html) {
 
 function descriptionOf(html) {
   // 1MB 문서 전문을 정규식으로 훑지 않고, ld+json 스크립트 본문만 잘라 옵니다.
+  const ld = ldProduct(html);
+  return ld && ld.description ? String(ld.description) : "";
+}
+
+// 카탈로그 페이지의 schema.org Product(ld+json)를 그대로 읽습니다(설명·상품명 검증 공용).
+function ldProduct(html) {
   const ldMatch = firstLdJsonBody(html);
-  if (!ldMatch) return "";
+  if (!ldMatch) return null;
   try {
-    const ld = JSON.parse(ldMatch);
-    return ld && ld.description ? String(ld.description) : "";
+    return JSON.parse(ldMatch);
   } catch {
-    return "";
+    return null;
   }
 }
 
