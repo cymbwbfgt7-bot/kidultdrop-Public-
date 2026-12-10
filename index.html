@@ -13241,9 +13241,15 @@ function render() {
     if (head.length) {
       const hs = new Set(head.map(x => x.id));
       filtered = head.concat(filtered.filter(x => !hs.has(x.id)));
-      // 고정된 1~6위 상품이 '판매처 없음'으로 확정됐으면 규칙으로 다시 세웁니다.
+      // 고정된 1~6위에 '검색 →' 폴백(판매처 없음·가격 갱신으로 제휴 매칭이 풀린 상품)이 남았으면
+      // 규칙으로 다시 세우고, 그 순서를 새 고정 순서로 삼습니다(다음 렌더에서 또 흔들리지 않게).
       for (let hi = 0; hi < Math.min(6, filtered.length); hi++) {
-        if (filtered[hi] && filtered[hi].noSeller) { filtered = kdShapeHomeTop(filtered, homePinOn); break; }
+        const it = filtered[hi];
+        if (it && (it.noSeller || kdSearchOnlyItem(it))) {
+          filtered = kdShapeHomeTop(filtered, homePinOn);
+          kdHomePin.ids = filtered.slice(0, 8).map(x => x.id);
+          break;
+        }
       }
     }
   }
