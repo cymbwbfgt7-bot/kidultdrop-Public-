@@ -8634,12 +8634,12 @@ function kdSearchOnlyItem(it) {
   } catch (e) { return false; }
 }
 // 상단 1~6위가 규칙을 다 지켰는지(검색 폴백 없음 + 1·2위 규칙). 홈 상단 고정을 잡아도 되는 상태인지 판단합니다.
-// 아직 판매처를 확인하지 못한 실시간 상품(판매처 조회 대기)은 고정을 막지 않습니다 — 조회 결과가
-// 도착하면 카드가 '최저가'로 바뀌고, 끝내 판매처가 없으면 noSeller 로 빠져 다시 세워집니다.
+// 판매처를 확인하지 못한 상품(카드에 '검색'으로 보이는 상태)이 남아 있으면 고정하지 않습니다 —
+// 판매처가 확인되면 kdTopHeadRefreshIfNeeded로 한 번 더 그리고, 그때 6위가 모두 실판매처면 고정합니다.
 function kdTopBandPinnable(list, isHome) {
   try {
     if (!Array.isArray(list) || list.length < 6) return false;
-    for (var i = 0; i < 6; i++) if (!list[i] || list[i].noSeller) return false;
+    for (var i = 0; i < 6; i++) if (kdSearchOnlyItem(list[i])) return false;
     if (isHome && !FEMALE_MODE) {
       if (!kdMaleHeadItem(list[0])) return false;
       if (String((list[0] && list[0].cat) || "") === String((list[1] && list[1].cat) || "")) return false;
