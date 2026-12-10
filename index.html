@@ -6303,6 +6303,22 @@ function kdTopHeadRefreshIfNeeded(it) {
     }
   } catch (e) {}
 }
+// 판매처 조회가 업스트림 일시 장애(degraded)로 빈손이면 5초 뒤 한 번만 다시 조회합니다.
+// (한 번 실패한 상품이 '검색 →'로 상단에 굳어 있던 문제 — 2026-12-10)
+var kdSellerRetried = {};
+function kdSellerDegradedRetry(it) {
+  try {
+    var id = String((it && it.id) || "");
+    if (!id || kdSellerRetried[id]) return false;
+    kdSellerRetried[id] = 1;
+    setTimeout(function () {
+      try { delete kdSellerTried[id]; } catch (eD) {}
+      kdSellerQueue.push(it);
+      kdPumpSellerQueue();
+    }, 5000);
+    return true;
+  } catch (e) { return false; }
+}
 function kdPumpSellerQueue() {
   while (kdSellerBusy < KD_SELLER_CONC && kdSellerQueue.length) {
     var it = kdSellerQueue.shift();
@@ -6324,7 +6340,11 @@ function kdPumpSellerQueue() {
           var malls = Array.isArray(d.malls) ? d.malls : [];
           var good = malls.filter(function (m) { return m && m.url && Number(m.price) > 0 && !kdIsSearchUrl(m.url); });
           // 업스트림이 잠시 실패한 응답(degraded)은 '판매처 없음'으로 단정하지 않습니다.
-          if (!good.length) { if (!d.degraded) { item.noSeller = true; kdTopHeadRefreshIfNeeded(item); } return; }
+          if (!good.length) {
+            if (!d.degraded) { item.noSeller = true; kdTopHeadRefreshIfNeeded(item); }
+            else kdSellerDegradedRetry(item);
+            return;
+          }
           item.malls = malls;
           try { syncItemNow(item); } catch (eS) {}
           try { kdPatchCardPrices([item]); } catch (eP) {}
