@@ -23252,13 +23252,33 @@ window.openLegalModal = function(kind) {
       out.push(it);
     }
     var pool = catPool();
+    // 공식 제휴 핫딜(NAVER_CONNECT_DROPS / FEM_HOT_AFFILIATE) 중 현재 카테고리에 맞는 상품도 후보에 합칩니다.
+    try {
+      var affList = (typeof FEMALE_MODE !== "undefined" && FEMALE_MODE && typeof FEM_HOT_AFFILIATE !== "undefined")
+        ? FEM_HOT_AFFILIATE
+        : (typeof NAVER_CONNECT_DROPS !== "undefined" ? NAVER_CONNECT_DROPS : []);
+      for (var ai = 0; ai < affList.length; ai++) {
+        var ad = affList[ai];
+        if (!ad || String(ad.cat || "") !== String(activeCat || "")) continue;
+        if (pool.some(function (x) { return x && x.id === ad.id; })) continue;
+        pool = pool.concat([{
+          id: ad.id, cat: ad.cat, title: ad.title, now: ad.now, orig: ad.orig || ad.now,
+          thumbUrl: ad.thumb || "", url: ad.link,
+          malls: [{ name: ad.mall || "네이버", price: ad.now, url: ad.link, delivery: "무료배송" }]
+        }]);
+      }
+    } catch (eAffPool) {}
     // 판매처·할인 기준으로 등급을 나누고, 등급이 높은 상품부터 채웁니다(2026-12-09).
-    // 3 = 네이버·쿠팡 제휴 진짜 핫딜, 2 = 다른 제휴몰 진짜 핫딜, 1 = 제휴(할인 확인 중), 0 = 비제휴(마지막)
+    // 3 = 네이버·쿠팡 제휴 진짜 핫딜, 2 = 다른 제휴몰 진짜 핫딜, 1 = 제휴(할인 확인 중), 0 = 일반 실상품, -1 = 검색창/에누리 폴백
     var tierOf = function (it) {
       var r = kdDealRank(it);
       if (r === 3) return 3;
       if (r === 2) return 2;
       try { if (kdHasAffiliateMall(it)) return 1; } catch (eT) {}
+      try {
+        var bu = String((dropBuyTarget(it) || {}).url || "");
+        if (/coupang\.com\/np\/search|enuri\.com/i.test(bu)) return -1;
+      } catch (eU) {}
       return 0;
     };
     var scored = pool.filter(function (it) { return !KD_BAD_HOT.has(String(it.id)) && !kdZeroReviewItem(it); })
@@ -23321,7 +23341,9 @@ window.openLegalModal = function(kind) {
     var buy = {};
     try { buy = dropBuyTarget(it) || {}; } catch (e) { buy = {}; }
     var mall = buy.naver ? "네이버" : (buy.mall || itemMallName(it) || "최저가");
-    var hasGo = /^https?:/i.test(String(buy.url || ""));
+    var buyUrlStr = String(buy.url || "");
+    var isSearchOrEnuri = /coupang\.com\/np\/search|enuri\.com/i.test(buyUrlStr);
+    var hasGo = /^https?:/i.test(buyUrlStr) && !isSearchOrEnuri;
     var thumb = "";
     try { thumb = makeThumb(it, true); } catch (e) { thumb = ""; }
     return (
