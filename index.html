@@ -7864,6 +7864,8 @@ function toAffiliateUrl(mallName, rawUrl) {
   if (!url || !/^https?:\/\//i.test(url)) return rawUrl || url || "";
   const host = lpHostOf(url);
   if (!host) return url;
+  // 에누리(가격비교 원본) 사이트로는 어떤 경로로도 절대 내보내지 않습니다.
+  if (lpHostMatch(host, "enuri.com") || lpHostMatch(host, "enuri.info")) return "";
   const coupang = toCoupangUrl(url);
   if (coupang !== url) return coupang;
   const aliexpress = toAliExpressUrl(url);
@@ -7889,7 +7891,9 @@ function toAffiliateUrl(mallName, rawUrl) {
 }
 
 function affiliateMallList(list) {
-  return (Array.isArray(list) ? list : []).map(m => ({ ...m, url: toAffiliateUrl(m.name, m.url) }));
+  return (Array.isArray(list) ? list : [])
+    .filter(m => m && m.url && !/enuri\.com|enuri\.info/i.test(String(m.url)))
+    .map(m => ({ ...m, url: toAffiliateUrl(m.name, m.url) }));
 }
 
 function getMallList(it) {
@@ -11847,12 +11851,16 @@ function kdAdImgErr(img) {
 }
 
 function cardBuyTarget(it) {
-  const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url && Number(m.price) > 0) : [];
+  const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url && Number(m.price) > 0 && !/enuri\.com|enuri\.info/i.test(String(m.url))) : [];
   if (malls.length) {
     const best = mallSortByTotal(malls)[0];
     return { url: toAffiliateUrl(best.name, best.url), name: best.name, delivery: best.delivery };
   }
-  return { url: toAffiliateUrl("", it.sourceUrl || it.url || "#"), name: "", delivery: "" };
+  const raw = String(it.sourceUrl || it.url || "");
+  if (raw && !/enuri\.com|enuri\.info/i.test(raw)) {
+    return { url: toAffiliateUrl("", raw), name: "", delivery: "" };
+  }
+  return { url: it.title ? ("https://www.coupang.com/np/search?q=" + encodeURIComponent(String(it.title)) + "&lptag=" + COUPANG_PARTNER_ID) : "#", name: "", delivery: "" };
 }
 
 // 카드 하단 배송 한 줄: 확인된 배송 조건만 표기하고, 모르면 아무 문구도 쓰지 않는다.
