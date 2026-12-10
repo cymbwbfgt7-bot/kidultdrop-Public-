@@ -8548,9 +8548,9 @@ function kdApplyAffiliateSlots(list) {
     if (!Array.isArray(list) || list.length < 3) return list;
     kdAffNetCache = {};   // 렌더링 때마다 판매처 정보가 늘어날 수 있어 새로 계산합니다(한 번의 렌더 안에서만 재사용).
     var slots = [
-      { net: "naver", from: 0, to: 1 },
-      { net: "coupang", from: 2, to: 3 },
-      { net: "lp", from: 4, to: 5 }
+      { net: "naver", from: 0, to: 1, fallback: ["coupang", "lp"] },
+      { net: "coupang", from: 2, to: 3, fallback: ["naver", "lp"] },
+      { net: "lp", from: 4, to: 5, fallback: ["coupang", "naver"] }
     ];
     var placed = {};
     function netAt(arr, i) { return kdAffNetwork(arr[i]); }
@@ -8563,10 +8563,13 @@ function kdApplyAffiliateSlots(list) {
       if (found) continue;
       var cand = -1;
       var scan = Math.min(list.length, 400);
-      for (var j = 0; j < scan; j++) {
-        if (!list[j] || placed[list[j].id]) continue;
-        if (netAt(list, j) !== sl.net) continue;
-        cand = j; break;
+      var tryNets = [sl.net].concat(sl.fallback || []);
+      for (var n = 0; n < tryNets.length && cand < 0; n++) {
+        for (var j = 0; j < scan; j++) {
+          if (!list[j] || placed[list[j].id]) continue;
+          if (netAt(list, j) !== tryNets[n]) continue;
+          cand = j; break;
+        }
       }
       if (cand < 0) continue;
       var item = list.splice(cand, 1)[0];
