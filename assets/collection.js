@@ -1253,7 +1253,9 @@
   }
 
   function shareCard(s) {
-    if (linkReady === false) {
+    // 링크 저장소가 없다고 확인됐거나 아직 모르면, 먼저 카드 이미지 파일로 보냅니다.
+    // (베타처럼 저장소가 없는 환경에서 업로드를 시도해 실패하는 왕복을 만들지 않음)
+    if (linkReady !== true) {
       if (!shareFile(s)) saveImage(s);
       return;
     }
