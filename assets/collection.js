@@ -1052,6 +1052,15 @@
 
   /* ── 시트: 카드 미리보기/저장/공유 ────────────────────────── */
   var cardState = { fmt: "feed", built: null, building: false };
+  var linkReady = null; // null=확인 전, true=공유 링크 가능, false=링크 저장소 없음
+
+  function checkLinkReady() {
+    if (linkReady !== null) return Promise.resolve(linkReady);
+    return jget("/api/collection").then(function (d) {
+      linkReady = !!(d && d.storage);
+      return linkReady;
+    }).catch(function () { linkReady = false; return false; });
+  }
 
   function openCardSheet(s) {
     var st = stats(s);
@@ -1067,9 +1076,12 @@
       + '<div class="kdc-preview-wrap"><canvas class="kdc-preview" id="kdCardCanvas"></canvas></div>'
       + '<div class="kdc-sheet-actions">'
       + '<button class="kdc-btn" type="button" id="kdCardSave">이미지 저장</button>'
-      + '<button class="kdc-btn primary" type="button" id="kdCardShare">카톡 · 문자 공유</button>'
+      + '<button class="kdc-btn primary" type="button" id="kdCardShare">' + (linkReady === false ? "카톡 · 문자로 보내기" : "카톡 · 문자 공유") + '</button>'
       + '</div>'
-      + '<p class="kdc-share-note">공유하면 링크 미리보기에 <b>방금 만든 카드 그대로</b> 크게 뜹니다. 카톡·문자·인스타 모두 같은 이미지로 보여요.</p>'
+      + '<p class="kdc-share-note" id="kdShareNote">' + (linkReady === false
+          ? '카드 <b>이미지 파일</b>로 바로 보냅니다. 공유 링크 저장소가 연결되면 링크 미리보기에도 같은 카드가 크게 뜹니다.'
+          : '공유하면 링크 미리보기에 <b>방금 만든 카드 그대로</b> 크게 뜹니다. 카톡·문자·인스타 모두 같은 이미지로 보여요.')
+      + '</p>'
       + '<div class="kdc-linkrow" id="kdLinkRow" hidden><input class="kdc-linkinput" id="kdLinkInput" readonly aria-label="공유 링크" /><button class="kdc-linkcopy" type="button" id="kdLinkCopy">복사</button></div>');
 
     var fmtBtns = document.querySelectorAll("#kdSheetBody .kdc-fmt button");
@@ -1084,6 +1096,13 @@
     $("kdCardShare").addEventListener("click", function () { shareCard(s); });
     paintPreview(s);
     try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paintPreview(s); }); } catch (e) {}
+    checkLinkReady().then(function (ready) {
+      var b = $("kdCardShare");
+      if (!b || linkReady === true) return;
+      b.textContent = ready ? "카톡 · 문자 공유" : "카톡 · 문자로 보내기";
+      var n = $("kdShareNote");
+      if (n && !ready) n.innerHTML = "카드 <b>이미지 파일</b>로 바로 보냅니다. 공유 링크 저장소가 연결되면 링크 미리보기에도 같은 카드가 크게 뜹니다.";
+    });
   }
 
   function paintPreview(s) {
@@ -1106,7 +1125,7 @@
   function saveImage(s) {
     var built = cardState.built || buildCard(s, cardState.fmt);
     canvasToBlob(built.canvas).then(function (blob) {
-      var name = "kidultdrop-" + String(s.id || "dogam") + "-" + (cardState.fmt === "story" ? "story" : "feed") + ".png";
+      var name = fileName(s);
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
       a.href = url; a.download = name; a.rel = "noopener";
@@ -1121,7 +1140,39 @@
     });
   }
 
+  function pngBlobSync(cv) {
+    var d = cv.toDataURL("image/png");
+    var b = atob(d.slice(d.indexOf(",") + 1));
+    var u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return new Blob([u], { type: "image/png" });
+  }
+
+  function fileName(s) {
+    return "kidultdrop-" + String(s.id || "dogam") + "-" + (cardState.fmt === "story" ? "story" : "feed") + ".png";
+  }
+
+  // 카드 PNG 파일을 그대로 공유합니다(카톡·문자에서 사진으로 도착).
+  // 캔버스 → PNG 가 동기라서, 탭 제스처 안에서 바로 공유 시트를 띄울 수 있습니다.
+  function shareFile(s) {
+    var built = cardState.built || buildCard(s, cardState.fmt);
+    var file = null;
+    try { file = new File([pngBlobSync(built.canvas)], fileName(s), { type: "image/png" }); } catch (e) { file = null; }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      navigator.share({ files: [file], title: s.name + " 도감", text: s.name + " 도감 카드" }).catch(function (err) {
+        if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
+        saveImage(s);
+      });
+      return true;
+    }
+    return false;
+  }
+
   function shareCard(s) {
+    if (linkReady === false) {
+      if (!shareFile(s)) saveImage(s);
+      return;
+    }
     var btn = $("kdCardShare");
     if (btn) { btn.setAttribute("disabled", "disabled"); btn.textContent = "카드 준비 중…"; }
     var built = cardState.built || buildCard(s, cardState.fmt);
@@ -1141,11 +1192,22 @@
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ png: dataUrl, meta: meta, w: built.canvas.width, h: built.canvas.height })
-      }).then(function (r) { return r.json(); });
+      }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j || {} }; }); });
     }).then(function (res) {
+      var body = (res && res.body) || {};
       if (btn) { btn.removeAttribute("disabled"); btn.textContent = "카톡 · 문자 공유"; }
-      if (!res || !res.ok || !res.id) throw new Error((res && res.error) || "upload");
-      var url = location.origin + "/card/" + res.id;
+      if (!body.ok || !body.id) {
+        if (body.error === "storage_missing") {
+          linkReady = false;
+          var n = $("kdShareNote");
+          if (n) n.innerHTML = "공유 링크 저장소가 아직 연결되지 않아 <b>카드 이미지 파일</b>로 바로 보냅니다.";
+          if (btn) btn.textContent = "카톡 · 문자로 보내기";
+          if (!shareFile(s)) saveImage(s);
+          return;
+        }
+        throw new Error(body.error || "upload");
+      }
+      var url = location.origin + "/card/" + body.id;
       var li = $("kdLinkInput");
       var lr = $("kdLinkRow");
       if (li && lr) { li.value = url; lr.hidden = false; }
@@ -1163,7 +1225,9 @@
       }
     }).catch(function (e) {
       if (btn) { btn.removeAttribute("disabled"); btn.textContent = "카톡 · 문자 공유"; }
-      toast(e && e.message === "too_large" ? "카드 용량이 커서 공유 링크를 만들지 못했어요" : "공유 링크를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      if (e && e.message === "too_large") { toast("카드 용량이 커서 링크를 만들지 못했어요 · 이미지 저장을 써 주세요"); return; }
+      // 링크를 못 만들면 이미지 파일로라도 보냅니다(사용자가 빈손이 되지 않게).
+      if (!shareFile(s)) toast("공유 링크를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요");
     });
   }
 
@@ -1191,6 +1255,7 @@
   /* ── 부트 ─────────────────────────────────────────────────── */
   function boot() {
     watchDetail();
+    checkLinkReady();
     ensureData().then(function () {
       if (location.hash === "#collex") window.kdCollexOpen();
       injectDetailRow();

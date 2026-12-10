@@ -104,7 +104,7 @@ export async function onRequestGet(context) {
   const id = cleanText(url.searchParams.get("card"), 24);
 
   if (!id) {
-    return json({ ok: true, service: "collection-card", storage: !!db, keys: Object.keys(env || {}).sort() });
+    return json({ ok: true, service: "collection-card", storage: !!db });
   }
   if (!db) return json({ ok: false, error: "not_ready" }, 503);
   try {
@@ -123,7 +123,7 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const db = env && env.SNAPSHOTS;
-  if (!db) return json({ ok: false, error: "저장소를 준비 중이에요. 잠시 뒤 다시 시도해 주세요." }, 503);
+  if (!db) return json({ ok: false, error: "storage_missing", message: "공유 링크 저장소가 아직 연결되지 않았어요." }, 503);
   if (url.searchParams.get("card") !== "1") return json({ ok: false, error: "bad_request" }, 400);
 
   let body;
