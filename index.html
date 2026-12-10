@@ -17103,7 +17103,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     return picks;
   }
   // 걸어서 한 바퀴 돌 만한 길이까지만 남깁니다(멀리 튄 매장을 하나씩 빼고 다시 잇기).
-  var ROUTE_WALK_LIMIT = 2500;
+  // 2.5km(도보 30분)를 넘으면 멀리 튄 매장을 덜고, 그래도 4km(도보 50분)를 넘는 코스만 숨깁니다.
+  var ROUTE_WALK_LIMIT = 2500, ROUTE_WALK_HIDE = 4000;
   function routeWalkTrim(stops) {
     var out = (stops || []).slice();
     while (out.length > 3 && routeMetrics(out).m > ROUTE_WALK_LIMIT) {
@@ -17119,7 +17120,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       out.splice(worst, 1);
       out = orderNN(out);
     }
-    if (out.length && routeMetrics(out).m > ROUTE_WALK_LIMIT) return [];
+    if (out.length && routeMetrics(out).m > ROUTE_WALK_HIDE) return [];
     return out;
   }
   function routeCandidatesCore(def, exclude) {
