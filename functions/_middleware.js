@@ -36,6 +36,15 @@ async function jsonWithTimeout(origin, path, ms) {
 export async function onRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
+  if (request.method === "GET" || request.method === "HEAD") {
+    if (url.pathname === "/spot" || url.pathname.startsWith("/spot/")) {
+      const res = await next();
+      if (res.status === 404) {
+        return Response.redirect(url.origin + "/?tab=map", 301);
+      }
+      return res;
+    }
+  }
   const isDoc = url.pathname === "/" || url.pathname === "/index.html";
   if (!isDoc || (request.method !== "GET" && request.method !== "HEAD")) return next();
 
