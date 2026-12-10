@@ -6287,6 +6287,19 @@ function kdCardCtaRefresh(it) {
     }
   } catch (e) {}
 }
+// 상단 1~8위 상품의 판매처가 알아냈을 때: 목록을 한 번 다시 그려 1~6위 규칙(검색 폴백·카테고리)과
+// 홈 상단 고정이 바로 잡히게 합니다. (심사 결과가 늦게 와서 '검색 →' 카드가 남던 문제 — 2026-12-10)
+function kdTopHeadRefreshIfNeeded(it) {
+  try {
+    var list = window.__kdFiltered || [];
+    for (var i = 0; i < Math.min(8, list.length); i++) {
+      if (list[i] && String(list[i].id) === String(it && it.id)) {
+        if (typeof scheduleRender === "function") scheduleRender();
+        return;
+      }
+    }
+  } catch (e) {}
+}
 function kdPumpSellerQueue() {
   while (kdSellerBusy < KD_SELLER_CONC && kdSellerQueue.length) {
     var it = kdSellerQueue.shift();
@@ -6308,11 +6321,12 @@ function kdPumpSellerQueue() {
           var malls = Array.isArray(d.malls) ? d.malls : [];
           var good = malls.filter(function (m) { return m && m.url && Number(m.price) > 0 && !kdIsSearchUrl(m.url); });
           // 업스트림이 잠시 실패한 응답(degraded)은 '판매처 없음'으로 단정하지 않습니다.
-          if (!good.length) { if (!d.degraded) item.noSeller = true; return; }
+          if (!good.length) { if (!d.degraded) { item.noSeller = true; kdTopHeadRefreshIfNeeded(item); } return; }
           item.malls = malls;
           try { syncItemNow(item); } catch (eS) {}
           try { kdPatchCardPrices([item]); } catch (eP) {}
           kdCardCtaRefresh(item);
+          kdTopHeadRefreshIfNeeded(item);
         })
         .catch(function () {})
         .then(done, done);
@@ -8620,10 +8634,12 @@ function kdSearchOnlyItem(it) {
   } catch (e) { return false; }
 }
 // 상단 1~6위가 규칙을 다 지켰는지(검색 폴백 없음 + 1·2위 규칙). 홈 상단 고정을 잡아도 되는 상태인지 판단합니다.
+// 아직 판매처를 확인하지 못한 실시간 상품(판매처 조회 대기)은 고정을 막지 않습니다 — 조회 결과가
+// 도착하면 카드가 '최저가'로 바뀌고, 끝내 판매처가 없으면 noSeller 로 빠져 다시 세워집니다.
 function kdTopBandPinnable(list, isHome) {
   try {
     if (!Array.isArray(list) || list.length < 6) return false;
-    for (var i = 0; i < 6; i++) if (kdSearchOnlyItem(list[i])) return false;
+    for (var i = 0; i < 6; i++) if (!list[i] || list[i].noSeller) return false;
     if (isHome && !FEMALE_MODE) {
       if (!kdMaleHeadItem(list[0])) return false;
       if (String((list[0] && list[0].cat) || "") === String((list[1] && list[1].cat) || "")) return false;
@@ -13188,9 +13204,9 @@ function render() {
     if (head.length) {
       const hs = new Set(head.map(x => x.id));
       filtered = head.concat(filtered.filter(x => !hs.has(x.id)));
-      // 고정된 1~6위에 검색 폴백이 끼어들었으면(판매처 확인 실패 등) 규칙으로 다시 세웁니다.
+      // 고정된 1~6위 상품이 '판매처 없음'으로 확정됐으면 규칙으로 다시 세웁니다.
       for (let hi = 0; hi < Math.min(6, filtered.length); hi++) {
-        if (kdSearchOnlyItem(filtered[hi])) { filtered = kdShapeHomeTop(filtered, homePinOn); break; }
+        if (filtered[hi] && filtered[hi].noSeller) { filtered = kdShapeHomeTop(filtered, homePinOn); break; }
       }
     }
   }
