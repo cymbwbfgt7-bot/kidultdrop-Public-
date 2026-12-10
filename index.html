@@ -13381,7 +13381,8 @@ function render() {
       if (bad) {
         const badId = String(bad.getAttribute("data-item-id") || "");
         const badIt = (filtered || []).find(x => x && String(x.id) === badId);
-        const pending = !!badIt && !badIt.noSeller && !(Array.isArray(badIt.malls) && badIt.malls.length);
+        const pending = !!badIt && !badIt.noSeller && !(Array.isArray(badIt.malls) && badIt.malls.length) &&
+          !(typeof kdSellerTried === "object" && kdSellerTried[badIt.id]);
         const fixKey = `${activeCat}|${activeSub}|${activeSub3}|${sortMode}`;
         if (!pending) {
           if (!window.__kdTopFix || window.__kdTopFix.key !== fixKey) window.__kdTopFix = { key: fixKey, n: 0 };
