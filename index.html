@@ -10623,7 +10623,9 @@ async function loadUsedQueries(queries, label, freeQuery) {
   } finally {
     clearTimeout(softTimer);
     if (my === usedToken && usedMode) {
-      USED_LOADING = false;
+      // 당근 합류를 기다리는 중이면(보여 줄 매물 0건) 스켈레톤을 유지해, '매물이 없습니다'가
+      // 잠간 번쩍였다가 목록으로 바뀌는 깜박임을 막습니다.
+      USED_LOADING = joinPending > 0 && !USED_ITEMS.length;
       renderUsed();
     }
   }
