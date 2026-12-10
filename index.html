@@ -13029,7 +13029,10 @@ function render() {
     compareIds.join(","), countLocal("kd_fav_")].join("|");
   const paintKey = [paintHead, visibleItems.reduce((s, x) => s + (Number(x.now) || 0), 0)].join("|");
   const prevPaint = window.__kdPaint || null;
-  const sameSet = !!prevPaint && prevPaint.key === paintKey;
+  // 2026-12-10: 화면에 스켈레톤이남아 있는데 '이미 그렸다'고 판단해 건너뛰면 목록이 스켈레톤에
+  // 멈춘 채로 남습니다. DOM에 스켈레톤 카드가 보이면 반드시 다시 그립니다.
+  const domHasSkel = !skelOnly && !!list.querySelector(".skel-card");
+  const sameSet = !!prevPaint && prevPaint.key === paintKey && !domHasSkel;
   const sameHead = !!prevPaint && (!prevPaint.head || prevPaint.head === paintHead);
   // 낮은가격·높은가격은 새 상품·바뀐 가격이 앞쪽에 끼어들 수 있어, 뒤에 덧붙이지 않고 항상 전체를 다시 정렬해 그립니다.
   // 그 외 정렬에서는 앞쪽 카드가 그대로면 새로 붙는 뒷부분만 그립니다(이미 보던 카드·사진 깜빡임 없음).
@@ -13038,8 +13041,7 @@ function render() {
   const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length > 0 && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
   const sameIds = !!prevPaint && prevPaint.ids.length === idsNow.length && prevPaint.ids.every((id, i) => idsNow[i] === id);
-  if (!skelOnly && sameHead && sameIds && !sameSet) {
-    // 같은 목록인데 가격만 갱신됨 → 전체 다시 그리기 대신 숫자만 바꿉니다.
+  if (!skelOnly && sameHead && sameIds && !sameSet && !domHasSkel) {
     try { kdPatchCardPrices(visibleItems); } catch (ePP) {}
     window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
   } else if (skelOnly) {
