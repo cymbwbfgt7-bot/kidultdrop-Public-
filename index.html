@@ -13368,6 +13368,31 @@ function render() {
   }
   // 캐시된 썸네일은 onload 가 이미 지나가 있을 수 있어 바로 한 번 훑어 줍니다(즉시 표시).
   kdImgSweep(list);
+  // 1~6위 카드에 '검색 →' 폴백이 남았으면 한 번 더 그려 실판매처 상품으로 채웁니다(최대 2회).
+  // (판매처 조회 대기 중인 카드는 조회가 끝날 때 kdTopHeadRefreshIfNeeded가 다시 그리고,
+  //  이미 판매처가 없거나 제휴 매칭이 도중에 풀린 상품만 여기서 바로잡습니다 — 2026-12-10)
+  try {
+    if (!q && (sortMode === "default" || sortMode === "pop") && activeCat !== "fav" && !skelOnly) {
+      const head6 = [...list.querySelectorAll(":scope > .prod-card")].slice(0, 6);
+      const bad = head6.find(c => {
+        const a = c.querySelector(".card-go");
+        return a && String(a.textContent || "").trim() === "검색";
+      });
+      if (bad) {
+        const badId = String(bad.getAttribute("data-item-id") || "");
+        const badIt = (filtered || []).find(x => x && String(x.id) === badId);
+        const pending = !!badIt && !badIt.noSeller && !(Array.isArray(badIt.malls) && badIt.malls.length);
+        const fixKey = `${activeCat}|${activeSub}|${activeSub3}|${sortMode}`;
+        if (!pending) {
+          if (!window.__kdTopFix || window.__kdTopFix.key !== fixKey) window.__kdTopFix = { key: fixKey, n: 0 };
+          if (window.__kdTopFix.n < 2) {
+            window.__kdTopFix.n += 1;
+            setTimeout(() => kdTopHeadRefreshIfNeeded({ id: badId }), 700);
+          }
+        }
+      }
+    }
+  } catch (eTopFix) {}
   // 검색 중에는 사진이 안 뜨는 카드도 숨기지 않습니다(아이콘 타일로 표시).
   if (q) {
     try { list.querySelectorAll(".prod-card.kd-noimg-card").forEach(el => el.classList.remove("kd-noimg-card")); } catch (eNI) {}
