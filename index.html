@@ -8516,8 +8516,9 @@ function kdAffNetwork(it) {
     var id = String(it.id || "");
     if (kdAffNetCache[id] !== undefined) return kdAffNetCache[id];
     var net = "";
-    if (/^(nc-|aff-)/.test(id)) net = "naver";
-    if (!net) {
+    // 링크(판매처)를 먼저 봅니다 — '오늘의 핫딜' 데이터에는 id가 nc- 여도 실제 링크가
+    // 쿠팡 직링크인 상품(예: 레고 42226)이 있어, id 접두사만으로 네이버라고 단정하면 안 됩니다.
+    {
       var urls = [];
       try { var bt = dropBuyTarget(it) || {}; if (bt.url) urls.push(String(bt.url)); } catch (eB) {}
       var malls = Array.isArray(it.malls) ? it.malls : [];
@@ -8535,6 +8536,7 @@ function kdAffNetwork(it) {
         }
       }
     }
+    if (!net && /^(nc-|aff-)/.test(id)) net = "naver";
     kdAffNetCache[id] = net;
     return net;
   } catch (e) { return ""; }
