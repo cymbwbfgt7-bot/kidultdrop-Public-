@@ -9214,7 +9214,10 @@ function kdUsedAffQuery() {
   const sub = (activeSub && activeSub !== "전체") ? activeSub : "";
   if (sub) return sub;
   const cat = CHIP_LABEL[activeCat] || "";
-  return (cat && cat !== "최저가") ? cat : "";
+  if (cat && cat !== "최저가") return cat;
+  // 검색어도 카테고리도 없을 때는 지금 목록 1번째 매물의 상품명으로 찾습니다(빈 값이면 숨김).
+  const first = (USED_RENDERED && USED_RENDERED[0] && USED_RENDERED[0].rep) ? USED_RENDERED[0].rep.title : "";
+  return first ? kdCleanSearchQuery(first) : "";
 }
 function kdRenderUsedAffLine() {
   const box = document.getElementById("usedAffLine");
@@ -9941,6 +9944,8 @@ function renderUsed() {
   }
   renderNavBadges();
   renderUsedCmpBar();
+  // 1번째 매물이 정해진 뒤 '새 상품 최저가' 줄을 다시 채웁니다(검색어 없이 기본 목록일 때).
+  try { kdRenderUsedAffLine(); } catch (eAffU) {}
 }
 
 /* ---- 상품별 3사 보강 조회: 보이는 카드부터 조용히 3사 가격을 채웁니다 ---- */
@@ -12734,7 +12739,7 @@ function kdTodayBadge(it, buy) {
   const deal = discountInfo(it);
   // 2026-12-12: 할인율 25% 기준을 그대로 쓰면 이 사이트 피드의 절반 이상에 배지가 붙어
   // '오늘 최저'가 의미를 잃었습니다(실측 11/20). 실제로 드문 상품에만 붙도록 40%로 조입니다.
-  if (!(deal.pct >= 40)) return "";
+  if (!(deal.pct >= 35)) return "";
   const safe = safePriceFields(it);
   const low = Number(safe.low) || now;
   const avg = Number(safe.avg) || 0;
