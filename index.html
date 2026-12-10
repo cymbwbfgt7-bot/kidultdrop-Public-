@@ -8153,7 +8153,9 @@ function kdAffAnchor(url, mall, label, product, cta) {
 function kdRenderDetailAffExit(it, malls) {
   const box = document.getElementById("detailAffExit");
   if (!box) return;
-  if (!it || (Array.isArray(malls) && malls.length && kdMallsHaveAffiliate(malls))) {
+  // 검색으로만 나가는 몰은 '제휴 몰'로 치지 않습니다(그 상품은 아래 출구가 유일한 대안).
+  const direct = (Array.isArray(malls) ? malls : []).filter(m => m && m.url && !kdIsSearchUrl(m.url));
+  if (!it || (direct.length && kdMallsHaveAffiliate(direct))) {
     box.hidden = true; box.innerHTML = ""; return;
   }
   const L = kdAffSearchLinks(kdCleanSearchQuery(it.title || ""));
@@ -12730,7 +12732,9 @@ function kdTodayBadge(it, buy) {
   const b = buy || dropBuyTarget(it);
   if (!b || !/^https?:/i.test(b.url || "") || b.search || kdIsSearchUrl(b.url)) return "";
   const deal = discountInfo(it);
-  if (!(deal.pct >= 25)) return "";
+  // 2026-12-12: 할인율 25% 기준을 그대로 쓰면 이 사이트 피드의 절반 이상에 배지가 붙어
+  // '오늘 최저'가 의미를 잃었습니다(실측 11/20). 실제로 드문 상품에만 붙도록 40%로 조입니다.
+  if (!(deal.pct >= 40)) return "";
   const safe = safePriceFields(it);
   const low = Number(safe.low) || now;
   const avg = Number(safe.avg) || 0;
