@@ -6625,10 +6625,10 @@ function popRankCalc(it) {
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   score += priceBandBonus(now);
-  // 2026-12-10: 실제 판매처 상품 페이지가 있는 상품을 기본 정렬에서 앞에 — 쿠팡 검색으로만 떨어지는 상품은 뒤로.
-  // (지난 지시로 치이카와·산리오가 여성 홈 상단에 오는 것은 키워드 가산이 그대로 유지되도록 감점을 감당할 수 있는 폭으로 둡니다.)
-  if (hasRealMall) score += 45;
-  else score -= 70;
+  // 2026-12-10: 실제 판매처 상품 페이지가 있는 상품을 기본 정렬에서 확실히 앞에 둡니다.
+  // (검색으로만 떨어지는 상품이 최상단에 섞이지 않도록 360점 격차 부여)
+  if (hasRealMall) score += 120;
+  else score -= 240;
   // 판매처 조회까지 해봤는데 실제 판매처가 없던 상품은 더 뒤로(2026-12-10).
   if (it.noSeller) score -= 200;
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 12;
@@ -8019,8 +8019,8 @@ function kdHasRealMall(it) {
 // 판매처를 확인하지 못한 상품의 검색어: 셀러가 붙인 대괄호·판매 문구·수식어를 걷어냅니다.
 function kdCleanSearchQuery(title) {
   let t = String(title || "");
-  t = t.replace(/[\[(【]\s*(?:해외|국내|정품|병행|병행수입|무료배송|당일발송|당일출고|예약|핫딜|특가|할인|쿠팡|네이버|G마켓|옥션|11번가|롯데온|SSG)\s*[\])】]/gi, " ");
-  t = t.replace(/(무료배송|당일발송|당일출고|즉시발송|정품보장|병행수입|해외직구|구매대행)/g, " ");
+  t = t.replace(/[\[(【]\s*(?:해외|국내|정품|병행|병행수입|무료배송|당일발송|당일출고|오늘출발|빠른배송|즉시발송|예약|핫딜|특가|할인|최저가|공식|정식|쿠팡|네이버|G마켓|옥션|11번가|롯데온|SSG)\s*[\])】]/gi, " ");
+  t = t.replace(/(무료배송|당일발송|당일출고|오늘출발|즉시발송|정품보장|병행수입|해외직구|구매대행)/g, " ");
   t = t.replace(/\s+/g, " ").trim();
   if (t.length > 60) t = t.slice(0, 60).trim();
   return t || String(title || "").slice(0, 60).trim();
