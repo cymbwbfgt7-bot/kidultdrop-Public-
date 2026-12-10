@@ -6303,6 +6303,8 @@ function kdPrefetchSellerMalls(items, max) {
       if (String(it.id).indexOf("live-") !== 0) continue;
       if (kdSellerTried[it.id]) continue;
       if (kdSellerCalls > KD_SELLER_CAP) return;
+      // 에누리 집계 최저가만 있던 상품임을 표시 — 확인된 판매처 가격을 우선하게 합니다.
+      if (!Array.isArray(it.malls) || !it.malls.length) it.searchOnly = true;
       kdSellerTried[it.id] = 1;
       kdSellerQueue.push(it);
     }
@@ -12060,7 +12062,11 @@ function syncItemNow(it) {
   const now = Number(it.now) || 0;
   // 상세에서 확인된 실제 판매처 최저가를 카드에도 그대로 씁니다.
   // 위로 40%·아래로 40%를 넘어서면 단종·다른 상품의 호가일 수 있어 값을 바꾸지 않습니다.
-  if (now && (info.bestTotal > now * 1.4 || info.bestTotal < now * 0.6)) return it;
+  if (now && (info.bestTotal > now * 1.4 || info.bestTotal < now * 0.6)) {
+    // 판매처 상품 페이지가 없던 상품은 에누리 집계 최저가가 실제 판매처 가격과 다를 수 있으므로,
+    // 확인된 판매처 가격을 그대로 믿습니다(2026-12-10: 86,310원 표시 → 실제 109,900원 제보).
+    if (!it.searchOnly) return it;
+  }
   it.now = info.bestTotal;
   if (Number(it.low) > it.now) it.low = it.now;
   return it;
@@ -23699,6 +23705,10 @@ window.openLegalModal = function(kind) {
       }
       return true;
     });
+    // 2026-12-10: 실제 판매처 상품 페이지가 있는 상품을 우선 — 쿠팡 검색으로만 떨어지는 상품은
+    // 표시 가격(에누리 집계 최저가)과 연결되는 판매처 가격이 다를 수 있습니다.
+    var bandReal = cand.filter(function (it) { try { return kdHasRealMall(it); } catch (eR) { return false; } });
+    if (bandReal.length) cand = bandReal;
     if (cand.length) {
       // bandScore(안에 popRank 가 있음)도 비교할 때마다 다시 계산하면 느립니다 — 한 번만 계산합니다.
       var scoreOf = {};
