@@ -18,8 +18,15 @@ import json
 import os
 import re
 import datetime
+import sys as _sys
 import urllib.parse
 import urllib.request
+
+# 이 파일을 스크립트로 실행하면 모듈 이름이 __main__ 이라, gen_extra/gen_bulk/gen_zone 의
+# `import gen_pages as G` 가 같은 파일을 두 번째 모듈로 읽어 FOOTER_STATE·페이지 함수가
+# 따로 놀았습니다(푸터 링크가 페이지 종류마다 비어 보임). 실행 중인 모듈을 gen_pages 로 등록해
+# 어떤 경로로 불러도 같은 모듈을 쓰게 합니다.
+_sys.modules.setdefault("gen_pages", _sys.modules[__name__])
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "seo_preview")  # 승인 전까지는 배포되지 않는 폴더에 만듭니다
@@ -34,6 +41,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zone_content as ZC  # noqa: E402
 import zone_auto as ZA  # noqa: E402
+import seo_aff as AFF  # noqa: E402  (제휴 래핑·경쟁사 링크 차단)
 
 CAT = {
     "gacha": "가챠", "figure": "피규어", "lego": "레고", "card": "카드",
@@ -466,7 +474,7 @@ SCROLL_FIX = """<script>
 </script>"""
 
 
-def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가"):
+def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가", extra_css=""):
     ld = ""
     if jsonld:
         blocks = jsonld if isinstance(jsonld, list) else [jsonld]
@@ -477,10 +485,12 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
     og_image_wh = ('<meta property="og:image:width" content="1200">\n'
                    '<meta property="og:image:height" content="630">\n'
                    if og_image_url.endswith("/img/og-default.png") else "")
+    extra_style = f'<style>{extra_css}</style>\n' if extra_css else ""
     def _on(name):
         return ' class="on"' if tab == name else ""
     nav_spot, nav_deal = _on("spot"), _on("deal")
     nav_used, nav_cal, nav_theme = _on("used"), _on("cal"), _on("theme")
+    nav_zone = _on("zone")
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -511,17 +521,20 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>{CSS}</style>
+{extra_style}
 {ld}</head>
 <body>
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
-<nav class="nav"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>최저가</a><a href="/used/"{nav_used}>중고 시세</a><a href="/cal/"{nav_cal}>발매 캘린더</a><a href="/theme/"{nav_theme}>꿀팁</a></nav>
+<nav class="nav"><a href="/zone/"{nav_zone}>키덜트존</a><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>최저가</a><a href="/used/"{nav_used}>중고 시세</a><a href="/cal/"{nav_cal}>발매 캘린더</a><a href="/theme/"{nav_theme}>꿀팁</a></nav>
 <a class="cta" href="{e(cta_href)}">{e(cta_label)}</a>
 </div></header>
-<div class="tabrow"><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>최저가</a><a href="/used/"{nav_used}>중고 시세</a><a href="/cal/"{nav_cal}>발매 캘린더</a><a href="/theme/"{nav_theme}>꿀팁</a><a href="/">최저가 검색</a></div>
+<div class="tabrow"><a href="/zone/"{nav_zone}>키덜트존</a><a href="/spot/"{nav_spot}>동네별 성지</a><a href="/deal/"{nav_deal}>최저가</a><a href="/used/"{nav_used}>중고 시세</a><a href="/cal/"{nav_cal}>발매 캘린더</a><a href="/theme/"{nav_theme}>꿀팁</a><a href="/">최저가 검색</a></div>
 <main class="wrap">
 {body}
 <div class="foot">
+<h4>키덜트존 · 키덜트 전용 소셜미디어</h4>
+<div class="links">{footer_zone()}</div>
 <h4>동네별 오프라인 성지</h4>
 <div class="links">{footer_zones()}</div>
 <h4>인기제품 최저가</h4>
@@ -539,7 +552,7 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
 """
 
 
-FOOTER_STATE = {"zones": [], "deals": [], "used": [], "cal": [], "themes": []}
+FOOTER_STATE = {"zones": [], "deals": [], "used": [], "cal": [], "themes": [], "zone": []}
 RAW_COUNT = 0      # 지도 원본 매장 수 (중복 포함, 1,029)
 STORE_COUNT = 0    # 중복 6건을 합친 실제 매장 수 = /spot/all/ 페이지 수 (1,023)
 
@@ -551,6 +564,10 @@ def _dotlinks(items):
             out.append('<i class="dot">·</i>')
         out.append(f'<a href="{e(href)}">{e(label)}</a>')
     return "".join(out)
+
+
+def footer_zone():
+    return _dotlinks([(z["label"], z["href"]) for z in FOOTER_STATE["zone"]])
 
 
 def footer_zones():
@@ -1015,7 +1032,11 @@ def deal_page(d, all_deals, zones):
     p = d["product"]
     bulk = bool(d.get("bulk"))
     url = f"/{'p' if bulk else 'deal'}/{d['slug']}/"
-    ms = sorted(d["malls"], key=lambda m: (delivery_fee(m) + m["price"], m["price"], m["name"]))
+    # 에누리·다나와로 나가는 판매처 줄은 정적 페이지에서 뺍니다(경쟁 가격비교 사이트로 보내지 않음).
+    malls = [m for m in d["malls"] if not AFF.blocked(m.get("url") or m.get("productUrl") or "")]
+    if not malls:
+        malls = d["malls"]
+    ms = sorted(malls, key=lambda m: (delivery_fee(m) + m["price"], m["price"], m["name"]))
     low_total = delivery_fee(ms[0]) + ms[0]["price"]
     low_price = ms[0]["price"]
     low_fee = delivery_fee(ms[0])
@@ -1034,6 +1055,8 @@ def deal_page(d, all_deals, zones):
         fee = delivery_fee(m)
         total = fee + m["price"]
         link = m.get("url") or m.get("productUrl") or "/?q=" + urllib.parse.quote(d["q"])
+        # 11번가 직결 → 링크프라이스 게이트. 감싼 수 없으면 앱 검색으로 보냅니다.
+        link = AFF.wrap(m["name"], link) or ("/?q=" + urllib.parse.quote(d["q"]))
         if fee == 0:
             ds = '<span class="free">무료배송</span>'
         else:
@@ -1283,6 +1306,11 @@ def main():
     import gen_extra as X  # 중고·캘린더·테마 (푸터 링크를 먼저 채우기 위해 렌더 전에 준비)
     ctx = X.prepare(zones, deals, stores)
 
+    # 키덜트존(/zone/) — 모든 페이지 푸터에 들어가야 해서 렌더 전에 링크를 먼저 채웁니다.
+    import gen_zone as Z
+    zone_urls = Z.prepare()
+    FOOTER_STATE["zone"] = Z.footer_links()
+
     imgs = [d["product"].get("thumb") for d in deals]
     for ym, items in ctx["months"].items():
         imgs += [i.get("img") for i in items if i.get("img")][:12]
@@ -1314,6 +1342,8 @@ def main():
 
     extra_urls, extra_counts = X.render(ctx, zones, deals, stores)
     extra_urls += [(u, 0.6, "weekly") for u in group_urls]
+    n_zone = Z.render(zones, deals)
+    extra_urls += [(u, 0.7 if u.count("/") <= 3 else 0.5, "daily") for u in zone_urls]
     n = write_sitemap(zones, deals, extra_urls, bulk, stores)
     manifest = {
         "generated_at": NOW_LABEL,
@@ -1327,6 +1357,7 @@ def main():
         "cal_months": sorted(ctx["months"]),
         "cal_series": [s["slug"] for s in ctx["series"]],
         "themes": [t["slug"] for t in X.THEMES],
+        "zone_pages": n_zone,
         "merged": MERGED,
         "sitemap_urls": n,
     }
@@ -1334,7 +1365,7 @@ def main():
               ensure_ascii=False, indent=1)
     print(f"매장 원본 {len(raw['stores'])}곳 → 중복 제거 후 {len(stores)}곳")
     print(f"동네 페이지 {len(zones)}개, 제품 페이지 {len(deals)}개 + 확장 {n_bulk}개, 매장 페이지 {n_store}개, 사이트맵 URL {n}개")
-    print(f"중고 {extra_counts['used']}종, 캘린더 {extra_counts['cal_months']}개월·{extra_counts['cal_series']}시리즈, 테마 {extra_counts['themes']}편")
+    print(f"중고 {extra_counts['used']}종, 캘린더 {extra_counts['cal_months']}개월·{extra_counts['cal_series']}시리즈, 테마 {extra_counts['themes']}편, 키덜트존 {n_zone}페이지")
     for kind, slug, c in made[:5]:
         print(" ", kind, slug, c)
     print(f"전체 {len(made)}페이지 생성 완료")

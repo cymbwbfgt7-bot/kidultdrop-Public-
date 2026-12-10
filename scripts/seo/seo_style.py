@@ -285,3 +285,34 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
 @media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
 """
+
+# 키덜트존(/zone/) 전용 스타일 — 다른 페이지에는 넣지 않습니다.
+ZONE_CSS = """
+/* ---- 키덜트존(자랑 피드) ---- */
+.zgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0}
+.zcard{display:block;background:var(--kd-tile);border-radius:14px;overflow:hidden;min-width:0;color:var(--kd-ink)}
+.zcard .ph{position:relative;display:block;aspect-ratio:1/1;background:var(--kd-chip)}
+.zcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.zcard .ph .mt{position:absolute;left:8px;top:8px;display:flex;gap:5px}
+.zcard .ph .mt i{font-style:normal;height:19px;display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:6px;
+  background:rgba(17,17,17,.66);color:#ffffff;font-size:10px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.zcard .b{display:block;padding:9px 11px 11px}
+.zcard .cm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;
+  font-size:12px;font-weight:600;line-height:1.45;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
+.zcard .wh{margin-top:6px;display:flex;align-items:baseline;gap:6px;font-size:10.5px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
+.zcard .wh b{font-weight:700;color:var(--kd-mid)}
+.zcard .wh .pr{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--kd-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.zhero{background:var(--kd-tile);border-radius:14px;padding:12px;margin:0 0 12px}
+.zhero .ph{display:block;border-radius:10px;overflow:hidden;background:var(--kd-chip);max-width:520px;margin:0 auto}
+.zhero .ph img{display:block;width:100%;height:auto}
+.zhero .cm{margin:12px 0 0;font-size:14px;font-weight:600;line-height:1.6;letter-spacing:-.02em;color:var(--kd-ink)}
+.zhero .wh{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:var(--kd-sub)}
+.zhero .wh b{font-weight:700;color:var(--kd-mid)}
+.zpost .zhero{padding:0;background:transparent}
+.zpost .zhero .ph{max-width:640px}
+.zpost .zhero .cm{font-size:15px;line-height:1.65;margin-top:14px}
+.zempty{background:var(--kd-tile);border-radius:14px;padding:18px 16px;font-size:12.5px;font-weight:500;line-height:1.6;color:var(--kd-sub)}
+@media(min-width:760px){
+  .zgrid{grid-template-columns:repeat(3,1fr)}
+}
+"""

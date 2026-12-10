@@ -1,0 +1,25 @@
+# 삭제된 SEO 페이지 → 가장 가까운 상위 페이지로 301
+# 2026-12-10: 매장 데이터 951곳으로 정리되면서 동네(매장 5곳 미만)·매장 2곳 페이지가 빠졌습니다.
+# 들어오던 검색 유입과 내부 링크가 404가 되지 않게 상위 허브로 돌립니다.
+/spot/asan/ /spot/ 301
+/spot/cheonho-gangdong/ /spot/ 301
+/spot/daegu-bukgu/ /spot/ 301
+/spot/dunsan-seogu/ /spot/ 301
+/spot/gangneung/ /spot/ 301
+/spot/gangseo-magok/ /spot/ 301
+/spot/gasan-geumcheon/ /spot/ 301
+/spot/gijang-jeonggwan/ /spot/ 301
+/spot/gwangsan-cheomdan/ /spot/ 301
+/spot/hwaseong-dongtan/ /spot/ 301
+/spot/iksan/ /spot/ 301
+/spot/juan-michuhol/ /spot/ 301
+/spot/pohang/ /spot/ 301
+/spot/samsan-namgu/ /spot/ 301
+/spot/sangmu-seogu/ /spot/ 301
+/spot/sasang/ /spot/ 301
+/spot/seogwipo/ /spot/ 301
+/spot/sokcho/ /spot/ 301
+/spot/yeonsan-yeonje/ /spot/ 301
+/spot/yeosu/ /spot/ 301
+/spot/cardroom-hongdae/ /spot/hongdae/ 301
+/spot/pacific-hongdae/ /spot/hongdae/ 301

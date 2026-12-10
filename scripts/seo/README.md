@@ -1,6 +1,37 @@
-# 동네별 성지 · 최저가 · 중고 3사 · 발매 캘린더 · 꿀팁 SEO 랜딩
+# 동네별 성지 · 최저가 · 중고 3사 · 발매 캘린더 · 꿀팁 · 키덜트존 SEO 랜딩
 
 `https://kidultdrop.com` 본섬에 올라가 있습니다(2026-12-09부터 main).
+
+## 2026-12-10 키덜트존(/zone/) 75페이지 + 제휴 래핑 반영
+
+| 종류 | 수 | URL |
+|---|---|---|
+| 키덜트존 허브 | 1 | `/zone/` |
+| 키덜트존 카테고리 | 12 | `/zone/{figure·gacha·chiikawa·lego·card·doll·goods·book·sylvanian·game·decor·pc}/` |
+| 자랑 글 | 62 | `/zone/{글ID}/` (예: `/zone/gal-5214/`) |
+| 사이트맵 | 2,038 URL | `/sitemap.xml` |
+
+- 저장소는 화면과 같은 Supabase `site_events`(`gallery_post`·`gallery_photo`·`gallery_like`)입니다.
+  `scripts/seo/fetch_zone.py` 가 글·좋아요를 읽어 `seo_preview/seo-zone.json` 으로 저장하고, 글에 연결된 상품의
+  지금 최저가는 라이브 `/api/detail`(live-* SKU)·`/api/search`(그 외)로 확인해 같이 적습니다.
+  확인 결과는 `.scratch/zone/tagcache.json` 에 남겨 다시 만들 때 새로 부르지 않습니다(`--refresh` 로 갱신).
+- 문구: **키덜트 전용 소셜미디어 · 덕질 SNS · 피규어 장식장 자랑 · 레고·가챠 컬렉션 공유** 를 title·description·h1·본문에
+  자연스럽게 넣었습니다. 구조화 데이터는 허브 `CollectionPage`+`FAQPage`, 카테고리 `CollectionPage`+`ItemList`,
+  글 `SocialMediaPosting`(작성자·사진·좋아요 수)입니다.
+- 진입 링크는 본섬 키덜트존 딥링크 `/?gal=1`(글은 `/?gal={글ID}`)입니다. 모든 SEO 페이지 상단 내비·모바일 탭·푸터에 `/zone/` 이 들어갑니다.
+- 검수: `python3 scripts/seo/verify_zone.py` (정적 + 390px 렌더·스크린샷 `shots/seo/zone-*`)
+
+### 제휴·외부링크 (2026-12-10)
+
+- `scripts/seo/seo_aff.py` 가 본섭 `api/_affiliate.js` 와 같은 규칙으로 밖으로 나가는 링크를 정리합니다.
+  - **11번가 직결 → `lpweb.kr/click.php?m=11st&a=A100711201&…`** (승인 몰인데 직결이면 수수료 0원)
+  - **에누리·다나와 링크는 정적 페이지에서 빼고** 판매처 줄에서 제외
+- 정적 HTML 재생성 후 확인: `/p/` 853장 중 11번가 직결 0건 · `m=11st` 래핑 695건 · 에누리/다나와 링크 0건.
+
+### 삭제된 페이지 301
+
+매장 데이터가 951곳으로 정리되면서 동네·매장 페이지 22장이 빠졌습니다. `_redirects` 로 상위 페이지에 301 합니다
+(`/spot/{동네}/` → `/spot/`, 홍대 매장 2곳 → `/spot/hongdae/`).
 
 ## 2026-12-09 확장 (상품 844 · 매장 1,023)
 
@@ -86,6 +117,8 @@ seo_preview/
   used/{slug}/index.html      중고 시세 30개 + 허브
   cal/{YYYY-MM}/, cal/{시리즈}/index.html  캘린더 14개 + 허브
   theme/{slug}/index.html     꿀팁 8개 + 허브
+  zone/{카테고리}/, zone/{글}/index.html  키덜트존 75개(허브·카테고리 12·글 62)
+  seo-zone.json               키덜트존 게시물·연결 상품 가격 스냅샷
   sitemap.xml                 배포용 사이트맵(180 URL)
   manifest.json               페이지·매장·가격·중고·캘린더 요약(검증용)
   seo-deals.json              신품 가격 스냅샷
@@ -95,6 +128,10 @@ scripts/seo/
   used_keywords.json          중고 시세 페이지 검색어
   zone_content.py             손글 원고 30곳
   zone_auto.py                나머지 동네 자동 원고(실데이터 기반)
+  fetch_zone.py               키덜트존 게시물·연결 상품 최저가 수집
+  gen_zone.py                 /zone/ 허브·카테고리·글 페이지 생성
+  seo_aff.py                  11번가 링크프라이스 래핑·에누리/다나와 차단
+  verify_zone.py              키덜트존 정적 검수 + 390px 렌더
   fetch_deals.py              신품 가격 스냅샷 수집
   fetch_used.py               중고 3사 스냅샷 수집
   gen_pages.py                성지·최저가 페이지 + 사이트맵 생성(진입점)
@@ -115,8 +152,10 @@ python3 scripts/seo/fetch_deals.py     # 신품 가격(하루 한 번 권장)
 python3 scripts/seo/fetch_used.py      # 중고 3사(하루 한 번 권장)
 python3 scripts/seo/fetch_bulk_deals.py --harvest        # 대량 후보(검색어 194개)
 python3 scripts/seo/fetch_bulk_deals.py --detail 900     # 판매처 확인(하루 한 번 권장)
-python3 scripts/seo/gen_pages.py       # 전체 페이지 + sitemap 재생성
+python3 scripts/seo/fetch_zone.py      # 키덜트존 게시물·상품 최저가(하루 한 번 권장)
+python3 scripts/seo/gen_pages.py       # 전체 페이지(키덜트존 포함) + sitemap 재생성
 python3 scripts/seo/verify_bulk.py     # 정적 검사 + 390px 표본 렌더
+python3 scripts/seo/verify_zone.py     # 키덜트존 정적 + 390px 렌더
 LD_LIBRARY_PATH=/workspace/.kdlibs/root/usr/lib/x86_64-linux-gnu \
 FONTCONFIG_FILE=/workspace/fontsconf/fonts.conf python3 scripts/seo/local_check.py
 ```
@@ -127,11 +166,12 @@ FONTCONFIG_FILE=/workspace/fontsconf/fonts.conf python3 scripts/seo/local_check.
 cd work/brickdrop
 python3 scripts/seo/gen_pages.py
 rm -rf p && cp -r seo_preview/p ./p
-rm -rf spot deal used cal theme
+rm -rf spot deal used cal theme zone
 cp -r seo_preview/spot ./spot && cp -r seo_preview/deal ./deal \
   && cp -r seo_preview/used ./used && cp -r seo_preview/cal ./cal \
-  && cp -r seo_preview/theme ./theme && cp seo_preview/sitemap.xml ./sitemap.xml
-git add p spot deal used cal theme sitemap.xml scripts/seo data/seo_price_history.json data/seo_catalog.json
+  && cp -r seo_preview/theme ./theme && cp -r seo_preview/zone ./zone \
+  && cp seo_preview/sitemap.xml ./sitemap.xml
+git add p spot deal used cal theme zone sitemap.xml _redirects scripts/seo data/seo_price_history.json data/seo_catalog.json
 git commit -m "feat(seo): 상품 844종·매장 1,023곳 개별 페이지 + 사이트맵 2,048 URL"
 git pull --rebase origin main && git push origin HEAD:main
 ```
@@ -151,6 +191,8 @@ git pull --rebase origin main && git push origin HEAD:main
 | `/used/{품목}/` | `중고 3사 매물 바로 보기`·매물 줄 | `/?used={매물id}&kw={검색어}` |
 | `/cal/{월·시리즈}/` | `일정` | `/?cal={검색어 또는 제목}` |
 | `/cal/` | 사전예약 | 제휴 판매처 링크(`rel="nofollow sponsored"`) |
+| `/zone/` | 자랑하기 | `/?gal=1` (키덜트존 열기) |
+| `/zone/{글}/` | 열기 · 사진 속 상품 | `/?gal={글ID}` · 판매처 제휴 링크(`nofollow sponsored`) |
 
 - `index.html`(beta)이 `tab=map`·`zone`·`area`·`used`·`cal`을 읽어 해당 화면을 엽니다.
 - 딥링크 진입(`?q=`·`sort`·`sku`·`beta`·`used`·`cal`)에는 웰컴 안내 모달을 띄우지 않습니다.

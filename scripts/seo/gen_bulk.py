@@ -167,7 +167,8 @@ def store_page(s, zone, same_zone, zones, deals):
                         f'가챠 {z["cnt"].get("gacha", 0)}곳</span></a>' for z in related_zones[:6])
 
     deal_html = "".join(
-        f'<a href="/p/{e(d["slug"])}/">{e(G.short_label(d))}<span>{e(d["group"])} · {won(d["low"])}부터</span></a>'
+        f'<a href="{"/p/" if d.get("bulk") else "/deal/"}{e(d["slug"])}/">{e(G.short_label(d))}'
+        f'<span>{e(d["group"])} · {won(d["low"])}부터</span></a>'
         for d in G.pick_deals_for_cats(cats, 4))
 
     faq = [        (f"{s['name']} 영업시간은 어떻게 되나요?",
