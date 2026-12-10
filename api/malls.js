@@ -1012,8 +1012,22 @@ function findCafe24Href(near, uid) {
 function parseCafe24m(html, base, asset) {
   const src = String(html);
   const occ = [];
+  // 2026-12-10: anchorBoxId_<uid>가 카페24 상품 카드 <li>의 정확한 시작점입니다.
+  // 기존처럼 /product/<slug>/<uid>/ 링크를 먼저 잡으면 썸네일(/product/detail.html?product_no=...) 뒤쪽의
+  // 상품명 링크를 경계로 삼아 다음 카드 가격·이미지와 1칸씩 어긋나는 오매칭이 발생했습니다.
   {
-    const re = /href=["']([^"']*\/product\/[^"'?#]*?\/(\d+)\/[^"']*)["']/g;
+    const re = /id=["']anchorBoxId_(\d+)["']/g;
+    const seenPos = new Set();
+    let m;
+    while ((m = re.exec(src))) {
+      if (seenPos.has(m[1])) continue;
+      seenPos.add(m[1]);
+      occ.push({ uid: m[1], i: m.index });
+    }
+  }
+  // 민닉트(minict) 등 anchorBoxId_가 없는 스킨은 상세 주소(/product/detail.html?product_no=…) 우선
+  if (!occ.length) {
+    const re = /href=["']([^"']*product\/detail\.html[^"']*[?&]product_no=(\d+)[^"']*)["']/g;
     const seenPos = new Set();
     let m;
     while ((m = re.exec(src))) {
@@ -1023,15 +1037,14 @@ function parseCafe24m(html, base, asset) {
     }
   }
   if (!occ.length) {
-    const re = /id=["']anchorBoxId_(\d+)["']/g;
+    const re = /href=["']([^"']*\/product\/[^"'?#]*?\/(\d+)\/[^"']*)["']/g;
+    const seenPos = new Set();
     let m;
-    while ((m = re.exec(src))) occ.push({ uid: m[1], i: m.index });
-  }
-  // 민닉트(minict)처럼 상세 주소가 /product/detail.html?product_no=… 인 스킨도 있습니다.
-  if (!occ.length) {
-    const re = /href=["']([^"']*product\/detail\.html[^"']*[?&]product_no=(\d+)[^"']*)["']/g;
-    let m;
-    while ((m = re.exec(src))) occ.push({ uid: m[2], i: m.index, href: m[1] });
+    while ((m = re.exec(src))) {
+      if (seenPos.has(m[2])) continue;
+      seenPos.add(m[2]);
+      occ.push({ uid: m[2], i: m.index, href: m[1] });
+    }
   }
   const out = [];
   const seen = new Set();
@@ -1039,6 +1052,9 @@ function parseCafe24m(html, base, asset) {
     const { uid, i } = occ[k];
     if (seen.has(uid)) continue;
     let win = src.slice(i, windowEnd(occ, k, 7000));
+    // </li> 닫힘 태그가 있으면 그 앞에서 끊어 인접 카드 침범을 원천 차단합니다.
+    const liClose = win.search(/<\/li\s*>/i);
+    if (liClose > 0) win = win.slice(0, liClose + 5);
     // 품절 카드는 제목·가격이 멀쩡하게 내려오고 아이콘(alt="품절", ico_product_soldout.gif)으로만
     // 표시됩니다(2026-12-07 IMG_5160: 호비랜드푸치 토도아오이). 그래서 카드 안에 품절 신호가 있으면 뺍니다.
     if (soldOutSeg(win)) continue;
@@ -1078,18 +1094,17 @@ function parseCafe24m(html, base, asset) {
       if (all.length) price = all[0];
     }
     if (!price) continue;
-    let img = imgBefore(src, i, i + 1600, asset) || imgAfter(src, i, asset);
-    if (!img) {
-      for (const t of win.matchAll(/<img\b[^>]*>/gi)) {
-        for (const u of imgUrls(t[0])) {
-          const ok = normImg(asset, u);
-          if (ok) {
-            img = ok;
-            break;
-          }
+    let img = "";
+    for (const t of win.matchAll(/<img\b[^>]*>/gi)) {
+      if (/likePrdIcon|ec-product-listwishicon|ec-admin-icon|ico_product_/i.test(t[0])) continue;
+      for (const u of imgUrls(t[0])) {
+        const ok = normImg(asset, u);
+        if (ok) {
+          img = ok;
+          break;
         }
-        if (img) break;
       }
+      if (img) break;
     }
     if (!img) continue;
     // 숨김 라벨('상품명 :', '판매가 :')이 제목 앞에 남는 스킨을 정리합니다.
@@ -1100,9 +1115,9 @@ function parseCafe24m(html, base, asset) {
       .trim();
     if (!title) continue;
     seen.add(uid);
-    // anchorBoxId 기반으로 잡은 스킨은 href가 없어, 카드 주변에서 같은 상품 번호의 링크를 찾아 붙입니다.
+    // anchorBoxId 기반으로 잡은 스킨은 href가 없어, 카드(win) 안에서 같은 상품 번호의 링크를 찾아 붙입니다.
     let href = occ[k].href || "";
-    if (!href) href = findCafe24Href(src.slice(i, i + 2500), uid);
+    if (!href) href = findCafe24Href(win, uid);
     const url = href ? absUrl(base, href) : `${base}/product/${uid}`;
     out.push({ uid, title, price, img, url });
   }
