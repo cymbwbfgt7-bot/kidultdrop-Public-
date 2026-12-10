@@ -8188,7 +8188,7 @@ function kdCleanSearchQuery(title) {
   t = t.replace(/(무료배송|당일발송|당일출고|오늘출발|즉시발송|정품보장|병행수입|해외직구|구매대행)/g, " ");
   // 2026-12-12 제보: '칩만 드리는 중고' 같은 셄러 수식어가 쿠팡 검색창까지 따라가 엉동한 상품이 떴습니다.
   t = t.replace(/(?:칩|카드|본품|본체|박스|구성품|키트|홀더|케이스)\s*만\s*(?:드리는|주는|보내는|나누는|빼는|파는)\s*중고/gi, " ");
-  t = t.replace(/(?:^|\s)(?:중고|미개봉|미사용|새상품|새제품|반품|교환|급처|일괄판매|일괄|묶음판매)(?=\s|$)/g, " ");
+  t = t.replace(/(?:^|\s)(?:중고|미개봉|미사용|미박|MISB|새상품|새제품|풀박|풀박스|반품|교환|급처|판매중|판매완료|판매|팝니다|삽니다|구합니다|구해요|일괄판매|일괄|묶음판매|직거래|택포)(?=\s|$)/gi, " ");
   t = t.replace(/\s+/g, " ").trim();
   if (t.length > 60) t = t.slice(0, 60).trim();
   return t || String(title || "").slice(0, 60).trim();
@@ -12227,7 +12227,8 @@ window.openDetail = function (id) {
   `;
   document.getElementById("detailModal").classList.add("open");
   // 제휴 몰이 0건인 개인몰·시세 상품에만 보이는 한 줄 출구.
-  try { kdRenderDetailAffExit(it, getMallList(it)); } catch (eAff0) {}
+  // (실시간 상품은 판매처 목록을 받은 뒤 renderDetailMalls/renderDetailSingleSeller가 판단합니다 — 깜박임 방지)
+  try { if (!isLive || (Array.isArray(it.malls) && it.malls.length)) kdRenderDetailAffExit(it, getMallList(it)); } catch (eAff0) {}
   // 닫았다 다시 열 때 이전 스크롤 위치가 남지 않게 맨 위부터 보여 줍니다(2026-12-10).
   try {
     const dm = document.querySelector("#detailModal .modal");
