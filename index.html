@@ -17027,12 +17027,33 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     return STORE_SEARCH[c] || STORE_SEARCH.gacha;
   }
 
-  // 상품 2개 고르기: 제휴(구매) 링크가 붙는 상품을 먼저, 그다음 할인율·사진·가격대(2~25만원).
+  // 매장 장르에 맞는 상품만 올립니다. (예: '가챠' 검색이 브랜드명 GOTCHA 때문에 맨투맨을 물어 오는 오탐 방지)
+  var STORE_TITLE_OK = {
+    gacha: /가챠|가샤|캡슐|ガチャ|블라인드|쿠지|피규어|인형|토이|키탄|キタン/i,
+    figure: /피규어|프라모|건프라|건담|넨도|피그마|스케일|フィギュア|모형|피규/i,
+    lego: /레고|브릭|LEGO/i,
+    card: /카드|TCG|트레이딩|확장팩|부스터|슬리브|부스터박스/i,
+    game: /스위치|플레이스테이션|닌텐도|PS4|PS5|엑스박스|게임|타이틀/i,
+    pc: /키보드|마우스|모니터|헤드셋|스피커|노트|데스크/i
+  };
+  var STORE_TITLE_NO = /맨투맨|스웨트|후드|셔츠|니트|자켓|패딩|팬츠|바지|스니커|가방|지갑|향수|화장품|립스틱|세제|휴지|샴푸|마스크팩|커피|영양제|비타민|텀블러|이불|커튼/i;
+
+  // 상품 2개 고르기: 장르에 맞는 상품 중 제휴(구매) 링크가 붙는 상품을 먼저, 그다음 할인율·사진·가격대(2~25만원).
   // (가장 싼 폴리백만 보이면 눌러 볼 맛이 없어서, 매장 성격에 맞는 '살 만한' 상품이 올라오게 합니다.)
-  function storeProdPick(items) {
-    var list = (items || []).filter(function (it) {
+  function storeProdPick(items, cat) {
+    var all = (items || []).filter(function (it) {
       return it && it.id && String(it.title || "").trim() && Number(it.now) > 0;
     });
+    var reOk = STORE_TITLE_OK[cat] || null;
+    var list = all.filter(function (it) {
+      var t = String(it.title || "");
+      if (STORE_TITLE_NO.test(t)) return false;
+      return reOk ? reOk.test(t) : true;
+    });
+    // 장르 필터가 너무 좁혀 2개 미만이면 장르 조건만 풀고(패션·생필품 제외는 유지) 다시 고릅니다.
+    if (list.length < 2) {
+      list = all.filter(function (it) { return !STORE_TITLE_NO.test(String(it.title || "")); });
+    }
     var scored = list.map(function (it, i) {
       var s = 0;
       try { if (kdHasAffiliateMall(it)) s += 16; } catch (e1) {}
@@ -17111,7 +17132,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       STORE_PROD_REQ[sp.cat] = 1;
       var done = function (data) {
         STORE_PROD_REQ[sp.cat] = 0;
-        var picked = storeProdPick(data && data.items);
+        var picked = storeProdPick(data && data.items, sp.cat);
         if (!picked.length) return;
         STORE_PROD_MEM[sp.cat] = picked;
         // 요청 중에 다른 매장을 눌렀을 수 있으니, 지금 카드에 떠 있는 매장의 장르가 같으면 그 카드에 그립니다.
