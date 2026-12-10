@@ -275,7 +275,7 @@
   }
 
   /* ── 숨김/복원 ────────────────────────────────────────────── */
-  var HIDE_SEL = [".top3-sec", "#list", "#liveMoreWrap", ".list-meta", "#favHead", "#favTracker", "#usedBar", "#subchips", "#subsubchips", "#affMatchWrap"];
+  var HIDE_SEL = [".top3-sec", "#list", "#liveMoreWrap", ".list-meta", "#favHead", "#favTracker", "#usedBar", "#subchips", "#subsubchips", "#affMatchWrap", ".footer-bar"];
   function hideListChrome() {
     hidden = [];
     HIDE_SEL.forEach(function (sel) {
