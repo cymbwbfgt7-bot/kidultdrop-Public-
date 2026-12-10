@@ -6088,7 +6088,10 @@ function optImgUrl(u) {
     if (IMG_RESIZE_HOST_RE.test(url.hostname)) {
       const t = url.searchParams.get("type");
       if (!t) { url.searchParams.set("type", "f400"); return url.toString(); }
-      const m = String(t).match(/^f(\d{2,4})(?:_\d+)?$/i);
+      // '500_500' 처럼 두 축을 같이 쓰는 표기는 파일마다 만들어 둔 크기가 달라서,
+      // f400 으로 바꾸면 404가 나는 최근 업로드분이 있습니다(2026-12-10 실측: f500_500만 존재).
+      // 이런 표기는 원본 크기를 그대로 써서 사진이 깨지지 않게 합니다.
+      const m = String(t).match(/^f(\d{2,4})$/i);
       if (m && Number(m[1]) > 400) { url.searchParams.set("type", "f400"); return url.toString(); }
       return s;
     }
@@ -10795,6 +10798,16 @@ function scheduleRender() {
     requestAnimationFrame(render);
   }, RENDER_GAP_MS);
 }
+// 네이버 쇼핑 CDN은 파일마다 만들어 두는 크기가 달라서, 최근 업로드분은 ?type=f400 이 404가 납니다.
+// (실측 2026-12-10: shop-phinf …jpg?type=f500_500 → 200, 같은 파일 ?type=f400 → 404)
+// 핫딜 카드 사진은 /api/img 프록시로 원본 크기를 받아 깨지지 않게 합니다.
+function kdDropThumb(u) {
+  const s = String(u || "").trim();
+  if (!s) return "";
+  if (/shop-phinf\.pstatic\.net|phinf\.naver\.com/i.test(s)) return "/api/img?url=" + encodeURIComponent(s);
+  return s;
+}
+
 // '오늘의 핫딜' 고정 제휴 카드(NAVER_CONNECT_DROPS·FEM_HOT_AFFILIATE)는 목록을 그릴 때만
 // 임시 객체로 쓰여 ITEMS/LIVE_ITEMS 에 남지 않습니다. 그래서 핫딜 카드를 누르면
 // openDetail 이 상품을 찾지 못해 '상품 정보를 찾을 수 없습니다'가 떴습니다(2026-12-10 제보).
@@ -10815,7 +10828,7 @@ function kdAffiliateDropItem(id) {
       id: String(d.id), cat: d.cat || "", catLabel: (typeof CHIP_LABEL === "object" && CHIP_LABEL[d.cat]) || "",
       brand: d.brand || "", title: d.title || "", now: now, orig: orig,
       low: now, high: orig > now ? orig : now, avg: now, affDrop: true,
-      thumbUrl: d.thumb || "", img: d.thumb || "", url: d.link || "", sourceUrl: d.link || "",
+      thumbUrl: kdDropThumb(d.thumb), img: kdDropThumb(d.thumb), url: d.link || "", sourceUrl: d.link || "",
       badges: ["제휴"], summary: "", specs: [], history: [],
       malls: [{ name: mall, price: now, url: d.link || "", delivery: "무료배송" }]
     };
@@ -12118,7 +12131,7 @@ function adCandidates(excludeIds, opts) {
   }
   NAVER_CONNECT_DROPS.forEach(d => {
     if (!d || !d.id || !/^https?:/i.test(d.link || "")) return;
-    add({ key: d.id, title: d.title, now: d.now, orig: d.orig, thumb: d.thumb, url: d.link, cat: d.cat });
+    add({ key: d.id, title: d.title, now: d.now, orig: d.orig, thumb: kdDropThumb(d.thumb), url: d.link, cat: d.cat });
   });
   ITEMS.forEach(it => {
     if (!it || !it.id || used.has(it.id)) return;
