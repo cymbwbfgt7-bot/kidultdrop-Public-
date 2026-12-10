@@ -8630,6 +8630,8 @@ function kdSearchOnlyReset() { KD_SO_CACHE = Object.create(null); }
 function kdSearchOnlyCalc(it) {
   if (!it) return true;
   if (it.noSeller) return true;
+  // 카드가 그릴 때와 같은 가격(syncItemNow)을 먼저 맞춰야 배치와 CTA가 어긋나지 않습니다.
+  try { if (typeof syncItemNow === "function") syncItemNow(it); } catch (eS) {}
   var buy = dropBuyTarget(it) || {};
   var u = String(buy.url || "");
   if (!/^https?:/i.test(u)) return true;
