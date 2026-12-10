@@ -328,7 +328,7 @@ function revalidateInBackground(context, key, handler, request, query, rule, env
   return (async () => {
     try {
       const res = await runHandler(handler, request, query, context.waitUntil.bind(context));
-      if (res && res.status === 200 && res.headers.get("x-kd-degraded") !== "1") {
+      if (res && res.status === 200 && res.headers.get("x-kd-degraded") !== "1" && res.headers.get("x-kd-nocache") !== "1") {
         await caches.default.put(key, prepareForStore(res, rule));
         await snapshotStore(env, new URL(key.url).pathname, new URL(key.url), res.clone());
       }
@@ -543,7 +543,8 @@ export async function onRequest(context) {
 
   if (cacheable && cacheKey && response.status === 200) {
     // 불완전한 응답(당근 0건 · 0건)은 엣지 캐시에도 스냅샷에도 저장하지 않습니다.
-    const degraded = response.headers.get("x-kd-degraded") === "1";
+    // x-kd-nocache(예: only=daangn 당근만 담은 응답)도 같은 키(/api/used?q=)를 덮어쓰지 않도록 저장하지 않습니다.
+    const degraded = response.headers.get("x-kd-degraded") === "1" || response.headers.get("x-kd-nocache") === "1";
     if (!degraded) {
       try {
         context.waitUntil(caches.default.put(cacheKey, prepareForStore(response, rule)).catch(() => {}));

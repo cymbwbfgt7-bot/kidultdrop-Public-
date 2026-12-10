@@ -9190,12 +9190,10 @@ function renderUsedBar() {
   if (kwBox) kwBox.innerHTML = "";
   const st = document.getElementById("usedStatus");
   if (st) {
-    const fails = Object.keys(USED_SOURCES).filter(k => USED_SOURCES[k] && USED_SOURCES[k].ok === false);
-    st.innerHTML = USED_ERROR
-      ? esc(USED_ERROR)
-      : fails.length
-      ? `${fails.map(k => USED_PLATFORMS[k] ? USED_PLATFORMS[k].full : k).join(" · ")} 응답이 없어 나머지 플랫폼 매물만 표시합니다.`
-      : "";
+    // 2026-12-11: 플랫폼 한 곳이 늦거나(fast=1 의 당근 queued) 0건이어도 '응답이 없어…' 같은
+    // 오류 문구를 띄우지 않습니다. 방문자가 '고장 난 사이트'로 오해해 이탈하던 문제.
+    // 문구는 3사 전체가 실패한 경우(USED_ERROR)에만 최소한으로 남깁니다.
+    st.innerHTML = USED_ERROR ? esc(USED_ERROR) : "";
     st.classList.toggle("show", !!st.innerHTML);
   }
   const plats = document.getElementById("usedPlats");
@@ -10515,6 +10513,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
   let okCount = 0;
   let lastRenderAt = 0;
   let softDone = false;
+  let joinPending = 0; // 당근 합류(only=daangn)를 기다리는 쿼리 수 — 보여 줄 매물이 없을 때만 스켈레톤 유지
   const commit = (force) => {
     if (my !== usedToken || !usedMode) return;
     const built = buildUsedResults(results, queries, freeQuery);
@@ -10522,7 +10521,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
     const sources = built.sources;
     for (const k of Object.keys(sources)) sources[k].count = built.out.filter(x => x.platform === k).length;
     USED_SOURCES = sources;
-    USED_LOADING = !softDone && arrived < queries.length;
+    USED_LOADING = (!softDone && arrived < queries.length) || (joinPending > 0 && !built.out.length);
     const now = Date.now();
     // 도착이 몰릴 때는 120ms에 한 번만 다시 그립니다(깜박임 방지).
     if (force || now - lastRenderAt > 120) {
@@ -10533,9 +10532,56 @@ async function loadUsedQueries(queries, label, freeQuery) {
   const softTimer = setTimeout(() => {
     softDone = true;
     if (my !== usedToken || !usedMode) return;
-    USED_LOADING = false;
+    USED_LOADING = joinPending > 0 && !USED_ITEMS.length;
     renderUsed();
   }, SOFT_WAIT_MS);
+
+  // 2026-12-11: fast=1 이 당근을 큐에 넘겼을 때 3초를 기다렸다가 전체를 다시 받던 것을 바꿉니다.
+  // 서버(api/used.js)는 fast=1 응답을 보낸 뒤에도 dgRefresh(당근 수집)를 계속 돌리고 있고,
+  // only=daangn 은 그 in-flight promise 를 그대로 기다렸다가 끝나는 즉시 돌려줍니다.
+  // 그래서 응답이 오자마자(80ms 뒤) 당근만 요청해, 중고나라·번개장터를 지우지 않고 당근만 조용히 합류시킵니다.
+  const joinDaangn = (q, i, my) => {
+    setTimeout(async () => {
+      if (my !== usedToken || !usedMode) return;
+      joinPending++;
+      commit(false);
+      let ctrl2 = null;
+      let timer2 = null;
+      try {
+        if (typeof AbortController === "function") {
+          ctrl2 = new AbortController();
+          timer2 = setTimeout(() => { try { ctrl2.abort(); } catch (e) {} }, 9000);
+        }
+        const r2 = await fetch(`${usedApiBase()}/api/used?q=${encodeURIComponent(q)}&only=daangn`, ctrl2 ? { signal: ctrl2.signal } : undefined);
+        const d2 = await r2.json();
+        const dg = d2 && Array.isArray(d2.items) ? d2.items.filter(x => x && x.platform === "daangn") : [];
+        // 당근에 매물이 없거나 아직 비어 있으면 아무 문구 없이 그대로 둡니다(오류로 보이지 않게).
+        if (!dg.length || my !== usedToken || !usedMode) return;
+        const prev = results[i] && results[i].ok ? results[i].data : null;
+        const base = prev && Array.isArray(prev.items) ? prev.items : [];
+        const keep = base.filter(x => x && x.platform !== "daangn");
+        const seen = new Set(keep.map(x => String(x.id || x.url || x.title)));
+        const add = [];
+        for (const x of dg) {
+          const k = String(x.id || x.url || x.title);
+          if (seen.has(k)) continue;
+          seen.add(k);
+          add.push(x);
+        }
+        const items = keep.concat(add);
+        const platforms = Object.assign({}, (prev && prev.platforms) || {});
+        platforms.daangn = { ok: true, count: dg.length, via: "joined" };
+        results[i] = { ok: true, data: Object.assign({}, prev || {}, { ok: true, query: q, items, count: items.length, platforms }) };
+        commit(true);
+      } catch (e2) {
+        /* 당근 추가 합류 실패는 조용히 넘어갑니다(이미 두 플랫폼 매물은 보이는 상태). */
+      } finally {
+        if (timer2) clearTimeout(timer2);
+        joinPending = Math.max(0, joinPending - 1);
+        commit(true);
+      }
+    }, 80);
+  };
 
   try {
     await Promise.all(queries.map(async (q, i) => {
@@ -10549,18 +10595,9 @@ async function loadUsedQueries(queries, label, freeQuery) {
         const r = await fetch(`${usedApiBase()}/api/used?q=${encodeURIComponent(q)}&fast=1`, ctrl ? { signal: ctrl.signal } : undefined);
         const data = await r.json();
         results[i] = { ok: r.ok && data && data.ok !== false, data };
-        // 당근이 큐에 걸려(fast) 빠졌으면 3초 뒤 fast 없이 한 번 더 받아 자연스럽게 합류시킵니다.
+        // 당근이 큐에 걸려(fast) 빠졌으면 기다리지 않고 바로 당근만 받아 조용히 합류시킵니다.
         const queued = !!(data && data.platforms && data.platforms.daangn && data.platforms.daangn.queued);
-        if (queued) {
-          setTimeout(async () => {
-            if (my !== usedToken || !usedMode) return;
-            try {
-              const r2 = await fetch(`${usedApiBase()}/api/used?q=${encodeURIComponent(q)}`);
-              const d2 = await r2.json();
-              if (d2 && d2.ok !== false) { results[i] = { ok: true, data: d2 }; commit(false); }
-            } catch (e2) {}
-          }, 3000);
-        }
+        if (queued) joinDaangn(q, i, my);
       } catch (e) {
         results[i] = { ok: false, data: null };
       } finally {

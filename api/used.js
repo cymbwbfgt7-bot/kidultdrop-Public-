@@ -325,6 +325,22 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+// 다른 isolate(같은 콜로)가 돌리고 있는 당근 수집 결과를 기다립니다.
+// fast=1 이 응답을 보낸 뒤 백그라운드로 dgRefresh 를 돌리고 있으면, 그 결과가 dgPut(엣지 캐시)으로
+// 들어오는 순간 바로 집어 옵니다 — 이 요청이 같은 검색어로 당근을 한 번 더 부르지 않게.
+// 저장 시각(at)이 이 요청이 시작된 뒤인 것만 '새 결과'로 봅니다(옛 last-good 재사용 방지).
+async function waitSharedDaangn(q, since, deadlineMs) {
+  const end = Date.now() + Math.max(0, deadlineMs);
+  while (Date.now() < end) {
+    await sleep(350);
+    const rec = await dgGet(q);
+    if (rec && Array.isArray(rec.items) && rec.items.length && Number(rec.at) >= since) {
+      return { items: rec.items, via: "shared" };
+    }
+  }
+  return null;
+}
+
 // 잡 결과(중고나라·번개장터)와 당근 항목을 하나의 응답 형태로 묶습니다.
 //  settled : jobs 와 같은 순서. {status:"fulfilled", value} | {status:"rejected", reason} | undefined(아직 수집 중)
 function composePayload(opts) {
@@ -531,20 +547,28 @@ export default async function handler(req, res) {
   // 다른 플랫폼은 건너뛰고, 뒤에서 돌지 않고 여기서 끝까지 받아 돌려줍니다.
   // 이 경로는 Vercel 에서만 쓰이므로, Cloudflare 헤더가 섞여 있어도 직접 수집을 씁니다(자기 호출 방지).
   if (only === "daangn") {
+    const startedAt = Date.now();
     const hit = await dgGet(q);
     const fresh = hit && hit.items && hit.items.length && Date.now() - hit.at < DG_REFRESH_MS;
     let out = fresh ? { items: hit.items, via: "last-good" } : null;
     if (!out) {
+      // 같은 isolate 안에서는 fast=1 이 시작해 둔 수집 promise(DG_INFLIGHT)를 그대로 나눠 씁니다(중복 수집 없음).
+      // 다른 isolate 가 모으고 있으면 그 결과가 엣지 캐시(dgPut)에 들어오는 즉시 waitSharedDaangn 이 집어 옵니다.
       out = await Promise.race([
         dgRefresh(q, "direct"),
-        sleep(DAANGN_ONLY_WAIT_MS).then(() => null)
+        waitSharedDaangn(q, startedAt, DAANGN_ONLY_WAIT_MS)
       ]);
       if (!out || !out.items || !out.items.length) {
         out = hit && hit.items && hit.items.length ? { items: hit.items, via: "last-good" } : (out || { items: [], via: "none" });
       }
+      if (out && Array.isArray(out.items) && out.items.length) dgMissClear(q);
+      else dgMiss(q); // 당근에 정말 매물이 없는 검색어를 5초씩 거푸 부르지 않게(다음부터 1분 백오프)
     }
     const items = Array.isArray(out.items) ? out.items : [];
+    // 당근만 담은 응답입니다. 이걸 /api/used?q= 캐시·스냅샷에 저장하면 다음 방문자에게
+    // 중고나라·번개장터가 빠진 목록을 보여 주게 되므로, 래퍼가 저장하지 않도록 표시합니다.
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("x-kd-nocache", "1");
     return res.status(200).json({
       ok: true,
       query: q,
