@@ -1,6 +1,10 @@
 User-agent: *
 Allow: /
 
+# 내부 작업용 미리보기 페이지(공개용 아님) — 검색 노출만 막습니다
+Disallow: /seo_preview/
+Disallow: /preview/
+
 # 네이버 서치어드바이저 / 구글 서치콘솔
 User-agent: Yeti
 Allow: /
