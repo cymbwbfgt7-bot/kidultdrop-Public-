@@ -845,7 +845,7 @@
 
   // 카드 본문(시리즈명 → 보유 목록)을 그립니다. 측정용으로 한 번, 실제로 한 번 그려
   // 남는 세로 공간에 맞춰 가운데 정렬합니다(보유 점수가 적어도 위쪽에 몰리지 않게).
-  function drawBody(ctx, s, st, fmt, pal, y) {
+  function drawBody(ctx, s, st, fmt, pal, y, imgs, bottomLimit) {
     var vw = 1080, P = 76, W = vw - P * 2;
 
     // 시리즈명
@@ -860,8 +860,29 @@
     ctx.fillStyle = SUB;
     ctx.fillText(fitText(ctx, s.tag || "", W), P, y);
 
+    // 보유 제품 사진(최대 3장) — 같은 출처 프록시(/api/img)로 받아 캔버스에 그립니다.
+    // 4:5(피드)는 정보가 꽉 차므로 사진 없이 영수증답게, 9:16(스토리)에서만 사진을 넣습니다.
+    if (imgs && imgs.length && (bottomLimit - y) > 1200) {
+      y += 40;
+      var gap = 18;
+      var cell = Math.min(300, Math.floor((W - gap * (Math.min(imgs.length, 3) - 1)) / Math.min(imgs.length, 3)));
+      for (var ii = 0; ii < imgs.length && ii < 3; ii++) {
+        var x0 = P + ii * (cell + gap);
+        ctx.save();
+        rr(ctx, x0, y, cell, cell, 18);
+        ctx.clip();
+        ctx.fillStyle = TILE;
+        ctx.fillRect(x0, y, cell, cell);
+        try { ctx.drawImage(imgs[ii], x0, y, cell, cell); } catch (eImg) {}
+        ctx.restore();
+        ctx.strokeStyle = "#eceef1"; ctx.lineWidth = 2;
+        rr(ctx, x0 + 1, y + 1, cell - 2, cell - 2, 17); ctx.stroke();
+      }
+      y += cell + 16;
+    }
+
     // 완성도
-    y += 116;
+    y += 96;
     setFont(ctx, 800, 104);
     ctx.fillStyle = INK;
     var big = String(st.owned);
@@ -928,7 +949,10 @@
     ctx.fillText("보유 " + st.owned + "점", P, y);
     y += 8;
 
-    var maxRows = fmt === "story" ? 10 : 6;
+    var hardMax = fmt === "story" ? 10 : 6;
+    var room = (bottomLimit || 99999) - y;
+    var bySpace = Math.floor((room - 150) / 52);
+    var maxRows = Math.max(1, Math.min(hardMax, bySpace));
     var rows = st.rows.slice(0, maxRows);
     rows.forEach(function (r) {
       y += 52;
@@ -959,9 +983,9 @@
       ctx.fillText("외 " + (st.owned - maxRows) + "점", P, y);
     }
 
-    // 아직 비어 있는 칸 — 다음에 채울 이름(도감 완성 유도)
+    // 아직 비어 있는 칸 — 다음에 채울 이름(도감 완성 유도). 아래 공간이 남을 때만.
     var empty = s.slots.filter(function (sl) { return !isOwned(s.id, sl.key); }).map(function (sl) { return sl.name; });
-    if (empty.length) {
+    if (empty.length && (!bottomLimit || bottomLimit - y > 104)) {
       y += 46;
       setFont(ctx, 700, 20); ctx.fillStyle = "#9aa1ab";
       ctx.fillText("비어 있는 칸 " + empty.length, P, y);
@@ -973,7 +997,7 @@
     return y;
   }
 
-  function buildCard(s, fmt) {
+  function buildCard(s, fmt, imgs) {
     var st = stats(s);
     var vw = 1080;
     var vh = fmt === "story" ? 1920 : 1350;
@@ -1013,11 +1037,19 @@
     // 본문 높이를 재서 남는 공간의 절반만큼 아래에서 시작합니다.
     var scratch = document.createElement("canvas").getContext("2d");
     var contentTop = ruleTop + (fmt === "story" ? 96 : 84);
-    var endY = drawBody(scratch, s, st, fmt, pal, contentTop);
+    var bottomLimit = ruleBottom - 26;
+    var endY = drawBody(scratch, s, st, fmt, pal, contentTop, imgs, bottomLimit);
     var contentH = endY - contentTop;
-    var avail = ruleBottom - 34 - contentTop;
+    var avail = bottomLimit - contentTop;
     var startY = contentTop + Math.max(0, Math.round((avail - contentH) / 2));
-    drawBody(ctx, s, st, fmt, pal, startY);
+    if (startY + contentH > bottomLimit) startY = Math.max(24, bottomLimit - contentH - 8);
+    // 그래도 넘치면 사진을 빼고 한 번 더 그립니다(정보가 잘리는 것보다 낫습니다).
+    if (startY + contentH > ruleBottom - 10) {
+      startY = contentTop;
+      drawBody(ctx, s, st, fmt, pal, startY, [], bottomLimit);
+    } else {
+      drawBody(ctx, s, st, fmt, pal, startY, imgs, bottomLimit);
+    }
 
     ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.setLineDash([7, 8]);
     ctx.beginPath(); ctx.moveTo(P, ruleBottom); ctx.lineTo(vw - P, ruleBottom); ctx.stroke();
@@ -1030,6 +1062,44 @@
     ctx.textAlign = "left";
 
     return { canvas: cv, stats: st, fmt: fmt };
+  }
+
+  function loadCardImg(src, ms) {
+    return new Promise(function (resolve) {
+      var u = String(src || "").trim();
+      if (!u) return resolve(null);
+      var img = new Image();
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms || 3000);
+      img.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(img); } };
+      img.onerror = function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+      img.decoding = "async";
+      img.src = /^https?:/i.test(u) ? "/api/img?url=" + encodeURIComponent(u) + "&w=420&q=80" : u;
+    });
+  }
+
+  function ownedThumbs(s, st, n) {
+    var out = [];
+    var cache = loadCache(s.id);
+    var list = st.rows.slice().reverse(); // 최근 담은 것부터
+    for (var i = 0; i < list.length && out.length < n; i++) {
+      var key = list[i].key;
+      var ci = (MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key]) || (cache && cache.items && cache.items[key]) || null;
+      var sl = null;
+      for (var j = 0; j < s.slots.length; j++) if (s.slots[j].key === key) sl = s.slots[j];
+      var u = (ci && (ci.thumbUrl || ci.thumb)) || (sl && sl.thumb) || "";
+      if (u) out.push(u);
+    }
+    return out;
+  }
+
+  function buildCardAsync(s, fmt) {
+    var st = stats(s);
+    var urls = ownedThumbs(s, st, 3);
+    if (!urls.length) return Promise.resolve(buildCard(s, fmt, []));
+    return Promise.all(urls.map(function (u) { return loadCardImg(u, 3000); })).then(function (imgs) {
+      return buildCard(s, fmt, imgs.filter(Boolean));
+    }).catch(function () { return buildCard(s, fmt, []); });
   }
 
   function cardMeta(s, st, fmt) {
@@ -1105,14 +1175,28 @@
     });
   }
 
-  function paintPreview(s) {
-    var cv = $("kdCardCanvas");
-    if (!cv) return;
-    var built = buildCard(s, cardState.fmt);
-    cardState.built = built;
+  function paintCanvas(cv, built) {
     cv.width = built.canvas.width;
     cv.height = built.canvas.height;
     cv.getContext("2d").drawImage(built.canvas, 0, 0);
+  }
+
+  function paintPreview(s) {
+    var cv = $("kdCardCanvas");
+    if (!cv) return;
+    var fmt = cardState.fmt;
+    var quick = buildCard(s, fmt, []);
+    cardState.built = quick;
+    cardState.builtFmt = fmt;
+    paintCanvas(cv, quick);
+    buildCardAsync(s, fmt).then(function (full) {
+      if (cardState.fmt !== fmt) return;
+      var cv2 = $("kdCardCanvas");
+      if (!cv2 || !cv2.isConnected) return;
+      cardState.built = full;
+      cardState.builtFmt = fmt;
+      paintCanvas(cv2, full);
+    }).catch(function () {});
   }
 
   function canvasToBlob(cv) {
@@ -1123,7 +1207,7 @@
   }
 
   function saveImage(s) {
-    var built = cardState.built || buildCard(s, cardState.fmt);
+    var built = (cardState.built && cardState.builtFmt === cardState.fmt) ? cardState.built : buildCard(s, cardState.fmt, []);
     canvasToBlob(built.canvas).then(function (blob) {
       var name = fileName(s);
       var url = URL.createObjectURL(blob);
@@ -1155,7 +1239,7 @@
   // 카드 PNG 파일을 그대로 공유합니다(카톡·문자에서 사진으로 도착).
   // 캔버스 → PNG 가 동기라서, 탭 제스처 안에서 바로 공유 시트를 띄울 수 있습니다.
   function shareFile(s) {
-    var built = cardState.built || buildCard(s, cardState.fmt);
+    var built = (cardState.built && cardState.builtFmt === cardState.fmt) ? cardState.built : buildCard(s, cardState.fmt, []);
     var file = null;
     try { file = new File([pngBlobSync(built.canvas)], fileName(s), { type: "image/png" }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
@@ -1175,7 +1259,7 @@
     }
     var btn = $("kdCardShare");
     if (btn) { btn.setAttribute("disabled", "disabled"); btn.textContent = "카드 준비 중…"; }
-    var built = cardState.built || buildCard(s, cardState.fmt);
+    var built = (cardState.built && cardState.builtFmt === cardState.fmt) ? cardState.built : buildCard(s, cardState.fmt, []);
     var st = built.stats;
     var meta = cardMeta(s, st, cardState.fmt);
 
