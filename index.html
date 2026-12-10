@@ -2635,7 +2635,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .search-box input {
     height: 42px;
-    padding: 0 14px 0 38px;
+    padding: 0 82px 0 38px;
     border: none;
     border-radius: 12px;
     background: var(--kd-chip);
@@ -2645,7 +2645,27 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
   .search-box input::placeholder { color: var(--kd-sub); font-size: 14px; font-weight: 500; }
   .search-box input:focus { background: var(--kd-bg); box-shadow: inset 0 0 0 1.5px var(--kd-ink); }
-  #searchGoBtn { display: none !important; }
+  .search-box input::-webkit-search-cancel-button,
+  .search-box input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+  /* 입력값이 있을 때만 뜨는 지우기(×) — 네이버 검색창과 같은 [입력][×][돋보기] 구도 */
+  .q-clear {
+    position: absolute; right: 45px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--kd-sub); color: #ffffff; opacity: .55;
+    display: inline-flex; align-items: center; justify-content: center;
+    z-index: 4; cursor: pointer;
+  }
+  .q-clear[hidden] { display: none; }
+  .q-clear svg { width: 9px; height: 9px; display: block; }
+  .q-clear:active { opacity: .8; }
+  .search-go {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px;
+    background: transparent; color: var(--kd-ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    z-index: 4; cursor: pointer;
+  }
+  .search-go:active { background: var(--kd-chip); }
 
   /* ---- 대분류 탭: 회색 박스 없이 밑줄만 ---- */
   .controls {  }
@@ -4806,7 +4826,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   <div class="head-search-row">
     <div class="search-box" id="searchBox">
-      <input id="q" type="search" placeholder="레고 · 피규어 · 카드 검색" aria-label="레고 · 피규어 · 카드 검색" autocomplete="off" />
+      <input id="q" type="search" enterkeyhint="search" placeholder="레고 · 피규어 · 카드 검색" aria-label="레고 · 피규어 · 카드 검색" autocomplete="off" />
+      <button id="qClear" class="q-clear" type="button" aria-label="검색어 지우기" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.9 2.9 9.1 9.1M9.1 2.9 2.9 9.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+      <button id="searchGoBtn" class="search-go" type="button" aria-label="검색"><span data-icon="search" data-size="19"></span></button>
+      <div class="kd-prog" id="kdProg" hidden aria-hidden="true"><i></i></div>
       <div class="search-drop" id="searchDrop" hidden>
         <div class="sd-sec">
           <div class="sd-head"><span>최근 검색어</span><button id="sdClearAll" type="button">전체 삭제</button></div>
@@ -4818,7 +4841,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         </div>
       </div>
     </div>
-    <button id="searchGoBtn" class="search-go" type="button" aria-label="검색"><span data-icon="search" data-size="18"></span></button>
     <input type="hidden" id="sort" value="pop" />
   </div>
     <button class="kd-hotband" id="kdHotBand" type="button" hidden>
@@ -4870,6 +4892,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="used-keywords" id="usedKeywords"></div>
     <div class="used-status" id="usedStatus"></div>
+    <!-- 중고 3사 목록 위 한 줄: 새 상품 최저가(쿠팡·11번가) 제휴 출구 -->
+    <div id="usedAffLine" class="kd-aff" hidden></div>
   </div>
 
   <div class="list-meta" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;">
@@ -8093,13 +8117,83 @@ function kdHasRealMall(it) {
     !kdIsSearchUrl(m.url) && !/enuri\.(?:com|info)|danawa\.com/i.test(String(m.url)));
 }
 // 판매처를 확인하지 못한 상품의 검색어: 셀러가 붙인 대괄호·판매 문구·수식어를 걷어냅니다.
+// ── 제휴 출구 (2026-12-12) ─────────────────────────────────────────
+// 개인몰만 있는 상품·중고 화면·검색 0건 화면에서 쿠팡·11번가로 바로 넘어가는 한 줄을 만듭니다.
+// 모든 링크는 toAffiliateUrl 을 거쳐 쿠팡 AF9289787 · 11번가 lpweb(A100711201) 형식을 유지합니다.
+function kdAffSearchLinks(query) {
+  const q = String(query || "").replace(/\s+/g, " ").trim();
+  if (!q) return null;
+  const coupang = toAffiliateUrl("쿠팡", "https://www.coupang.com/np/search?q=" + encodeURIComponent(q));
+  const eleven = toAffiliateUrl("11번가", "https://search.11st.co.kr/Search.tmall?kwd=" + encodeURIComponent(q));
+  return { q: q, coupang: coupang, eleven: eleven };
+}
+function kdMallIsAffiliate(m) {
+  if (!m) return false;
+  const host = lpHostOf(m.url || "");
+  if (host) {
+    if (lpHostMatch(host, "coupang.com") || lpHostMatch(host, COUPANG_TRACK_HOST)) return true;
+    if (ALI_HOSTS.some(h => lpHostMatch(host, h))) return true;
+    if (LP_HOSTS.some(h => lpHostMatch(host, h))) return true;
+    if (LP_MERCHANTS.some(x => x.hosts.some(h => lpHostMatch(host, h)))) return true;
+  }
+  return /^(쿠팡|11번가|G마켓|지마켓|옥션|롯데온|롯데ON|SSG|쓱닷컴|이마트|하이마트|위메프|티몬|무신사|크림|KREAM|아마존|알리익스프레스|테무|큐텐|Qoo10)$/i
+    .test(String(m.name || "").trim());
+}
+function kdMallsHaveAffiliate(list) {
+  return (Array.isArray(list) ? list : []).some(kdMallIsAffiliate);
+}
+function kdAffAnchor(url, mall, label, product, cta) {
+  if (!url) return "";
+  return `<a href="${esc(safeUrl(url))}" target="_blank" rel="noopener sponsored"` +
+    ` data-track-product="${esc(String(product || "").slice(0, 120))}"` +
+    ` data-track-mall="${esc(mall)}" data-cta="${esc(cta)}">` +
+    `<span>${esc(label)}</span><span class="kd-aff-go" aria-hidden="true">›</span></a>`;
+}
+// 상세 시트: 제휴 몰(쿠팡·11번가·G마켓 등)이 0건인 개인몰·시세 상품에만 한 줄을 붙입니다.
+function kdRenderDetailAffExit(it, malls) {
+  const box = document.getElementById("detailAffExit");
+  if (!box) return;
+  if (!it || (Array.isArray(malls) && malls.length && kdMallsHaveAffiliate(malls))) {
+    box.hidden = true; box.innerHTML = ""; return;
+  }
+  const L = kdAffSearchLinks(kdCleanSearchQuery(it.title || ""));
+  if (!L) { box.hidden = true; box.innerHTML = ""; return; }
+  // 상세의 큰 버튼이 이미 같은 곳으로 나가면 그 링크는 빼고 다른 하나만 남깁니다(중복 방지).
+  const buy = dropBuyTarget(it);
+  const buyHost = lpHostOf((buy && buy.url) || "");
+  const skipCoupang = !!buyHost && (lpHostMatch(buyHost, "coupang.com") || lpHostMatch(buyHost, COUPANG_TRACK_HOST));
+  const skipEleven = !!buyHost && lpHostMatch(buyHost, "11st.co.kr");
+  const links = [];
+  if (!skipCoupang) links.push(kdAffAnchor(L.coupang, "쿠팡", "쿠팡에서 보기", it.title, "detail_aff_coupang"));
+  if (!skipEleven) links.push(kdAffAnchor(L.eleven, "11번가", "11번가에서 보기", it.title, "detail_aff_11st"));
+  if (!links.length) { box.hidden = true; box.innerHTML = ""; return; }
+  box.innerHTML = `<div class="kd-aff kd-aff-split">${links.join("")}</div>`;
+  box.hidden = false;
+}
+// 검색 0건 화면: 죽은 화면 대신 쿠팡·11번가 검색으로 바로 넘깁니다.
+function kdAffZeroHtml(q) {
+  const L = kdAffSearchLinks(q);
+  if (!L) return "";
+  const shown = L.q.length > 16 ? L.q.slice(0, 16).trim() + "…" : L.q;
+  return `<div class="kd-aff kd-aff-stack">` +
+    kdAffAnchor(L.coupang, "쿠팡", `쿠팡에서 ‘${shown}’ 찾기`, L.q, "zero_aff_coupang") +
+    kdAffAnchor(L.eleven, "11번가", `11번가에서 ‘${shown}’ 찾기`, L.q, "zero_aff_11st") +
+  `</div>`;
+}
 function kdCleanSearchQuery(title) {
   let t = String(title || "");
-  t = t.replace(/[\[(【]\s*(?:해외|국내|정품|병행|병행수입|무료배송|당일발송|당일출고|오늘출발|빠른배송|즉시발송|예약|핫딜|특가|할인|최저가|공식|정식|쿠팡|네이버|G마켓|옥션|11번가|롯데온|SSG)\s*[\])】]/gi, " ");
+  t = t.replace(/[\[(【]\s*(?:해외|국내|중고|정품|병행|병행수입|무료배송|당일발송|당일출고|오늘출발|빠른배송|즉시발송|예약|핫딜|특가|할인|최저가|공식|정식|쿠팡|네이버|G마켓|옥션|11번가|롯데온|SSG)\s*[\])】]/gi, " ");
   t = t.replace(/(무료배송|당일발송|당일출고|오늘출발|즉시발송|정품보장|병행수입|해외직구|구매대행)/g, " ");
+  // 2026-12-12 제보: '칩만 드리는 중고' 같은 셄러 수식어가 쿠팡 검색창까지 따라가 엉동한 상품이 떴습니다.
+  t = t.replace(/(?:칩|카드|본품|본체|박스|구성품|키트|홀더|케이스)\s*만\s*(?:드리는|주는|보내는|나누는|빼는|파는)\s*중고/gi, " ");
+  t = t.replace(/(?:^|\s)(?:중고|미개봉|미사용|새상품|새제품|반품|교환|급처|일괄판매|일괄|묶음판매)(?=\s|$)/g, " ");
   t = t.replace(/\s+/g, " ").trim();
   if (t.length > 60) t = t.slice(0, 60).trim();
   return t || String(title || "").slice(0, 60).trim();
+}
+// 실제 직행 판매처(검색 링크 제외) 수 — 상세 배지가 '1곳 비교'로 오해되지 않게 씁니다.
+function kdDirectMallCount(it) {
+  return getMallList(it).filter(m => m && m.url && !kdIsSearchUrl(m.url)).length;
 }
 function getMallList(it) {
   if (it.malls && it.malls.length) return affiliateMallList(it.malls);
@@ -9106,6 +9200,29 @@ function renderUsedBar() {
   if (plats) plats.querySelectorAll(".used-plat").forEach(b => b.classList.toggle("active", b.dataset.plat === usedPlatform));
   const pills = document.getElementById("usedSortPills");
   if (pills) pills.querySelectorAll(".sort-pill").forEach(b => b.classList.toggle("active", b.dataset.usort === usedSortMode));
+  kdRenderUsedAffLine();
+}
+
+// 중고 목록 위 한 줄: 지금 보고 있는 중고 찾기어로 새 상품 최저가를 바로 확인할 수 있게 합니다.
+function kdUsedAffQuery() {
+  const q = String(USED_QUERY || "").trim();
+  if (q) return q;
+  const sub3 = (activeSub3 && activeSub3 !== "전체") ? activeSub3 : "";
+  if (sub3) return sub3;
+  const sub = (activeSub && activeSub !== "전체") ? activeSub : "";
+  if (sub) return sub;
+  const cat = CHIP_LABEL[activeCat] || "";
+  return (cat && cat !== "최저가") ? cat : "";
+}
+function kdRenderUsedAffLine() {
+  const box = document.getElementById("usedAffLine");
+  if (!box) return;
+  const L = kdAffSearchLinks(kdUsedAffQuery());
+  if (!L) { box.hidden = true; box.innerHTML = ""; return; }
+  box.innerHTML = `<span class="kd-aff-t">새 상품 최저가도 보기</span>` +
+    kdAffAnchor(L.coupang, "쿠팡", "쿠팡", L.q, "used_aff_coupang") +
+    kdAffAnchor(L.eleven, "11번가", "11번가", L.q, "used_aff_11st");
+  box.hidden = false;
 }
 
 function usedSummaryHtml() {
@@ -10262,7 +10379,9 @@ async function loadUsedQuery(q, opts) {
   // 검색 추천 드롭다운이 결과 목록을 가리지 않게 닫습니다.
   closeSearchDrop();
   usedLabel = query;
-  await loadUsedQueries([query], query, true);
+  try { kdProgStart(); } catch (eP3) {}
+  try { await loadUsedQueries([query], query, true); }
+  finally { try { kdProgDone(); } catch (eP4) {} }
 }
 
 // 자유 검색은 카테고리 필터보다 우선합니다. (카드 탭을 고른 채 '레고'를 검색해 0건이 되던 문제)
@@ -11181,7 +11300,7 @@ function renderDetailSingleSeller(it) {
   const url = buy.url || it.sourceUrl || it.url || "";
   const delivery = it.delivery || it.ship || it.deliveryText || "";
   headEl.textContent = "지금 확인된 최저가 1곳";
-  refreshDetailSellerBadge(it, 1, false);
+  refreshDetailSellerBadge(it, buyIsSearch ? 0 : 1, false);
   const ship = esc(mallShipLabel(delivery, name));
   const row = url
     ? mallRowHtml({ name: name, price: price, url: url, delivery: delivery }, 0)
@@ -11189,6 +11308,7 @@ function renderDetailSingleSeller(it) {
   listEl.innerHTML = row + (buyIsSearch
     ? `<div class="mall-single-note">판매처 상품 페이지를 확인하지 못한 상품이에요. 아래 <b>쿠팡에서 검색하기</b>로 검색 결과를 열어 주세요. 같은 상품이 없거나 가격이 다를 수 있어요.</div>`
     : `<div class="mall-single-note">지금 확인된 최저가 판매처예요. 판매처 목록을 불러오지 못했을 때는 이 한 곳만 보여 드리고, 아래 <b>최저가 바로가기</b>로 바로 이동할 수 있어요.</div>`);
+  try { kdRenderDetailAffExit(it, [{ name: name, url: url, price: price, delivery: delivery }]); } catch (eAff1) {}
   return true;
 }
 
@@ -11209,7 +11329,9 @@ function mallHeadText(total, shown) {
 // 실제로 가격을 확인한 몰 수를 앞세우고, 전체 판매처 수는 뒤에 붙입니다.
 function detailSellerBadgeText(it, shown, loading) {
   const total = detailSellerTotal(it);
-  if (loading || !shown) return total ? `전체 ${total}곳 중 확인 중` : "판매처 확인 중";
+  if (loading) return total ? `전체 ${total}곳 중 확인 중` : "판매처 확인 중";
+  // 직행 판매처가 0곳(쿠팡 검색으로만 나가는 상품)이면 '1곳 비교'처럼 읽히지 않게 시세 기준으로 적습니다(2026-12-12).
+  if (!shown) return "시세 기준";
   if (total > shown) return `전체 ${total}곳 중 ${shown}곳 확인`;
   return `판매처 ${shown}곳 비교`;
 }
@@ -11275,6 +11397,7 @@ function renderDetailMalls(malls, it) {
     const noteEl = document.getElementById("detailShipNote");
     if (noteEl) noteEl.innerHTML = shipNoteHtml(parseDelivery(best.delivery, best.name));
   }
+  try { kdRenderDetailAffExit(it, list); } catch (eAff2) {}
   return true;
 }
 
@@ -12024,7 +12147,7 @@ window.openDetail = function (id) {
       <div style="min-width:0;flex:1;">
         <div class="detail-tag-row">
           ${(Array.isArray(it.badges) ? it.badges : []).map(b => `<span class="src-badge${b === "해외" ? " overseas" : ""}">${esc(b)}</span>`).join("")}
-          <span class="kidult-tag" id="detailSellerBadge"${detailSellerBadgeText(it, isLive ? 0 : getMallList(it).length, isLive) ? "" : " hidden"}>${esc(detailSellerBadgeText(it, isLive ? 0 : getMallList(it).length, isLive))}</span>
+          <span class="kidult-tag" id="detailSellerBadge"${detailSellerBadgeText(it, isLive ? 0 : kdDirectMallCount(it), isLive) ? "" : " hidden"}>${esc(detailSellerBadgeText(it, isLive ? 0 : kdDirectMallCount(it), isLive))}</span>
           <span class="signal ${hitTarget ? "sig-buy" : sig.cls}">${hitTarget ? "목표가 도달" : sig.label}</span>
         </div>
         <h2 class="detail-title">${esc(it.title)}</h2>
@@ -12068,6 +12191,8 @@ window.openDetail = function (id) {
     <div class="aff-note">제휴링크로 구매 시 수수료를 받습니다.</div>
     <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : mallHeadText(detailSellerTotal(it), getMallList(it).length)}</div>
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
+    <!-- 제휴 몰이 0건인 개인몰·시세 상품에만 나타나는 한 줄 출구(쿠팡·11번가) -->
+    <div id="detailAffExit" hidden></div>
 
     <!-- 해외 직구 비교: /api/overseas 가 cheaper:true 일 때만 나타나고, 그 전에는 DOM에 붙지 않습니다. -->
     <div id="detailOverseas"></div>
@@ -12094,6 +12219,8 @@ window.openDetail = function (id) {
     </div>
   `;
   document.getElementById("detailModal").classList.add("open");
+  // 제휴 몰이 0건인 개인몰·시세 상품에만 보이는 한 줄 출구.
+  try { kdRenderDetailAffExit(it, getMallList(it)); } catch (eAff0) {}
   // 닫았다 다시 열 때 이전 스크롤 위치가 남지 않게 맨 위부터 보여 줍니다(2026-12-10).
   try {
     const dm = document.querySelector("#detailModal .modal");
@@ -12462,6 +12589,30 @@ function kdAdImgErr(img) {
   } catch (e) {}
 }
 
+// 검색으로 나가는 링크의 검색어를 상품명 기준으로 다시 정리합니다(2026-12-12 제보).
+// item.url 에 [오늘출발]·[중고]·'칩만 드리는 중고' 같은 수삭어가 붙은 np/search 링크가 들어 있으면
+// 쿠팡 검색창에 그대로 들어가 엉둥한 상품이 떴습니다.
+function kdCleanBuySearchUrl(url, title) {
+  const s = String(url || "");
+  if (!s) return s;
+  const q = kdCleanSearchQuery(title || "");
+  if (!q) return s;
+  try {
+    const u = new URL(s);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    if (/(^|\.)coupang\.com$/.test(host) && /\/np\/search/.test(u.pathname)) {
+      return "https://www.coupang.com/np/search?q=" + encodeURIComponent(q) + "&lptag=" + COUPANG_PARTNER_ID;
+    }
+    if (/(^|\.)11st\.co\.kr$/.test(host) && /\/Search\.tmall/i.test(u.pathname)) {
+      return toAffiliateUrl("11번가", "https://search.11st.co.kr/Search.tmall?kwd=" + encodeURIComponent(q));
+    }
+    if (/(^|\.)search\.shopping\.naver\.com$/.test(host)) {
+      return "https://search.shopping.naver.com/search/all?query=" + encodeURIComponent(q);
+    }
+  } catch (e) {}
+  return s;
+}
+
 function cardBuyTarget(it) {
   // 검색 결과 링크는 '판매처'가 아니므로 최저가 후보에서 뺍니다(가격 불일치 방지 — 2026-12-10).
   const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url && Number(m.price) > 0 && !kdIsSearchUrl(m.url) && !/enuri\.com|enuri\.info|danawa\.com/i.test(String(m.url))) : [];
@@ -12471,7 +12622,7 @@ function cardBuyTarget(it) {
   }
   const raw = String(it.sourceUrl || it.url || "");
   if (raw && !/enuri\.com|enuri\.info|danawa\.com/i.test(raw)) {
-    const u = toAffiliateUrl("", raw);
+    const u = toAffiliateUrl("", kdCleanBuySearchUrl(raw, it.title));
     return { url: u, name: kdIsSearchUrl(u) ? "쿠팡 검색" : "", delivery: "", search: kdIsSearchUrl(u) };
   }
   // 판매처 상품 페이지를 모르면 쿠팡 검색으로 보냅니다. 이때는 '최저가'가 아니라 '검색'으로 표기합니다.
@@ -12571,6 +12722,23 @@ function cardBrandOf(it) {
   return label || "키덜트";
 }
 
+// '오늘 최저' 배지 — 할인율 25% 이상 · 지금이 최저 구간 · 실제 판매처가 확인된 카드에만.
+// (검색 링크로만 나가는 '시세' 카드·단일가 상품에는 붙이지 않아 절제를 지킵니다.)
+function kdTodayBadge(it, buy) {
+  const now = Number(it && it.now) || 0;
+  if (!now) return "";
+  const b = buy || dropBuyTarget(it);
+  if (!b || !/^https?:/i.test(b.url || "") || b.search || kdIsSearchUrl(b.url)) return "";
+  const deal = discountInfo(it);
+  if (!(deal.pct >= 25)) return "";
+  const safe = safePriceFields(it);
+  const low = Number(safe.low) || now;
+  const avg = Number(safe.avg) || 0;
+  if (now > low * 1.02) return "";
+  if (!(avg >= now * 1.06)) return "";
+  return "오늘 최저";
+}
+
 function cardHtml(it, idx) {
   syncItemNow(it);
   const now = Number(it.now) || 0;
@@ -12589,6 +12757,7 @@ function cardHtml(it, idx) {
   const buySearch = !!(buy && buy.search) || kdIsSearchUrl(buy && buy.url);
   const buyMall = buy.naver ? "네이버" : (buy.mall || (buySearch ? "쿠팡 검색" : "최저가"));
   const hasGo = /^https?:/i.test(buy.url || "");
+  const urg = kdTodayBadge(it, buy);
   // 사진 아래 한 줄: 목표가 달성 > 확인된 배송 안내(미확인은 빈칸) + 최저가 직행 링크
   const sub = `
     <div class="card-foot">
@@ -12611,7 +12780,7 @@ function cardHtml(it, idx) {
           onclick="event.stopPropagation();toggleFav('${jsq(it.id)}')">${fav ? icon("heart", 16, "fill") : icon("heart", 16)}</button>
       </div>
       <div class="card-body">
-        <div class="card-brand">${esc(brand)}</div>
+        <div class="card-brand">${urg ? `<i class="kd-today">${urg}</i>` : ""}${esc(brand)}</div>
         <h3 class="card-title">${esc(it.title)}</h3>
         <div class="card-orig">${hasOrig ? fmt(orig) : ""}</div>
         <div class="card-price">
@@ -13401,7 +13570,7 @@ function render() {
     activeCat === "fav"
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
-      ? `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 검색 결과가 없습니다.<br/>상품명이나 모델번호(예: 10316)로 다시 검색해 주세요.`
+      ? `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 검색 결과가 없습니다.<br/>상품명이나 모델번호(예: 10316)로 다시 검색해 주세요.${kdAffZeroHtml((qEl ? qEl.value : "").trim())}`
       : !LIVE_ITEMS.length && window.__kdLoadFailedAt && Date.now() - window.__kdLoadFailedAt < 180000
       ? "상품을 불러오지 못했어요.<br/>잠시 후 <b>실시간 최저가 새로고침</b>을 눌러 다시 시도해 주세요."
       : activeSub && activeSub !== "전체"
@@ -15055,27 +15224,97 @@ document.getElementById("q").addEventListener("input", () => {
   clearTimeout(qTimer);
   qTimer = setTimeout(render, 80);
   scheduleTypedSearch();
+  try { syncQClear(); } catch (e) {}
 });
 document.getElementById("q").addEventListener("keydown", e => {
   if (e.key === "Enter") {
     e.preventDefault();
     clearTimeout(typedTimer);
-    const v = document.getElementById("q").value.trim();
+    const qEl = document.getElementById("q");
+    const v = qEl.value.trim();
     pushRecentSearch(v);
     closeSearchDrop();
+    try { qEl.blur(); } catch (eB) {}
     if (window.__kdMapMode) { if (window.kdMapSearch) window.kdMapSearch(v); return; }
     if (usedMode) { displayLimit = 20; loadUsedQuery(v, { force: true }); return; }
     runLiveSearch(v, 1);
   }
 });
 document.getElementById("searchGoBtn").addEventListener("click", () => {
-  const v = document.getElementById("q").value.trim();
+  const qEl = document.getElementById("q");
+  const v = qEl.value.trim();
   pushRecentSearch(v);
   closeSearchDrop();
+  try { qEl.blur(); } catch (eB2) {}
   if (window.__kdMapMode) { if (window.kdMapSearch) window.kdMapSearch(v); return; }
   if (usedMode) { displayLimit = 20; loadUsedQuery(v, { force: true }); return; }
   runLiveSearch(v, 1);
 });
+
+// ── 검색창 지우기(×) — 입력값이 있을 때만 네이버처럼 [입력][×][돋보기] 구도로 보입니다 ──
+function syncQClear() {
+  const qEl = document.getElementById("q");
+  const clr = document.getElementById("qClear");
+  if (!qEl || !clr) return;
+  clr.hidden = !String(qEl.value || "").length;
+}
+(function () {
+  const qEl = document.getElementById("q");
+  const clr = document.getElementById("qClear");
+  if (!qEl || !clr) return;
+  clr.addEventListener("click", () => {
+    qEl.value = "";
+    syncQClear();
+    qEl.focus();
+    // 지우면 목록도 기본 화면으로 되돌립니다(입력 이벤트와 같은 경로).
+    try { qEl.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+  });
+  qEl.addEventListener("search", syncQClear);
+  syncQClear();
+})();
+
+// ── 검색 진행 로딩 바 ──────────────────────────────────────────
+// 네이버처럼 왼쪽에서 75%까지 부드럽게 차오르다, 응답이 끝나면 100%까지 채우고 스칠 사라집니다.
+let kdProgN = 0, kdProgT1 = 0, kdProgT2 = 0;
+function kdProgStart() {
+  const el = document.getElementById("kdProg");
+  if (!el) return;
+  const bar = el.firstElementChild;
+  if (!bar) return;
+  kdProgN += 1;
+  clearTimeout(kdProgT1);
+  clearTimeout(kdProgT2);
+  el.hidden = false;
+  bar.style.transition = "none";
+  bar.style.width = "0%";
+  void bar.offsetWidth;
+  bar.style.transition = "width .95s cubic-bezier(.22,.75,.25,1)";
+  el.classList.add("on");
+  requestAnimationFrame(() => { bar.style.width = "75%"; });
+  // 응답이 오래 걸리면 잠긐 더 차오르다 멈춥니다(끝까지 차지 않게).
+  kdProgT1 = setTimeout(() => { bar.style.width = "88%"; }, 1400);
+}
+function kdProgDone() {
+  kdProgN = Math.max(0, kdProgN - 1);
+  if (kdProgN > 0) return;
+  const el = document.getElementById("kdProg");
+  if (!el) return;
+  const bar = el.firstElementChild;
+  if (!bar) return;
+  clearTimeout(kdProgT1);
+  bar.style.transition = "width .3s ease-out";
+  bar.style.width = "100%";
+  kdProgT2 = setTimeout(() => {
+    el.classList.remove("on");
+    kdProgT2 = setTimeout(() => {
+      el.hidden = true;
+      bar.style.transition = "none";
+      bar.style.width = "0%";
+    }, 240);
+  }, 260);
+}
+window.kdProgStart = kdProgStart;
+window.kdProgDone = kdProgDone;
 document.getElementById("liveMoreBtn").addEventListener("click", () => {
   // 실제 조회는 loadNextInfinite 한 곳에서만 처리합니다(중복 호출·중복 추가 방지).
   try { loadNextInfinite(); } catch (e) {}
@@ -16168,6 +16407,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
   const liveHint = hint || null;
   const moreWrap = document.getElementById("liveMoreWrap");
   if (!q) return;
+  if (page === 1) { try { kdProgStart(); } catch (eP0) {} }
   liveQuery = q;
   livePage = page;
   if (page === 1) {
@@ -16179,6 +16419,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
       liveBusy = false;
       kdLoadKey = "";
       render();
+      try { kdProgDone(); } catch (eP1) {}
       return;
     }
     const keep = liveHint && liveHint.cat
@@ -16234,6 +16475,7 @@ async function runLiveSearch(q, page = 1, hint = null) {
       liveBusy = false;
       render();
     }
+    if (page === 1) { try { kdProgDone(); } catch (eP2) {} }
   }
 }
 
@@ -21757,6 +21999,59 @@ window.openLegalModal = function(kind) {
   .me-avatar svg { width: 22px; height: 22px; display: block; }
   .me-avatar[role="button"] { cursor: pointer; }
   .kgd-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ==========================================================================
+     2026-12-12 · 검색 진행 바 · 제휴 출구 · '오늘 최저' 마이크로 배지
+     - 큰 CTA·이모지·번쩍이는 테두리 없이, 선(1px)·여백·작은 글자로만 구분합니다.
+     ========================================================================== */
+  /* 검색 요청 중에만 검색창 아래로 흐르는 2px 진행 바 (남성 블루 · 여성 핑크) */
+  .kd-prog {
+    position: absolute; left: 8px; right: 8px; bottom: -4px; height: 2px;
+    border-radius: 2px; overflow: hidden; pointer-events: none;
+    opacity: 0; transition: opacity .18s ease; z-index: 5;
+  }
+  .kd-prog.on { opacity: 1; }
+  .kd-prog > i { display: block; height: 100%; width: 0; border-radius: 2px; background: #2563eb; }
+  :root[data-mode="female"] .kd-prog > i { background: #ec4899; }
+
+  /* 제휴 출구 — 개인몰·시세 상품에서 큰 마켓으로 넘어가는 한 줄 */
+  .kd-aff {
+    display: flex; align-items: center; gap: 9px;
+    margin-top: 10px; padding: 0 13px; min-height: 42px;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  }
+  .kd-aff[hidden] { display: none; }
+  .kd-aff-t {
+    flex: 1 1 auto; min-width: 0;
+    font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: -.02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kd-aff a {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 12px; font-weight: 700; color: var(--text);
+    text-decoration: none; white-space: nowrap; letter-spacing: -.02em;
+  }
+  .kd-aff a .kd-aff-go { color: var(--muted); font-weight: 500; font-size: 13px; line-height: 1; }
+  .kd-aff a:active { opacity: .5; }
+  /* 상세: 라벨 없이 두 칸으로 나눈 한 줄 */
+  .kd-aff-split { padding: 0; gap: 0; }
+  .kd-aff-split a { flex: 1 1 0; justify-content: center; height: 42px; }
+  .kd-aff-split a + a { border-left: 1px solid var(--line); }
+  /* 검색 0건: 두 줄 목록으로 또렷하게 */
+  .kd-aff-stack {
+    flex-direction: column; align-items: stretch; gap: 0; padding: 0;
+    max-width: 320px; margin: 16px auto 0; text-align: left;
+  }
+  .kd-aff-stack a { justify-content: space-between; height: 42px; padding: 0 13px; font-size: 12.5px; }
+  .kd-aff-stack a + a { border-top: 1px solid var(--line); }
+
+  /* '오늘 최저' 마이크로 배지 — 10px, 카드당 하나 */
+  .kd-today {
+    display: inline-flex; align-items: center; height: 16px; padding: 0 5px; margin-right: 5px;
+    border-radius: 4px; background: var(--accent-soft); color: var(--accent);
+    font-size: 10px; font-weight: 800; letter-spacing: -.02em; font-style: normal;
+    line-height: 1; vertical-align: 1px; white-space: nowrap;
+  }
 </style>
 
 <div id="kdGal" class="kdgal" hidden aria-hidden="true">
