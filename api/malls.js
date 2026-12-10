@@ -77,7 +77,6 @@ export const MALLS = [
   // (건담몰 gundamall.com은 search.js의 전용 수집기가 이미 담당합니다.)
   // selectMalls가 그룹 앞쪽부터 고르므로, 실응답이 확인된 몰을 앞에 둡니다.
   // 5차에서 피규어 몰이 14곳으로 늘어 건담시티(중복도 높고 결과 수가 적음)를 묶 끝으로 옮겼습니다.
-  { key: "114gundam", label: "114건담", base: "https://114gundam.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "건담·피규어", cat: "figure", min: 3000, tags: ["건담"], stockCheck: 1 },
   // 2026-12-07 5차: 피규어프렌즈(중고·신품 피규어 전문, 카페24 모바일 카드)·호비랜드푸치(미소녀 피규어)·겜우리(피규어·게임)
   // 검색어에 따라 orderFigureMalls가 이 셋을 앞으로 끌어올립니다.
   { key: "figurefriends", slow: 1, label: "피규어프렌즈", base: "https://figurefriends.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "중고 피규어", cat: "figure", min: 3000, tags: ["중고"] },
@@ -1348,60 +1347,6 @@ async function fetchMallHtml(mall, url, timeoutMs) {
   return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
 }
 
-// 목록 HTML에 품절 표시가 없는 몰을 위한 상세 재고 확인 (2026-12-10 IMG_5348).
-// 114건담은 <li class="item_soldout"> 없이 재고 0 상품을 내려보내는데(확인일 2026-12-10: 17574·16220),
-// 상세 페이지에는 <button class="btn_add_soldout" disabled>구매 불가</button> 가 있습니다.
-// 워커 요청 예산을 위해 상위 6건만 1.7초 타임아웃으로 병행 확인하고, 실패한 건은 살려 둡니다(오탈타 방지).
-const STOCK_CHECK_CAP = 6;
-const STOCK_CHECK_TTL = 10 * 60 * 1000;
-const STOCK_MEM = new Map();
-const STOCK_DEAD_RE = /btn_add_soldout|btn_restock_box|구매\s*불가|상품이\s*품절|일시\s*품절|sold\s*out/i;
-async function verifyStockItems(mall, items) {
-  if (!Array.isArray(items) || !items.length) return items;
-  const cap = Math.min(items.length, STOCK_CHECK_CAP);
-  const dead = new Set();
-  const jobs = [];
-  for (let i = 0; i < cap; i++) {
-    const it = items[i];
-    if (!it || !it.specs) continue;
-    const url = (it.specs.find((sp) => sp && sp[0] === "상품 페이지") || [])[1] || "";
-    if (!url) continue;
-    const key = `${mall.key}|${it.id}`;
-    const hit = STOCK_MEM.get(key);
-    if (hit && Date.now() - hit.t < STOCK_CHECK_TTL) {
-      if (hit.dead) dead.add(it.id);
-      continue;
-    }
-    jobs.push(
-      (async () => {
-        try {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 1700);
-          try {
-            const r = await fetch(url, {
-              headers: { "User-Agent": mall.mobile ? MOBILE_UA : UA, "Accept-Language": "ko-KR,ko;q=0.9" },
-              redirect: "follow",
-              signal: ctrl.signal
-            });
-            if (!r.ok) return;
-            const txt = await r.text();
-            const isDead = STOCK_DEAD_RE.test(txt);
-            STOCK_MEM.set(key, { t: Date.now(), dead: isDead });
-            if (isDead) dead.add(it.id);
-          } finally {
-            clearTimeout(timer);
-          }
-        } catch (_) {
-          // 확인 실패는 '살아 있음'으로 두어 상품을 잘못 지우지 않습니다.
-        }
-      })()
-    );
-  }
-  if (jobs.length) await Promise.allSettled(jobs);
-  if (!dead.size) return items;
-  return items.filter((x) => !dead.has(x.id));
-}
-
 async function fetchMall(mall, keyword, page) {
   const pg = Number(page) > 1 ? Number(page) : 1;
   const ck = `${mall.key}|${keyword}|${pg}`;
@@ -1434,11 +1379,8 @@ async function fetchMall(mall, keyword, page) {
       )
       .slice(0, 40)
       .map((x) => mallItem(mall, mall.secure && /^http:\/\//.test(x.img) ? { ...x, img: x.img.replace(/^http:/, "https:") } : x));
-    // 목록 HTML에 품절 신호가 아예 없는 몰(예: 114건담 — 재고 0인데 목록에 item_soldout이 안 붙음)은
-    // 상위 몇 건의 상세를 짧게 확인해 '구매 불가' 상품을 걸러 냅니다(2026-12-10 IMG_5348).
-    const checked = mall.stockCheck ? await verifyStockItems(mall, items) : items;
-    cacheSet(ck, checked);
-    return checked;
+    cacheSet(ck, items);
+    return items;
   } catch (err) {
     // 실패는 캐시하지 않습니다. 일시적 지연으로 빈 결과가 캐시되면
     // CDN 캐시(300초)까지 묶여 몇 분간 그 몰이 사라지기 때문입니다.
