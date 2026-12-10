@@ -2329,6 +2329,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .auth-msg { font-size: 11.5px; color: var(--sale); min-height: 15px; line-height: 1.4; }
   .auth-terms { margin: 14px 0 0; font-size: 10.5px; color: #a1a1aa; text-align: center; line-height: 1.5; }
 
+  /* ---- 제휴(경제적 이해관계) 고지 — 애드픽 심사 요청 반영(2026-12-10) ---- */
+  .aff-note { display: block; margin: 2px 0 7px; font-size: 10px; font-weight: 600; line-height: 1.5; letter-spacing: -0.01em; color: var(--muted); opacity: .72; }
+  .top3-sec .aff-note { margin: 1px 0 8px; }
+  #detailModal .aff-note { margin: 0 0 6px; }
+  .detail-cta .aff-note { margin: 0 0 6px; text-align: center; }
+
   /* ---- AD 카드 · 기타 ---- */
   .ad-cta { color: var(--text); font-weight: 700 }
   .ad-badge { background: rgba(17, 17, 17, 0.55); }
@@ -4824,6 +4830,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <div class="sec-title"><span class="sec-ico" data-icon="trend" data-size="16"></span><span id="top3Label">오늘의 핫딜</span><span class="sec-spark" data-icon="sparkFlameSolid" data-size="15" aria-hidden="true"></span></div>
       <span class="sec-sub" id="todayDropsHint">TOP 5 ›</span>
     </div>
+    <div class="aff-note">제휴링크로 구매 시 수수료를 받습니다.</div>
     <div class="top3-rail" id="top3Rail"></div>
   </section>
 
@@ -11872,6 +11879,7 @@ window.openDetail = function (id) {
     ${kdCardTipHtml(it)}
 
     <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가</span><span>총액순</span></div>
+    <div class="aff-note">제휴링크로 구매 시 수수료를 받습니다.</div>
     <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : mallHeadText(detailSellerTotal(it), getMallList(it).length)}</div>
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
 
@@ -11887,6 +11895,7 @@ window.openDetail = function (id) {
     ${detailAdHtml(it)}
 
     <div class="detail-cta">
+      <div class="aff-note">제휴링크로 구매 시 수수료를 받습니다.</div>
       <a id="detailBuyBtn" class="btn-cta" href="${esc(safeUrl(buyT.url || toAffiliateUrl("", it.sourceUrl || it.url || "")))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(buyT.mall || buyTLabel)}" data-cta="${buyTSearch ? "detail_search" : "detail_buy"}" target="_blank" rel="noopener sponsored"><span>${buyTLabel}</span>${icon("arrowRight", 18)}</a>
       ${buyTSearch ? `<div class="detail-search-note">확인된 판매처 상품 페이지가 없어 쿠팡 검색 결과로 이동합니다. 검색 결과의 상품·가격은 다를 수 있어요.</div>` : ""}
       <div class="detail-actions">
