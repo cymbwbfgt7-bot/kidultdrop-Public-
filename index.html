@@ -8590,6 +8590,119 @@ function kdApplyAffiliateSlots(list) {
   } catch (e) {}
   return list;
 }
+
+// ── 상단 1~6위 배치 규칙 (2026-12-10 사용자 지시 · IMG_5351) ─────────────────
+// ① 기본 인기순 상단 1~6위에는 '검색 →'(실제 판매처 상품 페이지 없이 쿠팡·에누리 검색으로만
+//    나가는 폴백) 상품을 두지 않습니다. (예전에는 2위가 '시세 / 검색 →' 폴백으로 남았습니다.)
+// ② 남성 홈: 1위는 레고 또는 건담(figure), 2위는 1위와 다른 카테고리.
+// ③ 여성 홈: 1·2위는 치이카와·산리오 우선, 둘 다 실제 제휴/판매처 상품.
+// ④ 제휴망 슬롯 규칙(1~2위 네이버 / 3~4위 쿠팡 / 5~6위 링크프라이스 최소 1개씩)은 그대로 유지합니다.
+var KD_MALE_HEAD_FIG_RE = /건담|건프라|프라모델|gunpla|gundam/i;
+var KD_FEM_HEAD_RE = /치이카와|ちいかわ|먼작귀|하치와레|우사기|모몬가|쿠리만쥬|산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린|한교동|키티/i;
+function kdMaleHeadItem(it) {
+  var c = String((it && it.cat) || "");
+  if (c === "lego") return true;
+  if (c === "figure" && KD_MALE_HEAD_FIG_RE.test(String((it && it.title) || ""))) return true;
+  return false;
+}
+// 실제로 살 수 있는 판매처 상품 페이지(또는 제휴 링크)가 붙지 않은 '검색 폴백' 상품인지.
+// 판매처 확인 전(에누리 집계 최저가만 있는 실시간 상품)도 폴백으로 봅니다.
+function kdSearchOnlyItem(it) {
+  try {
+    if (!it) return true;
+    if (it.noSeller) return true;
+    if (typeof connectLinkOf === "function" && connectLinkOf(it.id)) return false;
+    if (typeof affExtraBuyTarget === "function" && affExtraBuyTarget(it)) return false;
+    if (kdHasRealMall(it)) return false;
+    var raw = String(it.url || it.sourceUrl || "");
+    if (/^https?:/i.test(raw) && !kdIsSearchUrl(raw) && !/enuri\.(?:com|info)|danawa\.com/i.test(raw)) return false;
+    return true;
+  } catch (e) { return false; }
+}
+// 상단 1~6위를 규칙에 맞게 다시 세우고, 나머지는 원래 순위를 그대로 이어 붙입니다(상품이 사라지지 않음).
+function kdShapeHomeTop(list, isHome) {
+  try {
+    if (!Array.isArray(list) || list.length < 8) return list;
+    kdAffNetCache = {};
+    var SCAN = Math.min(list.length, 200);
+    var NEAR = 12;
+    var used = Object.create(null);
+    var fem = !!FEMALE_MODE;
+    function catOf(it) { return String((it && it.cat) || ""); }
+    function titleOf(it) { return String((it && it.title) || ""); }
+    function netOf(it) { return kdAffNetwork(it); }
+    function ok(it) { return !!it && !!it.id && !used[it.id] && !kdSearchOnlyItem(it); }
+    function takeIn(pred, hi) {
+      var end = Math.min(SCAN, hi || SCAN);
+      for (var i = 0; i < end; i++) {
+        var it = list[i];
+        if (!ok(it)) continue;
+        if (pred && !pred(it)) continue;
+        used[it.id] = 1;
+        return it;
+      }
+      return null;
+    }
+    // 제휴망 우선순위대로: 가까운 순위에서 먼저 찾고, 없으면 목록 전체에서 찾습니다.
+    function takeNet(nets, pred) {
+      for (var n = 0; n < nets.length; n++) {
+        var r = takeIn(function (it) { return netOf(it) === nets[n] && (!pred || pred(it)); }, NEAR);
+        if (r) return r;
+      }
+      for (var m = 0; m < nets.length; m++) {
+        var r2 = takeIn(function (it) { return netOf(it) === nets[m] && (!pred || pred(it)); }, SCAN);
+        if (r2) return r2;
+      }
+      return null;
+    }
+    function takeAny() { return takeIn(null, NEAR) || takeIn(null, SCAN); }
+    var head = [];
+    // 1위 — 남성 홈은 레고/건담, 여성 홈은 치이카와·산리오, 카테고리 탭은 원래 1위 상품.
+    var p1 = null;
+    if (isHome && !fem) p1 = takeIn(kdMaleHeadItem, NEAR) || takeIn(kdMaleHeadItem, SCAN);
+    else if (isHome && fem) {
+      p1 = takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
+        || takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN)
+        || takeIn(function (it) { return typeof FEM_FEATURED_RE === "object" && FEM_FEATURED_RE.test(titleOf(it)); }, NEAR);
+    }
+    if (!p1) p1 = takeAny();
+    if (p1) head.push(p1);
+    // 2위 — 남성 홈은 1위와 다른 카테고리, 여성 홈은 치이카와·산리오. 네이버 슬롯(1~2위)은 여기서 맞춥니다.
+    var p2 = null;
+    if (p1) {
+      if (isHome && fem) {
+        p2 = takeNet(["naver"], function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); })
+          || takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
+          || takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN);
+        if (!p2 && netOf(p1) !== "naver") p2 = takeNet(["naver", "coupang", "lp"]);
+      } else if (isHome) {
+        var diffCat = function (it) { return catOf(it) !== catOf(p1); };
+        if (netOf(p1) === "naver") p2 = takeIn(diffCat, NEAR) || takeIn(diffCat, SCAN);
+        else p2 = takeNet(["naver"], diffCat) || takeIn(diffCat, NEAR) || takeIn(diffCat, SCAN);
+        if (p2 && catOf(p2) === catOf(p1)) p2 = null;
+      } else {
+        if (netOf(p1) === "naver") p2 = takeAny();
+        else p2 = takeNet(["naver", "coupang", "lp"]);
+      }
+      if (!p2) p2 = takeAny();
+      if (p2) head.push(p2);
+    }
+    // 3~4위 — 쿠팡 1개(없으면 네이버·링크프라이스).
+    var p3 = takeNet(["coupang"]) || takeAny();
+    if (p3) head.push(p3);
+    var p4 = (p3 && netOf(p3) === "coupang") ? takeAny() : (takeNet(["coupang", "naver", "lp"]) || takeAny());
+    if (p4) head.push(p4);
+    // 5~6위 — 링크프라이스 1개(없으면 쿠팡·네이버).
+    var p5 = takeNet(["lp"]) || takeAny();
+    if (p5) head.push(p5);
+    var p6 = (p5 && netOf(p5) === "lp") ? takeAny() : (takeNet(["lp", "coupang", "naver"]) || takeAny());
+    if (p6) head.push(p6);
+    if (!head.length) return list;
+    var rest = [];
+    for (var i = 0; i < list.length; i++) { if (list[i] && !used[list[i].id]) rest.push(list[i]); }
+    return head.concat(rest);
+  } catch (e) { return list; }
+}
 // '오늘의 핫딜' 줄에만 있던 네이버 쇼핑 커넥트 제휴 상품을 일반 피드 풀에도 넣습니다(중복 id 제외).
 function kdAffiliateDropItems() {
   var out = [];
@@ -12964,20 +13077,7 @@ function render() {
   // ── 홈 상단 고정(Append-Only) ────────────────────────────────
   // 첫 렌더에서 그려진 상단 1~8위는 REST_SEEDS 가 뒤늦게 도착해도 그대로 두고,
   // 새 상품은 아래쪽에만 조용히 덧붙입니다(가격순·할인율에서는 재정렬).
-  const homePinOn = !q && (activeCat === "hot" || activeCat === "all") && (sortMode === "default" || sortMode === "pop");
-  if (!homePinOn) {
-    kdHomePin = { key: "", ids: [] };
-  } else if (kdHomePin.key !== "home") {
-    kdHomePin.key = "home";
-    kdHomePin.ids = combined.slice(0, 8).map(x => x.id);
-  } else if (kdHomePin.ids.length) {
-    const byId = new Map(combined.map(x => [x.id, x]));
-    const head = kdHomePin.ids.map(id => byId.get(id)).filter(Boolean);
-    if (head.length) {
-      const hs = new Set(head.map(x => x.id));
-      combined = head.concat(combined.filter(x => !hs.has(x.id)));
-    }
-  }
+  // ※ 고정할 순서는 제휴 슬롯·상단 규칙까지 적용한 뒤에 잡습니다(아래 kdShapeHomeTop 다음).
   // 스크롤로 더 보는 중에는 이미 보이던 카드 순서를 그대로 두고, 새 상품은 아래에만 붙입니다.
   // (가격·인기 점수가 뒤늦게 갱신되며 카드가 위아래로 튀거나 300장을 다시 그리던 문제 방지)
   try {
@@ -13046,10 +13146,35 @@ function render() {
     }
     filtered = headed.concat(rest);
   }
-  // 2026-12-10 사용자 지시: 기본 인기순 1~2위 네이버 / 3~4위 쿠팡 / 5~6위 링크프라이스 제휴를 최소 1개씩.
+  // 2026-12-10 사용자 지시(IMG_5351): 기본 인기순 1~6위는 '검색 →' 폴백 없이,
+  // 1·2위 카테고리/캐릭터 규칙과 제휴 슬롯(1~2위 네이버 / 3~4위 쿠팡 / 5~6위 링크프라이스 최소 1개씩)을
+  // 함께 지켜 다시 세웁니다.
   // (가격순·할인율순을 직접 누른 경우는 숫자 순서를 해치지 않도록 미적용)
+  const homePinOn = !q && (activeCat === "hot" || activeCat === "all") && (sortMode === "default" || sortMode === "pop");
   if (!q && (sortMode === "default" || sortMode === "pop") && activeCat !== "fav") {
-    try { filtered = kdApplyAffiliateSlots(filtered); } catch (eAffSlot) {}
+    try { filtered = kdShapeHomeTop(filtered, homePinOn); } catch (eShapeTop) {}
+  }
+  // ── 홈 상단 고정(Append-Only) ────────────────────────────────
+  // 위 규칙까지 적용한 '최종 1~8위'를 기준으로 고정합니다(첫 로드 페인트 경합으로 옛 순서가 남지 않게).
+  // REST_SEEDS 가 뒤늦게 도착해도 상단은 흔들리지 않고 새 상품은 아래에만 덧붙습니다.
+  if (!homePinOn) {
+    kdHomePin = { key: "", ids: [] };
+  } else if (kdHomePin.key !== "home") {
+    if (filtered.length >= 20) {
+      kdHomePin.key = "home";
+      kdHomePin.ids = filtered.slice(0, 8).map(x => x.id);
+    }
+  } else if (kdHomePin.ids.length) {
+    const byId = new Map(filtered.map(x => [x.id, x]));
+    const head = kdHomePin.ids.map(id => byId.get(id)).filter(Boolean);
+    if (head.length) {
+      const hs = new Set(head.map(x => x.id));
+      filtered = head.concat(filtered.filter(x => !hs.has(x.id)));
+      // 고정된 1~6위에 검색 폴백이 끼어들었으면(판매처 확인 실패 등) 규칙으로 다시 세웁니다.
+      for (let hi = 0; hi < Math.min(6, filtered.length); hi++) {
+        if (kdSearchOnlyItem(filtered[hi])) { filtered = kdShapeHomeTop(filtered, homePinOn); break; }
+      }
+    }
   }
   try { window.__kdFilteredCache = { key: kdFCacheKey, list: filtered, hot: hotCnt }; } catch (eC) {}
   }
