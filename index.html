@@ -3666,6 +3666,27 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmd-route-acts .kdmd-add.on { border-color: var(--kdr); background: var(--kdr-soft); color: var(--kdr); }
   .kdmd-route-acts .kdmd-low { flex: 1.25 1 0; background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
 
+  /* 매장 상세 카드 안 '이 매장 장르 인기 상품' — 핀 → 상품 → 구매로 바로 나가는 출구
+     (2026-12-10: 지도 클릭 178건 대비 외부 상품 클릭 3건이라 카드 안에 상품 2개를 붙였습니다.) */
+  .kdmd-prs { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .kdmd-prs[hidden] { display: none; }
+  .kdmd-prs-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .kdmd-prs-h b { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kdmd-prs-h button { flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; }
+  .kdmd-prs-h button:active { transform: scale(.97); }
+  .kdmd-pr { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
+  .kdmd-pr + .kdmd-pr { border-top: 1px solid var(--line); }
+  .kdmd-pr-img { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); object-fit: cover; }
+  .kdmd-pr-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .kdmd-pr-t { font-size: 11.5px; font-weight: 700; letter-spacing: -.02em; color: var(--text); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kdmd-pr-p { font-size: 12px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+  .kdmd-pr-p i { font-style: normal; font-size: 10px; font-weight: 800; color: var(--kdr); margin-right: 3px; }
+  .kdmd-pr-go { flex: 0 0 auto; height: 30px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 9px; border: 1px solid var(--cta); background: var(--cta); color: var(--cta-text); font-size: 11px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+  .kdmd-pr-go:active { transform: scale(.97); }
+  :root[data-theme="dark"] .kdmd-prs { border-top-color: rgba(255,255,255,.10); }
+  :root[data-theme="dark"] .kdmd-pr + .kdmd-pr { border-top-color: rgba(255,255,255,.08); }
+  :root[data-theme="dark"] .kdmd-prs-h button { background: #2b2f36; border-color: rgba(255,255,255,.12); color: #b0b8c1; }
+
   /* 코스가 켜져 있을 때 지도 위에 뜨는 '전체 지도' 칩 — 지도 라벨을 덜 가리게 작고 또렷하게 */
   .kdmap-allclear { position: absolute; top: 9px; right: 9px; z-index: 1200; height: 28px; padding: 0 10px 0 7px; border-radius: 999px; border: 1px solid rgba(17, 19, 24, .07); background: rgba(255, 255, 255, .95); color: #1b1d23; font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -0.025em; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(17, 19, 24, .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; }
   .kdmap-allclear[hidden] { display: none; }
@@ -16981,6 +17002,131 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var c = storeCatList(s)[0] || s.cat || "gacha";
     return ({ gacha: "가챠", kuji: "쿠지", figure: "피규어", lego: "레고", card: "카드", game: "게임", tech: "전자기기" })[c] || "취급 품목";
   }
+
+  // ── 지도 → 상품 출구 ───────────────────────────────────────────
+  // 핀 → 상세 카드에서 끝나지 않고, 그 매장이 취급하는 장르의 인기 상품 2개를 카드 안에 붙입니다.
+  // (상품을 누르면 상품 상세(몰별 최저가), 옆 '최저가 ›'는 제휴 링크로 바로 나갑니다.)
+  // 같은 장르를 다시 누르면 메모리 캐시를 쓰므로 요청은 장르당 하루 세션 1회입니다.
+  var STORE_SEARCH = {
+    gacha: { cat: "gacha", q: "가챠" },
+    kuji: { cat: "gacha", q: "쿠지" },
+    figure: { cat: "figure", q: "피규어" },
+    lego: { cat: "lego", q: "레고" },
+    card: { cat: "card", q: "포켓몬 카드" },
+    game: { cat: "game", q: "닌텐도 스위치" },
+    tech: { cat: "pc", q: "키보드" }
+  };
+  var STORE_PROD_MEM = {};    // 장르 → [상품]
+  var STORE_PROD_BY_ID = {};  // 상품 id → 상품
+  var STORE_PROD_REQ = {};    // 장르 → 요청 중 표시
+  var STORE_PROD_TIMER = 0;
+  var STORE_PROD_WANT = "";
+
+  function storeSearchOf(s) {
+    var c = storeCatList(s)[0] || (s && s.cat) || "gacha";
+    return STORE_SEARCH[c] || STORE_SEARCH.gacha;
+  }
+
+  // 상품 2개 고르기: 제휴(구매) 링크가 붙는 상품을 먼저, 그다음 할인율·사진·가격대(2~25만원).
+  // (가장 싼 폴리백만 보이면 눌러 볼 맛이 없어서, 매장 성격에 맞는 '살 만한' 상품이 올라오게 합니다.)
+  function storeProdPick(items) {
+    var list = (items || []).filter(function (it) {
+      return it && it.id && String(it.title || "").trim() && Number(it.now) > 0;
+    });
+    var scored = list.map(function (it, i) {
+      var s = 0;
+      try { if (kdHasAffiliateMall(it)) s += 16; } catch (e1) {}
+      // '최저가 ›'가 실제 상품 페이지(제휴 포함)로 가는 상품을 먼저 — 쿠팡 검색 결과 페이지는 뒤로.
+      try {
+        var bu = String((dropBuyTarget(it) || {}).url || "");
+        if (/lpweb\.kr|click\.linkprice|linkmoa\.kr|naver\.me|brandconnect|link\.coupang\.com\/re\/|aliexpress\.com\/item/i.test(bu)) s += 26;
+        else if (/coupang\.com\/vp\/products/i.test(bu)) s += 18;
+        else if (/^https?:\/\//i.test(bu)) s += 8;
+      } catch (e3) {}
+      if (String(it.thumbUrl || it.img || "").trim()) s += 6;
+      try { s += Math.min(discountInfo(it).pct || 0, 50) * 0.5; } catch (e2) {}
+      var now = Number(it.now) || 0;
+      if (now >= 20000 && now <= 250000) s += 8;
+      else if (now < 8000) s -= 10;
+      if (it.hot) s += 4;
+      return { it: it, s: s, i: i };
+    });
+    scored.sort(function (a, b) { return (b.s - a.s) || (a.i - b.i); });
+    return scored.slice(0, 2).map(function (x) { return x.it; });
+  }
+
+  function paintStoreProds(box, list, s) {
+    if (!box) return;
+    var wrap = box.querySelector(".kdmd-prs-list");
+    if (!list || !list.length || !wrap) { box.hidden = true; return; }
+    var rows = "";
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      var buy = null;
+      try { buy = dropBuyTarget(it); } catch (e) { buy = null; }
+      var url = buy && /^https?:/i.test(buy.url || "") ? buy.url : "";
+      var pct = 0;
+      try { pct = discountInfo(it).pct || 0; } catch (e2) { pct = 0; }
+      var img = String(it.thumbUrl || it.img || "").trim();
+      if (img && !/^\/api\/img\?/.test(img)) { try { img = optImgUrl(img); } catch (e3) {} }
+      STORE_PROD_BY_ID[it.id] = it;
+      try { rememberItem(it); } catch (e4) {}
+      rows += '<div class="kdmd-pr" data-kdmd-prod="' + esc(it.id) + '" role="button" tabindex="0">' +
+          (img ? '<img class="kdmd-pr-img" src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=&#39;hidden&#39;">' : '<span class="kdmd-pr-img"></span>') +
+          '<div class="kdmd-pr-b">' +
+            '<span class="kdmd-pr-t">' + esc(it.title) + '</span>' +
+            '<span class="kdmd-pr-p">' + (pct > 0 ? '<i>' + pct + '%</i>' : '') + fmt(it.now) + '</span>' +
+          '</div>' +
+          (url ? '<a class="kdmd-pr-go" href="' + esc(url) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="' + esc((buy && buy.mall) || "최저가") + '" data-cta="map_low">최저가 ›</a>' : '') +
+        '</div>';
+    }
+    wrap.innerHTML = rows;
+    box.hidden = false;
+    // 상품이 늦게 붙어 카드가 길어졌을 때만 카드가 화면 안으로 다시 들어오게 맞춥니다(이미 보이면 그대로).
+    try { revealDetail(detailEl()); } catch (eRV) {}
+  }
+
+  function queueStoreProds(s) {
+    var d = detailEl();
+    if (!d || !s) return;
+    var box = d.querySelector(".kdmd-prs");
+    if (!box) return;
+    var sp = storeSearchOf(s);
+    var mem = STORE_PROD_MEM[sp.cat];
+    if (mem && mem.length) { paintStoreProds(box, mem, s); return; }
+    box.hidden = true;
+    STORE_PROD_WANT = String(s.id || "");
+    if (STORE_PROD_TIMER) clearTimeout(STORE_PROD_TIMER);
+    // 핀을 연달아 누를 때 매장마다 요청하지 않도록 220ms 뒤 한 번만 부릅니다.
+    STORE_PROD_TIMER = setTimeout(function () {
+      STORE_PROD_TIMER = 0;
+      var want = STORE_PROD_WANT;
+      if (!want) return;
+      var cur = detailEl();
+      var curBox = cur ? cur.querySelector(".kdmd-prs") : null;
+      if (!curBox || curBox.getAttribute("data-store") !== want) return;
+      if (STORE_PROD_REQ[sp.cat]) return;
+      var seeded = STORE_PROD_MEM[sp.cat];
+      if (seeded && seeded.length) { paintStoreProds(curBox, seeded, s); return; }
+      STORE_PROD_REQ[sp.cat] = 1;
+      var done = function (data) {
+        STORE_PROD_REQ[sp.cat] = 0;
+        var picked = storeProdPick(data && data.items);
+        if (!picked.length) return;
+        STORE_PROD_MEM[sp.cat] = picked;
+        // 요청 중에 다른 매장을 눌렀을 수 있으니, 지금 카드에 떠 있는 매장의 장르가 같으면 그 카드에 그립니다.
+        var c2 = detailEl();
+        var b2 = c2 ? c2.querySelector(".kdmd-prs") : null;
+        if (!b2) return;
+        var curS = storeById(b2.getAttribute("data-store"));
+        if (!curS || storeSearchOf(curS).cat !== sp.cat) return;
+        paintStoreProds(b2, picked, curS);
+      };
+      try {
+        apiSearchJson(sp.q, 1, sp.cat).then(done).catch(function () { STORE_PROD_REQ[sp.cat] = 0; });
+      } catch (e) { STORE_PROD_REQ[sp.cat] = 0; }
+    }, 220);
+  }
   function openLowestForStore(s) {
     if (!s) return;
     var c = storeCatList(s)[0] || s.cat || "gacha";
@@ -17939,6 +18085,17 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     detailWired = true;
     d.addEventListener("click", function (e) {
       if (e.target.closest("[data-kdmd-close]")) { closeDetail(); return; }
+      // 카드 안 상품 줄의 '최저가 ›' 링크는 그대로 새 창으로 보냅니다(카드 클릭이 가로채면 안 됨).
+      if (e.target.closest(".kdmd-pr-go")) return;
+      var pb = e.target.closest("[data-kdmd-prod]");
+      if (pb) {
+        var pid = pb.getAttribute("data-kdmd-prod");
+        var pit = STORE_PROD_BY_ID[pid];
+        try { if (pit) rememberItem(pit); } catch (eP0) {}
+        try { rtrack("store_prod", { product: String(pid).slice(0, 60) }); } catch (eP1) {}
+        try { if (typeof window.openDetail === "function") window.openDetail(pid); } catch (eP2) {}
+        return;
+      }
       var rb = e.target.closest("[data-kdmd-route]");
       if (rb) {
         var rid = rb.getAttribute("data-kdmd-route");
@@ -17986,6 +18143,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       '<div class="kdmd-route-acts">' +
         '<button type="button" class="kdmd-add' + (routeHas(s.id) ? ' on' : '') + '" data-kdmd-route="' + esc(s.id) + '">' + (routeHas(s.id) ? '✓ 담김' : '＋ 동선에 추가') + '</button>' +
         '<button type="button" class="kdmd-low" data-kdmd-low="' + esc(s.id) + '">' + esc(lowestLabel(s)) + ' 최저가 보기 →</button>' +
+      '</div>' +
+      '<div class="kdmd-prs" data-store="' + esc(s.id) + '" hidden>' +
+        '<div class="kdmd-prs-h"><b>' + esc(lowestLabel(s)) + ' 인기 상품</b></div>' +
+        '<div class="kdmd-prs-list"></div>' +
       '</div>';
   }
 
@@ -17995,7 +18156,19 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       var r = d.getBoundingClientRect();
       var vh = window.innerHeight || document.documentElement.clientHeight || 0;
       if (!vh) return;
-      var below = r.bottom - (vh - 14);
+      // 하단 탭바(fixed)가 카드를 가리지 않도록 그 높이만큼 빼고 맞춥니다.
+      var navH = 0;
+      try {
+        var nav = document.getElementById("bottomNav");
+        if (nav) {
+          var nr = nav.getBoundingClientRect();
+          var ncs = window.getComputedStyle ? window.getComputedStyle(nav) : null;
+          var navShown = !nav.hidden && (!ncs || (ncs.display !== "none" && ncs.visibility !== "hidden"));
+          if (navShown && nr.height && nr.top < vh) navH = Math.max(0, Math.min(nr.height, vh - nr.top));
+        }
+      } catch (eN) {}
+      var bottomLimit = vh - navH - 12;
+      var below = r.bottom - bottomLimit;
       var above = 64 - r.top;
       if (below > 0 || above > 0) {
         var y = (window.scrollY || window.pageYOffset || 0) + (below > 0 ? below : -above);
@@ -18012,6 +18185,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     d.innerHTML = detailHtml(s);
     d.hidden = false;
     revealDetail(d);
+    try { queueStoreProds(s); } catch (eSP) {}
   }
 
   function closeDetail(redraw) {
