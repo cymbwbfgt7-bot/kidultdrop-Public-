@@ -7828,6 +7828,9 @@ const LP_MERCHANTS = [
   // slug·hosts를 여기서 바꾸면 서버(/api/detail·/api/search)와 목록이 어긋나므로 두 파일을 함께 수정하세요.
   { slug: "gmarket", hosts: ["gmarket.co.kr"] },
   { slug: "auction", hosts: ["auction.co.kr"] },
+  // 2026-12-10: 11번가는 링크프라이스 승인 몰입니다(lpweb 게이트 302 실측).
+  // 11번가 직결 링크가 그대로 나가면 수수료가 0원이 되므로 랩 대상에 넣었습니다.
+  { slug: "11st", hosts: ["11st.co.kr"] },
   { slug: "lotteon", hosts: ["lotteon.com"] },
   { slug: "himart", hosts: ["e-himart.co.kr", "himart.co.kr"] },
   { slug: "hmall", hosts: ["hmall.com"] },
@@ -7962,6 +7965,10 @@ function toAffiliateUrl(mallName, rawUrl) {
   if (!host) return url;
   // 에누리·다나와(경쟁 가격비교 사이트)로는 어떤 경로로도 절대 내보내지 않습니다.
   if (lpHostMatch(host, "enuri.com") || lpHostMatch(host, "enuri.info") || lpHostMatch(host, "danawa.com")) return "";
+  // 11번가 내부 이동 링크(connect/Gateway)는 상품 주소로 정리해 게이트 중첩을 막습니다.
+  if (/(^|\.)11st\.co\.kr$/i.test(host) && /^\/connect\//i.test(String(url).replace(/^https?:\/\/[^/]+/i, ""))) {
+    try { const _p = new URL(url).searchParams.get("prdNo"); if (_p) url = "https://www.11st.co.kr/products/" + _p; } catch (e) {}
+  }
   const coupang = toCoupangUrl(url);
   if (coupang !== url) return coupang;
   const aliexpress = toAliExpressUrl(url);

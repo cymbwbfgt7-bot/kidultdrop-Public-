@@ -33,6 +33,8 @@ const ALIEXPRESS_TRACKED = /[?&](aff_trace_key|aff_fcid|aff_short_key|aff_fsk|af
 const MERCHANTS = [
   { slug: "gmarket", hosts: ["gmarket.co.kr"], names: ["g마켓", "지마켓", "gmarket"] },
   { slug: "auction", hosts: ["auction.co.kr"], names: ["옥션", "auction"] },
+  // 2026-12-10: 11번가는 링크프라이스 승인 몰(lpweb m=11st 302 실측). 직결로 나가면 수수료 0원이었습니다.
+  { slug: "11st", hosts: ["11st.co.kr"], names: ["11번가", "11st"] },
   { slug: "lotteon", hosts: ["lotteon.com"], names: ["롯데on", "롯데온", "lotteon"] },
   { slug: "himart", hosts: ["e-himart.co.kr", "himart.co.kr"], names: ["하이마트", "himart"] },
   { slug: "hmall", hosts: ["hmall.com"], names: ["hmall", "h몰", "현대hmall", "현대백화점"] },
@@ -113,6 +115,20 @@ function slugForUrl(url) {
   if (!host) return "";
   const found = MERCHANTS.find((m) => m.hosts.some((h) => hostMatches(host, h)));
   return found ? found.slug : "";
+}
+
+// 11번가의 'connect/Gateway.tmall?prdNo=...' 주소는 11번가 내부 이동 링크라
+// 제휴 게이트를 한 번 더 거치면 주소가 중첩됩니다. 상품 주소(/products/{prdNo})로 정리합니다.
+function unwrap11st(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (!/(^|\.)11st\.co\.kr$/i.test(u.hostname)) return rawUrl;
+    const prdNo = u.searchParams.get("prdNo");
+    if (prdNo && /^\/connect\//i.test(u.pathname)) return "https://www.11st.co.kr/products/" + prdNo;
+  } catch {
+    /* 원본 유지 */
+  }
+  return rawUrl;
 }
 
 function normName(name) {
@@ -264,6 +280,7 @@ export function toAffiliateUrl(mallName, rawUrl) {
   let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
   if (!url && /^https?:\/\//i.test(name)) url = name.trim();
   if (!url || !/^https?:\/\//i.test(url)) return rawUrl || url || "";
+  url = unwrap11st(url);
   const coupang = toCoupangUrl(url);
   if (coupang !== url) return coupang;
   const aliexpress = toAliExpressUrl(url);
