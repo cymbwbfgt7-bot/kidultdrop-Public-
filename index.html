@@ -6268,6 +6268,8 @@ var KD_SELLER_DELAY = 1200;
 var kdSellerTimer = 0;
 var kdSellerArmed = 0;
 var kdSellerCalls = 0;
+// 상단 카드의 판매처가 새로 확인되면 올라가는 버전. 필터·정렬 결과 캐시 키에 넣어 그때 다시 세우게 합니다.
+var KD_SELLER_VER = 0;
 function kdCardCtaRefresh(it) {
   try {
     var cards = document.querySelectorAll(".prod-card[data-item-id]");
@@ -6294,6 +6296,7 @@ function kdTopHeadRefreshIfNeeded(it) {
     var list = window.__kdFiltered || [];
     for (var i = 0; i < Math.min(8, list.length); i++) {
       if (list[i] && String(list[i].id) === String(it && it.id)) {
+        KD_SELLER_VER += 1;
         if (typeof scheduleRender === "function") scheduleRender();
         return;
       }
@@ -12829,7 +12832,7 @@ function render() {
     String((document.getElementById("q") || {}).value || "").trim(),
     FEMALE_MODE ? 1 : 0, LIVE_ITEMS.length, ITEMS.length,
     (LIVE_ITEMS[0] && LIVE_ITEMS[0].id) || "", countLocal("kd_fav_"),
-    activeMinBudget, activeMaxBudget].join("|");
+    activeMinBudget, activeMaxBudget, KD_SELLER_VER].join("|");
   const kdFCache = window.__kdFilteredCache;
   let filtered = null;
   let hotCnt = 0;
