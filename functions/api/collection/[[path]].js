@@ -104,7 +104,7 @@ export async function onRequestGet(context) {
   const id = cleanText(url.searchParams.get("card"), 24);
 
   if (!id) {
-    return json({ ok: true, service: "collection-card", storage: !!db });
+    return json({ ok: true, service: "collection-card", storage: !!db, keys: Object.keys(env || {}).sort() });
   }
   if (!db) return json({ ok: false, error: "not_ready" }, 503);
   try {
