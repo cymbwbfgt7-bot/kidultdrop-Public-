@@ -21,6 +21,8 @@ function returnBase(state) {
     if (u.protocol !== "https:") return "";
     const host = u.hostname.toLowerCase();
     const allowed =
+      host === "kidultdrop.com" ||
+      host === "www.kidultdrop.com" ||
       host === "kidultdrop.pages.dev" ||
       host.endsWith(".kidultdrop.pages.dev") ||
       host === "kidultdrop-kr-lake.vercel.app" ||

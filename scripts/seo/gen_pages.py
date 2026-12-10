@@ -503,7 +503,11 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{e(og_image_url)}">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/assets/favicon-64.png" type="image/png">
+<link rel="shortcut icon" href="/favicon.ico?v=20261210-2">
+<link rel="icon" href="/favicon.ico?v=20261210-2" sizes="any">
+<link rel="icon" href="/favicon-32x32.png?v=20261210-2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261210-2">
+<link rel="icon" href="/assets/favicon-64.png?v=20261210-2" type="image/png" sizes="64x64">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>{CSS}</style>
