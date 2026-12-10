@@ -443,7 +443,7 @@
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2A8 8 0 1 0 18 16"/><path d="M20 4.6v6.6h-6.4"/></svg>시세</button>'
       + '  </div>'
       + (st.owned ? "" : '  <p class="kdx-note" style="margin-top:8px;">한 칸만 담으면 바로 카드로 만들 수 있어요.</p>')
-      + '  <p class="kdx-note">보유 시세는 <b>오늘 카탈로그 최저가 합계</b>이고, 기준가는 담은 날 가격(또는 입력한 구매가)입니다. 정가보다 오른 경우에만 상승률을 표시합니다.' + (st.cacheAt ? ' · ' + hhmm(st.cacheAt) + ' 확인' : '') + '</p>'
+      + '  <p class="kdx-note" data-note="time">보유 시세는 <b>오늘 카탈로그 최저가 합계</b>이고, 기준가는 담은 날 가격(또는 입력한 구매가)입니다. 정가보다 오른 경우에만 상승률을 표시합니다.' + (st.cacheAt ? ' · ' + hhmm(st.cacheAt) + ' 확인' : '') + '</p>'
       + '</div>'
       + '<div class="kdx-sec-head"><span class="kdx-sec-title">도감 ' + st.total + '칸</span>'
       + '<span class="kdx-sec-sub">' + (st.total - st.owned > 0 ? (st.total - st.owned) + '칸 남았어요' : '도감 완성') + '</span></div>'
@@ -560,7 +560,7 @@
 
     var secSub = wrap.querySelector(".kdx-sec-sub");
     if (secSub) secSub.textContent = st.total - st.owned > 0 ? (st.total - st.owned) + "칸 남았어요" : "도감 완성";
-    var note = wrap.querySelector(".kdx-note");
+    var note = wrap.querySelector('[data-note="time"]');
     if (note && st.cacheAt) {
       note.innerHTML = note.innerHTML.replace(/ · \d{1,2}\.\d{1,2} \d{1,2}:\d{2} 확인$/, "") + " · " + hhmm(st.cacheAt) + " 확인";
     }
