@@ -9226,12 +9226,15 @@ function usedStripFor(entry) {
   const min = prices.length ? Math.min(...prices) : 0;
   const max = prices.length ? Math.max(...prices) : 0;
   const many = filled.length >= 2 && min < max;
+  // 같은 상품으로 묶인 그룹인지 — 그룹이 아니면 다른 판매처의 '다른 매물'을 비교한 것이라
+  // 카드 가격과 헤더 최저가가 어긋나 보입니다(2026-12-10 제보: 10218 180,000원 ↔ 헤더 73,000원).
+  const isGroup = !!(entry.group && Array.isArray(entry.group.items) && entry.group.items.length >= 2);
   const q = usedEntryQuery(entry);
   const label = entry.group && entry.group.label ? entry.group.label : "";
-  const savePct = many ? Math.max(1, Math.round((1 - min / max) * 100)) : 0;
-  const cap = filled.length >= 2
+  const savePct = many && isGroup ? Math.max(1, Math.round((1 - min / max) * 100)) : 0;
+  const cap = isGroup
     ? `${filled.length}곳 비교${many ? ` · ${fmt(min)}~${fmt(max)}` : ""}`
-    : `1곳 확인`;
+    : (filled.length >= 2 ? `다른 매물 ${filled.length}곳` : `1곳 확인`);
   return `<div class="used-strip" data-strip="${esc(entry.uid || "")}">
     <div class="used-strip-cap"><b>${esc(label || "3사 시세")}</b><i>${many ? `<em>-${savePct}%</em> ` : ""}${esc(cap)}</i></div>
     <div class="used-strip-chips">${picks.map(c => {
@@ -9242,9 +9245,14 @@ function usedStripFor(entry) {
           <span class="used-chip-price">검색 ›</span>
         </a>`;
       }
-      const isBest = many && c.item.price === min;
+      const isBest = many && isGroup && c.item.price === min;
       const gap = isBest ? 0 : c.item.price - min;
-      return `<a class="used-chip ${isBest ? "best" : ""}" href="${esc(safeUrl(c.item.url))}" target="_blank" rel="noopener" title="${esc(c.item.title)}" aria-label="${esc(p.full)} ${fmt(c.item.price)}${isBest ? " 최저가" : ` 최저가보다 ${fmt(gap)} 높음`}, 원문 열기">
+      const chipLabel = isBest
+        ? `${p.full} ${fmt(c.item.price)} 최저가, 원문 열기`
+        : (isGroup
+          ? `${p.full} ${fmt(c.item.price)} 최저가보다 ${fmt(gap)} 높음, 원문 열기`
+          : `${p.full} ${fmt(c.item.price)} 다른 매물, 원문 열기`);
+      return `<a class="used-chip ${isBest ? "best" : ""}" href="${esc(safeUrl(c.item.url))}" target="_blank" rel="noopener" title="${esc(c.item.title)}" aria-label="${esc(chipLabel)}">
         <span class="used-chip-plat"><span class="used-dot ${p.cls}"></span><span class="used-chip-name">${esc(p.name)}</span>${isBest ? `<em class="used-chip-best">최저</em>` : ""}</span>
         <span class="used-chip-price">${fmt(c.item.price)}</span>
       </a>`;
@@ -10809,6 +10817,8 @@ function renderDetailMalls(malls, it) {
       const totalEl = document.getElementById("detailBestTotal");
       if (totalEl) totalEl.textContent = fmt(bestTotal || nowV);
       updateCardPrice(it);
+      // 실제 판매처가 확인됐으니 카드의 '시세' 칩·'검색' 문구도 최저가 표기로 바꿉니다(2026-12-10).
+      try { if (typeof kdCardCtaRefresh === "function") kdCardCtaRefresh(it); } catch (eCta) {}
       // 카드의 할인 배지·정가·시세 게이지도 상세에서 확인된 실제 최저가로 맞춥니다.
       // 시세 게이지의 최저점은 '지금 확인된 판매처의 배송비 포함 최저 총액'입니다.
       // 상품가만 낮은 몰을 최저점으로 잡으면 목록과 무관한 '최저가보다 N% 높아요'가 나옵니다(2026-12-08).
