@@ -4139,10 +4139,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdc-price b { font-weight: 800; letter-spacing: -0.03em; color: var(--text) }
   .kdc-price span {  }
   .kdc-meta { margin-top: 3px; line-height: 1.4; font-weight: 600 }
-  /* 임박(D-3~오늘) 강조 · 기출시 구간 구분 */
-  .kdc-urgent { box-shadow: inset 3px 0 0 var(--kdc-urg, #e0322f); }
-  :root[data-mode="female"] .kdc-urgent { --kdc-urg: #e0568a; }
-  .kdc-urgent .kdc-dday.soon, .kdc-urgent .kdc-dday.today { background: var(--kdc-urg, #e0322f); color: #ffffff; }
+  /* 임박(D-3~오늘) 구간 — 카드 테두리 대신 작은 D-day 칩 하나로만 알립니다(2026-12-12).
+     빨간 선·그림자로 카드 전체를 감싸면 다른 서비스처럼 번쩍여 보입니다. */
+  .kdc-urgent { box-shadow: none; }
   .kdc-past { opacity: 0.78; }
   /* 카드가 많아도 스크롤이 끊기지 않게 화면 밖 카드는 건너뛰고 그립니다. */
   .kdcal-list .kdc { content-visibility: auto; contain-intrinsic-size: auto 92px; }
