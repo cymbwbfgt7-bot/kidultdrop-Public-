@@ -3321,17 +3321,17 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .list-meta { align-items: center; gap: 12px; padding: 12px 0 12px; margin: 0 0 10px; }
   /* 2026-12-10 (IMG_5349): 카테고리·소분류 바 아래 정렬바가 위로 반쯤 잘려 겹쳐 보이던 문제.
      스크롤할 때 정렬바도 카테고리 바 바로 아래에 붙여(통높이는 --kd-controls-h 로 실시간 반영) 온전히 보이게 합니다. */
-  .controls + .list-meta {
+  .controls ~ .list-meta {
     position: sticky;
     top: calc(var(--kd-topbar-h, 112px) + var(--kd-controls-h, 92px));
     z-index: 30;
     background: var(--kd-bg, #fff);
     padding-top: 10px;
   }
-  html.used-mode .controls + .list-meta,
-  html.map-mode .controls + .list-meta,
-  html.cal-mode .controls + .list-meta,
-  html.gal-mode .controls + .list-meta { position: static; }
+  html.used-mode .controls ~ .list-meta,
+  html.map-mode .controls ~ .list-meta,
+  html.cal-mode .controls ~ .list-meta,
+  html.gal-mode .controls ~ .list-meta { position: static; }
   .list-meta.no-sort { padding-top: 0; margin-top: 10px; }
   .list-meta #sortPills { display: inline-flex; align-items: center; gap: 18px; flex-wrap: nowrap; min-width: 0; }
   .list-meta #usedSortPills { gap: 18px; flex-wrap: nowrap; min-width: 0; }
