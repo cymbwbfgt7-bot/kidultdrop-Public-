@@ -5673,8 +5673,8 @@ const HOT_KEYWORDS = [
   { re: /11377|미나스\s*티리스|바라두드/i, w: 30 },
   { re: /mgsd|크샤트리아/i, w: 36 },
   { re: /아크릴\s*(?:진열장|케이스|장식장)|피규어\s*진열장|계단형/i, w: 26 },
-  { re: /자석축|래피드\s*트리거|\bF108\b|독거미|aula/i, w: 30 },
-  { re: /G\s*PRO\s*X2|VXE\s*R1|슈퍼\s*스트라이크/i, w: 24 },
+  { re: /자석축|래피드\s*트리거|\bF108\b|독거미|aula/i, w: 12 },
+  { re: /G\s*PRO\s*X2|VXE\s*R1|슈퍼\s*스트라이크/i, w: 10 },
   // 2026-12-09 네이버·쿠팡 남자 키덜트 인기 상품 정찰(사용자 지시) — 지금 실제로 결제되는 대세 품목 가산
   { re: /스피드\s*챔피언|speed\s*champions?|77256|77254|77243|타임머신|레드불\s*(?:F1|레이싱)/i, w: 30 },
   { re: /레고\s*원피스|lego\s*one\s*piece|75639|고잉\s*메리호/i, w: 30 },
@@ -6581,8 +6581,8 @@ function popRankCalc(it) {
     // 2026-12-10 사용자 지시: 레고와 건담·건프라는 한 단계 더 위로(한 브랜드만 도배되지 않을 만큼만).
     if (/레고|lego/i.test(title)) score += 12;
     else if (/건담|건프라|반다이|gunpla|gundam/i.test(title)) score += 10;
-    // PC 주변기기(마우스·키보드·패드·헤드셋)는 상단을 도배하지 않게 소폭 내립니다(2026-12-10).
-    if (/마우스|키보드|키캡|헤드셋|헤드폰|이어폰|마우스\s*패드|장패드|스피커|사운드바|웹캠|마이크|공유기|USB\s*허브/i.test(title)) score -= 24;
+    // PC 주변기기(마우스·키보드·패드·헤드셋)는 홈 상단을 도배하지 않게 충분히 내립니다(2026-12-10 사용자 지시).
+    if (/마우스|키보드|키캡|헤드셋|헤드폰|이어폰|마우스\s*패드|장패드|스피커|사운드바|웹캠|마이크|공유기|USB\s*허브/i.test(title)) score -= 55;
     // 스포츠카드·태블릿/노트북·일반 가전은 기본 홈 상단에서 내립니다(해당 탭에서 그대로 노출).
     if (KD_SPORTS_CARD_RE.test(title)) score -= 160;
     if (/태블릿|tablet|아이패드|ipad|갤럭시\s*탭|노트북|laptop|그램|gram|올레드|oled|qled|4k\s*tv|모니터|냉장고|세탁기|건조기|청소기|공기청정기|전자레인지|에어프라이어|정수기|비데|무선\s*이어폰|이어버드|헤드폰|사운드바|프로젝터/i.test(title)) score -= 60;
@@ -8078,39 +8078,39 @@ const NAVER_CONNECT_LINKS = {
 const KST_DAY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const NAVER_CONNECT_DROPS = [
   {
-    id: "nc-logitech-g304-white", cat: "pc", rank: 1, brand: "로지텍",
-    title: "로지텍 G304 LIGHTSPEED 무선 게이밍 마우스 화이트",
-    now: 34900, orig: 59900, mall: "로지텍공식스토어",
-    link: "https://naver.me/GkISvFpa",
-    thumb: "https://shop-phinf.pstatic.net/20260203_2/17700803690374C3YI_JPEG/32543828185205836_1238066018.jpg?type=f500_500"
-  },
-  {
-    id: "nc-dareu-ek106pro", cat: "pc", rank: 2, brand: "다얼유",
-    title: "다얼유 EK106PRO 유무선 기계식 키보드 풀배열 화이트, 클라우드축",
-    now: 49000, orig: 79000, mall: "다얼유 게이밍샵",
-    link: "https://naver.me/xpjhNyEX",
-    thumb: "https://shop-phinf.pstatic.net/20250702_215/1751447753431xHT74_JPEG/3050480397809762_920264636.jpg?type=f500_500"
-  },
-  {
-    id: "nc-bandai-rg-astray", cat: "figure", rank: 3, brand: "반다이",
+    id: "nc-bandai-rg-astray", cat: "figure", rank: 1, brand: "반다이",
     title: "반다이 RG 1/144 건담 아스트레이 레드 프레임",
     now: 32900, orig: 50000, mall: "프로젝트G",
     link: "https://naver.me/xllamJR3",
     thumb: "https://shop-phinf.pstatic.net/20261028_30/1793181406508p6gCY_JPEG/61198242632388880_1471578167.jpg?type=f500_500"
   },
   {
-    id: "nc-samsung-t7-1tb", cat: "pc", rank: 4, brand: "삼성전자",
-    title: "삼성 포터블 외장 SSD T7 파우치 세트 1TB, 그레이",
-    now: 390000, orig: 557150, mall: "케이원정보기술",
-    link: "https://naver.me/GuCFjnMi",
-    thumb: "https://shop-phinf.pstatic.net/20260805_76/1785912231240fGDiy_JPEG/120045207352164305_1067360931.jpg?type=f500_500"
+    id: "nc-logitech-g304-white", cat: "pc", rank: 2, brand: "로지텍",
+    title: "로지텍 G304 LIGHTSPEED 무선 게이밍 마우스 화이트",
+    now: 34900, orig: 59900, mall: "로지텍공식스토어",
+    link: "https://naver.me/GkISvFpa",
+    thumb: "https://shop-phinf.pstatic.net/20260203_2/17700803690374C3YI_JPEG/32543828185205836_1238066018.jpg?type=f500_500"
   },
   {
-    id: "nc-lego-42226-m4gt3", cat: "lego", rank: 5, brand: "레고",
+    id: "nc-lego-42226-m4gt3", cat: "lego", rank: 3, brand: "레고",
     title: "레고 테크닉 42226 BMW M4 GT3 EVO 레이스카",
     now: 70120, orig: 89900, mall: "쿠팡",
     link: "https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=9393872359",
     thumb: "https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/retail/images/2026/02/23/15/4/a3811577-9989-4b3a-aebd-55fbacbb1afc.png"
+  },
+  {
+    id: "nc-dareu-ek106pro", cat: "pc", rank: 4, brand: "다얼유",
+    title: "다얼유 EK106PRO 유무선 기계식 키보드 풀배열 화이트, 클라우드축",
+    now: 49000, orig: 79000, mall: "다얼유 게이밍샵",
+    link: "https://naver.me/xpjhNyEX",
+    thumb: "https://shop-phinf.pstatic.net/20250702_215/1751447753431xHT74_JPEG/3050480397809762_920264636.jpg?type=f500_500"
+  },
+  {
+    id: "nc-samsung-t7-1tb", cat: "pc", rank: 5, brand: "삼성전자",
+    title: "삼성 포터블 외장 SSD T7 파우치 세트 1TB, 그레이",
+    now: 390000, orig: 557150, mall: "케이원정보기술",
+    link: "https://naver.me/GuCFjnMi",
+    thumb: "https://shop-phinf.pstatic.net/20260805_76/1785912231240fGDiy_JPEG/120045207352164305_1067360931.jpg?type=f500_500"
   }
 ];
 // ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 5종 ----
