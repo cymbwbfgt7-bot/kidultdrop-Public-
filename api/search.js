@@ -341,6 +341,18 @@ function firstLdJsonBody(html) {
   return "";
 }
 
+// 판매처를 확인하지 못한 상품의 쿠팡 검색어를 다듬습니다(2026-12-10).
+// '[해외] 반다이 산리오 ... 가챠 캡슐 토이' 같은 셀러 문구가 붙으면 검색 결과가 엉뚱한 상품으로 갑니다.
+const SEARCH_NOISE_BRACKET = /[\[(【]\s*(?:해외|국내|정품|병행|병행수입|무료배송|당일발송|당일출고|예약|핫딜|특가|할인|쿠팡|네이버|G마켓|옥션|11번가|롯데온|SSG)\s*[\])】]/gi;
+function cleanSearchQuery(title) {
+  let t = String(title || "");
+  t = t.replace(SEARCH_NOISE_BRACKET, " ");
+  t = t.replace(/(무료배송|당일발송|당일출고|즉시발송|정품보장|병행수입|해외직구|구매대행)/g, " ");
+  t = t.replace(/\s+/g, " ").trim();
+  if (t.length > 60) t = t.slice(0, 60).trim();
+  return t || String(title || "").slice(0, 60).trim();
+}
+
 function parseEnuriHtml(html, target) {
   const body = firstLdJsonBody(html);
   if (!body) return [];
@@ -359,7 +371,10 @@ function parseEnuriHtml(html, target) {
       const sku = String(it.sku || "");
       const title = clean(it.name);
       if (!title || !low) return null;
-      const eq = encodeURIComponent(title);
+      // 판매처 URL이 없는 카탈로그 단품은 쿠팡 '검색'으로만 나갑니다. 검색어를 다듬고,
+      // '최저가'가 아니라 '검색'·'시세 참고'로 표기하도록 searchOnly를 남깁니다(2026-12-10).
+      const searchQ = cleanSearchQuery(title);
+      const eq = encodeURIComponent(searchQ);
       // ⚠ 제휴 수익 누수 차단(2026-12-08): 예전 첫 행은 `가격비교 원본`(price.enuri.com/catalog/{sku})으로
       // 최저가와 같은 가격을 달고 정렬 1위 = best 트로피 = 카드·상세 기본 CTA가 되었습니다. 누르면
       // 에누리를 거쳐 나가 수수료가 0원입니다(12/07 아웃바운드 60건 중 에누리 경유 18건 = 30%).
@@ -375,7 +390,7 @@ function parseEnuriHtml(html, target) {
         sub: "실시간 검색",
         catLabel: `${it.brand?.name || "전체 몰"} · ${offers.offerCount || 1}개 판매처`,
         code: sku.slice(-5) || "LIVE",
-        tag: offers.offerCount ? `${offers.offerCount}곳 비교` : "실시간",
+        tag: offers.offerCount ? `${offers.offerCount}곳 시세` : "실시간",
         title,
         thumbUrl: it.image || "",
         release: "실시간 시세",
@@ -396,6 +411,9 @@ function parseEnuriHtml(html, target) {
         url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787`,
         malls: [],
         source: "enuri",
+        searchOnly: true,
+        searchQ,
+        buyable: false,
         // 실제 판매처 수(에누리 집계). 목록 카드는 이 값만 "N곳"으로 표기합니다.
         offerCount: Number(offers.offerCount) || 0
       };
@@ -1014,6 +1032,9 @@ export default async function handler(req, res) {
     }
     cleaned.sort((a, b) => (isAffiliateUrl(b.url) ? 1 : 0) - (isAffiliateUrl(a.url) ? 1 : 0));
     it.malls = cleaned;
+    // 판매처 상품 페이지가 있는지 표시 — 클라이언트가 '최저가'·'검색' 문구와 정렬을 정할 때 씁니다.
+    it.searchOnly = cleaned.length === 0;
+    it.buyable = cleaned.length > 0;
     // 카드 대표 URL도 같은 규칙으로 감쌉니다(전문몰 직결 URL 이 승인 몰이면 제휴 링크로).
     if (it.url) it.url = toAffiliateUrl("", String(it.url));
   }

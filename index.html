@@ -1352,6 +1352,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .card-price .now { font-family: "JetBrains Mono", monospace;
     font-weight: 800 }
   .card-price .orig { font-family: "JetBrains Mono", monospace }
+  /* 판매처 상품 페이지가 없어 '쿠팡 검색'으로 나가는 카드의 가격 표기(2026-12-10) */
+  .card-price .price-ref { font-size: 10px; font-weight: 700; color: var(--muted);
+    background: var(--surface); border-radius: 4px; padding: 1px 4px;
+    align-self: center; letter-spacing: 0 }
+  .detail-search-note { margin-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--muted);
+    background: var(--surface); border-radius: 8px; padding: 8px 10px }
   .empty-box { grid-column: 1 / -1;
     text-align: center;
     padding: 40px 10px }
@@ -6224,6 +6230,86 @@ function kdPrefetchThumbs(items, max) {
     }
   } catch (e) {}
 }
+// ===================== 판매처 URL 보충 (2026-12-10) =====================
+// 에누리 카탈로그에서 온 실시간 상품은 판매처 목록이 비어 있어 쿠팡 '검색'으로만 나갔고,
+// 카드 가격(48,500원)과 검색 결과 가격(22,900원)이 달라 사용자가 혼란을 겪었습니다.
+// 화면에 그려진 카드부터 /api/detail(에누리 카탈로그의 실제 판매처 목록)을 받아
+// 진짜 판매처 상품 페이지로 바꿔 줍니다. 실패하면 카드·상세 모두 '검색'으로 표기합니다.
+var kdSellerTried = {};
+var kdSellerQueue = [];
+var kdSellerBusy = 0;
+var KD_SELLER_CAP = 40;
+var kdSellerCalls = 0;
+function kdCardCtaRefresh(it) {
+  try {
+    var cards = document.querySelectorAll(".prod-card[data-item-id]");
+    for (var i = 0; i < cards.length; i++) {
+      var el = cards[i];
+      if (el.getAttribute("data-item-id") !== String(it.id)) continue;
+      var a = el.querySelector(".card-go");
+      if (!a) continue;
+      var buy = dropBuyTarget(it);
+      if (!/^https?:/i.test(buy.url || "")) continue;
+      a.setAttribute("href", safeUrl(buy.url));
+      a.setAttribute("data-track-mall", buy.mall || (buy.search ? "쿠팡 검색" : "최저가"));
+      a.setAttribute("data-cta", buy.search ? "card_search" : "card_buy");
+      a.setAttribute("aria-label", String(it.title) + (buy.search ? " 쿠팡에서 검색하기" : " 최저가로 바로 사러가기"));
+      a.innerHTML = (buy.search ? "검색" : "최저가") + (typeof icon === "function" ? icon("arrowRight", 10) : "");
+      if (!buy.search) { var ref = el.querySelector(".card-price .price-ref"); if (ref) ref.remove(); }
+    }
+  } catch (e) {}
+}
+function kdPumpSellerQueue() {
+  while (kdSellerBusy < 3 && kdSellerQueue.length) {
+    var it = kdSellerQueue.shift();
+    if (!it || kdHasRealMall(it)) { continue; }
+    kdSellerBusy++;
+    kdSellerCalls++;
+    (function (item) {
+      var ctl = null;
+      var timer = null;
+      var done = function () { if (timer) { try { clearTimeout(timer); } catch (eT) {} } kdSellerBusy--; kdPumpSellerQueue(); };
+      try {
+        if (window.AbortController) { ctl = new AbortController(); timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 12000); }
+      } catch (eCtl) {}
+      var sku = String(item.id || "").replace(/^live-/, "");
+      fetch("/api/detail?sku=" + encodeURIComponent(sku), { headers: { Accept: "application/json" }, signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.ok) return;
+          var malls = Array.isArray(d.malls) ? d.malls : [];
+          var good = malls.filter(function (m) { return m && m.url && Number(m.price) > 0 && !kdIsSearchUrl(m.url); });
+          // 업스트림이 잠시 실패한 응답(degraded)은 '판매처 없음'으로 단정하지 않습니다.
+          if (!good.length) { if (!d.degraded) item.noSeller = true; return; }
+          item.malls = malls;
+          try { syncItemNow(item); } catch (eS) {}
+          try { kdPatchCardPrices([item]); } catch (eP) {}
+          kdCardCtaRefresh(item);
+        })
+        .catch(function () {})
+        .then(done, done);
+    })(it);
+  }
+}
+function kdPrefetchSellerMalls(items, max) {
+  try {
+    var list = Array.isArray(items) ? items : [];
+    var n = Math.min(Number(max) || 10, list.length);
+    for (var i = 0; i < n; i++) {
+      var it = list[i];
+      if (!it || !it.id) continue;
+      if (kdHasRealMall(it) || it.noSeller) continue;
+      // 에누리 실시간 상품(live-SKU)만 판매처 카탈로그를 조회합니다.
+      if (String(it.id).indexOf("live-") !== 0) continue;
+      if (kdSellerTried[it.id]) continue;
+      if (kdSellerCalls > KD_SELLER_CAP) return;
+      kdSellerTried[it.id] = 1;
+      kdSellerQueue.push(it);
+    }
+    kdPumpSellerQueue();
+  } catch (e) {}
+}
+
 // 캐시된 이미지는 onload 가 이미 지나갔을 수 있어, 그린 직후 한 번 훑어 줍니다.
 function kdImgSweep(root) {
   try {
@@ -6490,9 +6576,11 @@ function popRankCalc(it) {
   const title = String(it.title || "");
   let boost = 0;
   for (const rule of HOT_KEYWORDS) if (rule.re.test(title)) boost += rule.w;
-  const mallN = it.isLive
-    ? (Number((String(it.tag || "").match(/(\d+)/) || [])[1]) || 1)
-    : (Array.isArray(it.malls) ? it.malls.length : 1);
+  const hasRealMall = kdHasRealMall(it);
+  // 실제 판매처 수만 인기도로 인정합니다(에누리 '26곳 비교' 같은 집계 수는 판매처 수가 아님 — 2026-12-10).
+  const mallN = hasRealMall
+    ? (Array.isArray(it.malls) ? it.malls.filter(m => m && Number(m.price) > 0 && !kdIsSearchUrl(m.url)).length || 1 : 1)
+    : 1;
   const revM = String(it.summary || "").match(/리뷰\s*([\d,]+)/);
   const revN = revM ? Number(revM[1].replace(/,/g, "")) || 0 : 0;
   // 인기도 기본점(키워드·판매처 수·리뷰)
@@ -6535,6 +6623,12 @@ function popRankCalc(it) {
   if (now >= 900000 && disc < 10) score -= 40;
   else if (now >= 500000 && disc < 6) score -= 45;
   score += priceBandBonus(now);
+  // 2026-12-10: 실제 판매처 상품 페이지가 있는 상품을 기본 정렬에서 앞에 — 쿠팡 검색으로만 떨어지는 상품은 뒤로.
+  // (지난 지시로 치이카와·산리오가 여성 홈 상단에 오는 것은 키워드 가산이 그대로 유지되도록 감점을 감당할 수 있는 폭으로 둡니다.)
+  if (hasRealMall) score += 45;
+  else score -= 70;
+  // 판매처 조회까지 해봤는데 실제 판매처가 없던 상품은 더 뒤로(2026-12-10).
+  if (it.noSeller) score -= 200;
   if (it.cat === "lego" && /(스타워즈|테크닉|UCS)/i.test(title)) score += 12;
   if (FEMALE_MODE && /레고|건담|건프라|프라모델|핫토이|마블|스타워즈|그래픽카드|지포스|모니터|기계식|게이밍/i.test(title)) score += 14;
   if (KEYIDULT_BOOST_RE.test(title)) score += 16;
@@ -7896,19 +7990,43 @@ function affiliateMallList(list) {
     .map(m => ({ ...m, url: toAffiliateUrl(m.name, m.url) }));
 }
 
+// 쿠팡·네이버·G마켓 등의 '검색 결과'로 나가는 링크인지.
+// 검색 결과는 같은 상품이 아닐 수 있어 카드 가격과 실제 판매가가 어긋납니다.
+// (2026-12-10 제보: 48,500원 카드의 '최저가 바로 사러가기'가 쿠팡 검색 22,900원 상품으로 떨어짐)
+function kdIsSearchUrl(u) {
+  const s = String(u || "");
+  if (!s) return false;
+  if (/coupang\.com\/np\/search/i.test(s)) return true;
+  if (/search\.shopping\.naver\.com|search\.naver\.com\/search|m\.search\.naver\.com/i.test(s)) return true;
+  if (/browse\.(?:gmarket|auction)\.co\.kr\/search|search\.11st\.co\.kr|ssg\.com\/search|search\.ecn|search\.ssg/i.test(s)) return true;
+  return false;
+}
+// 실제로 살 수 있는 판매처 상품 페이지가 붙은 상품인지(검색 링크·경쟁 가격비교 사이트 제외).
+function kdHasRealMall(it) {
+  const list = Array.isArray(it && it.malls) ? it.malls : [];
+  return list.some(m => m && Number(m.price) > 0 && /^https?:/i.test(String((m && m.url) || "")) &&
+    !kdIsSearchUrl(m.url) && !/enuri\.(?:com|info)|danawa\.com/i.test(String(m.url)));
+}
+// 판매처를 확인하지 못한 상품의 검색어: 셀러가 붙인 대괄호·판매 문구·수식어를 걷어냅니다.
+function kdCleanSearchQuery(title) {
+  let t = String(title || "");
+  t = t.replace(/[\[(【]\s*(?:해외|국내|정품|병행|병행수입|무료배송|당일발송|당일출고|예약|핫딜|특가|할인|쿠팡|네이버|G마켓|옥션|11번가|롯데온|SSG)\s*[\])】]/gi, " ");
+  t = t.replace(/(무료배송|당일발송|당일출고|즉시발송|정품보장|병행수입|해외직구|구매대행)/g, " ");
+  t = t.replace(/\s+/g, " ").trim();
+  if (t.length > 60) t = t.slice(0, 60).trim();
+  return t || String(title || "").slice(0, 60).trim();
+}
 function getMallList(it) {
   if (it.malls && it.malls.length) return affiliateMallList(it.malls);
-  const q = encodeURIComponent(it.title);
-  return [
-    { name: "쿠팡", price: it.now, url: it.url },
-    { name: "네이버", price: Math.round((it.now * 1.02) / 100) * 100, url: `https://search.shopping.naver.com/search/all?query=${q}` },
-    { name: "지마켓", price: Math.round((it.now * 1.03) / 100) * 100, url: `https://browse.gmarket.co.kr/search?keyword=${q}` },
-    { name: "옥션", price: Math.round((it.now * 1.035) / 100) * 100, url: `https://browse.auction.co.kr/search?keyword=${q}` },
-    { name: "11번가", price: Math.round((it.now * 1.04) / 100) * 100, url: `https://search.11st.co.kr/Search.tmall?kwd=${q}` },
-    { name: "SSG", price: Math.round((it.now * 1.05) / 100) * 100, url: `https://www.ssg.com/search.ssg?query=${q}` },
-    { name: "롯데온", price: Math.round((it.now * 1.055) / 100) * 100, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${q}` },
-    { name: "토이저러스", price: Math.round((it.now * 1.06) / 100) * 100, url: `https://www.lotteon.com/search/search/search.ecn?render=search&platform=pc&q=${q}` }
-  ].map(m => ({ ...m, url: toAffiliateUrl(m.name, m.url) })).sort((a, b) => a.price - b.price);
+  // 2026-12-10: 판매처를 모를 때 8개 몰과 추정 가격을 지어내지 않습니다.
+  // (지어낸 가격은 실제 판매가와 달랐고, 네이버 검색 링크는 수익도 없었습니다.)
+  // 확인된 단일 구매 목적지만 한 줄로 돌려줍니다.
+  const raw = String(it.url || it.sourceUrl || "");
+  if (!/^https?:/i.test(raw)) return [];
+  const url = toAffiliateUrl("", raw);
+  if (!url) return [];
+  const name = kdIsSearchUrl(url) ? "쿠팡 검색" : (it.mall || "최저가");
+  return [{ name: name, price: Number(it.now) || 0, url: url, delivery: it.delivery || "" }];
 }
 
 // 핫딜 줄에서 썸네일이 깨진 상품은 후보에서 빼고 다음 상품으로 다시 채웁니다.
@@ -8403,6 +8521,8 @@ function dropBuyTarget(it) {
     url: t && t.url ? t.url : ((best && best.url) || toAffiliateUrl("", item.url || "")),
     mall: (t && t.name) || (best && best.name) || "",
     naver: false,
+    // 판매처 상품 페이지 없이 쿠팡 검색으로만 나가는 경우 — 화면 문구를 '검색'으로 바꿉니다.
+    search: !!(t && t.search),
     total: best ? (Number(best.price) || 0) + mallFee(best.delivery, best.name) : (Number(item.now) || 0)
   };
 }
@@ -8420,6 +8540,9 @@ function todayDropScore(it) {
   // 제휴 링크로 나갈 수 있는 상품을 먼저 — 모든 핫딜은 제휴 (2026-12-09 사용자 지시).
   if (kdHasAffiliateMall(it)) s += 34;
   if (kdDealRank(it) >= 3) s += 26;   // 네이버·쿠팡 1순위
+  // 2026-12-10: 실제 판매처 상품 페이지가 있는 상품을 핫딜에서도 먼저.
+  if (kdHasRealMall(it)) s += 30;
+  else s -= 25;
   // 여성 모드에서는 가챠·캐릭터 인형·산리오 라인이 오늘의 핫딜 상단에 오도록.
   if (FEMALE_MODE && /가챠|가샤|캡슐|블라인드|라부부|크라이베이비|팝마트|치이카와|산리오|실바니안|젤리캣|지브리|포켓몬|블루록/i.test(String(it.title || ""))) s += 28;
   if (FEMALE_MODE && /치이카와|하치와레|산리오|시나모롤|쿠로미|포차코|헬로키티|블루록|blue\s*lock/i.test(String(it.title || ""))) s += 30;
@@ -8433,12 +8556,17 @@ function pickTodayDrops(limit, list) {
   let src = (Array.isArray(list) && list.length ? list : ITEMS)
     .filter(it => it && it.id && Number(it.now) > 0 && !isBagaziCard(it) && !isFakeCheapCardBox(it))
     .filter(it => !isToddlerToy(it))
+    // 판매처 상품 페이지가 없다고 확인된 상품은 핫딜에 올리지 않습니다(2026-12-10).
+    .filter(it => !it.noSeller)
     // 남자 '오늘의 핫딜'에 여성 전용 IP·카피 프라모델·개진 제목이 오지 않게(2026-12-09).
     .filter(it => FEMALE_MODE || !(isFemaleOnlyIp(it) || isCopyModelItem(it) || isBrokenTitle(it.title)));
   // 진짜 핫딜(제휴+실제 할인)을 앞세우고, 자리가 모자랄 때만 제휴 상품 → 일반 상품 순으로 채웁니다.
   // (비제휴·정가 상품이 제휴 상품보다 위에 오지 않게 — 2026-12-09)
   const affAny = src.filter(it => kdHasAffiliateMall(it));
   if (affAny.length >= n) src = affAny;
+  // 2026-12-10: 실제 판매처 상품 페이지가 붙은 상품을 먼저 — 쿠팡 검색으로만 떨어지는 상품은 자리가 남을 때만.
+  const realMallAny = src.filter(it => kdHasRealMall(it));
+  if (realMallAny.length >= n) src = realMallAny;
   // 여성 모드 핫딜: 스포츠카드·가전·남성 취향 상품은 빼고, 여성 키워드 상품을 우선 채웁니다.
   if (FEMALE_MODE) {
     const clean = src.filter(it => {
@@ -8549,7 +8677,7 @@ function renderTop3() {
             <span class="top3-mall">${esc(mall)}</span>
             ${hasGo ? `<a class="top3-go" href="${esc(safeUrl(buy.url))}" target="_blank" rel="noopener sponsored"
               data-track-product="${esc(it.title)}" data-track-mall="${esc(mall)}" data-cta="today_drop"
-              onclick="event.stopPropagation()">최저가${icon("arrowRight", 11)}</a>` : ""}
+              onclick="event.stopPropagation()">${buy.search ? "검색" : "최저가"}${icon("arrowRight", 11)}</a>` : ""}
           </div>
         </div>
       </div>
@@ -9635,6 +9763,11 @@ async function openUsedDetail(entry) {
   if (!modal) return;
   renderUsedDetail(true);
   modal.classList.add("open");
+  // 중고 상세도 닫았다 다시 열 때 이전 스크롤 위치가 남지 않게 합니다(2026-12-10).
+  try {
+    const um = modal.querySelector(".modal");
+    if (um) um.scrollTop = 0;
+  } catch (eScr) {}
   if (window.kdTrack) { try { kdTrack("used_view", { product: String(entry.rep.title || "").slice(0, 160) }); } catch (e) {} }
   kdPrimeNewRef(entry);
   const q = usedEntryQuery(entry);
@@ -10585,7 +10718,8 @@ function renderDetailSingleSeller(it) {
   const listEl = document.getElementById("detailMallList");
   if (!headEl || !listEl || !it) return false;
   const buy = dropBuyTarget(it);
-  const name = buy.mall || it.mall || "판매처";
+  const buyIsSearch = !!(buy && buy.search) || kdIsSearchUrl(buy && buy.url);
+  const name = buy.mall || it.mall || (buyIsSearch ? "쿠팡 검색" : "판매처");
   const price = Number(it.now) || 0;
   const url = buy.url || it.sourceUrl || it.url || "";
   const delivery = it.delivery || it.ship || it.deliveryText || "";
@@ -10595,7 +10729,9 @@ function renderDetailSingleSeller(it) {
   const row = url
     ? mallRowHtml({ name: name, price: price, url: url, delivery: delivery }, 0)
     : `<div class="mall-row best"><span class="mall-meta"><span class="mall-name">${icon("trophy", 13)}${esc(name)}</span><span class="mall-ship">${ship}</span></span><strong>${fmt(price)}</strong></div>`;
-  listEl.innerHTML = row + `<div class="mall-single-note">지금 확인된 최저가 판매처예요. 판매처 목록을 불러오지 못했을 때는 이 한 곳만 보여 드리고, 아래 <b>최저가 바로가기</b>로 바로 이동할 수 있어요.</div>`;
+  listEl.innerHTML = row + (buyIsSearch
+    ? `<div class="mall-single-note">판매처 상품 페이지를 확인하지 못한 상품이에요. 아래 <b>쿠팡에서 검색하기</b>로 검색 결과를 열어 주세요. 같은 상품이 없거나 가격이 다를 수 있어요.</div>`
+    : `<div class="mall-single-note">지금 확인된 최저가 판매처예요. 판매처 목록을 불러오지 못했을 때는 이 한 곳만 보여 드리고, 아래 <b>최저가 바로가기</b>로 바로 이동할 수 있어요.</div>`);
   return true;
 }
 
@@ -10641,6 +10777,11 @@ function renderDetailMalls(malls, it) {
     // 상세의 '최저가 바로 사러가기'도 목록 카드와 같은 제휴 매칭을 씁니다(실시간 몰 목록이 늦게 와도 덮어쓰지 않게).
     const affx = affExtraBuyTarget(it);
     buyBtn.href = affx ? affx.url : toAffiliateUrl(list[0].name, list[0].url);
+    // 실제 판매처 목록이 도착했으면 '쿠팡 검색' 표기를 '최저가 바로 사러가기'로 되돌립니다.
+    const lbl = buyBtn.querySelector("span");
+    if (lbl) lbl.textContent = "최저가 바로 사러가기";
+    const searchNote = document.querySelector("#detailModal .detail-search-note");
+    if (searchNote) searchNote.remove();
   }
   // 실시간 몰 목록(배송비 포함)이 도착하면 카드·모달 상단가·'배송비 포함 실구매가'도 같은 값으로 맞춥니다.
   if (it) {
@@ -11412,6 +11553,10 @@ window.openDetail = function (id) {
   const catLine = it.catLabel || "";
   const inCmp = compareIds.includes(it.id);
   const inCart = isInCart(it.id);
+  // 구매 버튼 문구: 판매처 상품 페이지가 없고 쿠팡 검색으로만 나가면 '검색'으로 표기합니다(2026-12-10).
+  const buyT = dropBuyTarget(it);
+  const buyTSearch = !!(buyT && buyT.search) || kdIsSearchUrl(buyT && buyT.url);
+  const buyTLabel = buyTSearch ? "쿠팡에서 검색하기" : "최저가 바로 사러가기";
 
   document.getElementById("detailTitle").textContent = "상품 상세";
   document.getElementById("detailBody").innerHTML = `
@@ -11476,7 +11621,8 @@ window.openDetail = function (id) {
     ${detailAdHtml(it)}
 
     <div class="detail-cta">
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(safeUrl(dropBuyTarget(it).url || toAffiliateUrl("", it.sourceUrl || it.url || "")))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(dropBuyTarget(it).mall || "최저가 바로가기")}" data-cta="detail_buy" target="_blank" rel="noopener sponsored"><span>최저가 바로 사러가기</span>${icon("arrowRight", 18)}</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(safeUrl(buyT.url || toAffiliateUrl("", it.sourceUrl || it.url || "")))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(buyT.mall || buyTLabel)}" data-cta="${buyTSearch ? "detail_search" : "detail_buy"}" target="_blank" rel="noopener sponsored"><span>${buyTLabel}</span>${icon("arrowRight", 18)}</a>
+      ${buyTSearch ? `<div class="detail-search-note">확인된 판매처 상품 페이지가 없어 쿠팡 검색 결과로 이동합니다. 검색 결과의 상품·가격은 다를 수 있어요.</div>` : ""}
       <div class="detail-actions">
         <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
@@ -11487,6 +11633,11 @@ window.openDetail = function (id) {
     </div>
   `;
   document.getElementById("detailModal").classList.add("open");
+  // 닫았다 다시 열 때 이전 스크롤 위치가 남지 않게 맨 위부터 보여 줍니다(2026-12-10).
+  try {
+    const dm = document.querySelector("#detailModal .modal");
+    if (dm) dm.scrollTop = 0;
+  } catch (eScr) {}
   loadAliOffers(it);
   kdOverseasBox(it, bestTotal || Number(it.now) || 0);
 
@@ -11851,16 +12002,20 @@ function kdAdImgErr(img) {
 }
 
 function cardBuyTarget(it) {
-  const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url && Number(m.price) > 0 && !/enuri\.com|enuri\.info|danawa\.com/i.test(String(m.url))) : [];
+  // 검색 결과 링크는 '판매처'가 아니므로 최저가 후보에서 뺍니다(가격 불일치 방지 — 2026-12-10).
+  const malls = Array.isArray(it.malls) ? it.malls.filter(m => m && m.url && Number(m.price) > 0 && !kdIsSearchUrl(m.url) && !/enuri\.com|enuri\.info|danawa\.com/i.test(String(m.url))) : [];
   if (malls.length) {
     const best = mallSortByTotal(malls)[0];
-    return { url: toAffiliateUrl(best.name, best.url), name: best.name, delivery: best.delivery };
+    return { url: toAffiliateUrl(best.name, best.url), name: best.name, delivery: best.delivery, search: false };
   }
   const raw = String(it.sourceUrl || it.url || "");
   if (raw && !/enuri\.com|enuri\.info|danawa\.com/i.test(raw)) {
-    return { url: toAffiliateUrl("", raw), name: "", delivery: "" };
+    const u = toAffiliateUrl("", raw);
+    return { url: u, name: kdIsSearchUrl(u) ? "쿠팡 검색" : "", delivery: "", search: kdIsSearchUrl(u) };
   }
-  return { url: it.title ? ("https://www.coupang.com/np/search?q=" + encodeURIComponent(String(it.title)) + "&lptag=" + COUPANG_PARTNER_ID) : "#", name: "", delivery: "" };
+  // 판매처 상품 페이지를 모르면 쿠팡 검색으로 보냅니다. 이때는 '최저가'가 아니라 '검색'으로 표기합니다.
+  const q = encodeURIComponent(kdCleanSearchQuery(it.title));
+  return { url: it.title ? ("https://www.coupang.com/np/search?q=" + q + "&lptag=" + COUPANG_PARTNER_ID) : "#", name: "쿠팡 검색", delivery: "", search: true };
 }
 
 // 카드 하단 배송 한 줄: 확인된 배송 조건만 표기하고, 모르면 아무 문구도 쓰지 않는다.
@@ -11966,7 +12121,8 @@ function cardHtml(it, idx) {
   const brand = cardBrandOf(it);
   const hasOrig = plausible && orig > now;
   const buy = dropBuyTarget(it);
-  const buyMall = buy.naver ? "네이버" : (buy.mall || "최저가");
+  const buySearch = !!(buy && buy.search) || kdIsSearchUrl(buy && buy.url);
+  const buyMall = buy.naver ? "네이버" : (buy.mall || (buySearch ? "쿠팡 검색" : "최저가"));
   const hasGo = /^https?:/i.test(buy.url || "");
   // 사진 아래 한 줄: 목표가 달성 > 확인된 배송 안내(미확인은 빈칸) + 최저가 직행 링크
   const sub = `
@@ -11975,9 +12131,9 @@ function cardHtml(it, idx) {
         ? `<div class="card-ship hit">목표가 달성</div>`
         : `<div class="card-ship${ship.text ? "" : " dim"}"${ship.text ? "" : ' aria-hidden="true"'}>${esc(ship.text)}</div>`}
       ${hasGo ? `<a class="card-go" href="${esc(safeUrl(buy.url))}" target="_blank" rel="noopener sponsored"
-        data-track-product="${esc(it.title)}" data-track-mall="${esc(buyMall)}" data-cta="card_buy"
-        aria-label="${esc(it.title)} 최저가로 바로 사러가기"
-        onclick="event.stopPropagation()">최저가${icon("arrowRight", 10)}</a>` : ""}
+        data-track-product="${esc(it.title)}" data-track-mall="${esc(buyMall)}" data-cta="${buySearch ? "card_search" : "card_buy"}"
+        aria-label="${esc(it.title)} ${buySearch ? "쿠팡에서 검색하기" : "최저가로 바로 사러가기"}"
+        onclick="event.stopPropagation()">${buySearch ? "검색" : "최저가"}${icon("arrowRight", 10)}</a>` : ""}
     </div>`;
   return `
     <article class="card prod-card${hit ? " target-hit" : ""}" data-item-id="${esc(it.id)}" role="button" tabindex="0" onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
@@ -11996,6 +12152,7 @@ function cardHtml(it, idx) {
         <div class="card-price">
           ${pct > 0 ? `<span class="pct">${pct}%</span>` : ""}
           <span class="now">${fmt(now)}</span>
+          ${buySearch ? `<span class="price-ref">시세</span>` : ""}
         </div>
         ${(typeof kdDiffLine === "function" ? kdDiffLine(it) : "")}
         ${sub}
@@ -12566,6 +12723,11 @@ function render() {
       window.__kdFemDiv = "fig";
     } catch (eDivF) { window.__kdFemDiv = "err"; }
   }
+  // 2026-12-10: 판매처 상품 URL이 없는 상품은 실제 상품이 충분할 때만 목록에서 뺍니다.
+  try {
+    const noS = combined.filter(x => x && x.noSeller);
+    if (noS.length && combined.length - noS.length >= 20) combined = combined.filter(x => !x.noSeller);
+  } catch (eNS) {}
   filtered = combined;
   // 만화책 탭 인기순: 성인 키덜트 인기작(원피스·주술회전·귀멸의 칼날·진격의 거인·슬램덩크·체인소맨·드래곤볼 등)을
   // 작품별로 한 권씩 돌아가며 상단에 배치합니다. 아동용 게임 코믹스는 위 isBookItem에서 이미 빠집니다(2026-12-10).
@@ -12758,6 +12920,8 @@ function render() {
   }
   // 다음에 누를 탭·소분류에서도 사진이 바로 뜨도록 상위 10장 썸네일을 미리 받아 둡니다.
   if (!skelOnly) kdPrefetchThumbs(visibleItems, 10);
+  // 판매처 URL이 없는 실시간 상품은 접수받은 판매처 목록으로 바꿔 둡니다(카드 CTA·가격 포함).
+  if (!skelOnly) kdPrefetchSellerMalls(visibleItems, 10);
   if (!skelOnly && !filtered.length && !liveBusy && KD_PENDING === 0 && activeCat !== "fav" && activeCat !== "hot" && activeCat !== "all" && !q && window.kdReportEmpty) {
     try { window.kdReportEmpty(activeCat, activeSub); } catch (eEmp) {}
   }
