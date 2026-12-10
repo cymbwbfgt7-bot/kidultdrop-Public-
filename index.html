@@ -21446,7 +21446,6 @@ window.openLegalModal = function(kind) {
       '<div class="kg-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt=""' + loadAttr + ' referrerpolicy="no-referrer"' +
       ' onerror="kdGalImgErr(this)">' +
       (cnt ? '<span class="kg-badge">' + KG_TAG_SVG + cnt + "</span>" : "") +
-      (cheap ? '<span class="kg-price" role="button" tabindex="0" data-gprice="' + esc(p.id) + '"><em>최저</em>' + fmt(cheap.price) + "</span>" : "") +
       '<span class="kg-img-fb" aria-hidden="true">' + kdCatSvg(fbCat) + "</span></div>" +
       '<div class="kg-title">' + esc(p.comment) + "</div>" +
       '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + (p.local ? ' <i class="kg-local">이 기기</i>' : "") + '</span>' +
