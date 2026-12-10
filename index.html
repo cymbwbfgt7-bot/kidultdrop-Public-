@@ -17180,7 +17180,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   function routeDefFor(themeId, placeId) {
     var th = routeThemeFind(themeId), pl = routePlaceFind(placeId);
     if (!th || !pl) return null;
-    return { id: th.id + ":" + pl.id, theme: th.id, place: pl.id, label: pl.label, zones: pl.zones, r: pl.r || 700, max: routeThemeMax(th.id, pl.max) };
+    return { id: th.id + ":" + pl.id, theme: th.id, place: pl.id, label: pl.label, zones: pl.zones, r: pl.r || 700, max: routeThemeMax(th.id, pl.max), grp: pl.grp || "", part: pl.part || 0 };
   }
   // 테마×지역 코스 목록을 한 번만 계산해 둡니다(칩 그릴 때마다 다시 세지 않게).
   function routeBuildIndex() {
