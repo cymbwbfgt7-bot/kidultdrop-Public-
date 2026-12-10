@@ -3319,6 +3319,19 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   /* 정렬 줄: 위아래 여백 대칭 + 버튼 사이 충분한 간격 */
   .list-meta { align-items: center; gap: 12px; padding: 12px 0 12px; margin: 0 0 10px; }
+  /* 2026-12-10 (IMG_5349): 카테고리·소분류 바 아래 정렬바가 위로 반쯤 잘려 겹쳐 보이던 문제.
+     스크롤할 때 정렬바도 카테고리 바 바로 아래에 붙여(통높이는 --kd-controls-h 로 실시간 반영) 온전히 보이게 합니다. */
+  .controls + .list-meta {
+    position: sticky;
+    top: calc(var(--kd-topbar-h, 112px) + var(--kd-controls-h, 92px));
+    z-index: 30;
+    background: var(--kd-bg, #fff);
+    padding-top: 10px;
+  }
+  html.used-mode .controls + .list-meta,
+  html.map-mode .controls + .list-meta,
+  html.cal-mode .controls + .list-meta,
+  html.gal-mode .controls + .list-meta { position: static; }
   .list-meta.no-sort { padding-top: 0; margin-top: 10px; }
   .list-meta #sortPills { display: inline-flex; align-items: center; gap: 18px; flex-wrap: nowrap; min-width: 0; }
   .list-meta #usedSortPills { gap: 18px; flex-wrap: nowrap; min-width: 0; }
@@ -6238,7 +6251,12 @@ function kdPrefetchThumbs(items, max) {
 var kdSellerTried = {};
 var kdSellerQueue = [];
 var kdSellerBusy = 0;
-var KD_SELLER_CAP = 40;
+// 2026-12-10 로딩 최적화: 첫 렌더와 경합하지 않게 동시 2건·최대 16건만, 첫 화면이 그려진 뒤 1200ms 뒤에 시작합니다.
+var KD_SELLER_CAP = 16;
+var KD_SELLER_CONC = 2;
+var KD_SELLER_DELAY = 1200;
+var kdSellerTimer = 0;
+var kdSellerArmed = 0;
 var kdSellerCalls = 0;
 function kdCardCtaRefresh(it) {
   try {
@@ -6260,7 +6278,7 @@ function kdCardCtaRefresh(it) {
   } catch (e) {}
 }
 function kdPumpSellerQueue() {
-  while (kdSellerBusy < 3 && kdSellerQueue.length) {
+  while (kdSellerBusy < KD_SELLER_CONC && kdSellerQueue.length) {
     var it = kdSellerQueue.shift();
     if (!it || kdHasRealMall(it)) { continue; }
     kdSellerBusy++;
@@ -6308,7 +6326,14 @@ function kdPrefetchSellerMalls(items, max) {
       kdSellerTried[it.id] = 1;
       kdSellerQueue.push(it);
     }
-    kdPumpSellerQueue();
+    // 첫 화면 렌더 직후에 바로 쏘지 않고, 1,200ms 쉬었다가(그동안 렌더·이미지가 먼저) 조용히 시작합니다.
+    if (!kdSellerQueue.length) return;
+    if (!kdSellerArmed) {
+      kdSellerArmed = 1;
+      kdSellerTimer = setTimeout(function () { kdSellerTimer = 0; kdPumpSellerQueue(); }, KD_SELLER_DELAY);
+    } else if (!kdSellerTimer) {
+      kdPumpSellerQueue();
+    }
   } catch (e) {}
 }
 
@@ -8482,6 +8507,125 @@ function kdHasAffiliateMall(it) {
   return false;
 }
 
+// ── 제휴 네트워크 분류 (2026-12-10 사용자 지시: 1~2위 네이버 / 3~4위 쿠팡 / 5~6위 링크프라이스) ──
+// 상품이 어느 제휴망으로 나가는지 돌려줍니다: 'naver' | 'coupang' | 'lp' | "".
+var kdAffNetCache = {};
+function kdAffNetwork(it) {
+  try {
+    if (!it) return "";
+    var id = String(it.id || "");
+    if (kdAffNetCache[id] !== undefined) return kdAffNetCache[id];
+    var net = "";
+    if (/^(nc-|aff-)/.test(id)) net = "naver";
+    if (!net) {
+      var urls = [];
+      try { var bt = dropBuyTarget(it) || {}; if (bt.url) urls.push(String(bt.url)); } catch (eB) {}
+      var malls = Array.isArray(it.malls) ? it.malls : [];
+      for (var i = 0; i < malls.length; i++) if (malls[i] && malls[i].url) urls.push(String(malls[i].url));
+      if (it.url) urls.push(String(it.url));
+      for (var u = 0; u < urls.length && !net; u++) {
+        var s = urls[u];
+        if (/coupang\.com/i.test(s)) { if (!/coupang\.com\/np\/search/i.test(s)) net = "coupang"; }
+        else if (/naver\.me|smartstore\.naver\.com|search\.shopping\.naver\.com|brand\.naver\.com/i.test(s)) net = "naver";
+        else if (/lpweb\.kr|linkprice/i.test(s)) net = "lp";
+        else {
+          var host = lpHostOf(s);
+          if (host && (LP_HOSTS.some(function (h) { return lpHostMatch(host, h); }) ||
+              LP_MERCHANTS.some(function (m) { return m.hosts.some(function (h) { return lpHostMatch(host, h); }); }))) net = "lp";
+        }
+      }
+    }
+    kdAffNetCache[id] = net;
+    return net;
+  } catch (e) { return ""; }
+}
+// 기본 인기순 상위 슬롯 보정: 1~2위 네이버, 3~4위 쿠팡, 5~6위 링크프라이스 제휴 상품을 최소 1개씩.
+// 이미 그 구간에 있으면 그대로 두고, 없을 때만 가장 앞선 같은 제휴 상품을 그 구간으로 옮깁니다.
+function kdApplyAffiliateSlots(list) {
+  try {
+    if (!Array.isArray(list) || list.length < 3) return list;
+    kdAffNetCache = {};   // 렌더링 때마다 판매처 정보가 늘어날 수 있어 새로 계산합니다(한 번의 렌더 안에서만 재사용).
+    var slots = [
+      { net: "naver", from: 0, to: 1 },
+      { net: "coupang", from: 2, to: 3 },
+      { net: "lp", from: 4, to: 5 }
+    ];
+    var placed = {};
+    function netAt(arr, i) { return kdAffNetwork(arr[i]); }
+    for (var s = 0; s < slots.length; s++) {
+      var sl = slots[s];
+      if (sl.from >= list.length) continue;
+      var hi = Math.min(sl.to, list.length - 1);
+      var found = false;
+      for (var i = sl.from; i <= hi; i++) { if (netAt(list, i) === sl.net) { placed[list[i].id] = 1; found = true; break; } }
+      if (found) continue;
+      var cand = -1;
+      var scan = Math.min(list.length, 400);
+      for (var j = 0; j < scan; j++) {
+        if (!list[j] || placed[list[j].id]) continue;
+        if (netAt(list, j) !== sl.net) continue;
+        cand = j; break;
+      }
+      if (cand < 0) continue;
+      var item = list.splice(cand, 1)[0];
+      var target = Math.min(sl.to, list.length);
+      list.splice(target, 0, item);
+      placed[item.id] = 1;
+    }
+  } catch (e) {}
+  return list;
+}
+// '오늘의 핫딜' 줄에만 있던 네이버 쇼핑 커넥트 제휴 상품을 일반 피드 풀에도 넣습니다(중복 id 제외).
+function kdAffiliateDropItems() {
+  var out = [];
+  try {
+    var list = (FEMALE_MODE && typeof FEM_HOT_AFFILIATE !== "undefined" && FEM_HOT_AFFILIATE.length)
+      ? FEM_HOT_AFFILIATE
+      : (typeof NAVER_CONNECT_DROPS !== "undefined" ? NAVER_CONNECT_DROPS : []);
+    for (var i = 0; i < list.length; i++) {
+      var ad = list[i];
+      if (!ad || !ad.id || !ad.title || !(Number(ad.now) > 0)) continue;
+      out.push({
+        id: ad.id, cat: ad.cat, sub: "",
+        catLabel: "제휴 · " + (ad.mall || "네이버"),
+        title: ad.title, now: Number(ad.now), orig: Number(ad.orig) || Number(ad.now),
+        low: Number(ad.now), high: Number(ad.orig) || Number(ad.now), avg: Number(ad.orig) || Number(ad.now),
+        hot: false, badges: [],
+        thumbUrl: ad.thumb || "", release: ad.mall || "", summary: "네이버 쇼핑 커넥트 제휴 상품",
+        specs: [["판매처", ad.mall || "네이버"], ["가격", fmt(Number(ad.now)) + "원"]],
+        malls: [{ name: ad.mall || "네이버", price: Number(ad.now), url: ad.link, delivery: "무료배송" }],
+        url: ad.link, source: ad.mall || "네이버"
+      });
+    }
+  } catch (e) {}
+  return out;
+}
+function kdMergeAffiliateDrops(arr, cat, sub, sub3) {
+  try {
+    if (!Array.isArray(arr)) return arr;
+    var have = {};
+    for (var i = 0; i < arr.length; i++) if (arr[i] && arr[i].id) have[String(arr[i].id)] = 1;
+    var drops = kdAffiliateDropItems();
+    for (var j = 0; j < drops.length; j++) {
+      var it = drops[j];
+      if (have[it.id]) continue;
+      if (cat !== "hot" && cat !== "all" && String(it.cat) !== String(cat)) continue;
+      if (!hasRealImage(it)) continue;
+      if (sub && sub !== "전체") {
+        var okSub = false;
+        try { okSub = matchesSub(it, cat, sub, sub3); } catch (eS) { okSub = false; }
+        if (!okSub) {
+          var toks = String(sub).split(/[\/·,\s]+/).filter(function (t) { return t && t.length > 1; });
+          for (var k = 0; k < toks.length; k++) if (String(it.title).indexOf(toks[k]) >= 0) { okSub = true; break; }
+        }
+        if (!okSub) continue;
+      }
+      arr.push(it); have[it.id] = 1;
+    }
+  } catch (e) {}
+  return arr;
+}
+
 // 핫딜은 '진짜 핫딜'만 — 제휴가 붙고 실제 할인이 있는 상품(2026-12-09 사용자 지시).
 // 1순위 네이버·쿠팡, 2순위 링크프라이스(47곳)·알리·이베이 등 다른 제휴몰.
 function kdNaverCoupangDeal(it) {
@@ -9935,7 +10079,32 @@ function kdMaybePrefetchUsed(delay) {
     } catch (e) {}
   }, typeof delay === "number" ? delay : 900);
 }
-window.kdMaybePrefetchUsed = kdMaybePrefetchUsed;
+// 2026-12-10 로딩 최적화: 첫 화면(카드)이 그려진 뒤 1,500ms 유지 시간에 비중요 선로딩을 시작합니다.
+// (부트 즉시 /api/used?q=… 14건·/data/stores.json·지도 엔진이 먼저 나가 첫 화면과 대역폭을 다투던 문제)
+function kdAfterFirstPaint(fn, delay) {
+  var d = Math.max(Number(delay) || 0, 1500);
+  var go = function () {
+    setTimeout(function () {
+      try {
+        if (window.requestIdleCallback) window.requestIdleCallback(function () { try { fn(); } catch (e) {} }, { timeout: 2500 });
+        else fn();
+      } catch (e) {}
+    }, d);
+  };
+  var tries = 0;
+  var wait = function () {
+    try {
+      if ((window.__kdPaint && window.__kdPaint.ids && window.__kdPaint.ids.length) || tries >= 40) { go(); return; }
+    } catch (e) { go(); return; }
+    tries += 1;
+    setTimeout(wait, 200);
+  };
+  wait();
+}
+window.kdAfterFirstPaint = kdAfterFirstPaint;
+window.kdMaybePrefetchUsed = function (delay) {
+  kdAfterFirstPaint(function () { kdPrefetchUsed(); }, typeof delay === "number" ? Math.max(delay, 1500) : 1500);
+};
 
 async function loadUsedQueries(queries, label, freeQuery) {
   const qEl = document.getElementById("q");
@@ -12519,6 +12688,11 @@ function render() {
       combined.push(x);
     }
   }
+  // 2026-12-10 사용자 지시: 네이버 쇼핑 커넥트 제휴 상품도 각자의 cat·키워드 소분류 피드에 노출.
+  // ('오늘의 핫딜' 줄에만 있어 소분류에서는 안 보이던 문제) — 같은 id는 중복으로 넣지 않습니다.
+  if (!q && activeCat !== "fav") {
+    try { kdMergeAffiliateDrops(combined, activeCat, activeSub, activeSub3); } catch (eADrop) {}
+  }
   // 검색 중에는 검색어와 정확히 맞는 상품을 먼저 보여 줍니다.
   // (모델번호 검색이 부품·미니피규어에 밀리지 않도록)
   if (q && (sortMode === "default" || sortMode === "pop")) {
@@ -12784,6 +12958,11 @@ function render() {
       capCnt.set(k, n + 1); headed.push(x);
     }
     filtered = headed.concat(rest);
+  }
+  // 2026-12-10 사용자 지시: 기본 인기순 1~2위 네이버 / 3~4위 쿠팡 / 5~6위 링크프라이스 제휴를 최소 1개씩.
+  // (가격순·할인율순을 직접 누른 경우는 숫자 순서를 해치지 않도록 미적용)
+  if (!q && (sortMode === "default" || sortMode === "pop") && activeCat !== "fav") {
+    try { filtered = kdApplyAffiliateSlots(filtered); } catch (eAffSlot) {}
   }
   try { window.__kdFilteredCache = { key: kdFCacheKey, list: filtered, hot: hotCnt }; } catch (eC) {}
   }
@@ -18801,8 +18980,16 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     wire();
 
     // 홈에 머무는 동안 매장 데이터·지도 엔진을 미리 받아 둡니다(지도 탭 첫 진입 대기 0ms).
-    prefetchStores();
-    prefetchMapEngine();
+    // 2026-12-10: 첫 화면 렌더 이후로 미룹니다(부트 즉시 4초짜리 /data/stores.json 이 먼저 나가던 문제).
+    try {
+      if (window.kdAfterFirstPaint) {
+        window.kdAfterFirstPaint(function () { prefetchStores(); }, 1500);
+        window.kdAfterFirstPaint(function () { prefetchMapEngine(); }, 2200);
+      } else {
+        prefetchStores();
+        prefetchMapEngine();
+      }
+    } catch (ePFB) { prefetchStores(); prefetchMapEngine(); }
 
     // 저장된 모드에 맞춰 토글 표시만 맞춥니다(첫 로딩은 이미 그 모드로 시작).
     if (window.kdFemaleMode && window.kdFemaleMode() && window.kdSetFemaleMode) window.kdSetFemaleMode(true);
@@ -23830,6 +24017,25 @@ window.openLegalModal = function(kind) {
       new ResizeObserver(sync).observe(topbar);
     } catch (e) {
       window.addEventListener("resize", sync, { passive: true });
+    }
+    // 카테고리·소분류 바(.controls)의 실제 높이를 --kd-controls-h 로 내보냅니다.
+    // 정렬바(.list-meta)가 그 바로 아래에 붙어(2026-12-10 IMG_5349) 반쯤 잘리지 않게 하기 위함입니다.
+    var lastCH = -1;
+    function syncControls() {
+      try {
+        if (!controls) return;
+        var ch = Math.round(controls.getBoundingClientRect().height) || 0;
+        if (ch === lastCH) return;
+        lastCH = ch;
+        document.documentElement.style.setProperty("--kd-controls-h", ch + "px");
+      } catch (e2) {}
+    }
+    syncControls();
+    if (controls) {
+      try { new ResizeObserver(syncControls).observe(controls); } catch (e3) {}
+      document.addEventListener("click", function () { syncControls(); setTimeout(syncControls, 80); setTimeout(syncControls, 500); }, true);
+      setTimeout(syncControls, 700);
+      setTimeout(syncControls, 2200);
     }
     // 스크롤·모멘텀 중에도 헤더 높이가 달라지면(띄배너 표시·URL바 접힘) 바로 다시 맞춥니다.
     var raf = 0;

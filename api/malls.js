@@ -77,7 +77,7 @@ export const MALLS = [
   // (건담몰 gundamall.com은 search.js의 전용 수집기가 이미 담당합니다.)
   // selectMalls가 그룹 앞쪽부터 고르므로, 실응답이 확인된 몰을 앞에 둡니다.
   // 5차에서 피규어 몰이 14곳으로 늘어 건담시티(중복도 높고 결과 수가 적음)를 묶 끝으로 옮겼습니다.
-  { key: "114gundam", label: "114건담", base: "https://114gundam.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "건담·피규어", cat: "figure", min: 3000, tags: ["건담"] },
+  { key: "114gundam", label: "114건담", base: "https://114gundam.co.kr", plat: "godo", group: "figure", enc: "utf-8", tail: "건담·피규어", cat: "figure", min: 3000, tags: ["건담"], stockCheck: 1 },
   // 2026-12-07 5차: 피규어프렌즈(중고·신품 피규어 전문, 카페24 모바일 카드)·호비랜드푸치(미소녀 피규어)·겜우리(피규어·게임)
   // 검색어에 따라 orderFigureMalls가 이 셋을 앞으로 끌어올립니다.
   { key: "figurefriends", slow: 1, label: "피규어프렌즈", base: "https://figurefriends.co.kr", plat: "cafe24m", mobile: 1, group: "figure", enc: "utf-8", tail: "중고 피규어", cat: "figure", min: 3000, tags: ["중고"] },
@@ -283,13 +283,27 @@ function lastPriceOf(txt) {
   const all = [...t.matchAll(/([\d][\d,]{2,})\s*원/g)];
   return all.length ? num(all[all.length - 1][1]) : 0;
 }
+// 취소선(정가)을 걷어내고 '실제 판매가'를 집습니다(2026-12-10 오매칭 전수 점검).
+// 메이크샵 스킨은 <strike>65,000원</strike> 45,000원 처럼 정가를 앞·뒤 어느 쪽에 둘 수 있어,
+// 취소선·정가 블록을 지운 뒤 첫 금액을 쓰고, 없으면 마지막 금액으로 폴백합니다.
+function salePriceOf(txt) {
+  let t = String(txt == null ? "" : txt);
+  t = t.replace(/<(del|s|strike)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
+  t = t.replace(
+    /<(span|b|strong|em|p|div)\b[^>]*class\s*=\s*["'][^"']*(?:line-?through|origin|before[_-]?price|regular|strike|old[_-]?price)[^"']*["'][^>]*>[\s\S]*?<\/\1\s*>/gi,
+    " "
+  );
+  const v = priceOf(t);
+  if (v) return v;
+  return lastPriceOf(txt) || 0;
+}
 
 // ── 품절 상품 0건 차단 (2026-12-07 사용자 제보 IMG_5160) ──────────
 // 전문몰 목록 스킨은 품절 상품도 제목·가격이 멀쩡한 카드로 그대로 내려보내고,
 // 아이콘(alt="품절")·버튼 클래스로만 표시합니다. 그래서 '목록엔 보이는데 들어가면 품절'이 됩니다.
 // 카드 블록 안에 품절 신호가 하나라도 있으면 그 상품은 아예 만들지 않습니다.
 const SOLD_OUT_RE =
-  /품절|일시\s*품절|재고\s*없음|재고없음|판매\s*종료|판매종료|예약\s*마감|예약마감|절판|매진(?!\s*임박)|sold[\s_-]*out|out[\s_-]*of[\s_-]*stock|icon_soldout|btn_soldout|is-soldout|soldout/i;
+  /품절|일시\s*품절|재고\s*없음|재고없음|판매\s*종료|판매종료|판매\s*중지|예약\s*마감|예약마감|절판|구매\s*불가|매진(?!\s*임박)|sold[\s_-]*out|out[\s_-]*of[\s_-]*stock|icon_soldout|btn_soldout|btn_add_soldout|btn_restock_box|is-soldout|soldout/i;
 // 제목 자체에 품절 표기가 붙은 상품([품절]·(품절)·SOLD OUT)
 const SOLD_OUT_TITLE_RE =
   /[[(（【]\s*(?:일시\s*)?(?:품절|판매\s*종료|재고\s*없음|sold\s*out|soldout)\s*[\])）】]|^\s*(?:sold\s*out|품절)\s*[\])\]）】]?\s*[:\-]/i;
@@ -506,20 +520,20 @@ function parseMakeshop(html, base, asset) {
     const after = win.slice(hit.at);
     let price = 0;
     let p = after.match(/class=["']mk_price["'][^>]*>([\s\S]{0,90}?)(?:<\/span>|<\/b>)/i);
-    if (p) price = priceOf(p[1]);
+    if (p) price = salePriceOf(p[1]);
     if (!price) {
       p = after.match(/class=["'][^"']*\b(?:prd-price|p_price)\b[^"']*["'][^>]*>([\s\S]{0,260}?)<\/(?:li|p|div)>/i);
-      if (p) price = lastPriceOf(p[1]);
+      if (p) price = salePriceOf(p[1]);
     }
     if (!price) {
       p = after.match(/class=["']prod_price["'][^>]*>([\s\S]{0,260}?)<\/div>/i);
-      if (p) price = priceOf(p[1]);
+      if (p) price = salePriceOf(p[1]);
     }
     if (!price) {
       p = after.match(/class=["']price["'][^>]*>([\s\S]{0,260}?)<\/(?:li|span)>/i);
-      if (p) price = priceOf(p[1]);
+      if (p) price = salePriceOf(p[1]);
     }
-    if (!price) price = priceOf(after);
+    if (!price) price = salePriceOf(after);
     if (!price) continue;
     const img = imgBefore(html, i, i + hit.at, asset) || imgAfter(html, i, asset);
     if (!img) continue;
@@ -533,7 +547,9 @@ function parseMakeshop(html, base, asset) {
 const IMWEB_EMPTY = /sw2-empty-title["'][^>]*>\s*검색어와\s*일치하는\s*결과를\s*찾지\s*못/;
 function parseImweb(html, base, asset) {
   // 검색 결과가 없을 때 추천 상품 목록을 대신 보여 주는 스킨이 있어, 그 경우엔 결과 없음으로 처리합니다.
-  if (IMWEB_EMPTY.test(html)) return [];
+  // 2026-12-10 수정: 검색 폼 안에 숨겨진 '결과 없음' 템플릿(sw2-empty)을 늘 포함하는 스킨(루나랩 등)은
+  // 실제 상품 카드가 함께 있는데도 0건이 되었습니다. 상품 카드가 하나도 없을 때만 결과 없음으로 봅니다.
+  if (IMWEB_EMPTY.test(html) && !/sw2-card-name|\bitem-detail\b|class=["'][^"']*prod_name/i.test(html)) return [];
   const out = [];
   const seen = new Set();
   const re = /href=["']([^"']*?\?idx=(\d+)[^"']*)["']/g;
@@ -1053,8 +1069,14 @@ function parseCafe24m(html, base, asset) {
     if (seen.has(uid)) continue;
     let win = src.slice(i, windowEnd(occ, k, 7000));
     // </li> 닫힘 태그가 있으면 그 앞에서 끊어 인접 카드 침범을 원천 차단합니다.
+    // 2026-12-10 수정: 카드 안에 이미지 목록(<ul><li>)을 먼저 두는 스킨(브릭스타 등)은
+    // 첫 </li>가 가격보다 앞이라 그대로 끊으면 제목·가격을 통째로 잃습니다.
+    // 가격이 나온 뒤의 첫 </li>일 때만 끊습니다.
     const liClose = win.search(/<\/li\s*>/i);
-    if (liClose > 0) win = win.slice(0, liClose + 5);
+    if (liClose > 0) {
+      const priceAt = win.search(/\d[\d,]{2,}\s*원/);
+      if (priceAt < 0 || liClose > priceAt) win = win.slice(0, liClose + 5);
+    }
     // 품절 카드는 제목·가격이 멀쩡하게 내려오고 아이콘(alt="품절", ico_product_soldout.gif)으로만
     // 표시됩니다(2026-12-07 IMG_5160: 호비랜드푸치 토도아오이). 그래서 카드 안에 품절 신호가 있으면 뺍니다.
     if (soldOutSeg(win)) continue;
@@ -1326,6 +1348,60 @@ async function fetchMallHtml(mall, url, timeoutMs) {
   return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
 }
 
+// 목록 HTML에 품절 표시가 없는 몰을 위한 상세 재고 확인 (2026-12-10 IMG_5348).
+// 114건담은 <li class="item_soldout"> 없이 재고 0 상품을 내려보내는데(확인일 2026-12-10: 17574·16220),
+// 상세 페이지에는 <button class="btn_add_soldout" disabled>구매 불가</button> 가 있습니다.
+// 워커 요청 예산을 위해 상위 6건만 1.7초 타임아웃으로 병행 확인하고, 실패한 건은 살려 둡니다(오탈타 방지).
+const STOCK_CHECK_CAP = 6;
+const STOCK_CHECK_TTL = 10 * 60 * 1000;
+const STOCK_MEM = new Map();
+const STOCK_DEAD_RE = /btn_add_soldout|btn_restock_box|구매\s*불가|상품이\s*품절|일시\s*품절|sold\s*out/i;
+async function verifyStockItems(mall, items) {
+  if (!Array.isArray(items) || !items.length) return items;
+  const cap = Math.min(items.length, STOCK_CHECK_CAP);
+  const dead = new Set();
+  const jobs = [];
+  for (let i = 0; i < cap; i++) {
+    const it = items[i];
+    if (!it || !it.specs) continue;
+    const url = (it.specs.find((sp) => sp && sp[0] === "상품 페이지") || [])[1] || "";
+    if (!url) continue;
+    const key = `${mall.key}|${it.id}`;
+    const hit = STOCK_MEM.get(key);
+    if (hit && Date.now() - hit.t < STOCK_CHECK_TTL) {
+      if (hit.dead) dead.add(it.id);
+      continue;
+    }
+    jobs.push(
+      (async () => {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 1700);
+          try {
+            const r = await fetch(url, {
+              headers: { "User-Agent": mall.mobile ? MOBILE_UA : UA, "Accept-Language": "ko-KR,ko;q=0.9" },
+              redirect: "follow",
+              signal: ctrl.signal
+            });
+            if (!r.ok) return;
+            const txt = await r.text();
+            const isDead = STOCK_DEAD_RE.test(txt);
+            STOCK_MEM.set(key, { t: Date.now(), dead: isDead });
+            if (isDead) dead.add(it.id);
+          } finally {
+            clearTimeout(timer);
+          }
+        } catch (_) {
+          // 확인 실패는 '살아 있음'으로 두어 상품을 잘못 지우지 않습니다.
+        }
+      })()
+    );
+  }
+  if (jobs.length) await Promise.allSettled(jobs);
+  if (!dead.size) return items;
+  return items.filter((x) => !dead.has(x.id));
+}
+
 async function fetchMall(mall, keyword, page) {
   const pg = Number(page) > 1 ? Number(page) : 1;
   const ck = `${mall.key}|${keyword}|${pg}`;
@@ -1358,8 +1434,11 @@ async function fetchMall(mall, keyword, page) {
       )
       .slice(0, 40)
       .map((x) => mallItem(mall, mall.secure && /^http:\/\//.test(x.img) ? { ...x, img: x.img.replace(/^http:/, "https:") } : x));
-    cacheSet(ck, items);
-    return items;
+    // 목록 HTML에 품절 신호가 아예 없는 몰(예: 114건담 — 재고 0인데 목록에 item_soldout이 안 붙음)은
+    // 상위 몇 건의 상세를 짧게 확인해 '구매 불가' 상품을 걸러 냅니다(2026-12-10 IMG_5348).
+    const checked = mall.stockCheck ? await verifyStockItems(mall, items) : items;
+    cacheSet(ck, checked);
+    return checked;
   } catch (err) {
     // 실패는 캐시하지 않습니다. 일시적 지연으로 빈 결과가 캐시되면
     // CDN 캐시(300초)까지 묶여 몇 분간 그 몰이 사라지기 때문입니다.
