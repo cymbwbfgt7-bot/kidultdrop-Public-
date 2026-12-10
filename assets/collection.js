@@ -353,35 +353,35 @@
     });
 
     var html = ''
-      + '<div class="kdc-head">'
-      + '  <div class="kdc-head-row"><div>'
-      + '    <div class="kdc-eyebrow">MY COLLECTION</div>'
-      + '    <h2 class="kdc-title">내 도감</h2>'
+      + '<div class="kdx-head">'
+      + '  <div class="kdx-head-row"><div>'
+      + '    <div class="kdx-eyebrow">MY COLLECTION</div>'
+      + '    <h2 class="kdx-title">내 도감</h2>'
       + '  </div></div>'
-      + '  <p class="kdc-sub">가지고 있는 키덜트를 한 칸씩 채워 보세요. 채운 만큼 <b>완성도</b>와 <b>내 보유 시세</b>가 계산되고, 그대로 카드로 만들어 공유할 수 있어요.</p>'
+      + '  <p class="kdx-sub">가지고 있는 키덜트를 한 칸씩 채워 보세요. 채운 만큼 <b>완성도</b>와 <b>내 보유 시세</b>가 계산되고, 그대로 카드로 만들어 공유할 수 있어요.</p>'
       + '</div>'
-      + '<div class="kdc-summary">'
-      + '  <div class="kdc-sum-cell"><span class="kdc-sum-lab">보유</span><span class="kdc-sum-val">' + totalOwned + '<small> / ' + totalSlots + '점</small></span></div>'
-      + '  <div class="kdc-sum-cell"><span class="kdc-sum-lab">시리즈</span><span class="kdc-sum-val">' + DATA.series.length + '<small>개</small></span></div>'
-      + '  <div class="kdc-sum-cell"><span class="kdc-sum-lab">확인한 시세</span><span class="kdc-sum-val">' + (cachedSeries ? money(valueSum) : '—') + '</span></div>'
+      + '<div class="kdx-summary">'
+      + '  <div class="kdx-sum-cell"><span class="kdx-sum-lab">보유</span><span class="kdx-sum-val">' + totalOwned + '<small> / ' + totalSlots + '점</small></span></div>'
+      + '  <div class="kdx-sum-cell"><span class="kdx-sum-lab">시리즈</span><span class="kdx-sum-val">' + DATA.series.length + '<small>개</small></span></div>'
+      + '  <div class="kdx-sum-cell"><span class="kdx-sum-lab">확인한 시세</span><span class="kdx-sum-val">' + (cachedSeries ? money(valueSum) : '—') + '</span></div>'
       + '</div>'
-      + '<div class="kdc-list">';
+      + '<div class="kdx-list">';
 
     list.forEach(function (s) {
       var st = stats(s);
       var thumb = (s.slots[0] && s.slots[0].thumb) || "";
       var valueTxt = st.cacheAt && st.priced ? money(st.value) : "";
       html += ''
-        + '<button class="kdc-card" type="button" data-series="' + esc2(s.id) + '">'
-        + '  <img class="kdc-card-thumb" src="' + esc2(thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" />'
-        + '  <span class="kdc-card-body">'
-        + '    <span class="kdc-card-name">' + esc2(s.name) + '</span>'
-        + '    <span class="kdc-card-tag">' + esc2(s.tag || "") + '</span>'
-        + '    <span class="kdc-card-line"><span class="kdc-bar"><i style="width:' + st.pct + '%"></i></span>'
-        + '      <span class="kdc-card-count"><b>' + st.owned + '</b> / ' + st.total + ' · ' + st.pct + '%</span></span>'
-        + '    <span class="kdc-card-foot">'
-        + '      <span class="kdc-card-money' + (valueTxt ? '' : ' muted') + '">' + (valueTxt || (st.owned ? "시세 확인 전" : "아직 비어 있어요")) + '</span>'
-        + '      <span>' + (st.upPct > 0 ? '<span class="kdc-up">+' + st.upPct + '%</span>' : (st.cacheAt ? '오늘 시세' : '도감 열기 ›')) + '</span>'
+        + '<button class="kdx-card" type="button" data-series="' + esc2(s.id) + '">'
+        + '  <img class="kdx-card-thumb" src="' + esc2(thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" />'
+        + '  <span class="kdx-card-body">'
+        + '    <span class="kdx-card-name">' + esc2(s.name) + '</span>'
+        + '    <span class="kdx-card-tag">' + esc2(s.tag || "") + '</span>'
+        + '    <span class="kdx-card-line"><span class="kdx-bar"><i style="width:' + st.pct + '%"></i></span>'
+        + '      <span class="kdx-card-count"><b>' + st.owned + '</b> / ' + st.total + ' · ' + st.pct + '%</span></span>'
+        + '    <span class="kdx-card-foot">'
+        + '      <span class="kdx-card-money' + (valueTxt ? '' : ' muted') + '">' + (valueTxt || (st.owned ? "시세 확인 전" : "아직 비어 있어요")) + '</span>'
+        + '      <span>' + (st.upPct > 0 ? '<span class="kdx-up">+' + st.upPct + '%</span>' : (st.cacheAt ? '오늘 시세' : '도감 열기 ›')) + '</span>'
         + '    </span>'
         + '  </span>'
         + '</button>';
@@ -389,7 +389,7 @@
 
     html += '</div>';
     if (!DATA.series.length) {
-      html = '<div class="kdc-empty"><p>도감을 준비하고 있어요.</p></div>';
+      html = '<div class="kdx-empty"><p>도감을 준비하고 있어요.</p></div>';
     }
     wrap.innerHTML = html;
 
@@ -401,17 +401,17 @@
   // 영수증 줄(기간·시세·상승률·확인 중) — 화면 갱신 때도 같은 HTML 을 다시 씁니다.
   function receiptRowsHtml(st) {
     var out = ''
-      + '<div class="kdc-row" data-row="period"><span>수집 기간</span><b>'
+      + '<div class="kdx-row" data-row="period"><span>수집 기간</span><b>'
       + (st.start ? ymd(st.start) + ' ~ ' + mmdd(st.end) + ' · ' + st.days + '일' : '보유 등록 전')
-      + ' <button class="kdc-datebtn" type="button" id="kdcStartBtn" aria-label="수집 시작일 바꾸기">'
+      + ' <button class="kdx-datebtn" type="button" id="kdcStartBtn" aria-label="수집 시작일 바꾸기">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.6h17M8.2 3.4v3.2M15.8 3.4v3.2"/></svg>'
       + '</button></b></div>'
-      + '<div class="kdc-row" data-row="value"><span>내 보유 시세</span><b class="big">' + (st.priced ? money(st.value) : (st.owned ? '확인 중' : '—')) + '</b></div>';
+      + '<div class="kdx-row" data-row="value"><span>내 보유 시세</span><b class="big">' + (st.priced ? money(st.value) : (st.owned ? '확인 중' : '—')) + '</b></div>';
     if (st.upPct > 0) {
-      out += '<div class="kdc-row" data-row="up"><span>기준가 대비</span><b><span class="kdc-up">+' + st.upPct + '%</span></b></div>';
+      out += '<div class="kdx-row" data-row="up"><span>기준가 대비</span><b><span class="kdx-up">+' + st.upPct + '%</span></b></div>';
     }
     if (st.missing > 0) {
-      out += '<div class="kdc-row" data-row="missing"><span>시세 확인 중</span><b>' + st.missing + '점</b></div>';
+      out += '<div class="kdx-row" data-row="missing"><span>시세 확인 중</span><b>' + st.missing + '점</b></div>';
     }
     return out;
   }
@@ -426,28 +426,28 @@
     var rows = receiptRowsHtml(st);
 
     var html = ''
-      + '<button class="kdc-back" type="button" id="kdcBack">'
+      + '<button class="kdx-back" type="button" id="kdcBack">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>내 도감</button>'
-      + '<div class="kdc-series-head"><h2 class="kdc-series-name">' + esc2(s.name) + '</h2>'
-      + '<p class="kdc-series-tag">' + esc2(s.tag || '') + '</p></div>'
-      + '<div class="kdc-receipt">'
-      + '  <div class="kdc-receipt-top"><span class="kdc-count">' + st.owned + '<small> / ' + st.total + '</small></span>'
-      + '    <span class="kdc-pct">' + st.pct + '%</span></div>'
-      + '  <div class="kdc-bar"><i style="width:' + st.pct + '%"></i></div>'
-      + '  <div class="kdc-receipt-rows">' + rows + '</div>'
-      + '  <div class="kdc-cta-row">'
-      + '    <button class="kdc-cta" type="button" id="kdcCardBtn"' + (st.owned ? '' : ' disabled') + '>'
+      + '<div class="kdx-series-head"><h2 class="kdx-series-name">' + esc2(s.name) + '</h2>'
+      + '<p class="kdx-series-tag">' + esc2(s.tag || '') + '</p></div>'
+      + '<div class="kdx-receipt">'
+      + '  <div class="kdx-receipt-top"><span class="kdx-count">' + st.owned + '<small> / ' + st.total + '</small></span>'
+      + '    <span class="kdx-pct">' + st.pct + '%</span></div>'
+      + '  <div class="kdx-bar"><i style="width:' + st.pct + '%"></i></div>'
+      + '  <div class="kdx-receipt-rows">' + rows + '</div>'
+      + '  <div class="kdx-cta-row">'
+      + '    <button class="kdx-cta" type="button" id="kdcCardBtn"' + (st.owned ? '' : ' disabled') + '>'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.2" width="18" height="13.6" rx="3"/><path d="M3 9.4h18"/><path d="m8.4 14 2.3 2.2 4.6-4.6"/></svg>'
       + '카드 만들기 · 공유</button>'
-      + '    <button class="kdc-cta ghost" type="button" id="kdcRefreshBtn" aria-label="시세 새로고침">'
+      + '    <button class="kdx-cta ghost" type="button" id="kdcRefreshBtn" aria-label="시세 새로고침">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2A8 8 0 1 0 18 16"/><path d="M20 4.6v6.6h-6.4"/></svg>시세</button>'
       + '  </div>'
-      + (st.owned ? "" : '  <p class="kdc-note" style="margin-top:8px;">한 칸만 담으면 바로 카드로 만들 수 있어요.</p>')
-      + '  <p class="kdc-note">보유 시세는 <b>오늘 카탈로그 최저가 합계</b>이고, 기준가는 담은 날 가격(또는 입력한 구매가)입니다. 정가보다 오른 경우에만 상승률을 표시합니다.' + (st.cacheAt ? ' · ' + hhmm(st.cacheAt) + ' 확인' : '') + '</p>'
+      + (st.owned ? "" : '  <p class="kdx-note" style="margin-top:8px;">한 칸만 담으면 바로 카드로 만들 수 있어요.</p>')
+      + '  <p class="kdx-note">보유 시세는 <b>오늘 카탈로그 최저가 합계</b>이고, 기준가는 담은 날 가격(또는 입력한 구매가)입니다. 정가보다 오른 경우에만 상승률을 표시합니다.' + (st.cacheAt ? ' · ' + hhmm(st.cacheAt) + ' 확인' : '') + '</p>'
       + '</div>'
-      + '<div class="kdc-sec-head"><span class="kdc-sec-title">도감 ' + st.total + '칸</span>'
-      + '<span class="kdc-sec-sub">' + (st.total - st.owned > 0 ? (st.total - st.owned) + '칸 남았어요' : '도감 완성') + '</span></div>'
-      + '<div class="kdc-grid" id="kdcGrid">';
+      + '<div class="kdx-sec-head"><span class="kdx-sec-title">도감 ' + st.total + '칸</span>'
+      + '<span class="kdx-sec-sub">' + (st.total - st.owned > 0 ? (st.total - st.owned) + '칸 남았어요' : '도감 완성') + '</span></div>'
+      + '<div class="kdx-grid" id="kdcGrid">';
 
     s.slots.forEach(function (sl) {
       var rec = (state.series[s.id] && state.series[s.id].items && state.series[s.id].items[sl.key]) || null;
@@ -456,23 +456,23 @@
       var now = ci ? Number(ci.now) || 0 : 0;
       var thumb = (ci && ci.thumbUrl) || (ci && ci.thumb) || sl.thumb || "";
       html += ''
-        + '<div class="kdc-slot" data-key="' + esc2(sl.key) + '">'
-        + '  <div class="kdc-thumb" role="button" tabindex="0" data-act="open" aria-label="' + esc2(sl.name) + ' 최저가 보기">'
+        + '<div class="kdx-slot" data-key="' + esc2(sl.key) + '">'
+        + '  <div class="kdx-thumb" role="button" tabindex="0" data-act="open" aria-label="' + esc2(sl.name) + ' 최저가 보기">'
         + (thumb ? '<img src="' + esc2(thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' : '')
-        + (thumb ? '' : '<span class="kdc-thumb-ph">' + esc2(sl.name) + '</span>')
-        + '    <button class="kdc-own' + (owned ? ' on' : '') + '" type="button" data-act="toggle" aria-label="' + (owned ? '보유 해제' : '보유 등록') + '" aria-pressed="' + (owned ? 'true' : 'false') + '">'
+        + (thumb ? '' : '<span class="kdx-thumb-ph">' + esc2(sl.name) + '</span>')
+        + '    <button class="kdx-own' + (owned ? ' on' : '') + '" type="button" data-act="toggle" aria-label="' + (owned ? '보유 해제' : '보유 등록') + '" aria-pressed="' + (owned ? 'true' : 'false') + '">'
         + (owned
             ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.3L19 6.6"/></svg>'
             : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg>')
         + '    </button>'
         + '  </div>'
-        + '  <div class="kdc-slot-name">' + esc2(sl.name) + '</div>'
-        + '  <div class="kdc-slot-price' + (now ? '' : ' na') + '">' + (now ? money(now) : (owned ? '시세 확인 중' : '가격 확인 중')) + '</div>'
-        + '  <div class="kdc-slot-foot">'
+        + '  <div class="kdx-slot-name">' + esc2(sl.name) + '</div>'
+        + '  <div class="kdx-slot-price' + (now ? '' : ' na') + '">' + (now ? money(now) : (owned ? '시세 확인 중' : '가격 확인 중')) + '</div>'
+        + '  <div class="kdx-slot-foot">'
         + (owned
-            ? '<span class="kdc-ownmeta">수집 <b>' + (rec.d ? mmdd(rec.d) : '오늘') + '</b>' + (Number(rec.b) ? ' · ' + money(rec.b) : '') + '</span>'
-              + '<button class="kdc-mini edit" type="button" data-act="edit">수정</button>'
-            : '<button class="kdc-mini" type="button" data-act="open">최저가 보기</button>')
+            ? '<span class="kdx-ownmeta">수집 <b>' + (rec.d ? mmdd(rec.d) : '오늘') + '</b>' + (Number(rec.b) ? ' · ' + money(rec.b) : '') + '</span>'
+              + '<button class="kdx-mini edit" type="button" data-act="edit">수정</button>'
+            : '<button class="kdx-mini" type="button" data-act="open">최저가 보기</button>')
         + '  </div>'
         + '</div>';
     });
@@ -489,7 +489,7 @@
     var refreshBtn = $("kdcRefreshBtn");
     if (refreshBtn) refreshBtn.addEventListener("click", function () { refreshSeries(s, true); });
 
-    wrap.querySelectorAll(".kdc-slot").forEach(function (tile) {
+    wrap.querySelectorAll(".kdx-slot").forEach(function (tile) {
       var key = tile.getAttribute("data-key");
       tile.addEventListener("click", function (ev) {
         var act = ev.target.closest("[data-act]");
@@ -528,39 +528,39 @@
     var st = stats(s);
     var wrap = $("kdCollexBody");
     if (!wrap) return;
-    var pctEl = wrap.querySelector(".kdc-pct");
-    var barEl = wrap.querySelector(".kdc-receipt .kdc-bar > i");
-    var cntEl = wrap.querySelector(".kdc-count");
+    var pctEl = wrap.querySelector(".kdx-pct");
+    var barEl = wrap.querySelector(".kdx-receipt .kdx-bar > i");
+    var cntEl = wrap.querySelector(".kdx-count");
     if (pctEl) pctEl.textContent = st.pct + "%";
     if (barEl) barEl.style.width = st.pct + "%";
     if (cntEl) cntEl.innerHTML = st.owned + '<small> / ' + st.total + '</small>';
 
-    var rowsEl = wrap.querySelector(".kdc-receipt-rows");
+    var rowsEl = wrap.querySelector(".kdx-receipt-rows");
     if (rowsEl) {
       rowsEl.innerHTML = receiptRowsHtml(st);
       var sb = $("kdcStartBtn");
       if (sb) sb.addEventListener("click", function () { openStartSheet(s); });
     }
 
-    wrap.querySelectorAll(".kdc-slot").forEach(function (tile) {
+    wrap.querySelectorAll(".kdx-slot").forEach(function (tile) {
       var key = tile.getAttribute("data-key");
       var ci = MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key];
       if (!ci) return;
-      var el = tile.querySelector(".kdc-slot-price");
+      var el = tile.querySelector(".kdx-slot-price");
       if (el && Number(ci.now) > 0) {
         el.textContent = money(ci.now);
         el.classList.remove("na");
       }
-      var img = tile.querySelector(".kdc-thumb img");
+      var img = tile.querySelector(".kdx-thumb img");
       if (!img && ci.thumbUrl) {
-        var ph = tile.querySelector(".kdc-thumb-ph");
+        var ph = tile.querySelector(".kdx-thumb-ph");
         if (ph) ph.outerHTML = '<img src="' + esc2(ci.thumbUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />';
       }
     });
 
-    var secSub = wrap.querySelector(".kdc-sec-sub");
+    var secSub = wrap.querySelector(".kdx-sec-sub");
     if (secSub) secSub.textContent = st.total - st.owned > 0 ? (st.total - st.owned) + "칸 남았어요" : "도감 완성";
-    var note = wrap.querySelector(".kdc-note");
+    var note = wrap.querySelector(".kdx-note");
     if (note && st.cacheAt) {
       note.innerHTML = note.innerHTML.replace(/ · \d{1,2}\.\d{1,2} \d{1,2}:\d{2} 확인$/, "") + " · " + hhmm(st.cacheAt) + " 확인";
     }
@@ -623,9 +623,9 @@
     var el = $("kdSheet");
     if (el) return el;
     el = document.createElement("div");
-    el.className = "kdc-sheet-bg";
+    el.className = "kdx-sheet-bg";
     el.id = "kdSheet";
-    el.innerHTML = '<div class="kdc-sheet" role="dialog" aria-modal="true"><div class="kdc-grab"></div><div id="kdSheetBody"></div></div>';
+    el.innerHTML = '<div class="kdx-sheet" role="dialog" aria-modal="true"><div class="kdx-grab"></div><div id="kdSheetBody"></div></div>';
     document.body.appendChild(el);
     el.addEventListener("click", function (e) { if (e.target === el) closeSheet(); });
     return el;
@@ -658,21 +658,21 @@
     var now = ci ? Number(ci.now) || 0 : 0;
     var thumb = (ci && ci.thumbUrl) || sl.thumb || "";
     showSheet(''
-      + '<div class="kdc-sheet-head"><h3 class="kdc-sheet-title">' + (owned ? "보유 정보" : "도감에 담기") + '</h3>'
-      + '<button class="kdc-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
-      + '<div class="kdc-edit-top">'
-      + (thumb ? '<img class="kdc-edit-thumb" src="' + esc2(thumb) + '" alt="" referrerpolicy="no-referrer" />' : '<span class="kdc-edit-thumb"></span>')
-      + '<div><div class="kdc-edit-name">' + esc2(sl.title || sl.name) + '</div>'
-      + '<div class="kdc-edit-price">' + (now ? "지금 최저가 " + money(now) : "가격 확인 중") + '</div></div></div>'
-      + '<label class="kdc-field"><span class="kdc-field-lab">가지고 있어요<small>도감 칸을 채웁니다</small></span>'
-      + '<span class="kdc-switch"><input type="checkbox" id="kdcOwnChk"' + (owned ? ' checked' : '') + ' /><span class="kdc-switch-track"></span></span></label>'
-      + '<label class="kdc-field"><span class="kdc-field-lab">수집 날짜<small>도감에 담은 날</small></span>'
+      + '<div class="kdx-sheet-head"><h3 class="kdx-sheet-title">' + (owned ? "보유 정보" : "도감에 담기") + '</h3>'
+      + '<button class="kdx-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
+      + '<div class="kdx-edit-top">'
+      + (thumb ? '<img class="kdx-edit-thumb" src="' + esc2(thumb) + '" alt="" referrerpolicy="no-referrer" />' : '<span class="kdx-edit-thumb"></span>')
+      + '<div><div class="kdx-edit-name">' + esc2(sl.title || sl.name) + '</div>'
+      + '<div class="kdx-edit-price">' + (now ? "지금 최저가 " + money(now) : "가격 확인 중") + '</div></div></div>'
+      + '<label class="kdx-field"><span class="kdx-field-lab">가지고 있어요<small>도감 칸을 채웁니다</small></span>'
+      + '<span class="kdx-switch"><input type="checkbox" id="kdcOwnChk"' + (owned ? ' checked' : '') + ' /><span class="kdx-switch-track"></span></span></label>'
+      + '<label class="kdx-field"><span class="kdx-field-lab">수집 날짜<small>도감에 담은 날</small></span>'
       + '<input type="date" id="kdcDateInp" value="' + esc2(rec && rec.d ? rec.d : todayISO()) + '" max="' + todayISO() + '" /></label>'
-      + '<label class="kdc-field"><span class="kdc-field-lab">구매가 (선택)<small>비우면 담는 날 최저가</small></span>'
+      + '<label class="kdx-field"><span class="kdx-field-lab">구매가 (선택)<small>비우면 담는 날 최저가</small></span>'
       + '<input type="number" inputmode="numeric" id="kdcBuyInp" placeholder="' + (now ? String(now) : "가격") + '" value="' + (rec && Number(rec.b) ? String(rec.b) : "") + '" /></label>'
-      + '<div class="kdc-sheet-actions">'
-      + '<button class="kdc-btn" type="button" id="kdcOpenProduct">최저가 보기</button>'
-      + '<button class="kdc-btn primary" type="button" id="kdcSaveOwn">저장</button>'
+      + '<div class="kdx-sheet-actions">'
+      + '<button class="kdx-btn" type="button" id="kdcOpenProduct">최저가 보기</button>'
+      + '<button class="kdx-btn primary" type="button" id="kdcSaveOwn">저장</button>'
       + '</div>');
 
     $("kdcOwnChk").addEventListener("change", function () {
@@ -695,13 +695,13 @@
   function openStartSheet(s) {
     var st = seriesState(s.id);
     showSheet(''
-      + '<div class="kdc-sheet-head"><h3 class="kdc-sheet-title">수집 시작일</h3>'
-      + '<button class="kdc-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
-      + '<p class="kdc-note" style="margin:0 0 12px;">가장 먼저 담은 날이 기본이에요. 실제로 모으기 시작한 날로 바꾸면 기간이 그날부터 계산됩니다.</p>'
-      + '<label class="kdc-field"><span class="kdc-field-lab">시작일</span>'
+      + '<div class="kdx-sheet-head"><h3 class="kdx-sheet-title">수집 시작일</h3>'
+      + '<button class="kdx-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
+      + '<p class="kdx-note" style="margin:0 0 12px;">가장 먼저 담은 날이 기본이에요. 실제로 모으기 시작한 날로 바꾸면 기간이 그날부터 계산됩니다.</p>'
+      + '<label class="kdx-field"><span class="kdx-field-lab">시작일</span>'
       + '<input type="date" id="kdcStartInp" value="' + esc2(st.start || todayISO()) + '" max="' + todayISO() + '" /></label>'
-      + '<div class="kdc-sheet-actions"><button class="kdc-btn" type="button" id="kdcStartReset">기본값</button>'
-      + '<button class="kdc-btn primary" type="button" id="kdcStartSave">저장</button></div>');
+      + '<div class="kdx-sheet-actions"><button class="kdx-btn" type="button" id="kdcStartReset">기본값</button>'
+      + '<button class="kdx-btn primary" type="button" id="kdcStartSave">저장</button></div>');
     $("kdcStartSave").addEventListener("click", function () {
       var v = $("kdcStartInp").value || "";
       st.start = v;
@@ -741,7 +741,7 @@
   function injectDetailRow() {
     var body = $("detailBody");
     if (!body) return;
-    if (body.querySelector(".kdc-detail-row")) return;
+    if (body.querySelector(".kdx-detail-row")) return;
     var pid = window.__kdDetailId;
     if (!pid || !DATA) return;
     var hit = findByPid(String(pid));
@@ -750,8 +750,8 @@
     var row = body.querySelector(".detail-share-row");
     if (!row) return;
     var div = document.createElement("div");
-    div.className = "kdc-detail-row";
-    div.innerHTML = '<button class="kdc-detail-btn' + (owned ? " on" : "") + '" type="button">'
+    div.className = "kdx-detail-row";
+    div.innerHTML = '<button class="kdx-detail-btn' + (owned ? " on" : "") + '" type="button">'
       + (owned
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.3L19 6.6"/></svg>내 도감에 있음'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg>내 도감에 담기')
@@ -1137,24 +1137,24 @@
     if (!st.owned) { toast("먼저 도감을 한 칸 채워 주세요"); return; }
     cardState.fmt = "feed";
     showSheet(''
-      + '<div class="kdc-sheet-head"><h3 class="kdc-sheet-title">도감 카드</h3>'
-      + '<button class="kdc-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
-      + '<div class="kdc-fmt" role="tablist">'
+      + '<div class="kdx-sheet-head"><h3 class="kdx-sheet-title">도감 카드</h3>'
+      + '<button class="kdx-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
+      + '<div class="kdx-fmt" role="tablist">'
       + '<button type="button" data-fmt="feed" class="on">피드 4:5</button>'
       + '<button type="button" data-fmt="story">스토리 9:16</button>'
       + '</div>'
-      + '<div class="kdc-preview-wrap"><canvas class="kdc-preview" id="kdCardCanvas"></canvas></div>'
-      + '<div class="kdc-sheet-actions">'
-      + '<button class="kdc-btn" type="button" id="kdCardSave">이미지 저장</button>'
-      + '<button class="kdc-btn primary" type="button" id="kdCardShare">' + (linkReady === false ? "카톡 · 문자로 보내기" : "카톡 · 문자 공유") + '</button>'
+      + '<div class="kdx-preview-wrap"><canvas class="kdx-preview" id="kdCardCanvas"></canvas></div>'
+      + '<div class="kdx-sheet-actions">'
+      + '<button class="kdx-btn" type="button" id="kdCardSave">이미지 저장</button>'
+      + '<button class="kdx-btn primary" type="button" id="kdCardShare">' + (linkReady === false ? "카톡 · 문자로 보내기" : "카톡 · 문자 공유") + '</button>'
       + '</div>'
-      + '<p class="kdc-share-note" id="kdShareNote">' + (linkReady === false
+      + '<p class="kdx-share-note" id="kdShareNote">' + (linkReady === false
           ? '카드 <b>이미지 파일</b>로 바로 보냅니다. 공유 링크 저장소가 연결되면 링크 미리보기에도 같은 카드가 크게 뜹니다.'
           : '공유하면 링크 미리보기에 <b>방금 만든 카드 그대로</b> 크게 뜹니다. 카톡·문자·인스타 모두 같은 이미지로 보여요.')
       + '</p>'
-      + '<div class="kdc-linkrow" id="kdLinkRow" hidden><input class="kdc-linkinput" id="kdLinkInput" readonly aria-label="공유 링크" /><button class="kdc-linkcopy" type="button" id="kdLinkCopy">복사</button></div>');
+      + '<div class="kdx-linkrow" id="kdLinkRow" hidden><input class="kdx-linkinput" id="kdLinkInput" readonly aria-label="공유 링크" /><button class="kdx-linkcopy" type="button" id="kdLinkCopy">복사</button></div>');
 
-    var fmtBtns = document.querySelectorAll("#kdSheetBody .kdc-fmt button");
+    var fmtBtns = document.querySelectorAll("#kdSheetBody .kdx-fmt button");
     fmtBtns.forEach(function (b) {
       b.addEventListener("click", function () {
         fmtBtns.forEach(function (x) { x.classList.toggle("on", x === b); });
@@ -1341,7 +1341,7 @@
     watchDetail();
     checkLinkReady();
     ensureData().then(function () {
-      if (location.hash === "#collex") window.kdCollexOpen();
+      if (location.hash === "#collex" || /[?&]collex=1/.test(location.search)) window.kdCollexOpen();
       injectDetailRow();
     }).catch(function () {});
 
@@ -1359,6 +1359,10 @@
     }
     var q = $("q");
     if (q) q.addEventListener("focus", function () { if (inCollex()) closeCollex(); });
+    // 카드 페이지처럼 밖에서 건너온 '#collex' 링크도 탭으로 이어 줍니다.
+    window.addEventListener("hashchange", function () {
+      if (location.hash === "#collex" && !inCollex()) window.kdCollexOpen();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
