@@ -9236,7 +9236,7 @@ function usedStripFor(entry) {
     ? `${filled.length}곳 비교${many ? ` · ${fmt(min)}~${fmt(max)}` : ""}`
     : (filled.length >= 2 ? `다른 매물 ${filled.length}곳` : `1곳 확인`);
   return `<div class="used-strip" data-strip="${esc(entry.uid || "")}">
-    <div class="used-strip-cap"><b>${esc(label || "3사 시세")}</b><i>${many ? `<em>-${savePct}%</em> ` : ""}${esc(cap)}</i></div>
+    <div class="used-strip-cap"><b>${esc(label || "3사 시세")}</b><i>${savePct > 0 ? `<em>-${savePct}%</em> ` : ""}${esc(cap)}</i></div>
     <div class="used-strip-chips">${picks.map(c => {
       const p = USED_PLATFORMS[c.platform];
       if (!c.item) {
@@ -9245,7 +9245,7 @@ function usedStripFor(entry) {
           <span class="used-chip-price">검색 ›</span>
         </a>`;
       }
-      const isBest = many && isGroup && c.item.price === min;
+      const isBest = isGroup && (!many || c.item.price === min);
       const gap = isBest ? 0 : c.item.price - min;
       const chipLabel = isBest
         ? `${p.full} ${fmt(c.item.price)} 최저가, 원문 열기`
