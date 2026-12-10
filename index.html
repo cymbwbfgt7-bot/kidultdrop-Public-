@@ -8665,6 +8665,12 @@ function kdDealRank(it) {
 
 function dropBuyTarget(it) {
   const item = it || {};
+  // '오늘의 핫딜' 고정 제휴 카드는 발급받은 제휴 링크가 정답입니다.
+  // (자동 매칭이 같은 이름의 다른 상품을 잡아 다른 몰로 보내던 문제 — 2026-12-10)
+  if (item.affDrop && Array.isArray(item.malls) && item.malls[0] && item.malls[0].url) {
+    const m0 = item.malls[0];
+    return { url: m0.url, mall: m0.name || "네이버", naver: /naver\.me|naver\.com/i.test(String(m0.url)), total: Number(item.now) || 0 };
+  }
   const naver = connectLinkOf(item.id);
   if (naver) return { url: naver, mall: "네이버", naver: true, total: Number(item.now) || 0 };
   // 33종 제휴 상품(work_aff_extra.json)과 상품명이 엄격히 맞고 가격도 경쟁력이 있으면 그 제휴 링크를 먼저 씁니다.
@@ -8980,6 +8986,26 @@ function usedModelKeys(title) {
   return Array.from(info.codes).sort();
 }
 
+// 건프라 등급(PG·MGEX·MG·RG·HG·EG·SD·메가사이즈)이 다르면 같은 상품이 아닙니다.
+// (2026-12-10 제보: '반다이 HG RX-78-2 건담'에 MG·EG·SD 매물이 한 묶음으로 붙어
+//  10,000~32,000원까지 벌어짐 — 등급이 다른 프라모델은 서로 다른 상품입니다.)
+const USED_GUNPLA_GRADE_RE = /(?:^|[^A-Z0-9])(PG|MGEX|MG|RG|HG|EG|SD)(?![A-Z0-9])/;
+const USED_SD_CARD_RE = /SD\s*(?:카드|메모리|HC|XC)|마이크로\s*SD|MICRO\s*SD/i;
+function usedGunplaGrade(title) {
+  const t = String(title || "").toUpperCase();
+  if (!t) return "";
+  // '메가사이즈(MEGA SIZE)'는 MG 와 다른 1/48 등급입니다.
+  if (/메가\s*사이즈|MEGA\s*SIZE/.test(t)) return "MEGA";
+  let m = t.match(USED_GUNPLA_GRADE_RE);
+  if (!m) return "";
+  // SD카드·SD메모리는 건프라 등급 SD 가 아니므로, 그 표기를 지우고 다시 찾습니다.
+  if (m[1] === "SD" && USED_SD_CARD_RE.test(t)) {
+    m = t.replace(/SD(?=\s*(?:카드|메모리|HC|XC))|MICRO\s*SD/g, "").match(USED_GUNPLA_GRADE_RE);
+    return m ? m[1] : "";
+  }
+  return m[1];
+}
+
 function usedTokensOf(x) {
   if (!x._tk) x._tk = usedTokens(x.title);
   return x._tk;
@@ -9098,8 +9124,10 @@ function buildUsedGroups(items) {
     usedTokensOf(x);
     const keys = usedModelsOf(x);
     if (!keys.length) continue;
+    // 건프라 등급이 다르면 모델번호(RX78 등)가 같아도 같은 상품 묶음이 아닙니다.
+    const grade = usedGunplaGrade(x.title);
     const bucket = keys.length === 1 ? modelBuckets : setBuckets;
-    const key = keys.length === 1 ? "m:" + keys[0] : "s:" + keys.slice().sort().join("+");
+    const key = (keys.length === 1 ? "m:" + keys[0] : "s:" + keys.slice().sort().join("+")) + (grade ? "@" + grade : "");
     if (!bucket.has(key)) bucket.set(key, []);
     bucket.get(key).push(x);
   }
@@ -9123,8 +9151,9 @@ function buildUsedGroups(items) {
     groups.push({ key, label, kind: key.charAt(0) === "m" ? "model" : "set", items: arr, rep: arr[0], price: arr[0].price });
     arr.forEach(x => taken.add(x.id));
   };
-  for (const [k, list] of modelBuckets) {
+  for (const [bk, list] of modelBuckets) {
     if (list.length < 2) continue;
+    const k = bk.replace(/@[A-Z]+$/, "");
     // 숫자 모델키는 같은 종류(레고/피규어/그래픽카드…)끼리만 묶습니다.
     if (/^m:\d+$/.test(k)) {
       const byCls = new Map();
@@ -9138,7 +9167,8 @@ function buildUsedGroups(items) {
     }
     pushGroup(k, k.slice(2), list);
   }
-  for (const [k, list] of setBuckets) if (list.length >= 2) {
+  for (const [bk, list] of setBuckets) if (list.length >= 2) {
+    const k = bk.replace(/@[A-Z]+$/, "");
     const keys = k.slice(2).split("+");
     const clean = keys.filter(a => !keys.some(b => b !== a && b.includes(a)));
     pushGroup(k, clean.join(" · "), list);
@@ -9150,7 +9180,7 @@ function buildUsedGroups(items) {
   for (const x of rest) {
     let g = null;
     for (const cand of nameGroups) {
-      if (cand.items.some(o => usedSimilarTokens(usedTokensOf(o), usedTokensOf(x)) && Math.max(o.price, x.price) <= Math.min(o.price, x.price) * 5)) {
+      if (cand.items.some(o => usedGunplaGrade(o.title) === usedGunplaGrade(x.title) && usedSimilarTokens(usedTokensOf(o), usedTokensOf(x)) && Math.max(o.price, x.price) <= Math.min(o.price, x.price) * 5)) {
         g = cand;
         break;
       }
@@ -9183,6 +9213,8 @@ function usedDealFor(entry, arr) {
     const mk = usedModelsOf(x);
     const peers = arr.filter(v => {
       if (v.id === x.id || !v.price) return false;
+      // 건프라 등급이 다르면 같은 모델번호라도 비교 대상이 아닙니다.
+      if (usedGunplaGrade(v.title) !== usedGunplaGrade(x.title)) return false;
       // 같은 모델번호를 가진 매물끼리만, 너무 벌어진 가격대는 제외하고 비교한다.
       if (Math.max(v.price, x.price) > Math.min(v.price, x.price) * 1.8) return false;
       if (usedClass(v) !== usedClass(x)) return false;
@@ -9248,6 +9280,8 @@ function usedPartialOnly(title) {
 // 같은 상품인가? 그래픽카드는 칩셋(+VRAM), 레고·제품은 모델번호, 그 밖엔 핵심 이름으로 판단합니다.
 function usedSameProduct(x, rep) {
   if (!x || !rep || !x.price || x.id === rep.id) return false;
+  // 건프라 등급이 다르면(HG ↔ MG·RG·PG·EG·SD…) 모델번호가 같아도 다른 상품입니다.
+  if (usedGunplaGrade(x.title) !== usedGunplaGrade(rep.title)) return false;
   if (usedPartialOnly(x.title) !== usedPartialOnly(rep.title)) return false;
   // 2026-12-09 사용자 지시: 품목(베개·쿠션·키링·가방·옷·카드·피규어 등)이 다르면 같은 상품이 아닙니다.
   // (낮잠베개 vs 인형, 키링 vs 가방처럼 엉뚱한 매물로 연결되던 문제)
@@ -9305,15 +9339,10 @@ function usedMatchCandidates(entry) {
     if (x.id !== rep.id && !usedSameProduct(x, rep)) continue;
     by[x.platform].push(x);
   }
+  // 2026-12-10 수정: 대표 매물을 맨 앞으로 끌어올리면 '최저' 칸이 그 매물 가격으로 채워져
+  // 같은 목록에 더 싼 행이 있어도(예: 11388 당근 530,000·550,000원) 최저가가 틀렸습니다.
+  // 몰별 목록은 가격 오름차순 그대로 두고, 몰별/전체 최저가는 이 목록의 실제 최솟값을 씁니다.
   for (const p of Object.keys(by)) by[p].sort((a, b) => a.price - b.price);
-  // 카드 본문에 보이는 대표 매물의 플랫폼은 같은 가격을 보여 준다.
-  // (다른 동일상품 매물이 더 싸도, 카드 가격과 시세 칸이 어깋나지 않게 대표 매물을 기준으로 사용)
-  const own = by[rep.platform];
-  if (own && own.length) {
-    const i = own.findIndex(x => x.id === rep.id);
-    if (i > 0) own.splice(i, 1);
-    if (i !== 0) own.unshift(rep);
-  }
   return by;
 }
 
@@ -9697,7 +9726,10 @@ window.kdOpenUsed = function (uid) {
 };
 
 function usedDetailStats(entry, picks) {
-  const all = picks.filter(c => c.item).map(c => c.item.price);
+  // 몰별 '대표 1건'이 아니라 그 몰 목록에 실제로 있는 유효 매물 행 전체로 시세를 계산합니다.
+  // (대표 매물 가격이 3사 최저로 올라가 더 싼 행을 무시하던 문제 — 2026-12-10 제보 11388)
+  const all = [];
+  picks.forEach(c => (c.list || []).forEach(x => { const p = Number(x && x.price) || 0; if (p > 0) all.push(p); }));
   const s = usedTrimPrices(all);
   const now = Number(entry.rep.price) || 0;
   const low = s.length ? Math.min(...s) : now;
@@ -9882,12 +9914,13 @@ function usedDetailHtml(entry, loading) {
   const plats = ["daangn", "joongna", "bunjang"].map(key => {
     const meta = USED_PLATFORMS[key];
     const list = (picks.find(x => x.platform === key) || { list: [] }).list;
+    const minPrice = list.length ? Math.min.apply(null, list.map(x => Number(x.price) || 0).filter(p => p > 0)) : 0;
     const rows = list.slice(0, 4).map(it => `<a class="used-dt-item" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">
         ${it.thumb ? `<img src="${esc(it.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />` : ""}
         <span class="used-dt-it"><span class="used-dt-title">${esc(it.title)}</span><span class="used-dt-sub">${esc(it.region || it.status || "중고")}</span></span>
         <b class="used-dt-price">${fmt(it.price)}</b></a>`).join("");
     return `<section class="used-dt-plat">
-      <div class="used-dt-phead"><span class="used-dot ${meta.cls}"></span><b>${meta.full}</b><span>${list.length ? `${list.length}건 · 최저 ${fmt(list[0].price)}` : "매물 없음"}</span></div>
+      <div class="used-dt-phead"><span class="used-dot ${meta.cls}"></span><b>${meta.full}</b><span>${list.length ? `${list.length}건 · 최저 ${fmt(minPrice)}` : "매물 없음"}</span></div>
       ${rows}${list.length > 4 ? `<div class="used-dt-more">외 ${list.length - 4}건</div>` : ""}
       ${list.length ? "" : `<a class="used-dt-search" href="${esc(usedSearchUrl(key, q))}" target="_blank" rel="noopener">${meta.full}에서 ‘${esc(q)}’ 검색 ${icon("arrowUpRight", 12)}</a>`}
     </section>`;
@@ -10762,12 +10795,39 @@ function scheduleRender() {
     requestAnimationFrame(render);
   }, RENDER_GAP_MS);
 }
+// '오늘의 핫딜' 고정 제휴 카드(NAVER_CONNECT_DROPS·FEM_HOT_AFFILIATE)는 목록을 그릴 때만
+// 임시 객체로 쓰여 ITEMS/LIVE_ITEMS 에 남지 않습니다. 그래서 핫딜 카드를 누르면
+// openDetail 이 상품을 찾지 못해 '상품 정보를 찾을 수 없습니다'가 떴습니다(2026-12-10 제보).
+// ID로 같은 모양의 상품을 다시 만들어 상세 모달이 열리게 합니다.
+function kdAffiliateDropItem(id) {
+  const key = String(id || "");
+  if (!key) return null;
+  const lists = [];
+  try { if (Array.isArray(NAVER_CONNECT_DROPS)) lists.push(NAVER_CONNECT_DROPS); } catch (e) {}
+  try { if (typeof FEM_HOT_AFFILIATE !== "undefined" && Array.isArray(FEM_HOT_AFFILIATE)) lists.push(FEM_HOT_AFFILIATE); } catch (e) {}
+  for (const list of lists) {
+    const d = list.find(x => x && String(x.id) === key);
+    if (!d) continue;
+    const now = Number(d.now) || 0;
+    const orig = Number(d.orig) || 0;
+    const mall = d.mall || ("네이버 쇼핑커넥트");
+    return {
+      id: String(d.id), cat: d.cat || "", catLabel: (typeof CHIP_LABEL === "object" && CHIP_LABEL[d.cat]) || "",
+      brand: d.brand || "", title: d.title || "", now: now, orig: orig,
+      low: now, high: orig > now ? orig : now, avg: now, affDrop: true,
+      thumbUrl: d.thumb || "", img: d.thumb || "", url: d.link || "", sourceUrl: d.link || "",
+      badges: ["제휴"], summary: "", specs: [], history: [],
+      malls: [{ name: mall, price: now, url: d.link || "", delivery: "무료배송" }]
+    };
+  }
+  return null;
+}
 function findItem(id) {
   const key = String(id);
   // NEW_REF_EXTRA(중고→신품 참고 후보)도 상세로 열 수 있게 같은 목록에 넣습니다.
   let extra = [];
   try { extra = NEW_REF_EXTRA || []; } catch (e) {}
-  return ITEMS.find(x => x.id === key) || LIVE_ITEMS.find(x => x.id === key) || extra.find(x => x && x.id === key) || getMetaItem(key);
+  return ITEMS.find(x => x.id === key) || LIVE_ITEMS.find(x => x.id === key) || extra.find(x => x && x.id === key) || getMetaItem(key) || kdAffiliateDropItem(key);
 }
 
 // ── 보기 전환 로딩(스켈레톤) ─────────────────────────────────────
