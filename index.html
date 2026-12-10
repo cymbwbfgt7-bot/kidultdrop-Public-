@@ -17118,27 +17118,27 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     { id: "kuji", label: "이치방쿠지", tag: "이치방쿠지", desc: "이치방쿠지·제일복권 취급 매장만" },
     { id: "character", label: "소품샵·산리오", tag: "소품샵", desc: "캐릭터 소품샵·산리오·카카오프렌즈" }
   ];
-  // zones: data/stores.json 의 실제 세부 권역 이름 · max: 한 코스에 담을 매장 수
+  // zones: data/stores.json 의 실제 세부 권역 이름 · max: 한 코스에 담을 매장 수(동네 밀집도에 따라 7~12곳)
   // grp/part: 매장이 많은 성지(홍대·수원 등)는 같은 권역을 1·2·3 코스로 나눠 걸을 수 있게 합니다.
   //   앞 코스가 뽑은 매장은 다음 코스에서 빼고 고르므로 한 동네 매장이 두 코스에 겹치지 않습니다.
   //   남은 매장이 3곳 미만이면 그 회차는 칩으로 뜨지 않습니다(기존 n<3 규칙 그대로).
   // reg: 코스 칩 줄에서 지역을 구분하는 라벨
   var ROUTE_PLACES = [
-    { id: "hongdae1", label: "홍대 1", zones: ["홍대·연남·합정"], max: 8, grp: "hongdae", part: 0, reg: "서울" },
-    { id: "hongdae2", label: "홍대 2", zones: ["홍대·연남·합정"], max: 8, grp: "hongdae", part: 1, reg: "서울" },
+    { id: "hongdae1", label: "홍대 1", zones: ["홍대·연남·합정"], max: 12, grp: "hongdae", part: 0, reg: "서울" },
+    { id: "hongdae2", label: "홍대 2", zones: ["홍대·연남·합정"], max: 10, grp: "hongdae", part: 1, reg: "서울" },
     { id: "hongdae3", label: "홍대 3", zones: ["홍대·연남·합정"], max: 8, grp: "hongdae", part: 2, reg: "서울" },
     { id: "gangnam1", label: "강남 1", zones: ["강남·역삼"], max: 5, grp: "gangnam", part: 0, reg: "서울" },
     { id: "gangnam2", label: "강남 2", zones: ["강남·역삼"], max: 5, grp: "gangnam", part: 1, reg: "서울" },
-    { id: "kukje1", label: "국전 1", zones: ["서초·국전"], max: 6, grp: "kukje", part: 0, reg: "서울" },
-    { id: "kukje2", label: "국전 2", zones: ["서초·국전"], max: 6, grp: "kukje", part: 1, reg: "서울" },
-    { id: "yongsan1", label: "용산 1", zones: ["용산"], max: 6, grp: "yongsan", part: 0, reg: "서울" },
-    { id: "yongsan2", label: "용산 2", zones: ["용산"], max: 6, grp: "yongsan", part: 1, reg: "서울" },
-    { id: "sindorim1", label: "신도림 1", zones: ["구로·신도림"], max: 6, grp: "sindorim", part: 0, reg: "서울" },
-    { id: "sindorim2", label: "신도림 2", zones: ["구로·신도림"], max: 6, grp: "sindorim", part: 1, reg: "서울" },
+    { id: "kukje1", label: "국전 1", zones: ["서초·국전"], max: 10, grp: "kukje", part: 0, reg: "서울" },
+    { id: "kukje2", label: "국전 2", zones: ["서초·국전"], max: 7, grp: "kukje", part: 1, reg: "서울" },
+    { id: "yongsan1", label: "용산 1", zones: ["용산"], max: 10, grp: "yongsan", part: 0, reg: "서울" },
+    { id: "yongsan2", label: "용산 2", zones: ["용산"], max: 7, grp: "yongsan", part: 1, reg: "서울" },
+    { id: "sindorim1", label: "신도림 1", zones: ["구로·신도림"], max: 7, grp: "sindorim", part: 0, reg: "서울" },
+    { id: "sindorim2", label: "신도림 2", zones: ["구로·신도림"], max: 5, grp: "sindorim", part: 1, reg: "서울" },
     { id: "seongsu1", label: "성수 1", zones: ["성수·왕십리"], max: 6, grp: "seongsu", part: 0, reg: "서울" },
     { id: "seongsu2", label: "성수 2", zones: ["성수·왕십리"], max: 6, grp: "seongsu", part: 1, reg: "서울" },
-    { id: "jamsil1", label: "잠실 1", zones: ["잠실·송파"], max: 5, grp: "jamsil", part: 0, reg: "서울" },
-    { id: "jamsil2", label: "잠실 2", zones: ["잠실·송파"], max: 5, grp: "jamsil", part: 1, reg: "서울" },
+    { id: "jamsil1", label: "잠실 1", zones: ["잠실·송파"], max: 9, grp: "jamsil", part: 0, reg: "서울" },
+    { id: "jamsil2", label: "잠실 2", zones: ["잠실·송파"], max: 7, grp: "jamsil", part: 1, reg: "서울" },
     { id: "myeongdong1", label: "명동·을지로 1", zones: ["명동·을지로"], max: 7, grp: "myeongdong", part: 0, reg: "서울" },
     { id: "myeongdong2", label: "명동·을지로 2", zones: ["명동·을지로"], max: 7, grp: "myeongdong", part: 1, reg: "서울" },
     { id: "jongno", label: "종로·대학로", zones: ["종로·광화문"], max: 8, reg: "서울" },
@@ -17149,15 +17149,15 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     { id: "eunpyeong", label: "은평", zones: ["은평"], max: 6, reg: "서울" },
     { id: "ddm", label: "동대문·청량리", zones: ["동대문·청량리"], max: 4, reg: "서울" },
     { id: "yeongdeungpo", label: "영등포·여의도", zones: ["영등포·여의도", "목동·양천"], max: 7, reg: "서울" },
-    { id: "suwon1", label: "수원 1", zones: ["수원"], max: 8, grp: "suwon", part: 0, reg: "경기·인천" },
+    { id: "suwon1", label: "수원 1", zones: ["수원"], max: 11, grp: "suwon", part: 0, reg: "경기·인천" },
     { id: "suwon2", label: "수원 2", zones: ["수원"], max: 8, grp: "suwon", part: 1, reg: "경기·인천" },
-    { id: "ilsan1", label: "일산·고양 1", zones: ["고양·일산", "고양"], max: 8, grp: "ilsan", part: 0, reg: "경기·인천" },
-    { id: "ilsan2", label: "일산·고양 2", zones: ["고양·일산", "고양"], max: 8, grp: "ilsan", part: 1, reg: "경기·인천" },
+    { id: "ilsan1", label: "일산·고양 1", zones: ["고양·일산", "고양"], max: 9, grp: "ilsan", part: 0, reg: "경기·인천" },
+    { id: "ilsan2", label: "일산·고양 2", zones: ["고양·일산", "고양"], max: 7, grp: "ilsan", part: 1, reg: "경기·인천" },
     { id: "seongnam", label: "판교·분당", zones: ["성남"], max: 6, reg: "경기·인천" },
     { id: "bucheon", label: "부천", zones: ["부천"], max: 7, reg: "경기·인천" },
     { id: "guwol", label: "인천 구월·송도", zones: ["구월·남동", "송도·연수"], max: 7, reg: "경기·인천" },
-    { id: "bupyeong1", label: "인천 부평 1", zones: ["부평"], max: 6, grp: "bupyeong", part: 0, reg: "경기·인천" },
-    { id: "bupyeong2", label: "인천 부평 2", zones: ["부평"], max: 6, grp: "bupyeong", part: 1, reg: "경기·인천" },
+    { id: "bupyeong1", label: "인천 부평 1", zones: ["부평"], max: 10, grp: "bupyeong", part: 0, reg: "경기·인천" },
+    { id: "bupyeong2", label: "인천 부평 2", zones: ["부평"], max: 7, grp: "bupyeong", part: 1, reg: "경기·인천" },
     { id: "hanam", label: "하남", zones: ["하남"], max: 6, reg: "경기·인천" },
     { id: "anyang", label: "안양·범계", zones: ["안양·범계", "안양"], max: 6, reg: "경기·인천" },
     { id: "pyeongtaek", label: "평택", zones: ["평택"], max: 6, reg: "경기·인천" },
@@ -17168,20 +17168,20 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     { id: "yongin", label: "용인", zones: ["용인"], max: 5, reg: "경기·인천" },
     { id: "uijeongbu", label: "의정부", zones: ["의정부"], max: 5, reg: "경기·인천" },
     { id: "cheongna", label: "인천 청라·검단", zones: ["청라·검단"], max: 6, reg: "경기·인천" },
-    { id: "seomyeon1", label: "부산 서면 1", zones: ["서면·부전"], max: 7, grp: "seomyeon", part: 0, reg: "부산·경남" },
-    { id: "seomyeon2", label: "부산 서면 2", zones: ["서면·부전"], max: 7, grp: "seomyeon", part: 1, reg: "부산·경남" },
+    { id: "seomyeon1", label: "부산 서면 1", zones: ["서면·부전"], max: 12, grp: "seomyeon", part: 0, reg: "부산·경남" },
+    { id: "seomyeon2", label: "부산 서면 2", zones: ["서면·부전"], max: 8, grp: "seomyeon", part: 1, reg: "부산·경남" },
     { id: "haeundae", label: "부산 해운대", zones: ["해운대·센텀"], max: 7, reg: "부산·경남" },
     { id: "nampo", label: "부산 남포동", zones: ["남포·광복"], max: 5, reg: "부산·경남" },
     { id: "dongnae", label: "부산 동래", zones: ["동래·온천장"], max: 6, reg: "부산·경남" },
     { id: "ulsan", label: "울산", zones: ["성남동·중구", "삼산·남구"], max: 6, reg: "부산·경남" },
     { id: "changwon", label: "창원", zones: ["창원"], max: 6, reg: "부산·경남" },
     { id: "gimhae", label: "김해", zones: ["김해"], max: 6, reg: "부산·경남" },
-    { id: "daegu1", label: "대구 동성로 1", zones: ["동성로·중구"], max: 8, grp: "daegu", part: 0, reg: "대구·경북" },
-    { id: "daegu2", label: "대구 동성로 2", zones: ["동성로·중구"], max: 8, grp: "daegu", part: 1, reg: "대구·경북" },
+    { id: "daegu1", label: "대구 동성로 1", zones: ["동성로·중구"], max: 11, grp: "daegu", part: 0, reg: "대구·경북" },
+    { id: "daegu2", label: "대구 동성로 2", zones: ["동성로·중구"], max: 7, grp: "daegu", part: 1, reg: "대구·경북" },
     { id: "gumi", label: "구미", zones: ["구미"], max: 5, reg: "대구·경북" },
     { id: "gyeongju", label: "경주", zones: ["경주"], max: 5, reg: "대구·경북" },
-    { id: "daejeon1", label: "대전 은행동 1", zones: ["은행동·중구", "대전 동구"], max: 6, grp: "daejeon", part: 0, reg: "대전·충청" },
-    { id: "daejeon2", label: "대전 은행동 2", zones: ["은행동·중구", "대전 동구"], max: 6, grp: "daejeon", part: 1, reg: "대전·충청" },
+    { id: "daejeon1", label: "대전 은행동 1", zones: ["은행동·중구", "대전 동구"], max: 7, grp: "daejeon", part: 0, reg: "대전·충청" },
+    { id: "daejeon2", label: "대전 은행동 2", zones: ["은행동·중구", "대전 동구"], max: 5, grp: "daejeon", part: 1, reg: "대전·충청" },
     { id: "cheonan1", label: "천안 1", zones: ["천안"], max: 5, grp: "cheonan", part: 0, reg: "대전·충청" },
     { id: "cheonan2", label: "천안 2", zones: ["천안"], max: 5, grp: "cheonan", part: 1, reg: "대전·충청" },
     { id: "cheongju1", label: "청주 1", zones: ["청주"], max: 6, grp: "cheongju", part: 0, reg: "대전·충청" },
@@ -17345,8 +17345,9 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     return picks;
   }
   // 걸어서 한 바퀴 돌 만한 길이까지만 남깁니다(멀리 튄 매장을 하나씩 빼고 다시 잇기).
-  // 2.5km(도보 30분)를 넘으면 멀리 튄 매장을 덜고, 그래도 4km(도보 50분)를 넘는 코스만 숨깁니다.
-  var ROUTE_WALK_LIMIT = 2500, ROUTE_WALK_HIDE = 4000;
+  // 매장을 7~12곳 담으면서도 코스가 쪼그라들지 않게 3.2km(도보 42분)까지는 그대로 두고,
+  // 그보다 길면 멀리 튄 매장을 덜며, 그래도 4km(도보 50분)를 넘는 코스만 숨깁니다.
+  var ROUTE_WALK_LIMIT = 3200, ROUTE_WALK_HIDE = 4000;
   function routeWalkTrim(stops) {
     var out = (stops || []).slice();
     while (out.length > 3 && routeMetrics(out).m > ROUTE_WALK_LIMIT) {
@@ -17411,14 +17412,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     }
     return routeWalkTrim(orderNN(picked));
   }
+  // 테마별 상한 — 코스 길이를 8곳에 묶지 않고 동네 밀집도(placeMax)를 그대로 살립니다.
+  // 가챠·쿠지·피규어가 빽빽한 홍대·서면·동성로는 10~12곳, 한산한 동네는 실제 매장 수만큼만 나옵니다.
   function routeThemeMax(themeId, placeMax) {
-    if (themeId === "build") return Math.min(placeMax, 5);
-    if (themeId === "anime") return Math.min(placeMax, 7);
-    if (themeId === "gacha") return Math.min(placeMax, 8);
-    if (themeId === "card") return Math.min(placeMax, 6);
-    if (themeId === "kuji") return Math.min(placeMax, 8);
-    if (themeId === "character") return Math.min(placeMax, 7);
-    return placeMax;
+    return Math.min(placeMax, 12);
   }
   function routeDefFor(themeId, placeId) {
     var th = routeThemeFind(themeId), pl = routePlaceFind(placeId);
