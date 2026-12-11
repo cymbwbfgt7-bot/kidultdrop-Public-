@@ -846,6 +846,7 @@
             apply(e, null);
           }).then(function () {
             running--; finished++;
+            try{console.log("[dbg] done", finished, total, view, !!$("dgNote"));}catch(e){}
             if (view === "detail") paintProgress(finished, total);
             next();
           });
@@ -858,6 +859,7 @@
   }
   function paintProgress(done, total) {
     var el = $("dgNote");
+    try{console.log("[dbg] paint", done, total, !!el, view);}catch(e){}
     if (!el) return;
     if (!el.getAttribute("data-base")) el.setAttribute("data-base", el.innerHTML);
     var base = el.getAttribute("data-base");
