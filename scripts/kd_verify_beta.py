@@ -45,7 +45,7 @@ with sync_playwright() as p:
             user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
         pg = ctx.new_page()
         cdp = ctx.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
-        pg.goto(url, wait_until="load", timeout=90000); pg.wait_for_timeout(3500)
+        pg.goto(url + ("?mode=male" if "?" not in url else "&mode=male"), wait_until="load", timeout=90000); pg.wait_for_timeout(3500)
         shot(pg, f"{w}_home")
         print(w, "home", json.dumps(pg.evaluate(JS), ensure_ascii=False))
         pg.evaluate("()=>document.querySelector('#bottomNav .nav-btn[data-nav=\"used\"]').click()")

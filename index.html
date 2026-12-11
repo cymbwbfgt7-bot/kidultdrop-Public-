@@ -16359,7 +16359,9 @@ const CAT_MULTI_SUB = {
 
 function triggerCatLive() {
   if (usedMode) {
-    LIVE_ITEMS = [];
+    // 2026-12-12 탭 전환 렉: 중고 탭으로 갈 때 최저가 목록(LIVE_ITEMS)을 비우면
+    // 다시 최저가로 돌아올 때 20장을 처음부터 다시 그려야 했습니다(4x 0.47초).
+    // 화면에 쓰이지 않는 동안에는 그대로 들고 있다가, 돌아올 때 그대로 재사용합니다.
     loadUsedForCurrent();
     return;
   }
