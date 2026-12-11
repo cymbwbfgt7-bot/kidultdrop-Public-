@@ -16922,9 +16922,10 @@ async function loadHomeMix() {
   const homeKey = FEMALE_MODE ? "__home_fem3__" : "__home__";
   const cached = getLiveCache(homeKey);
   if (cached && cached.length) {
-    // 2026-12-12 탭 전환 렉: 캐시를 다시 살리는 것이 이미 화면에 있는목록과 같으면
-    // 카드 20장(베스트 40장)을 다시 그리지 않습니다. 예전에는 홈을 오를 때마다
-    // rehydrate → 사본 배열 → 가격 합이 바뀌어 전체 재페인트(4x 스로틀 기준 380ms)가 봤습니다.
+    // 2026-12-12 탭 전환 렉: 화면의 목록과 캐시의 id가 이미 같으면 rehydrate(복사·정규화)도 생략합니다.
+    const idsSame = LIVE_ITEMS.length === cached.length &&
+      LIVE_ITEMS.every((x, i) => x && cached[i] && String(x.id) === String(cached[i].id));
+    if (idsSame) { moreWrap.style.display = "block"; return; }
     const nextItems = rehydrateLive(cached);
     const sameLive = LIVE_ITEMS.length === nextItems.length &&
       LIVE_ITEMS.every((x, i) => x && nextItems[i] && String(x.id) === String(nextItems[i].id));
