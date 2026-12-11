@@ -9140,9 +9140,10 @@ function kdMergeAffiliateDrops(arr, cat, sub, sub3) {
       if (sub && sub !== "전체") {
         var okSub = false;
         try { okSub = matchesSub(it, cat, sub, sub3); } catch (eS) { okSub = false; }
-        if (!okSub) {
-          var toks = String(sub).split(/[\/·,\s]+/).filter(function (t) { return t && t.length > 1; });
-          for (var k = 0; k < toks.length; k++) if (String(it.title).indexOf(toks[k]) >= 0) { okSub = true; break; }
+        // 2026-12-12 2차 QA: 제목에 하위 분류 낱말이 들어 있다는 이유만으로 넣던 예외를 없앴습니다.
+        // ("마우스피트"가 '마우스' 칩에 들어오던 경로)
+        if (okSub) {
+          try { if (subTitleEvidence(cat, sub, sub3, String(it.title || "")) === false) okSub = false; } catch (eS2) {}
         }
         if (!okSub) continue;
       }
