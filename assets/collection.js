@@ -1060,8 +1060,16 @@
       x = $("dgSheetX");
     }
     if (x) x.addEventListener("click", closeSheet);
-    var sc = $("dgSheetBody").querySelector(".dg-sheet-scroll");
+    var sc = $("dgSheetBody").querySelector(".dg-sh-body, .dg-sheet-scroll");
     if (sc) sc.scrollTop = 0;
+  }
+  // 입력창에 포커스를 줄 때 브라우저(iOS)가 스크롤 영역을 밀어 올려 맨 위 요소(검색창)가 잘리는 것을 막습니다.
+  function focusNoScroll(el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+    var box = $("dgSheetBody");
+    var sc = box && box.querySelector(".dg-sh-body");
+    if (sc && sc.scrollTop) sc.scrollTop = 0;
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
 
@@ -1093,7 +1101,7 @@
       '<div class="dg-sh-actions"><button class="dg-btn primary" type="button" id="dgCreateGo">도감 만들기</button></div>');
 
     var inp = $("dgTitleInp");
-    try { setTimeout(function () { inp.focus(); }, 120); } catch (e) {}
+    try { setTimeout(function () { focusNoScroll(inp); }, 120); } catch (e) {}
     var cat = "";
     $("dgCats").addEventListener("click", function (e) {
       var b = e.target.closest("[data-cat]");
@@ -1123,9 +1131,9 @@
   function openSearchSheet(d) {
     lastQuery = "";
     openSheet('<div class="dg-sh-head"><h3>상품 추가</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-dock"><div class="dg-search"><input type="search" id="dgQ" placeholder="상품명 · 모델번호 (예: 치이카와, 75409)" enterkeyhint="search" autocomplete="off" />' +
+      '<button type="button" id="dgQGo" aria-label="검색">검색</button></div></div>' +
       '<div class="dg-sh-body">' +
-      '<div class="dg-search"><input type="search" id="dgQ" placeholder="상품명 · 모델번호 (예: 치이카와, 75409)" enterkeyhint="search" autocomplete="off" />' +
-      '<button type="button" id="dgQGo" aria-label="검색">검색</button></div>' +
       '<div class="dg-sugg" id="dgSugg">' + ["치이카와", "시나모롤", "실바니안", "레고 75409", "건담 RG", "포켓몬 카드"].map(function (t) {
         return '<button type="button" data-q="' + esc(t) + '">' + esc(t) + '</button>';
       }).join("") + '</div>' +
@@ -1135,7 +1143,15 @@
       '</div>');
 
     var q = $("dgQ");
-    try { setTimeout(function () { q.focus(); }, 120); } catch (e) {}
+    try { setTimeout(function () { focusNoScroll(q); }, 120); } catch (e) {}
+    // 결과 목록을 굴리면 검색 도크 아래에 얇은 경계선을 보여 줍니다.
+    var scBody = $("dgSheetBody").querySelector(".dg-sh-body");
+    var dock = $("dgSheetBody").querySelector(".dg-sh-dock");
+    if (scBody && dock) {
+      var onScroll = function () { dock.classList.toggle("is-scrolled", scBody.scrollTop > 1); };
+      scBody.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
     var timer = 0;
     function run() {
       var v = String(q.value || "").trim();

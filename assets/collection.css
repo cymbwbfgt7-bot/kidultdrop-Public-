@@ -302,7 +302,12 @@ html.collex-mode .kdcollex { display: block; }
 .dg-sheet-bg.open { display: flex; animation: dgfade .18s ease; }
 @keyframes dgfade { from { opacity: 0; } to { opacity: 1; } }
 .dg-sheet {
-  width: 100%; max-width: 560px; max-height: 92vh; display: flex; flex-direction: column;
+  width: 100%; max-width: 560px; display: flex; flex-direction: column;
+  /* iOS 사파리·인앱 브라우저는 92vh가 실제로 보이는 화면보다 커서(상단 툴바·홈바 영역 포함)
+     시트 위쪽이 화면 밖으로 밀려 헤더·검색창이 잘립니다. fixed 오버레이의 실제 높이(100%)로
+     한 번 더 잠가, 어떤 브라우저에서도 시트 전체가 보이는 화면 안에 들어오게 합니다. */
+  max-height: 92vh;
+  max-height: min(92vh, calc(100% - max(8px, env(safe-area-inset-top))));
   background: var(--kd-bg); border-radius: 22px 22px 0 0;
   padding: 8px 0 max(10px, env(safe-area-inset-bottom));
   animation: dgsheet .24s cubic-bezier(.2, .8, .2, 1);
@@ -313,10 +318,19 @@ html.collex-mode .kdcollex { display: block; }
 #dgSheetBody { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 
 .dg-sh-head {
-  position: sticky; top: 0; z-index: 3; background: var(--kd-bg);
+  position: relative; z-index: 3; background: var(--kd-bg);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 4px 12px 10px 18px; flex: 0 0 auto;
 }
+/* 제목/닫기 헤더 바로 아래 고정 도크: 검색 입력창·검색 버튼은 스크롤 영역(.dg-sh-body) 밖에
+   두어, 결과 목록을 굴리거나 iOS가 포커스를 맞추려고 내부를 스크롤해도 절대 잘리지 않습니다. */
+.dg-sh-dock { flex: 0 0 auto; padding: 0 18px 10px; background: var(--kd-bg); position: relative; z-index: 2; }
+.dg-sh-dock::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: var(--kd-line); opacity: 0; transition: opacity .16s ease; pointer-events: none;
+}
+.dg-sh-dock.is-scrolled::after { opacity: 1; }
+.dg-sh-dock .dg-search { margin-bottom: 0; }
 .dg-sh-head h3 {
   margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.04em; color: var(--kd-ink);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -328,7 +342,10 @@ html.collex-mode .kdcollex { display: block; }
   display: inline-flex; align-items: center; justify-content: center;
 }
 .dg-sh-x:active { background: var(--kd-line); }
-.dg-sh-body { padding: 0 18px 8px; overflow-y: auto; -webkit-overflow-scrolling: touch; min-height: 0; }
+.dg-sh-body {
+  padding: 0 18px 8px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  min-height: 0; flex: 1 1 auto; overscroll-behavior: contain;
+}
 .dg-sh-actions { display: flex; gap: 8px; padding: 10px 18px 4px; flex: 0 0 auto; }
 .dg-sh-actions.two .dg-btn { flex: 1; }
 .dg-sh-foot { padding: 12px 0 4px; }
