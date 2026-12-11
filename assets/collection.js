@@ -23,7 +23,7 @@
   var EXAMPLE_URL = "data/collection.json";
 
   var S = null;            // 저장된 내 도감
-  var EXAMPLE = null;      // 예시 도감(data/collection.json)
+  var EXAMPLES = [];       // 예시 도감(data/collection.json · 남성 모드 레고 / 여성 모드 먼작귀)
   var view = "list";       // list | others | detail | other
   var curId = null;        // 지금 열어 둔 내 도감 id
   var otherId = null;      // 지금 열어 둔 남의 도감 id
@@ -282,10 +282,27 @@
     };
   }
 
-  function collectPrices(res, title) {
+  function collectPrices(res, title, pid) {
     var n = (res.new && res.new.items) || [];
     var u = (res.used && res.used.items) || [];
     var e = (res.ebay && res.ebay.items) || [];
+    // 같은 상품 id가 검색 결과에 있으면 제목 매칭보다 그 상품의 지금 가격을 먼저 믿습니다.
+    // ("75192" 검색에 섞이는 아크릴 케이스·조명 키트 같은 다른 상품 가격을 집어 오지 않습니다.)
+    if (pid) {
+      var hn = null, hu = null, k;
+      for (k = 0; k < n.length; k++) if (n[k] && String(n[k].id) === String(pid)) { hn = n[k]; break; }
+      if (!hn) for (k = 0; k < u.length; k++) if (u[k] && String(u[k].id) === String(pid)) { hu = u[k]; break; }
+      var hp = hn ? num(hn.now) : (hu ? num(hu.price) : 0);
+      if (hp) {
+        return {
+          newP: hn ? [hp] : [], usedP: hu ? [hp] : [], ebayP: [],
+          newLow: hn ? hp : 0, usedLow: hu ? hp : 0, ebayLow: 0,
+          med: hp, usedMed: hu ? hp : 0,
+          n: { new: hn ? 1 : 0, used: hu ? 1 : 0, ebay: 0 },
+          low: hp
+        };
+      }
+    }
     if (title) {
       var pool = n.map(function (x) { return (x && x.title) || ""; });
       if (pool.length < 4) pool = pool.concat(u.map(function (x) { return (x && x.title) || ""; }));
@@ -311,8 +328,8 @@
     };
   }
 
-  function marketFor(title, res) {
-    var p = collectPrices(res, title);
+  function marketFor(title, res, pid) {
+    var p = collectPrices(res, title, pid);
     // 한 칸의 '지금 가치'는 같은 상품의 신품 최저가를 먼저 봅니다. 신품이 없을 때만 중고·이베이로 내려갑니다.
     // (중고 목록에는 같은 품번의 미니피규어·부속품이 싸게 섮여 실제 세트 가치를 까내리는 일이 있습니다.)
     var low = p.newLow || p.usedLow || p.ebayLow || 0;
@@ -383,16 +400,36 @@
   window.kdCollexClose = closeDogam;
 
   /* ── 예시 도감 ─────────────────────────────────────────────── */
+  // examples[] 를 읽고, 예전 형식(example 하나)도 그대로 받습니다.
   function ensureExample() {
-    if (EXAMPLE) return Promise.resolve(EXAMPLE);
+    if (EXAMPLES.length) return Promise.resolve(EXAMPLES);
     return fetchJSON(EXAMPLE_URL, 8000).then(function (d) {
-      var ex = d && d.example;
-      EXAMPLE = ex && Array.isArray(ex.entries) ? ex : null;
-      return EXAMPLE;
+      var list = (d && Array.isArray(d.examples)) ? d.examples : (d && d.example ? [d.example] : []);
+      EXAMPLES = list.filter(function (x) { return x && Array.isArray(x.entries) && x.entries.length; });
+      return EXAMPLES;
     }).catch(function () {
-      EXAMPLE = null;
-      return null;
+      EXAMPLES = [];
+      return EXAMPLES;
     });
+  }
+  // 지금 모드(남/여)에 맞는 예시를 앞에 둡니다. 남성 모드면 레고, 여성 모드면 먼작귀.
+  function modeNow() {
+    try {
+      var m = document.documentElement.getAttribute("data-mode");
+      if (m === "female" || m === "male") return m;
+      var ls = localStorage.getItem("kd_mode");
+      if (ls === "female" || ls === "male") return ls;
+    } catch (e) {}
+    return "male";
+  }
+  function exampleList() {
+    var m = modeNow();
+    return EXAMPLES.map(function (ex, i) { return { ex: ex, i: i }; })
+      .sort(function (a, b) {
+        var sa = (a.ex["for"] === m) ? 0 : 1, sb = (b.ex["for"] === m) ? 0 : 1;
+        return sa - sb || a.i - b.i;
+      })
+      .map(function (x) { return x.ex; });
   }
   // 예시 도감은 저장하지 않는 '보기용' 도감입니다(구하는 중 상태로 시작).
   function exampleAsDogam(ex) {
@@ -411,7 +448,7 @@
           name: e.name || "",
           thumb: e.thumb || "",
           cat: e.cat || "",
-          q: ex.q || "",
+          q: e.q || ex.q || "",
           state: "wish",
           date: "",
           buy: 0,
@@ -444,9 +481,8 @@
   }
   function topHtml() {
     return '<div class="dg-head">' +
-      '<div class="dg-eyebrow">MY COLLECTION</div>' +
-      '<h2 class="dg-title">내가 만드는 도감</h2>' +
-      '<p class="dg-sub">모으고 싶은 것들을 한 칸씩 채우면 <b>달성률</b>과 <b>시세</b>가 쌓이고, 그대로 <b>포스터 카드</b>로 공유할 수 있어요.</p>' +
+      '<h2 class="dg-title">도감</h2>' +
+      '<p class="dg-sub">모으는 것을 한 칸씩 채워 보세요.</p>' +
       '</div>' + segmentHtml();
   }
 
@@ -468,28 +504,25 @@
     var list = myDogams();
     html += '<button class="dg-new" type="button" id="dgNewBtn">' +
       '<span class="dg-new-ic" aria-hidden="true">+</span>' +
-      '<span class="dg-new-txt"><b>새 도감 만들기</b><i>제목만 적으면 3초 만에 시작</i></span>' +
+      '<span class="dg-new-txt"><b>새 도감 만들기</b></span>' +
       '</button>';
 
     if (list.length) {
-      html += '<div class="dg-list-head"><span>내 도감 <b>' + list.length + '</b></span>' +
+      html += '<div class="dg-list-head"><span>' + list.length + '개</span>' +
         '<span class="dg-list-sum">' + list.reduce(function (n, d) { return n + stats(d).owned; }, 0) + '점 보유</span></div>';
       html += '<div class="dg-cards">' + list.map(cardHtml).join("") + '</div>';
     } else {
-      html += '<div class="dg-empty">' +
-        '<div class="dg-empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
-        '<div class="dg-empty-title">아직 만든 도감이 없어요</div>' +
-        '<p class="dg-empty-sub">「먼작귀 마스코트」처럼 모으는 것 하나를 정해<br/>도감으로 만들면, 살 때마다 시세가 쌓여요.</p>' +
-        '<button class="dg-empty-btn" type="button" data-new="1">+ 첫 도감 만들기</button>' +
-        '</div>';
+      html += '<p class="dg-empty-line">' + (EXAMPLES.length && !S.exampleHidden
+        ? '아직 만든 도감이 없어요. 아래 예시를 복제하면 바로 시작할 수 있어요.'
+        : '아직 만든 도감이 없어요.') + '</p>';
     }
 
-    if (EXAMPLE && !S.exampleHidden) {
-      html += '<div class="dg-ex-head"><span>예시 도감</span><i>이렇게 만들어져요 · 복제해서 바로 시작할 수 있어요</i></div>' +
-        '<div class="dg-cards">' + cardHtml(exampleAsDogam(EXAMPLE), true) + '</div>';
+    if (EXAMPLES.length && !S.exampleHidden) {
+      html += '<div class="dg-ex-head"><span>예시 도감</span></div>' +
+        '<div class="dg-cards">' + exampleList().map(function (ex) { return cardHtml(exampleAsDogam(ex), true); }).join("") + '</div>';
     }
 
-    html += '<div class="dg-foot-note">도감은 이 기기에 저장돼요. 공개를 켠 도감만 다른 사람에게 보입니다.<br/>가격은 넣을 때 · 새로고침할 때 조회한 실시간 신품 최저가 · 중고 3사 · 이베이 값이고, 저장해 둔 가짜 시세는 쓰지 않아요.</div>';
+    html += '<div class="dg-foot-note">도감은 이 기기에 저장되고, 공개한 도감만 다른 사람에게 보여요.</div>';
     wrap.innerHTML = html;
 
     bindTop(wrap);
@@ -499,7 +532,7 @@
     wrap.querySelectorAll("[data-open]").forEach(function (b) {
       b.addEventListener("click", function () {
         var id = b.getAttribute("data-open");
-        if (id === "__example") openExample();
+        if (id.indexOf("__ex:") === 0) openExample(id.slice(5));
         else openDetail(id);
       });
     });
@@ -514,19 +547,17 @@
       mosaic += '<span class="dg-card-th' + (e && e.state === "wish" ? " wish" : "") + '">' +
         (e ? imgTag(thumbOf(e), "dg-card-img", "") : '<i></i>') + '</span>';
     }
-    var val = st.value ? money(st.value) : "";
+    var right = st.total ? st.total + "개 · " + st.owned + "개 보유" : "";
     return '<button class="dg-card' + (isExample ? " is-example" : "") + '" type="button" data-open="' +
-      (isExample ? "__example" : esc(d.id)) + '">' +
+      (isExample ? "__ex:" + esc(d.id) : esc(d.id)) + '">' +
       '<span class="dg-card-mosaic">' + mosaic +
-      (isExample ? '<span class="dg-ex-badge">예시</span>' : (d.published ? '<span class="dg-pub-badge">공개</span>' : '')) +
+      (d.published ? '<span class="dg-pub-badge">공개</span>' : '') +
       '</span>' +
       '<span class="dg-card-body">' +
-      '<span class="dg-card-title">' + esc(d.title) + (d.example ? ' <em>예시</em>' : '') + '</span>' +
-      '<span class="dg-card-sub">' + esc(d.sub || (st.total ? st.total + "칸" : "상품을 담아 보세요")) + '</span>' +
+      '<span class="dg-card-title">' + esc(d.title) + '</span>' +
+      '<span class="dg-card-sub">' + esc(d.sub || (st.total ? st.total + "개" : "빈 도감")) + '</span>' +
       '<span class="dg-card-line"><span class="dg-bar"><i style="width:' + st.pct + '%"></i></span>' +
-      '<span class="dg-card-pct">' + st.owned + '/' + st.total + ' · ' + st.pct + '%</span></span>' +
-      '<span class="dg-card-foot"><span class="' + (val ? "" : "muted") + '">' + (val || (st.total ? "시세 확인 전" : "빈 도감")) + '</span>' +
-      (st.up > 0 ? '<span class="dg-up">+' + st.up + '%</span>' : '<span class="dg-go">열기 ›</span>') + '</span>' +
+      (right ? '<span class="dg-card-pct">' + right + '</span>' : '') + '</span>' +
       '</span></button>';
   }
 
@@ -556,10 +587,9 @@
       }
       if (!list.length) {
         box.innerHTML = '<div class="dg-others-empty">' +
-          '<div class="dg-empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
           '<div class="dg-empty-title">아직 공개된 도감이 없어요</div>' +
-          '<p class="dg-empty-sub">내 도감을 첫 번째로 공개해 보세요.<br/>공개하면 이곳에 그대로 보이고, 키덜트존 장식장에도 함께 올릴 수 있어요.</p>' +
-          '<button class="dg-empty-btn" type="button" id="dgGoMine">내 도감 공개하러 가기</button>' +
+          '<p class="dg-empty-sub">내 도감을 공개하면 여기에 보여요.</p>' +
+          '<button class="dg-empty-btn" type="button" id="dgGoMine">내 도감 공개하기</button>' +
           '</div>';
         var go = $("dgGoMine");
         if (go) go.addEventListener("click", function () { tab = "mine"; renderList(); });
@@ -581,12 +611,10 @@
 
   function storagePendingHtml() {
     return '<div class="dg-others-empty">' +
-      '<div class="dg-empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
-      '<div class="dg-empty-title">공개 도감 저장소를 준비 중이에요</div>' +
-      '<p class="dg-empty-sub">아직 다른 사람 도감을 받을 저장소가 연결되지 않았어요.<br/>내 도감은 지금도 이 기기에 안전하게 저장되고, 연결되는 대로 이곳에 공개 도감이 보입니다.</p>' +
+      '<div class="dg-empty-title">공개 도감을 준비 중이에요</div>' +
+      '<p class="dg-empty-sub">내 도감은 지금도 이 기기에 저장돼요.</p>' +
       '<button class="dg-empty-btn" type="button" id="dgGoMine2">내 도감 보러 가기</button>' +
-      '</div>' +
-      '<div class="dg-foot-note">공유 카드는 저장소 없이도 만들 수 있어요 — 도감을 열고 <b>카드 만들기</b>를 눌러 보세요.</div>';
+      '</div>';
   }
 
   function otherCardHtml(o) {
@@ -598,23 +626,23 @@
     }
     var pct = num(meta.pct);
     return '<button class="dg-card is-other" type="button" data-other="' + esc(o.id) + '">' +
-      '<span class="dg-card-mosaic">' + mosaic + '<span class="dg-ex-badge">공개</span></span>' +
+      '<span class="dg-card-mosaic">' + mosaic + '<span class="dg-pub-badge">공개</span></span>' +
       '<span class="dg-card-body">' +
       '<span class="dg-card-title">' + esc(o.title) + '</span>' +
       '<span class="dg-card-sub">' + esc(o.nick ? o.nick + " 님" : "공개 도감") + (meta.catLabel || o.cat ? ' · ' + esc(meta.catLabel || o.cat) : '') + '</span>' +
       '<span class="dg-card-line"><span class="dg-bar"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="dg-card-pct">' + num(meta.owned) + '/' + num(meta.total) + ' · ' + pct + '%</span></span>' +
-      '<span class="dg-card-foot"><span class="' + (meta.value ? "" : "muted") + '">' + (money(meta.value) || "시세 비공개") + '</span>' +
-      '<span class="dg-go">구경 ›</span></span>' +
+      '<span class="dg-card-pct">' + num(meta.total) + '개 · ' + num(meta.owned) + '개 보유</span></span>' +
       '</span></button>';
   }
 
-  function openExample() {
-    if (!EXAMPLE) { toast("예시 도감을 불러오지 못했어요"); return; }
-    var ex = exampleAsDogam(EXAMPLE);
+  function openExample(id) {
+    var src = null;
+    EXAMPLES.forEach(function (x) { if (!src && x.id === id) src = x; });
+    if (!src) src = exampleList()[0] || null;
+    if (!src) { toast("예시 도감을 불러오지 못했어요"); return; }
     view = "detail";
     curId = null;
-    renderExample(ex);
+    renderExample(exampleAsDogam(src));
   }
 
   function renderExample(ex) {
@@ -623,19 +651,17 @@
     var st = stats(ex);
     var html = '<button class="dg-back" type="button" id="dgBack">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>도감</button>' +
-      '<div class="dg-detail-head"><div class="dg-chips"><span class="dg-chip ex">예시</span>' +
-      (ex.catLabel ? '<span class="dg-chip">' + esc(ex.catLabel) + '</span>' : '') + '</div>' +
+      '<div class="dg-detail-head">' +
       '<h2 class="dg-detail-title">' + esc(ex.title) + '</h2>' +
-      '<p class="dg-detail-sub">' + esc(ex.sub || "") + '</p></div>' +
+      (ex.sub ? '<p class="dg-detail-sub">' + esc(ex.sub) + '</p>' : '') +
+      '</div>' +
       summaryHtml(ex, st) +
-      '<div class="dg-ex-note">예시 도감이에요. <b>내 도감으로 복제</b>하면 그대로 가져와서 채울 수 있어요.</div>' +
       '<div class="dg-actions">' +
       '<button class="dg-btn primary" type="button" id="dgClone">내 도감으로 복제</button>' +
-      '<button class="dg-btn" type="button" id="dgHideEx">예시 삭제</button>' +
+      '<button class="dg-btn" type="button" id="dgHideEx">숨기기</button>' +
       '</div>' +
-      '<div class="dg-sec-head"><span class="dg-sec-title">도감 ' + st.total + '칸</span><span class="dg-sec-sub">전부 구하는 중</span></div>' +
-      gridHtml(ex, st, true) +
-      '<div class="dg-foot-note">예시 도감의 최저가는 실제 상품의 지금 가격입니다.</div>';
+      '<p class="dg-note" id="dgNote"></p>' +
+      gridHtml(ex, st, true);
     wrap.innerHTML = html;
 
     $("dgBack").addEventListener("click", function () { renderList(); scrollTop(); });
@@ -650,7 +676,7 @@
     });
     $("dgHideEx").addEventListener("click", function () {
       S.exampleHidden = true; saveStore();
-      toast("예시 도감을 지웠어요");
+      toast("예시 도감을 숨겼어요");
       renderList(); scrollTop();
     });
     bindGrid(ex, true);
@@ -659,18 +685,18 @@
 
   /* ── 화면: 내 도감 상세 ───────────────────────────────────── */
   function summaryHtml(d, st) {
-    var valTxt = st.priced ? money(st.value) : (!st.owned ? "—" : "확인 중");
+    var valTxt = st.priced ? money(st.value) : "—";
     var left = st.total - st.owned;
-    var wishTxt = st.wish ? money(st.wish) : (!left ? "—" : "확인 중");
+    var wishTxt = st.wish ? money(st.wish) : "—";
     return '<div class="dg-sum">' +
       '<div class="dg-sum-top"><div class="dg-pct-wrap"><b>' + st.pct + '</b><i>%</i></div>' +
-      '<div class="dg-sum-count">보유 <b>' + st.owned + '</b> / 전체 <b>' + st.total + '</b></div></div>' +
+      '<div class="dg-sum-count">' + st.owned + ' / ' + st.total + '</div></div>' +
       '<div class="dg-bar big"><i style="width:' + st.pct + '%"></i></div>' +
       '<div class="dg-sum-cells">' +
-      '<div class="dg-sum-cell"><span>내 보유 시세' + (st.up > 0 ? ' <em class="dg-up">+' + st.up + '%</em>' : '') + '</span><b>' + valTxt + '</b>' +
-      (st.priced ? '<u>' + st.priced + '점 기준 · 지금 최저가</u>' : '<u>가격을 확인하면 채워져요</u>') + '</div>' +
-      '<div class="dg-sum-cell"><span>남은 위시 예상가</span><b>' + wishTxt + '</b>' +
-      '<u>' + (st.total - st.owned) + '칸 더 모으면</u></div>' +
+      '<div class="dg-sum-cell"><span>보유 시세' + (st.up > 0 ? ' <em class="dg-up">+' + st.up + '%</em>' : '') + '</span><b>' + valTxt + '</b>' +
+      (st.owned && !st.priced ? '<u>가격 확인 중</u>' : '') + '</div>' +
+      '<div class="dg-sum-cell"><span>남은 금액</span><b>' + wishTxt + '</b>' +
+      (left && !st.wish ? '<u>확인 중</u>' : '') + '</div>' +
       '</div></div>';
   }
 
@@ -682,15 +708,12 @@
     if (!wrap) return;
     var st = stats(d);
     var html = '<button class="dg-back" type="button" id="dgBack">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>내 도감</button>' +
-      '<div class="dg-detail-head"><div class="dg-chips">' +
-      (d.published ? '<span class="dg-chip pub">공개 중</span>' : '') +
-      (d.catLabel || d.cat ? '<span class="dg-chip">' + esc(d.catLabel || d.cat) + '</span>' : '') +
-      (d.goal ? '<span class="dg-chip">목표 ' + d.goal + '칸</span>' : '') +
-      '</div>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>도감</button>' +
+      '<div class="dg-detail-head">' +
       '<div class="dg-detail-row"><h2 class="dg-detail-title">' + esc(d.title) + '</h2>' +
       '<button class="dg-more" type="button" id="dgMenu" aria-label="도감 메뉴">⋯</button></div>' +
       (d.sub ? '<p class="dg-detail-sub">' + esc(d.sub) + '</p>' : '') +
+      (d.published ? '<p class="dg-detail-pub">공개 중</p>' : '') +
       '</div>' +
       summaryHtml(d, st) +
       '<div class="dg-actions">' +
@@ -699,12 +722,8 @@
       '<button class="dg-btn icon" type="button" id="dgRefresh" aria-label="시세 새로고침">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2A8 8 0 1 0 18 16"/><path d="M20 4.6v6.6h-6.4"/></svg></button>' +
       '</div>' +
-      '<p class="dg-note" id="dgNote">' + (st.owned ? "" : "한 칸만 담아도 카드로 만들 수 있어요. ") +
-      '보유 시세는 <b>오늘 최저가 합계</b>, 상승률은 구매가(또는 담은 날 가격)보다 오를 때만 표시해요.</p>' +
-      '<div class="dg-sec-head"><span class="dg-sec-title">도감 ' + st.total + '칸</span>' +
-      '<span class="dg-sec-sub">' + (st.total - st.owned > 0 ? (st.total - st.owned) + "칸 남았어요" : (st.total ? "도감 완성 🎉" : "상품을 담아 보세요")) + '</span></div>' +
-      gridHtml(d, st, false) +
-      '<div class="dg-foot-note" id="dgTime">' + (st.priced ? "" : "") + '</div>';
+      '<p class="dg-note" id="dgNote"></p>' +
+      gridHtml(d, st, false);
     wrap.innerHTML = html;
 
     $("dgBack").addEventListener("click", function () { renderList(); scrollTop(); });
@@ -741,10 +760,7 @@
         sub = price ? "최저 " + money(price) : "가격 확인 중";
       }
       html += '<div class="dg-tile ' + (owned ? "own" : "wish") + '" data-k="' + esc(e.k) + '">' +
-        '<div class="dg-tile-img">' + tileImg(e) +
-        '<span class="dg-tile-badge">' + (owned ? "보유" : "구하는 중") + '</span>' +
-        (isExample ? "" : '<button class="dg-tile-more" type="button" data-act="menu" aria-label="이 칸 메뉴">⋯</button>') +
-        '</div>' +
+        '<div class="dg-tile-img">' + tileImg(e) + '</div>' +
         '<div class="dg-tile-name">' + esc(e.name || e.title) + '</div>' +
         '<div class="dg-tile-sub' + (owned ? "" : (price ? " low" : "")) + '">' + esc(sub) + '</div>' +
         '</div>';
@@ -825,7 +841,7 @@
           var q = e.q || e.title;
           // 자동 갱신은 신품·중고만(요청 수를 줄입니다). 직접 새로고침할 때만 이베이까지 봅니다.
           searchAll(q, null, { ebay: withEbay && idx < 6 }).then(function (res) {
-            apply(e, marketFor(e.title, res));
+            apply(e, marketFor(e.title, res, e.pid));
           }).catch(function () {
             apply(e, null);
           }).then(function () {
@@ -888,8 +904,6 @@
       tmp.innerHTML = summaryHtml(d, st);
       sum.parentNode.replaceChild(tmp.firstChild, sum);
     }
-    var secSub = wrap.querySelector(".dg-sec-sub");
-    if (secSub) secSub.textContent = st.total - st.owned > 0 ? (st.total - st.owned) + "칸 남았어요" : (st.total ? "도감 완성 🎉" : "상품을 담아 보세요");
   }
   function paintTimeNote(d) {
     var t = $("dgTime");
@@ -1738,8 +1752,7 @@
     var st = stats(d);
     var html = '<button class="dg-back" type="button" id="dgBack">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>다른 사람 도감</button>' +
-      '<div class="dg-detail-head"><div class="dg-chips"><span class="dg-chip pub">공개</span>' +
-      (meta.catLabel || o.cat ? '<span class="dg-chip">' + esc(meta.catLabel || o.cat) + '</span>' : '') + '</div>' +
+      '<div class="dg-detail-head">' +
       '<h2 class="dg-detail-title">' + esc(o.title) + '</h2>' +
       '<p class="dg-detail-sub">' + esc(o.nick ? o.nick + " 님의 도감" : "공개 도감") + ' · ' + esc(ymd(String(o.created_at || "").slice(0, 10))) + ' 공개</p></div>' +
       summaryHtml(d, st) +
@@ -1747,9 +1760,7 @@
       '<button class="dg-btn primary" type="button" id="dgCloneOther">내 도감으로 가져오기</button>' +
       '<button class="dg-btn" type="button" id="dgGalBtn">' + (o.gal ? "키덜트존 게시물" : "키덜트존 구경") + '</button>' +
       '</div>' +
-      '<div class="dg-sec-head"><span class="dg-sec-title">도감 ' + st.total + '칸</span><span class="dg-sec-sub">' + st.owned + '칸 보유</span></div>' +
-      gridHtmlReadonly(d) +
-      '<div class="dg-foot-note">공개된 도감은 상품 이름·사진·시세만 보여요. 가져오면 내 도감에서 다시 채울 수 있어요.</div>';
+      gridHtmlReadonly(d);
     wrap.innerHTML = html;
     $("dgBack").addEventListener("click", function () { tab = "others"; renderList(); scrollTop(); });
     $("dgCloneOther").addEventListener("click", function () {
@@ -1779,8 +1790,7 @@
     d.entries.forEach(function (e) {
       var owned = e.state === "own";
       html += '<div class="dg-tile ' + (owned ? "own" : "wish") + ' ro" data-k="' + esc(e.k) + '">' +
-        '<div class="dg-tile-img">' + tileImg(e) +
-        '<span class="dg-tile-badge">' + (owned ? "보유" : "구하는 중") + '</span></div>' +
+        '<div class="dg-tile-img">' + tileImg(e) + '</div>' +
         '<div class="dg-tile-name">' + esc(e.name || e.title) + '</div>' +
         '<div class="dg-tile-sub' + (owned ? "" : " low") + '">' + (entryPrice(e) ? (owned ? money(entryPrice(e)) : "최저 " + money(entryPrice(e))) : "—") + '</div>' +
         '</div>';

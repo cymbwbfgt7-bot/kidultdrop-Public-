@@ -1,12 +1,127 @@
 {
  "updated": "2026-12-11",
- "note": "도감은 이제 사용자가 직접 만듭니다. 이 파일에는 처음 들어왔을 때 감을 잡도록 보여 주는 예시 도감 하나만 있습니다. 상품 식별자·사진은 키덜트드롭 실시간 카탈로그(/api/search)에서 확인한 실제 상품이고, 가격은 저장하지 않고 조회 시점의 값을 씁니다.",
+ "note": "도감은 사용자가 직접 만듭니다. 이 파일에는 처음 들어왔을 때 감을 잡도록 보여 주는 예시 도감 두 개(남성 모드용 레고 · 여성 모드용 먼작귀)만 있습니다. 상품 식별자·사진은 키덜트드롭 실시간 카탈로그(/api/search)에서 확인한 실제 상품이고, 가격은 저장하지 않고 조회 시점의 값을 씁니다.",
+ "examples": [
+  {
+   "id": "example-lego",
+   "title": "레고 스타워즈·마블 도감",
+   "sub": "스타워즈·마블·닌자고 6종",
+   "cat": "lego",
+   "catLabel": "레고",
+   "for": "male",
+   "q": "",
+   "entries": [
+    {
+     "pid": "live-22384425",
+     "title": "레고 스타워즈 UCS 밀레니엄 팔콘 (75192)",
+     "name": "밀레니엄 팔콘",
+     "thumb": "https://image.enuri.info/webimage_300/13238900000/13238950000/13238958111",
+     "cat": "lego",
+     "q": "레고 75192"
+    },
+    {
+     "pid": "live-82219257",
+     "title": "레고 스타워즈 만달로리안 N-1 스타파이터 (75325)",
+     "name": "N-1 스타파이터",
+     "thumb": "https://image.enuri.info/webimage_300/19932100000/19932130000/19932139653.jpg",
+     "cat": "lego",
+     "q": "레고 75325"
+    },
+    {
+     "pid": "live-66977660",
+     "title": "레고 스타워즈 다스베이더 헬멧 (75304)",
+     "name": "다스베이더 헬멧",
+     "thumb": "https://image.enuri.info/webimage_300/19932100000/19932130000/19932139139.jpg",
+     "cat": "lego",
+     "q": "레고 75304"
+    },
+    {
+     "pid": "live-50598886",
+     "title": "레고 스타워즈 스톰트루퍼 헬멧 (75276)",
+     "name": "스톰트루퍼 헬멧",
+     "thumb": "https://photo3.enuri.info/data/images/service/dnw/master/50598000/50598886.jpg",
+     "cat": "lego",
+     "q": "레고 75276"
+    },
+    {
+     "pid": "live-115891703",
+     "title": "레고 어벤져스 타워 (76269)",
+     "name": "어벤져스 타워",
+     "thumb": "https://image.enuri.info/webimage_300/19337900000/19337990000/19337999670",
+     "cat": "lego",
+     "q": "레고 76269"
+    },
+    {
+     "pid": "live-136200811",
+     "title": "레고 닌자고 템플 바운티 (71848)",
+     "name": "템플 바운티",
+     "thumb": "https://image.enuri.info/webimage_300/27218700000/27218790000/27218791047.jpg",
+     "cat": "lego",
+     "q": "레고 71848"
+    }
+   ]
+  },
+  {
+   "id": "example-chiikawa",
+   "title": "먼작귀 마스코트 도감",
+   "sub": "치이카와 마스코트 6종",
+   "cat": "doll",
+   "catLabel": "인형·봉제",
+   "for": "female",
+   "q": "치이카와",
+   "entries": [
+    {
+     "pid": "mn-curumaru-119",
+     "title": "치이카와 꿀벌 마스코트",
+     "name": "꿀벌",
+     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/82262491dd64f.png?w=500",
+     "cat": "doll"
+    },
+    {
+     "pid": "mn-curumaru-140",
+     "title": "치이카와 숙취 마스코트",
+     "name": "숙취",
+     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/663ce2aa08273.jpg?w=500",
+     "cat": "doll"
+    },
+    {
+     "pid": "mn-curumaru-121",
+     "title": "치이카와 오리 변기 마스코트",
+     "name": "오리 변기",
+     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/14cba34037f3d.png?w=500",
+     "cat": "doll"
+    },
+    {
+     "pid": "mn-curumaru-124",
+     "title": "치이카와 수박깨기 마스코트",
+     "name": "수박깨기",
+     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/39c6177a7e4be.png?w=500",
+     "cat": "doll"
+    },
+    {
+     "pid": "mn-curumaru-126",
+     "title": "치이카와 물 너무 맛있어 마스코트",
+     "name": "물 너무 맛있어",
+     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/f327b9184c324.jpg?w=500",
+     "cat": "doll"
+    },
+    {
+     "pid": "mn-curumaru-136",
+     "title": "치이카와 엎드린 매지컬 마스코트",
+     "name": "엎드린 매지컬",
+     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/7667c04f17116.png?w=500",
+     "cat": "doll"
+    }
+   ]
+  }
+ ],
  "example": {
   "id": "example-chiikawa",
   "title": "먼작귀 마스코트 도감",
   "sub": "치이카와 마스코트 6종",
   "cat": "doll",
   "catLabel": "인형·봉제",
+  "for": "female",
   "q": "치이카와",
   "entries": [
    {
