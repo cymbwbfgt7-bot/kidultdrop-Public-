@@ -290,8 +290,9 @@
       var pool = n.concat(u).map(function (x) { return (x && x.title) || ""; });
       var series = seriesTokens(pool);
       var m = makeMatcher(title, series);
-      var n2 = n.filter(m), u2 = u.filter(m), e2 = e.filter(m);
-      if (n2.length || u2.length || e2.length) { n = n2; u = u2; e = e2; }
+      // 맞는 상품이 하나도 없으면 '아무거나'의 최저가를 쓰지 않습니다(그게 가짜 시세가 됩니다).
+      // 그때는 값 없이 돌려주고, 칸에는 담을 때 기록한 가격이 그대로 남습니다.
+      n = n.filter(m); u = u.filter(m); e = e.filter(m);
     }
     var newP = trimPrices(n.map(function (x) { return num(x.now); }));
     var usedP = trimPrices(u.map(function (x) { return num(x.price); }));
