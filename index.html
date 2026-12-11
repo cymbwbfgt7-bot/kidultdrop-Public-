@@ -7435,7 +7435,7 @@ function matchFigureSub(title, sub, sub3, itemSub) {
     if (sub === "애니") {
       return !/봇치|5등분|오등분|최애의|하츠네|블루\s*아카이브|원신|붕괴|스타레일|니케|리제로|홀로라이브|우마무스메|러브\s*라이브|소드\s*아트|유루캠|미소녀/.test(t);
     }
-    return !/진격의\s*거인|귀멸|주술회전|원피스|체인소|나루토|드래곤볼|블리치|나의\s*히어로|하이큐|스파이\s*패밀리|에반게리온|프리렌|단다단|헌터/.test(t) && !/세일러문|sailor\s*moon|美少女戦士/i.test(t);
+    return !/진격의\s*거인|귀멸|주술회전|원피스|체인소|나루토|드래곤볼|블리치|나의\s*히어로|하이큐|스파이\s*패밀리|에반게리온|프리렌|단다단|헌터/.test(t) && !/세일러\s*문|sailor\s*moon|美少女戦士/i.test(t);
   }
   if (sub === "자동차" || sub === "조이드" || sub === "건담" || sub === "애니" || sub === "미소녀" || sub === "마블/DC" || sub === "스타워즈" || sub === "장식장·케이스" || sub === "아크릴 진열장") {
     // 제목 근거를 먼저 봅니다 — 예전에는 분류기가 붙인 하위 분류(itemSub)가 같으면
@@ -14358,7 +14358,7 @@ function render() {
         const catOk = activeCat === "figure" && FEMALE_MODE ? (x.cat === "figure" || x.cat === "doll") : kdInCat(x, activeCat);
         if (!catOk) continue;
         // 2026-12-12 4차 QA: '미소녀' 탭을 채울 때 제목에 '미소녀'가 들어간 세일러문이 다시 들어오지 않게.
-        if (activeCat === "figure" && activeSub === "미소녀" && /세일러문|sailor\s*moon|美少女戦士/i.test(String(x.title || ""))) continue;
+        if (activeCat === "figure" && activeSub === "미소녀" && /세일러\s*문|sailor\s*moon|美少女戦士/i.test(String(x.title || ""))) continue;
         // 하위 탭이 있으면 그 탭에 맞는 상품만 채웁니다(엉뚱한 상품으로 채우지 않음).
         if (activeSub && activeSub !== "전체") {
           const rel = matchesSub(x, activeCat, activeSub, activeSub3) ||
