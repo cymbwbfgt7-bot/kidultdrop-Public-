@@ -1540,6 +1540,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 
   .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
   @media (max-width: 560px) { .toast { bottom: calc(84px + env(safe-area-inset-bottom)); } }
+  /* 상세 시트·매장 카드가 열려 있을 때는 위쪽에 띄워 하단 버튼을 가리지 않습니다(2026-12-12 3차 QA). */
+  .toast.high { bottom: auto; top: calc(64px + env(safe-area-inset-top)); }
 
   /* ===================== 디자인 폴리시: 트렌드 커머스 톤 ===================== */
   :root {
@@ -1945,6 +1947,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     letter-spacing: 0.05em; padding: 2px 5px; border-radius: 5px;
   }
   .ad-slot .adsbygoogle { display: block; min-height: 220px; }
+  /* 2026-12-12 3차 QA(버그 4): 광고가 채워지지 않은 빈 칸이 검은 빈 띠로 남지 않게 합니다.
+     애드센스가 'unfilled'로 표시한 슬롯과 내용이 없는 슬롯은 화면에서 감춥니다. */
+  ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+  .ad-slot:empty, .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none !important; }
+  .ad-slot[data-empty="1"] { display: none !important; }
 
   .fav-head { margin: 4px 0 12px }
   .fav-head strong {  }
@@ -8503,9 +8510,18 @@ function showToast(msg) {
   const el = document.getElementById("toast");
   if (!el) return;
   el.textContent = msg;
+  // 상세 시트·매장 동선 카드가 열려 있으면 토스트를 그 위(화면 위쪽)로 올려 버튼을 가리지 않게 합니다.
+  try {
+    const sheetOpen = !!document.querySelector("#detailModal.open, #usedDetailModal.open, #cmpModal.open, #budgetModal.open");
+    el.classList.toggle("high", sheetOpen);
+  } catch (e) {}
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+    // 사라진 뒤에도 글자가 DOM에 남아 화면 낭독기·검사 도구에 잠상처럼 잡히지 않게 비웁니다.
+    toastTimer = setTimeout(() => { if (!el.classList.contains("show")) el.textContent = ""; }, 320);
+  }, 1800);
 }
 
 const CHART_DATES = ["정가", "D-25", "D-20", "D-15", "D-10", "D-5", "오늘"];
@@ -9137,6 +9153,11 @@ function kdMergeAffiliateDrops(arr, cat, sub, sub3) {
       if (have[it.id]) continue;
       if (cat !== "hot" && cat !== "all" && String(it.cat) !== String(cat)) continue;
       if (!hasRealImage(it)) continue;
+      // 2026-12-12 3차 QA(버그 1): 예산 필터를 켠 상태에서는 제휴 상품도 같은 예산 기준을 지킵니다.
+      // (필터·정렬이 끝난 뒤 병합돼 5만↓ 화면에 49만원 SSD·15만원 마우스가 남던 문제)
+      var dNow = Number(it.now) || 0;
+      if (activeMaxBudget > 0 && (!dNow || dNow > activeMaxBudget)) continue;
+      if (activeMinBudget > 0 && dNow < activeMinBudget) continue;
       if (sub && sub !== "전체") {
         var okSub = false;
         try { okSub = matchesSub(it, cat, sub, sub3); } catch (eS) { okSub = false; }
@@ -9814,7 +9835,9 @@ function buildUsedGroups(items) {
     if (key.charAt(0) === "s" && arr[arr.length - 1].price > arr[0].price * 2.5) return;
     if (new Set(arr.map(x => x.platform)).size < 2) return;
     if (arr.some(x => taken.has(x.id))) return;
-    groups.push({ key, label, kind: key.charAt(0) === "m" ? "model" : "set", items: arr, rep: arr[0], price: arr[0].price });
+    // 대표 매물은 정상 매물 중 가장 싼 것으로 — 하자·고장 매물이 '3사 최저가' 얼굴이 되지 않게 합니다.
+    const repItem = arr.find(x => !usedDefectItem(x.title)) || arr[0];
+    groups.push({ key, label, kind: key.charAt(0) === "m" ? "model" : "set", items: arr, rep: repItem, price: repItem.price });
     arr.forEach(x => taken.add(x.id));
   };
   for (const [bk, list] of modelBuckets) {
@@ -9949,6 +9972,13 @@ function usedPartialOnly(title) {
   return USED_PARTIAL_ONLY_RE.test(String(title || ""));
 }
 
+// 2026-12-12 3차 QA(버그 3): 하자·고장·부품용 매물은 정상 매물과 같은 시세로 묶지 않습니다.
+// ('ASUS RX 570 하자있음'이 브랜드가 적히지 않아 PowerColor RX570 시세의 최저가 40,000원으로 들어오던 문제)
+const USED_DEFECT_RE = /하자|고장|불량|먹통|파손|깨짐|깨진|금\s*감|수리\s*필요|부품용|부품\s*용|작동\s*(?:안|불)|미작동|액정\s*나간/;
+function usedDefectItem(title) {
+  return USED_DEFECT_RE.test(String(title || ""));
+}
+
 // 게임기 본체가 아닌 전용 액세서리 — 본체와 섞으면 '닌텐도 스위치' 가격이 조이콘 가격으로 보입니다.
 const USED_CONSOLE_ACC_RE = /조이콘|joy-?con|프로콘|pro\s*controller|충전\s*독|도크|독\s*(?:만|단품)|게임\s*카트리지|게임팩|타이틀\s*칩|카트리지\s*만|링\s*피트|그립|스트랩/i;
 
@@ -9958,6 +9988,8 @@ function usedSameProduct(x, rep) {
   // 건프라 등급이 다르면(HG ↔ MG·RG·PG·EG·SD…) 모델번호가 같아도 다른 상품입니다.
   if (usedGunplaGrade(x.title) !== usedGunplaGrade(rep.title)) return false;
   if (usedPartialOnly(x.title) !== usedPartialOnly(rep.title)) return false;
+  // 하자·고장 매물은 정상 매물 시세와 섞지 않습니다(2026-12-12 3차 QA 버그 3).
+  if (usedDefectItem(x.title) !== usedDefectItem(rep.title)) return false;
   // 2026-12-09 사용자 지시: 품목(베개·쿠션·키링·가방·옷·카드·피규어 등)이 다르면 같은 상품이 아닙니다.
   // (낮잠베개 vs 인형, 키링 vs 가방처럼 엉뚱한 매물로 연결되던 문제)
   if (!usedSameForm(x, rep)) return false;
@@ -10108,6 +10140,9 @@ function usedStripFor(entry) {
   const picks = usedPlatformPicks(entry);
   const filled = picks.filter(c => c.item);
   const prices = filled.map(c => c.item.price);
+  // 2026-12-12 3차 QA(버그 3): 대표 매물 가격은 항상 비교 범위 안에 있도록 범위에 함께 넣습니다.
+  // (대표 95,000원 ↔ 범위 40,000~85,900원처럼 대표가가 범위 밖에 있던 문제)
+  if (Number(rep.price) > 0) prices.push(Number(rep.price));
   const min = prices.length ? Math.min(...prices) : 0;
   const max = prices.length ? Math.max(...prices) : 0;
   const many = filled.length >= 2 && min < max;
@@ -10152,6 +10187,8 @@ function usedCardHtml(entry, idx) {
   // (대표 330,000 ↔ 스트립 160,000 처럼 같은 카드에서 가격이 둘로 갈리던 문제 — 2026-12-12 QA 버그 7)
   const cardPicks = usedPlatformPicks(entry);
   const pickPrices = cardPicks.filter(c => c.item).map(c => Number(c.item.price) || 0).filter(Boolean);
+  // 대표 매물 가격도 같은 재료로 포함해, 카드 가격이 대표가·스트립 범위 밖으로 나가지 않게 합니다.
+  if (Number(x.price) > 0) pickPrices.push(Number(x.price));
   const cardPrice = pickPrices.length ? Math.min.apply(null, pickPrices) : (Number(x.price) || 0);
   const isGroupLow = cardPrice < (Number(x.price) || 0);
   const inCmp = usedCmpIds.includes(x.id);
@@ -11842,6 +11879,62 @@ function refreshDetailSellerBadge(it, shown, loading) {
   }
 }
 
+// 2026-12-12 3차 QA(버그 2): 판매처 목록이 늦게 도착해 가격이 바뀌면, 상단 할인율(%)·기준가·
+// '중앙값 대비'·중앙값 기준 박스를 '지금 값'으로 다시 계산해 같은 숫자끼리 맞춥니다.
+// (Steam Deck OLED: 가격은 1,163,900원으로 갱신됐는데 쿠팡 917,600원 기준 -47%가 남던 문제)
+function kdRefreshDetailPrice(it) {
+  if (!it) return;
+  const now = Number(it.now) || 0;
+  if (!now) return;
+  const deal = discountInfo(it);
+  const pct = deal.pct;
+  const hero = document.querySelector("#detailModal .detail-price");
+  if (hero) {
+    let pctEl = hero.querySelector(".pct");
+    if (pct > 0) {
+      if (pctEl) pctEl.textContent = "-" + pct + "%";
+      else hero.insertAdjacentHTML("afterbegin", `<span class="pct">-${pct}%</span>`);
+      // 화면에 적히는 기준가와 할인율의 계산 기준을 반드시 같은 값으로 맞춥니다.
+      const base = Number(deal.ref) || Number(it.orig) || 0;
+      let origEl = hero.querySelector(".orig-price");
+      if (base > now) {
+        if (origEl) origEl.textContent = fmt(base);
+        else hero.insertAdjacentHTML("beforeend", `<span class="orig-price">${fmt(base)}</span>`);
+      } else if (origEl) origEl.remove();
+    } else {
+      if (pctEl) pctEl.remove();
+      const origEl = hero.querySelector(".orig-price");
+      if (origEl) origEl.remove();
+    }
+    const nowEl = document.getElementById("detailNowPrice");
+    if (nowEl) nowEl.textContent = fmt(now);
+  }
+  // '왜 지금 사면 좋을까요' — 중앙값 대비 문구도 같은 기준으로 다시 계산합니다.
+  try {
+    const refAvg = Number(deal.ref) > 0 && (deal.base === "ref" || deal.base === "median") ? Number(deal.ref) : 0;
+    const highV = Math.max(Number(it.high) || now, now);
+    const useRefAvg = refAvg > 0 && refAvg < highV;
+    const avgV = useRefAvg ? refAvg : (Number(it.avg) > 0 ? Number(it.avg) : now);
+    const gap = Math.round(avgV) - Math.round(now);
+    const lbl = document.getElementById("detailAvgLabel");
+    if (lbl) lbl.textContent = useRefAvg ? "다수 판매처 중앙값 대비" : "평균가 대비";
+    const diffEl = document.getElementById("detailAvgDiff");
+    if (diffEl) diffEl.innerHTML = gap > 0 ? `<strong class="diff">${fmt(gap)} 저렴</strong>` : `<strong>${useRefAvg ? "중앙값" : "평균가"} 수준</strong>`;
+  } catch (eAvg) {}
+  // 중앙값 기준 박스는 값이 바뀌면 통째로 다시 그립니다.
+  try {
+    const body = document.getElementById("detailBody");
+    const band = body ? body.querySelector(".price-band") : null;
+    const next = makePriceBandBox(it, deal);
+    if (band && next) band.outerHTML = next;
+    else if (band && !next) band.remove();
+    else if (!band && next && body) {
+      const anchor = body.querySelector(".gauge-box") || body.querySelector(".whybuy");
+      if (anchor) anchor.insertAdjacentHTML("afterend", next);
+    }
+  } catch (eBand) {}
+}
+
 function renderDetailMalls(malls, it) {
   const headEl = document.getElementById("detailMallHead");
   const listEl = document.getElementById("detailMallList");
@@ -11863,6 +11956,7 @@ function renderDetailMalls(malls, it) {
   }
   // 실시간 몰 목록(배송비 포함)이 도착하면 카드·모달 상단가·'배송비 포함 실구매가'도 같은 값으로 맞춥니다.
   if (it) {
+    const listPriceBefore = Number(it.now) || 0;
     it.malls = malls;
     syncItemNow(it);
     const nowV = Number(it.now) || 0;
@@ -11893,6 +11987,21 @@ function renderDetailMalls(malls, it) {
       try { it.low = lowTotal > 0 ? Math.min(lowTotal, nowV || lowTotal) : it.low; } catch (eL) {}
       try { if (typeof kdPatchCardPrices === "function") kdPatchCardPrices([it]); } catch (eP) {}
       try { refreshDetailGauge(it); } catch (eG) {}
+      // 2026-12-12 3차 QA(버그 2): 가격이 바뀌었으면 할인율·기준가·중앙값 박스도 같은 값으로 다시 그립니다.
+      try { kdRefreshDetailPrice(it); } catch (eRP) {}
+      // 확인된 판매처 최저가와 화면 표시가가 크게 벌어질 때(호가·다른 구성 등)는 이유를 적어 둡니다.
+      try {
+        const lowTotalNow = (function () {
+          const totals = list.map(m => (Number(m.price) || 0) + mallFee(m.delivery, m.name)).filter(v => v > 0);
+          return totals.length ? Math.min.apply(null, totals) : 0;
+        })();
+        const shownNow = Number(it.now) || 0;
+        const notes = listEl.querySelectorAll(".mall-price-note");
+        Array.prototype.forEach.call(notes, n => n.remove());
+        if (lowTotalNow > 0 && shownNow > 0 && Math.abs(lowTotalNow - shownNow) > shownNow * 0.05) {
+          listEl.insertAdjacentHTML("beforeend", `<div class="mall-single-note mall-price-note">확인된 판매처 최저 <b>${fmt(lowTotalNow)}</b> · 화면 표시가 <b>${fmt(shownNow)}</b>${listPriceBefore && listPriceBefore !== shownNow ? `(검색 시점 ${fmt(listPriceBefore)})` : ""}</div>`);
+        }
+      } catch (ePN) {}
       // 판매처 목록이 늦게 도착해 가격이 바뀌면 목표가 버튼(-5/-10/-15%)도 새 가격으로 다시 그립니다.
       // (예전에는 구 가격 기준 금액이 남아 있었습니다 — 2026-12-12 QA 버그 1·14)
       try {
@@ -12664,7 +12773,7 @@ window.openDetail = function (id) {
           ${pct > 0 ? `<span class="pct">-${pct}%</span>` : ""}
           <span class="now-price" id="detailNowPrice">${fmt(it.now)}</span>
           ${shipFee > 0 ? `<span class="price-basis">배송비 포함</span>` : ""}
-          ${pct > 0 && (deal.base === "orig" || deal.base === "ref") ? `<span class="orig-price">${fmt(deal.ref || it.orig)}</span>` : ""}
+          ${pct > 0 && Number(deal.ref || it.orig) > Number(it.now) ? `<span class="orig-price">${fmt(deal.ref || it.orig)}</span>` : ""}
         </div>
         <div class="detail-sub">${esc(catLine)}</div>
       </div>
@@ -12673,7 +12782,7 @@ window.openDetail = function (id) {
     <div class="whybuy-head">왜 지금 사면 좋을까요?</div>
     <div class="whybuy">
       <div class="whybuy-row"><span>지금 최저가 (상품가)</span><strong id="detailLowPrice">${fmt(prodLow)}</strong></div>
-      <div class="whybuy-row"><span>${useRefAvg ? "다수 판매처 중앙값 대비" : "평균가 대비"}</span>${avgDiffHtml2}</div>
+      <div class="whybuy-row"><span id="detailAvgLabel">${useRefAvg ? "다수 판매처 중앙값 대비" : "평균가 대비"}</span><span id="detailAvgDiff">${avgDiffHtml2}</span></div>
       <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipNoteHtml(shipInfo)}</span></span></div>
     </div>
 
@@ -12720,7 +12829,7 @@ window.openDetail = function (id) {
       <a id="detailBuyBtn" class="btn-cta" href="${esc(safeUrl(buyT.url || toAffiliateUrl("", it.sourceUrl || it.url || "")))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(buyT.mall || buyTLabel)}" data-cta="${buyTSearch ? "detail_search" : "detail_buy"}" target="_blank" rel="noopener sponsored"><span>${buyTLabel}</span>${icon("arrowRight", 18)}</a>
       ${buyTSearch ? `<div class="detail-search-note">확인된 판매처 상품 페이지가 없어 쿠팡 검색 결과로 이동합니다. 검색 결과의 상품·가격은 다를 수 있어요.</div>` : ""}
       <div class="detail-actions">
-        <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>"}</button>
+        <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("scale", 14) + "<span>비교함 담기</span>"}</button>
         <button id="dCartBtn" class="btn ${inCart ? "btn-cart in" : ""}" type="button" onclick="toggleCart('${jsq(it.id)}')">${inCart ? icon("check", 14) + "<span>장바구니 담김</span>" : icon("cart", 14) + "<span>장바구니</span>"}</button>
       </div>
       <div class="detail-actions detail-share-row">
@@ -13892,6 +14001,10 @@ function render() {
         const x = poolFill[i];
         if (!x || !x.id || have.has(x.id)) continue;
         if (!hasRealImage(x)) continue;
+        // 2026-12-12 3차 QA(버그 1): 빈 탭을 채우는 폴백도 예산 범위를 지킵니다.
+        const fNow = Number(x.now) || 0;
+        if (activeMaxBudget > 0 && (!fNow || fNow > activeMaxBudget)) continue;
+        if (activeMinBudget > 0 && fNow < activeMinBudget) continue;
         if (isJunkAccessory(x)) continue;
         if (FEMALE_MODE && femBlockedItem(x, activeCat)) continue;
         if (activeCat === "book" && !isBookItem(x)) continue;
@@ -14336,7 +14449,7 @@ function syncDetailActionBtns(id) {
   if (c) {
     const on = compareIds.includes(id);
     c.className = "btn" + (on ? " on-cmp" : "");
-    c.innerHTML = on ? icon("check", 14) + "<span>비교함 담김</span>" : icon("swap", 14) + "<span>비교함 담기</span>";
+    c.innerHTML = on ? icon("check", 14) + "<span>비교함 담김</span>" : icon("scale", 14) + "<span>비교함 담기</span>";
   }
   if (k) {
     const on = isInCart(id);
@@ -14420,7 +14533,7 @@ function makeTargetBox(it) {
       <div class="target-top">
         <span class="target-lbl ${hitTarget ? 'ok' : ''}">${icon(hitTarget ? "check" : "bell", 13)}<span>${hitTarget ? '목표가 이하 도달' : (tNum > 0 ? '목표가 설정됨' : '목표가 알림')}</span></span>
         <div class="target-input-wrap">
-          <input id="tInput_${it.id}" class="target-input" type="number" inputmode="numeric" placeholder="${p10}" value="${targetVal}" />
+          <input id="tInput_${it.id}" class="target-input" type="text" inputmode="numeric" autocomplete="off" placeholder="${fmt(p10).replace("원", "")}" value="${tNum > 0 ? fmt(tNum).replace("원", "") : ""}" oninput="kdFormatTargetInput(this)" />
           <span class="target-unit">원</span>
           <button class="target-chip" type="button" style="background:var(--accent);color:var(--cta-text);border-color:var(--accent);padding:5px 10px;" onclick="applyTargetInput('${it.id}')">목표가 설정</button>
         </div>
@@ -14442,7 +14555,14 @@ function makeTargetBox(it) {
 
 window.fillTargetInput = function(id, val) {
   const el = document.getElementById("tInput_" + id);
-  if (el) { el.value = val; el.focus(); }
+  if (el) { el.value = Number(val) > 0 ? Number(val).toLocaleString("ko-KR") : ""; el.focus(); }
+};
+
+// 목표가 입력란: 숫자만 남기고 천 단위 쉼표를 붙여 보여 줍니다(잘린 '2051700' 대신 '2,051,700').
+window.kdFormatTargetInput = function(el) {
+  if (!el) return;
+  const digits = String(el.value || "").replace(/[^0-9]/g, "").slice(0, 12);
+  el.value = digits ? Number(digits).toLocaleString("ko-KR") : "";
 };
 
 // 상세를 연 뒤 실시간 최저가가 갱신되면 목표가 -5/-10/-15% 버튼 금액도 새 가격 기준으로 다시 씁니다.
@@ -14462,7 +14582,7 @@ function refreshTargetChips(it) {
     btn.setAttribute("onclick", "fillTargetInput('" + sid + "', " + v + ")");
   });
   const inp = box.querySelector(".target-input");
-  if (inp) inp.placeholder = String(Math.round(now * 0.9 / 100) * 100);
+  if (inp) inp.placeholder = (Math.round(now * 0.9 / 100) * 100).toLocaleString("ko-KR");
 }
 window.applyTargetInput = function(id) {
   const el = document.getElementById("tInput_" + id);
@@ -20129,6 +20249,14 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     });
     state.map = map;
     try { window.kdMap = map; } catch (e5) {}   // 디버깅·확장용 핸들
+    // WebGL 컨텍스트를 잠시 잃었다 돌아오면(아이폰 사파리 메모리 정리) 한 장 다시 그립니다.
+    try {
+      var kdCv = map.getCanvas();
+      kdCv.addEventListener("webglcontextlost", function () {}, false);
+      kdCv.addEventListener("webglcontextrestored", function () {
+        setTimeout(function () { try { map.resize(); map.triggerRepaint(); } catch (eCR) {} }, 60);
+      }, false);
+    } catch (eCv) {}
     // 테마를 바꾸면 벡터 스타일도 라이트 ↔ 다크로 교체합니다.
     var tb = $("themeToggle");
     if (tb && !tb.__kdMapBound) {
@@ -20515,6 +20643,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     d.innerHTML = detailHtml(s);
     d.hidden = false;
     revealDetail(d);
+    // 상세 카드가 열리며 페이지가 스크롤되면 캔버스가 검게 남는 기기가 있어 한 번 더 그립니다.
+    try { if (window.__kdMapRepaint) window.__kdMapRepaint(); } catch (eRP) {}
     try { queueStoreProds(s); } catch (eSP) {}
   }
 
@@ -20625,6 +20755,36 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     [80, 320, 900].forEach(function (t) {
       setTimeout(function () { try { if (state.map) state.map.resize(); } catch (e) {} }, t);
     });
+  }
+
+  // 2026-12-12 3차 QA(버그 4): 아이폰 사파리에서 매장 상세를 열거나 스크롤한 뒤 지도 캔버스가
+  // 검은 화면으로 남는 문제(WebGL 프레임을 GPU가 버린 뒤 다시 그리지 않음)를 막습니다.
+  // 화면이 돌아올 때마다 resize + triggerRepaint 로 한 장을 다시 그리게 합니다.
+  function kdMapRepaint(delays) {
+    (delays || [60, 260, 700, 1400]).forEach(function (t) {
+      setTimeout(function () {
+        try {
+          if (!state.map) return;
+          state.map.resize();
+          state.map.triggerRepaint();
+        } catch (e) {}
+      }, t);
+    });
+  }
+  window.__kdMapRepaint = kdMapRepaint;
+  if (!window.__kdMapRepaintBound) {
+    window.__kdMapRepaintBound = true;
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && window.__kdMapMode) kdMapRepaint([40, 300]);
+    });
+    var kdScrollTimer = 0;
+    window.addEventListener("scroll", function () {
+      if (!window.__kdMapMode || !state.map) return;
+      clearTimeout(kdScrollTimer);
+      kdScrollTimer = setTimeout(function () {
+        try { state.map.triggerRepaint(); } catch (e) {}
+      }, 180);
+    }, { passive: true });
   }
 
   // ── 지도가 '베이지색 빈 화면'으로 남지 않게 하는 안전장치 (2026-12-12 QA) ──
