@@ -8512,7 +8512,7 @@ function showToast(msg) {
   el.textContent = msg;
   // 상세 시트·매장 동선 카드가 열려 있으면 토스트를 그 위(화면 위쪽)로 올려 버튼을 가리지 않게 합니다.
   try {
-    const sheetOpen = !!document.querySelector("#detailModal.open, #usedDetailModal.open, #cmpModal.open, #budgetModal.open");
+    const sheetOpen = !!document.querySelector("#detailModal.open, #usedDetailModal.open, #cmpModal.open, #budgetModal.open, #kdMapDetail:not([hidden])");
     el.classList.toggle("high", sheetOpen);
   } catch (e) {}
   el.classList.add("show");
