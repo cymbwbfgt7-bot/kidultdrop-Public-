@@ -1360,6 +1360,45 @@ async function fetchMallHtml(mall, url, timeoutMs) {
   return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
 }
 
+// ── 검색어 근거 있을 때만 몰 결과를 믿기 (2026-12-12 2차 QA) ──────────────
+// 전문몰(임웹 등)이 검색어를 무시하고 자기 카탈로그 전체를 돌려주면, 앱이 그 결과를
+// 방금 누른 하위 분류의 상품으로 믿어 오염이 생겼습니다(그래픽카드 칩의 키보드 스위치,
+// 데스크매트 칩의 스탠딩 데스크). 제목에 검색어 근거(같은 말 · 같은 품목의 동의어)가
+// 하나도 없으면 '이 몰은 검색어를 무시했다'로 보고 결과를 버립니다.
+const KW_GENERIC = /^(?:레고|lego|피규어|프라모델|건프라|카드|tcg|가챠|캡슐토이|뽑기|인형|봉제인형|굿즈|커스텀|정품|세트|신상|추천|최저가|가성비|국내|해외|무료배송)$/i;
+const KW_SYNONYMS = [
+  [/그래픽\s*카드|지포스|라데온/i, /지포스|geforce|\brtx\s*\d{3,4}|라데온|radeon|\brx\s*\d{4}/i],
+  [/\b램\b|메모리/i, /ddr[45]|메모리\s*모듈/i],
+  [/ssd/i, /nvme|m\.2\s*(?:ssd|nvme)?/i],
+  [/cpu/i, /라이젠|ryzen|인텔\s*코어|코어\s*i[3579]|스레드리퍼|제온/i],
+  [/파워/i, /\bpsu\b|서플라이|정격\s*\d{3,4}\s*w|80\s*plus/i],
+  [/쿨러/i, /cooler|수랭|aio|히트싱크|공랭/i],
+  [/키보드/i, /키캡|스위치|pcb|보강판|하우징|plate|keycap/i],
+  [/모니터/i, /울트라기어|odyssey|오디세이|qhd|uhd|fhd|ips/i],
+  [/조명/i, /무드등|램프|스탠드|led|라이트/i],
+  [/데스크\s*매트|장패드/i, /매트|장패드|데스크\s*패드/i],
+  [/스피커|오디오/i, /스피커|사운드바|앰프|오디오/i],
+  [/피규어/i, /피규어|프라모델|넨도로이드|반프레스토|건담/i],
+  [/포켓몬/i, /포켓몬|피카츄|뮤츠|리자몽|이브이/i],
+  [/원피스/i, /원피스|루피|밀짚모자/i]
+];
+function escapeRe(s) {
+  return String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function keywordEvidenceRe(q) {
+  const raw = String(q || "").trim();
+  if (!raw) return null;
+  const tokens = raw.split(/[\s,·+/]+/).map((t) => t.trim()).filter((t) => t.length >= 2 && !KW_GENERIC.test(t));
+  const parts = tokens.map(escapeRe);
+  for (const [k, r] of KW_SYNONYMS) {
+    if (!k.test(raw)) continue;
+    const src = r.source.replace(/^\^?|\$$/g, "");
+    if (src) parts.push(src);
+  }
+  if (!parts.length) return null;
+  try { return new RegExp(parts.join("|"), "i"); } catch (e) { return null; }
+}
+
 async function fetchMall(mall, keyword, page) {
   const pg = Number(page) > 1 ? Number(page) : 1;
   const ck = `${mall.key}|${keyword}|${pg}`;
@@ -1392,8 +1431,14 @@ async function fetchMall(mall, keyword, page) {
       )
       .slice(0, 40)
       .map((x) => mallItem(mall, mall.secure && /^http:\/\//.test(x.img) ? { ...x, img: x.img.replace(/^http:/, "https:") } : x));
-    cacheSet(ck, items);
-    return items;
+    // 검색어를 무시한 몰의 카탈로그 전체가 섞이지 않게 — 제목에 근거가 하나도 없으면 결과를 버립니다.
+    const evRe = keywordEvidenceRe(keyword);
+    const kept = evRe && items.length > 3 && !items.some((x) => evRe.test(String(x.title || ""))) ? [] : items;
+    if (kept !== items) {
+      cacheSet(ck, kept);
+      return kept;
+    }
+    cacheSet(ck, kept);
   } catch (err) {
     // 실패는 캐시하지 않습니다. 일시적 지연으로 빈 결과가 캐시되면
     // CDN 캐시(300초)까지 묶여 몇 분간 그 몰이 사라지기 때문입니다.
@@ -1490,11 +1535,9 @@ function groupOrder(q, cat) {
       if (RE.gear.test(t)) push("gear");
       if (RE.desk.test(t)) push("desk");
       if (RE.case.test(t)) push("case");
-      if (!order.length) {
-        push("keyboard");
-        push("gear");
-        push("desk");
-      }
+      // 2026-12-12 2차 QA: '그래픽카드·CPU·램·SSD·파워' 같은 부품 검색에 키보드·기어·데스크 몰까지
+      // 부르면 그 몰들이 검색어를 무시한 카탈로그 전체(키보드 스위치·PCB)를 돌려주어
+      // 그래픽카드 칩에 키보드 부품이 뜨던 원인이 됐습니다. 부품은 에누리 조회만으로 충분합니다.
       break;
     case "decor":
       if (RE.case.test(t)) push("case");

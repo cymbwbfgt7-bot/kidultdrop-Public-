@@ -438,8 +438,42 @@ function cleanSearchQuery(title) {
   return t || String(title || "").slice(0, 60).trim();
 }
 
-function parseEnuriHtml(html, target) {
-  const body = firstLdJsonBody(html);
+// 2026-12-12 2차 QA: 제목 잡티 정리 — 앞자리 긴 숫자(8349002 로봇…), 끝이 열린 괄호로 끊긴 제목,
+// 조이드에 붙은 'Ver 건담', 잘못 적힌 세트번호(F1 W14=42171 ↔ 페라리 데이토나=42143)를 바로잡습니다.
+function cutDanglingBracket(t) {
+  const stack = [];
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === "[" || c === "(") stack.push(i);
+    else if (c === "]" || c === ")") { if (stack.length) stack.pop(); }
+  }
+  return stack.length ? t.slice(0, stack[0]).trim() : t;
+}
+function cleanProductTitle(t) {
+  let s = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+  if (!s) return s;
+  s = s.replace(/^\d{6,}\s+/, "");
+  s = cutDanglingBracket(s);
+  if (/조이드|zoids|コトブキヤ|코토부키야/i.test(s)) s = s.replace(/\s*Ver\.?\s*건담\s*$/i, "").trim();
+  if (/F1\s*W14/i.test(s)) s = s.replace(/42143/g, "42171");
+  else if (/데이토나|daytona/i.test(s)) s = s.replace(/42171/g, "42143");
+  s = s.replace(/[\s,\-_:/·]+$/, "").trim();
+  return s || String(t || "").trim();
+}
+
+// 'ㅁㄴㅇㄹ'·'ㅁㄴㅇㄹ Test' 같은 시험 등록 상품은 응답에서 뺍니다(2026-12-12 2차 QA).
+function hasJamoOnlyText(s) {
+  return /[ㄱ-ㅎㅏ-ㅣ]/.test(s) && !/[가-힣]/.test(s);
+}
+function isTestNoiseName(t) {
+  const s = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+  if (!s) return true;
+  if (hasJamoOnlyText(s)) return true;
+  if (/^(?:test|테스트)\s*(?:상품|product|item)?\s*\d*$/i.test(s)) return true;
+  return false;
+}
+
+function parseEnuriHtml(html, target) {  const body = firstLdJsonBody(html);
   if (!body) return [];
   const parsed = JSON.parse(body);
   const raw = Array.isArray(parsed.itemListElement) ? parsed.itemListElement : [];
@@ -457,7 +491,7 @@ function parseEnuriHtml(html, target) {
       // 그때는 정가를 최저가와 같게 둬 할인 배지를 만들지 않습니다.
       const high = rawHigh >= low && rawHigh <= Math.round(low * 1.35) ? rawHigh : low;         
       const sku = String(it.sku || "");
-      const title = clean(it.name);
+      const title = cleanProductTitle(clean(it.name));
       if (!title || !low) return null;
       // 판매처 URL이 없는 카탈로그 단품은 쿠팡 '검색'으로만 나갑니다. 검색어를 다듬고,
       // '최저가'가 아니라 '검색'·'시세 참고'로 표기하도록 searchOnly를 남깁니다(2026-12-10).
@@ -974,6 +1008,13 @@ export default async function handler(req, res) {
     // 에누리는 우리 cat(레고·TV·노트북 …)을 URL 로 넘기지 않고 항상 일반 검색을 씁니다.
     // 그래서 cat 이 붙어도 결과가 좁혀지지 않으며, 0건은 상류 응답 실패일 때만 나옵니다.
     const list = enuriQueries(q, cat);
+    // 2026-12-12 2차 QA: '42143'처럼 세트번호만 치면 에누리 텍스트검색이 0건이었습니다
+    // (카탈로그에는 있는 상품: 레고 테크닉 페라리 데이토나 SP3 42143). 숫자만 있는 검색어는
+    // '레고 + 번호'로 한 번 더 물어 모델번호 검색이 빈 화면이 되지 않게 합니다.
+    if (/^\d{3,6}$/.test(q) && (cat === "lego" || !cat)) {
+      const extra = `레고 ${q}`;
+      if (!list.some((x) => x.replace(/\s+/g, "") === extra.replace(/\s+/g, ""))) list.push(extra);
+    }
     const settled = await Promise.allSettled(list.map((k) => fromEnuri(k, page)));
     const out = [];
     const seen = new Set();
@@ -1043,6 +1084,8 @@ export default async function handler(req, res) {
   const items = [];
   const scored = [];
   for (const x of pooled) {
+    x.title = cleanProductTitle(x.title);
+    if (isTestNoiseName(x.title)) continue;
     const key = String(x.title || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
     if (!key || seen.has(key) || isKnockoff(x.title) || (fandomBlocked && FANDOM_BLOCK_RE.test(String(x.title || "")))) continue;
     // 품절 상품(제목·배지 표기)과 동음이의어 잡화(골프채·여성 의류)는 에누리·전문몰 구분 없이 버립니다.

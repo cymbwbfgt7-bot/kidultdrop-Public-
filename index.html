@@ -6914,7 +6914,7 @@ function subOfCat(cat, t) {
   if (cat === "pc") {
     if (/그래픽카드|지포스|rtx|라데온|geforce/.test(t)) return "그래픽카드";
     if (/cpu|라이젠|ryzen|인텔|코어\s*i[3579]/.test(t)) return "CPU";
-    if (/메인보드|보드|b650|b760|z790/.test(t)) return "메인보드";
+    if (/메인보드|마더보드|(?:^|[^가-힣])보드(?![가-힣])|b650|b760|b860|z790|z890|x670|x870|a620|h610/.test(t)) return "메인보드";
     if (/램|ddr[45]|메모리/.test(t)) return "램";
     if (/ssd|nvme|하드|hdd/.test(t)) return "SSD";
     if (/파워|psu|정격/.test(t)) return "파워";
@@ -6957,7 +6957,7 @@ function subOfCat(cat, t) {
     if (/건프라|프라모델|건담|gundam|\b(?:rg|mg|hg|pg)\b/.test(t)) return "건담";
     if (/스타워즈|star\s*wars|다스\s*베이더|만달로리안|스톰트루퍼|클론\s*트루퍼|제다이|요다|카일로\s*렌|보바\s*펫|한\s*솔로|블랙\s*시리즈/.test(t)) return "스타워즈";
     if (/마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|핫토이|hot\s*toys|울버린|데드풀|디씨|dc\s*코믹스|\bdc\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/.test(t)) return "마블/DC";
-    if (/토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824]|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠/.test(t)) return "자동차";
+    if (/토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824](?![0-9])|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠/.test(t)) return "자동차";
     if (/봇치|5등분|오등분|최애의|미쿠|블루\s*아카이브|리제로|미소녀/.test(t)) return "미소녀";
     if (/장식장|진열장|아크릴\s*케이스|쇼케이스|보관함/.test(t)) return "장식장·케이스";
     if (/진격|귀멸|주술|원피스|체인소|나루토|드래곤볼|세일러문|디지몬|프리큐어|원펀맨|하이큐|도쿄\s*리벤저스|애니/.test(t)) return "애니";
@@ -7074,10 +7074,10 @@ const SUB_MATCH = {
   "figure|미소녀": /봇치|5등분|오등분|최애의\s*아이|최애의아이|하츠네\s*미쿠|하츠네미쿠|블루\s*아카이브|블루아카이브|원신|겐신|붕괴|스타레일|니케|리제로|Re:?\s*Zero|홀로라이브|호로라이브|우마무스메|러브\s*라이브|러브라이브|소드\s*아트\s*온라인|유루캠|미소녀|넨도로이드|버추얼\s*싱어/i,
   "figure|마블/DC": /마블|어벤져스|아이언맨|스파이더|캡틴\s*아메리카|토르|로키|닥터\s*스트레인지|블랙\s*위도우|호크아이|핫토이|핫토이즈|울버린|데드풀|타노스|디씨|DC\s*코믹스|\bDC\b|배트맨|슈퍼맨|원더우먼|조커|할리\s*퀸|아쿠아맨|플래시|저스티스/i,
   "figure|스타워즈": /스타워즈|star\s*wars|다스\s*베이더|만달로리안|스톰트루퍼|클론\s*트루퍼|제다이|요다|카일로\s*렌|보바\s*펫|한\s*솔로|블랙\s*시리즈/i,
-  "figure|건담": /건담|건프라|프라모델|gunpla|gundam|메탈\s*로봇혼|하이\s*그레이드|마스터\s*그레이드|퍼펙트\s*그레이드|리얼\s*그레이드/i,
+  "figure|건담": /건담|건프라|프라모델|gunpla|gundam|메탈\s*로봇혼|하이\s*그레이드|마스터\s*그레이드|퍼펙트\s*그레이드|리얼\s*그레이드|(?:^|[^a-z])(?:rg|mg|hg|pg|eg|mgsd)(?![a-z])/i,
   "figure|아크릴 진열장": /장식장|진열장|아크릴\s*(?:케이스|장식장|쇼케이스)|쇼케이스|계단형|보관함|유리장|피규어\s*장|디스플레이\s*박스/i,
   "figure|조이드": /조이드|zoids|코토부키야|타카라토미|\bHMM\b/i,
-  "figure|자동차": /토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824]|1\s*[:/]\s*64|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠|BMW|테슬라/i,
+  "figure|자동차": /토미카|미니카|다이캐스트|모형차|자동차\s*피규어|1\s*[:/]\s*1[824](?![0-9])|1\s*[:/]\s*64(?![0-9])|diecast|부라고|마이스토|오토아트|아이오닉|포르쉐|람보르기니|페라리|벤츠|BMW|테슬라/i,
   "figure|장식장·케이스": /장식장|진열장|아크릴|쇼케이스|보관함|유리장|피규어\s*장/i,
   "card|포켓몬": /포켓몬|pokemon|피카추|리자몽|뮤츠|이브이|꼬부기|파이리|테라스탈|잠만보/i,
   "card|유희왕": /유희왕|yu-?gi-?oh|블랙\s*매지션|푸른\s*눈의\s*백룡|엑조디아|스타터\s*덱/i,
@@ -7116,20 +7116,104 @@ const SUB_MATCH = {
   "tv|사운드바": /사운드바|soundbar/i,
   "book|전권·세트": /전권|완결|전집|세트|박스|만화/i,
   "book|단행본": /만화|단행본|코믹스|코믹/i,
-  "pc|그래픽카드": /그래픽카드|지포스|rtx|라데온/i,
-  "pc|CPU": /\bcpu\b|라이젠|ryzen|인텔|코어\s*i/i,
-  "pc|메인보드": /메인보드|보드/i,
-  "pc|램": /램|ddr/i,
+  // 2026-12-12 2차 QA: 부품 이름이 제목에 실제로 있어야 그 부품 칩에 넣습니다.
+  // ('보드'가 '키보드'에, '쿨러'가 '쿨러마스터 파워'에 걸려 다른 부품이 새던 오탐 차단)
+  "pc|그래픽카드": /그래픽\s*카드|지포스|geforce|라데온|radeon|\brtx\s*\d{3,4}|\bgtx\s*\d{3,4}|\brx\s*\d{4}/i,
+  "pc|CPU": /(?:^|[^가-힣])cpu(?![가-힣])|라이젠|ryzen|인텔\s*코어|코어\s*i[3579]|\bi[3579][-\s]?\d{4,5}|스레드리퍼|제온|울트라\s*[579]\s*\d{3}/i,
+  "pc|메인보드": /메인보드|마더보드|mainboard|(?:^|[^가-힣A-Z])(?:B650|B760|B860|X670|X870|Z790|Z890|A620|H610|H770|A520|B550)(?:[^0-9]|$)/i,
+  "pc|램": /(?:^|[^가-힣])램(?:[^가-힣]|$)|ddr[45]|데스크탑\s*메모리|노트북\s*메모리|메모리\s*모듈/i,
   "pc|SSD": /ssd|nvme/i,
-  "pc|파워": /파워|psu/i,
-  "pc|쿨러": /쿨러|수랭|aio/i,
-  "pc|케이스": /케이스/i,
+  "pc|파워": /파워\s*(?:서플라이|서플렛)?|power\s*supply|\bpsu\b|정격\s*\d{3,4}\s*w|80\s*plus/i,
+  "pc|쿨러": /쿨러|cooler|수랭|aio|히트싱크|공랭|쿨링\s*팬|케이스\s*팬/i,
+  "pc|케이스": /(?:^|[^가-힣])케이스(?![가-힣])|미니\s*타워|미들\s*타워|빅\s*타워|강화유리|어항\s*케이스|컴퓨터\s*케이스|\b(?:atx|itx|matx)\b/i,
   "pc|모니터": /모니터|울트라기어|ultragear|odyssey|오디세이|크로스오버|crossover|벤큐|benq|알파스캔|와이드뷰|빅빔|매직스테이지|\b(ips|va|tn|oled)\b[^]{0,40}\b(qhd|fhd|uhd|4k|\d{2,3}\s*hz)\b/i,
-  "pc|키보드": /키보드/i,
+  "pc|키보드": /키보드|키캡|스위치|pcb|보강판|하우징|스테빌|윤활|plate|keycap|switch|키트/i,
   "pc|마우스": /마우스/i,
   "pc|헤드셋": /헤드셋|헤드폰/i,
-  "pc|노트북": /노트북|그램/i
+  "pc|노트북": /노트북|laptop|그램|gram/i
 };
+
+// ── 2026-12-12 2차 QA: 하위 칩 오염 차단 (카테고리 필터가 다른 상품을 보여 주던 문제) ──
+// 원인: 전문몰 검색이 검색어를 무시하고 자기 카탈로그 전체를 돌려주면, 클라이언트가 그 결과를
+//       '방금 누른 하위 분류'로 믿고 붙였습니다(그래픽카드 칩에 키보드 스위치·PCB).
+// 해결: 하위 분류마다 '제목에 그 부품/작품의 근거가 있는지'를 확인하고, 없으면 버립니다.
+//       ok = 제목에 있어야 하는 근거, no = 같은 낱말이 들어 있어도 다른 물건인 경우(부속품·의류 등).
+const KD_PART_ACC_RE = /지지대|보조\s*쿨러|방열\s*패드|써멀|서멀|구리스|브라켓|소켓\s*가이드|연장\s*케이블|케이블|컨버터|아답터|어댑터|워터블록|수직\s*장착|장착\s*킷|교체\s*키트|클리너|청소|마우스\s*피트|마우스\s*스케이트|그립\s*테이프|이어패드|이어\s*쿠션/i;
+const KD_APPAREL_RE = /롱\s*슬리브|숏\s*슬리브|반\s*소매|긴\s*소매|반팔|긴팔|티셔츠|맨투맨|후드|재킷|자켓|(?:^|[^가-힣])코트|팬츠|바지|유니폼|저지|모자|볼캡|양말|가방|에코백|파우치|지갑|버튼\s*핀|뱃지|배지|스티커|포스터|머그|우산|슬리퍼|의류|수영복/i;
+const KD_NON_LEGO_RE = /KEEPPLEY|키플리|키플레이|나노\s*블[록럭]|LOZ|옥스포드|옥스퍼드|메가\s*블[록럭]|메가블럭|호환\s*블록|호환\s*레고|중국\s*블록|GS25/i;
+const SUB_EVIDENCE = {
+  "pc|그래픽카드": { no: KD_PART_ACC_RE },
+  "pc|CPU": { no: new RegExp(KD_PART_ACC_RE.source + "|쿨러|팬|쿨링|방열|메인보드|보드|조립\\s*pc|본체|노트북|워터|뚜따|홀더|holder|ihs|드라마|협찬|소품", "i") },
+  "pc|메인보드": { no: /키보드|노트북|그래픽\s*카드|브라켓|쿨러|케이스/i },
+  "pc|램": { no: /그래픽|ssd|sd\s*카드|마이크로|usb|외장|카메라|메인보드/i },
+  "pc|SSD": { no: /외장|케이스|방열|브라켓|\b독\b|허브|sd\s*카드|usb\s*메모리|메모리\s*카드/i },
+  "pc|파워": { no: /케이블|커넥터|어댑터|아답터|분배|쿨러만/i },
+  "pc|쿨러": { no: /파워서플라이|파워\s*서플라이|\bpsu\b|정격|80\s*plus|보조\s*쿨러|방열\s*패드|가이드|브라켓/i },
+  // PC 케이스는 '강화유리/타워/ATX' 같은 케이스 신호가 있어야 합니다(피규어 진열장·태블릿 케이스 차단).
+  "pc|케이스": { ok: /강화\s*유리|미니\s*타워|미들\s*타워|빅\s*타워|어항|컴퓨터\s*케이스|\bpc\s*케이스|시스템\s*케이스|\b(?:atx|itx|matx)\b/i, no: /진열|보관|아크릴|디스플레이|피규어|폰\s*케이스|휴대폰|아이폰|에어팟|이어폰|파우치|하드\s*케이스|3p|수납|필름|스킨|키보드|태블릿|갤럭시|플립|티슈/i },
+  "pc|마우스": { no: KD_PART_ACC_RE },
+  "pc|헤드셋": { no: /거치대|스탠드|이어패드|쿠션|케이스|헤드셋\s*걸이/i },
+  "pc|모니터": { no: /모니터\s*암|모니터\s*거치|거치대|받침|스탠드|노트북|이어폰|이어버드|모니터링|스피커|헤드셋/i },
+  "pc|노트북": { no: /거치대|거치|받침|모니터암|마우스|키보드|가방|파우치|잠금|자물쇠|멀티부스트|하드베이|어댑터|충전기|배터리|메모리|\bssd\b|\b램\b/i },
+  // 데스크테리어: '스탠드'가 모니터암·스탠딩 데스크에 걸려 조명 칩이 오염되던 문제
+  "decor|모니터암·거치대": { ok: /모니터\s*암|모니터\s*거치|모니터\s*스탠드|듀얼\s*모니터|거치대|모니터\s*받침|마운트/i, no: /모션\s*데스크|스탠딩\s*데스크|책상/i },
+  "decor|데스크 조명": { ok: /조명|스탠드|램프|무드등|led|라이트/i, no: /모니터\s*암|모니터\s*거치|거치대|모니터\s*스탠드|모션\s*데스크|스탠딩|책상|데스커|데스크\s*매트|장패드|도어|서랍/i },
+  "decor|데스크매트·정리": { ok: /매트|장패드|데스크\s*패드|정리|수납|케이블|트레이|받침/i, no: /모션\s*데스크|스탠딩|책상|데스커|책장|서랍|의자|모니터\s*암/i },
+  "decor|스피커·오디오": { ok: /스피커|사운드바|오디오|앰프|헤드폰|이어폰|dac/i, no: /모션\s*데스크|스탠딩|책상|데스커|모니터\s*암|거치대/i },
+  // 카드: '슬리브'가 '롱슬리브(의류)'에 걸려 포켓몬센터 옷이 카드 용품으로 올라오던 문제
+  "card|슬리브·용품": { ok: /(?:^|[^가-힣])슬리브|포카\s*슬리브|카드\s*슬리브|하드\s*슬리브|소프트\s*슬리브|탑\s*로더|탑로더|드래곤\s*쉴드|덱\s*케이스|덱케이스|카드\s*바인더|포카\s*바인더|콜렉트\s*북|콜렉트북|포토카드\s*앨범|에모카|플레이\s*매트|카드\s*케이스/i, no: KD_APPAREL_RE },
+  "card|스포츠카드": { no: /보드게임|모노폴리|monopoly|퍼즐|보드\s*게임/i },
+  // 레고: 게임·LED 키트·아크릴 케이스·비레고 블록은 세트가 아닙니다
+  "lego|반지의 제왕": { no: /\bPS[345V]\b|PSVITA|플레이스테이션|닌텐도|게임|소프트|led|조명|아크릴|케이스|진열|장식장|보관함|디스플레이/i },
+  "lego|아이디어스": { no: /게임|\bPS[345V]\b|PSVITA|led|조명|아크릴|케이스|진열|장식장/i },
+  "lego|포켓몬": { no: /인형|봉제|쿠션|키링|가챠|피규어\s*$|굿즈/i },
+  // 도료·공구·데칼 같은 프라모델 작업용품은 피규어가 아닙니다.
+  "figure|건담": { no: /도료|물감|붓|에어브러시|트레이|접시|니퍼|퍼티|서페잍서|프라이머|데칼|마스킹|핑셋|핀셋|공구|작업\s*매트/i },
+};
+function subTitleEvidence(cat, sub, sub3, title) {
+  if (!cat || !sub || sub === "전체") return null;
+  const t = String(title || "");
+  if (!t) return false;
+  // 레고 탭의 어떤 하위 칩이든 '레고가 아닌 블록·게임·굿즈'는 세트가 아닙니다.
+  if (cat === "lego") {
+    if (KD_NON_LEGO_RE.test(t)) return false;
+    if (typeof isLegoTitle === "function" && !isLegoTitle(t)) return false;
+  }
+  if (cat === "figure") {
+    // 조이드(HMM)를 '프라모델'이라는 낱말 때문에 건담으로 받지 않습니다.
+    if (sub === "건담" && /조이드|zoids|ゾイド|코토부키야\s*HMM/i.test(t)) return false;
+  }
+  const ev = SUB_EVIDENCE[cat + "|" + sub];
+  if (!ev) {
+    // 기존 오탐 제외 목록(SUB_EXCLUDE)도 하위 칩 판정에 같이 씁니다.
+    try {
+      const ex = SUB_EXCLUDE[cat + "|" + sub];
+      if (ex && ex.test(t)) return false;
+    } catch (eEx) {}
+    return null;
+  }
+  if (ev.ok && !ev.ok.test(t)) return false;
+  if (ev.no && ev.no.test(t)) return false;
+  return true;
+}
+
+// 자모(ㅁㄴㅇㄹ)·기호만으로 된 테스트용 상품명은 화면·검색에서 뺍니다(2026-12-12 2차 QA).
+// 완성형 한글(가-힣)이 하나도 없이 자모만 있으면 뜻이 없는 타자라 테스트 상품·오타로 봅니다.
+function kdHasJamoOnlyText(s) {
+  return /[ㄱ-ㅎㅏ-ㅣ]/.test(s) && !/[가-힣]/.test(s);
+}
+function isTestNoiseTitle(title) {
+  const s = String(title || "").replace(/\s+/g, " ").trim();
+  if (!s) return true;
+  if (kdHasJamoOnlyText(s)) return true;
+  if (/^(?:test|테스트)\s*(?:상품|product|item)?\s*\d*$/i.test(s)) return true;
+  return false;
+}
+function isMashQuery(q) {
+  const s = String(q || "").replace(/\s+/g, "").trim();
+  if (!s) return true;
+  return kdHasJamoOnlyText(s);
+}
 const GAME_MATCH3 = {
   "스위치 2": /스위치\s*2|switch\s*2|스위치2/i,
   "OLED·라이트": /oled|라이트|light|lite/i
@@ -7194,6 +7278,9 @@ function matchesSub(it, cat, sub, sub3) {
   }
   // ── 전수 오탐 감사(2026-12-08): 낱말 일부만 겹친 잠화·가전·게임 소프트를 각 탭에서 걸러 냅니다.
   const tt = String(it.title || "");
+  // 2026-12-12 2차 QA: 하위 칩마다 '제목에 그 부품/작품의 근거'를 요구합니다.
+  // (몰 카탈로그가 검색어를 무시해도 다른 부품이 섞이지 않게 — 그래픽카드 칩의 키보드 스위치 등)
+  if (subTitleEvidence(cat, sub, sub3, tt) === false) return false;
   if (cat === "card" && (sub === "탑로더" || sub === "콜렉트북" || sub === "슬리브" || sub === "슬리브·용품")) {
     if (!CARD_ACC_OK_RE.test(tt)) return false;
     if (/자급제|갤럭시|아이폰|휴대폰|스마트폰|노트북|태블릿|모니터|이어폰|스마트워치/i.test(tt)) return false;
@@ -7267,10 +7354,13 @@ function matchesSub(it, cat, sub, sub3) {
     if (SPORT_CARD_NOISE_RE.test(st)) return false;
   }
   if (cat === "figure") return matchFigureSub(it.title, sub, sub3, it.sub);
-  if (it.sub === sub) return true;
   const re = SUB_MATCH[cat + "|" + sub];
   const title = String(it.title || "");
+  // 2026-12-12 2차 QA: 제목에 근거(SUB_MATCH)가 있는 하위 칩은 제목으로만 판정합니다.
+  // 예전에는 분류기가 붙인 하위 분류가 같으면 무조건 통과시켜('it.sub === sub'),
+  // 검색어를 무시하는 몰 카탈로그가 그 칩의 상품으로 둔갑했습니다.
   if (re) return re.test(title);
+  if (it.sub === sub) return true;
   const token = String(sub).split("/")[0].trim();
   return token ? title.includes(token) : false;
 }
@@ -7325,6 +7415,8 @@ function matchFigureSub(title, sub, sub3, itemSub) {
     const re3 = FIGURE_MATCH3[sub3];
     if (re3) return re3.test(t);
   }
+  // 2026-12-12 2차 QA: 조이드(HMM)는 '프라모델'이 들어가도 건담이 아닙니다.
+  if (sub === "건담" && /조이드|zoids|ゾイド|코토부키야\s*HMM/i.test(t)) return false;
   if (sub === "애니" || sub === "미소녀") {
     const base = SUB_MATCH["figure|" + sub];
     if (!base || !base.test(t)) return false;
@@ -7333,11 +7425,15 @@ function matchFigureSub(title, sub, sub3, itemSub) {
     }
     return !/진격의\s*거인|귀멸|주술회전|원피스|체인소|나루토|드래곤볼|블리치|나의\s*히어로|하이큐|스파이\s*패밀리|에반게리온|프리렌|단다단|헌터/.test(t);
   }
-  if (itemSub === sub) return true;
+  if (sub === "자동차" || sub === "조이드" || sub === "건담" || sub === "애니" || sub === "미소녀" || sub === "마블/DC" || sub === "스타워즈" || sub === "장식장·케이스" || sub === "아크릴 진열장") {
+    // 제목 근거를 먼저 봅니다 — 예전에는 분류기가 붙인 하위 분류(itemSub)가 같으면
+    // 무조건 통과해서 건담이 '자동차' 칩에 올라왔습니다(2026-12-12 2차 QA).
+  } else if (itemSub === sub) return true;
   // 여성 모드 전용 하위 칩(치이카와·산리오·젤리캣·팝마트 등)은 SUB_MATCH에 없어,
   // 예전에는 여기서 전부 false가 되어 당근·중고나라 매물이 0건으로 사라졌습니다.
   const re = SUB_MATCH["figure|" + sub] || FEM_PF_SUB_MATCH[sub];
-  return re ? re.test(t) : false;
+  if (re) return re.test(t);
+  return itemSub === sub;
 }
 
 // 상단 구간에서 한 브랜드/카테고리만 몰리지 않도록 라운드로빈으로 섞습니다.
@@ -9228,24 +9324,46 @@ function renderTop3() {
   if (!rail) return;
   const note = document.getElementById("todayDropsNote");
   const hint = document.getElementById("todayDropsHint");
+  // 2026-12-12 2차 QA: 하위 칩을 고르면 핫딜 줄도 그 분류에 맞는 상품만 보여 주고,
+  // 맞는 상품이 없으면 줄을 통째로 숨깁니다(마인크래프트를 골랐는데 테크닉·스타워즈가 뜨던 문제).
+  const subOn = !!(activeSub && activeSub !== "전체");
+  const railInView = (d) => {
+    if (!d) return false;
+    if (!subOn || activeCat === "hot" || activeCat === "all" || activeCat === "fav") return true;
+    if (activeCat === "figure" && d.cat === "doll") return matchFigureSub(String(d.title || ""), activeSub, activeSub3, d.sub);
+    if (d.cat && d.cat !== activeCat) return false;
+    try { return matchesSub({ title: d.title, cat: d.cat, catLabel: d.catLabel, sub: d.sub }, activeCat, activeSub, activeSub3); } catch (eR) { return false; }
+  };
+  const showRail = (on) => {
+    const sec = rail.closest ? rail.closest(".top3-sec") : null;
+    if (sec) sec.style.display = on ? "" : "none";
+  };
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
   // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
   if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
-    rail.innerHTML = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d)).slice(0, TODAY_DROPS_LIMIT).map(ncDropCardHtml).join("");
-    if (hint) hint.textContent = "TOP " + TODAY_DROPS_LIMIT + " ›";
+    const drops = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d) && !isTestNoiseTitle(d.title)).filter(railInView).slice(0, TODAY_DROPS_LIMIT);
+    if (!drops.length) { rail.innerHTML = ""; showRail(false); if (note) note.hidden = true; return; }
+    showRail(true);
+    rail.innerHTML = drops.map(ncDropCardHtml).join("");
+    if (hint) hint.textContent = "TOP " + drops.length + " ›";
     if (note) note.hidden = false;
     return;
   }
   if (note) note.hidden = true;
   // 여성 모드에서는 네이버 쇼핑 커넥트 제휴 5종을 그대로 1~5순위로 보여 줍니다.
   if (FEMALE_MODE && FEM_HOT_AFFILIATE.length) {
-    rail.innerHTML = FEM_HOT_AFFILIATE.map(ncDropCardHtml).join("");
+    const femDrops = FEM_HOT_AFFILIATE.filter(railInView);
+    if (!femDrops.length) { rail.innerHTML = ""; showRail(false); return; }
+    showRail(true);
+    rail.innerHTML = femDrops.map(ncDropCardHtml).join("");
     // 카드 수가 6장이면 제목 옆 표기도 TOP 6으로 맞춥니다(2026-12-09 치이카와 추가).
-    if (hint) hint.textContent = "TOP " + FEM_HOT_AFFILIATE.length + " ›";
+    if (hint) hint.textContent = "TOP " + femDrops.length + " ›";
     return;
   }
-  const hotBase = allItems().filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")));
-  const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null);
+  const hotBase = allItems().filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")) && !isTestNoiseTitle(it.title));
+  const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null).filter(railInView);
+  if (!top.length) { rail.innerHTML = ""; showRail(false); return; }
+  showRail(true);
   rail.innerHTML = top.map((it, idx) => {
     const pct = discountInfo(it).pct;
     const buy = dropBuyTarget(it);
@@ -11582,9 +11700,14 @@ function makePriceBandBox(it, deal) {
   }
   if (!median || !now) return "";
   const diff = Math.round((1 - now / median) * 100);
+  // 2026-12-12 2차 QA: 현재가가 중앙값과 60% 넘게 벌어지면 가격 자체가 틀렸을 수 있어
+  // '-90%' 같은 숫자를 보여 주지 않습니다.
+  const diffHtml = Math.abs(diff) > 60
+    ? `<em>기준가 확인 중</em>`
+    : diff > 0 ? `<em>지금 -${diff}%</em>` : diff < 0 ? `<em>지금 +${Math.abs(diff)}%</em>` : `<em>중앙값과 같음</em>`;
   return `<div class="price-band">
     <div class="price-band-head"><span>${head}</span><span>${count ? `${count}곳` : ""}</span></div>
-    <div class="price-band-main"><strong>${fmt(median)}</strong><span>중앙값</span>${diff > 0 ? `<em>지금 -${diff}%</em>` : diff < 0 ? `<em>지금 +${Math.abs(diff)}%</em>` : `<em>중앙값과 같음</em>`}</div>
+    <div class="price-band-main"><strong>${fmt(median)}</strong><span>중앙값</span>${diffHtml}</div>
     ${low && high && high > low ? `<div class="price-band-range">실제 가격대 ${fmt(low)} ~ ${fmt(high)}</div>` : ""}
     ${excluded > 0 ? `<div class="price-band-note">단종·웃돈 매물 ${excluded}곳은 기준가 계산에서 제외했습니다.</div>` : ""}
   </div>`;
@@ -13026,6 +13149,76 @@ function syncItemNow(it) {
   return it;
 }
 
+// ── 2026-12-12 2차 QA: 목록 중복 제거 · 가격 이상치 보정 ──────────────────
+// 판매처 제목 잡티 정리(서버 api/search.js 의 cleanProductTitle 과 같은 규칙)
+function kdCutDanglingBracket(t) {
+  const stack = [];
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (c === "[" || c === "(") stack.push(i);
+    else if (c === "]" || c === ")") { if (stack.length) stack.pop(); }
+  }
+  return stack.length ? t.slice(0, stack[0]).trim() : t;
+}
+function kdCleanTitle(t) {
+  let s = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+  if (!s) return s;
+  s = s.replace(/^\d{6,}\s+/, "");
+  s = kdCutDanglingBracket(s);
+  if (/조이드|zoids|코토부키야/i.test(s)) s = s.replace(/\s*Ver\.?\s*건담\s*$/i, "").trim();
+  if (/F1\s*W14/i.test(s)) s = s.replace(/42143/g, "42171");
+  else if (/데이토나|daytona/i.test(s)) s = s.replace(/42171/g, "42143");
+  s = s.replace(/[\s,\-_:/·]+$/, "").trim();
+  return s || String(t || "").trim();
+}
+// 같은 상품이 여러 몰·여러 검색어에서 중복으로 들어와도 목록에는 한 장만 남깁니다.
+function kdTitleKey(t) {
+  return String(t || "").toLowerCase()
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(/\([^)]*\)/g, "")
+    .replace(/[^0-9a-z가-힣]/g, "")
+    .slice(0, 56);
+}
+function kdDedupeList(list) {
+  const out = [];
+  const at = new Map();
+  for (const it of Array.isArray(list) ? list : []) {
+    if (!it) continue;
+    const k = kdTitleKey(it.title);
+    if (!k) { out.push(it); continue; }
+    const pos = at.get(k);
+    if (pos === undefined) { at.set(k, out.length); out.push(it); continue; }
+    const prev = out[pos];
+    const a = Number(prev.now) || 0;
+    const b = Number(it.now) || 0;
+    const prevMall = Array.isArray(prev.malls) && prev.malls.length;
+    const thisMall = Array.isArray(it.malls) && it.malls.length;
+    if ((b > 0 && (!a || b < a)) || (b === a && thisMall && !prevMall)) out[pos] = it;
+  }
+  return out;
+}
+
+// 에누리 집계 최저가가 실제 판매처 중앙값과 너무 동떨어지면(리븐델 10316이 56,960원,
+// F1 W14가 47,090원으로 조회마다 오르내림) 확인된 판매처 기준값으로 고칩니다.
+function kdRepairPriceFromRef(it, ref) {
+  const now = Number(it.now) || 0;
+  const low = Number(ref && ref.low) || 0;
+  const med = Number(ref && ref.median) || 0;
+  const high = Number(ref && ref.high) || 0;
+  if (!low || !med) return false;
+  // 이미 실제 판매처 목록이 붙은 상품은 그 가격을 그대로 밑습니다.
+  if (Array.isArray(it.malls) && it.malls.length) return false;
+  if (!(now > 0) || now >= low * 0.6) return false;
+  it.now = low;
+  it.low = low;
+  it.high = Math.max(high || low, low);
+  it.avg = med;
+  it.orig = Math.max(low, Math.min(Number(it.orig) || 0, it.high));
+  it.history = [it.high, med, low];
+  it.priceRef = 1; // 시세 기준으로 보정됐다는 표시
+  return true;
+}
+
 // 카드 한 장의 가격·배송 문구만 다시 칠합니다(목록 전체를 다시 그리지 않음).
 function updateCardPrice(it) {
   if (!it || !it.id) return;
@@ -13240,7 +13433,9 @@ function primeRefs(items, scope, quota) {
         const ref = data.refs[sku];
         const med = Number(ref && ref.median) || 0;
         if (!med) continue;
-        REF_CACHE.set(sku, { median: med, count: Number(ref.count) || 0 });
+        REF_CACHE.set(sku, { median: med, low: Number(ref.low) || 0, high: Number(ref.high) || 0, count: Number(ref.count) || 0 });
+        // 2026-12-12 2차 QA: 집계 최저가가 실제 판매처 가격과 너무 동떨어지면 바로 고칩니다.
+        if (kdRepairPriceFromRef(it, ref)) changed = true;
         if (it.refMedian === med) continue;
         it.refMedian = med;
         it.refCount = Number(ref.count) || 0;
@@ -13408,6 +13603,8 @@ function render() {
   }
   filtered = pool.filter(it => {
     if (!it || !it.id) return false;
+    // 2026-12-12 2차 QA: 'ㅁㄴㅇㄹ' 같은 테스트 시드 상품은 어느 화면에도 띄우지 않습니다.
+    if (isTestNoiseTitle(it.title)) return false;
     // 사진이 없거나 몰이 준 'No image' 빈 그림인 상품은 목록에 띄우지 않습니다(2026-12-08 사용자 지시).
     // 단, 직접 검색한 결과는 그 상품이 맞으므로 사진이 없어도 카드(아이콘 타일)로 보여 줍니다.
     if (!isFavView && !q && !hasRealImage(it)) return false;
@@ -13437,7 +13634,8 @@ function render() {
     const matchSub = searchAll || !SUBCATS[activeCat] || activeSub === "전체" || matchesSub(it, activeCat, activeSub, activeSub3);
     const hay = `${it.title || ""} ${it.id} ${it.catLabel || ""} ${it.code || ""}`;
     // 'RTX 5090' / 'RTX5090' 은 물론 '레고 75453'처럼 떨어 진 낱말도 모두 포함되면 매칭합니다.
-    const matchQ = isFavView || !q || kdHayHit(hay, q, qc);
+    // 2026-12-12 2차 QA: 자모만 찍은 검색어(ㅁㄴㅇㄹ)는 뜻이 없으므로 결과를 만들지 않습니다.
+    const matchQ = isFavView || !q || (isMashQuery(q) ? false : kdHayHit(hay, q, qc));
     const matchMin = isFavView || !activeMinBudget || now >= activeMinBudget;
     const matchMax = isFavView || !activeMaxBudget || now <= activeMaxBudget;
     return matchCat && matchSub && matchQ && matchMin && matchMax;
@@ -13449,6 +13647,7 @@ function render() {
   if (activeCat !== "fav") {
     const qRaw = (document.getElementById("q").value || "").trim().toLowerCase();
     const liveList = LIVE_ITEMS.filter(it => {
+      if (isTestNoiseTitle(it.title)) return false;
       if (isJunkAccessory(it, { free: !!qRaw })) return false;
       // 사진 없는 실시간 상품은 피드에서 감추되, 직접 검색한 상품은 보여 줍니다(2026-12-08).
       if (!hasRealImage(it) && !qRaw) return false;
@@ -13523,6 +13722,9 @@ function render() {
       .sort((a, b) => (b.rel - a.rel) || (a.len - b.len) || (a.i - b.i))
       .map((x) => x.it);
   }
+  // 2026-12-12 2차 QA: 같은 상품이 여러 몰·여러 검색어에서 중복으로 들어와도 한 장만 남깁니다.
+  // (백악왕 21054 ×2, 모나리자 31213 ×2, 나루토 세트 ×5 …)
+  combined = kdDedupeList(combined);
   // 카드에 실제로 찍히는 가격(몰 배송비 포함 총액)으로 먼저 맞춰 둔 뒤에 정렬합니다.
   // 카드를 그리는 순간에 가격을 바꾸면 낮은가격·높은가격 순서와 화면 숫자가 어깋나기 때문입니다.
   for (const it of combined) { try { syncItemNow(it); } catch (eSN) {} }
@@ -17027,6 +17229,9 @@ function searchQueryHit(it, qRaw, qNorm, activeQ) {
 function normalizeLiveItem(x, hint, ctx) {
   if (!x || !x.id || !x.title) return false;
   if (!Number(x.now) || Number(x.now) <= 0) return false;
+  // 2026-12-12 2차 QA: 판매처 제목 잡티(앞자리 긴 숫자·끊긴 괄호·잘못된 세트번호)를 정리합니다.
+  try { x.title = kdCleanTitle(x.title); } catch (eCT) {}
+  if (isTestNoiseTitle(x.title)) return false;
   // 몰의 'No image' 빈 그림(noimg.gif 등)은 사진이 아니므로 버리고 카테고리 아이콘 타일로 보여 줍니다.
   if (x.thumbUrl && isNoImageUrl(x.thumbUrl)) { x.thumbUrl = ""; x._noimg = true; }
   if (x.img && isNoImageUrl(x.img)) x.img = "";
@@ -17124,7 +17329,12 @@ function normalizeLiveItem(x, hint, ctx) {
   // 이미 받아 둔 판매처 중앙값이 있으면 바로 적용합니다.
   if (String(x.id || "").startsWith("live-") && REF_CACHE.size) {
     const cachedRef = REF_CACHE.get(String(x.id).slice(5));
-    if (cachedRef) { x.refMedian = cachedRef.median; x.refCount = cachedRef.count; }
+    if (cachedRef) {
+      x.refMedian = cachedRef.median;
+      x.refCount = cachedRef.count;
+      // 이미 확인해 둔 판매처 기준값이 있으면 집계 최저가 오류(리븐델 56,960원 등)를 바로 고칩니다.
+      try { kdRepairPriceFromRef(x, cachedRef); } catch (eRP) {}
+    }
   }
   // 판매처 최고가(high)만 실제 값으로 쓰고, 과장된 호가를 '정가'처럼 보여 주지 않는다.
   if (!Number(x.high) || Number(x.high) < now) x.high = Math.max(Number(x.orig) || 0, now);
@@ -17136,6 +17346,9 @@ function normalizeLiveItem(x, hint, ctx) {
   if (Number(x.orig) > now * 2.0) x.orig = now;
   if (Number(x.avg) > now * 1.35 || Number(x.avg) < now) x.avg = Math.round((Number(x.low) + Number(x.high)) / 2);
   if (!Array.isArray(x.history) || x.history.length < 3) x.history = [Number(x.high), Number(x.avg), now];
+  // 2026-12-12 2차 QA: 최저가의 2배를 넘는 '어제 가격'은 다른 상품·호가라 표시하지 않습니다
+  // ('어제보다 671,050원 내렸어요' 같은 비현실적인 문구 차단)
+  x.history = x.history.map(v => { const n = Number(v) || 0; return (n > now * 2 || n <= 0) ? now : n; });
   // 카드 태그 줄이 길어지지 않게 브랜드명과 판매처 수만 남긴다.
   if (x.catLabel) x.catLabel = String(x.catLabel).split(" · ")[0];
   else x.catLabel = "실시간 최저가";
