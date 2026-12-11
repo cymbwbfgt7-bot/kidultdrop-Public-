@@ -9333,7 +9333,10 @@ function kdMergeAffiliateDrops(arr, cat, sub, sub3) {
     for (var j = 0; j < drops.length; j++) {
       var it = drops[j];
       if (have[it.id]) continue;
-      if (cat !== "hot" && cat !== "all" && String(it.cat) !== String(cat)) continue;
+      // 2026-12-12: 여성 모드의 '피규어/인형' 탭은 cat=figure 이고, 인형 상품은 cat=doll 로 들어옵니다(칩은 하나로 합쳐짐).
+      var catOk = String(it.cat) === String(cat);
+      if (!catOk && FEMALE_MODE && String(cat) === "figure" && String(it.cat) === "doll") catOk = true;
+      if (cat !== "hot" && cat !== "all" && !catOk) continue;
       if (!hasRealImage(it)) continue;
       // 2026-12-12 3차 QA(버그 1): 예산 필터를 켠 상태에서는 제휴 상품도 같은 예산 기준을 지킵니다.
       // (필터·정렬이 끝난 뒤 병합돼 5만↓ 화면에 49만원 SSD·15만원 마우스가 남던 문제)
@@ -26635,7 +26638,11 @@ window.openLegalModal = function(kind) {
         : (typeof NAVER_CONNECT_DROPS !== "undefined" ? NAVER_CONNECT_DROPS : []);
       for (var ai = 0; ai < affList.length; ai++) {
         var ad = affList[ai];
-        if (!ad || String(ad.cat || "") !== String(activeCat || "")) continue;
+        // 2026-12-12: 여성 모드 '피규어/인형' 탭에는 인형(cat=doll) 제휴 상품도 넣습니다.
+        if (!ad) continue;
+        var adCatOk = String(ad.cat || "") === String(activeCat || "");
+        if (!adCatOk && FEMALE_MODE && String(activeCat) === "figure" && String(ad.cat) === "doll") adCatOk = true;
+        if (!adCatOk) continue;
         if (pool.some(function (x) { return x && x.id === ad.id; })) continue;
         pool = pool.concat([{
           id: ad.id, cat: ad.cat, title: ad.title, now: ad.now, orig: ad.orig || ad.now,
