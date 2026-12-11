@@ -14437,6 +14437,8 @@ window.kdSetFemaleMode = function (on, opts) {
   if (window.__kdCalMode) {
     try { kdCalRenderCats(); kdCalRender(); } catch (eCalMode) {}
   }
+  // 키덜트존을 열어 둔 채 모드를 바꾸면(상단 토글·갤러리 안 토글 모두) 그 자리에서 바로 다시 정렬합니다.
+  try { if (typeof window.kdGalModeChange === "function") window.kdGalModeChange(); } catch (eGalMode) {}
   // 모드를 바꾸면 그 모드의 중고 기본 목록을 백그라운드로 미리 받아 둡니다.
   if (!usedMode) { try { window.__kdUsedPrefetchAt = 0; kdMaybePrefetchUsed(350); } catch (ePF) {} }
   // 모드에 따라 숨겨지는 카테고리(여성=TV, 기본=가챠·인형)에 머물러 있지 않게 홈으로 돌립니다.
@@ -17381,6 +17383,8 @@ render();
 if (location.hash === "#used") { setTimeout(() => goUsedTab(), 0); }
 else if (location.hash === "#fav") { setTimeout(() => goFavTab("fav"), 0); }
 else if (location.hash === "#cart") { setTimeout(() => goFavTab("cart"), 0); }
+// #gallery·#gal — 키덜트존 바로 열기(공유·검수용). 갤러리 스크립트가 붙은 뒤에 열립니다.
+else if (location.hash === "#gallery" || location.hash === "#gal") { setTimeout(function () { if (window.kdGalOpen) window.kdGalOpen(); }, 120); }
 renderAlertUI();
 // 최저가 SEO 페이지에서 넘어올 때(?q=...&sort=low&sku=123) — 결과가 도착하는 대로 그 상품 상세를 엽니다.
 // 목록은 낮은가격순으로 이미 정렬돼 있어, 상세를 닫으면 같은 최저가가 맨 위에 남습니다.
@@ -22949,35 +22953,91 @@ window.openLegalModal = function(kind) {
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
     return h >>> 0;
   }
-  function galFeedWeight(p) {
-    var likes = Math.max(0, Number(p && p.likes) || 0);
-    return 1 + Math.log1p(likes) * 0.6;
-  }
-  // 가중 랜덤 비복원 추출 — 매번 남은 글에서 무게 비례로 하나를 뽑습니다.
-  function galWeightedShuffle(pool, seed) {
-    var rnd = galFeedRng(seed);
-    var rest = pool.slice(), out = [];
-    while (rest.length) {
-      var total = 0, i;
-      for (i = 0; i < rest.length; i++) total += galFeedWeight(rest[i]);
-      var pick = rnd() * total, acc = 0, k = rest.length - 1;
-      for (i = 0; i < rest.length; i++) {
-        acc += galFeedWeight(rest[i]);
-        if (pick <= acc) { k = i; break; }
-      }
-      out.push(rest.splice(k, 1)[0]);
+  /* ── 남·여 모드별 상위 노출 점수 (2026-12-11 사용자 지시) ────────────────
+     "랜덤이되 남자면 레고 / 건담 / 피규어가 상위에 뜨게 하는걸 점수를 높게 주고"
+     · 추천(rec) 정렬에서만 씁니다. 최신·인기·검색 결과는 사용자가 고른 기준을 그대로 지킵니다.
+     · 점수 = 모드 취향 점수 + 좋아요 보너스(최대 40) + 새로고침마다 바뀌는 지터(0~38)
+       → 매번 순서가 조금씩 달라지지만, 모드에 맞는 글은 위쪽에 남습니다.
+     · 모드에 맞지 않는 글도 감점만 하고 목록에서 숨기지 않습니다(아래 순위로 노출). */
+  var GAL_MODE_CAT = {
+    // 남성 모드: 레고·건담(프라모델)·피규어가 최상위, 카드·게임·데스크테리어가 그 아래.
+    male:   { lego: 120, plamo: 120, figure: 95, card: 45, game: 45, decor: 35, pc: 30,
+              goods: 5, book: 0, doll: -25, gacha: -15, chiikawa: -45, sanrio: -45, sylvanian: -40 },
+    // 여성 모드: 산리오·치이카와·실바니안·인형·가챠가 최상위, 굿즈/키링이 그 아래.
+    female: { chiikawa: 135, sanrio: 130, sylvanian: 125, doll: 105, gacha: 95, goods: 55,
+              figure: 15, book: 5, decor: -5, pc: -5, game: -20, card: -25, lego: -45, plamo: -45 }
+  };
+  var GAL_MODE_WORDS = {
+    male: {
+      ip: ["레고", "건담", "건프라", "프라모델", "피규어"],
+      core: ["스타워즈", "닌자고", "가면라이더", "포켓몬카드", "스위치", "게임", "데스크테리어"],
+      sub: ["키보드", "마우스", "원피스", "주술회전", "귀멸", "드래곤볼"],
+      off: ["산리오", "치이카와", "먼작귀", "실바니안", "케어베어", "젤리캣"]
+    },
+    female: {
+      ip: ["산리오", "치이카와", "먼작귀", "실바니안", "케어베어", "젤리캣",
+           "쿠로미", "시나모롤", "마이멜로디", "포차코", "폼폼푸린", "헬로키티"],
+      core: ["가챠", "인형", "봉제", "마스코트", "미니어처"],
+      sub: ["키링", "굿즈", "다꾸", "스티커", "디즈니", "지브리", "토토로"],
+      off: ["레고", "건담", "건프라", "프라모델", "스타워즈", "닌자고", "가면라이더"]
     }
-    return out;
+  };
+  function galModeNow() {
+    try { return window.kdFemaleMode && window.kdFemaleMode() ? "female" : "male"; } catch (e) { return "male"; }
+  }
+  // 글의 문장·태그·핀 제품명을 한 줄로 — 카테고리를 안 골랐어도 제품명으로 취향을 알아봅니다.
+  function galPostHaystack(p) {
+    var out = [String((p && p.comment) || "")];
+    (Array.isArray(p && p.tags) ? p.tags : []).forEach(function (t) { if (t) out.push(String(t.title || t.text || "")); });
+    (Array.isArray(p && p.pins) ? p.pins : []).forEach(function (t) { if (t) out.push(String(t.title || t.text || "")); });
+    return out.join(" ").toLowerCase();
+  }
+  function galModeScore(p, mode) {
+    var table = GAL_MODE_CAT[mode] || GAL_MODE_CAT.male;
+    var s = 0;
+    // 카테고리는 '가장 잘 맞는 하나'만 크게 보고, 더 맞는 카테고리가 있으면 소폭만 더합니다.
+    // (여러 카테고리를 골랐다는 이유로 엉뚱한 글이 상단을 차지하지 않게 — 2026-12-11 실서버 검수)
+    try {
+      var vals = [];
+      galCats(p).forEach(function (c) { if (table[c] != null) vals.push(table[c]); });
+      vals.sort(function (a, b) { return b - a; });
+      if (vals.length) {
+        s += vals[0];
+        for (var i = 1; i < vals.length && i <= 2; i++) if (vals[i] > 0) s += 8;
+      }
+    } catch (e) {}
+    var words = GAL_MODE_WORDS[mode] || GAL_MODE_WORDS.male;
+    var hay = galPostHaystack(p);
+    var hits = function (list) { var n = 0; list.forEach(function (w) { if (hay.indexOf(w) >= 0) n++; }); return n; };
+    var ip = hits(words.ip), core = hits(words.core), sub = hits(words.sub), off = hits(words.off);
+    // 같은 계열 낱말을 여러 개 쓴 글(키워드 도배)이 상단을 독점하지 않게 첫 낱말만 크게, 둘째는 조금만 셉니다.
+    if (ip) s += 85 + (ip > 1 ? 25 : 0);
+    if (core) s += 50 + (core > 1 ? 20 : 0);
+    s += Math.min(2, sub) * 22;
+    s -= Math.min(2, off) * 45;
+    return Math.max(-160, Math.min(230, s));
+  }
+  // 추천(rec) 정렬: 모드 점수 + 좋아요 + 지터. 지터는 글 id로 뽑아 같은 화면에서는 고정.
+  function galRecOrder(pool, seed, mode) {
+    var out = pool.map(function (p) {
+      var rnd = galFeedRng((seed ^ galFeedHash(String(p.id))) >>> 0);
+      var likes = Math.max(0, Number(p && p.likes) || 0);
+      var score = galModeScore(p, mode) + Math.min(40, Math.log1p(likes) * 7) + rnd() * 38;
+      return { p: p, k: score, tie: rnd() };
+    });
+    out.sort(function (a, b) { return (b.k - a.k) || (b.tie - a.tie); });
+    return out.map(function (o) { return o.p; });
   }
   // 유저 글 풀 → 시드 글 풀 순서로 이어 붙인 목록. 같은 화면에서는 결과를 재사용합니다.
   function galOrderedFeed(list) {
     var ids = list.map(function (p) { return String(p.id); }).join(",");
-    var key = String(KDG.feedSeed || "") + "|" + KDG.cat + "|" + ids;
+    var mode = galModeNow();
+    var key = String(KDG.feedSeed || "") + "|" + KDG.cat + "|" + mode + "|" + ids;
     if (KDG.orderKey === key && Array.isArray(KDG.orderList) && KDG.orderList.length === list.length) return KDG.orderList;
     var userPosts = [], seedPosts = [];
     list.forEach(function (p) { (galIsSeedPost(p) ? seedPosts : userPosts).push(p); });
     var base = galFeedHash(KDG.feedSeed || "kdgal");
-    var ordered = galWeightedShuffle(userPosts, base).concat(galWeightedShuffle(seedPosts, base ^ 0x85ebca6b));
+    var ordered = galRecOrder(userPosts, base, mode).concat(galRecOrder(seedPosts, base ^ 0x85ebca6b, mode));
     KDG.orderKey = key;
     KDG.orderList = ordered;
     return ordered;
@@ -23683,6 +23743,13 @@ window.openLegalModal = function(kind) {
     var segHtml = sorts.map(function (s) {
       return '<button type="button" data-gsort="' + s[0] + '"' + ((KDG.sort || "rec") === s[0] ? ' class="on"' : "") + ' role="tab">' + s[1] + "</button>";
     }).join("");
+    // 키덜트존 안에서도 바로 바꿀 수 있는 남·여 모드 토글 — 위 상단 토글과 같은 상태를 씁니다.
+    var fem = galModeNow() === "female";
+    var modeHtml =
+      '<div class="s-mode" role="tablist" aria-label="키덜트 모드">' +
+      '<button type="button" data-gmode="male" role="tab" aria-selected="' + (fem ? "false" : "true") + '"' + (fem ? "" : ' class="on"') + '>남성</button>' +
+      '<button type="button" data-gmode="female" role="tab" aria-selected="' + (fem ? "true" : "false") + '"' + (fem ? ' class="on"' : "") + '>여성</button>' +
+      "</div>";
     body.innerHTML =
       '<div class="kdgal-srch">' +
       '<button class="kdgal-myav" type="button" id="kdGalMyAv" aria-label="프로필 사진 바꾸기">' + profHtml(36) + "</button>" +
@@ -23692,6 +23759,7 @@ window.openLegalModal = function(kind) {
       "</div></div>" +
       '<div class="kdgal-chips" id="kdGalChips">' + chipHtml + "</div>" +
       '<div class="kdgal-sort">' +
+      modeHtml +
       '<span class="s-n"><b id="kdGalCount">' + list.length + "</b>개의 장식장</span>" +
       '<div class="s-seg" role="tablist" aria-label="정렬">' + segHtml + "</div>" +
       '<button class="s-rf" type="button" id="kdGalRefresh" aria-label="새로고침">' + KG_REFRESH_SVG + "</button>" +
@@ -24811,6 +24879,23 @@ window.openLegalModal = function(kind) {
   }
   window.kdGalOpen = openGallery;
   window.kdGalClose = closeGallery;
+  // 모드가 바뀌면(어디서 바꾸든) 피드를 새 모드 기준으로 다시 정렬합니다. 짧은 페이드로 바뀜을 알립니다.
+  function galAnimateResort() {
+    var grid = $("kdGalGrid");
+    if (!grid) return;
+    grid.classList.remove("gal-resort");
+    void grid.offsetWidth;   // 리플로우를 한 번 거쳐야 같은 애니메이션이 다시 돕니다.
+    grid.classList.add("gal-resort");
+    setTimeout(function () { try { grid.classList.remove("gal-resort"); } catch (e) {} }, 300);
+  }
+  window.kdGalModeChange = function () {
+    var g = $("kdGal");
+    if (!g || g.hidden) return;
+    if (KDG.view !== "feed") return;   // 상세·글쓰기 화면은 그대로, 피드로 돌아올 때 새 모드로 정렬
+    KDG.orderKey = "";
+    renderFeed();
+    galAnimateResort();
+  };
   // 글쓰기 진입점을 밖에서도 부를 수 있게 열어 둡니다(우하단 FAB가 안 먹는 경우의 안전망).
   window.kdGalWrite = renderWrite;
 
@@ -24863,6 +24948,22 @@ window.openLegalModal = function(kind) {
     if (wb) { renderWrite(); return; }
     var wcat = t.closest("[data-wcat]");
     if (wcat) { toggleWriteCat(wcat.getAttribute("data-wcat")); return; }
+    // 키덜트존 안 남·여 모드 토글 — 상단 토글·테마·홈 상태와 같은 값을 씁니다.
+    var gm = t.closest("[data-gmode]");
+    if (gm) {
+      var wantFem = gm.getAttribute("data-gmode") === "female";
+      if (wantFem !== (galModeNow() === "female")) {
+        // kdSetFemaleMode가 상단 토글까지 맞추고, 아래 kdGalModeChange가 피드를 다시 정렬합니다.
+        var hasSetter = !!window.kdSetFemaleMode;
+        // 상단 토글과 똑같이 reload:true — 뒤에 깔린 홈 상품·AD까지 같은 모드로 맞춰 둡니다.
+        // (갤러리는 아래 kdGalModeChange가 그 자리에서 다시 정렬하므로 바로 바뀝니다.)
+        if (hasSetter) window.kdSetFemaleMode(wantFem, { reload: true });
+        KDG.orderKey = "";
+        if (!hasSetter) { renderFeed(); galAnimateResort(); }
+        toast(wantFem ? "여성 키덜트 모드로 바꿨어요" : "남성 키덜트 모드로 바꿨어요");
+      }
+      return;
+    }
     var chip = t.closest("[data-gcat]");
     if (chip) { KDG.cat = chip.getAttribute("data-gcat"); renderFeed(); return; }
     // 상단 미니 필터 — 내 글 / 좋아요
@@ -25847,9 +25948,23 @@ window.openLegalModal = function(kind) {
   .kdgal-chips button.on { background: var(--text, #191f28); color: var(--kd-bg, #fff); }
   :root[data-mode="female"] .kdgal-chips button.on { background: var(--accent, #d94b80); color: #fff; }
 
-  /* ── 정렬 한 줄: 추천 · 최신 · 인기 + 새로고침 ── */
+  /* ── 정렬 한 줄: [남성|여성] · N개의 장식장 · 추천 · 최신 · 인기 + 새로고침 ── */
   .kdgal-sort { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; }
+  /* 키덜트존 안 남·여 모드 토글 (2026-12-11 사용자 지시) — 상단 토글과 같은 상태 */
+  .kdgal-sort .s-mode {
+    flex: 0 0 auto; display: inline-flex; gap: 1px; padding: 2px;
+    border-radius: 999px; background: var(--surface-2, #f2f4f6);
+  }
+  .kdgal-sort .s-mode button {
+    height: 26px; padding: 0 11px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.025em; cursor: pointer;
+    transition: background .14s ease, color .14s ease;
+  }
+  .kdgal-sort .s-mode button.on { background: var(--text, #191f28); color: var(--kd-bg, #fff); }
+  :root[data-mode="female"] .kdgal-sort .s-mode button.on { background: var(--accent, #d94b80); color: #fff; }
   .kdgal-sort .s-n {
+    flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     font-size: 11px; font-weight: 600; color: var(--muted);
     letter-spacing: -.01em; font-variant-numeric: tabular-nums;
   }
@@ -25874,6 +25989,10 @@ window.openLegalModal = function(kind) {
   }
   .kdgal-sort .s-rf svg { width: 15px; height: 15px; }
   .kdgal-sort .s-rf:active svg { transform: rotate(180deg); transition: transform .3s ease; }
+  /* 모드를 바꾸면 목록이 살짝 떠오르며 다시 정렬됩니다(렉 없는 0.22초). */
+  @keyframes galResortIn { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .kdgal-grid.gal-resort { animation: galResortIn .22s cubic-bezier(.22,1,.36,1) both; }
+  @media (prefers-reduced-motion: reduce) { .kdgal-grid.gal-resort { animation: none !important; } }
 
   /* ── 2열 균일 크롭 카드 ── */
   .kdgal-grid { gap: 16px 8px; padding-bottom: 10px; }
