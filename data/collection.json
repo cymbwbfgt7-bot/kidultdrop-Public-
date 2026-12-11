@@ -1,478 +1,56 @@
 {
  "updated": "2026-12-11",
- "note": "시리즈·상품 식별자는 키덜트드롭 실시간 카탈로그(/api/search)에서 확인한 실제 상품입니다. 가격은 저장하지 않고 조회 시점의 실시간 최저가를 씁니다.",
- "series": [
-  {
-   "id": "chiikawa-mascot",
-   "name": "치이카와 마스코트",
-   "tag": "먼작귀 마스코트 6종",
-   "cat": "doll",
-   "mode": "female",
-   "q": "치이카와",
-   "slots": [
-    {
-     "key": "bee",
-     "name": "꿀벌",
-     "pid": "mn-curumaru-119",
-     "title": "치이카와 꿀벌 마스코트",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/82262491dd64f.png?w=500",
-     "cat": "doll"
-    },
-    {
-     "key": "hangover",
-     "name": "숙취",
-     "pid": "mn-curumaru-140",
-     "title": "치이카와 숙취 마스코트",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/663ce2aa08273.jpg?w=500",
-     "cat": "doll"
-    },
-    {
-     "key": "duck",
-     "name": "오리 변기",
-     "pid": "mn-curumaru-121",
-     "title": "치이카와 오리 변기 마스코트",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/14cba34037f3d.png?w=500",
-     "cat": "doll"
-    },
-    {
-     "key": "watermelon",
-     "name": "수박깨기",
-     "pid": "mn-curumaru-124",
-     "title": "치이카와 수박깨기 마스코트",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/39c6177a7e4be.png?w=500",
-     "cat": "doll"
-    },
-    {
-     "key": "water",
-     "name": "물 너무 맛있어",
-     "pid": "mn-curumaru-126",
-     "title": "치이카와 물 너무 맛있어 마스코트",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/f327b9184c324.jpg?w=500",
-     "cat": "doll"
-    },
-    {
-     "key": "magical",
-     "name": "엎드린 매지컬",
-     "pid": "mn-curumaru-136",
-     "title": "치이카와 엎드린 매지컬 마스코트",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/7667c04f17116.png?w=500",
-     "cat": "doll"
-    }
-   ]
-  },
-  {
-   "id": "sanrio-myface",
-   "name": "산리오 마이파치룬 3탄",
-   "tag": "커스텀 카드 챰 6캐릭터",
-   "cat": "doll",
-   "mode": "female",
-   "q": "산리오",
-   "slots": [
-    {
-     "key": "mymelody",
-     "name": "마이멜로디",
-     "pid": "mn-saladmarket-36044",
-     "title": "산리오 마이파치룬 시리즈 3탄 커스텀 카드 챰 / 키링 포토홀더 : 마이멜로디",
-     "thumb": "https://cafe24.poxo.com/ec01/tiggers/jy78sT5iv9X+V5IHQBaKwrAs04ILiASuGTam9DMg9XcoJmZnj2JzjNTeLLvMbO6VpfLEau/1CS+PYMTw5Eg3SQ==/_/web/product/medium/202612/4325728b8d29eaf0743367d3caddf0ef.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "kuromi",
-     "name": "쿠로미",
-     "pid": "mn-saladmarket-36048",
-     "title": "산리오 마이파치룬 시리즈 3탄 커스텀 카드 챰 / 키링 포토홀더 : 쿠로미",
-     "thumb": "https://cafe24.poxo.com/ec01/tiggers/jy78sT5iv9X+V5IHQBaKwrAs04ILiASuGTam9DMg9XcoJmZnj2JzjNTeLLvMbO6VpfLEau/1CS+PYMTw5Eg3SQ==/_/web/product/medium/202612/87714cc3c19e17a03b943596f1d94437.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "cinnamoroll",
-     "name": "시나모롤",
-     "pid": "mn-saladmarket-36047",
-     "title": "산리오 마이파치룬 시리즈 3탄 커스텀 카드 챰 / 키링 포토홀더 : 시나모롤",
-     "thumb": "https://cafe24.poxo.com/ec01/tiggers/jy78sT5iv9X+V5IHQBaKwrAs04ILiASuGTam9DMg9XcoJmZnj2JzjNTeLLvMbO6VpfLEau/1CS+PYMTw5Eg3SQ==/_/web/product/medium/202612/368cb750d96d96c49e31fa69b10b9880.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "pompompurin",
-     "name": "폼폼푸린",
-     "pid": "mn-saladmarket-36046",
-     "title": "산리오 마이파치룬 시리즈 3탄 커스텀 카드 챰 / 키링 포토홀더 : 폼폼푸린",
-     "thumb": "https://cafe24.poxo.com/ec01/tiggers/jy78sT5iv9X+V5IHQBaKwrAs04ILiASuGTam9DMg9XcoJmZnj2JzjNTeLLvMbO6VpfLEau/1CS+PYMTw5Eg3SQ==/_/web/product/medium/202612/256202e4a245dff2427bd1847af87e7a.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "littletwinstars",
-     "name": "리틀트윈스타",
-     "pid": "mn-saladmarket-36045",
-     "title": "산리오 마이파치룬 시리즈 3탄 커스텀 카드 챰 / 키링 포토홀더 : 리틀트윈스타",
-     "thumb": "https://cafe24.poxo.com/ec01/tiggers/jy78sT5iv9X+V5IHQBaKwrAs04ILiASuGTam9DMg9XcoJmZnj2JzjNTeLLvMbO6VpfLEau/1CS+PYMTw5Eg3SQ==/_/web/product/medium/202612/7c769f424363f12a2370538d1b27507b.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "pochacco",
-     "name": "포차코",
-     "pid": "mn-saladmarket-36049",
-     "title": "산리오 마이파치룬 시리즈 3탄 커스텀 카드 챰 / 키링 포토홀더 : 포차코",
-     "thumb": "https://cafe24.poxo.com/ec01/tiggers/jy78sT5iv9X+V5IHQBaKwrAs04ILiASuGTam9DMg9XcoJmZnj2JzjNTeLLvMbO6VpfLEau/1CS+PYMTw5Eg3SQ==/_/web/product/medium/202612/a73b46b5b477b867dd22c9e64d59c112.jpg",
-     "cat": "doll"
-    }
-   ]
-  },
-  {
-   "id": "jellycat",
-   "name": "젤리캣 애착인형",
-   "tag": "블라썸·바쉬풀 7종",
-   "cat": "doll",
-   "mode": "female",
-   "q": "젤리캣",
-   "slots": [
-    {
-     "key": "blossom-l",
-     "name": "블라썸 버니 L",
-     "pid": "live-101860517",
-     "title": "젤리캣 블라썸 버니 L",
-     "thumb": "https://image.enuri.info/webimage_300/16073600000/16073630000/16073631217.jpg",
-     "cat": "live"
-    },
-    {
-     "key": "blossom-m",
-     "name": "블라썸 버니 M",
-     "pid": "live-101860492",
-     "title": "젤리캣 블라썸 버니 M",
-     "thumb": "https://image.enuri.info/webimage_300/15060500000/15060500000/15060507703.jpg",
-     "cat": "live"
-    },
-    {
-     "key": "unicorn",
-     "name": "바쉬풀 유니콘",
-     "pid": "live-137257386",
-     "title": "젤리캣 바쉬풀 유니콘 애착인형",
-     "thumb": "https://image.enuri.info/webimage_300/27676900000/27676990000/27676992420",
-     "cat": "live"
-    },
-    {
-     "key": "penguin",
-     "name": "펭귄 애착인형",
-     "pid": "live-142944868",
-     "title": "젤리캣 펭귄 애착인형",
-     "thumb": "https://image.enuri.info/webimage_300/24130300000/24130310000/24130314030.jpg",
-     "cat": "live"
-    },
-    {
-     "key": "puppy",
-     "name": "바쉬풀 강아지 M",
-     "pid": "live-107208340",
-     "title": "젤리캣 바쉬풀 강아지 M 블랙 크림",
-     "thumb": "https://image.enuri.info/webimage_300/16080000000/16080010000/16080016969.jpg",
-     "cat": "live"
-    },
-    {
-     "key": "smudge",
-     "name": "스머지 래빗",
-     "pid": "live-139369280",
-     "title": "젤리캣 스머지 래빗 토끼 인형",
-     "thumb": "https://image.enuri.info/webimage_300/28504100000/28504190000/28504195561",
-     "cat": "live"
-    },
-    {
-     "key": "bear",
-     "name": "범블리 베어",
-     "pid": "live-31545939236",
-     "title": "젤리캣 범블리 베어 곰 애착인형",
-     "thumb": "https://gdimg.gmarket.co.kr/4399306487/goodsimage?ver=33262278860",
-     "cat": "live"
-    }
-   ]
-  },
-  {
-   "id": "sylvanian",
-   "name": "실바니안 패밀리",
-   "tag": "패밀리 하우스 6종",
-   "cat": "doll",
-   "mode": "female",
-   "q": "실바니안",
-   "slots": [
-    {
-     "key": "hamster",
-     "name": "5856 햄스터 가족",
-     "pid": "mn-toytron-1000004222",
-     "title": "5856-햄스터 가족",
-     "thumb": "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000004222/image/main/1000004222_main_059.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "biscuit",
-     "name": "5866 비스킷 곰 세쌍둥이",
-     "pid": "mn-toytron-1000004221",
-     "title": "5866-비스킷 곰 세쌍둥이",
-     "thumb": "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000004221/image/main/1000004221_main_02.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "mushroom",
-     "name": "5859 버섯 요정 하우스",
-     "pid": "mn-toytron-1000004216",
-     "title": "5859-버섯 요정 하우스",
-     "thumb": "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000004216/image/main/1000004216_main_036.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "familycar",
-     "name": "5868 클래식 패밀리카",
-     "pid": "mn-toytron-1000004220",
-     "title": "5868-클래식 패밀리카",
-     "thumb": "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000004220/image/main/1000004220_main_071.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "boat",
-     "name": "5864 바다표범 선장",
-     "pid": "mn-toytron-1000004219",
-     "title": "5864-바다표범 선장의 레저보트",
-     "thumb": "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000004219/image/main/1000004219_main_091.jpg",
-     "cat": "doll"
-    },
-    {
-     "key": "welshcorgi",
-     "name": "2289 웰시코기 가족",
-     "pid": "mn-toytron-1000004273",
-     "title": "2289-웰시코기 가족 [스페셜 에디션]",
-     "thumb": "https://godomall.speedycdn.net/3389a8ce9a60e19be9e9c1359129582d/goods/1000004273/image/main/1000004273_main_046.jpg",
-     "cat": "doll"
-    }
-   ]
-  },
-  {
-   "id": "lego-sw",
-   "name": "레고 스타워즈 754xx",
-   "tag": "미니피규어 6종",
-   "cat": "lego",
-   "mode": "male",
-   "q": "레고 스타워즈",
-   "slots": [
-    {
-     "key": "droid",
-     "name": "75453 드로이드",
-     "pid": "mn-ohbrick-15540",
-     "title": "레고 스타워즈 75453 드로이드 (droid)",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/f26b9828446bb.png?w=500",
-     "cat": "lego"
-    },
-    {
-     "key": "embo",
-     "name": "75451 엠보",
-     "pid": "mn-ohbrick-15538",
-     "title": "레고 스타워즈 75451 현상금 사냥꾼 엠보 (sw1532) +무기포함",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/02e7a358abb59.png?w=500",
-     "cat": "lego"
-    },
-    {
-     "key": "boba",
-     "name": "75433 보바 펫",
-     "pid": "mn-ohbrick-14699",
-     "title": "레고 75433 75409 젊은 보바 펫 스타워즈 미니피규어 (sw1407)",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/ced64930ea33b.png?w=500",
-     "cat": "lego"
-    },
-    {
-     "key": "ward",
-     "name": "75447 워드대령",
-     "pid": "mn-ohbrick-15237",
-     "title": "레고 75447 워드대령 스타워즈 미니피규어 (sw1526) +무기포함",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/606390726e26c.png?w=500",
-     "cat": "lego"
-    },
-    {
-     "key": "grogu",
-     "name": "75454 그로구",
-     "pid": "mn-ohbrick-15227",
-     "title": "레고 75454 75444 그로구 스타워즈 미니피규어 (sw1520)",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/87b0d15aa6913.png?w=500",
-     "cat": "lego"
-    },
-    {
-     "key": "clone",
-     "name": "75449 332 클론 트루퍼",
-     "pid": "mn-ohbrick-15222",
-     "title": "레고 75449 332 클론 트루퍼 스타워즈 미니피규어 (sw1278B) +무기포함",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/d110244718815.png?w=500",
-     "cat": "lego"
-    }
-   ]
-  },
-  {
-   "id": "lego-marvel",
-   "name": "레고 마블 미니피규어",
-   "tag": "히어로 6종",
-   "cat": "lego",
-   "mode": "male",
-   "q": "레고 마블",
-   "slots": [
-    {
-     "key": "echo",
-     "name": "71039 에코",
-     "pid": "mn-ohbrick-10816",
-     "title": "레고 71039 마블스튜디오2 에코 Echo (71039-9)",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/bf9b10714e018.png?w=500",
-     "cat": "lego"
-    },
-    {
-     "key": "shehulk",
-     "name": "71039 쉬헐크",
-     "pid": "mn-ohbrick-10812",
-     "title": "레고 71039 마블스튜디오2 쉬헐크 She-Hulk (71039-5)",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20220108b4351454649b4/cf4d9dca1967d.png?w=500",
-     "cat": "lego"
-    },
-    {
-     "key": "spiderman",
-     "name": "76175 스파이더맨",
-     "pid": "mn-bricktogether-1000021991",
-     "title": "레고 마블 76175 스파이더맨 미니피규어 sh0684 (프린팅 암)",
-     "thumb": "https://dsptools.godohosting.com/bricktogether/list/sh684.jpg",
-     "cat": "lego"
-    },
-    {
-     "key": "ironman",
-     "name": "아이언맨 MK6",
-     "pid": "mn-brickstar-14780",
-     "title": "레고 피규어 슈퍼히어로 마블 아이언맨 Mark6 Iron Man - Mark6 Armor, Large Helmet Visor, Trans-Light Blue Head 76315부스터 부품 장착",
-     "thumb": "https://brickstar.co.kr/web/product/medium/202505/203b01408992fe69b693c164195626ee.jpg",
-     "cat": "lego"
-    },
-    {
-     "key": "warmachine",
-     "name": "워머신",
-     "pid": "mn-brickstar-14834",
-     "title": "레고 피규어 슈퍼히어로 마블 워머신 War Machine - Pearl Dark Gray and Light Bluish Gray Armor투명 부스터 부품 장착",
-     "thumb": "https://brickstar.co.kr/web/product/medium/202506/08c503b02724dc22a9b2afa25f579044.jpg",
-     "cat": "lego"
-    },
-    {
-     "key": "venom",
-     "name": "베놈",
-     "pid": "mn-brickstar-15066",
-     "title": "레고 피규어 슈퍼히어로 마블 베놈 Venom - White Teeth Parted, 2 Back Appendages Symmetrical등 2개 촉수 장착",
-     "thumb": "https://brickstar.co.kr/web/product/medium/202604/1d4c7ef62c498ae9b1747f100ae32656.jpg",
-     "cat": "lego"
-    }
-   ]
-  },
-  {
-   "id": "gundam-rg",
-   "name": "건담 RG",
-   "tag": "1/144 6종",
-   "cat": "figure",
-   "mode": "male",
-   "q": "RG 건담",
-   "slots": [
-    {
-     "key": "shining",
-     "name": "RG-42 샤이닝",
-     "pid": "mn-gundamcity-732336",
-     "title": "1/144 RG-42 샤이닝 건담",
-     "thumb": "https://gundamcity.co.kr/shopimages/gundamcity/0190040000583.jpg?1752642213",
-     "cat": "figure"
-    },
-    {
-     "key": "aile",
-     "name": "RG-03 에일 스트라이크",
-     "pid": "mn-gundamcity-87676",
-     "title": "1/144 RG-03 에일 스트라이크 건담",
-     "thumb": "https://gundamcity.co.kr/shopimages/gundamcity/0190040000113.jpg?1778478577",
-     "cat": "figure"
-    },
-    {
-     "key": "zaku",
-     "name": "RG 양산형 자쿠 II",
-     "pid": "mn-figurefriends-28837",
-     "title": "[중고][기동전사 건담] RG 양산형 자쿠 II (박스 손상, 런너 미개봉)",
-     "thumb": "https://m.figurefriends.co.kr/web/product/medium/202611/5555475905eda1356fdbf3d5125a4bae.png",
-     "cat": "figure"
-    },
-    {
-     "key": "nu-hws",
-     "name": "RG 뉴 건담 HWS",
-     "pid": "mn-figurefriends-28839",
-     "title": "[중고][기동전사 건담: 역습의 샤아] RG 뉴 건담용 HWS 확장 세트 (박스 손상, 런너 미개봉)",
-     "thumb": "https://m.figurefriends.co.kr/web/product/medium/202611/7fb077dcf0629953e7ad84d7330d30e5.png",
-     "cat": "figure"
-    },
-    {
-     "key": "wingzero",
-     "name": "RG 윙 건담 제로",
-     "pid": "mn-figurefriends-28518",
-     "title": "[중고][신기동전기 건담 W Endless Waltz] RG 윙 건담 제로 (박스 손상, 런너 미개봉)",
-     "thumb": "https://m.figurefriends.co.kr/web/product/medium/202610/58f004ee5fd66296a7a84faf414aeaf8.png",
-     "cat": "figure"
-    },
-    {
-     "key": "g3",
-     "name": "RG RX-78-3",
-     "pid": "mn-figurefriends-28836",
-     "title": "[중고][기동전사 건담] RG RX-78-3 G-3 건담 (박스 손상, 런너 미개봉)",
-     "thumb": "https://m.figurefriends.co.kr/web/product/medium/202611/4d550815849c62f320417d80821c74f2.png",
-     "cat": "figure"
-    }
-   ]
-  },
-  {
-   "id": "pokemon-card",
-   "name": "포켓몬 카드 박스",
-   "tag": "확장팩 6종",
-   "cat": "card",
-   "mode": "male",
-   "q": "포켓몬 카드",
-   "slots": [
-    {
-     "key": "whiteflare",
-     "name": "화이트플레어",
-     "pid": "mn-cardmania2021-1000000746",
-     "title": "포켓몬카드 스칼렛&바이올렛 확장팩 화이트플레어",
-     "thumb": "https://godomall.speedycdn.net/be0fe07e6dbae25ba440ceffa8f31a74/goods/1000000746/image/main/1000000746_main_056.jpg",
-     "cat": "card"
-    },
-    {
-     "key": "abyss",
-     "name": "어비스아이",
-     "pid": "mn-cardmania2021-1000000838",
-     "title": "포켓몬카드 MEGA확장팩 어비스아이 - 메가확장팩 어비스아이",
-     "thumb": "https://godomall.speedycdn.net/be0fe07e6dbae25ba440ceffa8f31a74/goods/1000000838/image/main/1000000838_main_067.jpg",
-     "cat": "card"
-    },
-    {
-     "key": "m7",
-     "name": "파동시커 박스 M7",
-     "pid": "mn-pokehit-379",
-     "title": "(일판) 포켓몬 MEGA 확장팩 파동시커 박스 [M7]",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20260611ee3fbab8f4006/c5b0030dab376.png?w=500",
-     "cat": "card"
-    },
-    {
-     "key": "delta",
-     "name": "메가 에볼루션 델타",
-     "pid": "mn-pokehit-366",
-     "title": "(북미판) 포켓몬 카드 메가 에볼루션 델타 레인 부스터 팩",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20260611ee3fbab8f4006/cc73654cc759e.png?w=500",
-     "cat": "card"
-    },
-    {
-     "key": "crown",
-     "name": "크라운 제니스",
-     "pid": "mn-pokehit-248",
-     "title": "(북미판) 포켓몬 카드 소드&실드 크라운 제니스 부스터 팩",
-     "thumb": "https://cdn-optimized.imweb.me/upload/S20260611ee3fbab8f4006/a75aa49649f5c.png?w=500",
-     "cat": "card"
-    },
-    {
-     "key": "promo25",
-     "name": "25주년 프로모팩",
-     "pid": "mn-riantcg-pokemon-card-25th-anniversary-promo-pack-japanese-sealed-1pack",
-     "title": "Pokemon Card 25th Anniversary Promo Pack Japanese – Sealed 1 Pack / 포켓몬카드 25주년 프로모팩 일판",
-     "thumb": "https://riantcg.com/cdn/shop/files/117217217818761850_927953544.png?v=1790382243&amp;width=500",
-     "cat": "card"
-    }
-   ]
-  }
- ]
+ "note": "도감은 이제 사용자가 직접 만듭니다. 이 파일에는 처음 들어왔을 때 감을 잡도록 보여 주는 예시 도감 하나만 있습니다. 상품 식별자·사진은 키덜트드롭 실시간 카탈로그(/api/search)에서 확인한 실제 상품이고, 가격은 저장하지 않고 조회 시점의 값을 씁니다.",
+ "example": {
+  "id": "example-chiikawa",
+  "title": "먼작귀 마스코트 도감",
+  "sub": "치이카와 마스코트 6종",
+  "cat": "doll",
+  "catLabel": "인형·봉제",
+  "q": "치이카와",
+  "entries": [
+   {
+    "pid": "mn-curumaru-119",
+    "title": "치이카와 꿀벌 마스코트",
+    "name": "꿀벌",
+    "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/82262491dd64f.png?w=500",
+    "cat": "doll"
+   },
+   {
+    "pid": "mn-curumaru-140",
+    "title": "치이카와 숙취 마스코트",
+    "name": "숙취",
+    "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/663ce2aa08273.jpg?w=500",
+    "cat": "doll"
+   },
+   {
+    "pid": "mn-curumaru-121",
+    "title": "치이카와 오리 변기 마스코트",
+    "name": "오리 변기",
+    "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/14cba34037f3d.png?w=500",
+    "cat": "doll"
+   },
+   {
+    "pid": "mn-curumaru-124",
+    "title": "치이카와 수박깨기 마스코트",
+    "name": "수박깨기",
+    "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/39c6177a7e4be.png?w=500",
+    "cat": "doll"
+   },
+   {
+    "pid": "mn-curumaru-126",
+    "title": "치이카와 물 너무 맛있어 마스코트",
+    "name": "물 너무 맛있어",
+    "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/f327b9184c324.jpg?w=500",
+    "cat": "doll"
+   },
+   {
+    "pid": "mn-curumaru-136",
+    "title": "치이카와 엎드린 매지컬 마스코트",
+    "name": "엎드린 매지컬",
+    "thumb": "https://cdn-optimized.imweb.me/upload/S202609298f4c21351e6ce/7667c04f17116.png?w=500",
+    "cat": "doll"
+   }
+  ]
+ }
 }

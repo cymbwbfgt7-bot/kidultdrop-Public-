@@ -26,6 +26,7 @@ import aliHandler from "../../api/ali.js";
 import refsHandler from "../../api/refs.js";
 import detailHandler from "../../api/detail.js";
 import overseasHandler from "../../api/overseas.js";
+import ebayHandler from "../../api/ebay.js";
 
 const ROUTES = {
   "/api/search": searchHandler,
@@ -33,7 +34,8 @@ const ROUTES = {
   "/api/ali": aliHandler,
   "/api/refs": refsHandler,
   "/api/detail": detailHandler,
-  "/api/overseas": overseasHandler
+  "/api/overseas": overseasHandler,
+  "/api/ebay": ebayHandler
 };
 
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
@@ -80,6 +82,14 @@ const CACHE_RULES = {
     fresh: 900,
     stale: 1800,
     cc: "public, s-maxage=900, stale-while-revalidate=1800"
+  },
+  // 도감 검색의 이베이 다리: 이베이 가격은 하루에 몇 번만 바뀌므로 길게 캐시합니다.
+  // (같은 검색어를 여러 사람이 써도 업스트림 호출은 한 번)
+  "/api/ebay": {
+    params: ["q", "n"],
+    fresh: 900,
+    stale: 3600,
+    cc: "public, s-maxage=900, stale-while-revalidate=3600"
   }
 };
 

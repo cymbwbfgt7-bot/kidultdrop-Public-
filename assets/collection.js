@@ -1,280 +1,300 @@
 /* ==========================================================================
-   KIDULT DROP · 시리즈 도감 (assets/collection.js)  —  2026-12-11
+   KIDULT DROP · 내 도감 (assets/collection.js)  —  2026-12-11 전면 재구축
 
-   · 시리즈/상품 식별자는 data/collection.json 에 있고, 값은 전부 "지금" 카탈로그
-     실시간 검색(/api/search)에서 확인한 실제 상품입니다. 저장해 둔 가짜 시세는 없습니다.
-   · 보유 등록(수집일·구매가)은 localStorage(kd_collex_v1)에 남습니다.
-   · 공유 카드는 이 브라우저에서 캔버스로 그려 PNG 로 만들고, 서버(D1)에 보관한 뒤
-     /card/{id} 의 og:image(=/api/card-img/{id}.png)로 그대로 뜨게 합니다.
+   무엇이 바뀌었나
+   · 미리 채워진 8개 시리즈 도감을 없앴습니다. 사용자가 직접 만드는 도감만 있습니다.
+   · 처음 화면: [내 도감 | 다른 사람 도감] 탭 + 큰 [+ 새 도감 만들기] + 예시 도감 1개.
+   · 도감 안 [+ 상품 추가]: 국내 신품(/api/search) · 중고 3사(/api/used) · 이베이(/api/ebay)를
+     동시에 조회하고, 소스 하나가 느리거나 실패해도 나머지로 계속 진행합니다(allSettled + 개별 타임아웃).
+     결과가 0건이어도 '직접 입력해서 추가'로 막히지 않습니다.
+   · 보유 칸은 컬러, 구하는 중(위시) 칸은 흑백/딤 + 최저가 → 누르면 키덜트드롭 최저가·중고 비교로 연결.
+   · 공유 카드는 영수증이 아니라 사진 중심 컬렉션 포스터(4:5 · 9:16)입니다.
+
+   저장 위치
+   · 내 도감: 이 브라우저(localStorage kd_dogam_v2). 로그인 없이도 쓰고, 공개는 사용자가 켤 때만.
+   · 공개한 도감만 D1(/api/collection?dogam=1)에 남고 '다른 사람 도감'에 실제로 뜹니다.
+     가짜 유저·가짜 시세는 넣지 않습니다. 공개 목록이 비면 비었다고 그대로 보여 줍니다.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var DATA_URL = "data/collection.json";
-  var ST_KEY = "kd_collex_v1";
-  var CACHE_KEY = "kd_collex_cache_v1";
-  var PRICE_TTL = 10 * 60 * 1000; // 10분
-  var MEM = {};
-  var DATA = null;
-  var dataPromise = null;
-  var view = "list";        // list | series
-  var curSeries = null;
-  var hidden = [];          // [{el, disp}] 도감 모드에서 숨긴 요소 복원용
-  var openSeq = 0;
+  var ST_KEY = "kd_dogam_v2";
+  var NICK_KEY = "kd_dogam_nick";
+  var EXAMPLE_URL = "data/collection.json";
+
+  var S = null;            // 저장된 내 도감
+  var EXAMPLE = null;      // 예시 도감(data/collection.json)
+  var view = "list";       // list | others | detail | other
+  var curId = null;        // 지금 열어 둔 내 도감 id
+  var otherId = null;      // 지금 열어 둔 남의 도감 id
+  var tab = "mine";        // mine | others
+  var hidden = [];         // 도감 모드에서 숨긴 목록 화면 요소
+  var refreshSeq = 0;
 
   /* ── 작은 도구 ─────────────────────────────────────────────── */
   function $(id) { return document.getElementById(id); }
-  function esc2(s) {
+  function esc(s) {
     return String(s == null ? "" : s)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  function money(n) {
-    var v = Math.round(Number(n) || 0);
-    return v ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "원" : "";
+  function num(v) { var n = Math.round(Number(v) || 0); return n > 0 ? n : 0; }
+  function money(v) {
+    var n = num(v);
+    return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "원" : "";
   }
-  function toast(msg) {
-    try { if (typeof window.showToast === "function") { window.showToast(msg); return; } } catch (e) {}
-    try { console.log("[도감]", msg); } catch (e2) {}
-  }
+  function comma(v) { var n = num(v); return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") : "0"; }
   function todayISO() {
-    var d = new Date();
-    var off = d.getTimezoneOffset() * 60000;
+    var d = new Date(), off = d.getTimezoneOffset() * 60000;
     return new Date(d.getTime() - off).toISOString().slice(0, 10);
-  }
-  function ymd(iso) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
-    return m ? m[1] + "." + m[2] + "." + m[3] : "";
   }
   function mmdd(iso) {
     var m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(iso || ""));
     return m ? Number(m[1]) + "." + m[2] : "";
   }
+  function ymd(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+    return m ? m[1] + "." + m[2] + "." + m[3] : "";
+  }
   function dayDiff(a, b) {
-    var d1 = Date.parse(String(a) + "T00:00:00");
-    var d2 = Date.parse(String(b) + "T00:00:00");
+    var d1 = Date.parse(String(a) + "T00:00:00"), d2 = Date.parse(String(b) + "T00:00:00");
     if (!isFinite(d1) || !isFinite(d2)) return 0;
     return Math.max(0, Math.round((d2 - d1) / 86400000));
   }
-  function jget(url) {
-    return fetch(url, { headers: { accept: "application/json" } }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    });
+  function hhmm(ts) {
+    try {
+      var d = new Date(ts);
+      return (d.getMonth() + 1) + "." + String(d.getDate()).padStart(2, "0") + " " +
+        String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    } catch (e) { return ""; }
+  }
+  function toast(msg) {
+    try { if (typeof window.showToast === "function") { window.showToast(msg); return; } } catch (e) {}
+    try { console.log("[도감]", msg); } catch (e2) {}
+  }
+  function uid(p) {
+    return (p || "k") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   }
   function norm(s) {
-    return String(s == null ? "" : s).toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]/g, "");
+    return String(s == null ? "" : s).toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+  }
+  function fetchJSON(url, ms) {
+    var ctrl = null, timer = 0;
+    try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    timer = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e2) {} }, ms || 9000);
+    return fetch(url, { headers: { accept: "application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (d) { clearTimeout(timer); return d; })
+      .catch(function (e) { clearTimeout(timer); throw e; });
   }
 
-  /* ── 저장(localStorage) ────────────────────────────────────── */
-  function loadState() {
-    var st = { v: 1, series: {} };
+  /* ── 저장 ─────────────────────────────────────────────────── */
+  function blankStore() { return { v: 2, order: [], dogams: {}, exampleHidden: false }; }
+  function loadStore() {
+    var st = blankStore();
     try {
       var raw = localStorage.getItem(ST_KEY);
       var obj = raw ? JSON.parse(raw) : null;
-      if (obj && obj.series && typeof obj.series === "object") st = obj;
+      if (obj && obj.dogams && typeof obj.dogams === "object") {
+        st.dogams = obj.dogams;
+        st.order = Array.isArray(obj.order) ? obj.order.filter(function (id) { return st.dogams[id]; }) : [];
+        st.exampleHidden = !!obj.exampleHidden;
+        // order 에 빠진 도감(예전 저장)도 살립니다.
+        Object.keys(st.dogams).forEach(function (id) {
+          if (st.order.indexOf(id) < 0) st.order.push(id);
+        });
+      }
     } catch (e) {}
     return st;
   }
-  var state = loadState();
-  function saveState() {
-    try { localStorage.setItem(ST_KEY, JSON.stringify(state)); } catch (e) {}
+  function saveStore() {
+    try { localStorage.setItem(ST_KEY, JSON.stringify(S)); } catch (e) {}
   }
-  function seriesState(id) {
-    if (!state.series[id]) state.series[id] = { start: "", items: {} };
-    if (!state.series[id].items) state.series[id].items = {};
-    return state.series[id];
+  function myDogams() {
+    return S.order.map(function (id) { return S.dogams[id]; }).filter(Boolean);
   }
-  function isOwned(id, key) {
-    var s = state.series[id];
-    return !!(s && s.items && s.items[key] && s.items[key].o);
+  function newDogam(title, opts) {
+    opts = opts || {};
+    var d = {
+      id: uid("d"),
+      title: String(title || "").trim().slice(0, 40) || "내 도감",
+      sub: String(opts.sub || "").slice(0, 60),
+      cat: String(opts.cat || "").slice(0, 12),
+      catLabel: String(opts.catLabel || "").slice(0, 20),
+      goal: num(opts.goal),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      published: null,
+      entries: []
+    };
+    S.dogams[d.id] = d;
+    S.order.unshift(d.id);
+    saveStore();
+    return d;
   }
-  function ownedEntries(id) {
-    var s = state.series[id];
-    if (!s || !s.items) return [];
-    return Object.keys(s.items).filter(function (k) { return s.items[k] && s.items[k].o; }).map(function (k) { return s.items[k]; });
-  }
+  function touch(d) { d.updatedAt = Date.now(); saveStore(); }
+  function getDogam(id) { return (id && S.dogams[id]) || null; }
 
-  function loadCache(id) {
-    try {
-      var all = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
-      return (all && all[id]) || null;
-    } catch (e) { return null; }
+  /* ── 값 계산 ───────────────────────────────────────────────── */
+  function entryPrice(e) {
+    if (e.mkt && num(e.mkt.low)) return num(e.mkt.low);
+    return num(e.price);
   }
-  function saveCache(id, items) {
-    try {
-      var all = {};
-      try { all = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}") || {}; } catch (e) {}
-      var slim = { at: Date.now(), items: {} };
-      Object.keys(items).forEach(function (k) {
-        var it = items[k];
-        if (!it) return;
-        slim.items[k] = { now: Number(it.now) || 0, id: it.id, title: it.title, thumb: it.thumbUrl || it.thumb || "", malls: (it.malls || []).length };
-      });
-      all[id] = slim;
-      localStorage.setItem(CACHE_KEY, JSON.stringify(all));
-    } catch (e) {}
-  }
-
-  /* ── 시리즈 데이터 불러오기 ───────────────────────────────── */
-  function ensureData() {
-    if (DATA) return Promise.resolve(DATA);
-    if (dataPromise) return dataPromise;
-    dataPromise = jget(DATA_URL).then(function (d) {
-      DATA = d && d.series ? d : { series: [] };
-      return DATA;
-    }).catch(function (e) {
-      dataPromise = null;
-      throw e;
+  function stats(d) {
+    var total = d.entries.length, owned = 0, value = 0, base = 0, priced = 0, wish = 0, wishPriced = 0;
+    d.entries.forEach(function (e) {
+      var p = entryPrice(e);
+      if (e.state === "own") {
+        owned++;
+        if (p > 0) { value += p; priced++; }
+        base += num(e.buy) || p;
+      } else if (p > 0) { wish += p; wishPriced++; }
     });
-    return dataPromise;
-  }
-  function findSeries(id) {
-    if (!DATA) return null;
-    for (var i = 0; i < DATA.series.length; i++) if (DATA.series[i].id === id) return DATA.series[i];
-    return null;
-  }
-  function findByPid(pid) {
-    if (!DATA) return null;
-    for (var i = 0; i < DATA.series.length; i++) {
-      var s = DATA.series[i];
-      for (var j = 0; j < s.slots.length; j++) {
-        if (s.slots[j].pid === pid) return { series: s, slot: s.slots[j] };
-      }
-    }
-    return null;
-  }
-  function matchTitle(list, title) {
-    var want = norm(title);
-    if (!want) return null;
-    var i, it, t;
-    for (i = 0; i < list.length; i++) {
-      it = list[i];
-      if (!it || !it.id) continue;
-      t = norm(it.title);
-      if (t === want) return it;
-    }
-    for (i = 0; i < list.length; i++) {
-      it = list[i];
-      if (!it || !it.id) continue;
-      t = norm(it.title);
-      if (want.length >= 6 && (t.indexOf(want) >= 0 || want.indexOf(t) >= 0)) return it;
-    }
-    return null;
-  }
-
-  function enc(v) { return encodeURIComponent(String(v == null ? "" : v)); }
-
-  // 상품 id → 없으면 '정확히 같은 이름'만 인정합니다. 비슷한 다른 상품의 가격을
-  // 이 칸에 붙이면 시세가 거짓이 되므로, 애매하면 비워 둡니다.
-  function pickItem(list, pid, title) {
-    if (!Array.isArray(list) || !list.length) return null;
-    var i, it;
-    if (pid) {
-      for (i = 0; i < list.length; i++) if (list[i] && list[i].id === pid) return list[i];
-    }
-    var want = norm(title);
-    if (!want) return null;
-    for (i = 0; i < list.length; i++) {
-      it = list[i];
-      if (it && it.id && norm(it.title) === want) return it;
-    }
-    for (i = 0; i < list.length; i++) {
-      it = list[i];
-      if (!it || !it.id) continue;
-      var t = norm(it.title);
-      if (want.length >= 8 && (t.indexOf(want) === 0 || want.indexOf(t) === 0)) return it;
-    }
-    return null;
-  }
-
-  function pool(list, limit, fn) {
-    var i = 0, running = 0;
-    return new Promise(function (resolve) {
-      if (!list.length) return resolve();
-      function next() {
-        if (i >= list.length && running === 0) return resolve();
-        while (running < limit && i < list.length) {
-          (function (job) {
-            running++;
-            Promise.resolve().then(function () { return fn(job); }).catch(function () {}).then(function () {
-              running--; next();
-            });
-          })(list[i++]);
-        }
-      }
-      next();
-    });
-  }
-
-  function resolveSeries(s, force) {
-    var mem = MEM[s.id];
-    if (!force && mem && Date.now() - mem.at < PRICE_TTL) return Promise.resolve(mem);
-    var started = Date.now();
-    var items = {};
-    var missing = s.slots.slice();
-
-    // 1차: 시리즈 대표 검색 한 번으로 대부분의 칸을 채웁니다(빠를 때).
-    return jget("/api/search?q=" + enc(s.q) + "&page=1").catch(function () { return null; }).then(function (res) {
-      var list = (res && res.items) || [];
-      if (list.length) {
-        missing = [];
-        s.slots.forEach(function (sl) {
-          var it = pickItem(list, sl.pid, sl.title);
-          if (it) items[sl.key] = it; else missing.push(sl);
-        });
-      }
-      // 2차: 빠진 칸은 상품명 그대로 한 번씩 더 확인합니다(동시 3개).
-      return pool(missing, 3, function (sl) {
-        if (Date.now() - started > 12000) return;
-        return jget("/api/search?q=" + enc(sl.title) + "&page=1").then(function (r) {
-          var it = pickItem((r && r.items) || [], sl.pid, sl.title);
-          if (it) items[sl.key] = it;
-        });
-      });
-    }).then(function () {
-      var out = { at: Date.now(), items: items };
-      MEM[s.id] = out;
-      saveCache(s.id, items);
-      return out;
-    });
-  }
-
-  /* ── 계산 ─────────────────────────────────────────────────── */
-  function stats(s) {
-    var st = state.series[s.id] || { items: {} };
-    var items = st.items || {};
-    var total = s.slots.length;
-    var owned = 0, value = 0, base = 0, priced = 0, missing = 0;
-    var cache = loadCache(s.id);
-    var rows = [];
-    s.slots.forEach(function (sl) {
-      var rec = items[sl.key];
-      if (!rec || !rec.o) return;
-      owned++;
-      var ci = (MEM[s.id] && MEM[s.id].items && MEM[s.id].items[sl.key]) || (cache && cache.items && cache.items[sl.key]) || null;
-      var now = ci ? Number(ci.now) || 0 : 0;
-      var b = Number(rec.b) || 0;
-      if (now > 0) { value += now; priced++; } else { missing++; }
-      if (!b) b = now;
-      base += b;
-      rows.push({ key: sl.key, name: sl.name, date: rec.d || "", buy: b, now: now });
-    });
-    rows.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
     var pct = total ? Math.round((owned / total) * 100) : 0;
-    var start = st.start || (rows.length && rows[0].date) || "";
-    var end = todayISO();
-    var days = start ? dayDiff(start, end) + 1 : 0;
-    var upPct = (base > 0 && value > base) ? Math.round(((value - base) / base) * 100) : 0;
-    if (upPct === 0 && base > 0 && value > base) upPct = 1; // 0.4% 같은 상승도 0%로 보이지 않게
+    var up = (base > 0 && value > base) ? Math.max(1, Math.round(((value - base) / base) * 100)) : 0;
+    var dates = d.entries.map(function (e) { return e.date || ""; }).filter(Boolean).sort();
     return {
       total: total, owned: owned, pct: pct, value: value, base: base, priced: priced,
-      missing: missing, rows: rows, start: start, end: end, days: days, upPct: upPct,
-      cacheAt: cache ? cache.at : 0
+      wish: wish, wishPriced: wishPriced, up: up,
+      start: dates[0] || "", days: dates[0] ? dayDiff(dates[0], todayISO()) + 1 : 0
     };
   }
 
-  /* ── 숨김/복원 ────────────────────────────────────────────── */
+  /* ── 가격 계산(중앙값 · 이상치 제거) ───────────────────────── */
+  var STOP = { "레고": 1, "lego": 1, "정품": 1, "미개봉": 1, "새상품": 1, "판매": 1, "세트": 1, "박스": 1, "상품": 1, "제품": 1, "중고": 1, "가격": 1, "무료배송": 1, "한정": 1, "특가": 1, "급처": 1, "정가": 1, "할인": 1 };
+  function tokens(s) {
+    return String(s || "").toLowerCase().replace(/[^0-9a-z가-힣]+/g, " ").split(/\s+/)
+      .filter(function (t) { return t.length >= 2 && !STOP[t]; });
+  }
+  // 같은 상품으로 볼 수 있는가 — 핵심 낱말 2개 이상 일치, 또는 4~6자리 모델번호가 양쪽에 같이 있을 때.
+  function similar(a, b) {
+    var A = tokens(a), B = tokens(b);
+    if (!A.length || !B.length) return false;
+    var numsA = (String(a).match(/\b\d{4,6}\b/g) || []), numsB = (String(b).match(/\b\d{4,6}\b/g) || []);
+    if (numsA.length && numsB.length) {
+      if (numsA.some(function (n) { return numsB.indexOf(n) >= 0; })) return true;
+      if (numsA.join() !== numsB.join()) return false;
+    }
+    var setB = {}, hit = 0;
+    B.forEach(function (t) { setB[t] = 1; });
+    A.forEach(function (t) { if (setB[t]) hit++; });
+    return hit >= Math.min(2, A.length) && hit > 0;
+  }
+  function median(arr) {
+    if (!arr || !arr.length) return 0;
+    var a = arr.slice().sort(function (x, y) { return x - y; });
+    var m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+  }
+  // 미끼가·호환품·부속품처럼 자릿수가 다른 값을 걷어냅니다(중앙값의 1/3 ~ 3배 밖).
+  function trimPrices(list) {
+    var p = (list || []).filter(function (n) { return n > 0; });
+    if (p.length < 3) return p;
+    var m = median(p);
+    if (!m) return p;
+    return p.filter(function (n) { return n >= m / 3 && n <= m * 3; });
+  }
+
+  /* ── 세 소스 동시 검색 ────────────────────────────────────── */
+  function searchAll(q, onPartial, opts) {
+    opts = opts || {};
+    var u = encodeURIComponent(q);
+    var jobs = [
+      { k: "new", url: "/api/search?q=" + u + "&page=1", ms: 9000 },
+      { k: "used", url: "/api/used?q=" + u + "&fast=1", ms: 12000 }
+    ];
+    if (opts.ebay !== false) jobs.push({ k: "ebay", url: "/api/ebay?q=" + u, ms: 8000 });
+    var out = {
+      new: { ok: false, items: [], off: false },
+      used: { ok: false, items: [], off: false },
+      ebay: { ok: false, items: [], off: opts.ebay === false }
+    };
+    var ps = jobs.map(function (j) {
+      return fetchJSON(j.url, j.ms).then(function (d) {
+        var items = (d && d.items) || [];
+        out[j.k] = { ok: true, items: items, meta: d || {} };
+        if (onPartial) { try { onPartial(out, j.k); } catch (e) {} }
+        return out[j.k];
+      }).catch(function (e) {
+        out[j.k] = { ok: false, items: [], error: String((e && e.message) || e) };
+        if (onPartial) { try { onPartial(out, j.k); } catch (e2) {} }
+        return out[j.k];
+      });
+    });
+    return Promise.allSettled(ps).then(function () { return out; });
+  }
+
+  // 검색 결과 전체에 흔한 낱말(시리즈명—예: 치이카와·마스코트)은 '같은 상품'을 가르는 데 쓰지 않습니다.
+  // 그 낱말만 겹치는 다른 캐릭터 상품에 같은 가격이 붙는 것을 막습니다.
+  function seriesTokens(titles) {
+    var df = {}, n = titles.length, out = {};
+    titles.forEach(function (t) {
+      var seen = {};
+      tokens(t).forEach(function (x) { if (!seen[x]) { seen[x] = 1; df[x] = (df[x] || 0) + 1; } });
+    });
+    if (n < 4) return out;
+    Object.keys(df).forEach(function (k) { if (df[k] >= Math.ceil(n * 0.5)) out[k] = 1; });
+    return out;
+  }
+  function makeMatcher(entryTitle, series) {
+    return function (item) {
+      var t = String((item && item.title) || "");
+      if (!t) return false;
+      var A = tokens(entryTitle).filter(function (x) { return !series[x]; });
+      var B = tokens(t).filter(function (x) { return !series[x]; });
+      if (!A.length || !B.length) return similar(entryTitle, t);
+      var numsA = String(entryTitle).match(/\b\d{4,6}\b/g) || [];
+      if (numsA.length && numsA.some(function (n) { return new RegExp("(^|[^0-9])" + n + "([^0-9]|$)").test(t); })) return true;
+      var hit = 0;
+      A.forEach(function (x) { if (B.indexOf(x) >= 0) hit++; });
+      return hit >= Math.min(2, A.length);
+    };
+  }
+
+  function collectPrices(res, title) {
+    var n = (res.new && res.new.items) || [];
+    var u = (res.used && res.used.items) || [];
+    var e = (res.ebay && res.ebay.items) || [];
+    if (title) {
+      var pool = n.concat(u).map(function (x) { return (x && x.title) || ""; });
+      var series = seriesTokens(pool);
+      var m = makeMatcher(title, series);
+      var n2 = n.filter(m), u2 = u.filter(m), e2 = e.filter(m);
+      if (n2.length || u2.length || e2.length) { n = n2; u = u2; e = e2; }
+    }
+    var newP = trimPrices(n.map(function (x) { return num(x.now); }));
+    var usedP = trimPrices(u.map(function (x) { return num(x.price); }));
+    var ebayP = trimPrices(e.map(function (x) { return num(x.priceKrw); }));
+    var all = newP.concat(usedP).concat(ebayP);
+    return {
+      newP: newP, usedP: usedP, ebayP: ebayP,
+      newLow: newP.length ? Math.min.apply(null, newP) : 0,
+      usedLow: usedP.length ? Math.min.apply(null, usedP) : 0,
+      ebayLow: ebayP.length ? Math.min.apply(null, ebayP) : 0,
+      med: median(all),
+      usedMed: median(usedP),
+      n: { new: newP.length, used: usedP.length, ebay: ebayP.length },
+      low: all.length ? Math.min.apply(null, all) : 0
+    };
+  }
+
+  function marketFor(title, res) {
+    var p = collectPrices(res, title);
+    return {
+      at: Date.now(),
+      low: p.low,
+      med: p.med,
+      usedLow: p.usedLow,
+      ebayLow: p.ebayLow,
+      newLow: p.newLow,
+      n: p.n
+    };
+  }
+
+  /* ── 숨김/복원(목록 화면 크롬) ─────────────────────────────── */
   var HIDE_SEL = [".top3-sec", "#list", "#liveMoreWrap", ".list-meta", "#favHead", "#favTracker", "#usedBar", "#subchips", "#subsubchips", "#affMatchWrap", ".footer-bar"];
   function hideListChrome() {
     hidden = [];
@@ -289,16 +309,17 @@
     hidden.forEach(function (h) { try { h.el.style.display = h.disp || ""; } catch (e) {} });
     hidden = [];
   }
-
-  function inCollex() {
+  function inDogam() {
     var sec = $("kdCollex");
     return !!(sec && sec.classList.contains("open"));
   }
 
-  window.kdCollexOpen = function (seriesId) {
-    ensureData().then(function () {
+  /* ── 열기/닫기 ─────────────────────────────────────────────── */
+  window.kdCollexOpen = function (opt) {
+    ensureExample().then(function () {
       try { if (window.kdCloseMap) window.kdCloseMap(); } catch (e) {}
       try { if (window.kdCalClose) window.kdCalClose(); } catch (e2) {}
+      try { if (window.kdGalClose) window.kdGalClose(); } catch (e2b) {}
       var sec = $("kdCollex");
       if (!sec) return;
       if (!sec.classList.contains("open")) {
@@ -309,16 +330,16 @@
       }
       try { if (typeof window.setNavActive === "function") window.setNavActive("collex"); } catch (e5) {}
       try { history.replaceState(null, "", "#collex"); } catch (e6) {}
-      if (seriesId && findSeries(seriesId)) openSeries(seriesId);
-      else { view = "list"; renderList(); }
+      var o = opt || {};
+      if (o.id && getDogam(o.id)) openDetail(o.id);
+      else if (o.other) openOther(o.other);
+      else if (o.tab === "others") { tab = "others"; renderList(); }
+      else { tab = tab || "mine"; renderList(); }
       try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e7) {}
-    }).catch(function () {
-      toast("도감을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요");
-    });
+    }).catch(function () { toast("도감을 불러오지 못했어요"); });
   };
-
-  function closeCollex() {
-    if (!inCollex()) return;
+  function closeDogam() {
+    if (!inDogam()) return;
     var sec = $("kdCollex");
     if (sec) sec.classList.remove("open");
     try { document.documentElement.classList.remove("collex-mode"); } catch (e) {}
@@ -326,477 +347,1349 @@
     view = "list";
     try { if (history.replaceState && location.hash === "#collex") history.replaceState(null, "", location.pathname + location.search); } catch (e2) {}
   }
-  window.kdCollexClose = closeCollex;
+  window.kdCollexClose = closeDogam;
 
-  /* ── 화면: 시리즈 목록 ────────────────────────────────────── */
-  function renderList() {
-    view = "list";
-    curSeries = null;
-    var wrap = $("kdCollexBody");
-    if (!wrap || !DATA) return;
-
-    var totalOwned = 0, totalSlots = 0, valueSum = 0, priced = 0, cachedSeries = 0;
-    DATA.series.forEach(function (s) {
-      var st = stats(s);
-      totalOwned += st.owned; totalSlots += st.total;
-      if (st.cacheAt) { cachedSeries++; valueSum += st.value; if (st.priced) priced++; }
-    });
-
-    var female = false;
-    try { female = !!(window.kdFemaleMode && window.kdFemaleMode()); } catch (e) {}
-    var list = DATA.series.slice();
-    // 지금 보고 있는 모드에서 자주 찾는 시리즈를 위로 (같은 순서 안에서는 원래 순서 유지)
-    list.sort(function (a, b) {
-      var am = a.mode === (female ? "female" : "male") ? 0 : 1;
-      var bm = b.mode === (female ? "female" : "male") ? 0 : 1;
-      return am - bm;
-    });
-
-    var html = ''
-      + '<div class="kdx-head">'
-      + '  <div class="kdx-head-row"><div>'
-      + '    <div class="kdx-eyebrow">MY COLLECTION</div>'
-      + '    <h2 class="kdx-title">내 도감</h2>'
-      + '  </div></div>'
-      + '  <p class="kdx-sub">가지고 있는 키덜트를 한 칸씩 채워 보세요. 채운 만큼 <b>완성도</b>와 <b>내 보유 시세</b>가 계산되고, 그대로 카드로 만들어 공유할 수 있어요.</p>'
-      + '</div>'
-      + '<div class="kdx-summary">'
-      + '  <div class="kdx-sum-cell"><span class="kdx-sum-lab">보유</span><span class="kdx-sum-val">' + totalOwned + '<small> / ' + totalSlots + '점</small></span></div>'
-      + '  <div class="kdx-sum-cell"><span class="kdx-sum-lab">시리즈</span><span class="kdx-sum-val">' + DATA.series.length + '<small>개</small></span></div>'
-      + '  <div class="kdx-sum-cell"><span class="kdx-sum-lab">확인한 시세</span><span class="kdx-sum-val">' + (cachedSeries ? money(valueSum) : '—') + '</span></div>'
-      + '</div>'
-      + '<div class="kdx-list">';
-
-    list.forEach(function (s) {
-      var st = stats(s);
-      var thumb = (s.slots[0] && s.slots[0].thumb) || "";
-      var valueTxt = st.cacheAt && st.priced ? money(st.value) : "";
-      html += ''
-        + '<button class="kdx-card" type="button" data-series="' + esc2(s.id) + '">'
-        + '  <img class="kdx-card-thumb" src="' + esc2(thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" />'
-        + '  <span class="kdx-card-body">'
-        + '    <span class="kdx-card-name">' + esc2(s.name) + '</span>'
-        + '    <span class="kdx-card-tag">' + esc2(s.tag || "") + '</span>'
-        + '    <span class="kdx-card-line"><span class="kdx-bar"><i style="width:' + st.pct + '%"></i></span>'
-        + '      <span class="kdx-card-count"><b>' + st.owned + '</b> / ' + st.total + ' · ' + st.pct + '%</span></span>'
-        + '    <span class="kdx-card-foot">'
-        + '      <span class="kdx-card-money' + (valueTxt ? '' : ' muted') + '">' + (valueTxt || (st.owned ? "시세 확인 전" : "아직 비어 있어요")) + '</span>'
-        + '      <span>' + (st.upPct > 0 ? '<span class="kdx-up">+' + st.upPct + '%</span>' : (st.cacheAt ? '오늘 시세' : '도감 열기 ›')) + '</span>'
-        + '    </span>'
-        + '  </span>'
-        + '</button>';
-    });
-
-    html += '</div>';
-    if (!DATA.series.length) {
-      html = '<div class="kdx-empty"><p>도감을 준비하고 있어요.</p></div>';
-    }
-    wrap.innerHTML = html;
-
-    wrap.querySelectorAll("[data-series]").forEach(function (b) {
-      b.addEventListener("click", function () { openSeries(b.getAttribute("data-series")); });
-    });
-  }
-
-  // 영수증 줄(기간·시세·상승률·확인 중) — 화면 갱신 때도 같은 HTML 을 다시 씁니다.
-  function receiptRowsHtml(st) {
-    var out = ''
-      + '<div class="kdx-row" data-row="period"><span>수집 기간</span><b>'
-      + (st.start ? ymd(st.start) + ' ~ ' + mmdd(st.end) + ' · ' + st.days + '일' : '보유 등록 전')
-      + ' <button class="kdx-datebtn" type="button" id="kdcStartBtn" aria-label="수집 시작일 바꾸기">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.6h17M8.2 3.4v3.2M15.8 3.4v3.2"/></svg>'
-      + '</button></b></div>'
-      + '<div class="kdx-row" data-row="value"><span>내 보유 시세</span><b class="big">' + (st.priced ? money(st.value) : (st.owned ? '확인 중' : '—')) + '</b></div>';
-    if (st.upPct > 0) {
-      out += '<div class="kdx-row" data-row="up"><span>기준가 대비</span><b><span class="kdx-up">+' + st.upPct + '%</span></b></div>';
-    }
-    if (st.missing > 0) {
-      out += '<div class="kdx-row" data-row="missing"><span>시세 확인 중</span><b>' + st.missing + '점</b></div>';
-    }
-    return out;
-  }
-
-  /* ── 화면: 시리즈 상세 ────────────────────────────────────── */
-  function renderSeries(s) {
-    var wrap = $("kdCollexBody");
-    if (!wrap) return;
-    var seq = ++openSeq;
-    var st = stats(s);
-
-    var rows = receiptRowsHtml(st);
-
-    var html = ''
-      + '<button class="kdx-back" type="button" id="kdcBack">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>내 도감</button>'
-      + '<div class="kdx-series-head"><h2 class="kdx-series-name">' + esc2(s.name) + '</h2>'
-      + '<p class="kdx-series-tag">' + esc2(s.tag || '') + '</p></div>'
-      + '<div class="kdx-receipt">'
-      + '  <div class="kdx-receipt-top"><span class="kdx-count">' + st.owned + '<small> / ' + st.total + '</small></span>'
-      + '    <span class="kdx-pct">' + st.pct + '%</span></div>'
-      + '  <div class="kdx-bar"><i style="width:' + st.pct + '%"></i></div>'
-      + '  <div class="kdx-receipt-rows">' + rows + '</div>'
-      + '  <div class="kdx-cta-row">'
-      + '    <button class="kdx-cta" type="button" id="kdcCardBtn"' + (st.owned ? '' : ' disabled') + '>'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.2" width="18" height="13.6" rx="3"/><path d="M3 9.4h18"/><path d="m8.4 14 2.3 2.2 4.6-4.6"/></svg>'
-      + '카드 만들기 · 공유</button>'
-      + '    <button class="kdx-cta ghost" type="button" id="kdcRefreshBtn" aria-label="시세 새로고침">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2A8 8 0 1 0 18 16"/><path d="M20 4.6v6.6h-6.4"/></svg>시세</button>'
-      + '  </div>'
-      + (st.owned ? "" : '  <p class="kdx-note" style="margin-top:8px;">한 칸만 담으면 바로 카드로 만들 수 있어요.</p>')
-      + '  <p class="kdx-note" data-note="time">보유 시세는 <b>오늘 카탈로그 최저가 합계</b>이고, 기준가는 담은 날 가격(또는 입력한 구매가)입니다. 정가보다 오른 경우에만 상승률을 표시합니다.' + (st.cacheAt ? ' · ' + hhmm(st.cacheAt) + ' 확인' : '') + '</p>'
-      + '</div>'
-      + '<div class="kdx-sec-head"><span class="kdx-sec-title">도감 ' + st.total + '칸</span>'
-      + '<span class="kdx-sec-sub">' + (st.total - st.owned > 0 ? (st.total - st.owned) + '칸 남았어요' : '도감 완성') + '</span></div>'
-      + '<div class="kdx-grid" id="kdcGrid">';
-
-    s.slots.forEach(function (sl) {
-      var rec = (state.series[s.id] && state.series[s.id].items && state.series[s.id].items[sl.key]) || null;
-      var owned = !!(rec && rec.o);
-      var ci = (MEM[s.id] && MEM[s.id].items && MEM[s.id].items[sl.key]) || (loadCache(s.id) && loadCache(s.id).items && loadCache(s.id).items[sl.key]) || null;
-      var now = ci ? Number(ci.now) || 0 : 0;
-      var thumb = (ci && ci.thumbUrl) || (ci && ci.thumb) || sl.thumb || "";
-      html += ''
-        + '<div class="kdx-slot" data-key="' + esc2(sl.key) + '">'
-        + '  <div class="kdx-thumb" role="button" tabindex="0" data-act="open" aria-label="' + esc2(sl.name) + ' 최저가 보기">'
-        + (thumb ? '<img src="' + esc2(thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />' : '')
-        + (thumb ? '' : '<span class="kdx-thumb-ph">' + esc2(sl.name) + '</span>')
-        + '    <button class="kdx-own' + (owned ? ' on' : '') + '" type="button" data-act="toggle" aria-label="' + (owned ? '보유 해제' : '보유 등록') + '" aria-pressed="' + (owned ? 'true' : 'false') + '">'
-        + (owned
-            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.3L19 6.6"/></svg>'
-            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg>')
-        + '    </button>'
-        + '  </div>'
-        + '  <div class="kdx-slot-name">' + esc2(sl.name) + '</div>'
-        + '  <div class="kdx-slot-price' + (now ? '' : ' na') + '">' + (now ? money(now) : (owned ? '시세 확인 중' : '가격 확인 중')) + '</div>'
-        + '  <div class="kdx-slot-foot">'
-        + (owned
-            ? '<span class="kdx-ownmeta">수집 <b>' + (rec.d ? mmdd(rec.d) : '오늘') + '</b>' + (Number(rec.b) ? ' · ' + money(rec.b) : '') + '</span>'
-              + '<button class="kdx-mini edit" type="button" data-act="edit">수정</button>'
-            : '<button class="kdx-mini" type="button" data-act="open">최저가 보기</button>')
-        + '  </div>'
-        + '</div>';
-    });
-
-    html += '</div>';
-    wrap.innerHTML = html;
-
-    var back = $("kdcBack");
-    if (back) back.addEventListener("click", function () { renderList(); try { window.scrollTo({ top: 0 }); } catch (e) {} });
-    var startBtn = $("kdcStartBtn");
-    if (startBtn) startBtn.addEventListener("click", function () { openStartSheet(s); });
-    var cardBtn = $("kdcCardBtn");
-    if (cardBtn) cardBtn.addEventListener("click", function () { openCardSheet(s); });
-    var refreshBtn = $("kdcRefreshBtn");
-    if (refreshBtn) refreshBtn.addEventListener("click", function () { refreshSeries(s, true); });
-
-    wrap.querySelectorAll(".kdx-slot").forEach(function (tile) {
-      var key = tile.getAttribute("data-key");
-      tile.addEventListener("click", function (ev) {
-        var act = ev.target.closest("[data-act]");
-        var a = act ? act.getAttribute("data-act") : "";
-        if (a === "toggle") { ev.preventDefault(); ev.stopPropagation(); toggleOwned(s, key); return; }
-        if (a === "edit") { ev.preventDefault(); ev.stopPropagation(); openEditSheet(s, key); return; }
-        if (a === "open") { ev.preventDefault(); ev.stopPropagation(); openProduct(s, key); return; }
-      });
-      tile.addEventListener("keydown", function (ev) {
-        if (ev.key !== "Enter" && ev.key !== " ") return;
-        var act = ev.target.closest("[data-act='open']");
-        if (!act || ev.target !== act) return;
-        ev.preventDefault();
-        openProduct(s, key);
-      });
-    });
-
-    // 가격은 백그라운드에서 새로 확인해 조용히 갱신합니다.
-    resolveSeries(s).then(function () {
-      if (seq !== openSeq || !inCollex() || view !== "series" || curSeries !== s.id) return;
-      updateSeriesNumbers(s);
-    }).catch(function () {});
-  }
-
-  function hhmm(ts) {
-    try {
-      var d = new Date(ts);
-      var hh = String(d.getHours()).padStart(2, "0");
-      var mm = String(d.getMinutes()).padStart(2, "0");
-      return (d.getMonth() + 1) + "." + String(d.getDate()).padStart(2, "0") + " " + hh + ":" + mm;
-    } catch (e) { return ""; }
-  }
-
-  // 화면 전체를 다시 그리지 않고 숫자만 갱신(스크롤 위치 유지)
-  function updateSeriesNumbers(s) {
-    var st = stats(s);
-    var wrap = $("kdCollexBody");
-    if (!wrap) return;
-    var pctEl = wrap.querySelector(".kdx-pct");
-    var barEl = wrap.querySelector(".kdx-receipt .kdx-bar > i");
-    var cntEl = wrap.querySelector(".kdx-count");
-    if (pctEl) pctEl.textContent = st.pct + "%";
-    if (barEl) barEl.style.width = st.pct + "%";
-    if (cntEl) cntEl.innerHTML = st.owned + '<small> / ' + st.total + '</small>';
-
-    var rowsEl = wrap.querySelector(".kdx-receipt-rows");
-    if (rowsEl) {
-      rowsEl.innerHTML = receiptRowsHtml(st);
-      var sb = $("kdcStartBtn");
-      if (sb) sb.addEventListener("click", function () { openStartSheet(s); });
-    }
-
-    wrap.querySelectorAll(".kdx-slot").forEach(function (tile) {
-      var key = tile.getAttribute("data-key");
-      var ci = MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key];
-      if (!ci) return;
-      var el = tile.querySelector(".kdx-slot-price");
-      if (el && Number(ci.now) > 0) {
-        el.textContent = money(ci.now);
-        el.classList.remove("na");
-      }
-      var img = tile.querySelector(".kdx-thumb img");
-      if (!img && ci.thumbUrl) {
-        var ph = tile.querySelector(".kdx-thumb-ph");
-        if (ph) ph.outerHTML = '<img src="' + esc2(ci.thumbUrl) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />';
-      }
-    });
-
-    var secSub = wrap.querySelector(".kdx-sec-sub");
-    if (secSub) secSub.textContent = st.total - st.owned > 0 ? (st.total - st.owned) + "칸 남았어요" : "도감 완성";
-    var note = wrap.querySelector('[data-note="time"]');
-    if (note && st.cacheAt) {
-      note.innerHTML = note.innerHTML.replace(/ · \d{1,2}\.\d{1,2} \d{1,2}:\d{2} 확인$/, "") + " · " + hhmm(st.cacheAt) + " 확인";
-    }
-  }
-
-  function refreshSeries(s, showToast) {
-    var btn = $("kdcRefreshBtn");
-    if (btn) btn.setAttribute("disabled", "disabled");
-    resolveSeries(s, true).then(function () {
-      if (btn) btn.removeAttribute("disabled");
-      if (view === "series" && curSeries === s.id) updateSeriesNumbers(s);
-      if (showToast) toast("오늘 시세로 새로 확인했어요");
+  /* ── 예시 도감 ─────────────────────────────────────────────── */
+  function ensureExample() {
+    if (EXAMPLE) return Promise.resolve(EXAMPLE);
+    return fetchJSON(EXAMPLE_URL, 8000).then(function (d) {
+      var ex = d && d.example;
+      EXAMPLE = ex && Array.isArray(ex.entries) ? ex : null;
+      return EXAMPLE;
     }).catch(function () {
-      if (btn) btn.removeAttribute("disabled");
-      toast("시세를 새로 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요");
+      EXAMPLE = null;
+      return null;
+    });
+  }
+  // 예시 도감은 저장하지 않는 '보기용' 도감입니다(구하는 중 상태로 시작).
+  function exampleAsDogam(ex) {
+    return {
+      id: ex.id || "example",
+      title: ex.title || "예시 도감",
+      sub: ex.sub || "",
+      cat: ex.cat || "",
+      catLabel: ex.catLabel || "",
+      example: true,
+      entries: (ex.entries || []).map(function (e, i) {
+        return {
+          k: "ex" + i,
+          pid: e.pid || "",
+          title: e.title || "",
+          name: e.name || "",
+          thumb: e.thumb || "",
+          cat: e.cat || "",
+          q: ex.q || "",
+          state: "wish",
+          date: "",
+          buy: 0,
+          memo: "",
+          mkt: null
+        };
+      })
+    };
+  }
+
+  /* ── 공통 조각 ─────────────────────────────────────────────── */
+  function thumbOf(e) {
+    return (e.mkt && e.mkt.thumb) || e.thumb || "";
+  }
+  function tileImg(e) {
+    var th = thumbOf(e), name = e.name || e.title || "";
+    return '<span class="dg-ph">' + esc(name) + '</span>' +
+      (th ? '<img class="dg-tile-photo" src="' + esc(th) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" />' : '');
+  }
+  function imgTag(src, cls, alt) {
+    if (!src) return '<span class="' + cls + ' dg-ph" aria-hidden="true">' + esc(alt || "") + "</span>";
+    return '<img class="' + cls + '" src="' + esc(src) + '" alt="' + esc(alt || "") +
+      '" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'" />';
+  }
+  function segmentHtml() {
+    return '<div class="dg-seg" role="tablist">' +
+      '<button type="button" data-tab="mine" class="' + (tab === "mine" ? "on" : "") + '">내 도감</button>' +
+      '<button type="button" data-tab="others" class="' + (tab === "others" ? "on" : "") + '">다른 사람 도감</button>' +
+      '</div>';
+  }
+  function topHtml() {
+    return '<div class="dg-head">' +
+      '<div class="dg-eyebrow">MY COLLECTION</div>' +
+      '<h2 class="dg-title">내가 만드는 도감</h2>' +
+      '<p class="dg-sub">모으고 싶은 것들을 한 칸씩 채우면 <b>달성률</b>과 <b>시세</b>가 쌓이고, 그대로 <b>포스터 카드</b>로 공유할 수 있어요.</p>' +
+      '</div>' + segmentHtml();
+  }
+
+  /* ── 화면: 목록 ───────────────────────────────────────────── */
+  function renderList() {
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    view = "list";
+    curId = null;
+    var html = topHtml();
+
+    if (tab === "others") {
+      wrap.innerHTML = html + '<div class="dg-others" id="dgOthers"><div class="dg-loading">공개된 도감을 불러오는 중…</div></div>';
+      bindTop(wrap);
+      loadOthers();
+      return;
+    }
+
+    var list = myDogams();
+    html += '<button class="dg-new" type="button" id="dgNewBtn">' +
+      '<span class="dg-new-ic" aria-hidden="true">+</span>' +
+      '<span class="dg-new-txt"><b>새 도감 만들기</b><i>제목만 적으면 3초 만에 시작</i></span>' +
+      '</button>';
+
+    if (list.length) {
+      html += '<div class="dg-list-head"><span>내 도감 <b>' + list.length + '</b></span>' +
+        '<span class="dg-list-sum">' + list.reduce(function (n, d) { return n + stats(d).owned; }, 0) + '점 보유</span></div>';
+      html += '<div class="dg-cards">' + list.map(cardHtml).join("") + '</div>';
+    } else {
+      html += '<div class="dg-empty">' +
+        '<div class="dg-empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+        '<div class="dg-empty-title">아직 만든 도감이 없어요</div>' +
+        '<p class="dg-empty-sub">「먼작귀 마스코트」처럼 모으는 것 하나를 정해<br/>도감으로 만들면, 살 때마다 시세가 쌓여요.</p>' +
+        '<button class="dg-empty-btn" type="button" data-new="1">+ 첫 도감 만들기</button>' +
+        '</div>';
+    }
+
+    if (EXAMPLE && !S.exampleHidden) {
+      html += '<div class="dg-ex-head"><span>예시 도감</span><i>이렇게 만들어져요 · 복제해서 바로 시작할 수 있어요</i></div>' +
+        '<div class="dg-cards">' + cardHtml(exampleAsDogam(EXAMPLE), true) + '</div>';
+    }
+
+    html += '<div class="dg-foot-note">도감은 이 기기에 저장돼요. 공개를 켠 도감만 다른 사람에게 보입니다.<br/>가격은 넣을 때 · 새로고침할 때 조회한 실시간 신품 최저가 · 중고 3사 · 이베이 값이고, 저장해 둔 가짜 시세는 쓰지 않아요.</div>';
+    wrap.innerHTML = html;
+
+    bindTop(wrap);
+    var nb = $("dgNewBtn");
+    if (nb) nb.addEventListener("click", openCreateSheet);
+    wrap.querySelectorAll("[data-new]").forEach(function (b) { b.addEventListener("click", openCreateSheet); });
+    wrap.querySelectorAll("[data-open]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-open");
+        if (id === "__example") openExample();
+        else openDetail(id);
+      });
     });
   }
 
-  function openSeries(id) {
-    var s = findSeries(id);
-    if (!s) return;
-    view = "series";
-    curSeries = id;
-    renderSeries(s);
+  function cardHtml(d, isExample) {
+    var st = stats(d);
+    var ms = d.entries.filter(function (e) { return thumbOf(e); }).slice(0, 3);
+    var mosaic = "";
+    for (var i = 0; i < 3; i++) {
+      var e = ms[i];
+      mosaic += '<span class="dg-card-th' + (e && e.state === "wish" ? " wish" : "") + '">' +
+        (e ? imgTag(thumbOf(e), "dg-card-img", "") : '<i></i>') + '</span>';
+    }
+    var val = st.value ? money(st.value) : "";
+    return '<button class="dg-card' + (isExample ? " is-example" : "") + '" type="button" data-open="' +
+      (isExample ? "__example" : esc(d.id)) + '">' +
+      '<span class="dg-card-mosaic">' + mosaic +
+      (isExample ? '<span class="dg-ex-badge">예시</span>' : (d.published ? '<span class="dg-pub-badge">공개</span>' : '')) +
+      '</span>' +
+      '<span class="dg-card-body">' +
+      '<span class="dg-card-title">' + esc(d.title) + (d.example ? ' <em>예시</em>' : '') + '</span>' +
+      '<span class="dg-card-sub">' + esc(d.sub || (st.total ? st.total + "칸" : "상품을 담아 보세요")) + '</span>' +
+      '<span class="dg-card-line"><span class="dg-bar"><i style="width:' + st.pct + '%"></i></span>' +
+      '<span class="dg-card-pct">' + st.owned + '/' + st.total + ' · ' + st.pct + '%</span></span>' +
+      '<span class="dg-card-foot"><span class="' + (val ? "" : "muted") + '">' + (val || (st.total ? "시세 확인 전" : "빈 도감")) + '</span>' +
+      (st.up > 0 ? '<span class="dg-up">+' + st.up + '%</span>' : '<span class="dg-go">열기 ›</span>') + '</span>' +
+      '</span></button>';
+  }
+
+  function bindTop(wrap) {
+    wrap.querySelectorAll("[data-tab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = b.getAttribute("data-tab");
+        if (t === tab) return;
+        tab = t;
+        renderList();
+      });
+    });
+  }
+
+  /* ── 화면: 다른 사람 도감 ─────────────────────────────────── */
+  function loadOthers() {
+    var box = $("dgOthers");
+    if (!box) return;
+    fetchJSON("/api/collection?dogams=1&limit=30", 9000).then(function (d) {
+      var list = (d && d.dogams) || [];
+      if (!list.length) {
+        box.innerHTML = '<div class="dg-others-empty">' +
+          '<div class="dg-empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+          '<div class="dg-empty-title">아직 공개된 도감이 없어요</div>' +
+          '<p class="dg-empty-sub">내 도감을 첫 번째로 공개해 보세요.<br/>공개하면 이곳에 그대로 보이고, 키덜트존 장식장에도 함께 올릴 수 있어요.</p>' +
+          '<button class="dg-empty-btn" type="button" id="dgGoMine">내 도감 공개하러 가기</button>' +
+          '</div>';
+        var go = $("dgGoMine");
+        if (go) go.addEventListener("click", function () { tab = "mine"; renderList(); });
+        return;
+      }
+      box.innerHTML = '<div class="dg-list-head"><span>공개 도감 <b>' + list.length + '</b></span><span class="dg-list-sum">실제 공개된 도감</span></div>' +
+        '<div class="dg-cards">' + list.map(otherCardHtml).join("") + '</div>';
+      box.querySelectorAll("[data-other]").forEach(function (b) {
+        b.addEventListener("click", function () { openOther(b.getAttribute("data-other")); });
+      });
+    }).catch(function () {
+      box.innerHTML = '<div class="dg-others-empty"><div class="dg-empty-title">목록을 불러오지 못했어요</div>' +
+        '<p class="dg-empty-sub">잠시 뒤 다시 시도해 주세요.</p>' +
+        '<button class="dg-empty-btn" type="button" id="dgRetry">다시 불러오기</button></div>';
+      var r = $("dgRetry");
+      if (r) r.addEventListener("click", loadOthers);
+    });
+  }
+
+  function otherCardHtml(o) {
+    var meta = o.meta || {};
+    var mosaic = "";
+    for (var i = 0; i < 3; i++) {
+      var th = (o.thumbs || [])[i];
+      mosaic += '<span class="dg-card-th">' + (th ? imgTag(th, "dg-card-img", "") : '<i></i>') + '</span>';
+    }
+    var pct = num(meta.pct);
+    return '<button class="dg-card is-other" type="button" data-other="' + esc(o.id) + '">' +
+      '<span class="dg-card-mosaic">' + mosaic + '<span class="dg-ex-badge">공개</span></span>' +
+      '<span class="dg-card-body">' +
+      '<span class="dg-card-title">' + esc(o.title) + '</span>' +
+      '<span class="dg-card-sub">' + esc(o.nick ? o.nick + " 님" : "공개 도감") + (meta.catLabel || o.cat ? ' · ' + esc(meta.catLabel || o.cat) : '') + '</span>' +
+      '<span class="dg-card-line"><span class="dg-bar"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="dg-card-pct">' + num(meta.owned) + '/' + num(meta.total) + ' · ' + pct + '%</span></span>' +
+      '<span class="dg-card-foot"><span class="' + (meta.value ? "" : "muted") + '">' + (money(meta.value) || "시세 비공개") + '</span>' +
+      '<span class="dg-go">구경 ›</span></span>' +
+      '</span></button>';
+  }
+
+  function openExample() {
+    if (!EXAMPLE) { toast("예시 도감을 불러오지 못했어요"); return; }
+    var ex = exampleAsDogam(EXAMPLE);
+    view = "detail";
+    curId = null;
+    renderExample(ex);
+  }
+
+  function renderExample(ex) {
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    var st = stats(ex);
+    var html = '<button class="dg-back" type="button" id="dgBack">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>도감</button>' +
+      '<div class="dg-detail-head"><div class="dg-chips"><span class="dg-chip ex">예시</span>' +
+      (ex.catLabel ? '<span class="dg-chip">' + esc(ex.catLabel) + '</span>' : '') + '</div>' +
+      '<h2 class="dg-detail-title">' + esc(ex.title) + '</h2>' +
+      '<p class="dg-detail-sub">' + esc(ex.sub || "") + '</p></div>' +
+      summaryHtml(ex, st) +
+      '<div class="dg-ex-note">예시 도감이에요. <b>내 도감으로 복제</b>하면 그대로 가져와서 채울 수 있어요.</div>' +
+      '<div class="dg-actions">' +
+      '<button class="dg-btn primary" type="button" id="dgClone">내 도감으로 복제</button>' +
+      '<button class="dg-btn" type="button" id="dgHideEx">예시 삭제</button>' +
+      '</div>' +
+      '<div class="dg-sec-head"><span class="dg-sec-title">도감 ' + st.total + '칸</span><span class="dg-sec-sub">전부 구하는 중</span></div>' +
+      gridHtml(ex, st, true) +
+      '<div class="dg-foot-note">예시 도감의 최저가는 실제 상품의 지금 가격입니다.</div>';
+    wrap.innerHTML = html;
+
+    $("dgBack").addEventListener("click", function () { renderList(); scrollTop(); });
+    $("dgClone").addEventListener("click", function () {
+      var d = newDogam(ex.title, { sub: ex.sub, cat: ex.cat, catLabel: ex.catLabel });
+      d.entries = ex.entries.map(function (e) {
+        return Object.assign({}, e, { k: uid("e"), state: "own" === e.state ? "own" : "wish", date: "", buy: 0, mkt: null });
+      });
+      saveStore();
+      toast("예시를 내 도감으로 가져왔어요");
+      openDetail(d.id);
+    });
+    $("dgHideEx").addEventListener("click", function () {
+      S.exampleHidden = true; saveStore();
+      toast("예시 도감을 지웠어요");
+      renderList(); scrollTop();
+    });
+    bindGrid(ex, true);
+    refreshEntries(ex, true);
+  }
+
+  /* ── 화면: 내 도감 상세 ───────────────────────────────────── */
+  function summaryHtml(d, st) {
+    var valTxt = st.priced ? money(st.value) : (!st.owned ? "—" : "확인 중");
+    var left = st.total - st.owned;
+    var wishTxt = st.wish ? money(st.wish) : (!left ? "—" : "확인 중");
+    return '<div class="dg-sum">' +
+      '<div class="dg-sum-top"><div class="dg-pct-wrap"><b>' + st.pct + '</b><i>%</i></div>' +
+      '<div class="dg-sum-count">보유 <b>' + st.owned + '</b> / 전체 <b>' + st.total + '</b></div></div>' +
+      '<div class="dg-bar big"><i style="width:' + st.pct + '%"></i></div>' +
+      '<div class="dg-sum-cells">' +
+      '<div class="dg-sum-cell"><span>내 보유 시세' + (st.up > 0 ? ' <em class="dg-up">+' + st.up + '%</em>' : '') + '</span><b>' + valTxt + '</b>' +
+      (st.priced ? '<u>' + st.priced + '점 기준 · 지금 최저가</u>' : '<u>가격을 확인하면 채워져요</u>') + '</div>' +
+      '<div class="dg-sum-cell"><span>남은 위시 예상가</span><b>' + wishTxt + '</b>' +
+      '<u>' + (st.total - st.owned) + '칸 더 모으면</u></div>' +
+      '</div></div>';
+  }
+
+  function renderDetail(id) {
+    var d = getDogam(id);
+    if (!d) { renderList(); return; }
+    view = "detail"; curId = id;
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    var st = stats(d);
+    var html = '<button class="dg-back" type="button" id="dgBack">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>내 도감</button>' +
+      '<div class="dg-detail-head"><div class="dg-chips">' +
+      (d.published ? '<span class="dg-chip pub">공개 중</span>' : '') +
+      (d.catLabel || d.cat ? '<span class="dg-chip">' + esc(d.catLabel || d.cat) + '</span>' : '') +
+      (d.goal ? '<span class="dg-chip">목표 ' + d.goal + '칸</span>' : '') +
+      '</div>' +
+      '<div class="dg-detail-row"><h2 class="dg-detail-title">' + esc(d.title) + '</h2>' +
+      '<button class="dg-more" type="button" id="dgMenu" aria-label="도감 메뉴">⋯</button></div>' +
+      (d.sub ? '<p class="dg-detail-sub">' + esc(d.sub) + '</p>' : '') +
+      '</div>' +
+      summaryHtml(d, st) +
+      '<div class="dg-actions">' +
+      '<button class="dg-btn primary" type="button" id="dgAdd">+ 상품 추가</button>' +
+      '<button class="dg-btn" type="button" id="dgCard"' + (st.owned ? "" : " disabled") + '>카드 만들기</button>' +
+      '<button class="dg-btn icon" type="button" id="dgRefresh" aria-label="시세 새로고침">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2A8 8 0 1 0 18 16"/><path d="M20 4.6v6.6h-6.4"/></svg></button>' +
+      '</div>' +
+      '<p class="dg-note" id="dgNote">' + (st.owned ? "" : "한 칸만 담아도 카드로 만들 수 있어요. ") +
+      '보유 시세는 <b>오늘 최저가 합계</b>, 상승률은 구매가(또는 담은 날 가격)보다 오를 때만 표시해요.</p>' +
+      '<div class="dg-sec-head"><span class="dg-sec-title">도감 ' + st.total + '칸</span>' +
+      '<span class="dg-sec-sub">' + (st.total - st.owned > 0 ? (st.total - st.owned) + "칸 남았어요" : (st.total ? "도감 완성 🎉" : "상품을 담아 보세요")) + '</span></div>' +
+      gridHtml(d, st, false) +
+      '<div class="dg-foot-note" id="dgTime">' + (st.priced ? "" : "") + '</div>';
+    wrap.innerHTML = html;
+
+    $("dgBack").addEventListener("click", function () { renderList(); scrollTop(); });
+    $("dgAdd").addEventListener("click", function () { openSearchSheet(d); });
+    var cb = $("dgCard");
+    if (cb) cb.addEventListener("click", function () {
+      if (!stats(d).owned) { toast("먼저 한 칸을 보유로 채워 주세요"); return; }
+      openCardSheet(d);
+    });
+    $("dgRefresh").addEventListener("click", function () { refreshAll(d, true); });
+    $("dgMenu").addEventListener("click", function () { openMenuSheet(d); });
+    bindGrid(d, false);
+    refreshEntries(d, false);
+  }
+
+  function openDetail(id) {
+    var d = getDogam(id);
+    if (!d) { renderList(); return; }
+    renderDetail(id);
     try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
   }
+  function scrollTop() { try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {} }
 
-  /* ── 보유 등록/해제 ───────────────────────────────────────── */
-  function toggleOwned(s, key) {
-    var st = seriesState(s.id);
-    var rec = st.items[key];
-    if (rec && rec.o) {
-      delete st.items[key];
-      saveState();
-      toast("도감에서 뺐어요");
-    } else {
-      var ci = MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key];
-      var now = ci ? Number(ci.now) || 0 : 0;
-      var d = todayISO();
-      st.items[key] = { o: 1, d: d, b: now || 0 };
-      if (!st.start) st.start = d;
-      saveState();
-      toast("내 도감에 담았어요 · 수집일 " + mmdd(d));
+  /* ── 그리드 ───────────────────────────────────────────────── */
+  function gridHtml(d, st, isExample) {
+    var html = '<div class="dg-grid">';
+    d.entries.forEach(function (e) {
+      var owned = e.state === "own";
+      var price = entryPrice(e);
+      var sub = "";
+      if (owned) {
+        sub = (e.date ? "수집 " + mmdd(e.date) : "보유") + (num(e.buy) ? " · " + comma(e.buy) + "원" : "");
+      } else {
+        sub = price ? "최저 " + money(price) : "가격 확인 중";
+      }
+      html += '<div class="dg-tile ' + (owned ? "own" : "wish") + '" data-k="' + esc(e.k) + '">' +
+        '<div class="dg-tile-img">' + tileImg(e) +
+        '<span class="dg-tile-badge">' + (owned ? "보유" : "구하는 중") + '</span>' +
+        (isExample ? "" : '<button class="dg-tile-more" type="button" data-act="menu" aria-label="이 칸 메뉴">⋯</button>') +
+        '</div>' +
+        '<div class="dg-tile-name">' + esc(e.name || e.title) + '</div>' +
+        '<div class="dg-tile-sub' + (owned ? "" : (price ? " low" : "")) + '">' + esc(sub) + '</div>' +
+        '</div>';
+    });
+    if (!isExample) {
+      html += '<button class="dg-tile dg-tile-add" type="button" data-act="add"><span class="dg-tile-add-ic">+</span><span>상품 추가</span></button>';
     }
-    renderSeries(s);
+    html += '</div>';
+    return html;
   }
 
-  function setOwned(s, key, on, date, buy) {
-    var st = seriesState(s.id);
-    if (!on) { delete st.items[key]; saveState(); return; }
-    var ci = MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key];
-    var now = ci ? Number(ci.now) || 0 : 0;
-    st.items[key] = { o: 1, d: date || todayISO(), b: Number(buy) || now || 0 };
-    if (!st.start) st.start = st.items[key].d;
-    saveState();
+  function findEntry(d, k) {
+    for (var i = 0; i < d.entries.length; i++) if (d.entries[i].k === k) return d.entries[i];
+    return null;
   }
 
-  /* ── 시트: 보유 정보 수정 ─────────────────────────────────── */
+  function bindGrid(d, isExample) {
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    wrap.querySelectorAll(".dg-tile").forEach(function (tile) {
+      var act = tile.getAttribute("data-act");
+      if (act === "add") { tile.addEventListener("click", function () { openSearchSheet(d); }); return; }
+      var k = tile.getAttribute("data-k");
+      tile.addEventListener("click", function (ev) {
+        var m = ev.target.closest("[data-act='menu']");
+        if (m) { ev.preventDefault(); ev.stopPropagation(); openTileSheet(d, k, isExample); return; }
+        if (isExample) { toast("예시 도감이에요 · 복제하면 채울 수 있어요"); return; }
+        var e = findEntry(d, k);
+        if (!e) return;
+        if (e.state === "own") openTileSheet(d, k, isExample);
+        else openCompareSheet(d, e);
+      });
+    });
+  }
+
+  /* ── 시세 새로고침 ───────────────────────────────────────── */
+  function staleOf(e) {
+    if (!e.mkt || !e.mkt.at) return Infinity;
+    return Date.now() - e.mkt.at;
+  }
+  function refreshEntries(d, isExample) {
+    if (isExample) {
+      // 예시 도감: 화면에 보이는 가격만 채우고 저장하지 않습니다.
+      var ex = d.entries.slice(0, 6);
+      runRefresh(ex, function (e, mkt) { if (mkt) e.mkt = mkt; }, function () {
+        if (view === "detail" && curId === null) { paintRowPrices(d, true); updateSummary(d); }
+      });
+      return;
+    }
+    var need = d.entries.filter(function (e) { return staleOf(e) > 3 * 3600 * 1000; }).slice(0, 6);
+    if (!need.length) { paintTimeNote(d); return; }
+    runRefresh(need, function (e, mkt) {
+      if (!mkt) return;
+      e.mkt = Object.assign({}, e.mkt || {}, mkt);
+      if (!num(e.price) && mkt.low) e.price = mkt.low;
+    }, function () {
+      touch(d);
+      if (view === "detail" && curId === d.id) { paintRowPrices(d, false); updateSummary(d); }
+      paintTimeNote(d);
+    });
+  }
+  function runRefresh(list, apply, done, withEbay) {
+    var i = 0, running = 0, total = list.length, finished = 0;
+    if (!total) { if (done) done(); return; }
+    var seq = ++refreshSeq;
+    function next() {
+      if (i >= total && running === 0) { if (done) done(); return; }
+      while (running < 2 && i < total) {
+        (function (e, idx) {
+          running++;
+          var q = e.q || e.title;
+          // 자동 갱신은 신품·중고만(요청 수를 줄입니다). 직접 새로고침할 때만 이베이까지 봅니다.
+          searchAll(q, null, { ebay: withEbay && idx < 6 }).then(function (res) {
+            apply(e, marketFor(e.title, res));
+          }).catch(function () {
+            apply(e, null);
+          }).then(function () {
+            running--; finished++;
+            if (view === "detail") paintProgress(finished, total);
+            next();
+          });
+        })(list[i], i);
+        i++;
+      }
+    }
+    if (view === "detail") paintProgress(0, total);
+    next();
+  }
+  function paintProgress(done, total) {
+    var el = $("dgNote");
+    if (!el) return;
+    if (!el.getAttribute("data-base")) el.setAttribute("data-base", el.innerHTML);
+    var base = el.getAttribute("data-base");
+    el.innerHTML = done < total ? '<span class="dg-live">시세 확인 중 ' + done + '/' + total + '</span> · ' + base : base;
+  }
+  function paintRowPrices(d, quiet) {
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    wrap.querySelectorAll(".dg-tile[data-k]").forEach(function (tile) {
+      var e = findEntry(d, tile.getAttribute("data-k"));
+      if (!e) return;
+      var sub = tile.querySelector(".dg-tile-sub");
+      if (!sub) return;
+      var price = entryPrice(e);
+      if (e.state === "own") {
+        sub.textContent = (e.date ? "수집 " + mmdd(e.date) : "보유") + (num(e.buy) ? " · " + comma(e.buy) + "원" : (price ? " · " + money(price) : ""));
+      } else {
+        sub.textContent = price ? "최저 " + money(price) : "가격 확인 중";
+        sub.classList.toggle("low", !!price);
+      }
+      var ph = tile.querySelector(".dg-tile-img .dg-ph");
+      var imgEl = tile.querySelector(".dg-tile-photo");
+      var th = thumbOf(e);
+      if (!imgEl && th && ph) {
+        var im = document.createElement("img");
+        im.className = "dg-tile-photo"; im.src = th; im.alt = ""; im.loading = "lazy";
+        im.decoding = "async"; im.referrerPolicy = "no-referrer";
+        im.onerror = function () { this.style.visibility = "hidden"; };
+        ph.parentNode.insertBefore(im, ph.nextSibling);
+      }
+    });
+    if (!quiet) {
+      var t = $("dgTime");
+      if (t) t.textContent = "오늘 시세 확인 " + hhmm(Date.now()) + " · 신품 최저가 · 중고 3사 · 이베이";
+    }
+  }
+  function updateSummary(d) {
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    var st = stats(d);
+    var sum = wrap.querySelector(".dg-sum");
+    if (sum) {
+      var tmp = document.createElement("div");
+      tmp.innerHTML = summaryHtml(d, st);
+      sum.parentNode.replaceChild(tmp.firstChild, sum);
+    }
+    var secSub = wrap.querySelector(".dg-sec-sub");
+    if (secSub) secSub.textContent = st.total - st.owned > 0 ? (st.total - st.owned) + "칸 남았어요" : (st.total ? "도감 완성 🎉" : "상품을 담아 보세요");
+  }
+  function paintTimeNote(d) {
+    var t = $("dgTime");
+    if (!t) return;
+    var at = 0;
+    d.entries.forEach(function (e) { if (e.mkt && e.mkt.at > at) at = e.mkt.at; });
+    t.textContent = at ? "시세 확인 " + hhmm(at) + " · 신품 최저가 · 중고 3사 · 이베이" : "";
+  }
+  function refreshAll(d, showToast) {
+    var btn = $("dgRefresh");
+    if (btn) btn.classList.add("spin");
+    var list = d.entries.slice(0, 16);
+    runRefresh(list, function (e, mkt) {
+      if (!mkt) return;
+      e.mkt = Object.assign({}, e.mkt || {}, mkt);
+      if (!num(e.price) && mkt.low) e.price = mkt.low;
+    }, function () {
+      touch(d);
+      if (btn) btn.classList.remove("spin");
+      if (view === "detail" && curId === d.id) { paintRowPrices(d, false); updateSummary(d); }
+      if (showToast) toast("오늘 시세로 새로 확인했어요");
+    }, true);
+  }
+
+  /* ── 시트 공통 ─────────────────────────────────────────────── */
   function sheetEl() {
-    var el = $("kdSheet");
+    var el = $("dgSheet");
     if (el) return el;
     el = document.createElement("div");
-    el.className = "kdx-sheet-bg";
-    el.id = "kdSheet";
-    el.innerHTML = '<div class="kdx-sheet" role="dialog" aria-modal="true"><div class="kdx-grab"></div><div id="kdSheetBody"></div></div>';
+    el.className = "dg-sheet-bg";
+    el.id = "dgSheet";
+    el.innerHTML = '<div class="dg-sheet" role="dialog" aria-modal="true"><div class="dg-grab"></div><div id="dgSheetBody"></div></div>';
     document.body.appendChild(el);
     el.addEventListener("click", function (e) { if (e.target === el) closeSheet(); });
     return el;
   }
   function closeSheet() {
-    var el = $("kdSheet");
+    var el = $("dgSheet");
     if (el) el.classList.remove("open");
     try { document.body.style.overflow = ""; } catch (e) {}
   }
-  function showSheet(html) {
+  function openSheet(html) {
     var el = sheetEl();
-    $("kdSheetBody").innerHTML = html;
+    $("dgSheetBody").innerHTML = html;
     el.classList.add("open");
     try { document.body.style.overflow = "hidden"; } catch (e) {}
-    var x = $("kdSheetX");
+    var x = $("dgSheetX");
     if (x) x.addEventListener("click", closeSheet);
+    var sc = $("dgSheetBody").querySelector(".dg-sheet-scroll");
+    if (sc) sc.scrollTop = 0;
   }
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeSheet();
-  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
 
-  function openEditSheet(s, key) {
-    var sl = null;
-    for (var i = 0; i < s.slots.length; i++) if (s.slots[i].key === key) sl = s.slots[i];
-    if (!sl) return;
-    var st = seriesState(s.id);
-    var rec = st.items[key] || null;
-    var owned = !!(rec && rec.o);
-    var ci = MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key];
-    var now = ci ? Number(ci.now) || 0 : 0;
-    var thumb = (ci && ci.thumbUrl) || sl.thumb || "";
-    showSheet(''
-      + '<div class="kdx-sheet-head"><h3 class="kdx-sheet-title">' + (owned ? "보유 정보" : "도감에 담기") + '</h3>'
-      + '<button class="kdx-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
-      + '<div class="kdx-edit-top">'
-      + (thumb ? '<img class="kdx-edit-thumb" src="' + esc2(thumb) + '" alt="" referrerpolicy="no-referrer" />' : '<span class="kdx-edit-thumb"></span>')
-      + '<div><div class="kdx-edit-name">' + esc2(sl.title || sl.name) + '</div>'
-      + '<div class="kdx-edit-price">' + (now ? "지금 최저가 " + money(now) : "가격 확인 중") + '</div></div></div>'
-      + '<label class="kdx-field"><span class="kdx-field-lab">가지고 있어요<small>도감 칸을 채웁니다</small></span>'
-      + '<span class="kdx-switch"><input type="checkbox" id="kdcOwnChk"' + (owned ? ' checked' : '') + ' /><span class="kdx-switch-track"></span></span></label>'
-      + '<label class="kdx-field"><span class="kdx-field-lab">수집 날짜<small>도감에 담은 날</small></span>'
-      + '<input type="date" id="kdcDateInp" value="' + esc2(rec && rec.d ? rec.d : todayISO()) + '" max="' + todayISO() + '" /></label>'
-      + '<label class="kdx-field"><span class="kdx-field-lab">구매가 (선택)<small>비우면 담는 날 최저가</small></span>'
-      + '<input type="number" inputmode="numeric" id="kdcBuyInp" placeholder="' + (now ? String(now) : "가격") + '" value="' + (rec && Number(rec.b) ? String(rec.b) : "") + '" /></label>'
-      + '<div class="kdx-sheet-actions">'
-      + '<button class="kdx-btn" type="button" id="kdcOpenProduct">최저가 보기</button>'
-      + '<button class="kdx-btn primary" type="button" id="kdcSaveOwn">저장</button>'
-      + '</div>');
+  /* ── 새 도감 만들기 ───────────────────────────────────────── */
+  var CATS = [
+    { k: "", label: "전체" },
+    { k: "doll", label: "인형·봉제" },
+    { k: "figure", label: "피규어" },
+    { k: "lego", label: "레고" },
+    { k: "gacha", label: "가챠" },
+    { k: "card", label: "카드" },
+    { k: "etc", label: "기타" }
+  ];
+  function openCreateSheet() {
+    openSheet('<div class="dg-sh-head"><h3>새 도감</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<label class="dg-field"><span>도감 이름</span>' +
+      '<input type="text" id="dgTitleInp" maxlength="40" placeholder="예: 먼작귀 마스코트 도감" enterkeyhint="done" /></label>' +
+      '<div class="dg-field"><span>카테고리 <i>선택</i></span><div class="dg-cats" id="dgCats">' +
+      CATS.map(function (c, i) { return '<button type="button" data-cat="' + esc(c.k) + '" class="' + (i === 0 ? "on" : "") + '">' + esc(c.label) + '</button>'; }).join("") +
+      '</div></div>' +
+      '<label class="dg-field"><span>목표 개수 <i>선택</i></span>' +
+      '<input type="number" id="dgGoalInp" inputmode="numeric" min="1" max="200" placeholder="예: 12" /></label>' +
+      '<div class="dg-quick"><span>이렇게 시작해 보세요</span>' +
+      '<div class="dg-quick-list">' + ["먼작귀 마스코트 도감", "레고 스타워즈 미니피규어", "포켓몬 카드 확장팩", "건담 RG 1/144"].map(function (t) {
+        return '<button type="button" data-fill="' + esc(t) + '">' + esc(t) + '</button>';
+      }).join("") + '</div></div>' +
+      '</div>' +
+      '<div class="dg-sh-actions"><button class="dg-btn primary" type="button" id="dgCreateGo">도감 만들기</button></div>');
 
-    $("kdcOwnChk").addEventListener("change", function () {
-      var on = this.checked;
-      $("kdcDateInp").disabled = !on;
-      $("kdcBuyInp").disabled = !on;
+    var inp = $("dgTitleInp");
+    try { setTimeout(function () { inp.focus(); }, 120); } catch (e) {}
+    var cat = "";
+    $("dgCats").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-cat]");
+      if (!b) return;
+      cat = b.getAttribute("data-cat");
+      $("dgCats").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
     });
-    $("kdcOpenProduct").addEventListener("click", function () { closeSheet(); openProduct(s, key); });
-    $("kdcSaveOwn").addEventListener("click", function () {
-      var on = $("kdcOwnChk").checked;
-      var date = $("kdcDateInp").value || todayISO();
-      var buy = Number(String($("kdcBuyInp").value).replace(/[^0-9]/g, "")) || 0;
-      setOwned(s, key, on, date, buy);
+    $("dgSheetBody").querySelectorAll("[data-fill]").forEach(function (b) {
+      b.addEventListener("click", function () { inp.value = b.getAttribute("data-fill"); });
+    });
+    function go() {
+      var t = String(inp.value || "").trim();
+      if (!t) { toast("도감 이름을 적어 주세요"); try { inp.focus(); } catch (e) {} return; }
+      var c = null;
+      CATS.forEach(function (x) { if (x.k === cat) c = x; });
+      var d = newDogam(t, { cat: cat, catLabel: c && c.label && cat ? c.label : "", goal: num($("dgGoalInp").value) });
       closeSheet();
-      renderSeries(s);
-      toast(on ? "저장했어요 · 수집일 " + mmdd(date) : "도감에서 뺐어요");
+      toast("도감을 만들었어요 · 상품을 담아 보세요");
+      openDetail(d.id);
+    }
+    $("dgCreateGo").addEventListener("click", go);
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
+  }
+
+  /* ── 상품 검색 시트 ──────────────────────────────────────── */
+  var lastQuery = "";
+  function openSearchSheet(d) {
+    lastQuery = "";
+    openSheet('<div class="dg-sh-head"><h3>상품 추가</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<div class="dg-search"><input type="search" id="dgQ" placeholder="상품명 · 모델번호 (예: 치이카와, 75409)" enterkeyhint="search" autocomplete="off" />' +
+      '<button type="button" id="dgQGo" aria-label="검색">검색</button></div>' +
+      '<div class="dg-sugg" id="dgSugg">' + ["치이카와", "시나모롤", "실바니안", "레고 75409", "건담 RG", "포켓몬 카드"].map(function (t) {
+        return '<button type="button" data-q="' + esc(t) + '">' + esc(t) + '</button>';
+      }).join("") + '</div>' +
+      '<div class="dg-srcbar" id="dgSrcBar"></div>' +
+      '<div class="dg-results" id="dgResults"><div class="dg-hint">상품 이름을 적으면 <b>국내 신품 · 중고 3사 · 이베이</b>를 한 번에 찾아 시세를 계산해요.</div></div>' +
+      '<div class="dg-sh-foot"><button class="dg-direct" type="button" id="dgDirect">찾는 상품이 없어요 · 직접 입력해서 추가</button></div>' +
+      '</div>');
+
+    var q = $("dgQ");
+    try { setTimeout(function () { q.focus(); }, 120); } catch (e) {}
+    var timer = 0;
+    function run() {
+      var v = String(q.value || "").trim();
+      if (!v) return;
+      doSearch(d, v);
+    }
+    $("dgQGo").addEventListener("click", run);
+    q.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); run(); } });
+    q.addEventListener("input", function () {
+      clearTimeout(timer);
+      var v = String(q.value || "").trim();
+      if (v.length >= 2) timer = setTimeout(run, 450);
+    });
+    $("dgSugg").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]");
+      if (!b) return;
+      q.value = b.getAttribute("data-q");
+      run();
+    });
+    $("dgDirect").addEventListener("click", function () {
+      openDirectSheet(d, String(q.value || "").trim());
     });
   }
 
-  function openStartSheet(s) {
-    var st = seriesState(s.id);
-    showSheet(''
-      + '<div class="kdx-sheet-head"><h3 class="kdx-sheet-title">수집 시작일</h3>'
-      + '<button class="kdx-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
-      + '<p class="kdx-note" style="margin:0 0 12px;">가장 먼저 담은 날이 기본이에요. 실제로 모으기 시작한 날로 바꾸면 기간이 그날부터 계산됩니다.</p>'
-      + '<label class="kdx-field"><span class="kdx-field-lab">시작일</span>'
-      + '<input type="date" id="kdcStartInp" value="' + esc2(st.start || todayISO()) + '" max="' + todayISO() + '" /></label>'
-      + '<div class="kdx-sheet-actions"><button class="kdx-btn" type="button" id="kdcStartReset">기본값</button>'
-      + '<button class="kdx-btn primary" type="button" id="kdcStartSave">저장</button></div>');
-    $("kdcStartSave").addEventListener("click", function () {
-      var v = $("kdcStartInp").value || "";
-      st.start = v;
-      saveState(); closeSheet(); renderSeries(s);
-    });
-    $("kdcStartReset").addEventListener("click", function () {
-      st.start = ""; saveState(); closeSheet(); renderSeries(s);
+  function srcBarHtml(res, q) {
+    function chip(k, label, state, n) {
+      var cls = state === "loading" ? "load" : state === "off" ? "off" : "on";
+      return '<span class="dg-src ' + cls + '"><i></i>' + label + (state === "on" ? ' <b>' + n + '</b>' : (state === "off" ? ' <em>응답 없음</em>' : '')) + '</span>';
+    }
+    var nb = (res.new && res.new.items || []).length;
+    var ub = (res.used && res.used.items || []).length;
+    var eb = (res.ebay && res.ebay.items || []).length;
+    return chip("new", "국내 신품", res.new ? (res.new.ok ? "on" : "off") : "loading", nb) +
+      chip("used", "중고 3사", res.used ? (res.used.ok ? "on" : "off") : "loading", ub) +
+      chip("ebay", "이베이", res.ebay ? (res.ebay.ok ? "on" : "off") : "loading", eb);
+  }
+
+  function doSearch(d, q) {
+    if (lastQuery === q) return;
+    lastQuery = q;
+    var resBox = $("dgResults");
+    var srcBox = $("dgSrcBar");
+    if (!resBox) return;
+    var partial = { new: null, used: null, ebay: null };
+    resBox.innerHTML = '<div class="dg-hint">‘' + esc(q) + '’ 찾는 중…</div>';
+    srcBox.innerHTML = srcBarHtml(partial, q);
+    searchAll(q, function (out, k) {
+      partial = out;
+      if ($("dgSrcBar")) $("dgSrcBar").innerHTML = srcBarHtml(out, q);
+      // 첫 결과가 도착하면 바로 보여 주고, 그 뒤에는 위 소스 줄만 갱신합니다(누르는 중에 화면이 흔들리지 않게).
+      var box = $("dgResults");
+      if (lastQuery === q && box && !box.querySelector(".dg-row")) renderResults(d, q, out, true);
+    }).then(function (out) {
+      if (lastQuery !== q) return;
+      if ($("dgSrcBar")) $("dgSrcBar").innerHTML = srcBarHtml(out, q);
+      renderResults(d, q, out, false);
     });
   }
 
-  /* ── 상품 열기(최저가 보기) ───────────────────────────────── */
-  function openProduct(s, key) {
-    var ci = MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key];
-    var sl = null;
-    for (var i = 0; i < s.slots.length; i++) if (s.slots[i].key === key) sl = s.slots[i];
-    if (!ci) {
-      // 아직 그 시리즈 응답을 못 받았으면 상품명으로 한 번 찾아봅니다.
-      if (!sl) return;
-      toast("가격을 확인하고 있어요");
-      jget("/api/search?q=" + encodeURIComponent(sl.title) + "&page=1").then(function (r) {
-        var it = matchTitle((r && r.items) || [], sl.title);
-        if (!it) { toast("지금은 판매처를 찾지 못했어요"); return; }
-        MEM[s.id] = MEM[s.id] || { at: Date.now(), items: {} };
-        MEM[s.id].items[key] = it;
-        openProduct(s, key);
-      }).catch(function () { toast("최저가를 불러오지 못했어요"); });
+  function renderResults(d, q, res, partial) {
+    var box = $("dgResults");
+    if (!box) return;
+    ROWS = {};
+    var news = relFilter(q, (res.new && res.new.items || []).filter(function (x) { return x && x.title && num(x.now) > 0; }), function (x) { return x.title; }, d.cat).slice(0, 14);
+    var useds = relFilter(q, (res.used && res.used.items || []).filter(function (x) { return x && x.title && num(x.price) > 0; }), function (x) { return x.title; }, d.cat);
+    var ebays = relFilter(q, (res.ebay && res.ebay.items || []).filter(function (x) { return x && x.title && num(x.priceKrw) > 0; }), function (x) { return x.title; }, d.cat);
+    var usedP = trimPrices(useds.map(function (x) { return num(x.price); }));
+    var ebayP = trimPrices(ebays.map(function (x) { return num(x.priceKrw); }));
+    var newP = trimPrices(news.map(function (x) { return num(x.now); }));
+    var allP = newP.concat(usedP).concat(ebayP);
+    var medAll = median(allP);
+    var lowAll = allP.length ? Math.min.apply(null, allP) : 0;
+
+    if (!news.length && !useds.length && !ebays.length) {
+      box.innerHTML = '<div class="dg-none"><b>‘' + esc(q) + '’ 검색 결과가 없어요</b>' +
+        '<p>이름을 조금 바꿔 보거나, 아래에서 직접 입력해 도감에 담을 수 있어요.</p>' +
+        '<button class="dg-btn primary" type="button" id="dgNoneDirect">직접 입력해서 추가</button></div>';
+      var nd = $("dgNoneDirect");
+      if (nd) nd.addEventListener("click", function () { openDirectSheet(d, q); });
       return;
     }
-    try {
-      if (typeof window.rememberItem === "function") window.rememberItem(ci);
-      if (typeof window.openDetail === "function") { window.openDetail(ci.id); return; }
-    } catch (e) {}
-    if (ci.url) { try { window.open(ci.url, "_blank", "noopener"); } catch (e2) {} }
-  }
 
-  /* ── 상품 상세 시트의 '내 도감에 담기' ─────────────────────── */
-  function injectDetailRow() {
-    var body = $("detailBody");
-    if (!body) return;
-    if (body.querySelector(".kdx-detail-row")) return;
-    var pid = window.__kdDetailId;
-    if (!pid || !DATA) return;
-    var hit = findByPid(String(pid));
-    if (!hit) return;
-    var owned = isOwned(hit.series.id, hit.slot.key);
-    var row = body.querySelector(".detail-share-row");
-    if (!row) return;
-    var div = document.createElement("div");
-    div.className = "kdx-detail-row";
-    div.innerHTML = '<button class="kdx-detail-btn' + (owned ? " on" : "") + '" type="button">'
-      + (owned
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.3L19 6.6"/></svg>내 도감에 있음'
-        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg>내 도감에 담기')
-      + '</button>';
-    row.parentNode.insertBefore(div, row);
-    div.querySelector("button").addEventListener("click", function () {
-      var on = !isOwned(hit.series.id, hit.slot.key);
-      if (on) {
-        var ci = (typeof window.findItem === "function" && window.findItem(String(pid))) || null;
-        var now = ci ? Number(ci.now) || 0 : 0;
-        var st = seriesState(hit.series.id);
-        st.items[hit.slot.key] = { o: 1, d: todayISO(), b: now || 0 };
-        if (!st.start) st.start = todayISO();
-        saveState();
-        toast("‘" + hit.series.name + "’ 도감에 담았어요");
-      } else {
-        var st2 = seriesState(hit.series.id);
-        delete st2.items[hit.slot.key];
-        saveState();
-        toast("도감에서 뺐어요");
+    var html = "";
+    if (medAll || lowAll) {
+      html += '<div class="dg-mkt">' +
+        '<div class="dg-mkt-main"><span>‘' + esc(q) + '’ 시세 중앙</span><b>' + money(medAll) + '</b>' +
+        '<u>신품 ' + newP.length + ' · 중고 ' + usedP.length + ' · 이베이 ' + ebayP.length + '값의 중앙값(미끼·호환품 제외)</u></div>' +
+        '<div class="dg-mkt-low"><span>지금 최저</span><b>' + money(lowAll) + '</b></div>' +
+        '</div>';
+    } else {
+      html += '<div class="dg-mkt plain"><div class="dg-mkt-main"><span>시세</span><b>확인 중</b><u>국내 · 중고 · 이베이 응답을 기다리고 있어요</u></div></div>';
+    }
+
+    if (news.length) {
+      html += '<div class="dg-grp"><span>국내 신품 <b>' + news.length + '</b></span><i>키덜트드롭 최저가</i></div>';
+      news.forEach(function (it, i) {
+        var p = collectPrices(res, it.title);
+        html += rowHtml({
+          idx: "n" + i,
+          thumb: it.thumbUrl || it.thumb || "",
+          title: it.title,
+          tag: (it.mallCount || it.offerCount || (it.malls || []).length) ? ((it.mallCount || it.offerCount || (it.malls || []).length) + "곳 비교") : (it.tag || "신품"),
+          low: num(it.now),
+          sub: p.usedMed ? "중고 중앙 " + money(p.usedMed) : (p.ebayLow ? "이베이 " + money(p.ebayLow) : "중고 매물 없음"),
+          med: p.med,
+          usedLow: p.usedLow,
+          ebayLow: p.ebayLow,
+          item: it,
+          pid: String(it.id || ""),
+          kind: "new"
+        }, i);
+      });
+    }
+    if (useds.length) {
+      html += '<div class="dg-grp"><span>중고 3사 <b>' + useds.length + '</b></span><i>당근 · 중고나라 · 번개장터</i></div>';
+      useds.slice(0, 10).forEach(function (it, i) {
+        html += rowHtml({
+          idx: "u" + i,
+          thumb: it.thumb || "",
+          title: it.title,
+          tag: ({ daangn: "당근", joongna: "중고나라", bunjang: "번개장터" }[it.platform] || "중고"),
+          low: num(it.price),
+          sub: it.region || "중고 매물",
+          kind: "used",
+          pid: "",
+          url: it.url || ""
+        }, i);
+      });
+    }
+    if (ebays.length) {
+      html += '<div class="dg-grp"><span>이베이 <b>' + ebays.length + '</b></span><i>배송비 별도 · 원화 환산</i></div>';
+      ebays.slice(0, 8).forEach(function (it, i) {
+        html += rowHtml({
+          idx: "e" + i,
+          thumb: it.thumb || "",
+          title: it.title,
+          tag: "이베이",
+          low: num(it.priceKrw),
+          sub: (it.currency === "USD" ? "$" + (Number(it.price) || 0).toFixed(2) : it.currency + " " + it.price) + (it.shipKrw ? " · 배송 " + money(it.shipKrw) : ""),
+          kind: "ebay",
+          pid: "",
+          url: it.url || ""
+        }, i);
+      });
+    } else {
+      var eb = res.ebay;
+      if (eb && eb.ok) {
+        html += '<div class="dg-grp"><span>이베이 <b>0</b></span><i>이 검색어로는 매물이 없어요</i></div>';
+      } else if (eb) {
+        html += '<div class="dg-grp off"><span>이베이</span><i>지금 응답이 없어 국내 값으로 계산했어요</i></div>';
       }
-      var b = this;
-      b.classList.toggle("on", on);
-      b.innerHTML = (on
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.3L19 6.6"/></svg>내 도감에 있음'
-        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6v12.8M5.6 12h12.8"/></svg>내 도감에 담기');
-      if (inCollex() && view === "series" && curSeries === hit.series.id) renderSeries(hit.series);
+    }
+    if (partial) html += '<div class="dg-loadrow">나머지 결과를 모으는 중…</div>';
+    box.innerHTML = html;
+
+    box.querySelectorAll("[data-row]").forEach(function (row) {
+      var key = row.getAttribute("data-row");
+      var data = ROWS[key];
+      if (!data) return;
+      row.querySelectorAll("[data-add]").forEach(function (b) {
+        b.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var state = b.getAttribute("data-add");
+          data.q = q;
+          addFromRow(d, data, state);
+        });
+      });
+      row.addEventListener("click", function (ev) {
+        if (ev.target.closest("[data-add]")) return;
+        if (data.kind === "new" && data.pid) {
+          try { if (window.rememberItem && data.item) window.rememberItem(Object.assign({}, data.item)); } catch (e) {}
+          try { if (window.openDetail) { closeSheet(); window.openDetail(data.pid); return; } } catch (e2) {}
+        }
+        if (data.url) { try { window.open(data.url, "_blank", "noopener"); } catch (e3) {} }
+      });
     });
   }
 
-  function watchDetail() {
-    var body = $("detailBody");
-    if (!body || body.__kdcWatched) return;
-    body.__kdcWatched = true;
-    var t = 0;
-    var obs = new MutationObserver(function () {
-      clearTimeout(t);
-      t = setTimeout(injectDetailRow, 30);
-    });
-    obs.observe(body, { childList: true, subtree: false });
+  function relScore(q, title) {
+    var qs = String(q || "").trim();
+    var nums = qs.match(/\d{4,6}/g) || [];
+    var toks = tokens(qs).filter(function (t) { return !/^\d+$/.test(t); });
+    var t = String(title || ""), score = 0;
+    nums.forEach(function (n) { if (new RegExp("(^|[^0-9])" + n + "([^0-9]|$)").test(t)) score += 3; });
+    if (toks.length) {
+      var set = {};
+      tokens(t).forEach(function (x) { set[x] = 1; });
+      toks.forEach(function (x) { if (set[x]) score += 2; });
+    }
+    return score;
+  }
+  // 검색어와 상관없는 결과(예: 75409 → 754092 조끼런닝)를 걷어냅니다. 모두 걸러지면 원래 목록을 그대로 씁니다.
+  var CAT_WORDS = {
+    lego: ["레고", "lego"],
+    doll: ["인형", "봉제", "마스코트", "plush", "doll"],
+    figure: ["피규어", "프라모델", "건담", "figure", "model"],
+    card: ["카드", "card", "tcg"],
+    gacha: ["가챠", "gacha", "가샤폰"]
+  };
+  function catBoost(cat, title) {
+    var w = CAT_WORDS[cat] || [];
+    var t = String(title || "").toLowerCase();
+    for (var i = 0; i < w.length; i++) if (t.indexOf(w[i]) >= 0) return 4;
+    return 0;
+  }
+  function relFilter(q, list, titleFn, cat) {
+    if (!list.length) return list;
+    var nums = String(q || "").match(/\d{4,6}/g) || [];
+    var pool = list;
+    if (nums.length) {
+      // 모델번호는 보통 띄어 씁니다 — 'VCK75409' 처럼 다른 코드에 붙은 숫자는 뒤로 뺍니다.
+      var strict = list.filter(function (x) {
+        return nums.every(function (n) {
+          return new RegExp("(^|[\\s\\[\\]()\\-_/·,])" + n + "([\\s\\]\\[()\\-_/·,]|$)").test(String(titleFn(x) || ""));
+        });
+      });
+      var loose = list.filter(function (x) {
+        return nums.every(function (n) { return new RegExp("(^|[^0-9])" + n + "([^0-9]|$)").test(String(titleFn(x) || "")); });
+      });
+      pool = strict.length ? strict : (loose.length ? loose : list);
+    }
+    var scored = pool.map(function (x, i) { return { x: x, s: relScore(q, titleFn(x)) + catBoost(cat, titleFn(x)), i: i }; });
+    var kept = scored.filter(function (o) { return o.s > 0; });
+    if (!kept.length) return pool;
+    kept.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+    return kept.map(function (o) { return o.x; });
   }
 
-  /* ── 공유 카드 그리기 ─────────────────────────────────────── */
+  var ROWS = {};
+  function rowHtml(r, i) {
+    ROWS[r.idx] = r;
+    return '<div class="dg-row" data-row="' + esc(r.idx) + '">' +
+      '<span class="dg-row-th">' + imgTag(r.thumb, "dg-row-img", "") + '</span>' +
+      '<span class="dg-row-body"><span class="dg-row-title">' + esc(r.title) + '</span>' +
+      '<span class="dg-row-tags"><i>' + esc(r.tag || "") + '</i>' +
+      (r.med && r.med !== r.low ? '<i class="med">시세 ' + money(r.med) + '</i>' : '') + '</span>' +
+      '<span class="dg-row-sub">' + esc(r.sub || "") + '</span></span>' +
+      '<span class="dg-row-right"><b>' + money(r.low) + '</b>' +
+      '<span class="dg-row-btns">' +
+      '<button type="button" data-add="own">보유</button>' +
+      '<button type="button" data-add="wish">위시</button>' +
+      '</span></span>' +
+      '</div>';
+  }
+
+  function addFromRow(d, r, state) {
+    var entry = {
+      k: uid("e"),
+      pid: r.pid || "",
+      title: r.title,
+      name: "",
+      thumb: r.thumb || "",
+      cat: (r.item && r.item.cat) || d.cat || "",
+      url: r.url || "",
+      q: r.q || "",
+      state: state,
+      date: state === "own" ? todayISO() : "",
+      buy: state === "own" ? r.low : 0,
+      memo: "",
+      price: r.low,
+      mkt: { at: Date.now(), low: r.low, med: r.med || 0, usedLow: r.usedLow || 0, ebayLow: r.ebayLow || 0, newLow: r.low }
+    };
+    var dup = d.entries.filter(function (e) { return (entry.pid && e.pid === entry.pid) || norm(e.title) === norm(entry.title); })[0];
+    var target = dup || entry;
+    if (dup) {
+      dup.state = state;
+      if (state === "own" && !dup.date) dup.date = todayISO();
+      if (state === "own" && !num(dup.buy)) dup.buy = entry.buy;
+      if (!dup.mkt && entry.mkt) dup.mkt = entry.mkt;
+      touch(d);
+      toast("이미 담긴 상품이라 ‘" + (state === "own" ? "보유" : "위시") + "’로 바꿨어요");
+    } else {
+      d.entries.push(entry);
+      touch(d);
+      toast(state === "own" ? "보유로 담았어요 · 구매가는 나중에 고칠 수 있어요" : "위시로 담았어요");
+    }
+    if (view === "detail" && curId === d.id) renderDetail(d.id);
+    if (state === "own") openOwnSheet(d, target.k, true);
+  }
+
+  /* ── 직접 입력 ────────────────────────────────────────────── */
+  function openDirectSheet(d, preset) {
+    openSheet('<div class="dg-sh-head"><h3>직접 입력해서 추가</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<p class="dg-hint2">검색에 없는 한정판·커스텀도 이름만 있으면 담을 수 있어요. 가격은 비워도 됩니다.</p>' +
+      '<label class="dg-field"><span>상품 이름</span><input type="text" id="dgDTitle" maxlength="60" placeholder="예: 치이카와 클리닉 한정 마스코트" value="' + esc(preset || "") + '" /></label>' +
+      '<div class="dg-field-row"><label class="dg-field"><span>가격 <i>선택</i></span><input type="number" id="dgDPrice" inputmode="numeric" placeholder="예: 45000" /></label>' +
+      '<label class="dg-field"><span>수집일 <i>선택</i></span><input type="date" id="dgDDate" value="' + todayISO() + '" max="' + todayISO() + '" /></label></div>' +
+      '<label class="dg-field"><span>메모 <i>선택</i></span><input type="text" id="dgDMemo" maxlength="40" placeholder="예: 생일 선물로 받음" /></label>' +
+      '<div class="dg-state"><button type="button" data-st="own" class="on">보유 중</button><button type="button" data-st="wish">구하는 중</button></div>' +
+      '</div>' +
+      '<div class="dg-sh-actions"><button class="dg-btn primary" type="button" id="dgDirectGo">도감에 담기</button></div>');
+    var state = "own";
+    $("dgSheetBody").querySelectorAll("[data-st]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state = b.getAttribute("data-st");
+        $("dgSheetBody").querySelectorAll("[data-st]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      });
+    });
+    $("dgDirectGo").addEventListener("click", function () {
+      var t = String($("dgDTitle").value || "").trim();
+      if (!t) { toast("상품 이름을 적어 주세요"); return; }
+      var price = num($("dgDPrice").value);
+      var entry = {
+        k: uid("e"), pid: "", title: t.slice(0, 60), name: "", thumb: "", cat: d.cat || "",
+        state: state, date: state === "own" ? ($("dgDDate").value || todayISO()) : "",
+        buy: state === "own" ? price : 0, memo: String($("dgDMemo").value || "").slice(0, 40),
+        price: price, mkt: price ? { at: 0, low: price, med: 0, manual: 1 } : null
+      };
+      d.entries.push(entry);
+      touch(d);
+      closeSheet();
+      toast(state === "own" ? "보유로 담았어요" : "위시로 담았어요");
+      if (view === "detail" && curId === d.id) renderDetail(d.id);
+    });
+  }
+
+  /* ── 칸 메뉴 · 보유 정보 ─────────────────────────────────── */
+  function openTileSheet(d, k, isExample) {
+    var e = findEntry(d, k);
+    if (!e) return;
+    var owned = e.state === "own";
+    var price = entryPrice(e);
+    openSheet('<div class="dg-sh-head"><h3>' + esc(e.name || e.title) + '</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<div class="dg-tile-detail">' + imgTag(thumbOf(e), "dg-tile-detail-img", "") +
+      '<div><div class="dg-tile-detail-name">' + esc(e.title) + '</div>' +
+      '<div class="dg-tile-detail-price">' + (price ? "지금 최저 " + money(price) : "가격 확인 중") + '</div>' +
+      '<div class="dg-tile-detail-state">' + (owned ? "보유 중" : "구하는 중") + (e.memo ? " · " + esc(e.memo) : "") + '</div></div></div>' +
+      '<div class="dg-tile-menu">' +
+      (owned
+        ? '<button type="button" data-m="edit">보유 정보 수정</button><button type="button" data-m="wish">구하는 중으로 바꾸기</button>'
+        : '<button type="button" data-m="edit" class="primary">보유로 등록</button><button type="button" data-m="compare">가격 비교 보기</button>') +
+      (e.pid ? '<button type="button" data-m="open">키덜트드롭에서 최저가 보기</button>' : '') +
+      (isExample ? '' : '<button type="button" data-m="del" class="danger">도감에서 빼기</button>') +
+      '</div></div>');
+    $("dgSheetBody").querySelectorAll("[data-m]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-m");
+        if (m === "edit") { closeSheet(); setTimeout(function () { openOwnSheet(d, k, false); }, 60); return; }
+        if (m === "wish") {
+          e.state = "wish"; e.buy = 0; e.date = ""; touch(d);
+          closeSheet(); if (curId === d.id) renderDetail(d.id);
+          toast("구하는 중으로 바꿨어요");
+          return;
+        }
+        if (m === "del") {
+          d.entries = d.entries.filter(function (x) { return x.k !== k; }); touch(d);
+          closeSheet(); if (curId === d.id) renderDetail(d.id);
+          toast("도감에서 뺐어요");
+          return;
+        }
+        if (m === "open") { closeSheet(); openProduct(e); return; }
+        if (m === "compare") { closeSheet(); setTimeout(function () { openCompareSheet(d, e); }, 60); }
+      });
+    });
+  }
+
+  function openOwnSheet(d, k, isNew) {
+    var e = findEntry(d, k);
+    if (!e) return;
+    var price = entryPrice(e);
+    openSheet('<div class="dg-sh-head"><h3>' + (isNew ? "보유로 담았어요" : "보유 정보") + '</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<div class="dg-tile-detail">' + imgTag(thumbOf(e), "dg-tile-detail-img", "") +
+      '<div><div class="dg-tile-detail-name">' + esc(e.title) + '</div>' +
+      '<div class="dg-tile-detail-price">' + (price ? "지금 최저 " + money(price) : "가격 확인 중") + '</div>' +
+      '<div class="dg-tile-detail-state">구매가를 비우면 담는 날 최저가로 기록해요</div></div></div>' +
+      '<div class="dg-field-row"><label class="dg-field"><span>구매가 <i>선택</i></span>' +
+      '<input type="number" id="dgBuyInp" inputmode="numeric" placeholder="' + (price || "") + '" value="' + (num(e.buy) ? num(e.buy) : "") + '" /></label>' +
+      '<label class="dg-field"><span>수집일</span><input type="date" id="dgDateInp" value="' + esc(e.date || todayISO()) + '" max="' + todayISO() + '" /></label></div>' +
+      '<label class="dg-field"><span>메모 <i>선택</i></span><input type="text" id="dgMemoInp" maxlength="40" placeholder="예: 중고나라 3.2만원" value="' + esc(e.memo || "") + '" /></label>' +
+      '</div>' +
+      '<div class="dg-sh-actions"><button class="dg-btn primary" type="button" id="dgOwnSave">저장</button></div>');
+    $("dgOwnSave").addEventListener("click", function () {
+      e.state = "own";
+      e.buy = num($("dgBuyInp").value) || price || 0;
+      e.date = $("dgDateInp").value || todayISO();
+      e.memo = String($("dgMemoInp").value || "").slice(0, 40);
+      touch(d);
+      closeSheet();
+      if (curId === d.id) renderDetail(d.id);
+      toast("저장했어요 · 수집일 " + mmdd(e.date));
+    });
+  }
+
+  /* ── 가격 비교 시트 ──────────────────────────────────────── */
+  function openCompareSheet(d, e) {
+    var m = e.mkt || {};
+    var rows = [];
+    if (m.newLow) rows.push({ k: "new", label: "국내 신품 최저", v: m.newLow, n: (m.n && m.n.new) || 0 });
+    if (m.usedLow) rows.push({ k: "used", label: "중고 3사 최저", v: m.usedLow, n: (m.n && m.n.used) || 0 });
+    if (m.ebayLow) rows.push({ k: "ebay", label: "이베이 최저(배송 별도)", v: m.ebayLow, n: (m.n && m.n.ebay) || 0 });
+    var price = entryPrice(e);
+    openSheet('<div class="dg-sh-head"><h3>가격 비교</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<div class="dg-tile-detail">' + imgTag(thumbOf(e), "dg-tile-detail-img", "") +
+      '<div><div class="dg-tile-detail-name">' + esc(e.title) + '</div>' +
+      '<div class="dg-tile-detail-price">' + (m.med ? "시세 중앙 " + money(m.med) : "시세 확인 전") + '</div>' +
+      '<div class="dg-tile-detail-state">' + (m.at ? hhmm(m.at) + " 확인" : "담을 때 확인한 값") + '</div></div></div>' +
+      '<div class="dg-cmp">' +
+      (rows.length ? rows.map(function (r) {
+        return '<div class="dg-cmp-row ' + r.k + '"><span>' + r.label + (r.n ? ' <i>' + r.n + '건</i>' : '') + '</span><b>' + money(r.v) + '</b></div>';
+      }).join("") : '<div class="dg-cmp-empty">저장된 시세가 없어요. 새로고침하면 지금 값을 다시 찾아요.</div>') +
+      '</div>' +
+      '<div class="dg-tile-menu">' +
+      (e.pid ? '<button type="button" data-m="open" class="primary">키덜트드롭 최저가 · 중고 비교</button>' : '<button type="button" data-m="find" class="primary">이 이름으로 다시 찾아보기</button>') +
+      (e.url ? '<button type="button" data-m="link">매물 페이지 열기</button>' : '') +
+      '<button type="button" data-m="refresh">시세 새로고침</button>' +
+      '<button type="button" data-m="own">보유로 등록</button>' +
+      '</div></div>');
+    $("dgSheetBody").querySelectorAll("[data-m]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var mm = b.getAttribute("data-m");
+        if (mm === "open") { closeSheet(); openProduct(e); return; }
+        if (mm === "link" && e.url) { try { window.open(e.url, "_blank", "noopener"); } catch (x) {} return; }
+        if (mm === "own") { closeSheet(); setTimeout(function () { openOwnSheet(d, e.k, false); }, 60); return; }
+        if (mm === "find") { closeSheet(); openSearchSheet(d); return; }
+        if (mm === "refresh") {
+          b.textContent = "확인 중…"; b.disabled = true;
+          searchAll(e.q || e.title, null, { ebay: true }).then(function (res) {
+            var mk = marketFor(e.title, res);
+            e.mkt = Object.assign({}, e.mkt || {}, mk);
+            if (!num(e.price) && mk.low) e.price = mk.low;
+            touch(d);
+            closeSheet();
+            if (curId === d.id) { renderDetail(d.id); }
+            toast(mk.low ? "지금 시세로 새로 확인했어요" : "지금은 시세를 찾지 못했어요");
+          }).catch(function () {
+            b.textContent = "시세 새로고침"; b.disabled = false;
+            toast("시세를 확인하지 못했어요. 잠시 뒤 다시 시도해 주세요");
+          });
+        }
+      });
+    });
+  }
+
+  function openProduct(e) {
+    if (!e) return;
+    if (e.pid && typeof window.openDetail === "function") {
+      try {
+        var probe = null;
+        try { probe = window.findItem && window.findItem(e.pid); } catch (x) { probe = null; }
+        if (probe) {
+          if (window.rememberItem) window.rememberItem(probe);
+          window.openDetail(e.pid);
+          return;
+        }
+      } catch (err) {}
+      // 앱이 아직 이 상품을 모르면 이름으로 한 번 찾아 상세를 엽니다.
+      toast("최저가를 불러오는 중…");
+      fetchJSON("/api/search?q=" + encodeURIComponent(e.title) + "&page=1", 8000).then(function (d) {
+        var hit = null;
+        ((d && d.items) || []).forEach(function (x) { if (!hit && x && String(x.id) === String(e.pid)) hit = x; });
+        if (hit && window.rememberItem && window.openDetail) {
+          window.rememberItem(hit);
+          window.openDetail(hit.id);
+        } else if (e.url) {
+          try { window.open(e.url, "_blank", "noopener"); } catch (x2) {}
+        } else {
+          toast("이 상품은 지금 판매처를 찾지 못했어요");
+        }
+      }).catch(function () { toast("최저가를 불러오지 못했어요 · 잠시 뒤 다시 시도해 주세요"); });
+      return;
+    }
+    if (e.url) { try { window.open(e.url, "_blank", "noopener"); return; } catch (x2) {} toast("매물 페이지를 열 수 없어요"); return; }
+    toast("이 상품은 아직 키덜트드롭에 없어요 · 시세만 기록했어요");
+  }
+
+  /* ── 도감 메뉴(이름 변경·공개·삭제) ─────────────────────── */
+  function openMenuSheet(d) {
+    openSheet('<div class="dg-sh-head"><h3>' + esc(d.title) + '</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body"><div class="dg-tile-menu">' +
+      '<button type="button" data-m="rename">도감 이름 변경</button>' +
+      '<button type="button" data-m="pub" class="primary">' + (d.published ? "공개 상태 관리" : "키덜트존에 공개") + '</button>' +
+      '<button type="button" data-m="share">공유 카드 만들기</button>' +
+      '<button type="button" data-m="del" class="danger">도감 삭제</button>' +
+      '</div></div>');
+    $("dgSheetBody").querySelectorAll("[data-m]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-m");
+        if (m === "rename") { closeSheet(); setTimeout(function () { openRenameSheet(d); }, 60); return; }
+        if (m === "pub") { closeSheet(); setTimeout(function () { openPublishSheet(d); }, 60); return; }
+        if (m === "share") { closeSheet(); setTimeout(function () { openCardSheet(d); }, 60); return; }
+        if (m === "del") {
+          if (!window.confirm("‘" + d.title + "’ 도감을 지울까요? 담은 기록도 함께 사라져요.")) return;
+          if (d.published && d.published.id && d.published.key) unpublish(d, true);
+          delete S.dogams[d.id];
+          S.order = S.order.filter(function (x) { return x !== d.id; });
+          saveStore(); closeSheet(); renderList(); scrollTop();
+          toast("도감을 지웠어요");
+        }
+      });
+    });
+  }
+  function openRenameSheet(d) {
+    openSheet('<div class="dg-sh-head"><h3>도감 이름 변경</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body"><label class="dg-field"><span>이름</span><input type="text" id="dgRename" maxlength="40" value="' + esc(d.title) + '" /></label>' +
+      '<label class="dg-field"><span>한 줄 설명 <i>선택</i></span><input type="text" id="dgRenameSub" maxlength="60" value="' + esc(d.sub || "") + '" /></label></div>' +
+      '<div class="dg-sh-actions"><button class="dg-btn primary" type="button" id="dgRenameGo">저장</button></div>');
+    $("dgRenameGo").addEventListener("click", function () {
+      var t = String($("dgRename").value || "").trim();
+      if (!t) { toast("이름을 적어 주세요"); return; }
+      d.title = t.slice(0, 40);
+      d.sub = String($("dgRenameSub").value || "").trim().slice(0, 60);
+      touch(d); closeSheet(); renderDetail(d.id);
+      toast("이름을 바꿨어요");
+    });
+  }
+
+  /* ── 공개(키덜트존) ──────────────────────────────────────── */
+  function publicEntries(d) {
+    return d.entries.slice(0, 60).map(function (e) {
+      return {
+        pid: e.pid || "", title: e.title || "", name: e.name || "", thumb: thumbOf(e),
+        cat: e.cat || d.cat || "", state: e.state === "own" ? "own" : "wish",
+        price: entryPrice(e)
+      };
+    });
+  }
+  function openPublishSheet(d) {
+    var st = stats(d);
+    if (!st.total) { toast("상품을 먼저 담아 주세요"); return; }
+    var nick = "";
+    try { nick = localStorage.getItem(NICK_KEY) || ""; } catch (e) {}
+    var comment = "「" + d.title + "」 " + st.owned + "/" + st.total + " · " + st.pct + "% 채웠어요.";
+    if (d.published) {
+      openSheet('<div class="dg-sh-head"><h3>공개 중</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+        '<div class="dg-sh-body"><p class="dg-hint2">이 도감은 ‘다른 사람 도감’에 공개되어 있어요' +
+        (d.published.gal ? ' · 키덜트존 장식장 게시물과 연결됨' : '') + '.</p>' +
+        '<div class="dg-tile-menu">' +
+        '<button type="button" data-m="gal" class="primary">' + (d.published.gal ? "키덜트존 게시물 보기" : "키덜트존 구경하기") + '</button>' +
+        '<button type="button" data-m="update">지금 상태로 다시 공개</button>' +
+        '<button type="button" data-m="off" class="danger">공개 내리기</button>' +
+        '</div></div>');
+      $("dgSheetBody").querySelectorAll("[data-m]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var m = b.getAttribute("data-m");
+          if (m === "gal") {
+            closeSheet();
+            try { if (window.kdGalOpen) window.kdGalOpen(d.published.gal || ""); } catch (e) {}
+            return;
+          }
+          if (m === "update") { closeSheet(); setTimeout(function () { openPublishForm(d, true); }, 60); return; }
+          if (m === "off") {
+            closeSheet();
+            unpublish(d, false).then(function () { renderDetail(d.id); });
+          }
+        });
+      });
+      return;
+    }
+    openPublishForm(d, false);
+  }
+
+  function openPublishForm(d, isUpdate) {
+    var st = stats(d);
+    var nick = "";
+    try { nick = localStorage.getItem(NICK_KEY) || ""; } catch (e) {}
+    var comment = "「" + d.title + "」 " + st.owned + "/" + st.total + " · " + st.pct + "% 채웠어요.";
+    openSheet('<div class="dg-sh-head"><h3>키덜트존에 공개</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<p class="dg-hint2">공개하면 <b>다른 사람 도감</b>에 이 목록이 보여요. 구매가는 공개되지 않고, 상품 이름·사진·지금 시세만 보입니다.</p>' +
+      '<label class="dg-field"><span>닉네임</span><input type="text" id="dgNick" maxlength="12" placeholder="예: 여덕집사" value="' + esc(nick) + '" /></label>' +
+      '<label class="dg-field"><span>한 줄 소개</span><input type="text" id="dgComment" maxlength="60" value="' + esc(comment) + '" /></label>' +
+      '<label class="dg-check"><input type="checkbox" id="dgGalChk" checked /> <span><b>키덜트존 장식장에도 올리기</b><i>도감 포스터를 장식장 게시물로 함께 올려요</i></span></label>' +
+      '<p class="dg-fine">공개는 언제든 내릴 수 있어요.</p>' +
+      '</div>' +
+      '<div class="dg-sh-actions"><button class="dg-btn primary" type="button" id="dgPubGo">' + (isUpdate ? "다시 공개" : "공개하기") + '</button></div>');
+    $("dgPubGo").addEventListener("click", function () {
+      var nk = String($("dgNick").value || "").trim();
+      if (!nk) { toast("닉네임을 적어 주세요"); return; }
+      var cm = String($("dgComment").value || "").trim() || d.title;
+      var withGal = $("dgGalChk").checked;
+      try { localStorage.setItem(NICK_KEY, nk); } catch (e) {}
+      closeSheet();
+      publish(d, nk, cm, withGal, isUpdate);
+    });
+  }
+
+  function publish(d, nick, comment, withGal, isUpdate) {
+    toast("공개 준비 중…");
+    var chain = Promise.resolve(null);
+    if (withGal) {
+      chain = buildCover(d).then(function (cover) {
+        if (!cover) return null;
+        var tags = d.entries.filter(function (e) { return e.pid || thumbOf(e); }).slice(0, 5).map(function (e) {
+          return { id: e.pid || ("x-" + norm(e.title).slice(0, 24)), title: e.title, price: entryPrice(e), thumb: thumbOf(e), cat: e.cat || d.cat || "" };
+        });
+        if (!tags.length) return null;
+        return fetch("/api/gallery", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ nick: nick, comment: comment.slice(0, 120), photo: cover, tags: tags, cat: d.cat || tags[0].cat || "" })
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          return (j && j.ok && j.post && j.post.id) ? j.post.id : null;
+        }).catch(function () { return null; });
+      }).catch(function () { return null; });
+    }
+    chain.then(function (galId) {
+      var st = stats(d);
+      return fetch("/api/collection?dogam=1", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          title: d.title, nick: nick, cat: d.cat || "", gal: galId || "",
+          entries: publicEntries(d),
+          meta: { catLabel: d.catLabel || "", owned: st.owned, total: st.total, pct: st.pct, value: st.value, wish: st.wish }
+        })
+      }).then(function (r) { return r.json(); });
+    }).then(function (j) {
+      if (!j || !j.ok || !j.id) throw new Error((j && j.error) || "publish");
+      d.published = { id: j.id, key: j.key || "", gal: j.gal || "", at: Date.now(), nick: nick };
+      // 서버는 gal 을 처음부터 알고 저장했으므로 응답에 없으면 목록에서 다시 확인합니다.
+      touch(d);
+      toast("공개했어요 · 다른 사람 도감에 보여요");
+      renderDetail(d.id);
+      return refreshPublishedGal(d);
+    }).catch(function () {
+      toast("공개하지 못했어요. 잠시 뒤 다시 시도해 주세요");
+    });
+  }
+  function refreshPublishedGal(d) {
+    if (!d.published || !d.published.id) return Promise.resolve();
+    return fetchJSON("/api/collection?dogam=" + encodeURIComponent(d.published.id), 8000).then(function (j) {
+      if (j && j.ok && j.dogam && j.dogam.gal) {
+        d.published.gal = j.dogam.gal;
+        touch(d);
+      }
+    }).catch(function () {});
+  }
+  function unpublish(d, quiet) {
+    if (!d.published || !d.published.id) { d.published = null; saveStore(); return Promise.resolve(); }
+    var id = d.published.id, key = d.published.key || "";
+    return fetch("/api/collection?dogam=" + encodeURIComponent(id) + "&key=" + encodeURIComponent(key), { method: "DELETE" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        d.published = null; touch(d);
+        if (!quiet) toast("공개를 내렸어요");
+      }).catch(function () {
+        // 서버에 닿지 않아도 화면에서는 내린 것으로 두고, 다음에 다시 시도할 수 있게 남깁니다.
+        d.published = null; touch(d);
+        if (!quiet) toast("공개를 내렸어요 · 목록 반영은 잠시 뒤에 돼요");
+      });
+  }
+
+  /* ── 남의 도감 보기 ──────────────────────────────────────── */
+  function openOther(id) {
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    view = "other"; otherId = id;
+    wrap.innerHTML = '<button class="dg-back" type="button" id="dgBack">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>다른 사람 도감</button>' +
+      '<div class="dg-loading">도감을 불러오는 중…</div>';
+    $("dgBack").addEventListener("click", function () { tab = "others"; renderList(); scrollTop(); });
+    fetchJSON("/api/collection?dogam=" + encodeURIComponent(id), 9000).then(function (j) {
+      if (!j || !j.ok || !j.dogam) throw new Error("not_found");
+      renderOther(j.dogam);
+    }).catch(function () {
+      wrap.innerHTML = '<button class="dg-back" type="button" id="dgBack2">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>다른 사람 도감</button>' +
+        '<div class="dg-none"><b>도감을 불러오지 못했어요</b><p>공개가 내려졌거나 잠시 문제가 있었어요.</p>' +
+        '<button class="dg-btn" type="button" id="dgOtherRetry">다시 불러오기</button></div>';
+      $("dgBack2").addEventListener("click", function () { tab = "others"; renderList(); scrollTop(); });
+      $("dgOtherRetry").addEventListener("click", function () { openOther(id); });
+    });
+  }
+
+  function renderOther(o) {
+    var wrap = $("kdCollexBody");
+    if (!wrap) return;
+    var meta = o.meta || {};
+    var entries = (o.entries || []).map(function (e, i) {
+      return { k: "o" + i, pid: e.pid, title: e.title, name: e.name, thumb: e.thumb, cat: e.cat, state: e.state, price: e.price, mkt: e.price ? { at: 0, low: e.price } : null };
+    });
+    var d = { id: o.id, title: o.title, sub: "", cat: o.cat, entries: entries };
+    var st = stats(d);
+    var html = '<button class="dg-back" type="button" id="dgBack">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>다른 사람 도감</button>' +
+      '<div class="dg-detail-head"><div class="dg-chips"><span class="dg-chip pub">공개</span>' +
+      (meta.catLabel || o.cat ? '<span class="dg-chip">' + esc(meta.catLabel || o.cat) + '</span>' : '') + '</div>' +
+      '<h2 class="dg-detail-title">' + esc(o.title) + '</h2>' +
+      '<p class="dg-detail-sub">' + esc(o.nick ? o.nick + " 님의 도감" : "공개 도감") + ' · ' + esc(ymd(String(o.created_at || "").slice(0, 10))) + ' 공개</p></div>' +
+      summaryHtml(d, st) +
+      '<div class="dg-actions">' +
+      '<button class="dg-btn primary" type="button" id="dgCloneOther">내 도감으로 가져오기</button>' +
+      '<button class="dg-btn" type="button" id="dgGalBtn">' + (o.gal ? "키덜트존 게시물" : "키덜트존 구경") + '</button>' +
+      '</div>' +
+      '<div class="dg-sec-head"><span class="dg-sec-title">도감 ' + st.total + '칸</span><span class="dg-sec-sub">' + st.owned + '칸 보유</span></div>' +
+      gridHtmlReadonly(d) +
+      '<div class="dg-foot-note">공개된 도감은 상품 이름·사진·시세만 보여요. 가져오면 내 도감에서 다시 채울 수 있어요.</div>';
+    wrap.innerHTML = html;
+    $("dgBack").addEventListener("click", function () { tab = "others"; renderList(); scrollTop(); });
+    $("dgCloneOther").addEventListener("click", function () {
+      var mine = newDogam(o.title, { cat: o.cat, catLabel: "" });
+      mine.entries = entries.map(function (e) {
+        return { k: uid("e"), pid: e.pid || "", title: e.title, name: e.name || "", thumb: e.thumb || "", cat: e.cat || "", state: "wish", date: "", buy: 0, memo: "", price: num(e.price), mkt: e.mkt };
+      });
+      saveStore();
+      toast("내 도감으로 가져왔어요");
+      tab = "mine";
+      openDetail(mine.id);
+    });
+    $("dgGalBtn").addEventListener("click", function () {
+      try { if (window.kdGalOpen) window.kdGalOpen(o.gal || ""); } catch (e) {}
+    });
+    wrap.querySelectorAll(".dg-tile").forEach(function (tile) {
+      tile.addEventListener("click", function () {
+        var k = tile.getAttribute("data-k");
+        var e = null;
+        entries.forEach(function (x) { if (x.k === k) e = x; });
+        if (e) { if (e.pid) openProduct(e); else toast("이 상품은 아직 링크가 없어요"); }
+      });
+    });
+  }
+  function gridHtmlReadonly(d) {
+    var html = '<div class="dg-grid">';
+    d.entries.forEach(function (e) {
+      var owned = e.state === "own";
+      html += '<div class="dg-tile ' + (owned ? "own" : "wish") + ' ro" data-k="' + esc(e.k) + '">' +
+        '<div class="dg-tile-img">' + tileImg(e) +
+        '<span class="dg-tile-badge">' + (owned ? "보유" : "구하는 중") + '</span></div>' +
+        '<div class="dg-tile-name">' + esc(e.name || e.title) + '</div>' +
+        '<div class="dg-tile-sub' + (owned ? "" : " low") + '">' + (entryPrice(e) ? (owned ? money(entryPrice(e)) : "최저 " + money(entryPrice(e))) : "—") + '</div>' +
+        '</div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  /* ══ 공유 포스터 카드 ═══════════════════════════════════════ */
   var FONT = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
-  var INK = "#191f28", SUB = "#6b7280", LINE = "#e9eaee", TILE = "#f5f6f8", RED = "#f04452";
+  var INK = "#111114", SUB = "#7c7f86", TILE = "#ece9e3", PAPER = "#f4f2ee", LINE = "#ddd9d1", ACCENT = "#111114";
 
   function rr(ctx, x, y, w, h, r) {
     var rad = Math.min(r, h / 2, w / 2);
@@ -808,7 +1701,10 @@
     ctx.arcTo(x, y, x + w, y, rad);
     ctx.closePath();
   }
-  function setFont(ctx, weight, size) { ctx.font = weight + " " + size + "px " + FONT; }
+  function setFont(ctx, w, size, ls) {
+    ctx.font = w + " " + size + "px " + FONT;
+    try { ctx.letterSpacing = (ls || 0) + "px"; } catch (e) {}
+  }
   function fitText(ctx, text, maxW) {
     var t = String(text || "");
     if (ctx.measureText(t).width <= maxW) return t;
@@ -830,400 +1726,322 @@
       if (lines.length === maxLines - 1) break;
     }
     if (cur && lines.length < maxLines) lines.push(cur);
-    var joined = lines.join(" ");
-    if (norm(joined) !== norm(text)) {
-      lines[lines.length - 1] = fitText(ctx, lines[lines.length - 1], maxW);
-    }
+    if (!lines.length) return [];
+    if (norm(lines.join(" ")) !== norm(text)) lines[lines.length - 1] = fitText(ctx, lines[lines.length - 1], maxW);
     return lines;
   }
 
-  function cardPalette() {
-    var female = false;
-    try { female = !!(window.kdFemaleMode && window.kdFemaleMode()); } catch (e) {}
-    return { accent: female ? "#e11d48" : RED };
-  }
-
-  // 카드 본문(시리즈명 → 보유 목록)을 그립니다. 측정용으로 한 번, 실제로 한 번 그려
-  // 남는 세로 공간에 맞춰 가운데 정렬합니다(보유 점수가 적어도 위쪽에 몰리지 않게).
-  function drawBody(ctx, s, st, fmt, pal, y, imgs, bottomLimit) {
-    var vw = 1080, P = 76, W = vw - P * 2;
-
-    // 시리즈명
-    setFont(ctx, 800, 64);
-    ctx.fillStyle = INK;
-    var nameLines = wrapText(ctx, s.name, W, 2);
-    nameLines.forEach(function (ln) { ctx.fillText(ln, P, y); y += 74; });
-
-    // 태그
-    y += 2;
-    setFont(ctx, 600, 26);
-    ctx.fillStyle = SUB;
-    ctx.fillText(fitText(ctx, s.tag || "", W), P, y);
-
-    // 보유 제품 사진(최대 3장) — 같은 출처 프록시(/api/img)로 받아 캔버스에 그립니다.
-    // 4:5(피드)는 정보가 꽉 차므로 사진 없이 영수증답게, 9:16(스토리)에서만 사진을 넣습니다.
-    if (imgs && imgs.length && (bottomLimit - y) > 1200) {
-      y += 40;
-      var gap = 18;
-      var cell = Math.min(300, Math.floor((W - gap * (Math.min(imgs.length, 3) - 1)) / Math.min(imgs.length, 3)));
-      for (var ii = 0; ii < imgs.length && ii < 3; ii++) {
-        var x0 = P + ii * (cell + gap);
-        ctx.save();
-        rr(ctx, x0, y, cell, cell, 18);
-        ctx.clip();
-        ctx.fillStyle = TILE;
-        ctx.fillRect(x0, y, cell, cell);
-        try { ctx.drawImage(imgs[ii], x0, y, cell, cell); } catch (eImg) {}
-        ctx.restore();
-        ctx.strokeStyle = "#eceef1"; ctx.lineWidth = 2;
-        rr(ctx, x0 + 1, y + 1, cell - 2, cell - 2, 17); ctx.stroke();
-      }
-      y += cell + 16;
-    }
-
-    // 완성도
-    y += 96;
-    setFont(ctx, 800, 104);
-    ctx.fillStyle = INK;
-    var big = String(st.owned);
-    ctx.fillText(big, P, y);
-    var bw = ctx.measureText(big).width;
-    setFont(ctx, 700, 40);
-    ctx.fillStyle = "#a8aeb8";
-    ctx.fillText(" / " + st.total, P + bw, y);
-
-    setFont(ctx, 800, 30);
-    var pctTxt = st.pct + "%";
-    var pw = ctx.measureText(pctTxt).width + 42;
-    ctx.fillStyle = TILE;
-    rr(ctx, vw - P - pw, y - 54, pw, 60, 30); ctx.fill();
-    ctx.fillStyle = INK;
-    ctx.textAlign = "center";
-    ctx.fillText(pctTxt, vw - P - pw / 2, y - 12);
-    ctx.textAlign = "left";
-
-    // 진행 바
-    y += 36;
-    ctx.fillStyle = TILE; rr(ctx, P, y, W, 12, 6); ctx.fill();
-    if (st.pct > 0) {
-      ctx.fillStyle = INK;
-      rr(ctx, P, y, Math.max(12, (W * st.pct) / 100), 12, 6); ctx.fill();
-    }
-
-    // 정보 줄
-    y += 56;
-    ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.setLineDash([7, 8]);
-    ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(vw - P, y); ctx.stroke();
-    ctx.setLineDash([]);
-
-    y += 48;
-    setFont(ctx, 600, 26); ctx.fillStyle = SUB;
-    ctx.fillText("수집 기간", P, y);
-    setFont(ctx, 700, 26); ctx.fillStyle = INK; ctx.textAlign = "right";
-    ctx.fillText(st.start ? (ymd(st.start) + " ~ " + ymd(st.end) + " · " + st.days + "일") : "보유 등록 전", vw - P, y);
-    ctx.textAlign = "left";
-
-    y += 50;
-    setFont(ctx, 600, 26); ctx.fillStyle = SUB;
-    ctx.fillText("내 보유 시세", P, y);
-    setFont(ctx, 800, 40); ctx.fillStyle = INK; ctx.textAlign = "right";
-    ctx.fillText(st.priced ? money(st.value) : "—", vw - P, y + 6);
-    ctx.textAlign = "left";
-
-    if (st.upPct > 0) {
-      // 오를 때만 표기합니다(하락·보합은 아무 표시도 하지 않음).
-      y += 48;
-      setFont(ctx, 700, 25); ctx.fillStyle = pal.accent; ctx.textAlign = "right";
-      ctx.fillText("기준가 대비 +" + st.upPct + "%", vw - P, y);
-      ctx.textAlign = "left";
-    }
-
-    // 보유 목록
-    y += 54;
-    ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.setLineDash([7, 8]);
-    ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(vw - P, y); ctx.stroke();
-    ctx.setLineDash([]);
-
-    y += 42;
-    setFont(ctx, 700, 20); ctx.fillStyle = "#9aa1ab";
-    ctx.fillText("보유 " + st.owned + "점", P, y);
-    y += 8;
-
-    var hardMax = fmt === "story" ? 10 : 6;
-    var room = (bottomLimit || 99999) - y;
-    var bySpace = Math.floor((room - 150) / 52);
-    var maxRows = Math.max(1, Math.min(hardMax, bySpace));
-    var rows = st.rows.slice(0, maxRows);
-    rows.forEach(function (r) {
-      y += 52;
-      setFont(ctx, 600, 25); ctx.fillStyle = INK;
-      var priceTxt = r.now > 0 ? money(r.now) : "확인 중";
-      setFont(ctx, 700, 25);
-      var prW = ctx.measureText(priceTxt).width;
-      setFont(ctx, 600, 25);
-      var nameTxt = fitText(ctx, r.name, W - prW - 90);
-      ctx.fillStyle = INK;
-      ctx.fillText(nameTxt, P, y);
-      var nmW = ctx.measureText(nameTxt).width;
-      ctx.strokeStyle = "#dfe2e8"; ctx.lineWidth = 2; ctx.setLineDash([2, 5]);
-      ctx.beginPath();
-      ctx.moveTo(P + nmW + 10, y - 8);
-      ctx.lineTo(vw - P - prW - 10, y - 8);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      setFont(ctx, 700, 25);
-      ctx.fillStyle = r.now > 0 ? INK : "#a8aeb8";
-      ctx.textAlign = "right";
-      ctx.fillText(priceTxt, vw - P, y);
-      ctx.textAlign = "left";
-    });
-    if (st.owned > maxRows) {
-      y += 44;
-      setFont(ctx, 600, 22); ctx.fillStyle = "#9aa1ab";
-      ctx.fillText("외 " + (st.owned - maxRows) + "점", P, y);
-    }
-
-    // 아직 비어 있는 칸 — 다음에 채울 이름(도감 완성 유도). 아래 공간이 남을 때만.
-    var empty = s.slots.filter(function (sl) { return !isOwned(s.id, sl.key); }).map(function (sl) { return sl.name; });
-    if (empty.length && (!bottomLimit || bottomLimit - y > 104)) {
-      y += 46;
-      setFont(ctx, 700, 20); ctx.fillStyle = "#9aa1ab";
-      ctx.fillText("비어 있는 칸 " + empty.length, P, y);
-      y += 34;
-      setFont(ctx, 600, 23); ctx.fillStyle = "#b6bcc5";
-      var lines = wrapText(ctx, empty.slice(0, 6).join(" · ") + (empty.length > 6 ? " 외" : ""), W, 2);
-      lines.forEach(function (ln) { ctx.fillText(ln, P, y); y += 32; });
-    }
-    return y;
-  }
-
-  function buildCard(s, fmt, imgs) {
-    var st = stats(s);
-    var vw = 1080;
-    var vh = fmt === "story" ? 1920 : 1350;
-    var cv = document.createElement("canvas");
-    cv.width = vw; cv.height = vh;
-    var ctx = cv.getContext("2d");
-    var pal = cardPalette();
-    var P = 76;
-    var W = vw - P * 2;
-
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, vw, vh);
-    ctx.textBaseline = "alphabetic";
-
-    // 상단 워드마크
-    var topY = fmt === "story" ? 108 : 92;
-    setFont(ctx, 800, 30);
-    ctx.fillStyle = INK;
-    ctx.fillText("KIDULT DROP", P, topY);
-    var wmW = ctx.measureText("KIDULT DROP").width;
-    ctx.fillStyle = pal.accent;
-    ctx.fillText(".", P + wmW - 4, topY);
-    setFont(ctx, 700, 19);
-    ctx.fillStyle = "#9aa1ab";
-    ctx.textAlign = "right";
-    ctx.fillText("COLLECTION RECEIPT", vw - P, topY - 2);
-    ctx.textAlign = "left";
-
-    var ruleTop = topY + 34;
-    ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.setLineDash([7, 8]);
-    ctx.beginPath(); ctx.moveTo(P, ruleTop); ctx.lineTo(vw - P, ruleTop); ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 하단
-    var fy = vh - (fmt === "story" ? 108 : 86);
-    var ruleBottom = fy - 52;
-
-    // 본문 높이를 재서 남는 공간의 절반만큼 아래에서 시작합니다.
-    var scratch = document.createElement("canvas").getContext("2d");
-    var contentTop = ruleTop + (fmt === "story" ? 96 : 84);
-    var bottomLimit = ruleBottom - 26;
-    var endY = drawBody(scratch, s, st, fmt, pal, contentTop, imgs, bottomLimit);
-    var contentH = endY - contentTop;
-    var avail = bottomLimit - contentTop;
-    var startY = contentTop + Math.max(0, Math.round((avail - contentH) / 2));
-    if (startY + contentH > bottomLimit) startY = Math.max(24, bottomLimit - contentH - 8);
-    // 그래도 넘치면 사진을 빼고 한 번 더 그립니다(정보가 잘리는 것보다 낫습니다).
-    if (startY + contentH > ruleBottom - 10) {
-      startY = contentTop;
-      drawBody(ctx, s, st, fmt, pal, startY, [], bottomLimit);
-    } else {
-      drawBody(ctx, s, st, fmt, pal, startY, imgs, bottomLimit);
-    }
-
-    ctx.strokeStyle = LINE; ctx.lineWidth = 2; ctx.setLineDash([7, 8]);
-    ctx.beginPath(); ctx.moveTo(P, ruleBottom); ctx.lineTo(vw - P, ruleBottom); ctx.stroke();
-    ctx.setLineDash([]);
-    setFont(ctx, 700, 22); ctx.fillStyle = INK;
-    ctx.fillText("kidultdrop.com", P, fy);
-    setFont(ctx, 600, 20); ctx.fillStyle = "#9aa1ab";
-    ctx.textAlign = "right";
-    ctx.fillText(ymd(st.end) + " 기준 최저가", vw - P, fy);
-    ctx.textAlign = "left";
-
-    return { canvas: cv, stats: st, fmt: fmt };
-  }
-
-  function loadCardImg(src, ms) {
+  function loadImg(src, ms) {
     return new Promise(function (resolve) {
       var u = String(src || "").trim();
       if (!u) return resolve(null);
       var img = new Image();
       var done = false;
-      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms || 3000);
+      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms || 3500);
       img.onload = function () { if (!done) { done = true; clearTimeout(timer); resolve(img); } };
       img.onerror = function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+      try { img.crossOrigin = "anonymous"; } catch (e) {}
       img.decoding = "async";
-      img.src = /^https?:/i.test(u) ? "/api/img?url=" + encodeURIComponent(u) + "&w=420&q=80" : u;
+      img.src = /^https?:/i.test(u) ? "/api/img?url=" + encodeURIComponent(u) + "&w=520&q=80" : u;
     });
   }
 
-  function ownedThumbs(s, st, n) {
-    var out = [];
-    var cache = loadCache(s.id);
-    var list = st.rows.slice().reverse(); // 최근 담은 것부터
-    for (var i = 0; i < list.length && out.length < n; i++) {
-      var key = list[i].key;
-      var ci = (MEM[s.id] && MEM[s.id].items && MEM[s.id].items[key]) || (cache && cache.items && cache.items[key]) || null;
-      var sl = null;
-      for (var j = 0; j < s.slots.length; j++) if (s.slots[j].key === key) sl = s.slots[j];
-      var u = (ci && (ci.thumbUrl || ci.thumb)) || (sl && sl.thumb) || "";
-      if (u) out.push(u);
+  function posterItems(d) {
+    var list = d.entries.slice();
+    // 보유를 앞에(같은 그룹 안에서는 담은 순서 그대로 — sort 는 안정 정렬).
+    list.sort(function (a, b) { return (a.state === "own" ? 0 : 1) - (b.state === "own" ? 0 : 1); });
+    return list;
+  }
+
+  function drawPoster(d, fmt, imgs) {
+    var st = stats(d);
+    var W = 1080;
+    var H = fmt === "story" ? 1920 : 1350;
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    var P = 64;
+    var inner = W - P * 2;
+
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "left";
+
+    // 상단 워드마크
+    var topY = fmt === "story" ? 104 : 96;
+    setFont(ctx, 800, 26, 1.5);
+    ctx.fillStyle = INK;
+    ctx.fillText("KIDULT DROP", P, topY);
+    var wm = ctx.measureText("KIDULT DROP").width;
+    ctx.fillStyle = ACCENT;
+    ctx.fillText(".", P + wm + 2, topY);
+    setFont(ctx, 700, 15, 1.2);
+    ctx.fillStyle = SUB;
+    ctx.textAlign = "right";
+    ctx.fillText(fmt === "story" ? "MY COLLECTION" : "COLLECTION · 2026", W - P, topY - 2);
+    ctx.textAlign = "left";
+
+    // 제목
+    var y = topY + (fmt === "story" ? 96 : 92);
+    setFont(ctx, 800, fmt === "story" ? 82 : 74, -2);
+    ctx.fillStyle = INK;
+    var titleLines = wrapText(ctx, d.title, inner, 2);
+    titleLines.forEach(function (ln) { ctx.fillText(ln, P, y); y += fmt === "story" ? 92 : 82; });
+
+    // 부제 — 달성률
+    y += 6;
+    setFont(ctx, 600, 24, 0);
+    ctx.fillStyle = SUB;
+    ctx.fillText(fitText(ctx, (d.catLabel || d.sub || (st.total + " pieces")) + "  ·  " + st.owned + "/" + st.total + " 채움", inner), P, y);
+
+    // 사진 모자이크 — 담은 칸 수만큼 그립니다(사진을 못 받은 칸은 이름이 적힌 타일).
+    var slots = posterItems(d).slice(0, fmt === "story" ? 9 : 6);
+    var n = slots.length;
+    var cols = n <= 4 ? 2 : 3;
+    var rows = Math.max(1, Math.ceil(n / cols));
+    var gap = 12;
+    var cell = Math.floor((inner - gap * (cols - 1)) / cols);
+    var maxH = fmt === "story" ? 1010 : 660;
+    if (rows * cell + (rows - 1) * gap > maxH) {
+      cell = Math.floor((maxH - gap * (rows - 1)) / rows);
     }
-    return out;
+    var gy = y + (fmt === "story" ? 74 : 66);
+    var gx = P + Math.max(0, Math.floor((inner - (cell * cols + gap * (cols - 1))) / 2));
+    for (var r = 0; r < rows; r++) {
+      var count = Math.min(cols, n - r * cols);
+      var rowW = count * cell + Math.max(0, count - 1) * gap;
+      var rx = P + Math.max(0, Math.floor((inner - rowW) / 2));
+      for (var c = 0; c < count; c++) {
+        var idx = r * cols + c;
+        var it = slots[idx];
+        if (!it) break;
+        drawCell(ctx, imgs[idx] || null, rx + c * (cell + gap), gy + r * (cell + gap), cell, it.state === "own", it);
+      }
+    }
+    if (!n) {
+      var boxH = fmt === "story" ? 560 : 420;
+      ctx.fillStyle = TILE;
+      rr(ctx, gx, gy, inner, boxH, 26); ctx.fill();
+      setFont(ctx, 700, 28); ctx.fillStyle = "#a9a49a"; ctx.textAlign = "center";
+      ctx.fillText("아직 담은 상품이 없어요", W / 2, gy + boxH / 2);
+      ctx.textAlign = "left";
+      gy += boxH;
+    } else {
+      gy += rows * cell + (rows - 1) * gap;
+    }
+
+    // 하단 통계 — 남는 공간이 너무 크면 사진 바로 밑으로 올려 포스터 여백을 아래에 둡니다.
+    var footY = H - (fmt === "story" ? 118 : 96);
+    var statY = Math.min(gy + 120, footY - 200);
+    if (statY < gy + 90) statY = gy + 90;
+    if (footY - 200 - (gy + 120) > 240) statY = gy + 120;
+
+    setFont(ctx, 600, 17, 1.4);
+    ctx.fillStyle = SUB;
+    ctx.fillText("COLLECTED", P, statY);
+    setFont(ctx, 800, 74, -2);
+    ctx.fillStyle = INK;
+    var pctTxt = String(st.pct) + "%";
+    ctx.fillText(pctTxt, P, statY + 78);
+    var pw = ctx.measureText(pctTxt).width;
+
+    setFont(ctx, 600, 17, 1.4);
+    ctx.fillStyle = SUB;
+    ctx.fillText("VALUE NOW", P + pw + 84, statY);
+    setFont(ctx, 800, 46, -1.5);
+    ctx.fillStyle = INK;
+    var vTxt = st.value ? comma(st.value) + "원" : "—";
+    ctx.fillText(fitText(ctx, vTxt, inner - pw - 100), P + pw + 84, statY + 66);
+
+    if (st.up > 0) {
+      setFont(ctx, 800, 22, 0);
+      var badge = "+" + st.up + "%";
+      var bw = ctx.measureText(badge).width + 30;
+      ctx.fillStyle = INK;
+      rr(ctx, P + pw + 84, statY + 84, bw, 38, 19); ctx.fill();
+      ctx.fillStyle = PAPER;
+      ctx.textAlign = "center";
+      ctx.fillText(badge, P + pw + 84 + bw / 2, statY + 110);
+      ctx.textAlign = "left";
+    }
+
+    // 진행 바
+    var barY = statY + 128;
+    ctx.fillStyle = "#e2ded7";
+    rr(ctx, P, barY, inner, 10, 5); ctx.fill();
+    if (st.pct > 0) {
+      ctx.fillStyle = INK;
+      rr(ctx, P, barY, Math.max(10, (inner * Math.min(100, st.pct)) / 100), 10, 5); ctx.fill();
+    }
+
+    // 푸터
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(P, footY - 34); ctx.lineTo(W - P, footY - 34); ctx.stroke();
+    setFont(ctx, 800, 20, 0.6);
+    ctx.fillStyle = INK;
+    ctx.fillText("KIDULT DROP.", P, footY);
+    setFont(ctx, 600, 15, 0.4);
+    ctx.fillStyle = SUB;
+    ctx.textAlign = "right";
+    ctx.fillText("kidultdrop.com", W - P, footY);
+    ctx.textAlign = "left";
+
+    return { canvas: cv, stats: st, fmt: fmt };
   }
 
-  function buildCardAsync(s, fmt) {
-    var st = stats(s);
-    var urls = ownedThumbs(s, st, 3);
-    if (!urls.length) return Promise.resolve(buildCard(s, fmt, []));
-    return Promise.all(urls.map(function (u) { return loadCardImg(u, 3000); })).then(function (imgs) {
-      return buildCard(s, fmt, imgs.filter(Boolean));
-    }).catch(function () { return buildCard(s, fmt, []); });
+  function drawCell(ctx, img, x, y, size, owned, entry) {
+    ctx.save();
+    rr(ctx, x, y, size, size, 24);
+    ctx.clip();
+    ctx.fillStyle = TILE;
+    ctx.fillRect(x, y, size, size);
+    if (img) {
+      try {
+        if (!owned) {
+          try { ctx.filter = "grayscale(1) contrast(0.92) brightness(1.04)"; } catch (e) {}
+        }
+        var s = Math.min(img.width, img.height);
+        var sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+        ctx.drawImage(img, sx, sy, s, s, x, y, size, size);
+        try { ctx.filter = "none"; } catch (e2) {}
+        if (!owned) {
+          ctx.fillStyle = "rgba(244,242,238,0.34)";
+          ctx.fillRect(x, y, size, size);
+        }
+      } catch (e3) {
+        try { ctx.filter = "none"; } catch (e4) {}
+      }
+    } else {
+      var label = (entry && (entry.name || entry.title)) || "";
+      setFont(ctx, 800, Math.max(18, Math.round(size / 7)), -1);
+      ctx.fillStyle = "#b9b3a8";
+      ctx.textAlign = "center";
+      ctx.fillText(fitText(ctx, label.slice(0, 8), size - 24), x + size / 2, y + size / 2 + 8);
+      ctx.textAlign = "left";
+    }
+    ctx.restore();
+    // 사진이 흰 제품이어도 칸 경계가 보이게 얇은 선을 답니다.
+    ctx.strokeStyle = "rgba(17,17,20,0.06)";
+    ctx.lineWidth = 1.5;
+    rr(ctx, x + 0.75, y + 0.75, size - 1.5, size - 1.5, 23);
+    ctx.stroke();
+    // 상태 라벨
+    var txt = owned ? "보유" : "구하는 중";
+    setFont(ctx, 800, Math.max(15, Math.round(size / 15)), 0.4);
+    var tw = ctx.measureText(txt).width + 26;
+    var th = Math.max(30, Math.round(size / 9));
+    var bx = x + 14, by = y + size - 14 - th;
+    ctx.fillStyle = owned ? "rgba(17,17,20,0.88)" : "rgba(255,255,255,0.9)";
+    rr(ctx, bx, by, tw, th, th / 2); ctx.fill();
+    ctx.fillStyle = owned ? "#ffffff" : "#5c5f66";
+    ctx.textAlign = "center";
+    ctx.fillText(txt, bx + tw / 2, by + th / 2 + Math.round(th * 0.18));
+    ctx.textAlign = "left";
   }
 
-  function cardMeta(s, st, fmt) {
-    return {
-      s: s.name,
-      tag: s.tag || "",
-      o: st.owned,
-      t: st.total,
-      p: st.pct,
-      st: st.start || "",
-      en: st.end,
-      d: st.days,
-      v: st.value,
-      b: st.base,
-      u: st.upPct,
-      pr: st.priced,
-      f: fmt
-    };
+  function buildCard(d, fmt, imgs) {
+    return drawPoster(d, fmt, imgs || []);
+  }
+  function buildCardAsync(d, fmt) {
+    var items = posterItems(d).slice(0, fmt === "story" ? 9 : 6);
+    if (!items.length) return Promise.resolve(buildCard(d, fmt, []));
+    return Promise.all(items.map(function (e) { return loadImg(thumbOf(e), 3500); }))
+      .then(function (imgs) { return buildCard(d, fmt, imgs); })
+      .catch(function () { return buildCard(d, fmt, items.map(function () { return null; })); });
   }
 
-  /* ── 시트: 카드 미리보기/저장/공유 ────────────────────────── */
-  var cardState = { fmt: "feed", built: null, building: false };
-  var linkReady = null; // null=확인 전, true=공유 링크 가능, false=링크 저장소 없음
-
-  function checkLinkReady() {
-    if (linkReady !== null) return Promise.resolve(linkReady);
-    return jget("/api/collection").then(function (d) {
-      linkReady = !!(d && d.storage);
-      return linkReady;
-    }).catch(function () { linkReady = false; return false; });
+  function canvasBlob(cv, type, q) {
+    return new Promise(function (resolve, reject) {
+      try {
+        cv.toBlob(function (b) { b ? resolve(b) : reject(new Error("blob")); }, type || "image/png", q);
+      } catch (e) { reject(e); }
+    });
   }
 
-  function openCardSheet(s) {
-    var st = stats(s);
-    if (!st.owned) { toast("먼저 도감을 한 칸 채워 주세요"); return; }
+  function buildCover(d) {
+    return buildCardAsync(d, "feed").then(function (built) {
+      var cv = document.createElement("canvas");
+      cv.width = 720; cv.height = 900;
+      cv.getContext("2d").drawImage(built.canvas, 0, 0, 720, 900);
+      return canvasBlob(cv, "image/jpeg", 0.82).then(function (blob) {
+        return new Promise(function (resolve) {
+          var fr = new FileReader();
+          fr.onload = function () { resolve(String(fr.result || "")); };
+          fr.onerror = function () { resolve(""); };
+          fr.readAsDataURL(blob);
+        });
+      }).then(function (dataUrl) {
+        return dataUrl && dataUrl.length < 700000 ? dataUrl : "";
+      });
+    }).catch(function () { return ""; });
+  }
+
+  /* ── 카드 시트 ────────────────────────────────────────────── */
+  var cardState = { fmt: "feed", built: null, builtFmt: "" };
+  function openCardSheet(d) {
     cardState.fmt = "feed";
-    showSheet(''
-      + '<div class="kdx-sheet-head"><h3 class="kdx-sheet-title">도감 카드</h3>'
-      + '<button class="kdx-sheet-x" type="button" id="kdSheetX">닫기</button></div>'
-      + '<div class="kdx-fmt" role="tablist">'
-      + '<button type="button" data-fmt="feed" class="on">피드 4:5</button>'
-      + '<button type="button" data-fmt="story">스토리 9:16</button>'
-      + '</div>'
-      + '<div class="kdx-preview-wrap"><canvas class="kdx-preview" id="kdCardCanvas"></canvas></div>'
-      + '<div class="kdx-sheet-actions">'
-      + '<button class="kdx-btn" type="button" id="kdCardSave">이미지 저장</button>'
-      + '<button class="kdx-btn primary" type="button" id="kdCardShare">' + (linkReady === false ? "카톡 · 문자로 보내기" : "카톡 · 문자 공유") + '</button>'
-      + '</div>'
-      + '<p class="kdx-share-note" id="kdShareNote">' + (linkReady === false
-          ? '카드 <b>이미지 파일</b>로 바로 보냅니다. 공유 링크 저장소가 연결되면 링크 미리보기에도 같은 카드가 크게 뜹니다.'
-          : '공유하면 링크 미리보기에 <b>방금 만든 카드 그대로</b> 크게 뜹니다. 카톡·문자·인스타 모두 같은 이미지로 보여요.')
-      + '</p>'
-      + '<div class="kdx-linkrow" id="kdLinkRow" hidden><input class="kdx-linkinput" id="kdLinkInput" readonly aria-label="공유 링크" /><button class="kdx-linkcopy" type="button" id="kdLinkCopy">복사</button></div>');
-
-    var fmtBtns = document.querySelectorAll("#kdSheetBody .kdx-fmt button");
-    fmtBtns.forEach(function (b) {
+    cardState.built = null;
+    openSheet('<div class="dg-sh-head"><h3>공유 카드</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<div class="dg-fmt"><button type="button" data-fmt="feed" class="on">피드 4:5</button><button type="button" data-fmt="story">스토리 9:16</button></div>' +
+      '<div class="dg-preview"><canvas id="dgCardCanvas"></canvas></div>' +
+      '<div class="dg-sh-actions two"><button class="dg-btn" type="button" id="dgSave">이미지 저장</button>' +
+      '<button class="dg-btn primary" type="button" id="dgShare">공유하기</button></div>' +
+      '<p class="dg-fine">카톡·인스타·문자에 그대로 올릴 수 있는 이미지예요. 보유 칸은 컬러, 구하는 칸은 흑백으로 그려져요.</p>' +
+      '</div>');
+    $("dgSheetBody").querySelectorAll("[data-fmt]").forEach(function (b) {
       b.addEventListener("click", function () {
-        fmtBtns.forEach(function (x) { x.classList.toggle("on", x === b); });
+        $("dgSheetBody").querySelectorAll("[data-fmt]").forEach(function (x) { x.classList.toggle("on", x === b); });
         cardState.fmt = b.getAttribute("data-fmt");
-        paintPreview(s);
+        paintPreview(d);
       });
     });
-    $("kdCardSave").addEventListener("click", function () { saveImage(s); });
-    $("kdCardShare").addEventListener("click", function () { shareCard(s); });
-    paintPreview(s);
-    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paintPreview(s); }); } catch (e) {}
-    checkLinkReady().then(function (ready) {
-      var b = $("kdCardShare");
-      if (!b || linkReady === true) return;
-      b.textContent = ready ? "카톡 · 문자 공유" : "카톡 · 문자로 보내기";
-      var n = $("kdShareNote");
-      if (n && !ready) n.innerHTML = "카드 <b>이미지 파일</b>로 바로 보냅니다. 공유 링크 저장소가 연결되면 링크 미리보기에도 같은 카드가 크게 뜹니다.";
-    });
+    $("dgSave").addEventListener("click", function () { saveCard(d); });
+    $("dgShare").addEventListener("click", function () { shareCard(d); });
+    paintPreview(d);
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paintPreview(d); }); } catch (e) {}
   }
-
   function paintCanvas(cv, built) {
     cv.width = built.canvas.width;
     cv.height = built.canvas.height;
-    cv.getContext("2d").drawImage(built.canvas, 0, 0);
+    var ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(built.canvas, 0, 0);
   }
-
-  function paintPreview(s) {
-    var cv = $("kdCardCanvas");
+  function paintPreview(d) {
+    var cv = $("dgCardCanvas");
     if (!cv) return;
     var fmt = cardState.fmt;
-    var quick = buildCard(s, fmt, []);
-    cardState.built = quick;
-    cardState.builtFmt = fmt;
+    var quick = buildCard(d, fmt, []);
+    cardState.built = quick; cardState.builtFmt = fmt;
     paintCanvas(cv, quick);
-    buildCardAsync(s, fmt).then(function (full) {
+    buildCardAsync(d, fmt).then(function (full) {
       if (cardState.fmt !== fmt) return;
-      var cv2 = $("kdCardCanvas");
+      var cv2 = $("dgCardCanvas");
       if (!cv2 || !cv2.isConnected) return;
-      cardState.built = full;
-      cardState.builtFmt = fmt;
+      cardState.built = full; cardState.builtFmt = fmt;
       paintCanvas(cv2, full);
     }).catch(function () {});
   }
-
-  function canvasToBlob(cv) {
-    return new Promise(function (resolve, reject) {
-      try { cv.toBlob(function (b) { b ? resolve(b) : reject(new Error("blob")); }, "image/png"); }
-      catch (e) { reject(e); }
-    });
+  function currentCard(d) {
+    if (cardState.built && cardState.builtFmt === cardState.fmt) return cardState.built;
+    return buildCard(d, cardState.fmt, []);
   }
-
-  function saveImage(s) {
-    var built = (cardState.built && cardState.builtFmt === cardState.fmt) ? cardState.built : buildCard(s, cardState.fmt, []);
-    canvasToBlob(built.canvas).then(function (blob) {
-      var name = fileName(s);
+  function fileName(d) {
+    return "kidultdrop-" + (norm(d.title).slice(0, 18) || "dogam") + "-" + (cardState.fmt === "story" ? "story" : "feed") + ".png";
+  }
+  function saveCard(d) {
+    var built = currentCard(d);
+    canvasBlob(built.canvas, "image/png").then(function (blob) {
       var url = URL.createObjectURL(blob);
       var a = document.createElement("a");
-      a.href = url; a.download = name; a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () {
-        try { a.remove(); URL.revokeObjectURL(url); } catch (e) {}
-      }, 3000);
+      a.href = url; a.download = fileName(d); a.rel = "noopener";
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { try { a.remove(); URL.revokeObjectURL(url); } catch (e) {} }, 3000);
       toast("카드 이미지를 저장했어요");
-    }).catch(function () {
-      toast("이미지를 만들지 못했어요. 화면을 캡처해 주세요");
-    });
+    }).catch(function () { toast("이미지를 만들지 못했어요. 화면을 캡처해 주세요"); });
   }
-
   function pngBlobSync(cv) {
     var d = cv.toDataURL("image/png");
     var b = atob(d.slice(d.indexOf(",") + 1));
@@ -1231,146 +2049,49 @@
     for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     return new Blob([u], { type: "image/png" });
   }
-
-  function fileName(s) {
-    return "kidultdrop-" + String(s.id || "dogam") + "-" + (cardState.fmt === "story" ? "story" : "feed") + ".png";
-  }
-
-  // 카드 PNG 파일을 그대로 공유합니다(카톡·문자에서 사진으로 도착).
-  // 캔버스 → PNG 가 동기라서, 탭 제스처 안에서 바로 공유 시트를 띄울 수 있습니다.
-  function shareFile(s) {
-    var built = (cardState.built && cardState.builtFmt === cardState.fmt) ? cardState.built : buildCard(s, cardState.fmt, []);
+  function shareCard(d) {
+    var built = currentCard(d);
     var file = null;
-    try { file = new File([pngBlobSync(built.canvas)], fileName(s), { type: "image/png" }); } catch (e) { file = null; }
+    try { file = new File([pngBlobSync(built.canvas)], fileName(d), { type: "image/png" }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      navigator.share({ files: [file], title: s.name + " 도감", text: s.name + " 도감 카드" }).catch(function (err) {
-        if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
-        saveImage(s);
-      });
-      return true;
-    }
-    return false;
-  }
-
-  function shareCard(s) {
-    // 링크 저장소가 없다고 확인됐거나 아직 모르면, 먼저 카드 이미지 파일로 보냅니다.
-    // (베타처럼 저장소가 없는 환경에서 업로드를 시도해 실패하는 왕복을 만들지 않음)
-    if (linkReady !== true) {
-      if (!shareFile(s)) saveImage(s);
+      navigator.share({ files: [file], title: d.title + " 도감", text: d.title + " 도감 · " + built.stats.pct + "%" })
+        .catch(function (err) {
+          if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
+          saveCard(d);
+        });
       return;
     }
-    var btn = $("kdCardShare");
-    if (btn) { btn.setAttribute("disabled", "disabled"); btn.textContent = "카드 준비 중…"; }
-    var built = (cardState.built && cardState.builtFmt === cardState.fmt) ? cardState.built : buildCard(s, cardState.fmt, []);
-    var st = built.stats;
-    var meta = cardMeta(s, st, cardState.fmt);
-
-    canvasToBlob(built.canvas).then(function (blob) {
-      return new Promise(function (resolve, reject) {
-        var fr = new FileReader();
-        fr.onload = function () { resolve(String(fr.result || "")); };
-        fr.onerror = function () { reject(new Error("read")); };
-        fr.readAsDataURL(blob);
-      });
-    }).then(function (dataUrl) {
-      if (!dataUrl || dataUrl.length > 900000) throw new Error("too_large");
-      return fetch("/api/collection?card=1", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ png: dataUrl, meta: meta, w: built.canvas.width, h: built.canvas.height })
-      }).then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j || {} }; }); });
-    }).then(function (res) {
-      var body = (res && res.body) || {};
-      if (btn) { btn.removeAttribute("disabled"); btn.textContent = "카톡 · 문자 공유"; }
-      if (!body.ok || !body.id) {
-        if (body.error === "storage_missing") {
-          linkReady = false;
-          var n = $("kdShareNote");
-          if (n) n.innerHTML = "공유 링크 저장소가 아직 연결되지 않아 <b>카드 이미지 파일</b>로 바로 보냅니다.";
-          if (btn) btn.textContent = "카톡 · 문자로 보내기";
-          if (!shareFile(s)) saveImage(s);
-          return;
-        }
-        throw new Error(body.error || "upload");
-      }
-      var url = location.origin + "/card/" + body.id;
-      var li = $("kdLinkInput");
-      var lr = $("kdLinkRow");
-      if (li && lr) { li.value = url; lr.hidden = false; }
-      var cp = $("kdLinkCopy");
-      if (cp) cp.addEventListener("click", function () { copyLink(url); });
-      var title = s.name + " 도감 " + st.owned + "/" + st.total + " · " + st.pct + "%";
-      var text = title + (st.priced ? " · 내 보유 시세 " + money(st.value) : "");
-      if (navigator.share) {
-        navigator.share({ title: title, text: text, url: url }).catch(function (err) {
-          if (err && (err.name === "AbortError" || err.name === "NotAllowedError")) return;
-          copyLink(url);
-        });
-      } else {
-        copyLink(url);
-      }
-    }).catch(function (e) {
-      if (btn) { btn.removeAttribute("disabled"); btn.textContent = "카톡 · 문자 공유"; }
-      if (e && e.message === "too_large") { toast("카드 용량이 커서 링크를 만들지 못했어요 · 이미지 저장을 써 주세요"); return; }
-      // 링크를 못 만들면 이미지 파일로라도 보냅니다(사용자가 빈손이 되지 않게).
-      if (!shareFile(s)) toast("공유 링크를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요");
-    });
-  }
-
-  function copyLink(url) {
-    var done = function () { toast("공유 링크를 복사했어요 · 카톡·문자에 붙여넣기"); };
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done).catch(function () { fallback(); });
-        return;
-      }
-    } catch (e) {}
-    fallback();
-    function fallback() {
-      try {
-        var ta = document.createElement("textarea");
-        ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select();
-        document.execCommand("copy");
-        ta.remove();
-        done();
-      } catch (e2) { toast("링크: " + url); }
-    }
+    saveCard(d);
   }
 
   /* ── 부트 ─────────────────────────────────────────────────── */
   function boot() {
-    watchDetail();
-    checkLinkReady();
-    ensureData().then(function () {
-      if (location.hash === "#collex" || /[?&]collex=1/.test(location.search)) window.kdCollexOpen();
-      injectDetailRow();
+    S = loadStore();
+    ensureExample().then(function () {
+      var m = /[?&]dogam=([A-Za-z0-9_-]+)/.exec(location.search || "");
+      if (location.hash === "#collex" || /[?&]collex=1/.test(location.search)) window.kdCollexOpen({ id: "" });
+      else if (m) window.kdCollexOpen({ other: m[1] });
     }).catch(function () {});
 
-    // 도감 모드에서 다른 탭·칩·검색을 누르면 목록 화면으로 돌아갑니다.
     var nav = $("bottomNav");
     if (nav) {
       nav.addEventListener("click", function (e) {
         var b = e.target.closest(".nav-btn");
-        if (b && b.getAttribute("data-nav") !== "collex" && inCollex()) closeCollex();
+        if (b && b.getAttribute("data-nav") !== "collex" && inDogam()) closeDogam();
       }, true);
     }
     var chips = $("chips");
-    if (chips) {
-      chips.addEventListener("click", function () { if (inCollex()) closeCollex(); }, true);
-    }
+    if (chips) chips.addEventListener("click", function () { if (inDogam()) closeDogam(); }, true);
     var q = $("q");
-    if (q) q.addEventListener("focus", function () { if (inCollex()) closeCollex(); });
-    // 카드 페이지처럼 밖에서 건너온 '#collex' 링크도 탭으로 이어 줍니다.
+    if (q) q.addEventListener("focus", function () { if (inDogam()) closeDogam(); });
     window.addEventListener("hashchange", function () {
-      if (location.hash === "#collex" && !inCollex()) window.kdCollexOpen();
+      if (location.hash === "#collex" && !inDogam()) window.kdCollexOpen({ id: "" });
     });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  // 카드에 쓸 웹폰트를 미리 준비해 둡니다(첫 캔버스가 시스템 폰트로 그려지는 걸 방지).
   try {
     if (document.fonts && document.fonts.load) {
       document.fonts.load('800 60px "Pretendard Variable"');
@@ -1378,5 +2099,5 @@
     }
   } catch (e) {}
 
-  window.kdCollex = { open: window.kdCollexOpen, close: closeCollex, data: function () { return DATA; } };
+  window.kdCollex = { open: window.kdCollexOpen, close: closeDogam, store: function () { return S; } };
 })();
