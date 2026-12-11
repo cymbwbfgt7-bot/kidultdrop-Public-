@@ -176,6 +176,69 @@ function isKidultNoiseTitle(title) {
   return isPetBaitNoise(title) || isFashionCharmNoise(title) || isInfantToyNoise(title) || isCharHomeNoise(title);
 }
 
+// ── 검색 관련성 (2026-12-12 QA 버그 6) ──────────────────────────────────────
+// '42141' 검색에 클리어 파일·발매트가 본품보다 먼저 나오고, '스컬' 검색에 골프·로잉머신·의류가
+// 섞이던 문제. 부분 문자열 매칭만으로는 상품명 우선순위가 없어서, 서버에서 한 번 점수를 매겨
+// 본품(모델번호가 제목에 있는 상품)을 앞에 두고 부속품·다른 업종은 뒤로 보냅니다.
+const ACCESSORY_TITLE_RE =
+  /클리어\s*파일|클리어파일|발매트|매트|러그|스티커|데칼|설명서|매뉴얼|부품|낱개|아크릴|디스플레이\s*박스|진열|장식장|월보드|월\s*마운트|벽걸이|벽\s*마운트|마운트|LED|조명\s*키트|액자|브라켓|키링|키홀더|슬리브|탑로더|보호필름|케이스|커버|거치대|보관함|\b미니피규어\s*단품/i;
+const OFF_DOMAIN_RE =
+  /골프|퍼터|로잉\s*머신|로잉머신|헬스|요가|등산|트레킹|낚시|주방|냄비|프라이팬|세탁|청소기|화장품|스킨케어|영양제|건강식품|드레스|블라우스|스커트|수영복|비키니|침대|매트리스|소파|화장대|옷장|책상|반지|목걸이|팔찌|귀걸이|펜던트|로션/i;
+const KD_DOMAIN_RE =
+  /레고|lego|브릭|피규어|프라모델|건프라|건담|넨도로이드|반다이|굿스마일|피그마|핫토이|미니피규어|인형|봉제|플러시|가챠|캡슐|쿠지|제일복권|카드|tcg|슬리브|탑로더|게임|스위치|플스|닌텐도|키보드|마우스|모니터|데스크|아트토이|다이캐스트|토미카|만화|코믹스/i;
+
+function searchTokens(q) {
+  const out = [];
+  for (const raw of String(q || "").toLowerCase().split(/[\s\-_/+,·|()\[\]]+/)) {
+    const t = raw.replace(/[^0-9a-z가-힣]/g, "");
+    if (t.length >= 2) out.push(t);
+  }
+  return out;
+}
+// 검색어의 모델번호·코드(tlm066·42141·RTX5090)가 제목에 실제로 있는지.
+// 에누리가 관계없는 상품 40건을 돌려주는 경우(tlm066 → 사다리·케이블)에 그대로 보여 주지 않습니다.
+function hasCodeMatch(title, q) {
+  const t = String(title || "").toLowerCase();
+  const flat = t.replace(/[\s\-_/+,·|()\[\]]+/g, "");
+  if (!flat) return false;
+  const qFlat = String(q || "").toLowerCase().replace(/[\s\-_/+,·|()\[\]]+/g, "");
+  // 'RTX 5090' ↔ 'RTX5090' 처럼 붙여 쓴 표기도 같은 코드로 봅니다.
+  if (qFlat.indexOf(" ") < 0 && /\d/.test(qFlat) && flat.indexOf(qFlat) >= 0) return true;
+  for (const tok of searchTokens(q)) {
+    if (/^\d{3,}$/.test(tok)) {
+      if (new RegExp("(^|[^0-9])" + tok + "([^0-9]|$)").test(t)) return true;
+      continue;
+    }
+    if (/[a-z]\d|\d[a-z]/.test(tok) && flat.includes(tok)) return true;
+  }
+  return false;
+}
+function hasCodeToken(q) {
+  return searchTokens(q).some((tok) => /^\d{4,}$/.test(tok) || /[a-z]\d|\d[a-z]/.test(tok));
+}
+
+function relevanceScore(title, q) {
+  const t = String(title || "").toLowerCase();
+  const flat = t.replace(/[\s\-_/+,·|()\[\]]+/g, "");
+  const qFlat = String(q || "").toLowerCase().replace(/[\s\-_/+,·|()\[\]]+/g, "");
+  if (!flat || !qFlat) return 0;
+  let score = 0;
+  if (flat.includes(qFlat)) score += 40;
+  const toks = searchTokens(q);
+  let hit = 0;
+  for (const tok of toks) if (flat.includes(tok)) hit++;
+  score += hit * 8;
+  // 모델번호(3자리 이상 숫자)가 제목에 '독립된 낱말'로 있으면 본품 신호로 크게 올립니다.
+  for (const tok of toks) {
+    if (!/^\d{3,}$/.test(tok)) continue;
+    if (new RegExp("(^|[^0-9])" + tok + "([^0-9]|$)").test(t)) score += 55;
+  }
+  if (ACCESSORY_TITLE_RE.test(t)) score -= 35;
+  if (KD_DOMAIN_RE.test(t)) score += 6;
+  if (OFF_DOMAIN_RE.test(t) && !OFF_DOMAIN_RE.test(String(q || ""))) score -= 30;
+  return score;
+}
+
 // 전문몰 결과를 기존 fromFigureFarm()과 같은 카드 형태로 정규화합니다.
 function mallItem(o) {
   const price = o.price;
@@ -249,6 +312,18 @@ function enuriQueries(q, cat) {
       if (list.length >= 4) break;
       if (!list.some((x) => x.replace(/\s+/g, "") === alt.replace(/\s+/g, ""))) list.push(alt);
     }
+  }
+  // 띄어쓰기만 다른 검색어('닌텐도 스위치2' ↔ '닌텐도 스위치 2')를 같은 결과로 모읍니다.
+  // 같은 상품인데 로드마다 3건·0건으로 달라지던 원인 중 하나 — 2026-12-12 QA 버그 5.
+  const spaced = String(q || "").replace(/([가-힣A-Za-z])(\d)/g, "$1 $2").replace(/(\d)([가-힣A-Za-z])/g, "$1 $2").replace(/\s+/g, " ").trim();
+  const joined = String(q || "").replace(/\s+/g, "");
+  for (const cand of [spaced, joined]) {
+    if (list.length >= 4) break;
+    if (!cand || cand === q) continue;
+    if (list.some((x) => x.replace(/\s+/g, "") === cand.replace(/\s+/g, ""))) continue;
+    // 실제로 다른 검색어일 때만 한 번 더 조회합니다(글자만 붙였/붙어 있는 경우만).
+    if (cand.replace(/\s+/g, "") !== joined) continue;
+    list.push(cand);
   }
   return list.slice(0, 4);
 }
@@ -366,8 +441,11 @@ function parseEnuriHtml(html, target) {
       // (쿠지·한정판처럼 판매처가 한 곳인 결과가 통째로 사라지지 않게 price 를 함께 읽습니다.)
       const low = Number(offers.lowPrice) || Number(offers.price) || 0;
       const rawHigh = Number(offers.highPrice) || low;
-      // 최저가의 1.35배를 넘는 고점은 단종·웃돈 호가로 보고 버립니다.
-      const high = rawHigh > low * 2.0 ? low : rawHigh;
+      // 2026-12-12 QA 버그 1: 에누리의 highPrice 는 '정가'가 아니라 '가장 비싼 판매처 가격'입니다.
+      // (스위치2 2인용 패키지: 최저 819,300 · 최고 1,035,370 — 정가로 쓰면 '몰 평균보다 41만원 쌈'처럼
+      //  정가를 넘는 불가능한 문장이 만들어집니다.) 최저가의 1.35배를 넘는 값은 정가·평균 계산에서 빼고,
+      // 그때는 정가를 최저가와 같게 둬 할인 배지를 만들지 않습니다.
+      const high = rawHigh >= low && rawHigh <= Math.round(low * 1.35) ? rawHigh : low;         
       const sku = String(it.sku || "");
       const title = clean(it.name);
       if (!title || !low) return null;
@@ -402,12 +480,14 @@ function parseEnuriHtml(html, target) {
           ["원본 카탈로그", it.url || target]
         ],
         now: low,
-        orig: high > low ? high : low,
+        orig: high,
         low,
-        high: high > low ? high : low,
-        avg: Math.round((low + (high > low ? high : low)) / 2),
+        high,
+        // 평균·이력도 같은 재료(low~high)에서만 계산합니다 — 어떤 값도 정가(orig)를 넘지 않습니다.
+        avg: high > low ? Math.round((low + high) / 2) : low,
         hot: true,
-        history: [high, Math.round((low + high) / 2), low],
+        history: high > low ? [high, Math.round((low + high) / 2), low] : [low, low, low],
+        priceCheckedAt: new Date().toISOString(),
         url: `https://www.coupang.com/np/search?q=${eq}&lptag=AF9289787`,
         malls: [],
         source: "enuri",
@@ -1015,6 +1095,23 @@ export default async function handler(req, res) {
     }
   }
 
+  // 검색어가 있으면 관련성 순서로 한 번 정렬해 둡니다(본품·모델번호 우선, 부속품·다른 업종 후순위).
+  // 목록 정렬은 클라이언트가 다시 하지만, API 를 직접 쓰는 화면(딥링크·도감)도 같은 순서를 받습니다.
+  if (q && items.length > 1) {
+    const rank = items.map((it, i) => ({ it, i, s: relevanceScore(it.title, q) }));
+    rank.sort((a, b) => b.s - a.s || a.i - b.i);
+    items.length = 0;
+    for (const r of rank) items.push(r.it);
+  }
+  // 모델번호·제품코드로 찾을 때는 그 코드가 제목에 있는 상품만 남깁니다(2026-12-12 QA 버그 6).
+  // '42141'에 클리어파일·발매트가 같이 나오거나 'tlm066'에 사다리·케이블 40건이 나오던 문제.
+  if (q && items.length && hasCodeToken(q)) {
+    const keep = items.filter((it) => hasCodeMatch(it.title, q));
+    // 코드가 하나도 안 맞으면 지어낸 결과를 보여 주지 않습니다(0건 + 쿠팡/11번가 찾기).
+    items.length = 0;
+    for (const it of keep) items.push(it);
+  }
+
   // ── 제휴 수익 누수 0원 차단 (2026-12-08) ─────────────────────────────────────────
   // 카드·상세의 '지금 사러 갈 곳'은 몰 목록에서 배송비 포함 최저가 행입니다. 그래서 여기에 수수료
   // 0원 행(에누리 Redirect.jsp·catalog)이 하나라도 섞이면 그 클릭은 통째로 새어 나갑겁니다.
@@ -1043,6 +1140,10 @@ export default async function handler(req, res) {
   // (functions/api/[[path]].js 의 /api/search fresh 값과 맞춰야 합니다).
   res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=600");
   const payload = { ok: true, query: q, count: items.length, items, sources };
+  // 모든 주요 소스가 실패해서 빈 응답이 된 경우 — '없는 상품'이 아니라 '지금 못 찾았다'입니다.
+  // (같은 검색어가 로드마다 3건 → 0건으로 흔들리던 문제 — 2026-12-12 QA 버그 5)
+  const failedMain = !items.length && sources.enuri && sources.enuri.ok === false;
+  if (failedMain) payload.transient = true;
   if (oneOf(String(req.query?.debug || ""), ["1"], "")) payload.enuriDiag = ENURI_DIAG.get(`${q}|${page}`) || [];
   res.setHeader("x-kd-count", String(items.length));
   // 0건은 "정말 없다"보다 업스트림이 잠깐 빈 응답을 준 경우가 훨씬 많습니다.

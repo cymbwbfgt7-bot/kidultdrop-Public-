@@ -3103,6 +3103,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     margin-top: 3px; font-size: 16px; font-weight: 800; letter-spacing: -0.035em;
     color: var(--kd-ink); font-variant-numeric: tabular-nums;
   }
+  /* 카드 상단 가격이 묶음 안의 최저가일 때 붙는 칩 (2026-12-12 QA 버그 7) */
+  .used-row-min {
+    margin-left: 5px; padding: 1px 5px; border-radius: 5px;
+    font-size: 10px; font-weight: 800; vertical-align: 2px;
+    background: var(--sale-soft, rgba(239,68,68,0.12)); color: var(--sale, #ef4444);
+  }
   .used-row-tag {
     align-self: flex-start;
     display: inline-flex; align-items: center; gap: 4px;
@@ -7668,6 +7674,36 @@ function priceStats(it) {
 
 // 카드 겉면 할인율: 판매처 중앙값·정가 중 '믿을 만한' 기준으로 잡히는 가장 큰 할인을 씁니다.
 // 단종·웃돈 매물의 10배 호가(최고가)를 기준으로 삼아 할인율이 부풀려지던 문제를 보정했습니다.
+// ── 가격 정합성 가드 (2026-12-12 QA 버그 1) ──────────────────────────
+// 옛 스냅샷·상세 동기화·외부 응답 어느 경로로 들어와도 '정가를 넘는 평균·어제가'가 화면에
+// 나오지 않게 now ≤ avg·history·orig 를 한 곳에서 맞춥니다.
+// (스위치2 2인용 패키지: 정가 701,310원인 카드에 '몰 평균보다 418,569원 쌈'·‘어제보다 526,599원 내림')
+function kdSanePrices(it) {
+  if (!it) return it;
+  const now = Number(it.now) || 0;
+  if (!(now > 0)) return it;
+  let orig = Number(it.orig) || 0;
+  // 정가는 최저가의 2배까지만 인정합니다(할인 50% 상한과 같은 기준).
+  if (orig > 0 && orig > now * 2) orig = 0;
+  if (orig > 0 && orig < now) orig = now;
+  const avg = Number(it.avg) || 0;
+  it.orig = orig;
+  it.avg = avg > 0 ? Math.max(now, Math.min(avg, orig || now)) : 0;
+  const low = Number(it.low) || now;
+  it.low = low > 0 ? Math.min(low, now) : now;
+  const high = Number(it.high) || 0;
+  it.high = high > 0 ? Math.max(it.low, Math.min(high, orig || high)) : orig || now;
+  if (Array.isArray(it.history) && it.history.length) {
+    it.history = it.history.map(v => {
+      const n = Number(v) || 0;
+      if (!n) return now;
+      return Math.min(Math.max(n, now), orig || n);
+    });
+  }
+  return it;
+}
+window.kdSanePrices = kdSanePrices;
+
 function discountInfo(it) {
   const now = Number(it.now) || 0;
   if (!now) return { pct: 0, ref: 0, base: "", stats: null };
@@ -9778,8 +9814,11 @@ function usedMatchCandidates(entry) {
 }
 
 function usedPlatformPicks(entry) {
+  if (entry && entry._picks) return entry._picks;
   const by = usedMatchCandidates(entry);
-  return ["daangn", "joongna", "bunjang"].map(p => ({ platform: p, item: by[p][0] || null, list: by[p] }));
+  const picks = ["daangn", "joongna", "bunjang"].map(p => ({ platform: p, item: by[p][0] || null, list: by[p] }));
+  if (entry) entry._picks = picks;
+  return picks;
 }
 
 function usedPlatformCount(entry) {
@@ -9844,8 +9883,9 @@ function usedStripFor(entry) {
   const cap = isGroup
     ? `${filled.length}곳 비교${many ? ` · ${fmt(min)}~${fmt(max)}` : ""}`
     : (filled.length >= 2 ? `다른 매물 ${filled.length}곳` : `1곳 확인`);
+  // '-50%'처럼 할인율로 읽히던 표기는 '몰 간 가격차'로 이름을 바꿉니다(2026-12-12 QA 버그 7).
   return `<div class="used-strip" data-strip="${esc(entry.uid || "")}">
-    <div class="used-strip-cap"><b>${esc(label || "3사 시세")}</b><i>${savePct > 0 ? `<em>-${savePct}%</em> ` : ""}${esc(cap)}</i></div>
+    <div class="used-strip-cap"><b>${esc(label || "3사 시세")}</b><i>${savePct > 0 ? `<em>가격차 ${savePct}%</em> ` : ""}${esc(cap)}</i></div>
     <div class="used-strip-chips">${picks.map(c => {
       const p = USED_PLATFORMS[c.platform];
       if (!c.item) {
@@ -9871,6 +9911,12 @@ function usedStripFor(entry) {
 
 function usedCardHtml(entry, idx) {
   const x = entry.rep;
+  // 카드 상단 가격은 바로 아래 3사 비교 스트립과 같은 재료(플랫폼별 최저 매물의 최솟값)를 씁니다.
+  // (대표 330,000 ↔ 스트립 160,000 처럼 같은 카드에서 가격이 둘로 갈리던 문제 — 2026-12-12 QA 버그 7)
+  const cardPicks = usedPlatformPicks(entry);
+  const pickPrices = cardPicks.filter(c => c.item).map(c => Number(c.item.price) || 0).filter(Boolean);
+  const cardPrice = pickPrices.length ? Math.min.apply(null, pickPrices) : (Number(x.price) || 0);
+  const isGroupLow = cardPrice < (Number(x.price) || 0);
   const inCmp = usedCmpIds.includes(x.id);
   const thumb = x.thumb
     ? `<img src="${esc(x.thumb)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />`
@@ -9887,7 +9933,7 @@ function usedCardHtml(entry, idx) {
         <div class="used-row-body">
           <div class="used-row-title">${esc(x.title)}</div>
           <div class="used-row-meta">${esc(meta)}</div>
-          <div class="used-row-price">${fmt(x.price)}${deal}</div>
+          <div class="used-row-price">${fmt(cardPrice)}${isGroupLow ? `<span class="used-row-min">최저</span>` : ""}${deal}</div>
         </div>
       </a>
       <button class="used-row-cmp ${inCmp ? "on" : ""}" type="button" aria-pressed="${inCmp}" title="비교함에 담기" aria-label="비교함에 담기" onclick="toggleUsedCmp('${jsq(x.id)}')">${icon("scale", 14)}<span>${inCmp ? "비교중" : "비교"}</span></button>
@@ -11415,14 +11461,17 @@ function mallSortByTotal(list) {
   });
 }
 
-function mallRowHtml(m, idx) {
+function mallRowHtml(m, idx, it) {
   const fee = mallFee(m.delivery, m.name);
   const known = shipKnown(m.delivery, m.name);
   const total = (Number(m.price) || 0) + fee;
   const best = idx === 0 && known;
   const ship = mallShipLabel(m.delivery, m.name);
+  // 판매처가 실제로 올린 상품명(에누리 priceList)이 있으면 hover 로 보여 줍니다.
+  // (스위치2 2인용 패키지처럼 판매처마다 구성이 다른 상품에서 무엇을 사는지 확인할 수 있게 — 2026-12-12 QA 버그 2)
+  const sellerTitle = m.productName ? ` · 판매처 표기: ${m.productName}` : "";
   return `
-    <a class="mall-row ${best ? "best" : ""}" href="${esc(safeUrl(toAffiliateUrl(m.name, m.url)))}" data-track-mall="${esc(m.name)}" data-cta="mall_row" target="_blank" rel="noopener">
+    <a class="mall-row ${best ? "best" : ""}" href="${esc(safeUrl(toAffiliateUrl(m.name, m.url)))}" data-track-mall="${esc(m.name)}" data-cta="mall_row" title="${esc(String(m.name || "") + sellerTitle)}" target="_blank" rel="noopener">
       <span class="mall-meta">
         <span class="mall-name">${best ? icon("trophy", 13) : ""}${esc(m.name)}</span>
         <span class="mall-ship">${esc(ship)}</span>
@@ -11434,7 +11483,7 @@ function mallRowHtml(m, idx) {
 function detailMallInitialHtml(it, isLive) {
   if (isLive) return `<div class="mall-skel">몰별 실시간 최저가 불러오는 중…</div>`;
   const list = mallSortByTotal(getMallList(it));
-  return list.map(mallRowHtml).join("");
+  return list.map((m, i) => mallRowHtml(m, i, it)).join("");
 }
 
 function filterOutlierMalls(malls) {
@@ -11557,7 +11606,7 @@ function renderDetailMalls(malls, it) {
   if (!headEl || !listEl || !list.length) return false;
   headEl.textContent = mallHeadText(detailSellerTotal(it), list.length);
   refreshDetailSellerBadge(it, list.length, false);
-  listEl.innerHTML = list.map(mallRowHtml).join("");
+  listEl.innerHTML = list.map((m, i) => mallRowHtml(m, i, it)).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
   if (buyBtn) {
     // 상세의 '최저가 바로 사러가기'도 목록 카드와 같은 제휴 매칭을 씁니다(실시간 몰 목록이 늦게 와도 덮어쓰지 않게).
@@ -11601,6 +11650,12 @@ function renderDetailMalls(malls, it) {
       try { it.low = lowTotal > 0 ? Math.min(lowTotal, nowV || lowTotal) : it.low; } catch (eL) {}
       try { if (typeof kdPatchCardPrices === "function") kdPatchCardPrices([it]); } catch (eP) {}
       try { refreshDetailGauge(it); } catch (eG) {}
+      // 판매처 목록이 늦게 도착해 가격이 바뀌면 목표가 버튼(-5/-10/-15%)도 새 가격으로 다시 그립니다.
+      // (예전에는 구 가격 기준 금액이 남아 있었습니다 — 2026-12-12 QA 버그 1·14)
+      try {
+        const tb = document.querySelector("#detailModal .target-box");
+        if (tb) tb.outerHTML = makeTargetBox(it);
+      } catch (eTb) {}
       if (Number(localStorage.getItem("kd_target_" + it.id) || 0) > 0) renderAlertBadge();
     }
     const noteEl = document.getElementById("detailShipNote");
@@ -12251,13 +12306,15 @@ function kdOverseasBox(it, domPrice) {
     var x = data.item;
     var alt = (Array.isArray(data.alternatives) && data.alternatives[0]) || null;
     var chips = ["배대지 없음", x.taxFree ? "관부가세 0원" : "관부가세 포함", x.etaText || "직배송"];
+    // 박스 손상·부품용 매물은 상태를 같이 적습니다(가격만 보고 오해하지 않게 — 2026-12-12 QA 버그 18).
+    if (x.damaged) chips.unshift("박스 손상·상태 확인");
     host.innerHTML =
       `<div class="ovs">` +
         `<div class="ovs-head"><span class="ovs-title">해외 직구하면 <b>${esc(fmt(x.savedKrw))}</b> 더 싸요</span>` +
           `<span class="ovs-badge">${Number(x.savedPct) || 0}% 절약</span></div>` +
         `<div class="ovs-cmp">` +
           `<div class="ovs-cell"><span class="ovs-lab">국내 최저가</span><b class="ovs-price">${esc(fmt(price))}</b><span class="ovs-sub">배송비 포함</span></div>` +
-          `<div class="ovs-cell win"><span class="ovs-lab">${esc(x.mall)} 직배송</span><b class="ovs-price">${esc(fmt(x.finalKrw))}</b><span class="ovs-sub">배송비·관세 ${Number(x.taxKrw) === 0 ? "0원" : esc(fmt(x.taxKrw))} 포함</span></div>` +
+          `<div class="ovs-cell win"><span class="ovs-lab">${esc(x.mall)} 직배송</span><b class="ovs-price">${esc(fmt(x.finalKrw))}</b><span class="ovs-sub">상품 ${esc(fmt(x.priceKrw))} + 배송 ${esc(fmt(x.shippingKrw))} + 관세 ${Number(x.taxKrw) === 0 ? "0원" : esc(fmt(x.taxKrw))}</span></div>` +
         `</div>` +
         `<div class="ovs-chips">${chips.map(function (c) { return `<span class="ovs-chip">${esc(c)}</span>`; }).join("")}</div>` +
         `<a class="ovs-cta" href="${esc(safeUrl(x.url || ""))}" target="_blank" rel="noopener sponsored" data-track-product="${esc(it.title)}" data-track-mall="${esc(x.mall)}" data-cta="overseas_buy" onclick="kdOvsTrack(this)">${esc(x.mall)}에서 ${esc(fmt(x.finalKrw))} 직구 →</a>` +
@@ -12640,6 +12697,13 @@ function adCandidates(excludeIds, opts) {
     const title = String(c.title || "");
     // 가격 오류·바가지 AD 차단: 0원·[해외] 카드 박스·10만 원 넘는 키링/가챠/단품은 광고로도 쓰지 않습니다(2026-12-09 지시).
     if (isBadAdItem(c)) return;
+    // 예산 필터(예: 5만 이하)를 적용했는데 광고 카드만 초과 가격으로 남던 문제(2026-12-12 QA 버그 13).
+    // 광고도 일반 카드와 같은 예산 기준을 지킵니다.
+    if (!o.ignoreBudget) {
+      const pNow = Number(c.now) || 0;
+      if (activeMaxBudget > 0 && pNow > activeMaxBudget) return;
+      if (activeMinBudget > 0 && pNow < activeMinBudget) return;
+    }
     if (COSMETIC_NOISE_RE.test(title)) return;   // 화장품·뷰티 광고 제외
     if (FEMALE_MODE && !FEM_AD_GOODS_RE.test(title)) return;   // 여성 모드: 여성 굿즈만
     // 번역투·생활용품(장갑·카와이 플러시 등) AD가 섞이지 않게 합니다.
@@ -13260,7 +13324,19 @@ function render() {
     filtered = kdFCache.list;
     hotCnt = kdFCache.hot || 0;
   } else {
-  const searchAll = !!q && (activeCat === "all" || activeCat === "hot");
+  // 검색어를 넣으면 카테고리·소분류·예산에 묶지 않고 전체에서 찾습니다(2026-12-12 QA 버그 5).
+  // 레고 탭 + '건담'·예산 5만↓ 상태에서 검색하면 결과가 0건으로 사라지고 검색어를 직접 지워야 했습니다.
+  const searchAll = !!q;
+  // 검색어가 바뀌면 예산 필터를 풀어 줍니다. 검색어와 예산이 AND 로 묶여 '5만↓' 상태에서
+  // 비싼 상품을 검색하면 0건이 되던 문제(2026-12-12 QA 버그 5). 새 검색은 새 예산으로 시작합니다.
+  if (String(window.__kdBudgetQ || "") !== String(q || "")) {
+    const prevQ = String(window.__kdBudgetQ || "");
+    window.__kdBudgetQ = String(q || "");
+    if (q && prevQ !== String(q || "") && (activeMinBudget || activeMaxBudget)) {
+      activeMinBudget = 0;
+      activeMaxBudget = 0;
+    }
+  }
   filtered = pool.filter(it => {
     if (!it || !it.id) return false;
     // 사진이 없거나 몰이 준 'No image' 빈 그림인 상품은 목록에 띄우지 않습니다(2026-12-08 사용자 지시).
@@ -13350,10 +13426,31 @@ function render() {
   }
   // 검색 중에는 검색어와 정확히 맞는 상품을 먼저 보여 줍니다.
   // (모델번호 검색이 부품·미니피규어에 밀리지 않도록)
+  // 2026-12-12 QA 버그 6: 모델번호가 제목에 있고, 부속품(클리어파일·발매트·스티커)이 아니며,
+  // 키덜트 업종인 상품일수록 높은 점수를 줍니다. 서버(/api/search)와 같은 기준입니다.
+  const KD_ACCESSORY_TITLE_RE = /클리어\s*파일|클리어파일|발매트|매트|러그|스티커|데칼|설명서|매뉴얼|부품|낱개|아크릴|디스플레이\s*박스|진열|장식장|월보드|월\s*마운트|벽걸이|벽\s*마운트|마운트|LED|조명\s*키트|액자|브라켓|키링|키홀더|슬리브|탑로더|보호필름|케이스|커버|거치대|보관함|\b미니피규어\s*단품/i;
+  const KD_OFF_DOMAIN_TITLE_RE = /골프|퍼터|로잉\s*머신|로잉머신|헬스|요가|등산|트레킹|낚시|주방|냄비|프라이팬|세탁|청소기|화장품|스킨케어|영양제|건강식품|드레스|블라우스|스커트|수영복|비키니|침대|매트리스|소파|화장대|옷장|책상|반지|목걸이|팔찌|귀걸이|펜던트|로션/i;
   if (q && (sortMode === "default" || sortMode === "pop")) {
-    const rel = (x) => (qc && String(x.title || "").toLowerCase().replace(/[\s\-_]+/g, "").includes(qc) ? 2 : 0);
+    const qLow = String(q).toLowerCase();
+    const qToks = qLow.split(/[\s\-_/+,·|()\[\]]+/).map(t => t.replace(/[^0-9a-z가-힣]/g, "")).filter(t => t.length >= 2);
+    const relOf = (x) => {
+      const t = String(x.title || "").toLowerCase();
+      const flat = t.replace(/[\s\-_/+,·|()\[\]]+/g, "");
+      if (!flat) return 0;
+      let s = (qc && flat.includes(qc)) ? 40 : 0;
+      let hit = 0;
+      for (const tok of qToks) if (flat.includes(tok)) hit++;
+      s += hit * 8;
+      for (const tok of qToks) {
+        if (!/^\d{3,}$/.test(tok)) continue;
+        if (new RegExp("(^|[^0-9])" + tok + "([^0-9]|$)").test(t)) s += 55;
+      }
+      if (KD_ACCESSORY_TITLE_RE.test(t)) s -= 35;
+      if (KD_OFF_DOMAIN_TITLE_RE.test(t) && !KD_OFF_DOMAIN_TITLE_RE.test(qLow)) s -= 30;
+      return s;
+    };
     combined = combined
-      .map((it, i) => ({ it, i, rel: rel(it), len: String(it.title || "").length }))
+      .map((it, i) => ({ it, i, rel: relOf(it), len: String(it.title || "").length }))
       .sort((a, b) => (b.rel - a.rel) || (a.len - b.len) || (a.i - b.i))
       .map((x) => x.it);
   }
@@ -13783,7 +13880,9 @@ function render() {
     activeCat === "fav"
       ? "아직 찜한 상품이 없습니다.<br/>카드 오른쪽 <b>하트</b>를 눌러 담아 주세요."
       : q
-      ? `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 검색 결과가 없습니다.<br/>상품명이나 모델번호(예: 10316)로 다시 검색해 주세요.${kdAffZeroHtml((qEl ? qEl.value : "").trim())}`
+      ? (window.__kdTransientQuery === String(q || "").trim()
+        ? `<b>${esc(String(q || "").trim())}</b> 검색이 잠시 지연됐어요.<br/>잠시 후 다시 검색해 주세요.${kdAffZeroHtml((qEl ? qEl.value : "").trim())}`
+        : `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 검색 결과가 없습니다.<br/>상품명이나 모델번호(예: 10316)로 다시 검색해 주세요.${kdAffZeroHtml((qEl ? qEl.value : "").trim())}`)
       : !LIVE_ITEMS.length && window.__kdLoadFailedAt && Date.now() - window.__kdLoadFailedAt < 180000
       ? "상품을 불러오지 못했어요.<br/>잠시 후 <b>실시간 최저가 새로고침</b>을 눌러 다시 시도해 주세요."
       : activeSub && activeSub !== "전체"
@@ -16629,6 +16728,12 @@ async function kdSearchJsonInner(q, page, cat, tryN, low) {
   }
   let data = null;
   try { data = await r.json(); } catch (e2) { data = null; }
+  // 서버가 '업스트림이 잠깐 실패해 빈 응답'이라고 알려 오면(transient) 화면에 '없는 상품' 대신
+  // 다시 시도 안내를 보여 줍니다(2026-12-12 QA 버그 5).
+  try {
+    if (data && data.transient) window.__kdTransientQuery = String(q || "");
+    else if (window.__kdTransientQuery === String(q || "")) window.__kdTransientQuery = "";
+  } catch (eTr) {}
   if (data && Array.isArray(data.items) && data.items.length) { apiMemSet(key, data); return data; }
   // 0건이면 카테고리 필터(cat) 때문에 통째로 비는 경우가 있어(cat=tv·game 등) cat 없이 한 번 더 시도합니다.
   // 결과의 카테고리는 normalizeLiveItem 이 화면의 hint 로 다시 정합니다.
@@ -16839,6 +16944,7 @@ function normalizeLiveItem(x, hint, ctx) {
   if (x.thumbUrl) x.thumbUrl = optImgUrl(x.thumbUrl);
   const now = Number(x.now) || 0;
   const title = String(x.title || "");
+  kdSanePrices(x);
   // 숫자 모델번호 검색은 그 번호가 독립된 낱말로 있는 상품만 보여 줍니다.
   // (AKB75375501 같은 다른 제품 코드에 번호가 묻힌 리모컨·부품을 걸러 냄)
   if (ctx && ctx.q) {
@@ -26028,15 +26134,30 @@ window.openLegalModal = function(kind) {
   /* ────────────────────────── 가격 한 줄 훅 ────────────────────────── */
   window.kdDiffLine = function (it) {
     if (!it) return "";
+    // 어떤 경로로 들어온 값이든 정가를 넘는 차이 문장은 만들지 않습니다(2026-12-12 QA 버그 1).
+    try { kdSanePrices(it); } catch (eSane) {}
     var now = Number(it.now) || 0;
     if (!now) return "";
-    var avg = Number(it.avg) || 0;
+    // '몰 평균'은 실제 판매처 목록(2곳 이상)을 확인했을 때만, '어제보다'는 진짜 시계열(7일 이상)이 있을 때만
+    // 말합니다. 에누리 카드의 highPrice·중간값을 평균·어제가로 쓰면 정가를 넘는 문장이 만들어집니다(2026-12-12 QA 버그 1).
+    // '몰 중앙값'은 실제 판매처 목록(2곳 이상)을 확인했을 때만, '어제보다'는 진짜 시계열(7일 이상)이 있을 때만
+    // 말합니다. 에누리 카드의 highPrice 중간값을 '몰 평균'이라고 쓰면 정가를 넘는 문장이 만들어집니다(2026-12-12 QA 버그 1).
+    var stats = null;
+    try { stats = priceStats(it); } catch (eSt) {}
+    var hasMalls = !!(stats && stats.source === "malls" && stats.count >= 2);
+    var hasSeries = Array.isArray(it.history) && it.history.length >= 7;
+    var avg = hasMalls ? Number(stats.median) || 0 : 0;
     var orig = Number(it.orig) || 0;
-    var hist = Array.isArray(it.history) ? Number(it.history[0]) || 0 : 0;
+    var hist = hasSeries ? Number(it.history[0]) || 0 : 0;
     var gap = 0, text = "";
-    if (avg > now * 1.015 && avg - now >= 1000) { gap = avg - now; text = "몰 평균보다 " + fmt(gap) + " 쌈"; }
+    if (avg > now * 1.015 && avg - now >= 1000) { gap = avg - now; text = "몰 중앙값보다 " + fmt(gap) + " 쌈"; }
     else if (hist > now && hist - now >= 1000) { gap = hist - now; text = "어제보다 " + fmt(gap) + " 내렸어요"; }
-    else if (orig > now * 1.05 && orig - now >= 2000) { gap = orig - now; text = "정가보다 " + fmt(gap) + " 쌈"; }
+    else if (orig > now * 1.05 && orig - now >= 2000) {
+      gap = orig - now;
+      // 에누리 카드의 orig 는 '정가'가 아니라 가장 비싼 판매처 가격입니다. 그대로 '정가'라고 쓰면
+      // 정가를 넘는 할인처럼 읽히므로 문구를 나눕니다(2026-12-12 QA 버그 1).
+      text = (String(it.source || "") === "enuri" ? "판매처 최고가보다 " : "정가보다 ") + fmt(gap) + " 쌈";
+    }
     if (!text) return "";
     return '<div class="kd-diff">' + esc(text) + "</div>";
   };

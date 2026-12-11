@@ -1095,6 +1095,11 @@ export default async function handler(req, res) {
     savedPct: Math.round(((domPrice - a.calc.finalKrw) / domPrice) * 100),
     directShip: true,
     etaText: etaFor(a.item),
+    // 이베이 'Damaged Box'·'For parts' 같은 상태를 숨기지 않고 같이 내려줍니다(2026-12-12 QA 버그 18).
+    condition: String(a.item.condition || "").slice(0, 40),
+    damaged: /damaged|for\s*parts|not\s*working|salvage|broken|박스\s*손상/i.test(
+      String(a.item.condition || "") + " " + String(a.item.title || "")
+    ),
     verifiedReason: reasonFor(a.item, parsed, a.calc, a.ship)
   });
 

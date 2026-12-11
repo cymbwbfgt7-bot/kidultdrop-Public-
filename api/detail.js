@@ -352,8 +352,23 @@ function ldProduct(html) {
 const OFFER_REGION_FROM = "shopName";
 const OFFER_REGION_TO = "bridgePageLink";
 
+// 판매처별 상품명(priceFilter 블록의 productName)을 plno 로 모읍니다.
+// 에누리의 판매처 목록에는 상품명이 따로 없어, 판매처가 '다른 구성'을 팔 때(스위치2 2인용 패키지 ↔ 동키콩 바난자)
+// 화면에서 확인할 방법이 없었습니다. 상품명을 mall 에 실어 두면 클라이언트가 그대로 보여 줄 수 있습니다.
+function parseOfferNames(html) {
+  const map = new Map();
+  const s = String(html || "").replace(/\\"/g, '"');
+  const re = /"plno":(\d+),"price":\d+,"priceText":"[^"]*","mobilePrice":\d+,"productName":"([^"]*)"/g;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    const name = m[2].replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))).trim();
+    if (name && !map.has(m[1])) map.set(m[1], name);
+  }
+  return map;
+}
+
 // 판매처별 (몰, 가격, 배송, 이동링크). 카드할인 전용(cardLowest) 행은 실제 상품가가 아니라 제외합니다.
-function parseOffers(html) {
+function parseOffers(html, names) {
   const map = new Map();
   const full = String(html || "");
   const first = full.indexOf(OFFER_REGION_FROM);
@@ -378,8 +393,9 @@ function parseOffers(html) {
     if (!mallName || !price || !url) continue;
     if (/"type":"cardLowest"/.test(mid)) continue;
     const prev = map.get(mallName);
+    const productName = (names && names.get(m[3])) || "";
     if (!prev || price < prev.price) {
-      map.set(mallName, { name: mallName, price, delivery, url, isDirect: true });
+      map.set(mallName, { name: mallName, price, delivery, url, isDirect: true, productName });
     }
   }
   return Array.from(map.values()).sort((a, b) => a.price - b.price);
@@ -387,9 +403,12 @@ function parseOffers(html) {
 
 async function buildMalls(sortedAll) {
   // 최저가의 1.5배, 중앙값의 1.4배를 넘는 매물은 단종·웃돈 호가로 보고 제외합니다.
+  // 반대로 최저가의 절반도 안 되는 행(다른 상품·부품)은 같은 상품 목록에 둘 이유가 없어 뺍니다(2026-12-12 QA).
   const lowest = sortedAll.length ? sortedAll[0].price : 0;
   const med = median(sortedAll.map((m) => m.price));
-  const sane = sortedAll.filter((m) => m.price <= lowest * 1.5 && (!med || m.price <= med * 1.4));
+  const sane = sortedAll.filter(
+    (m) => m.price <= lowest * 1.5 && (!med || m.price <= med * 1.4) && (!lowest || m.price >= lowest * 0.45)
+  );
   const rawMalls = (sane.length ? sane : sortedAll.slice(0, 1)).slice(0, 15);
   return Promise.all(
     rawMalls.map(async (mall) => {
@@ -451,14 +470,21 @@ export default async function handler(req, res) {
     if (html) {
       const catalogSku = meta.catalogSku || sku;
       const description = descriptionOf(html);
-      const sortedAll = parseOffers(html);
+      const names = parseOfferNames(html);
+      const sortedAll = parseOffers(html, names);
       const malls = await buildMalls(sortedAll);
+      const ld = ldProduct(html);
+      const catalogName = ld && ld.name ? String(ld.name).replace(/\s+/g, " ").trim().slice(0, 140) : "";
       const payload = {
         ok: true,
         sku,
+        name: catalogName,
         description,
         malls,
         offerCount: sortedAll.length,
+        // 목록 카드와 같은 기준(배송비 제외 판매처 최저가)을 내려줘 화면 숫자가 서로 다른 재료로 계산되지 않게 합니다.
+        lowest: sortedAll.length ? sortedAll[0].price : 0,
+        updatedAt: new Date().toISOString(),
         sourceUrl: `https://price.enuri.com/catalog/${catalogSku}`
       };
       // 요청이 상품번호(레고 세트번호 등)였고 카탈로그 ID 로 해석해서 받은 경우에만 표기합니다.

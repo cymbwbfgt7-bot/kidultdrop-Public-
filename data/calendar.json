@@ -5873,7 +5873,8 @@
    "t": "니코 로빈 -에니에스 로비-",
    "m": "G마켓",
    "p": 122500,
-   "u": "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4879083249"
+   "u": "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fbrowse.gmarket.co.kr%2Fsearch%3Fkeyword%3D%25EB%258B%2588%25EC%25BD%2594%2520%25EB%25A1%259C%25EB%25B9%2588%2520%25EC%2597%2590%25EB%258B%2588%25EC%2597%2590%25EC%258A%25A4%2520%25EB%25A1%259C%25EB%25B9%2584%2520%25ED%2594%25BC%25EA%25B7%259C%25EC%2596%25B4",
+   "note": "G마켓 로그인 없이 열리는 검색 링크 (상품이 성인/회원 전용으로 로그인 페이지로 넘어가던 문제 — 2026-12-12 QA)"
   },
   {
    "t": "페가수스 세이야 (초기 청동성의)",
