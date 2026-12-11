@@ -2172,7 +2172,7 @@
     y += 6;
     setFont(ctx, 600, 24, 0);
     ctx.fillStyle = SUB;
-    ctx.fillText(fitText(ctx, (d.catLabel || d.sub || (st.total + " pieces")) + "  ·  " + st.owned + "/" + st.total + " 채움", inner), P, y);
+    ctx.fillText(fitText(ctx, (d.catLabel || d.sub || (st.total + "점")) + "  ·  " + st.owned + "/" + st.total + " 채움", inner), P, y);
 
     // 사진 모자이크 — 담은 칸 수만큼 그립니다(사진을 못 받은 칸은 이름이 적힌 타일).
     var slots = posterItems(d).slice(0, fmt === "story" ? 9 : 6);
