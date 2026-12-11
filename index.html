@@ -9602,7 +9602,8 @@ function usedGpuInfo(title) {
   const suf = (m[3] || "").replace(/\s+/g, "");
   const chip = m[2] + suf;
   if (!chip || chip.length < 3) return null;
-  const v = src.match(/(\d{1,2})\s?(GB|G)\b/);
+  // '8기가'처럼 한글로 적은 VRAM 표기도 같은 카드인지 판단에 씁니다(2026-12-12 3차 QA: RX570 8기가 ↔ 4G 혼합).
+  const v = src.match(/(\d{1,2})\s?(GB|G|기가)/);
   const vram = v ? Number(v[1]) : 0;
   return {
     chip,
@@ -9625,6 +9626,10 @@ function usedGpuBrands(title) {
     [/이엠텍|EMTEK/, "emtek"], [/갤럭시|GALAX/, "galax"], [/사파이어|SAPPHIRE/, "sapphire"],
     [/파워컬러|POWERCOLOR/, "powercolor"], [/컬러풀|COLORFUL/, "colorful"], [/XFX/, "xfx"],
     [/게인워드|GAINWARD/, "gainward"], [/PNY/, "pny"], [/MANLI|맨리/, "manli"],
+    // 2026-12-12 3차 QA: 브랜드 목록에 없어서 다른 제조사 카드가 같은 시세로 묶이던 것 보강
+    // (ASUS ROG STRIX ↔ HIS 처럼 한쪽만 브랜드가 적힌 매물까지 구분).
+    [/\bHIS\b/, "his"], [/ASROCK|애즈락/, "asrock"], [/INNO3D|이노3D|이노삼디/, "inno3d"],
+    [/IGAME/, "igame"], [/LEADTEK|리드텍/, "leadtek"],
     [/파운더스|FOUNDERS|FE\b/, "founders"]
   ];
   for (const [re, key] of map) if (re.test(t)) out.add(key);
