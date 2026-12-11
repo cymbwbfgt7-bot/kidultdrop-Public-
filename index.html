@@ -14869,6 +14869,9 @@ window.goHomeTab = function(opts) {
   if (galOpen2 && window.kdGalClose) { try { window.kdGalClose(); } catch (eG1) {} }
   usedMode = false;
   usedToken++;
+  // 중고 탭이 #list를 덮어쓴 뒤 돌아오면, '이전 최저가 목록과 id가 같다'는 이유로 재페인트를 건너뛰어
+  // 중고 카드가 그대로 남았습니다(2026-12-12 QA). 탭을 실제로 옮길 때는 페인트 캐시를 비웁니다.
+  window.__kdPaint = null;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   activeCat = "hot";
   activeSub = "전체";
