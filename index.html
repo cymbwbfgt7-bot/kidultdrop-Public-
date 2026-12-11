@@ -7430,7 +7430,7 @@ function matchFigureSub(title, sub, sub3, itemSub) {
     if (sub === "애니") {
       return !/봇치|5등분|오등분|최애의|하츠네|블루\s*아카이브|원신|붕괴|스타레일|니케|리제로|홀로라이브|우마무스메|러브\s*라이브|소드\s*아트|유루캠|미소녀/.test(t);
     }
-    return !/진격의\s*거인|귀멸|주술회전|원피스|체인소|나루토|드래곤볼|블리치|나의\s*히어로|하이큐|스파이\s*패밀리|에반게리온|프리렌|단다단|헌터/.test(t);
+    return !/진격의\s*거인|귀멸|주술회전|원피스|체인소|나루토|드래곤볼|블리치|나의\s*히어로|하이큐|스파이\s*패밀리|에반게리온|프리렌|단다단|헌터/.test(t) && !/세일러문|sailor\s*moon|美少女戦士/i.test(t);
   }
   if (sub === "자동차" || sub === "조이드" || sub === "건담" || sub === "애니" || sub === "미소녀" || sub === "마블/DC" || sub === "스타워즈" || sub === "장식장·케이스" || sub === "아크릴 진열장") {
     // 제목 근거를 먼저 봅니다 — 예전에는 분류기가 붙인 하위 분류(itemSub)가 같으면
@@ -8659,23 +8659,10 @@ const NAVER_CONNECT_DROPS = [
     link: "https://naver.me/x7eVVPDl",
     thumb: "https://shop-phinf.pstatic.net/20220608_268/1654648206433OlhIO_JPEG/100922_1.jpg?type=f500_500"
   },
-  // ── 2026-12-12 추가: 빠져 있던 카테고리(레고·게임·카드·데스크테리어) 주력 인기 상품 ──
-  // 네이버 쇼핑 커넥트(브랜드 커넥트)에서 직접 발급한 naver.me 링크 · 위 5종은 그대로 1~5위.
-  // reviews 는 발급 화면에서 확인한 실제 리뷰 수 — 카테고리 핫딜 줄의 리뷰 가산점에 씁니다.
-  {
-    id: "nc-mugorang-block-table", cat: "lego", rank: 6, brand: "뮤고랑",
-    title: "뮤고랑 블록놀이 테이블 세트 높낮이 조절 레고책상 듀플로 호환",
-    now: 64900, orig: 100000, mall: "뮤고랑", reviews: 1044,
-    link: "https://naver.me/Fc6dwMqF",
-    thumb: "https://shop-phinf.pstatic.net/20251022_205/1761111683089U3g6G_PNG/44018348685172878_1544610026.png?type=f500_500"
-  },
-  {
-    id: "nc-thediy-folding-lego-table", cat: "lego", rank: 7, brand: "THE DIY",
-    title: "THEDIY 원목 접이식 기본형 레고테이블 만들기 무도색반제품",
-    now: 55000, orig: 65000, mall: "THE DIY", reviews: 370,
-    link: "https://naver.me/GjyTAfme",
-    thumb: "https://shop-phinf.pstatic.net/20240413_294/1712934303734JqOut_JPEG/114070146439872414_1930020831.jpg?type=f500_500"
-  },
+  // ── 2026-12-12: 레고 탭 상단은 '정품 레고 박스 세트'로 채웁니다 ──
+  // 예전에 임시로 넣었던 뮤고랑 블록놀이 테이블·THEDIY 원목 레고테이블은 레고 탭 1·2위에
+  // 어색해서 걷어냈습니다(2026-12-12 4차 QA). 레고 탭 핫딜 줄은 실시간 레고 세트 중에서
+  // 쿠팡·링크프라이스·애드픽 상품 페이지로 바로 갈 수 있는 상품으로 채웁니다(catDrops 의 레고 규칙).
   {
     id: "nc-jowtron-duocon-switch2", cat: "game", rank: 8, brand: "조이트론",
     title: "조이트론 닌텐도 스위치2 듀오콘 무선 프로 컨트롤러 프로콘",
@@ -9391,6 +9378,23 @@ function kdRealDeal(it) {
 function kdDealRank(it) {
   if (!kdHasAffiliateMall(it) || !kdRealDeal(it)) return 0;
   return kdNaverCoupangDeal(it) ? 3 : 2;
+}
+
+// 레고 탭 상단 줄은 정품 레고 박스 세트만 — 테이블·책상·호환 블록은 세트가 아닙니다(2026-12-12 4차 QA).
+function kdLegoTableNoise(t) {
+  return /테이블|책상|블록놀이|호환|원목|수납장|진열장|매트|거치대/i.test(String(t || ""));
+}
+// 정품 레고 세트를 앞에, 그중에서도 쿠팡·링크프라이스·애드픽 '상품 페이지'로 바로 갈 수 있는 상품을 더 앞에.
+function kdLegoRailRank(it) {
+  const t = String((it && it.title) || "");
+  if (!/레고|lego/i.test(t)) return 0;
+  if (kdLegoTableNoise(t)) return 0;
+  let bu = "";
+  try { bu = String((dropBuyTarget(it) || {}).url || ""); } catch (eL) { bu = ""; }
+  const searchExit = !bu || kdIsSearchUrl(bu) || /enuri\.com/i.test(bu);
+  if (!searchExit) return 3;                                   // 확인된 판매처 상품 페이지(제휴)
+  try { if (kdHasAffiliateMall(it)) return 2; } catch (eL2) {}
+  return 1;
 }
 
 function dropBuyTarget(it) {
@@ -13068,9 +13072,22 @@ window.openDetail = function (id) {
       return;
     }
     const apiBase = "";
+    // 2026-12-12 4차 QA: 응답이 늦거나 비어 '판매처 불러오는 중…'에서 멈추지 않게,
+    // 7초가 지나도 판매처 줄이 안 채워졌으면 지금 확인된 1곳(또는 검색 출구)으로 내려 그립니다.
+    let kdDetailSettled = false;
+    const kdDetailFallback = () => {
+      if (kdDetailSettled) return;
+      kdDetailSettled = true;
+      const h = document.getElementById("detailMallHead");
+      if (!h) return;
+      if (h.textContent.indexOf("불러오는 중") < 0 && h.textContent.indexOf("확인 중") < 0) return;
+      try { renderDetailSingleSeller(it); } catch (eDF) {}
+    };
+    const kdDetailTimer = setTimeout(kdDetailFallback, 7000);
     fetch(`${apiBase}/api/detail?sku=${encodeURIComponent(sku)}`)
       .then(r => r.json())
       .then(data => {
+        kdDetailSettled = true;
         const headEl = document.getElementById("detailMallHead");
         const listEl = document.getElementById("detailMallList");
         if (!headEl || !listEl) return;
@@ -13089,11 +13106,25 @@ window.openDetail = function (id) {
         DETAIL_CACHE.set(sku, data.malls);
       })
       .catch(() => {
+        kdDetailSettled = true;
         const headEl = document.getElementById("detailMallHead");
         const listEl = document.getElementById("detailMallList");
+        if (renderDetailSingleSeller(it)) return;
         if (headEl) headEl.textContent = "몰별 최저가";
         if (listEl) listEl.innerHTML = `<div class="mall-skel">실시간 판매처 가격을 불러오지 못했습니다.<br/>아래 <b>최저가 바로가기</b>로 확인해 주세요.</div>`;
-      });
+      })
+      .finally(() => { try { clearTimeout(kdDetailTimer); } catch (eCT) {} });
+  }
+  // 실시간이 아닌 상품(시드·핫딜 카드)에 판매처가 하나도 없으면 '몰별 최저가' 밑이 빈 칸으로 남습니다.
+  // 그럴 때는 확인된 한 곳(또는 검색 출구)을 그대로 보여 줍니다.
+  if (!isLive) {
+    try {
+      if (!getMallList(it).length) renderDetailSingleSeller(it);
+      else {
+        const h = document.getElementById("detailMallHead");
+        if (h && !String(h.textContent || "").trim()) h.textContent = "배송비 포함 총액순";
+      }
+    } catch (eSL) {}
   }
 };
 
@@ -13247,6 +13278,9 @@ function adCandidates(excludeIds, opts) {
   const sub = o.sub !== undefined ? o.sub : activeSub;
   const sub3 = o.sub3 !== undefined ? o.sub3 : activeSub3;
   const used = new Set(excludeIds || []);
+  // 2026-12-12 4차 QA: 같은 상품이 '일반 카드 + 광고 카드'로 한 화면에 3번 보이던 문제
+  // (람보르기니 시안 조립설명서). 목록에 이미 있는 상품과 제목이 같은 광고는 쓰지 않습니다.
+  const usedTitles = new Set((o.excludeTitles || []).filter(Boolean));
   const buckets = [[], [], [], [], []];
   const wide = !cat || cat === "hot" || cat === "all" || cat === "fav";
   const hasSub = !!sub && sub !== "전체";
@@ -13263,6 +13297,8 @@ function adCandidates(excludeIds, opts) {
       if (activeMaxBudget > 0 && pNow > activeMaxBudget) return;
       if (activeMinBudget > 0 && pNow < activeMinBudget) return;
     }
+    const tKeyAd = kdTitleKey(title);
+    if (tKeyAd && usedTitles.has(tKeyAd)) return;   // 목록에 이미 있는 상품은 광고로 반복하지 않음
     if (COSMETIC_NOISE_RE.test(title)) return;   // 화장품·뷰티 광고 제외
     if (FEMALE_MODE && !FEM_AD_GOODS_RE.test(title)) return;   // 여성 모드: 여성 굿즈만
     // 번역투·생활용품(장갑·카와이 플러시 등) AD가 섞이지 않게 합니다.
@@ -13271,6 +13307,7 @@ function adCandidates(excludeIds, opts) {
     if (FEMALE_MODE && /티셔츠|후드|맨투맨|장갑|양말|슬리퍼|크로스백|백팩|모자|책가방|가방|무선\s*충전|아이폰|갤럭시|S2[0-9]|케이스/i.test(title)) return;
     if (FEMALE_MODE && femNoiseTitle(title, cat === "pc" ? "pc" : "ad")) return;
     used.add(c.key);
+    if (tKeyAd) usedTitles.add(tKeyAd);
     let rank = 4;
     if (!wide) {
       const ccat = c.cat || "";
@@ -13341,7 +13378,8 @@ function adCardsFor(visibleItems, count, pool, opts) {
   const need = Math.max(0, Number(count) || 0);
   if (!need) return [];
   const ids = (visibleItems || []).map(x => x && x.id).filter(Boolean);
-  const buckets = adCandidates(ids, Object.assign({}, opts || {}, { pool: pool || [] }));
+  const titles = (visibleItems || []).map(x => kdTitleKey(x && x.title)).filter(Boolean);
+  const buckets = adCandidates(ids, Object.assign({}, opts || {}, { pool: pool || [], excludeTitles: titles }));
   const base = [];
   for (const b of buckets) {
     if (!b.length) continue;
@@ -13353,14 +13391,14 @@ function adCardsFor(visibleItems, count, pool, opts) {
   const headN = Math.min(base.length, Math.max(2, Math.min(4, need)));
   const out = base.slice(0, headN);
   let bag = shuffledCopy(base.slice(headN));
-  const usedTitles = new Set(out.map(x => String(x.title || "").slice(0, 24)));
+  const usedTitles = new Set(out.map(x => kdTitleKey(x.title)).filter(Boolean));
   let guard = 0;
   while (out.length < need && guard < need * 8 + 80) {
     guard += 1;
     if (!bag.length) bag = shuffledCopy(base.slice(headN));
     const next = bag.shift();
     if (!next) break;
-    const tk = String(next.title || "").slice(0, 24);
+    const tk = kdTitleKey(next.title);
     if (base.length > 1 && out.length && next.key === out[out.length - 1].key) { bag.push(next); continue; }
     if (usedTitles.has(tk) && usedTitles.size < base.length) continue;   // 같은 상품 반복 금지
     usedTitles.add(tk);
@@ -13501,6 +13539,15 @@ function mallPriceInfo(it) {
 // (검색 API 가격과 몰 목록 최저가가 달라 카드와 모달이 다른 금액을 보여 주던 문제)
 function syncItemNow(it) {
   if (!it) return it;
+  const hasMalls = Array.isArray(it.malls) && it.malls.length > 0;
+  // 판매처로 확정된 금액이 있으면 검색 집계값보다 먼저 씁니다(조회마다 값이 튀지 않게).
+  if (!hasMalls) {
+    const pin = kdPinGet(it);
+    if (pin && pin !== (Number(it.now) || 0)) {
+      it.now = pin;
+      if (!(Number(it.low) > 0) || Number(it.low) > pin) it.low = pin;
+    }
+  }
   const info = mallPriceInfo(it);
   if (!info || !info.bestTotal) return it;
   const now = Number(it.now) || 0;
@@ -13513,6 +13560,7 @@ function syncItemNow(it) {
   }
   it.now = info.bestTotal;
   if (Number(it.low) > it.now) it.low = it.now;
+  kdPinSet(it, it.now);
   return it;
 }
 
@@ -13539,30 +13587,93 @@ function kdCleanTitle(t) {
   return s || String(t || "").trim();
 }
 // 같은 상품이 여러 몰·여러 검색어에서 중복으로 들어와도 목록에는 한 장만 남깁니다.
+// 2026-12-12 4차 QA: 판매처 이름표('대원', 'G마켓')와 상품코드('(802867)')만 다른 같은 상품이
+// 각각 카드로 남아 '원피스 박스판 EP2 모래의 나라'가 92,200원·267,300원 두 장으로 보였습니다.
+const KD_SELLER_TAIL_RE = /\s*(?:대원씨아이|대원|쿠팡|coupang|G마켓|지마켓|옥션|11번가|하이마트|롯데온|SSG|위메프|티몬|네이버|컬처랜드|제이씨현|인텍앤컴퍼니|대원씨티에스|피씨디렉트|이엠텍)\s*$/i;
+function kdTitleBase(t) {
+  let s = String(t == null ? "" : t).replace(/\[[^\]]*\]/g, " ");
+  // 괄호 안이 상품코드·판매 문구면 버리고, 용량·수량처럼 상품을 가르는 값은 남깁니다.
+  s = s.replace(/\(([^)]*)\)/g, (m, inner) => {
+    const x = String(inner || "").trim();
+    if (/^\d{4,}$/.test(x)) return " ";
+    if (/^(?:정품|해외|국내|병행|병행수입|무료배송|당일출발|오늘출발|특가|핫딜|당일발송|당일출고|정품보장)$/.test(x)) return " ";
+    return " (" + x + ")";
+  });
+  s = s.replace(/\s+/g, " ").trim();
+  // 끝에 붙은 판매처 이름·상품코드는 같은 상품의 다른 매물일 뿐입니다.
+  for (let i = 0; i < 2; i++) {
+    s = s.replace(/\s*\(?\d{5,}\)?\s*$/, " ").replace(/[\s,\-_:/·]+$/, "").trim();
+    s = s.replace(KD_SELLER_TAIL_RE, "").replace(/[\s,\-_:/·]+$/, "").trim();
+  }
+  return s;
+}
 function kdTitleKey(t) {
-  return String(t || "").toLowerCase()
-    .replace(/\[[^\]]*\]/g, "")
-    .replace(/\([^)]*\)/g, "")
-    .replace(/[^0-9a-z가-힣]/g, "")
-    .slice(0, 56);
+  return kdTitleBase(t).toLowerCase().replace(/[^0-9a-z가-힣]/g, "").slice(0, 56);
 }
 function kdDedupeList(list) {
   const out = [];
   const at = new Map();
-  for (const it of Array.isArray(list) ? list : []) {
-    if (!it) continue;
-    const k = kdTitleKey(it.title);
-    if (!k) { out.push(it); continue; }
-    const pos = at.get(k);
-    if (pos === undefined) { at.set(k, out.length); out.push(it); continue; }
+  const keep = (pos, it) => {
     const prev = out[pos];
     const a = Number(prev.now) || 0;
     const b = Number(it.now) || 0;
     const prevMall = Array.isArray(prev.malls) && prev.malls.length;
     const thisMall = Array.isArray(it.malls) && it.malls.length;
     if ((b > 0 && (!a || b < a)) || (b === a && thisMall && !prevMall)) out[pos] = it;
+  };
+  for (const it of Array.isArray(list) ? list : []) {
+    if (!it) continue;
+    const k = kdTitleKey(it.title);
+    if (!k) { out.push(it); continue; }
+    const pos = at.get(k);
+    if (pos !== undefined) { keep(pos, it); continue; }
+    // 접미사 몇 글자만 다른 같은 상품(…전11권 / …전11권 대원)도 한 장만 남깁니다.
+    let merged = -1;
+    if (k.length >= 12) {
+      for (const [pk, ppos] of at) {
+        if (pk.length < 12) continue;
+        if (k.indexOf(pk) !== 0 && pk.indexOf(k) !== 0) continue;
+        if (Math.abs(pk.length - k.length) > 6) continue;
+        merged = ppos;
+        break;
+      }
+    }
+    if (merged >= 0) { keep(merged, it); continue; }
+    at.set(k, out.length);
+    out.push(it);
   }
   return out;
+}
+
+// ── 2026-12-12 4차 QA: 상품별 '확정가' 저장 ─────────────────────────────
+// 같은 상품이 검색(에누리 집계) · 시세 기준 보정(/api/refs) · 상세 판매처 목록에서 서로 다른
+// 금액으로 보여 조회할 때마다 가격이 튀었습니다. 판매처로 확인된 값을 한 번 저장해 두고
+// 모든 화면이 그 값을 먼저 쓰게 해, 같은 상품은 언제 열어도 같은 금액을 보여 줍니다.
+const KD_PIN_KEY = "kd_pin_v1";
+const KD_PIN_TTL = 12 * 3600 * 1000;
+let KD_PINS = null;
+function kdPins() {
+  if (KD_PINS) return KD_PINS;
+  KD_PINS = {};
+  try { KD_PINS = JSON.parse(localStorage.getItem(KD_PIN_KEY) || "{}") || {}; } catch (e) { KD_PINS = {}; }
+  return KD_PINS;
+}
+function kdPinGet(it) {
+  const k = kdTitleKey(it && it.title);
+  if (!k) return 0;
+  const v = kdPins()[k];
+  if (!v || !(Number(v.p) > 0)) return 0;
+  if (Date.now() - Number(v.t || 0) > KD_PIN_TTL) return 0;
+  return Number(v.p) || 0;
+}
+function kdPinSet(it, price) {
+  const k = kdTitleKey(it && it.title);
+  const p = Math.round(Number(price) || 0);
+  if (!k || !(p > 0)) return;
+  const pins = kdPins();
+  if (pins[k] && Number(pins[k].p) === p) return;
+  pins[k] = { p: p, t: Date.now() };
+  try { localStorage.setItem(KD_PIN_KEY, JSON.stringify(pins)); } catch (e) {}
 }
 
 // 에누리 집계 최저가가 실제 판매처 중앙값과 너무 동떨어지면(리븐델 10316이 56,960원,
@@ -13583,6 +13694,8 @@ function kdRepairPriceFromRef(it, ref) {
   it.orig = Math.max(low, Math.min(Number(it.orig) || 0, it.high));
   it.history = [it.high, med, low];
   it.priceRef = 1; // 시세 기준으로 보정됐다는 표시
+  // 보정된 값을 저장해 두면 다음 조회부터는 처음부터 같은 금액으로 그려집니다.
+  kdPinSet(it, it.now);
   return true;
 }
 
@@ -14492,7 +14605,8 @@ function render() {
     const tail = fromIdx ? visibleItems.slice(fromIdx) : visibleItems;
     const slotCount = Array.from(plan).filter(p => p > fromIdx).length;
     // 대분류·소분류·3차 소분류에 맞는 제휴 AD를 우선 채우고, 모자라면 연관 카테고리 → 목록의 다른 상품 순으로 보충합니다.
-    const ads = adCardsFor(tail, Math.max(1, slotCount), filtered);
+    // 목록에 이미 보이는 상품(제목·id)은 광고 카드로 다시 쓰지 않습니다 — 같은 상품 3연속 노출 방지.
+    const ads = adCardsFor(filtered, Math.max(1, slotCount), filtered);
     if (isPrefix) splitAt = 0;
     tail.forEach((it, j) => {
       const idx = fromIdx + j;
@@ -26667,6 +26781,17 @@ window.openLegalModal = function(kind) {
     var scored = pool.filter(function (it) { return !KD_BAD_HOT.has(String(it.id)) && !kdZeroReviewItem(it); })
       .map(function (it) { return { it: it, s: catDropScore(it), t: tierOf(it) }; })
       .sort(function (a, b) { return (b.t - a.t) || (b.s - a.s); });
+    // 레고 탭: 테이블·호환 블록 같은 비세트 상품은 빼고, 정품 레고 박스 세트(쿠팡·링크프라이스·애드픽)를 앞세웁니다.
+    if (String(activeCat) === "lego") {
+      try {
+        scored = scored.filter(function (x) { return !kdLegoTableNoise(x.it.title); });
+        scored.sort(function (a, b) {
+          return (kdLegoRailRank(b.it) - kdLegoRailRank(a.it)) || (b.t - a.t) || (b.s - a.s);
+        });
+        var genuine = scored.filter(function (x) { return kdLegoRailRank(x.it) >= 2; });
+        if (genuine.length >= 2) scored = genuine;
+      } catch (eLego) {}
+    }
     for (var i = 0; i < scored.length && out.length < n; i++) push(scored[i].it);
     if (out.length < 2) {
       // 사진·하위 탭 조건을 풀고 같은 카테고리의 다른 상품(인기·할인순)으로 보충합니다.
