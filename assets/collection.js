@@ -252,10 +252,14 @@
     Object.keys(df).forEach(function (k) { if (df[k] >= Math.ceil(n * 0.5)) out[k] = 1; });
     return out;
   }
+  // 호환품·레플리카·부속품만 파는 글이 시세에 섞이면 보유 시세가 통째로 내려갑니다.
+  var NOISE_RE = /호환|레플리카|카피|짝퉁|가품|비정품|MOC\b|미포함|미포장|피규어만|박스만|부품만|설명서|LED\s*킷|조명\s*킷/i;
   function makeMatcher(entryTitle, series) {
+    var entryNoisy = NOISE_RE.test(String(entryTitle || ""));
     return function (item) {
       var t = String((item && item.title) || "");
       if (!t) return false;
+      if (!entryNoisy && NOISE_RE.test(t)) return false;
       var A = tokens(entryTitle).filter(function (x) { return !series[x]; });
       var B = tokens(t).filter(function (x) { return !series[x]; });
       if (!A.length || !B.length) return similar(entryTitle, t);
@@ -296,9 +300,12 @@
 
   function marketFor(title, res) {
     var p = collectPrices(res, title);
+    // 한 칸의 '지금 가치'는 같은 상품의 신품 최저가를 먼저 봅니다. 신품이 없을 때만 중고·이베이로 내려갑니다.
+    // (중고 목록에는 같은 품번의 미니피규어·부속품이 싸게 섮여 실제 세트 가치를 까내리는 일이 있습니다.)
+    var low = p.newLow || p.usedLow || p.ebayLow || 0;
     return {
       at: Date.now(),
-      low: p.low,
+      low: low,
       med: p.med,
       usedLow: p.usedLow,
       ebayLow: p.ebayLow,
