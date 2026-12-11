@@ -137,14 +137,39 @@ function cleanText(v, limit) {
     .slice(0, limit);
 }
 
-// 글쓸 때 유저가 붙여넣은 상품 링크 — 저장은 http(s)만, 쿠팡은 제휴 코드(lptag)를 붙여 둡니다.
+// 글쓸 때 유저가 붙여넣은 상품 링크 — 저장은 http(s)만.
+// 2026-12-12: 쿠팡(lptag)만 붙이던 예전 규칙에서는 11번가·SSG·이마트몰·GS샵·예스24·보리보리·
+// 이유몰·하이마트·앱스토리 링크가 수수료 0원 생링크로 나갔습니다. 이제 애드픽/링크프라이스 대상
+// 몰은 클릭 시점에 커미션 링크를 만드는 /go 로 감싸 저장합니다(실패하면 /go 가 원본으로 내려갑니다).
+const AFF_GO_HOSTS = [
+  "11st.co.kr",
+  "ssg.com",
+  "gsshop.com",
+  "yes24.com",
+  "boribori.co.kr",
+  "eyoumall.co.kr",
+  "appstory.co.kr",
+  "e-himart.co.kr",
+  "himart.co.kr",
+  "gmarket.co.kr",
+  "auction.co.kr",
+  "lotteon.com"
+];
 function safeUrl(v) {
   const raw = String(v || "").trim();
   if (!/^https?:\/\//i.test(raw) || raw.length > 500 || /\s/.test(raw)) return "";
   try {
     const url = new URL(raw);
-    const host = url.hostname.toLowerCase();
-    if (host === "coupang.com" || /\.coupang\.com$/.test(host)) url.searchParams.set("lptag", "AF9289787");
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    // 이미 우리 /go 로 감싼 링크는 그대로 둡니다(다시 감싸면 주소가 중첩됩니다).
+    if (host === "kidultdrop.com" && url.pathname === "/go") return url.toString();
+    if (host === "coupang.com" || /\.coupang\.com$/.test(host)) {
+      url.searchParams.set("lptag", "AF9289787");
+      return url.toString();
+    }
+    if (AFF_GO_HOSTS.some((h) => host === h || host.endsWith("." + h))) {
+      return "https://kidultdrop.com/go?u=" + encodeURIComponent(url.toString());
+    }
     return url.toString();
   } catch (e) {
     return "";
