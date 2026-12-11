@@ -364,6 +364,9 @@ export function toAffiliateUrl(mallName, rawUrl) {
     }
     return url;
   }
+  // 애드픽 대상 몰은 클릭 시점(/go)에 커미션 링크를 만듭니다.
+  const adpickMall = adpickMallForHost(parseHost(url));
+  if (adpickMall) return toGoUrl(url);
   const slug = slugForUrl(url);
   if (!slug) return url;
   // 하이마트는 모바일 앱 강제 게이트를 피해 모바일 웹 상품 페이지로 직접 엽니다.

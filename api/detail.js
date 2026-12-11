@@ -413,7 +413,8 @@ async function buildMalls(sortedAll) {
       if (!slug) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
       const affiliateUrl = toAffiliateUrl(mall.name, productUrl);
       if (!affiliateUrl || affiliateUrl === productUrl) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
-      return { ...mall, url: affiliateUrl, productUrl, affiliate: "linkprice" };
+      // 애드픽 대상 몰은 /go 리다이렉트를 거칩니다(클릭 시점에 커미션 링크 생성).
+      return { ...mall, url: affiliateUrl, productUrl, affiliate: affiliateUrl.startsWith("/go?") ? "adpick" : "linkprice" };
     })
   );
 }

@@ -176,6 +176,8 @@
     } catch (e) {}
     var destHost = u && u.hostname ? u.hostname.toLowerCase().replace(/^www\./, "") : "";
     var destQ = (u && u.search) || "";
+    // 애드픽 — 서버 /go 리다이렉트를 거치는 클릭(2026-12-11 연동).
+    if (/^(?:https?:\/\/[^/]+)?\/go\?u=/.test(String(rawHref || ""))) return "adpick";
     // 링크프라이스 랩 — 우리 사이트 코드가 붙은 클릭만 제휴로 셉니다.
     if (/(^|\.)(lpweb\.kr|click\.linkprice\.com|linkmoa\.kr|lase\.kr|bestmore\.net|newtip\.net)$/.test(rawHost)) {
       return rawQ.indexOf("a=" + AFF_LP_CODE) >= 0 ? "linkprice" : "none";
@@ -7977,6 +7979,30 @@ const LP_MERCHANTS = [
   { slug: "072com", hosts: ["072.com", "ttang.com"] },
 ];
 
+// ── 애드픽 BIZ (2026-12-11 매체 승인) ──────────────────────────────
+// 애드픽 계정 링크(bitl.bz)는 몰 홈으로만 가서, 상품 딥링크는 서버 /go 리다이렉트가
+// 클릭 시점에 /link API로 만들어 302합니다. 표·기준은 api/_affiliate.js 의 ADPICK_MALLS 와
+// 같아야 합니다(두 파일을 함께 수정).
+const ADPICK_MALLS = [
+  { key: "emart", hosts: ["emart.ssg.com"], lp: "emart", lpRate: 1.0, adRate: 1.6, mobileLp: false },
+  { key: "11st", hosts: ["11st.co.kr"], lp: "11st", lpRate: 1.05, adRate: 2.1, mobileLp: true },
+  { key: "ssg", hosts: ["ssg.com"], lp: "", lpRate: 0, adRate: 1.6, mobileLp: false },
+  { key: "himart", hosts: ["e-himart.co.kr", "himart.co.kr"], lp: "himart", lpRate: 1.26, adRate: 1.0, mobileLp: false },
+  { key: "gsshop", hosts: ["gsshop.com"], lp: "", lpRate: 0, adRate: 1.28, mobileLp: false },
+  { key: "yes24", hosts: ["yes24.com"], lp: "yes24", lpRate: 2.1, adRate: 3.3, mobileLp: true },
+  { key: "boribori", hosts: ["boribori.co.kr"], lp: "boribori", lpRate: 2.1, adRate: 3.0, mobileLp: false },
+  { key: "eyoumall", hosts: ["eyoumall.co.kr"], lp: "eyoumall", lpRate: 2.8, adRate: 2.8, mobileLp: false },
+  { key: "cappstory", hosts: ["appstory.co.kr"], lp: "cappstory", lpRate: 1.4, adRate: 1.12, mobileLp: false }
+];
+function adpickMallOfHost(host) {
+  host = String(host || "").toLowerCase().replace(/^www\./, "");
+  if (!host) return null;
+  return ADPICK_MALLS.find(function (m) {
+    return m.hosts.some(function (h) { return host === h || host.endsWith("." + h); });
+  }) || null;
+}
+function toGoUrl(url) { return "/go?u=" + encodeURIComponent(String(url || "")); }
+
 // 쿠팡 파트너스 (AF9289787): 상품은 공식 랜딩 URL로, 검색·기획전은 lptag 보장
 const COUPANG_PARTNER_ID = "AF9289787";
 const COUPANG_TRACK_HOST = "link.coupang.com";
@@ -8084,6 +8110,8 @@ function toAffiliateUrl(mallName, rawUrl) {
     }
     return url;
   }
+  // 애드픽 대상 몰은 /go 로 보내 클릭 시점에 커미션 링크를 만듭니다.
+  if (adpickMallOfHost(host)) return toGoUrl(url);
   const merchant = LP_MERCHANTS.find(m => m.hosts.some(h => lpHostMatch(host, h)));
   if (!merchant) return url;
   // 하이마트는 모바일 앱 강제 게이트를 피해 모바일 웹 상품 페이지로 직접 엽니다(제보 onebite 2026-12-07).
@@ -8128,6 +8156,8 @@ function kdAffSearchLinks(query) {
 }
 function kdMallIsAffiliate(m) {
   if (!m) return false;
+  // 우리 /go 리다이렉트(애드픽)도 수수료가 발생하는 링크입니다.
+  if (/^(?:https?:\/\/[^/]+)?\/go\?u=/.test(String(m.url || ""))) return true;
   const host = lpHostOf(m.url || "");
   if (host) {
     if (lpHostMatch(host, "coupang.com") || lpHostMatch(host, COUPANG_TRACK_HOST)) return true;
