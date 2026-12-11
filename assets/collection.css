@@ -268,7 +268,7 @@ html.collex-mode .kdcollex { display: block; }
   position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 15px;
   overflow: hidden; background: var(--kd-tile);
 }
-.dg-tile-img .dg-ph { position: absolute; inset: 0; }
+.dg-tile-img .dg-ph { position: absolute; inset: 0; z-index: 0; }
 .dg-tile-photo { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; display: block; }
 .dg-ph {
   display: flex; align-items: center; justify-content: center;
@@ -276,10 +276,14 @@ html.collex-mode .kdcollex { display: block; }
   font-size: 11px; font-weight: 700; color: #b6b9be; letter-spacing: -0.02em;
   word-break: keep-all; line-height: 1.35;
 }
-.dg-tile.wish .dg-tile-photo { filter: grayscale(1) contrast(0.94); opacity: .62; }
+.dg-tile.wish .dg-tile-photo { filter: grayscale(1) contrast(0.94) brightness(1.03); }
 .dg-tile.wish .dg-tile-img { background: #f1f2f4; }
+.dg-tile.wish .dg-tile-img::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: rgba(249, 249, 250, 0.22);
+}
 .dg-tile-badge {
-  position: absolute; left: 7px; top: 7px;
+  position: absolute; left: 7px; top: 7px; z-index: 3;
   font-size: 9.5px; font-weight: 800; letter-spacing: 0.01em;
   padding: 3px 7px; border-radius: 6px;
   background: rgba(255, 255, 255, 0.92); color: #5a5f68;
@@ -287,7 +291,7 @@ html.collex-mode .kdcollex { display: block; }
 }
 .dg-tile.own .dg-tile-badge { background: rgba(17, 19, 24, 0.86); color: #fff; }
 .dg-tile-more {
-  position: absolute; right: 5px; top: 5px; width: 26px; height: 26px;
+  position: absolute; right: 5px; top: 5px; z-index: 4; width: 26px; height: 26px;
   border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.9);
   color: #40454d; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer;
   box-shadow: 0 1px 3px rgba(17, 19, 24, 0.14);
