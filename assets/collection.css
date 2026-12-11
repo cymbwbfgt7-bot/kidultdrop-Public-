@@ -689,3 +689,13 @@ html.collex-mode .kdcollex { display: block; }
   font-size: 12px; font-weight: 700; color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+
+/* 예시 도감 머리 — 오른쪽 '숨기기' (목록 화면에서 바로) */
+.dg-ex-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dg-ex-head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dg-ex-hide {
+  flex: 0 0 auto; height: 28px; padding: 0 10px; border: 1px solid var(--kd-line);
+  border-radius: 8px; background: var(--kd-bg); color: var(--muted);
+  font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.dg-ex-hide:active { opacity: .6; }

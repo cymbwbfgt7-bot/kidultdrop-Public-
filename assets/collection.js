@@ -578,7 +578,8 @@
     // 예시를 한 번이라도 열어 봤거나 내 도감이 있으면, 예시는 내 목록 아래로 내립니다.
     var exBottom = !!(S.exampleSeen || list.length);
     var exBlock = showEx
-      ? '<div class="dg-ex-head">예시 도감' + (exBottom ? '' : ' <i>눌러서 바로 체험해 보세요</i>') + '</div>' +
+      ? '<div class="dg-ex-head"><span>예시 도감' + (exBottom ? '' : ' <i>눌러서 바로 체험해 보세요</i>') + '</span>' +
+        '<button class="dg-ex-hide" type="button" id="dgHideEx">숨기기</button></div>' +
         '<div class="dg-cards">' + exampleList().map(function (ex) { return cardHtml(exampleAsDogam(ex), true); }).join("") + '</div>'
       : "";
     html += '<button class="dg-new" type="button" id="dgNewBtn">' +
@@ -613,6 +614,14 @@
     if (sx) sx.addEventListener("click", function () {
       S.exampleHidden = false; saveStore(); renderList();
       toast("예시 도감을 다시 보여요");
+    });
+    // 목록 화면에서도 예시를 바로 숨길 수 있게(상세 안에만 있던 버튼을 밖으로 꺼냈습니다).
+    wrap.querySelectorAll("#dgHideEx").forEach(function (hb) {
+      hb.addEventListener("click", function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        S.exampleHidden = true; saveStore(); renderList(); scrollTop();
+        toast("예시 도감을 숨겼어요");
+      });
     });
     wrap.querySelectorAll("[data-new]").forEach(function (b) { b.addEventListener("click", openCreateSheet); });
     wrap.querySelectorAll("[data-open]").forEach(function (b) {
@@ -1938,7 +1947,14 @@
         if (m === "pub") { closeSheet(); setTimeout(function () { openPublishSheet(d); }, 60); return; }
         if (m === "share") { closeSheet(); setTimeout(function () { openCardSheet(d); }, 60); return; }
         if (m === "del") {
-          if (!window.confirm("‘" + d.title + "’ 도감을 지울까요? 담은 기록도 함께 사라져요.")) return;
+          // iOS 앱 안 웹뷰에서 window.confirm 이 막혀 '삭제가 안 되는' 경우가 있어
+          // 브라우저 대화상자 대신 한 번 더 누르는 방식으로 바꿨습니다(2026-12-11 #58597).
+          if (b.getAttribute("data-armed") !== "1") {
+            b.setAttribute("data-armed", "1");
+            b.textContent = "한 번 더 누르면 지워요";
+            toast("한 번 더 누르면 도감이 지워져요");
+            return;
+          }
           if (d.published && d.published.id && d.published.key) unpublish(d, true);
           delete S.dogams[d.id];
           S.order = S.order.filter(function (x) { return x !== d.id; });
