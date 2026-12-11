@@ -4470,6 +4470,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .topbar #femToggle .fem-opt .ic { width: 18px; height: 18px; stroke-width: 2; }
   .topbar #headFavBtn.on { color: #f04452; }
   .topbar #headFavBtn.on .ic { fill: currentColor; }
+  /* 2026-12-12 사용자 지시(IMG_5373): 중고·지도·캘린더·키덜트존 어느 화면에서도
+     상단 헤더의 [🎮 | 🎀] 남·여 토글은 늘 그대로 보입니다. */
+  html.used-mode .topbar #femToggle,
+  html.map-mode .topbar #femToggle,
+  html.cal-mode .topbar #femToggle { display: inline-flex !important; }
 
   /* ---------- 하단 6칸: 블러·뒤 비침 없는 불투명 바 ---------- */
   .bottom-nav {
@@ -9287,14 +9292,26 @@ function kdUsedAffQuery() {
   return first ? kdCleanSearchQuery(first) : "";
 }
 function kdRenderUsedAffLine() {
+  // 2026-12-12 사용자 지시(IMG_5373): 목록 맨 위의 「새 상품 최저가도 보기」 줄은
+  // 어느 상품으로 보내는지 알 수 없어 뺐습니다. 같은 줄은 이제 각 중고 카드의
+  // '3사 시세' 박스 바로 아래에 그 카드 상품명으로 붙습니다(kdUsedCardAffHtml).
   const box = document.getElementById("usedAffLine");
-  if (!box) return;
-  const L = kdAffSearchLinks(kdUsedAffQuery());
-  if (!L) { box.hidden = true; box.innerHTML = ""; return; }
-  box.innerHTML = `<span class="kd-aff-t">새 상품 최저가도 보기</span>` +
-    kdAffAnchor(L.coupang, "쿠팡", "쿠팡", L.q, "used_aff_coupang") +
-    kdAffAnchor(L.eleven, "11번가", "11번가", L.q, "used_aff_11st");
-  box.hidden = false;
+  if (box) { box.hidden = true; box.innerHTML = ""; }
+}
+// 중고 카드 안: 3사 시세 박스 아래에 그 상품명으로 가는 새 상품 최저가 한 줄.
+function kdUsedCardAffHtml(entry) {
+  try {
+    const x = entry && entry.rep;
+    if (!x || !x.title) return "";
+    const q = kdCleanSearchQuery(String(x.title));
+    const L = kdAffSearchLinks(q);
+    if (!L) return "";
+    return `<div class="kd-aff kd-aff-card">` +
+      `<span class="kd-aff-t">새 상품 최저가도 보기</span>` +
+      kdAffAnchor(L.coupang, "쿠팡", "쿠팡", q, "used_card_aff_coupang") +
+      kdAffAnchor(L.eleven, "11번가", "11번가", q, "used_card_aff_11st") +
+      `</div>`;
+  } catch (e) { return ""; }
 }
 
 function usedSummaryHtml() {
@@ -9847,6 +9864,7 @@ function usedCardHtml(entry, idx) {
       <button class="used-row-cmp ${inCmp ? "on" : ""}" type="button" aria-pressed="${inCmp}" title="비교함에 담기" aria-label="비교함에 담기" onclick="toggleUsedCmp('${jsq(x.id)}')">${icon("scale", 14)}<span>${inCmp ? "비교중" : "비교"}</span></button>
     </div>
     ${usedStripFor(entry)}
+    ${kdUsedCardAffHtml(entry)}
   </article>`;
 }
 
@@ -9978,11 +9996,24 @@ function renderUsed() {
   for (const e of visible) USED_BY_UID[e.uid] = e;
   // 무한 스크롤로 뒤에 20개가 붙을 때는 앞쪽 행을 다시 그리지 않고 새 행만 덧붙입니다(사진·스크롤 깜빡임 방지).
   const usedViewKey = [usedPlatform, usedSortMode, activeCat, activeSub, activeSub3, USED_QUERY || ""].join("|");
-  const rowKeys = visible.map(e => String(e.rep.platform || "") + "|" + String(e.rep.id || e.rep.url || e.rep.title || ""));
+  // 가격·제목까지 키에 넣어, 값이 실제로 바뀜 때만 다시 그립니다.
+  const rowKeys = visible.map(e => String(e.rep.platform || "") + "|" + String(e.rep.id || e.rep.url || e.rep.title || "") + "|" + String(e.rep.price || 0));
   const prevUsedPaint = window.__usedPaint || null;
   const usedAppend = !!prevUsedPaint && prevUsedPaint.view === usedViewKey &&
     prevUsedPaint.keys.length > 0 && prevUsedPaint.keys.length < rowKeys.length &&
     prevUsedPaint.keys.every((k, i) => k === rowKeys[i]);
+  // 2026-12-12 탭 전환 렉: 같은 화면·같은 매물·같은 가격이면 innerHTML을 다시 직지 맙니다.
+  // (중고를 오를 때마다 20행을 전체 재생성해 "3사 비교" 스트립까지 다시 그리던 비용)
+  const sameUsedRows = !!prevUsedPaint && prevUsedPaint.view === usedViewKey &&
+    prevUsedPaint.keys.length === rowKeys.length && prevUsedPaint.keys.every((k, i) => k === rowKeys[i]);
+  let usedDomSame = false;
+  if (sameUsedRows) {
+    try {
+      const first = list.firstElementChild;
+      usedDomSame = !!(first && first.classList && first.classList.contains("used-row")) &&
+        !list.querySelector(".skel-card, .empty-box");
+    } catch (eDS) { usedDomSame = false; }
+  }
   if (usedAppend) {
     const start = prevUsedPaint.keys.length;
     const tmp = document.createElement("div");
@@ -9992,13 +10023,15 @@ function renderUsed() {
     list.appendChild(frag);
     kdMarkAppended(list, start);
     kdImgSweep(list);
+  } else if (usedDomSame) {
+    // 그대로 보여 주기만 합니다(다시 그리지 않음).
   } else {
     list.innerHTML = visible.map(usedCardHtml).join("") || `<div class="empty-box">${USED_ERROR ? "중고 매물을 불러오지 못했습니다.<br/>잠시 후 다시 시도해 주세요." : `‘${esc(usedLabel)}’ 중고 매물이 없습니다.<br/>다른 카테고리나 검색어로 찾아보세요.`}</div>`;
   }
   window.__usedPaint = { view: usedViewKey, keys: rowKeys };
   scheduleUsedEnrich();
   const viewKey = `used|${usedPlatform}|${activeCat}|${activeSub}|${activeSub3}|${usedSortMode}`;
-  if (window._viewKey !== viewKey) {
+  if (window._viewKey !== viewKey && !usedDomSame) {
     window._viewKey = viewKey;
     list.classList.remove("view-enter");
     void list.offsetWidth;
@@ -10011,6 +10044,7 @@ function renderUsed() {
   }
   renderNavBadges();
   renderUsedCmpBar();
+  window.__kdUsedReady = !USED_LOADING && !!(visible && visible.length);
   // 1번째 매물이 정해진 뒤 '새 상품 최저가' 줄을 다시 채웁니다(검색어 없이 기본 목록일 때).
   try { kdRenderUsedAffLine(); } catch (eAffU) {}
 }
@@ -13788,6 +13822,12 @@ function render() {
       }
     }
   } catch (eEns2) {}
+  // 탭 재진입 빠른 길(2026-12-12): 이 화면이 실제로 그려졌는지 기록합니다.
+  // goHomeTab/goUsedTab이 같은 화면을 다시 누를 때 무거운 재렌더를 건너뛰는 데 씁니다.
+  try {
+    window.__kdHomeReady = !usedMode && !window.__kdMapMode && !window.__kdCalMode &&
+      activeCat !== "fav" && !skelOnly && !!(window.__kdPaint && window.__kdPaint.ids && window.__kdPaint.ids.length);
+  } catch (eHR) {}
   setTimeout(kdResortDom, 360);
   setTimeout(kdResortDom, 1100);
   setTimeout(kdResortDom, 2000);
@@ -14113,10 +14153,10 @@ function setNavActive(nav) {
     var innerW = Math.max(0, nr.width - nav.clientLeft * 2 - padL - padR);
     cellW = innerW / Math.max(btns.length, 1);
     pillW = Math.max(32, cellW - 6);
-    var pillH = Math.max(30, Math.round(nr.height * 0.74));
     ind.style.width = pillW.toFixed(1) + "px";
-    ind.style.height = pillH.toFixed(1) + "px";
-    ind.style.top = ((nr.height - pillH) / 2).toFixed(1) + "px";
+    // 세로 위치·높이는 CSS(top:5px · bottom:5px · height:auto)가 정합니다.
+    // 예전처럼 nav 높이로 top/height를 계산하면 iOS 사파리의 안전영역·툴바 변화 때
+    // 알약이 바 아래로 삐져나왔습니다(2026-12-12 사용자 제보 IMG_5374).
     var map = {};
     lefts = []; widths = [];
     for (var i = 0; i < btns.length; i++) {
@@ -14400,28 +14440,26 @@ function setNavActive(nav) {
 })();
 
 /* iOS Safari 하단 툴바가 fixed 바닥을 덮을 때만 바를 들어올립니다(#58540).
-   · visualViewport 차이(툴바·홈인디케이터)가 20px를 넘으면 그만큼 --kdnav-lift 로 올립니다.
-   · 키보드가 올라온 경우(140px 이상)는 홈 검색 중이므로 바를 잠시 숨깁니다. */
+   · 2026-12-12 사용자 지적(IMG_5373): 사파리 주소창·툴바가 접히고 펼쳐질 때마다(20~50px)
+     바가 붕 뜼습니다. 이제는 실제로 바닥을 크게 덮을 때(56px↑)만 들어올리고,
+     `bottom: calc(12px + env(safe-area-inset-bottom))` 중심으로 안정해서 둘니다.
+   · vv.scroll 은 스크로 중 매 프레임 발생해 fixed 바의 스타일을 계속 갈아옎니다(렉 주범) — 듣지 않습니다. */
 (function () {
   var nav = document.getElementById("bottomNav");
   var vv = window.visualViewport;
   if (!nav || !vv) return;
-  var raf = 0;
+  var raf = 0, lastLift = -1, lastKb = null;
   function apply() {
     raf = 0;
     var overlap = Math.max(0, Math.round((window.innerHeight || 0) - vv.height - vv.offsetTop));
-    if (overlap > 140) {
-      nav.style.setProperty("--kdnav-lift", "0px");
-      nav.classList.add("kd-nav-kb");
-      return;
-    }
-    nav.classList.remove("kd-nav-kb");
-    var lift = overlap > 20 ? Math.min(overlap, 96) : 0;
-    nav.style.setProperty("--kdnav-lift", lift + "px");
+    // 키보드(140px↑)는 바를 잠시 숨기고, 그 외에는 실제로 크게 가릴 때만 들어올립니다.
+    var kb = overlap > 140;
+    var lift = kb ? 0 : (overlap >= 56 ? Math.min(overlap - 44, 52) : 0);
+    if (kb !== lastKb) { nav.classList.toggle("kd-nav-kb", kb); lastKb = kb; }
+    if (lift !== lastLift) { nav.style.setProperty("--kdnav-lift", lift + "px"); lastLift = lift; }
   }
   function sync() { if (!raf) raf = requestAnimationFrame(apply); }
   vv.addEventListener("resize", sync, { passive: true });
-  vv.addEventListener("scroll", sync, { passive: true });
   window.addEventListener("orientationchange", sync, { passive: true });
   sync();
 })();
@@ -14575,9 +14613,22 @@ window.kdFavCartSet = function (tab) {
   window.scrollTo({ top: 0, behavior: "auto" });
 };
 
-window.goUsedTab = function() {
+window.goUsedTab = function(opts) {
+  var galEl = document.getElementById("kdGal");
+  var galOpen = !!(galEl && !galEl.hidden);
+  // 2026-12-12 사용자 제보("하단바에서 다른카테고리로넘어갈때렉"):
+  // 이미 중고 화면 그대로면 무거운 3사 묶음·카드 다시 그리기를 건너뜁니다(연타 대응).
+  if (!(opts && opts.force) && usedMode && window.__kdView === "used" &&
+      !window.__kdMapMode && !window.__kdCalMode && !galOpen &&
+      activeCat === "hot" && !USED_QUERY && window.__kdUsedReady) {
+    setNavActive("used");
+    try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e0) {}
+    return;
+  }
   if (window.kdCloseMap) window.kdCloseMap();
   if (window.kdCalClose) window.kdCalClose();
+  // 키덜트존(풀스크린)을 열어 둔 채 중고를 누르면 화면이 그대로 덮여 있던 버그도 같이 잡습니다.
+  if (galOpen && window.kdGalClose) { try { window.kdGalClose(); } catch (eG0) {} }
   usedMode = true;
   activeReqToken++;
   usedToken++;
@@ -14602,6 +14653,7 @@ window.goUsedTab = function() {
   if (typeof updateChipsHint === "function") updateChipsHint();
   render();
   triggerCatLive();
+  window.__kdView = "used";
   window.scrollTo({ top: 0, behavior: "auto" });
 };
 
@@ -14619,9 +14671,21 @@ window.goHomeFromLogo = function() {
   goHomeTab();
 };
 
-window.goHomeTab = function() {
+window.goHomeTab = function(opts) {
+  var galEl2 = document.getElementById("kdGal");
+  var galOpen2 = !!(galEl2 && !galEl2.hidden);
+  // 2026-12-12 사용자 제보(탭 전환 렉): 이미 최저가 화면 그대로면 다시 그리지 않고
+  // 스크롤만 맨 위로 올립니다(하단바 연타·재탭이 즉시 반응).
+  if (!(opts && opts.force) && !usedMode && window.__kdView === "home" &&
+      !window.__kdMapMode && !window.__kdCalMode && !galOpen2 &&
+      activeCat === "hot" && window.__kdHomeReady) {
+    setNavActive("home");
+    try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e1) {}
+    return;
+  }
   if (window.kdCloseMap) window.kdCloseMap();
   if (window.kdCalClose) window.kdCalClose();
+  if (galOpen2 && window.kdGalClose) { try { window.kdGalClose(); } catch (eG1) {} }
   usedMode = false;
   usedToken++;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -14638,6 +14702,7 @@ window.goHomeTab = function() {
   render();
   triggerCatLive();
   try { kdMaybePrefetchUsed(700); } catch (ePFh) {}
+  window.__kdView = "home";
   window.scrollTo({ top: 0, behavior: "auto" });
 };
 
@@ -15265,8 +15330,18 @@ window.kdCalOpen = function () {
   Array.prototype.forEach.call(document.querySelectorAll(".chips .chip"), function (c) { c.classList.remove("active"); });
   if (typeof setNavActive === "function") setNavActive("cal");
   if (typeof kdSyncListChrome === "function") kdSyncListChrome();
-  kdCalRenderCats();
-  kdCalRender();
+  // 2026-12-12 탭 전환 렉: 같은 카테고리·같은 날·같은 모드면 471건 HTML을 다시 만들지 않습니다.
+  var calSig = [window.__kdCalCat || "all", kdCalToday(),
+    (window.kdFemaleMode && window.kdFemaleMode()) ? "f" : "m"].join("|");
+  var calHost = document.getElementById("kdCalList");
+  if (window.__kdCalSig === calSig && window.__kdCalParts && calHost && calHost.children.length) {
+    // 이미 그려 둔 목록 그대로(보던 더 보기 위치도 유지)
+  } else {
+    kdCalRenderCats();
+    kdCalRender();
+    window.__kdCalSig = calSig;
+  }
+  window.__kdView = "cal";
   try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e3) {}
   // 렌더 직후 높이가 바뀌며 iOS Safari가 살짝 남겨 두는 스크롤도 확실히 맨 위로
   setTimeout(function () { try { window.scrollTo(0, 0); } catch (e4) {} }, 80);
@@ -16809,10 +16884,18 @@ async function loadHomeMix() {
   const homeKey = FEMALE_MODE ? "__home_fem3__" : "__home__";
   const cached = getLiveCache(homeKey);
   if (cached && cached.length) {
-    LIVE_ITEMS = rehydrateLive(cached);
+    // 2026-12-12 탭 전환 렉: 캐시를 다시 살리는 것이 이미 화면에 있는목록과 같으면
+    // 카드 20장(베스트 40장)을 다시 그리지 않습니다. 예전에는 홈을 오를 때마다
+    // rehydrate → 사본 배열 → 가격 합이 바뀌어 전체 재페인트(4x 스로틀 기준 380ms)가 봤습니다.
+    const nextItems = rehydrateLive(cached);
+    const sameLive = LIVE_ITEMS.length === nextItems.length &&
+      LIVE_ITEMS.every((x, i) => x && nextItems[i] && String(x.id) === String(nextItems[i].id));
+    LIVE_ITEMS = nextItems;
     moreWrap.style.display = "block";
-    render();
-    try { renderTop3(); } catch (e) {}
+    if (!sameLive) {
+      render();
+      try { renderTop3(); } catch (e) {}
+    }
     return;
   }
   LIVE_ITEMS = [];
@@ -19991,8 +20074,18 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     });
     if (typeof setNavActive === "function") setNavActive("map");
     if (typeof kdSyncListChrome === "function") kdSyncListChrome();
+    window.__kdView = "map";
+    // 한 프레임 뒤에 지도·매장 목록을 만듭니다(알약 모션이 먼저 부드럽게 끝나도록 — 2026-12-12).
+    requestAnimationFrame(function () {
     loadStores(function () {
       if (!window.__kdMapMode) return;
+      // 2026-12-12 탭 전환 렉: 지도·목록이 이미 만들어져 있고 필터·데이터가 그대로면 다시 그리지 않습니다.
+      var mapSig = [state.region, state.zone, state.cat, state.query, STORES.length,
+        state.listShown, (window.kdFemaleMode && window.kdFemaleMode()) ? 1 : 0].join("|");
+      if (state.ready && state.map && window.__kdMapSig === mapSig) {
+        requestAnimationFrame(function () { try { if (state.map) state.map.resize(); } catch (eMR) {} });
+        return;
+      }
       applyDeepZone();
       renderFilters();
       renderList();
@@ -20001,6 +20094,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         if (!ok) { fallbackNote(); return; }
         if (!buildMap()) { fallbackNote(); return; }
         state.ready = true;
+        window.__kdMapSig = mapSig;
         try { resetRouteIfNotLinked(); } catch (eRR) {}
         applyFilters(true);
         try { applyDeepRoute(); } catch (eDR) {}
@@ -20010,6 +20104,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         try { shareId = String(new URLSearchParams(location.search).get("store") || "").trim(); } catch (e5) {}
         if (shareId) selectStore(shareId);
       });
+    });
     });
     try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
     setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) {} }, 80);
@@ -20135,8 +20230,11 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     document.documentElement.setAttribute("data-beta", "1");
 
     // 상단 모드 전환: 하트 버튼 대신 [남성 | 여성] 슬라이드 토글 — 탭과 좌우 드래그 모두 지원
-    var actions = document.querySelector(".head-actions");
-    if (actions && !$("femToggle")) {
+    // 2026-12-12 사용자 지시: 최저가·중고·지도·캘린더·키덜트존 어느 화면에서도 같은 토글이
+    // 늘 상단 오른쪽에 보여야 하므로, 생성·이동을 밖에서도 부를 수 있게 함수로 노출합니다.
+    window.kdEnsureFemToggle = function () {
+    var actions = document.querySelector(".topbar .head-actions") || document.querySelector(".head-actions");
+    if (actions && !document.getElementById("femToggle")) {
       var ft = document.createElement("button");
       ft.type = "button";
       ft.id = "femToggle";
@@ -20212,7 +20310,27 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       var themeBtn = $("themeToggle");
       if (themeBtn && themeBtn.parentNode === actions) actions.insertBefore(ft, themeBtn);
       else actions.appendChild(ft);
+      return true;
     }
+    return false;
+    };
+    // 상단 [🎮|🎀] 토글을 키덜트존 헤더로 옮겼다가, 닫을 때 원래 자리(♡ 옆)로 되돌립니다.
+    window.kdFemToggleMove = function (host, beforeEl) {
+      var t = document.getElementById("femToggle");
+      if (!t || !host) return false;
+      if (beforeEl && beforeEl.parentNode === host) host.insertBefore(t, beforeEl);
+      else host.appendChild(t);
+      return true;
+    };
+    window.kdFemToggleHome = function () {
+      var t = document.getElementById("femToggle");
+      var bar = document.querySelector(".topbar .head-actions") || document.querySelector(".head-actions");
+      if (!t || !bar) return;
+      var theme = document.getElementById("themeToggle");
+      if (theme && theme.parentNode === bar) bar.insertBefore(t, theme);
+      else bar.appendChild(t);
+    };
+    window.kdEnsureFemToggle();
 
     wire();
 
@@ -22160,6 +22278,20 @@ window.openLegalModal = function(kind) {
   /* 제목 오른쪽 미니 필터 — 한 줄 안에서 헤더 높이를 늘이지 않습니다. */
   .kdgal-htools { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; }
   .kdgal-htools[hidden] { display: none; }
+  /* 2026-12-12: 키덜트존 헤더로 옮겨 온 상단 [🎮|🎀] 토글 — 헤더 높이에 맞춰 살짝 작게. */
+  .kdgal-head #femToggle.fem-switch {
+    flex: 0 0 auto; width: 78px; height: 30px; min-height: 30px; padding: 2px;
+    margin: 0 2px 0 0;
+  }
+  .kdgal-head #femToggle .fem-opt .ic { width: 16px; height: 16px; stroke-width: 1.8; }
+  .kdgal-head #femToggle .fem-thumb {
+    top: 2px; left: 2px;
+    width: calc((100% - 4px) / 2); height: calc(100% - 4px);
+  }
+  @media (max-width: 360px) {
+    .kdgal-head #femToggle.fem-switch { width: 70px; height: 28px; min-height: 28px; }
+    .kdgal-head #femToggle .fem-opt .ic { width: 15px; height: 15px; }
+  }
   .kdgal-htools .h-chip {
     height: 28px; padding: 0 10px; border: 0; border-radius: 999px;
     display: inline-flex; align-items: center; gap: 4px;
@@ -22592,6 +22724,12 @@ window.openLegalModal = function(kind) {
   }
   .kd-aff-stack a { justify-content: space-between; height: 42px; padding: 0 13px; font-size: 12.5px; }
   .kd-aff-stack a + a { border-top: 1px solid var(--line); }
+  /* 2026-12-12 사용자 지시: 중고 카드 안(3사 시세 박스 아래)에 붙는 컴팩트 한 줄. */
+  .used-row .kd-aff-card {
+    margin: 0 0 12px; min-height: 34px; padding: 0 10px; gap: 6px; border-radius: 10px;
+  }
+  .used-row .kd-aff-card .kd-aff-t { font-size: 10.5px; }
+  .used-row .kd-aff-card a { font-size: 11px; }
 
   /* '오늘 최저' 마이크로 배지 — 10px, 카드당 하나 */
   .kd-today {
@@ -22612,19 +22750,25 @@ window.openLegalModal = function(kind) {
     touch-action: pan-y;
     -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none;
-    background: rgba(244, 246, 250, 0.82);
-    -webkit-backdrop-filter: blur(18px) saturate(170%);
-    backdrop-filter: blur(18px) saturate(170%);
+    /* 2026-12-12 사용자 지시(IMG_5373): 뒤 상품 글씨가 비치지 않게 거의 불투명하게,
+       블러는 8px로 낮춰 iOS GPU 합성 부하(스크롤·탭 전환 렉)도 함께 줄입니다. */
+    background: rgba(255, 255, 255, 0.94);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
+    /* 알약·HOT 배지가 캡슐 경계 밖으로 1px도 나가지 않게 바에서 잘라 냅니다(IMG_5374). */
+    overflow: hidden;
   }
-  :root[data-theme="light"] .bottom-nav { background: rgba(244, 246, 250, 0.82); }
-  :root[data-theme="dark"] .bottom-nav { background: rgba(20, 21, 26, 0.74); }
+  :root[data-theme="light"] .bottom-nav { background: rgba(255, 255, 255, 0.94); }
+  :root[data-theme="dark"] .bottom-nav { background: rgba(24, 25, 30, 0.92); }
   /* 2026-12-11 사용자 지시: 도감 탭은 하단바에서 잠시 비노출(코드·기능은 유지, 노출만 끔) */
   #bottomNav .nav-btn[data-nav="collex"] { display: none !important; }
   /* 찜은 헤더 ♡, 장바구니는 하단바 탭으로 분리 → 통합 뷰의 세그먼트 탭은 감춥니다 */
   #favCartSeg { display: none !important; }
   .bottom-nav .nav-ind {
-    position: absolute; top: 8px; left: 0;
-    width: 44px; height: 32px; border-radius: 15px;
+    /* 세로는 top/bottom 고정 + height:auto — 버튼 높이를 따로 계산하지 않아도
+       알약이 항상 바 안쪽(top 5px ~ bottom 5px)에만 머뭅니다(2026-12-12 IMG_5374). */
+    position: absolute; top: 5px; bottom: 5px; left: 0;
+    width: 44px; height: auto; border-radius: 15px;
     background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.86) 100%);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.045), inset 0 1px 0 #ffffff;
     pointer-events: none; z-index: 0; opacity: 0;
@@ -22696,7 +22840,7 @@ window.openLegalModal = function(kind) {
      · iOS Safari 하단 툴바가 fixed 바닥을 덮을 때는 JS가 --kdnav-lift 만큼 들어올립니다.
      ========================================================================== */
   .bottom-nav{
-    overflow: visible !important;
+    overflow: hidden !important;   /* 알약·배지가 캡슐 밖으로 나가지 않게(2026-12-12 IMG_5374) */
     height: auto !important; max-height: none !important;
     padding: 7px 7px 8px !important;
     box-sizing: border-box;
@@ -22716,7 +22860,8 @@ window.openLegalModal = function(kind) {
   }
   .bottom-nav .nav-hot,
   .bottom-nav .nav-hot.kdgal-hot{
-    top: -5px; right: -9px;
+    /* 2026-12-12 사용자 지시: HOT이 바 위쪽 경계 밖으로 삐져나오지 않게 안쪽으로 내립니다. */
+    top: 4px; right: -6px;
     padding: 2px 4px; font-size: 5.8px; line-height: 1.2;
   }
   @media (max-width: 560px){
@@ -23472,6 +23617,7 @@ window.openLegalModal = function(kind) {
       .then(function (posts) {
         KDG.posts = mergeLocal(posts);
         KDG.loading = false;
+        KDG.loadedAt = Date.now();
         // 공유 링크(?gal=)로 상세를 먼저 연 경우, 목록이 늦게 도착하면 '다른 장식장'만 뒤에 채워 줍니다.
         if (KDG.view === "detail" && KDG.cur && !document.querySelector(".kgd-more")) {
           try {
@@ -23743,13 +23889,9 @@ window.openLegalModal = function(kind) {
     var segHtml = sorts.map(function (s) {
       return '<button type="button" data-gsort="' + s[0] + '"' + ((KDG.sort || "rec") === s[0] ? ' class="on"' : "") + ' role="tab">' + s[1] + "</button>";
     }).join("");
-    // 키덜트존 안에서도 바로 바꿀 수 있는 남·여 모드 토글 — 위 상단 토글과 같은 상태를 씁니다.
-    var fem = galModeNow() === "female";
-    var modeHtml =
-      '<div class="s-mode" role="tablist" aria-label="키덜트 모드">' +
-      '<button type="button" data-gmode="male" role="tab" aria-selected="' + (fem ? "false" : "true") + '"' + (fem ? "" : ' class="on"') + '>남성</button>' +
-      '<button type="button" data-gmode="female" role="tab" aria-selected="' + (fem ? "true" : "false") + '"' + (fem ? ' class="on"' : "") + '>여성</button>' +
-      "</div>";
+    // 2026-12-12 사용자 지시: 정렬 줄의 작은 [남성|여성] 글자 토글은 뺝니다.
+    // 남·여 전환은 상단 헤더의 [🎮 | 🎀] 토글 하나로 통일했고, 키덜트존 화면에서도
+    // 같은 토글을 그대로 쓰도록 헤더로 옭겼습니다(openGallery/closeGallery에서 이동).
     body.innerHTML =
       '<div class="kdgal-srch">' +
       '<button class="kdgal-myav" type="button" id="kdGalMyAv" aria-label="프로필 사진 바꾸기">' + profHtml(36) + "</button>" +
@@ -23759,7 +23901,6 @@ window.openLegalModal = function(kind) {
       "</div></div>" +
       '<div class="kdgal-chips" id="kdGalChips">' + chipHtml + "</div>" +
       '<div class="kdgal-sort">' +
-      modeHtml +
       '<span class="s-n"><b id="kdGalCount">' + list.length + "</b>개의 장식장</span>" +
       '<div class="s-seg" role="tablist" aria-label="정렬">' + segHtml + "</div>" +
       '<button class="s-rf" type="button" id="kdGalRefresh" aria-label="새로고침">' + KG_REFRESH_SVG + "</button>" +
@@ -24853,7 +24994,7 @@ window.openLegalModal = function(kind) {
   function openGallery(postId) {
     var g = $("kdGal");
     if (!g) return;
-    // 지도·캘린더·도감을 연 채로 키덜트존을 누르면 두 화면이 겹쳤습니다(2026-12-11 QA).
+    // 지도·캘린더·도감을 연 채로 키덜트존을 누르면 두 화면이 겹칠습니다(2026-12-11 QA).
     try { if (window.kdCloseMap) window.kdCloseMap(); } catch (eG0) {}
     try { if (window.kdCalClose) window.kdCalClose(); } catch (eG1) {}
     try { if (window.kdCollexClose) window.kdCollexClose(); } catch (eG2) {}
@@ -24862,8 +25003,26 @@ window.openLegalModal = function(kind) {
     try { document.documentElement.classList.add("gal-mode"); } catch (e) {}
     try { if (typeof setNavActive === "function") setNavActive("gal"); } catch (e) {}
     try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
+    // 2026-12-12 사용자 지시: 키덜트존에서도 상단 헤더의 [🎮|🎀] 토글이 그 자리(오른쪽 위)에
+    // 그대로 보이도록, 같은 버튼을 키덜트존 헤더 오른쪽으로 옮겼다가 닫을 때 되돌립니다.
+    try {
+      if (!document.getElementById("femToggle") && window.kdEnsureFemToggle) window.kdEnsureFemToggle();
+      var galHeadEl = document.querySelector(".kdgal-head");
+      var galToolsEl = document.getElementById("kdGalHeadTools");
+      if (window.kdFemToggleMove) window.kdFemToggleMove(galHeadEl, galToolsEl);
+    } catch (eFemGal) {}
+    var prevView = window.__kdView || "home";
+    window.__kdView = "gal";
+    window.__kdPrevView = prevView === "gal" ? "home" : prevView;
+    // 2026-12-12 탭 전환 렉: 방금 그린 피드(60초 이내)면 사진 62장 카드 DOM을 다시 만들지 않고
+    // 목록도 다시 부르지 않습니다. 예전에는 키덜트존을 오를 때마다 62장을 전부 재생성했습니다.
+    var fresh = !!(KDG.posts && KDG.posts.length && KDG.loadedAt && (Date.now() - KDG.loadedAt < 60000));
+    if (KDG.view === "feed" && fresh && !postId) {
+      try { kdGalOpenWanted(); } catch (eGF) {}
+      return;
+    }
     renderFeed();
-    loadPosts();
+    if (!fresh) loadPosts();
     if (postId) kdGalDeepOpen(postId);
   }
   function closeGallery() {
@@ -24876,6 +25035,10 @@ window.openLegalModal = function(kind) {
     try { document.documentElement.classList.remove("gal-write"); } catch (eW) {}
     resetCta();
     KDG.view = "feed";
+    // 상단 [🎮|🎀] 토글을 원래 자리(헤더 ♡ 옆)로 되돌립니다.
+    try { if (window.kdFemToggleHome) window.kdFemToggleHome(); } catch (eFTH) {}
+    // 뒤에 깔려 있던 화면(최저가/중고)의 빠른 탭 전환 상태를 되살립니다.
+    if (window.__kdView === "gal") window.__kdView = window.__kdPrevView || "home";
   }
   window.kdGalOpen = openGallery;
   window.kdGalClose = closeGallery;
@@ -25950,19 +26113,7 @@ window.openLegalModal = function(kind) {
 
   /* ── 정렬 한 줄: [남성|여성] · N개의 장식장 · 추천 · 최신 · 인기 + 새로고침 ── */
   .kdgal-sort { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; }
-  /* 키덜트존 안 남·여 모드 토글 (2026-12-11 사용자 지시) — 상단 토글과 같은 상태 */
-  .kdgal-sort .s-mode {
-    flex: 0 0 auto; display: inline-flex; gap: 1px; padding: 2px;
-    border-radius: 999px; background: var(--surface-2, #f2f4f6);
-  }
-  .kdgal-sort .s-mode button {
-    height: 26px; padding: 0 11px; border: 0; border-radius: 999px;
-    background: transparent; color: var(--muted);
-    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.025em; cursor: pointer;
-    transition: background .14s ease, color .14s ease;
-  }
-  .kdgal-sort .s-mode button.on { background: var(--text, #191f28); color: var(--kd-bg, #fff); }
-  :root[data-mode="female"] .kdgal-sort .s-mode button.on { background: var(--accent, #d94b80); color: #fff; }
+  /* 2026-12-12 사용자 지시: 키덜트존 정렬 줄의 작은 [남성|여성] 토글은 제거(상단 헤더 토글로 통일) */
   .kdgal-sort .s-n {
     flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
     font-size: 11px; font-weight: 600; color: var(--muted);
