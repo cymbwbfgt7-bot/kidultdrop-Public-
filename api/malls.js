@@ -49,6 +49,18 @@ const IS_CLOUDFLARE = (() => {
   return typeof process === "undefined" && typeof caches !== "undefined";
 })();
 
+// 판매처 배송비 정책 (2026-12-12 QA 버그 12)
+// 목록 HTML 에 배송비가 없어 '배송비 미확인'으로 실구매가가 과소 표시되던 몰.
+// 실제로 확인된 정책만 적습니다(지어내지 않음). 문구는 클라이언트 parseDelivery 가 해석해
+// '배송비 3,500원' + '70,000원 이상 무료'로 나뉘어 표시됩니다.
+const MALL_SHIP = {
+  // 브릭카트: 5,000~70,000원 구간 3,500원 (2026-12-12 QA 실측)
+  brickcart: "배송비 3,500원 (70,000원 이상 무료)"
+};
+function shipTextFor(mallKey) {
+  return MALL_SHIP[mallKey] || "";
+}
+
 const MALL_TIMEOUT_MS = 2500;
 // 몰 서버는 대부분 국내에 있어 배포 리전(버지니아)에서 왕복하는 동안 지연이 붙습니다.
 // 1.5초에 맞추면 절반 가까운 몰이 매번 누락돼, 기본 2.5초·지연 몰 3.0초, 개별 예외도 최대 3.3초까지만 허용합니다.
@@ -1277,7 +1289,8 @@ function mallItem(mall, o) {
     hot: false,
     history: [o.price, o.price, o.price],
     url: o.url,
-    malls: [{ name: mall.label, price: o.price, url: o.url }],
+    delivery: o.delivery || shipTextFor(mall.key),
+    malls: [{ name: mall.label, price: o.price, url: o.url, delivery: o.delivery || shipTextFor(mall.key) }],
     source: mall.key
   };
 }

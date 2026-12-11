@@ -364,6 +364,12 @@ export function toAffiliateUrl(mallName, rawUrl) {
     }
     return url;
   }
+  // 11번가 '검색' 주소(Search.tmall)는 애드픽 링크로 감싸면 모바일에서 m.11st 홈으로 떨어지며
+  // 검색어가 사라집니다(2026-12-12 QA 버그 10 — utm 이 '??????_MO_AP'로 깨져 도착).
+  // 검색 주소는 링크프라이스 게이트로 직접 감싸 kwd 를 그대로 살립니다(수수료 동일).
+  if (/^https?:\/\/[^/]*11st\.co\.kr\//i.test(url) && /\/Search\.tmall|\/search\//i.test(url)) {
+    return linkpriceGate("11st", url);
+  }
   // 애드픽 대상 몰은 클릭 시점(/go)에 커미션 링크를 만듭니다.
   const adpickMall = adpickMallForHost(parseHost(url));
   if (adpickMall) return toGoUrl(url);

@@ -26,6 +26,45 @@ function isKnockoff(title) {
   return false;
 }
 
+// ── 검색어 관련성 (2026-12-12 QA 버그 8) ─────────────────────────────────
+// '사파이어 290' 검색에 번개장터의 '에어맥스4 파이어레드 290사이즈'(신발)가 섞여 카드의 번개장터
+// 링크가 등산화로 갔습니다. 3자리 숫자(신발·의류 사이즈)만으로는 같은 상품이라 볼 수 없으므로,
+// 검색어의 '글자 낱말'이 제목에 있을 때만 남기고, 검색어가 숫자뿐일 때만 4자리 이상 숫자로 맞춥니다.
+const USED_QUERY_STOP = new Set(
+  "레고 피규어 인형 카드 게임 중고 팝니다 판매 구매 정품 세트 상품 제품 삽니다 나눔 교환 무료배송 당일 택포 포함 미개봉 한정판".split(" ")
+);
+function usedQueryTokens(q) {
+  const out = [];
+  for (const raw of String(q || "").toLowerCase().split(/[\s\-_/+,·|()\[\]]+/)) {
+    const t = raw.replace(/[^0-9a-z가-힣]/g, "");
+    if (t.length >= 2 && !USED_QUERY_STOP.has(t)) out.push(t);
+  }
+  return out;
+}
+function usedRelevant(title, base, q) {
+  const t = String(title || "").toLowerCase();
+  if (!t) return false;
+  // '사파이어 290'의 ‘사파이어’는 색상명으로도 쓰입니다(나이키 … 사파이어 295mm).
+  // 신발·의류 매물은 그것을 찾는 검색어가 아닐 때 시세에서 뻐니다(2026-12-12 QA 버그 8).
+  const SHOE_APPAREL = /나이키|아디다스|살로몬|뉴발란스|컨버스|호카|아식스|조던|운동화|스니커즈|등산화|트래킹화|부츠|슬리퍼|샌들|크록스|\d{2,3}\s*mm|사이즈/i;
+  if (SHOE_APPAREL.test(t) && !SHOE_APPAREL.test(String(q || ""))) return false;
+  const flat = t.replace(/[\s\-_/+,·|()\[\]]+/g, "");
+  let strong = 0;
+  let numeric = 0;
+  for (const tok of base || []) {
+    if (/^\d+$/.test(tok)) {
+      if (tok.length < 4) continue; // 290·570 같은 3자리는 사이즈·번호와 겹쳐 증거로 쓰지 않습니다.
+      numeric++;
+      if (new RegExp("(^|[^0-9])" + tok + "([^0-9]|$)").test(t)) return true;
+      continue;
+    }
+    strong++;
+    if (flat.includes(tok)) return true;
+  }
+  // 판단할 낱말이 없는 검색어(예: '290')만 그대로 통과시킵니다.
+  return strong === 0 && numeric === 0;
+}
+
 function isUsedNoise(title) {
   const t = String(title || "");
   return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽\s*유닛|오른쪽\s*유닛|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택|쿨러|방열판|백플레이트|브라켓|지지대|수직\s*마운트|그래픽\s*카드\s*팬|글카\s*팬|전용\s*액자|액자|쿨링\s*팬/.test(t);
@@ -365,9 +404,12 @@ function composePayload(opts) {
 
   // 같은 플랫폼 안에서는 낮은 가격순, 플랫폼 순서는 당근·중고나라·번개장터.
   const order = { daangn: 0, joongna: 1, bunjang: 2 };
+  // 검색어와 무관한 매물(사이즈만 같은 신발·의류 등)은 시세 계산에서도 뻐니다.
+  const qTokens = usedQueryTokens(opts.q);
   const isSane = (x) =>
     x && x.price >= 3000 && x.price <= 50000000 &&
-    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title);
+    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title) &&
+    usedRelevant(x.title, qTokens, opts.q);
   const sane = items.filter(isSane);
   const saneDg = daangnItems.filter(isSane);
   if (saneDg.length) {
