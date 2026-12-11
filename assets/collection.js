@@ -1935,9 +1935,8 @@
 
     // 하단 통계 — 남는 공간이 너무 크면 사진 바로 밑으로 올려 포스터 여백을 아래에 둡니다.
     var footY = H - (fmt === "story" ? 118 : 96);
-    var statY = Math.min(gy + 120, footY - 200);
+    var statY = Math.min(gy + 110, footY - 210);
     if (statY < gy + 90) statY = gy + 90;
-    if (footY - 200 - (gy + 120) > 240) statY = gy + 120;
 
     setFont(ctx, 600, 17, 1.4);
     ctx.fillStyle = SUB;
@@ -1960,16 +1959,17 @@
       setFont(ctx, 800, 22, 0);
       var badge = "+" + st.up + "%";
       var bw = ctx.measureText(badge).width + 30;
+      // 라벨 줄 오른쪽 끝에 붙여 값·진행 바와 겹치지 않게 합니다.
       ctx.fillStyle = INK;
-      rr(ctx, P + pw + 84, statY + 84, bw, 38, 19); ctx.fill();
+      rr(ctx, W - P - bw, statY - 32, bw, 38, 19); ctx.fill();
       ctx.fillStyle = PAPER;
       ctx.textAlign = "center";
-      ctx.fillText(badge, P + pw + 84 + bw / 2, statY + 110);
+      ctx.fillText(badge, W - P - bw / 2, statY - 6);
       ctx.textAlign = "left";
     }
 
     // 진행 바
-    var barY = statY + 128;
+    var barY = statY + 130;
     ctx.fillStyle = "#e2ded7";
     rr(ctx, P, barY, inner, 10, 5); ctx.fill();
     if (st.pct > 0) {
