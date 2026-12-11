@@ -4848,7 +4848,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
-      <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜 · 장바구니" aria-label="찜 · 장바구니" onclick="goFavTab()"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
+      <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" aria-label="찜한 상품" onclick="goFavTab('fav')"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
       <button id="themeToggle" class="icon-btn" type="button" title="테마 전환"><span data-icon="sun" data-size="17"></span></button>
     </div>
   </header>
@@ -5092,10 +5092,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <!-- 2026-12-11 사용자 지시: 키덜트존을 하단 7칸의 정중앙(4번째)으로 이동 -->
   <button class="nav-btn nav-gal" data-nav="gal" type="button"><span class="nav-ico-wrap"><span class="nav-ico kdgal-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.2" width="16.8" height="15.6" rx="2.4"/><path d="M3.6 12h16.8"/><path d="M7.4 8.1h2.8M13.8 8.1h2.8M7.4 15.9h2.8M13.8 15.9h2.8"/></svg></span><i class="nav-hot kdgal-hot">HOT</i></span><span>키덜트존</span></button>
   <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico nav-ico-line" data-icon="calendar" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="calendarSolid" data-size="22" aria-hidden="true"></span><span>캘린더</span></button>
+  <!-- 2026-12-11 사용자 지시: 장바구니를 하단바 6번째(캘린더·로그인 사이)로 복원 -->
+  <button class="nav-btn nav-cart" data-nav="cart" type="button"><span class="nav-ico-wrap"><span class="nav-ico nav-ico-line" data-icon="cart" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="cartSolid" data-size="22" aria-hidden="true"></span><i class="nav-badge" id="cartNavBadge" hidden>0</i></span><span>장바구니</span></button>
+  <!-- 2026-12-11 사용자 지시: 도감 탭은 잠시 비노출(코드·기능은 그대로 유지) -->
   <button class="nav-btn nav-collex" data-nav="collex" type="button"><span class="nav-ico"><svg class="kdx-navsvg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.2" width="7.2" height="7.2" rx="1.7"/><rect x="13.3" y="4.2" width="7.2" height="7.2" rx="1.7"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.7"/><path d="M16.9 13.6v6.5M13.65 16.85h6.5"/></svg></span><span>도감</span></button>
   <!-- 하단 탭: 찜·장바구니는 상단 헤더의 ♡ 버튼 하나로 통합(2026-12-11) -->
   <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico nav-ico-line" data-icon="user" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="userSolid" data-size="22" aria-hidden="true"></span><span id="navMeLabel">로그인</span></button>
-  <span class="nav-ind" id="navInd" aria-hidden="true"></span>
+  <span class="nav-ind kd-nav-pill" id="navInd" aria-hidden="true"></span>
 </nav>
 
 <div class="modal-bg" id="usedCmpModal">
@@ -10937,17 +10940,18 @@ function renderSubchips() {
 function renderNavBadges() {
   const favN = countLocal("kd_fav_");
   const cartN = countLocal("kd_cart_");
-  // 상단 헤더 ♡ 하나에 찜 + 장바구니를 합쳐 보여 줍니다(2026-12-11 통합).
-  const totalN = favN + cartN;
+  // 2026-12-11 사용자 지시: 찜은 헤더 ♡, 장바구니는 하단 6번째 탭 — 배지를 각자 따로 표시합니다.
   const fb = document.getElementById("headFavBadge");
-  if (fb) { fb.textContent = totalN > 99 ? "99+" : String(totalN); fb.hidden = totalN === 0; }
+  if (fb) { fb.textContent = favN > 99 ? "99+" : String(favN); fb.hidden = favN === 0; }
   const hf = document.getElementById("headFavBtn");
   if (hf) {
-    hf.classList.toggle("on", totalN > 0);
-    hf.setAttribute("aria-label", `찜 ${favN} · 장바구니 ${cartN}`);
-    hf.title = `찜 ${favN} · 장바구니 ${cartN}`;
+    hf.classList.toggle("on", favN > 0);
+    hf.setAttribute("aria-label", `찜한 상품 ${favN}`);
+    hf.title = `찜한 상품 ${favN}`;
   }
-  // 통합 뷰 세그먼트의 개수
+  const cb = document.getElementById("cartNavBadge");
+  if (cb) { cb.textContent = cartN > 99 ? "99+" : String(cartN); cb.hidden = cartN === 0; }
+  // 통합 뷰 세그먼트의 개수(세그먼트는 숨김 처리되지만 값은 계속 맞춰 둡니다)
   const fsn = document.getElementById("fcsFavN");
   if (fsn) fsn.textContent = String(favN);
   const fcn = document.getElementById("fcsCartN");
@@ -14078,54 +14082,221 @@ function setNavActive(nav) {
   try { if (window.kdTabEnter) window.kdTabEnter(nav); } catch (e) {}
 }
 
-/* ── 하단 탭 앱 모션 (당근마켓·네이버웹툰 참고) ─────────────────────────
-   · 고정 크기 활성 필(.nav-ind)을 transform으로만 옮깁니다. 폭·높이·left 전환 없음.
-   · 탭을 누를 때는 레이아웃을 읽지 않습니다. 좌표는 로드·회전 때 한 번만 재서 캐시합니다.
-   · 화면 전환은 보이는 섹션에 opacity·transform만 160ms로 살짝 걸어 끊김을 없앱니다. */
+/* ── 하단 탭 리퀴드 글래스 슬라이딩 알약 (토스증권 · #58908 · #58911) ─────
+   · 공용 유리 알약(.nav-ind) 하나가 transform만으로 활성 탭을 따라 미끄러집니다.
+   · 탭/드래그 중에는 레이아웃을 읽지 않습니다. 좌표·폭은 로드·회전·폰트 로드 때 한 번만 재서 캐시.
+   · 하단바 위를 손가락으로 끌면 알약이 손가락 X를 rAF로 따라오고, 놓으면 가까운 탭으로 붙습니다.
+   · 이동은 transform(+미세 scaleX)뿐 — 리플로·리페인트 없는 컴포지터 전용입니다. */
 (function () {
   var nav = document.getElementById("bottomNav");
   if (!nav) return;
   var ind = nav.querySelector(".nav-ind");
-  var cache = null;
+  if (!ind) return;
+  var allBtns = Array.prototype.slice.call(nav.querySelectorAll(".nav-btn"));
+  var btns = [];         // 화면에 보이는 탭만(도감은 숨김 상태) — measure에서 한 번만 갱신
+  var cache = null;      // { tab: pillX }
+  var lefts = [];        // 각 탭 왼쪽 좌표(바 기준)
+  var widths = [];       // 각 탭 폭
+  var pillW = 44, cellW = 48;
+  var curX = 0, anim = null, rafPend = 0;
+  var reduce = false;
+  try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (eR) {}
+
   function measure() {
-    var w = ind ? (ind.offsetWidth || 44) : 44;
     var nr = nav.getBoundingClientRect();
-    var left0 = nr.left + nav.clientLeft;
+    btns = allBtns.filter(function (b) { return b.getClientRects().length > 0; });
+    var originX = nr.left + nav.clientLeft;
+    var cs = null;
+    try { cs = getComputedStyle(nav); } catch (eC) { cs = null; }
+    var padL = cs ? (parseFloat(cs.paddingLeft) || 0) : 0;
+    var padR = cs ? (parseFloat(cs.paddingRight) || 0) : 0;
+    var innerW = Math.max(0, nr.width - nav.clientLeft * 2 - padL - padR);
+    cellW = innerW / Math.max(btns.length, 1);
+    pillW = Math.max(32, cellW - 6);
+    var pillH = Math.max(30, Math.round(nr.height * 0.74));
+    ind.style.width = pillW.toFixed(1) + "px";
+    ind.style.height = pillH.toFixed(1) + "px";
+    ind.style.top = ((nr.height - pillH) / 2).toFixed(1) + "px";
     var map = {};
-    nav.querySelectorAll(".nav-btn").forEach(function (b) {
-      var r = b.getBoundingClientRect();
-      map[b.dataset.nav] = (r.left - left0) + (r.width - w) / 2;
-    });
+    lefts = []; widths = [];
+    for (var i = 0; i < btns.length; i++) {
+      var r = btns[i].getBoundingClientRect();
+      var l = r.left - originX;
+      lefts.push(l); widths.push(r.width);
+      map[btns[i].dataset.nav] = l + (r.width - pillW) / 2;
+    }
     cache = map;
-  }
-  function move(name) {
-    if (!cache) measure();
-    var x = cache && cache[name];
-    if (x == null || !ind) return;
-    ind.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
     ind.style.opacity = "1";
   }
-  window.kdNavSync = move;
-  // 첫 레이아웃이 잡힌 다음 프레임에 한 번만 재서, 0에서 미끄러져 들어오는 모습 없이 제자리에 놓습니다.
-  requestAnimationFrame(function () {
+
+  function place(x) {
+    curX = x;
+    ind.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+  }
+
+  function move(name, animate) {
+    if (!cache) measure();
+    var x = cache && cache[name];
+    if (x == null) return;
+    // 키덜트존은 스쿼클 배지가 하이라이트 → 알약은 페이드(드래그 중에는 보임)
+    ind.classList.toggle("kd-pill-off", name === "gal");
+    var from = curX;
+    var dist = x - from;
+    if (!animate || reduce || Math.abs(dist) < 0.6 ||
+        typeof ind.animate !== "function" || nav.classList.contains("kd-nav-drag")) {
+      place(x);
+      return;
+    }
+    // 이동 중 살짝 가로로 늘었다 착 감기는 리퀴드 모션(중간 키프레임만 scaleX)
+    var stretch = 1 + Math.min(Math.abs(dist), 240) / 240 * 0.11;
+    var mid = from + dist * 0.55;
+    if (anim) { try { anim.cancel(); } catch (eA) {} anim = null; }
+    place(x);
+    try {
+      anim = ind.animate([
+        { transform: "translate3d(" + from.toFixed(2) + "px,0,0)" },
+        { offset: 0.45, transform: "translate3d(" + mid.toFixed(2) + "px,0,0) scaleX(" + stretch.toFixed(3) + ")" },
+        { transform: "translate3d(" + x.toFixed(2) + "px,0,0)" }
+      ], { duration: 300, easing: "cubic-bezier(0.32,1.18,0.45,1)" });
+      anim.onfinish = function () {
+        anim = null;
+        ind.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+      };
+    } catch (eW) { anim = null; }
+  }
+  window.kdNavSync = function (arg) {
+    var name = typeof arg === "string" ? arg : activeName();
+    if (name) move(name, true);
+  };
+
+  function activeName() {
     var a = nav.querySelector(".nav-btn.active");
-    if (a) move(a.dataset.nav);
-  });
+    return a ? a.dataset.nav : null;
+  }
+
+  // 첫 레이아웃·폰트가 잡힌 다음 한 번만 재서 0에서 미끄러져 들어오지 않게 합니다.
+  function firstPaint() {
+    cache = null;
+    measure();
+    var n = activeName();
+    if (n) {
+      ind.classList.toggle("kd-pill-off", n === "gal");
+      place(cache[n] == null ? 0 : cache[n]);
+    }
+  }
+  requestAnimationFrame(firstPaint);
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { requestAnimationFrame(firstPaint); }); } catch (eF) {}
   var rz = 0;
-  window.addEventListener("load", function () { cache = null; }, { once: true });
+  window.addEventListener("load", function () { requestAnimationFrame(firstPaint); }, { once: true });
   window.addEventListener("resize", function () {
     clearTimeout(rz);
-    rz = setTimeout(function () {
-      cache = null;
-      var a = nav.querySelector(".nav-btn.active");
-      if (a) move(a.dataset.nav);
-    }, 160);
+    rz = setTimeout(firstPaint, 160);
   }, { passive: true });
+  window.addEventListener("orientationchange", function () { setTimeout(firstPaint, 260); }, { passive: true });
+
+  /* ── 터치 드래그(스크러빙): 손가락 X를 rAF로 따라가고, 놓으면 가까운 탭으로 착 */
+  var drag = null, rafDrag = 0, suppressClick = 0, nearIdx = -1;
+  function clearNear() {
+    if (nearIdx >= 0 && btns[nearIdx]) btns[nearIdx].classList.remove("kd-nav-near");
+    nearIdx = -1;
+  }
+  function setNear(i) {
+    if (i === nearIdx) return;
+    clearNear();
+    if (btns[i]) { btns[i].classList.add("kd-nav-near"); nearIdx = i; }
+  }
+  function applyDrag() {
+    rafDrag = 0;
+    if (!drag || !drag.on) return;
+    var nrL = drag.navLeft;
+    var x = drag.fingerX - nrL - pillW / 2;
+    if (x < drag.minX) x = drag.minX;
+    if (x > drag.maxX) x = drag.maxX;
+    place(x);
+    // 손가락 아래(가장 가까운) 탭을 살짝 강조
+    var best = 0, bd = 1e9;
+    for (var i = 0; i < lefts.length; i++) {
+      var c = lefts[i] + widths[i] / 2;
+      var d = Math.abs((drag.lastX - drag.navLeft) - c);
+      if (d < bd) { bd = d; best = i; }
+    }
+    setNear(best);
+  }
+  function onDown(e) {
+    if (!e.isPrimary) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (!cache) measure();
+    drag = {
+      id: e.pointerId, sx: e.clientX, sy: e.clientY,
+      navLeft: nav.getBoundingClientRect().left + nav.clientLeft,
+      lastX: e.clientX, fingerX: e.clientX, on: false,
+      minX: lefts.length ? (lefts[0] + (widths[0] - pillW) / 2) : 0,
+      maxX: lefts.length ? (lefts[lefts.length - 1] + (widths[widths.length - 1] - pillW) / 2) : 0
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
+  }
+  function onMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.on) {
+      if (Math.abs(dx) < 8) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.15) { onUp(e); return; } // 세로 스크롤은 페이지에 양보
+      drag.on = true;
+      if (anim) { try { anim.cancel(); } catch (eA2) {} anim = null; }
+      ind.style.transition = "none";
+      nav.classList.add("kd-nav-drag");
+    }
+    drag.lastX = drag.fingerX = e.clientX;
+    if (!rafDrag) rafDrag = requestAnimationFrame(applyDrag);
+  }
+  function onUp(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var wasDrag = drag.on, lx = drag.lastX, nL = drag.navLeft;
+    var idx = 0, bd = 1e9;
+    for (var i = 0; i < lefts.length; i++) {
+      var c = lefts[i] + widths[i] / 2;
+      var d = Math.abs((lx - nL) - c);
+      if (d < bd) { bd = d; idx = i; }
+    }
+    drag = null;
+    if (rafDrag) { cancelAnimationFrame(rafDrag); rafDrag = 0; }
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onUp);
+    clearNear();
+    if (!wasDrag) { nav.classList.remove("kd-nav-drag"); ind.style.transition = ""; return; }
+    var target = btns[idx];
+    if (!target) { nav.classList.remove("kd-nav-drag"); ind.style.transition = ""; return; }
+    // 드래그 클래스를 빼기 전에 알약 표시 상태를 먼저 맞춰 깜빡임을 막습니다.
+    ind.classList.toggle("kd-pill-off", target.dataset.nav === "gal");
+    nav.classList.remove("kd-nav-drag");
+    ind.style.transition = "";
+    move(target.dataset.nav, true);   // 알약을 가까운 탭으로 스르륵 스냅
+    try { target.click(); } catch (eCl) {}   // 해당 탭으로 실제 전환
+    // 로그인처럼 모달만 열고 탭이 바뀌지 않는 칸이면 알약을 원래 활성 탭으로 되돌립니다.
+    try {
+      var act = activeName();
+      if (act && act !== target.dataset.nav) move(act, false);
+    } catch (eAct) {}
+    suppressClick = Date.now();
+  }
+  nav.addEventListener("pointerdown", onDown, { passive: true });
+  // 드래그 직후 브라우저가 보내는 클릭은 한 번 삼킵니다(탭 오작동 방지).
+  nav.addEventListener("click", function (e) {
+    if (suppressClick && Date.now() - suppressClick < 420) {
+      suppressClick = 0;
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
+  // 하단바에서는 길게 눌러도 텍스트 선택·콜아웃이 뜨지 않게(드래그 손맛)
+  nav.addEventListener("contextmenu", function (e) { if (Date.now() - suppressClick < 420) e.preventDefault(); });
 
   /* 탭 전환: 이동 방향에 맞춰 새 화면이 좌/우에서 살짝 들어옵니다(#58549).
      · transform·opacity만 써서 컴포지터에서 돌고, 200ms 뒤 클래스를 지웁니다.
      · 화면이 바뀌는 순간 레이아웃을 읽지 않도록 클래스 토글만 하고, 재시작은 rAF로 합니다. */
-  var NAV_ORDER = ["home", "used", "map", "gal", "cal", "collex", "me"];
+  var NAV_ORDER = ["home", "used", "map", "gal", "cal", "cart", "me"];
   window.kdNavOrder = NAV_ORDER;
   window.kdNavIndex = function (name) { return NAV_ORDER.indexOf(name); };
   var slideTimer = {};
@@ -14158,7 +14329,7 @@ function setNavActive(nav) {
      · 56px 이상 + 수평이 수직의 1.6배 이상일 때만.
      · 지도·가로스크롤·시트·입력창 위에서는 시작조차 하지 않습니다(기존 스와이프 버그 재발 방지). */
   (function () {
-    var SWIPE_TABS = ["home", "used", "map", "gal", "cal", "collex"]; // 로그인은 페이지가 아니라 모달이라 제외
+    var SWIPE_TABS = ["home", "used", "map", "gal", "cal", "cart"]; // 로그인은 페이지가 아니라 모달이라 제외
     var sx = 0, sy = 0, st = 0, live = false, lock = 0, synthetic = false;
     function activeNav() {
       var a = document.querySelector("#bottomNav .nav-btn.active");
@@ -14357,7 +14528,9 @@ window.goFavTab = function(tab) {
   const dropFav = document.getElementById("searchDrop");
   if (dropFav) dropFav.hidden = true;
   document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-  setNavActive("fav");
+  // 2026-12-11 사용자 지시: 찜은 헤더 ♡(하단 탭 없음), 장바구니는 하단 6번째 탭.
+  // 찜 뷰에서는 하단 활성 탭을 그대로 두고, 장바구니 뷰로 열 때만 '장바구니' 탭을 활성화합니다.
+  if (window.__kdFavCartTab === "cart") setNavActive("cart");
   applyCatUI();
   renderSubchips();
   render();
@@ -22425,22 +22598,56 @@ window.openLegalModal = function(kind) {
   }
 
   /* ==========================================================================
-     2026-12-11 · 하단 탭 앱 모션 (당근마켓 · 네이버웹툰 참고, #58446 · #58455)
-     · 애니메이션은 transform·opacity만 씁니다. width/height/left/top/여백/그림자/블러 전환 없음.
-     · 활성 표시는 고정 크기(44×30) 필 하나가 transform으로만 미끄러집니다(강제 리플로 0).
+     2026-12-11 · 하단 탭 리퀴드 글래스 슬라이딩 알약 (토스증권 · #58908 #58911 #58996)
+     · 활성 표시는 공용 유리 알약(.nav-ind) 하나 — transform만으로 활성 탭을 따라 미끄러집니다.
+     · 알약은 z-index 0(버튼 아이콘·라벨·HOT·키덜트존 스쿼클보다 항상 뒤).
+     · 블러는 바 1개 레이어에만 걸고, 움직이는 알약에는 backdrop-filter를 쓰지 않습니다(60fps).
      ========================================================================== */
-  .bottom-nav { transform: translate3d(0, 0, 0); }
+  .bottom-nav {
+    transform: translate3d(0, 0, 0);
+    touch-action: pan-y;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    background: rgba(244, 246, 250, 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+  :root[data-theme="light"] .bottom-nav { background: rgba(244, 246, 250, 0.82); }
+  :root[data-theme="dark"] .bottom-nav { background: rgba(20, 21, 26, 0.74); }
+  /* 2026-12-11 사용자 지시: 도감 탭은 하단바에서 잠시 비노출(코드·기능은 유지, 노출만 끔) */
+  #bottomNav .nav-btn[data-nav="collex"] { display: none !important; }
+  /* 찜은 헤더 ♡, 장바구니는 하단바 탭으로 분리 → 통합 뷰의 세그먼트 탭은 감춥니다 */
+  #favCartSeg { display: none !important; }
   .bottom-nav .nav-ind {
-    position: absolute; top: 10px; left: 0;
-    width: 44px; height: 30px; border-radius: 11px;
-    background: rgba(25, 31, 40, 0.055);
+    position: absolute; top: 8px; left: 0;
+    width: 44px; height: 32px; border-radius: 15px;
+    background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.86) 100%);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.045), inset 0 1px 0 #ffffff;
     pointer-events: none; z-index: 0; opacity: 0;
     transform: translate3d(0, 0, 0);
-    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease;
+    transform-origin: 50% 50%;
+    transition: transform 0.3s cubic-bezier(0.32, 1.18, 0.45, 1), opacity 0.18s ease;
     will-change: transform;
   }
-  :root[data-theme="dark"] .bottom-nav .nav-ind { background: rgba(255, 255, 255, 0.08); }
+  :root[data-theme="dark"] .bottom-nav .nav-ind {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.10) 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  /* 드래그 중에는 즉각 반응: 이동 트랜지션을 끄고 rAF로만 좌표를 갱신합니다. */
+  .bottom-nav.kd-nav-drag .nav-ind { transition: none !important; }
+  /* 키덜트존이 활성이면 알약 대신 그라데이션 스쿼클이 하이라이트가 됩니다(흰 날개가 비치지 않게). */
+  .bottom-nav .nav-ind.kd-pill-off { opacity: 0 !important; }
+  .bottom-nav.kd-nav-drag .nav-ind.kd-pill-off { opacity: 1 !important; }
   .bottom-nav .nav-btn { position: relative; z-index: 1; }
+  /* 탭별 아이콘 배경 하이라이트는 공용 알약으로 대체(중앙 키덜트존 그라데이션 스쿼클은 그대로). */
+  .bottom-nav .nav-btn.active:not([data-nav="gal"]) > .nav-ico,
+  .bottom-nav .nav-btn.active:not([data-nav="gal"]) > .nav-ico-wrap {
+    background: transparent;
+    box-shadow: none !important;
+  }
+  /* 드래그 중 손가락 아래 탭만 글자색으로 살짝 강조(폭·굵기 변화 없음 → 리플로 0) */
+  .bottom-nav .nav-btn.kd-nav-near { color: var(--kd-ink); }
+  :root[data-theme="dark"] .bottom-nav .nav-btn.kd-nav-near { color: #fff; }
 
   /* 탭을 누를 때: 아이콘만 살짝 줄었다가, 활성 탭이 되면 스프링으로 톡 튀어오릅니다 */
   .bottom-nav .nav-btn > .nav-ico,
