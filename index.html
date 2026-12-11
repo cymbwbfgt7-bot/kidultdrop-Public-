@@ -16113,6 +16113,8 @@ document.getElementById("subchips").addEventListener("click", e => {
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: "전체", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   renderSubchips();
   render();
+  // 2026-12-12 2차 QA: 하위 칩을 고르면 핫딜 TOP5 줄도 그 분류로 다시 그립니다.
+  try { renderTop3(); } catch (eTop) {}
   try { if (window.kdRefreshTopDrop) window.kdRefreshTopDrop(); } catch (eDrop) {}
   triggerCatLive();
 });
@@ -16127,6 +16129,7 @@ document.getElementById("subsubchips").addEventListener("click", e => {
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: String(activeSub || ""), sub3: String(activeSub3 || ""), mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   render();
+  try { renderTop3(); } catch (eTop3) {}
   try { if (window.kdRefreshTopDrop) window.kdRefreshTopDrop(); } catch (eDrop3) {}
   triggerCatLive();
 });
@@ -18041,6 +18044,7 @@ function kdOpenSkuSoon(sku) {
     document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", ch.dataset.cat === c));
     renderSubchips();
     render();
+    try { renderTop3(); } catch (eTop0) {}
     triggerCatLive();
     return;
   }
