@@ -287,7 +287,8 @@
     var u = (res.used && res.used.items) || [];
     var e = (res.ebay && res.ebay.items) || [];
     if (title) {
-      var pool = n.concat(u).map(function (x) { return (x && x.title) || ""; });
+      var pool = n.map(function (x) { return (x && x.title) || ""; });
+      if (pool.length < 4) pool = pool.concat(u.map(function (x) { return (x && x.title) || ""; }));
       var series = seriesTokens(pool);
       var m = makeMatcher(title, series);
       // 맞는 상품이 하나도 없으면 '아무거나'의 최저가를 쓰지 않습니다(그게 가짜 시세가 됩니다).
@@ -1069,9 +1070,9 @@
     searchAll(q, function (out, k) {
       partial = out;
       if ($("dgSrcBar")) $("dgSrcBar").innerHTML = srcBarHtml(out, q);
-      // 첫 결과가 도착하면 바로 보여 주고, 그 뒤에는 위 소스 줄만 갱신합니다(누르는 중에 화면이 흔들리지 않게).
+      // 신품 목록이 도착한 뒤에만 첫 화면을 그립니다(늦게 도착한 소스 때문에 목록 순서가 바뀌지 않게).
       var box = $("dgResults");
-      if (lastQuery === q && box && !box.querySelector(".dg-row")) renderResults(d, q, out, true);
+      if (lastQuery === q && box && !box.querySelector(".dg-row") && out.new) renderResults(d, q, out, true);
     }).then(function (out) {
       if (lastQuery !== q) return;
       if ($("dgSrcBar")) $("dgSrcBar").innerHTML = srcBarHtml(out, q);
