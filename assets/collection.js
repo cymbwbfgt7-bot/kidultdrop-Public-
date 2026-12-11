@@ -581,12 +581,20 @@
 
     if (exBottom) html += exBlock;
 
+    if (EXAMPLES.length && S.exampleHidden) {
+      html += '<button class="dg-restore" type="button" id="dgShowEx">예시 도감 다시 보기</button>';
+    }
     html += '<div class="dg-foot-note">도감은 이 기기에 저장되고, 공개한 도감만 다른 사람에게 보여요.</div>';
     wrap.innerHTML = html;
 
     bindTop(wrap);
     var nb = $("dgNewBtn");
     if (nb) nb.addEventListener("click", openCreateSheet);
+    var sx = $("dgShowEx");
+    if (sx) sx.addEventListener("click", function () {
+      S.exampleHidden = false; saveStore(); renderList();
+      toast("예시 도감을 다시 보여요");
+    });
     wrap.querySelectorAll("[data-new]").forEach(function (b) { b.addEventListener("click", openCreateSheet); });
     wrap.querySelectorAll("[data-open]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1294,7 +1302,7 @@
     if (!RESULT) return;
     var list = $("dgProdList");
     if (!list) return;
-    var chunk = RESULT.products.slice(RESULT.shown, RESULT.shown + 6);
+    var chunk = RESULT.products.slice(RESULT.shown, RESULT.shown + 12);
     if (chunk.length) list.insertAdjacentHTML("beforeend", chunk.map(function (g) { return resultCardHtml(g, RESULT.d); }).join(""));
     RESULT.shown += chunk.length;
     var more = $("dgMore");
