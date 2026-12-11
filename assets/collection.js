@@ -1466,7 +1466,7 @@
         if (mm === "refresh") {
           b.textContent = "확인 중…"; b.disabled = true;
           searchAll(e.q || e.title, null, { ebay: true }).then(function (res) {
-            var mk = marketFor(e.title, res);
+            var mk = marketFor(e.title, res, e.pid);
             mergeMkt(e, mk);
             if (!num(e.price) && e.mkt && e.mkt.low) e.price = e.mkt.low;
             touch(d);
