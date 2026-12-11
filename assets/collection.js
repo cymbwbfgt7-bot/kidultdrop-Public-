@@ -254,12 +254,23 @@
   }
   // 호환품·레플리카·부속품만 파는 글이 시세에 섞이면 보유 시세가 통째로 내려갑니다.
   var NOISE_RE = /호환|레플리카|카피|짝퉁|가품|비정품|MOC\b|미포함|미포장|피규어만|박스만|부품만|설명서|LED\s*킷|조명\s*킷/i;
+  // 대표 브랜드 — 제목에 브랜드가 있는 상품의 시세는 같은 브랜드 매물에서만 모읍니다.
+  // (레고 세트에 'Fit 75409' 호환 블록이 1/5 값으로 섞이면 보유 시세가 통째로 깎입니다.)
+  var BRANDS = ["레고", "반다이", "산리오", "굿스마일", "코토부키야", "타카라토미", "세가", "반프레스토", "젤리켓"];
   function makeMatcher(entryTitle, series) {
     var entryNoisy = NOISE_RE.test(String(entryTitle || ""));
+    var et = String(entryTitle || "").toLowerCase();
+    var brands = BRANDS.filter(function (b) { return et.indexOf(b) >= 0; });
+    if (et.indexOf("lego") >= 0 && brands.indexOf("레고") < 0) brands.push("레고");
     return function (item) {
       var t = String((item && item.title) || "");
       if (!t) return false;
       if (!entryNoisy && NOISE_RE.test(t)) return false;
+      if (brands.length) {
+        var tl = t.toLowerCase();
+        var ok = brands.some(function (b) { return tl.indexOf(b) >= 0 || (b === "레고" && tl.indexOf("lego") >= 0); });
+        if (!ok) return false;
+      }
       var A = tokens(entryTitle).filter(function (x) { return !series[x]; });
       var B = tokens(t).filter(function (x) { return !series[x]; });
       if (!A.length || !B.length) return similar(entryTitle, t);
