@@ -4200,6 +4200,33 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* ── 내 컬렉션 시세 (Beta) — 플랫 미니멀 카드 ───────────────────── */
   .fav-tracker { margin: 0 0 12px; border-radius: 16px; padding: 15px 15px 13px; background: #ffffff; border: 1px solid #e5e7eb; color: #111827; box-shadow: none; }
   :root[data-theme="dark"] .fav-tracker { background: #18181b; border-color: #27272a; color: #f4f4f5; }
+  /* ── 찜 · 장바구니 통합 뷰 세그먼트 (2026-12-11) ───────────────── */
+  .fcs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 14px 0 14px; padding: 3px; border-radius: 12px; background: #f2f4f6; }
+  @media (min-width: 760px) { .fcs { max-width: 420px; } }
+  :root[data-theme="dark"] .fcs { background: #1f1f23; }
+  .fcs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 38px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: #8b95a1; font-family: inherit; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .16s ease, color .16s ease; }
+  .fcs-btn.on { background: #fff; color: #191f28; box-shadow: 0 1px 2px rgba(17, 24, 39, .08), 0 2px 5px rgba(17, 24, 39, .05); }
+  :root[data-theme="dark"] .fcs-btn.on { background: #303036; color: #f7f8fa; }
+  .fcs-btn:active { opacity: .72; }
+  .fcs-n { font-size: 12.5px; font-weight: 800; color: #b0b8c1; }
+  .fcs-btn.on .fcs-n { color: var(--sale); }
+  #cartPane[hidden] { display: none !important; }
+  .fcs[hidden] { display: none !important; }
+  .cart-empty { padding: 40px 12px 34px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+  .cart-empty .ce-ico { width: 46px; height: 46px; margin-bottom: 6px; border-radius: 999px; background: #f2f4f6; color: #b0b8c1; display: flex; align-items: center; justify-content: center; }
+  .cart-empty b { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: #4e5968; }
+  .cart-empty span { font-size: 12px; font-weight: 500; line-height: 1.5; color: #8b95a1; }
+  :root[data-theme="dark"] .cart-empty .ce-ico { background: #1f1f23; color: #6b6b73; }
+  :root[data-theme="dark"] .cart-empty b { color: #d1d5db; }
+  :root[data-theme="dark"] .cart-empty span { color: #8b8b93; }
+  #cartSummary[hidden] { display: none !important; }
+  /* 통합 뷰에서는 세그먼트가 개수와 제목을 함께 보여 주므로 중복 제목·빈 줄을 감춥니다. */
+  .wrap.kd-fc-view #favHead,
+  .wrap.kd-fc-view .list-meta { display: none !important; }
+  .wrap.kd-fc-cart #favTracker,
+  .wrap.kd-fc-cart #favHead,
+  .wrap.kd-fc-cart #affMatchWrap,
+  .wrap.kd-fc-cart #list { display: none !important; }
   .ft-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .ft-title { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: -0.015em; color: #6b7280; }
   :root[data-theme="dark"] .ft-title { color: #a1a1aa; }
@@ -4326,14 +4353,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     text-overflow: ellipsis;
     text-align: center;
   }
-  /* 활성/누름 상태는 색·배경만. scale·translate·링 확장으로 칸을 밀지 않는다. */
+  /* 활성/누름 상태는 색·배경만. 버튼 자체의 scale·translate로 칸을 밀지 않는다.
+     (2026-12-11: 아이콘만 transform으로 움직이는 앱 모션을 아래에서 따로 정의합니다) */
   .bottom-nav .nav-btn.active,
   .bottom-nav .nav-btn:active { transform: none; }
   .bottom-nav .nav-btn:active { opacity: .78; }
   .bottom-nav .nav-btn.active .nav-ico,
   .bottom-nav .nav-btn.active .nav-ico-wrap {
-    animation: none !important;
-    transform: none !important;
     box-shadow: none !important;
   }
   .bottom-nav .nav-hot { pointer-events: none; }
@@ -4768,6 +4794,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kgw-search { scroll-margin-bottom: 140px; }
   #kgwUrl, #kgwQ { scroll-margin-bottom: 140px; }
 </style>
+<link rel="stylesheet" href="assets/collection.css" />
+<script src="assets/collection.js" defer></script>
 </head>
 <body>
 <div class="kdw" id="kdw" hidden>
@@ -4820,7 +4848,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
-      <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" aria-label="찜한 상품" onclick="goFavTab()"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
+      <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜 · 장바구니" aria-label="찜 · 장바구니" onclick="goFavTab()"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
       <button id="themeToggle" class="icon-btn" type="button" title="테마 전환"><span data-icon="sun" data-size="17"></span></button>
     </div>
   </header>
@@ -4914,11 +4942,22 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="budget-btn" id="budgetOpenBtn" type="button" style="padding:6px 9px;font-size:11px;"><span data-icon="wallet" data-size="13"></span><span id="budgetBtnLabel">예산</span><span data-icon="chevron" data-size="12"></span></button>
     </div>
   </div>
+  <!-- 찜 · 장바구니 통합 뷰의 세그먼트 탭 -->
+  <div id="favCartSeg" class="fcs" hidden role="tablist" aria-label="찜 · 장바구니">
+    <button class="fcs-btn on" type="button" role="tab" data-fcs="fav" aria-selected="true">찜한 상품<span class="fcs-n" id="fcsFavN">0</span></button>
+    <button class="fcs-btn" type="button" role="tab" data-fcs="cart" aria-selected="false">장바구니<span class="fcs-n" id="fcsCartN">0</span></button>
+  </div>
   <div id="favTracker" class="fav-tracker" hidden></div>
   <div id="favHead" class="fav-head" hidden>찜한 상품 <strong id="favCount">0</strong>개</div>
   <!-- 검색어가 33종 제휴 matchKeywords와 맞을 때 한 줄로 뜨는 '제휴 최저가' -->
   <div id="affMatchWrap" hidden></div>
   <div class="grid" id="list"></div>
+  <!-- 장바구니 탭(같은 화면 안에서 세그먼트로 전환) -->
+  <div id="cartPane" hidden>
+    <div id="cartBundle"></div>
+    <div id="cartList"></div>
+    <div class="cart-summary" id="cartSummary"></div>
+  </div>
   <!-- 오프라인 성지 지도 — 정식 오픈(하단 '지도' 탭 / ?beta=map&store=… 딥링크 모두 지원) -->
   <section class="kdmap" id="kdMap" aria-label="오프라인 키덜트 매장 지도">
     <div class="kdmap-head">
@@ -4990,6 +5029,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       예고 없이 변경·연기될 수 있습니다.
     </div>
   </section>
+  <!-- 내 도감 · 다른 사람 도감 (assets/collection.js 가 그립니다) -->
+  <section class="kdcollex" id="kdCollex" aria-label="내 도감 · 다른 사람 도감">
+    <div class="kdx-wrap" id="kdCollexBody"></div>
+  </section>
   <div id="liveMoreWrap" style="margin-top:14px;text-align:center;display:none;">
     <div id="liveMoreNote" class="live-more-note" hidden aria-live="polite"></div>
     <div id="liveMoreSentinel" aria-hidden="true" style="width:100%;height:1px;"></div>
@@ -5046,11 +5089,13 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <button class="nav-btn active" data-nav="home" type="button"><span class="nav-ico nav-ico-line" data-icon="home" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="homeSolid" data-size="22" aria-hidden="true"></span><span>최저가</span></button>
   <button class="nav-btn" data-nav="used" type="button"><span class="nav-ico-wrap"><span class="nav-ico nav-ico-line" data-icon="recycle" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="recycleSolid" data-size="22" aria-hidden="true"></span><i class="nav-hot">HOT</i></span><span>중고</span></button>
   <button class="nav-btn nav-map" data-nav="map" type="button"><span class="nav-ico nav-ico-line" data-icon="pin" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="pinSolid" data-size="22" aria-hidden="true"></span><span>지도</span></button>
-  <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico nav-ico-line" data-icon="calendar" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="calendarSolid" data-size="22" aria-hidden="true"></span><span>캘린더</span></button>
+  <!-- 2026-12-11 사용자 지시: 키덜트존을 하단 7칸의 정중앙(4번째)으로 이동 -->
   <button class="nav-btn nav-gal" data-nav="gal" type="button"><span class="nav-ico-wrap"><span class="nav-ico kdgal-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.2" width="16.8" height="15.6" rx="2.4"/><path d="M3.6 12h16.8"/><path d="M7.4 8.1h2.8M13.8 8.1h2.8M7.4 15.9h2.8M13.8 15.9h2.8"/></svg></span><i class="nav-hot kdgal-hot">HOT</i></span><span>키덜트존</span></button>
-  <!-- 하단 탭: 찜은 상단 헤더의 ♡ 버튼으로 이동 -->
-  <button class="nav-btn" data-nav="cart" type="button"><span class="nav-ico nav-ico-line" data-icon="cart" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="cartSolid" data-size="22" aria-hidden="true"></span><span>장바구니</span><i class="nav-badge" id="navCartBadge" hidden>0</i></button>
+  <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico nav-ico-line" data-icon="calendar" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="calendarSolid" data-size="22" aria-hidden="true"></span><span>캘린더</span></button>
+  <button class="nav-btn nav-collex" data-nav="collex" type="button"><span class="nav-ico"><svg class="kdx-navsvg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.2" width="7.2" height="7.2" rx="1.7"/><rect x="13.3" y="4.2" width="7.2" height="7.2" rx="1.7"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.7"/><path d="M16.9 13.6v6.5M13.65 16.85h6.5"/></svg></span><span>도감</span></button>
+  <!-- 하단 탭: 찜·장바구니는 상단 헤더의 ♡ 버튼 하나로 통합(2026-12-11) -->
   <button class="nav-btn" data-nav="me" type="button"><span class="nav-ico nav-ico-line" data-icon="user" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="userSolid" data-size="22" aria-hidden="true"></span><span id="navMeLabel">로그인</span></button>
+  <span class="nav-ind" id="navInd" aria-hidden="true"></span>
 </nav>
 
 <div class="modal-bg" id="usedCmpModal">
@@ -5139,18 +5184,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
 </div>
 
-
-<div class="modal-bg" id="cartModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3>장바구니</h3>
-      <button class="modal-close" id="cartCloseBtn" type="button">닫기</button>
-    </div>
-    <div id="cartBundle"></div>
-    <div id="cartList"></div>
-    <div class="cart-summary" id="cartSummary"></div>
-  </div>
-</div>
 
 <div class="modal-bg" id="detailModal">
   <div class="modal">
@@ -10902,13 +10935,24 @@ function renderSubchips() {
 function renderNavBadges() {
   const favN = countLocal("kd_fav_");
   const cartN = countLocal("kd_cart_");
-  // 찜은 상단 헤더(♡)와 하단 탭바 예전 버튼 모두 갱신합니다.
-  const fb = document.getElementById("headFavBadge") || document.getElementById("navFavBadge");
-  const cb = document.getElementById("navCartBadge");
-  if (fb) { fb.textContent = favN > 99 ? "99+" : String(favN); fb.hidden = favN === 0; }
+  // 상단 헤더 ♡ 하나에 찜 + 장바구니를 합쳐 보여 줍니다(2026-12-11 통합).
+  const totalN = favN + cartN;
+  const fb = document.getElementById("headFavBadge");
+  if (fb) { fb.textContent = totalN > 99 ? "99+" : String(totalN); fb.hidden = totalN === 0; }
   const hf = document.getElementById("headFavBtn");
-  if (hf) hf.classList.toggle("on", favN > 0);
-  if (cb) { cb.textContent = cartN > 99 ? "99+" : String(cartN); cb.hidden = cartN === 0; }
+  if (hf) {
+    hf.classList.toggle("on", totalN > 0);
+    hf.setAttribute("aria-label", `찜 ${favN} · 장바구니 ${cartN}`);
+    hf.title = `찜 ${favN} · 장바구니 ${cartN}`;
+  }
+  // 통합 뷰 세그먼트의 개수
+  const fsn = document.getElementById("fcsFavN");
+  if (fsn) fsn.textContent = String(favN);
+  const fcn = document.getElementById("fcsCartN");
+  if (fcn) fcn.textContent = String(cartN);
+}
+function kdInFavView() {
+  return !usedMode && activeCat === "fav" && !window.__kdMapMode && !window.__kdCalMode;
 }
 
 // ── 장바구니 묶음배송 최저가 ─────────────────────────────────────
@@ -11132,12 +11176,13 @@ function renderCartUI() {
           <button class="cart-del" type="button" onclick="toggleCart('${jsq(it.id)}')">삭제</button>
         </div>
       </div>
-    `).join("") || `<div class="mall-skel">장바구니가 비어 있습니다.<br/>상품을 누르고 <b>+ 장바구니</b>를 눌러 주세요.</div>`;
+    `).join("") || `<div class="cart-empty"><span class="ce-ico">${icon("cart", 22)}</span><b>장바구니가 비어 있어요</b><span>상품을 누르고 <b>+ 장바구니</b>를 눌러 담아 보세요</span></div>`;
   }
 
   const sumEl = document.getElementById("cartSummary");
   if (sumEl) {
-    sumEl.innerHTML = `<span>합계 (${count}개)</span><span>${fmt(total)}</span>`;
+    sumEl.innerHTML = count ? `<span>합계 (${count}개)</span><span>${fmt(total)}</span>` : "";
+    sumEl.hidden = count === 0;
   }
   const saveEl = document.getElementById("cartSaveNote");
   if (saveEl) saveEl.textContent = count ? `정가 대비 ${fmt(save)} 절약` : "";
@@ -13721,6 +13766,7 @@ function render() {
   renderNavBadges();
   renderAlertBadge();
   try { renderFavTracker(); } catch (eFT2) {}
+  try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP) {}
   const favCountEl = document.getElementById("favCount");
   if (favCountEl) favCountEl.textContent = countLocal("kd_fav_");
   // 가격순 목록은 나중에 도착한 상품·바뀜 가격 때문에 순서가 어깋날 수 있어
@@ -13830,8 +13876,8 @@ window.toggleCart = function(id) {
   }
   render();
   syncDetailActionBtns(id);
-  // 장바구니 모달을 열어 둔 채 담기·삭제해도 목록이 바로 바뀌게(2026-12-10).
-  try { if (document.getElementById("cartModal").classList.contains("open")) renderCartUI(); } catch (eCart) {}
+  // 장바구니 목록을 보고 있는 중에 담기·삭제해도 바로 바뀌게(2026-12-11 통합 뷰).
+  try { const cp = document.getElementById("cartPane"); if (cp && !cp.hidden) renderCartUI(); } catch (eCart) {}
 };
 
 function makeTargetBox(it) {
@@ -14011,9 +14057,70 @@ window.toggleChart = function(id) {
 
 function setNavActive(nav) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
+  // 하단 탭 활성 필을 새 탭 위치로 미끄러뜨립니다(캐시된 좌표 → 탭 시 레이아웃 읽기 없음).
+  try { if (window.kdNavSync) window.kdNavSync(nav); } catch (e) {}
   // 탭 체류시간: 이전 탭에 머문 초를 남기고 새 탭 시계를 켭니다.
   try { if (window.kdTabEnter) window.kdTabEnter(nav); } catch (e) {}
 }
+
+/* ── 하단 탭 앱 모션 (당근마켓·네이버웹툰 참고) ─────────────────────────
+   · 고정 크기 활성 필(.nav-ind)을 transform으로만 옮깁니다. 폭·높이·left 전환 없음.
+   · 탭을 누를 때는 레이아웃을 읽지 않습니다. 좌표는 로드·회전 때 한 번만 재서 캐시합니다.
+   · 화면 전환은 보이는 섹션에 opacity·transform만 160ms로 살짝 걸어 끊김을 없앱니다. */
+(function () {
+  var nav = document.getElementById("bottomNav");
+  if (!nav) return;
+  var ind = nav.querySelector(".nav-ind");
+  var cache = null;
+  function measure() {
+    var w = ind ? (ind.offsetWidth || 44) : 44;
+    var nr = nav.getBoundingClientRect();
+    var left0 = nr.left + nav.clientLeft;
+    var map = {};
+    nav.querySelectorAll(".nav-btn").forEach(function (b) {
+      var r = b.getBoundingClientRect();
+      map[b.dataset.nav] = (r.left - left0) + (r.width - w) / 2;
+    });
+    cache = map;
+  }
+  function move(name) {
+    if (!cache) measure();
+    var x = cache && cache[name];
+    if (x == null || !ind) return;
+    ind.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+    ind.style.opacity = "1";
+  }
+  window.kdNavSync = move;
+  // 첫 레이아웃이 잡힌 다음 프레임에 한 번만 재서, 0에서 미끄러져 들어오는 모습 없이 제자리에 놓습니다.
+  requestAnimationFrame(function () {
+    var a = nav.querySelector(".nav-btn.active");
+    if (a) move(a.dataset.nav);
+  });
+  var rz = 0;
+  window.addEventListener("load", function () { cache = null; }, { once: true });
+  window.addEventListener("resize", function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () {
+      cache = null;
+      var a = nav.querySelector(".nav-btn.active");
+      if (a) move(a.dataset.nav);
+    }, 160);
+  }, { passive: true });
+
+  // 탭 전환 시 보이는 섹션만 160ms 페이드-인(강제 리플로 없이 더블 rAF로 클래스만 토글).
+  window.kdTabIn = function () {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        var el = document.querySelector(".kdmap.open, .kdcal.open, #kdGal.open");
+        if (!el) el = document.querySelector(".dg-app.open, #collex.open");
+        if (!el) el = document.getElementById("list");
+        if (!el) return;
+        el.classList.remove("kd-tabin");
+        requestAnimationFrame(function () { el.classList.add("kd-tabin"); });
+      });
+    });
+  };
+})();
 
 // ── 여성 키덜트 모드 전환 ───────────────────────────────
 // 상단 [남성 | 여성] 토글로 전환합니다. 정식 오픈 이후 모든 방문자에게 노출됩니다.
@@ -14095,12 +14202,16 @@ window.kdSetFemaleMode = function (on, opts) {
 };
 window.kdFemaleMode = function () { return FEMALE_MODE; };
 
-window.goFavTab = function() {
+window.goFavTab = function(tab) {
+  // 탭을 지정하면 그 세그먼트로, 지정이 없으면 "찜한 상품"으로 엽니다.
+  // 이미 통합 뷰 안에 있을 때 헤더 ♡를 누르면 보던 탭을 그대로 두고 위로만 올립니다.
+  if (tab === "fav" || tab === "cart") window.__kdFavCartTab = tab;
+  else if (!kdInFavView()) window.__kdFavCartTab = "fav";
   if (window.kdCloseMap) window.kdCloseMap();
   if (window.kdCalClose) window.kdCalClose();
   usedMode = false;
   usedToken++;
-  try { history.replaceState(null, "", "#fav"); } catch (e) {}
+  try { history.replaceState(null, "", window.__kdFavCartTab === "cart" ? "#cart" : "#fav"); } catch (e) {}
   activeCat = "fav";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -14117,6 +14228,42 @@ window.goFavTab = function() {
   applyCatUI();
   renderSubchips();
   render();
+  try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFP) {}
+  window.scrollTo({ top: 0, behavior: "auto" });
+};
+
+// ── 찜 · 장바구니 통합 뷰 (2026-12-11) ──────────────────────────
+//  · 상단 헤더 ♡ 하나로 열리고, 같은 화면 안의 세그먼트 탭으로 찜한 상품 / 장바구니를 전환합니다.
+//  · 찜 탭의 시세 트래커·목록과 장바구니 탭의 목록·묶음배송 최저가는 기존 그대로 동작합니다.
+window.__kdFavCartTab = window.__kdFavCartTab === "cart" ? "cart" : "fav";
+window.kdFavCartTab = function () { return window.__kdFavCartTab; };
+window.kdApplyFavCartPane = function () {
+  const seg = document.getElementById("favCartSeg");
+  const pane = document.getElementById("cartPane");
+  const wrap = document.querySelector(".wrap");
+  const inView = kdInFavView();
+  const tab = window.__kdFavCartTab === "cart" ? "cart" : "fav";
+  if (seg) {
+    seg.hidden = !inView;
+    seg.querySelectorAll(".fcs-btn").forEach(function (b) {
+      const on = b.getAttribute("data-fcs") === tab;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+  if (wrap) wrap.classList.toggle("kd-fc-cart", inView && tab === "cart");
+  if (wrap) wrap.classList.toggle("kd-fc-view", inView);
+  if (pane) {
+    const show = inView && tab === "cart";
+    if (pane.hidden === show) pane.hidden = !show;
+    if (show) { try { renderCartUI(); } catch (eRC) {} }
+  }
+};
+window.kdFavCartSet = function (tab) {
+  window.__kdFavCartTab = tab === "cart" ? "cart" : "fav";
+  if (!kdInFavView()) { window.goFavTab(window.__kdFavCartTab); return; }
+  try { history.replaceState(null, "", window.__kdFavCartTab === "cart" ? "#cart" : "#fav"); } catch (e) {}
+  window.kdApplyFavCartPane();
   window.scrollTo({ top: 0, behavior: "auto" });
 };
 
@@ -14216,8 +14363,8 @@ window.renderMeBody = function() {
       <button type="button" id="meAuthBtn" class="me-auth-btn${user ? "" : " primary"}">${user ? "계정" : "로그인"}</button>
     </div>
     <div class="me-stats">
-      <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');goFavTab()"><b>${favN}</b><span>찜</span></button>
-      <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openCartModal()"><b>${cartN}</b><span>장바구니</span></button>
+      <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');goFavTab('fav')"><b>${favN}</b><span>찜</span></button>
+      <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');goFavTab('cart')"><b>${cartN}</b><span>장바구니</span></button>
       <button class="me-stat" type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()"><b>${alertN}</b><span>목표가</span></button>
     </div>
     <button type="button" class="me-partner" onclick="document.getElementById('meModal').classList.remove('open');openAdModal()">
@@ -14255,9 +14402,8 @@ window.renderMeBody = function() {
 };
 
 window.openCartModal = function() {
-  renderCartUI();
-  const m = document.getElementById("cartModal");
-  if (m) m.classList.add("open");
+  // 장바구니는 이제 별도 모달이 아니라 통합 뷰의 '장바구니' 세그먼트로 엽니다(2026-12-11).
+  window.goFavTab("cart");
 };
 
 window.openAlertModal = function() {
@@ -14804,6 +14950,7 @@ window.kdCalOpen = function () {
   var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "none";
   var favHead = document.getElementById("favHead"); if (favHead) favHead.hidden = true;
   var ft = document.getElementById("favTracker"); if (ft) ft.hidden = true;
+  try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP2) {}
   var usedBar = document.getElementById("usedBar"); if (usedBar) usedBar.hidden = true;
   var sub1 = document.getElementById("subchips"); if (sub1) sub1.style.display = "none";
   var sub2 = document.getElementById("subsubchips"); if (sub2) sub2.style.display = "none";
@@ -15057,6 +15204,8 @@ document.getElementById("bottomNav").addEventListener("click", e => {
   const btn = e.target.closest(".nav-btn");
   if (!btn) return;
   const nav = btn.dataset.nav;
+  // 탭 전환 직후 보이는 섹션만 부드럽게 떠오르게(동기 작업은 그대로, 모션만 추가)
+  try { if (window.kdTabIn) window.kdTabIn(); } catch (e0) {}
   if (nav === "home") return goHomeTab();
   if (nav === "used") return goUsedTab();
   if (nav === "map") {
@@ -15069,6 +15218,7 @@ document.getElementById("bottomNav").addEventListener("click", e => {
     if (window.kdCalOpen) return window.kdCalOpen();
     return;
   }
+  if (nav === "collex") { if (window.kdCollexOpen) return window.kdCollexOpen(); return; }
   if (nav === "fav") return goFavTab();
   if (nav === "cart") return openCartModal();
   if (nav === "me") return openMeModal();
@@ -15184,6 +15334,8 @@ function applyCatUI() {
   if (cmpBar && !isUsed) cmpBar.hidden = true;
   const cmpDock = document.getElementById("cmpDock");
   if (cmpDock && (isUsed || isFav)) cmpDock.hidden = true;
+  // 지도·캘린더·중고 탭으로 나가면 찜·장바구니 세그먼트를 같이 걷어 둡니다(2026-12-11).
+  try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP0) {}
 }
 
 const budgetModal = document.getElementById("budgetModal");
@@ -15237,9 +15389,16 @@ themeBtn.addEventListener("click", () => {
   applyTheme(next);
 });
 
-const cartModal = document.getElementById("cartModal");
-document.getElementById("cartCloseBtn").addEventListener("click", () => cartModal.classList.remove("open"));
-cartModal.addEventListener("click", e => { if (e.target === cartModal) cartModal.classList.remove("open"); });
+// 찜 · 장바구니 통합 뷰의 세그먼트 탭 전환
+(function wireFavCartSeg() {
+  const seg = document.getElementById("favCartSeg");
+  if (!seg) return;
+  seg.addEventListener("click", function (e) {
+    const b = e.target && e.target.closest ? e.target.closest(".fcs-btn") : null;
+    if (!b) return;
+    window.kdFavCartSet(b.getAttribute("data-fcs"));
+  });
+})();
 
 const detailModal = document.getElementById("detailModal");
 document.getElementById("detailCloseBtn").addEventListener("click", () => detailModal.classList.remove("open"));
@@ -16914,7 +17073,8 @@ hydrateIcons();
 renderTop3();
 render();
 if (location.hash === "#used") { setTimeout(() => goUsedTab(), 0); }
-else if (location.hash === "#fav") { setTimeout(() => goFavTab(), 0); }
+else if (location.hash === "#fav") { setTimeout(() => goFavTab("fav"), 0); }
+else if (location.hash === "#cart") { setTimeout(() => goFavTab("cart"), 0); }
 renderAlertUI();
 // 최저가 SEO 페이지에서 넘어올 때(?q=...&sort=low&sku=123) — 결과가 도착하는 대로 그 상품 상세를 엽니다.
 // 목록은 낮은가격순으로 이미 정렬돼 있어, 상세를 닫으면 같은 최저가가 맨 위에 남습니다.
@@ -19511,6 +19671,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var more = $("liveMoreWrap"); if (more) more.style.display = "none";
     var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "none";
     var favHead = $("favHead"); if (favHead) favHead.hidden = true;
+    try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP3) {}
     // 중고 탭에서 지도로 넘어왔을 때 중고 필터(플랫폼 알약)와 하위 카테고리 줄이 남지 않게 숨깁니다.
     var usedBar = $("usedBar"); if (usedBar) usedBar.hidden = true;
     var sub1 = $("subchips"); if (sub1) sub1.style.display = "none";
@@ -22128,6 +22289,60 @@ window.openLegalModal = function(kind) {
     border-radius: 4px; background: var(--accent-soft); color: var(--accent);
     font-size: 10px; font-weight: 800; letter-spacing: -.02em; font-style: normal;
     line-height: 1; vertical-align: 1px; white-space: nowrap;
+  }
+
+  /* ==========================================================================
+     2026-12-11 · 하단 탭 앱 모션 (당근마켓 · 네이버웹툰 참고, #58446 · #58455)
+     · 애니메이션은 transform·opacity만 씁니다. width/height/left/top/여백/그림자/블러 전환 없음.
+     · 활성 표시는 고정 크기(44×30) 필 하나가 transform으로만 미끄러집니다(강제 리플로 0).
+     ========================================================================== */
+  .bottom-nav { transform: translate3d(0, 0, 0); }
+  .bottom-nav .nav-ind {
+    position: absolute; top: 10px; left: 0;
+    width: 44px; height: 30px; border-radius: 11px;
+    background: rgba(25, 31, 40, 0.055);
+    pointer-events: none; z-index: 0; opacity: 0;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.18s ease;
+    will-change: transform;
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-ind { background: rgba(255, 255, 255, 0.08); }
+  .bottom-nav .nav-btn { position: relative; z-index: 1; }
+
+  /* 탭을 누를 때: 아이콘만 살짝 줄었다가, 활성 탭이 되면 스프링으로 톡 튀어오릅니다 */
+  .bottom-nav .nav-btn > .nav-ico,
+  .bottom-nav .nav-btn > .nav-ico-wrap {
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .bottom-nav .nav-btn:active > .nav-ico,
+  .bottom-nav .nav-btn:active > .nav-ico-wrap {
+    transform: scale(0.88); transition-duration: 0.1s;
+  }
+  @keyframes kdNavPop {
+    0% { transform: scale(0.82); opacity: 0.5; }
+    55% { transform: scale(1.09); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .bottom-nav .nav-btn.active > .nav-ico,
+  .bottom-nav .nav-btn.active > .nav-ico-wrap {
+    animation: kdNavPop 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* 탭 전환 시 보이는 섹션만 160ms 톡 떠오르며 나타남(#list 외 탭 포함) */
+  @keyframes kdTabIn {
+    from { opacity: 0.72; transform: translate3d(0, 4px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  .kd-tabin { animation: kdTabIn 0.16s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bottom-nav .nav-ind,
+    .bottom-nav .nav-btn > .nav-ico,
+    .bottom-nav .nav-btn > .nav-ico-wrap { transition: none !important; }
+    .bottom-nav .nav-btn.active > .nav-ico,
+    .bottom-nav .nav-btn.active > .nav-ico-wrap { animation: none !important; }
+    .kd-tabin { animation: none !important; }
   }
 </style>
 
@@ -24872,7 +25087,7 @@ window.openLegalModal = function(kind) {
 
   /* ────────────────────────── 모바일 뒤로가기로 모달 닫기 ────────────────────────── */
   (function wireBack() {
-    var IDS = ["detailModal", "cmpModal", "cartModal", "meModal", "kdCalSheet", "kdShareSheet", "usedDetailModal", "usedCmpModal"];
+    var IDS = ["detailModal", "cmpModal", "meModal", "kdCalSheet", "kdShareSheet", "usedDetailModal", "usedCmpModal"];
     var open = {};
     var pushed = false;
     function anyOpen() {

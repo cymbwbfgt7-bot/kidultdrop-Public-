@@ -830,6 +830,9 @@ async function fetchEbay(keyword, timeoutMs) {
         currency: String((it.price && it.price.currency) || "USD").toUpperCase(),
         shipRaw: Number(it.shippingOptions && it.shippingOptions[0] && it.shippingOptions[0].shippingCost && it.shippingOptions[0].shippingCost.value) || 0,
         shipFree: /free/i.test(String((it.shippingOptions && it.shippingOptions[0] && it.shippingOptions[0].shippingCostType) || "")),
+        // 도감 「+ 상품 추가」 검색이 사진·상태를 함께 보여 줄 수 있게 같이 넘깁니다(이 핸들러는 무시).
+        thumb: (it.image && it.image.imageUrl) || "",
+        condition: String(it.condition || ""),
         url: ebayUrl(it.itemWebUrl || "")
       }));
       return { ok: items.length > 0, reason: items.length ? "" : "empty", items };
@@ -1137,3 +1140,5 @@ export default async function handler(req, res) {
 
 /* 테스트용 내부 노출(서버리스 라우팅에는 영향 없음) */
 export { parseQuery, verifyTitle, finalize, parseAmazonHtml, parseEbayHtml, keywordFor, blockReason, normalizeAliItem };
+// 도감 검색(api/ebay.js)이 같은 이베이 조회·환율·검증 로직을 다시 쓰도록 열어 둡니다.
+export { refreshEnv, fetchEbay, getFx, toKrw };
