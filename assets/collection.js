@@ -783,11 +783,19 @@
     if (!e.mkt || !e.mkt.at) return Infinity;
     return Date.now() - e.mkt.at;
   }
+  // 갱신된 시세를 칸에 반영합니다. 같은 상품의 신품 가격을 찾았을 때만 값을 바꾸고,
+  // 신품 매칭이 실패하면(중고만 남았을 때) 담을 때 기록한 값을 그대로 둡니다.
+  function mergeMkt(e, mkt) {
+    if (!mkt) return;
+    var prev = e.mkt && e.mkt.low ? e.mkt.low : 0;
+    var low = mkt.newLow || prev || mkt.low || 0;
+    e.mkt = Object.assign({}, e.mkt || {}, mkt, { low: low });
+  }
   function refreshEntries(d, isExample) {
     if (isExample) {
       // 예시 도감: 화면에 보이는 가격만 채우고 저장하지 않습니다.
       var ex = d.entries.slice(0, 6);
-      runRefresh(ex, function (e, mkt) { if (mkt) e.mkt = mkt; }, function () {
+      runRefresh(ex, function (e, mkt) { mergeMkt(e, mkt); }, function () {
         if (view === "detail" && curId === null) { paintRowPrices(d, true); updateSummary(d); }
       });
       return;
@@ -795,9 +803,8 @@
     var need = d.entries.filter(function (e) { return staleOf(e) > 3 * 3600 * 1000; }).slice(0, 6);
     if (!need.length) { paintTimeNote(d); return; }
     runRefresh(need, function (e, mkt) {
-      if (!mkt) return;
-      e.mkt = Object.assign({}, e.mkt || {}, mkt);
-      if (!num(e.price) && mkt.low) e.price = mkt.low;
+      mergeMkt(e, mkt);
+      if (!num(e.price) && e.mkt && e.mkt.low) e.price = e.mkt.low;
     }, function () {
       touch(d);
       if (view === "detail" && curId === d.id) { paintRowPrices(d, false); updateSummary(d); }
@@ -894,9 +901,8 @@
     if (btn) btn.classList.add("spin");
     var list = d.entries.slice(0, 16);
     runRefresh(list, function (e, mkt) {
-      if (!mkt) return;
-      e.mkt = Object.assign({}, e.mkt || {}, mkt);
-      if (!num(e.price) && mkt.low) e.price = mkt.low;
+      mergeMkt(e, mkt);
+      if (!num(e.price) && e.mkt && e.mkt.low) e.price = e.mkt.low;
     }, function () {
       touch(d);
       if (btn) btn.classList.remove("spin");
@@ -1445,8 +1451,8 @@
           b.textContent = "확인 중…"; b.disabled = true;
           searchAll(e.q || e.title, null, { ebay: true }).then(function (res) {
             var mk = marketFor(e.title, res);
-            e.mkt = Object.assign({}, e.mkt || {}, mk);
-            if (!num(e.price) && mk.low) e.price = mk.low;
+            mergeMkt(e, mk);
+            if (!num(e.price) && e.mkt && e.mkt.low) e.price = e.mkt.low;
             touch(d);
             closeSheet();
             if (curId === d.id) { renderDetail(d.id); }
