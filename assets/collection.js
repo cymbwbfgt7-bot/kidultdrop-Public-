@@ -1012,13 +1012,17 @@
     el.addEventListener("click", function (e) { if (e.target === el) closeSheet(); });
     return el;
   }
+  // 시트를 여닫을 때마다 번호를 올려, 늦게 도착한 응답이 닫은 시트를 다시 열지 않게 합니다.
+  var sheetToken = 0;
   function closeSheet() {
+    sheetToken++;
     var el = $("dgSheet");
     if (el) el.classList.remove("open");
     try { document.body.style.overflow = ""; } catch (e) {}
   }
   function openSheet(html) {
     var el = sheetEl();
+    sheetToken++;
     $("dgSheetBody").innerHTML = html;
     el.classList.add("open");
     try { document.body.style.overflow = "hidden"; } catch (e) {}
@@ -1831,7 +1835,10 @@
     if (d.published) { renderPublishedSheet(d); return; }
     openSheet('<div class="dg-sh-head"><h3>키덜트존에 공개</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
       '<div class="dg-sh-body"><div class="dg-loading">공개 저장소를 확인하는 중…</div></div>');
+    var my = sheetToken;
     checkStorage().then(function (ok) {
+      // 기다리는 사이 사용자가 시트를 닫았으면 다시 열지 않습니다.
+      if (my !== sheetToken) return;
       if (!ok) { renderStorageNotice(d); return; }
       openPublishForm(d, false);
     });
