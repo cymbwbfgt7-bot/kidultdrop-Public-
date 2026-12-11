@@ -14357,6 +14357,8 @@ function render() {
         if (activeCat === "book" && !isBookItem(x)) continue;
         const catOk = activeCat === "figure" && FEMALE_MODE ? (x.cat === "figure" || x.cat === "doll") : kdInCat(x, activeCat);
         if (!catOk) continue;
+        // 2026-12-12 4차 QA: '미소녀' 탭을 채울 때 제목에 '미소녀'가 들어간 세일러문이 다시 들어오지 않게.
+        if (activeCat === "figure" && activeSub === "미소녀" && /세일러문|sailor\s*moon|美少女戦士/i.test(String(x.title || ""))) continue;
         // 하위 탭이 있으면 그 탭에 맞는 상품만 채웁니다(엉뚱한 상품으로 채우지 않음).
         if (activeSub && activeSub !== "전체") {
           const rel = matchesSub(x, activeCat, activeSub, activeSub3) ||
