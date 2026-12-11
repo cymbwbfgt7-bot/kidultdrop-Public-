@@ -253,7 +253,7 @@
     return out;
   }
   // 호환품·레플리카·부속품만 파는 글이 시세에 섞이면 보유 시세가 통째로 내려갑니다.
-  var NOISE_RE = /호환|레플리카|카피|짝퉁|가품|비정품|MOC\b|미포함|미포장|피규어만|박스만|부품만|설명서|LED\s*킷|조명\s*킷/i;
+  var NOISE_RE = /호환|레플리카|카피|짝퉁|가품|비정품|MOC\b|미포함|미포장|피규어만|박스만|부품만|설명서|LED\s*킷|조명\s*킷|벽돌|\bFit\b|을위한|재고\s*있음/i;
   // 대표 브랜드 — 제목에 브랜드가 있는 상품의 시세는 같은 브랜드 매물에서만 모읍니다.
   // (레고 세트에 'Fit 75409' 호환 블록이 1/5 값으로 섞이면 보유 시세가 통째로 깎입니다.)
   var BRANDS = ["레고", "반다이", "산리오", "굿스마일", "코토부키야", "타카라토미", "세가", "반프레스토", "젤리켓"];
@@ -1264,7 +1264,7 @@
       '<span class="dg-row-th">' + imgTag(r.thumb, "dg-row-img", "") + '</span>' +
       '<span class="dg-row-body"><span class="dg-row-title">' + esc(r.title) + '</span>' +
       '<span class="dg-row-tags"><i>' + esc(r.tag || "") + '</i>' +
-      (NOISE_RE.test(String(r.title || "")) ? '<i class="warn">호환·부속</i>' : '') +
+      (NOISE_RE.test(String(r.title || "")) ? '<i class="warn">해외·호환</i>' : '') +
       (r.med && r.med !== r.low ? '<i class="med">시세 ' + money(r.med) + '</i>' : '') + '</span>' +
       '<span class="dg-row-sub">' + esc(r.sub || "") + '</span></span>' +
       '<span class="dg-row-right"><b>' + money(r.low) + '</b>' +
