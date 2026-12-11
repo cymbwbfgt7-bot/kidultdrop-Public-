@@ -9394,6 +9394,7 @@ function usedModelKeys(title) {
 const USED_GUNPLA_GRADE_RE = /(?:^|[^A-Z0-9])(PG|MGEX|MG|RG|HG|EG|SD)(?![A-Z0-9])/;
 const USED_SD_CARD_RE = /SD\s*(?:카드|메모리|HC|XC)|마이크로\s*SD|MICRO\s*SD/i;
 const USED_GRADE_MEMO = new Map();
+let __usedGlobalRef = { arr: null, ref: 0 };
 function usedGunplaGrade(title) {
   // 2026-12-12 탭 전환 렉: 같은 제목으로 묶음 계산 중 수없이 불리는 함수라 결과를 기억합니다(4x 스로틀 42ms → 거의 0).
   const memoKey = String(title || "");
@@ -9637,12 +9638,18 @@ function usedDealFor(entry, arr) {
     if (peers.length >= 2) { ref = usedMedian(peers); basis = "같은 모델"; }
   }
   if (!ref) {
-    const prices = arr.map(v => Number(v.price) || 0).filter(Boolean);
-    if (prices.length >= 12) {
-      const med = usedMedian(prices);
-      const mad = usedMedian(prices.map(p => Math.abs(p - med)));
-      if (med > 0 && mad / med <= 0.32) { ref = med; basis = "현재 목록"; }
+    // 2026-12-12 탭 전환 렉: 같은 arr로 다시 계산하지 않게 전역 기준값을 한 번만 구합니다.
+    if (__usedGlobalRef.arr !== arr) {
+      const prices = arr.map(v => Number(v.price) || 0).filter(Boolean);
+      let gRef = 0;
+      if (prices.length >= 12) {
+        const med = usedMedian(prices);
+        const mad = usedMedian(prices.map(p => Math.abs(p - med)));
+        if (med > 0 && mad / med <= 0.32) gRef = med;
+      }
+      __usedGlobalRef = { arr: arr, ref: gRef };
     }
+    if (__usedGlobalRef.ref) { ref = __usedGlobalRef.ref; basis = "현재 목록"; }
   }
   if (!ref || !x.price) return null;
   const pct = Math.min(95, Math.round((1 - x.price / ref) * 100));
@@ -9981,7 +9988,9 @@ function renderUsed() {
     if (usedSortMode === "low") entries.sort((a, b) => a.rep.price - b.rep.price);
     else if (usedSortMode === "high") entries.sort((a, b) => b.rep.price - a.rep.price);
     else entries = diversifyEntries(entries);
-    for (const e of entries) e.deal = usedDealFor(e, arr);
+    // 2026-12-12 탭 전환 렉: 300건 전체에 대하 '평균보다 -n%' 계산은 화면에 보이는
+    // 카드만 하도록 아래(visible)로 미뤘습니다. 예전에는 중고 탭을 열 때마다 전체를 훑어
+    // 4x 스로틀 기준 0.8초를 메인 스레드에서 보냈습니다.
     let uidSeq = 0;
     for (const e of entries) e.uid = "u" + (uidSeq++);
     try { window.__usedBuildCache = { key: usedBuildKey, entries: entries, arr: arr, built: built }; } catch (eUC) {}
@@ -10001,6 +10010,9 @@ function renderUsed() {
     }
   }
   const visible = entries.slice(0, displayLimit);
+  for (const e of visible) {
+    if (e.deal === undefined) { try { e.deal = usedDealFor(e, arr); } catch (eDl) { e.deal = null; } }
+  }
   USED_RENDERED = visible;
   USED_BY_UID = {};
   for (const e of visible) USED_BY_UID[e.uid] = e;
