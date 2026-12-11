@@ -25538,6 +25538,8 @@ window.openLegalModal = function(kind) {
       if (typeof toAffiliateUrl === "function") {
         var conv = toAffiliateUrl("", raw);
         if (!conv) return "";
+        // 애드픽 대상 몰은 '/go?u=…' 상대 주소로 바뀝니다 — 저장·새 창 열기에 쓰이므로 절대 주소로 만듭니다.
+        if (conv.charAt(0) === "/") conv = (location.origin || "https://kidultdrop.com") + conv;
         return conv;
       }
     } catch (e) {}
