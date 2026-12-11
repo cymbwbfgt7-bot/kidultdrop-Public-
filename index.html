@@ -3248,7 +3248,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .bottom-nav .nav-btn { font-size: 10px }
   .bottom-nav .nav-btn.active {  }
   :root[data-theme="dark"] .bottom-nav .nav-btn.active {  }
-  .wrap { padding-bottom: calc(126px + env(safe-area-inset-bottom)); }
+  /* 2026-12-12 QA(항목 13·16): 맨 아래 푸터 버튼이 하단 내비에 가리지 않게 여유를 둡니다. */
+  .wrap { padding-bottom: calc(142px + env(safe-area-inset-bottom)); }
   .used-cmp-bar { bottom: calc(88px + env(safe-area-inset-bottom)); }
   .bottom-nav .nav-hot { top: -5px; right: -13px; font-size: 6px; padding: 1px 3px; box-shadow: none; }
   .chips-more { box-shadow: none; border: none; width: 22px; height: 22px; font-size: 15px; }
@@ -4519,7 +4520,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
     /* 캡슐이 바닥에서 떠 있는 만큼 본문·플로팅 요소의 하단 여백을 맞춥니다. */
-    .wrap { padding-bottom: calc(118px + env(safe-area-inset-bottom)); }
+    .wrap { padding-bottom: calc(136px + env(safe-area-inset-bottom)); }
     .used-cmp-bar { bottom: calc(96px + env(safe-area-inset-bottom)); }
   }
   .bottom-nav .nav-btn {
@@ -7822,9 +7823,19 @@ function isUsedNoise(title) {
 }
 
 // 구함글(구매합니다·삽니다·구합니다 등)은 판매 매물이 아니므로 중고 목록에서 제외합니다.
-const WANTED_POST_RE = /구매\s*(합니다|해요|원해요|원함|희망|구함|글)|삽니다|삽니당|삼니다|구합니다|구해요|구함|매입/;
+// 2026-12-12 QA(항목 10): '(구매) rtx5080…'·'[구매]…'·'구매함'·'구매:'·'구매 원합니다'처럼
+// 괄호·접두 표기로만 구매 의사를 밝힌 글도 판매 매물이 아니므로 함께 뺍니다.
+// ('12월구매'·'구매 후 미개봉'처럼 상태를 설명하는 '구매'는 막지 않습니다.)
+const WANTED_POST_RE = /구매\s*(?:합니다|해요|원해요|원함|희망|구함|글|함)|삽니다|삽니당|삼니다|구합니다|구해요|구함|매입|[([{]\s*(?:구매|매입|삽니다|삼니다)\s*[)\]}]|구매\s*[:：]|구매\s*(?:원|희망)/;
 function isWantedPost(title) {
   return WANTED_POST_RE.test(String(title || ""));
+}
+
+// 사기 신고글·피해 호소글은 중고 시세·원문 매칭 대상이 아닙니다(2026-12-12 QA 항목 9·10).
+// ("사기꾼입니다"·"사기입니다"·"피해자"·"먹튀"·"신고합니다" 등 — '피해 없음' 같은 상태 설명은 통과)
+const SCAM_POST_RE = /사기\s*꾼|사기(?:입니다|네요|당했|당함|피해|글|신고|주의|조심)|피해\s*(?:자|사례|입|당|봤|주의)|먹튀|신고합니다|거래\s*주의|판매자\s*주의/;
+function isScamPost(title) {
+  return SCAM_POST_RE.test(String(title || ""));
 }
 
 // 카테고리별 추가 노이즈(에어팟은 "본체"가 충전 케이스 단품을 뜻하는 경우가 많음)
@@ -9387,8 +9398,14 @@ function usedTokens(title) {
 }
 
 function usedGpuInfo(title) {
-  const src = String(title || "").toUpperCase();
+  let src = String(title || "").toUpperCase();
   if (!/RTX|GTX|RX|라데온|지포스|RADEON|GEFORCE|그래픽/.test(src)) return null;
+  // 2026-12-12 QA(항목 10): '롤 PC i5-6600, 8GB, RX460'을 RX 6600과 같은 상품으로 묶었습니다.
+  // CPU 모델번호(i5-6600·라이젠 5 5600 등)는 그래픽 칩이 아니므로 먼저 지우고 찾습니다.
+  src = src
+    .replace(/\bI[3579]\s?-?\s?\d{4,5}[A-Z]{0,2}\b/g, " ")
+    .replace(/\b(?:RYZEN|라이젠)\s?[3579]?\s?-?\s?\d{4}[A-Z]{0,2}\b/g, " ")
+    .replace(/\b(?:CPU|APU)\s?-?\s?\d{4,5}[A-Z]{0,2}\b/g, " ");
   const m = src.match(/(RTX|GTX|RX|HD|R9|R7)?\s?-?\s?(\d{3,4})\s?((?:TI|SUPER|XT|XTX|S)(?:\s?(?:TI|SUPER))?)?/);
   if (!m) return null;
   const fam = (m[1] || "").replace(/\s+/g, "");
@@ -9399,10 +9416,29 @@ function usedGpuInfo(title) {
   const vram = v ? Number(v[1]) : 0;
   return {
     chip,
+    fam,
     vram,
     key: chip + (vram ? "-" + vram + "G" : ""),
     label: `${fam} ${m[2]}${suf ? " " + suf : ""}`.replace(/\s+/g, " ").trim()
   };
+}
+
+// 그래픽카드 제조사·라인 이름 — 서로 다른 카드(ROG 아스트랄 ↔ AORUS)를 같은 시세로 묶지 않습니다.
+function usedGpuBrands(title) {
+  const t = String(title || "").toUpperCase();
+  const out = new Set();
+  const map = [
+    [/ROG|아수스|ASUS|TUF|STRIX|스트릭스|ASTRAL|아스트랄/, "asus"],
+    [/MSI|엠에스아이|SUPRIM|슈프림|뱅가드|VANGUARD|GAMING\s?TRIO|게이밍\s?트리오/, "msi"],
+    [/기가바이트|GIGABYTE|AORUS|어로스/, "gigabyte"],
+    [/EVGA/, "evga"], [/ZOTAC|조텍/, "zotac"], [/PALIT|팰릿/, "palit"],
+    [/이엠텍|EMTEK/, "emtek"], [/갤럭시|GALAX/, "galax"], [/사파이어|SAPPHIRE/, "sapphire"],
+    [/파워컬러|POWERCOLOR/, "powercolor"], [/컬러풀|COLORFUL/, "colorful"], [/XFX/, "xfx"],
+    [/게인워드|GAINWARD/, "gainward"], [/PNY/, "pny"], [/MANLI|맨리/, "manli"],
+    [/파운더스|FOUNDERS|FE\b/, "founders"]
+  ];
+  for (const [re, key] of map) if (re.test(t)) out.add(key);
+  return out;
 }
 
 // 제목에서 모델 번호(레고 번호·제품 코드)를 뽑아냅니다. 띄어쓰기·하이픈이 달라도 같은 번호로 봅니다.
@@ -9744,6 +9780,9 @@ function usedPartialOnly(title) {
   return USED_PARTIAL_ONLY_RE.test(String(title || ""));
 }
 
+// 게임기 본쁴가 아닌 전용 액세서리 — 본쁴와 섞으면 '닌텐도 스위치' 가격이 조이콘 가격으로 보입니다.
+const USED_CONSOLE_ACC_RE = /조이콘|joy-?con|프로콘|pro\s*controller|충전\s*독|도크|독\s*(?:만|단품)|게임\s*카트리지|게임팩|타이틀\s*칩|카트리지\s*만|링\s*피트|그립|스트랩/i;
+
 // 같은 상품인가? 그래픽카드는 칩셋(+VRAM), 레고·제품은 모델번호, 그 밖엔 핵심 이름으로 판단합니다.
 function usedSameProduct(x, rep) {
   if (!x || !rep || !x.price || x.id === rep.id) return false;
@@ -9753,14 +9792,21 @@ function usedSameProduct(x, rep) {
   // 2026-12-09 사용자 지시: 품목(베개·쿠션·키링·가방·옷·카드·피규어 등)이 다르면 같은 상품이 아닙니다.
   // (낮잠베개 vs 인형, 키링 vs 가방처럼 엉뚱한 매물로 연결되던 문제)
   if (!usedSameForm(x, rep)) return false;
+  // 2026-12-12 QA(항목 10): 게임기 본쁴 ↔ 조이콘·프로콘·독 같은 전용 액세서리는 같은 상품이 아닙니다.
+  if (USED_CONSOLE_ACC_RE.test(String(x.title || "")) !== USED_CONSOLE_ACC_RE.test(String(rep.title || ""))) return false;
   const a = usedInfoOf(rep);
   const b = usedInfoOf(x);
   const ratio = Math.max(x.price, rep.price) / Math.max(1, Math.min(x.price, rep.price));
   if (a.gpu || b.gpu) {
     if (!a.gpu || !b.gpu) return false;
     if (a.gpu.chip !== b.gpu.chip) return false;
+    // 2026-12-12 QA(항목 10): RX와 GTX처럼 계열이 다르면 숫자가 같아도 다른 카드입니다.
+    if (a.gpu.fam && b.gpu.fam && a.gpu.fam !== b.gpu.fam) return false;
     // 한쪽에만 VRAM 표기가 있으면 같은 칩셋으로 보고, 둘 다 있으면 용량이 같아야 합니다.
     if (a.gpu.vram && b.gpu.vram && a.gpu.vram !== b.gpu.vram) return false;
+    // 2026-12-12 QA(항목 10): ROG 아스트랄과 AORUS처럼 제조사·라인이 갈리면 같은 시세로 묶지 않습니다.
+    const ba = usedGpuBrands(rep.title), bb = usedGpuBrands(x.title);
+    if (ba.size && bb.size && ![...ba].some(k => bb.has(k))) return false;
     return ratio <= 3.2;
   }
   const numHit = [...a.nums].some(n => b.nums.has(n));
@@ -9771,6 +9817,10 @@ function usedSameProduct(x, rep) {
     if (usedClass(rep) !== usedClass(x)) return false;
     const ta = usedTokensOf(rep), tb = usedTokensOf(x);
     if (![...ta].some(t => tb.has(t))) return false;
+    // 2026-12-12 QA(항목 10): 같은 세트번호(75156) 안에서도 '파오'와 '보리 록'은 다른 피규어입니다.
+    // 브랜드·품목 같은 일반 단어만 겹치고, 양쪽 다 구분되는 이름을 갖고 있는데 서로 다르면 다른 상품입니다.
+    const da = usedDistinctTokens(rep), db = usedDistinctTokens(x);
+    if (da.size && db.size && ![...da].some(t => db.has(t))) return false;
     return ratio <= 3.2;
   }
   const codeHit = [...a.codes].some(c => b.codes.has(c));
@@ -9786,6 +9836,22 @@ function usedSameProduct(x, rep) {
   return ratio <= 2.2;
 }
 
+// 브랜드·품목을 빼고 '그 상품만을 가리키는' 낱말(캐릭터명·모델명 등)을 골라냅니다.
+const USED_BRAND_TOKENS = new Set(
+  ("레고 lego 스타워즈 마블 dc 반다이 bandai 건담 건프라 프라모델 피규어 닌텐도 포켓몬 유희왕 원피스 드래곤볼 " +
+   "울트라맨 가면라이더 해리포터 디즈니 지브리 산리오 짱구 미니피규어 미피 세트 정품 판매합니다 팝니다 중고 급처 일괄")
+    .split(" ")
+);
+function usedDistinctTokens(x) {
+  const out = new Set();
+  for (const t of usedTokensOf(x)) {
+    if (USED_GENERIC_TOKENS.has(t) || USED_BRAND_TOKENS.has(t)) continue;
+    if (/^\d+$/.test(t)) continue;
+    out.add(t);
+  }
+  return out;
+}
+
 function usedEntryQuery(entry) {
   if (!entry._q) entry._q = usedSearchQuery(entry.rep);
   return entry._q;
@@ -9794,7 +9860,9 @@ function usedEntryQuery(entry) {
 function usedPoolFor(entry) {
   const hit = USED_EXTRA.get(usedEntryQuery(entry));
   const extra = hit && hit.items;
-  return extra && extra.length ? USED_ITEMS.concat(extra) : USED_ITEMS;
+  const pool = extra && extra.length ? USED_ITEMS.concat(extra) : USED_ITEMS;
+  // 2026-12-12 QA(항목 10): 보강 조회 결과에 섞인 구매글·사기 신고글은 '다른 매물' 비교에서도 빼냅니다.
+  return pool.filter(x => x && x.title && !isWantedPost(x.title) && !isScamPost(x.title) && !isUsedNoise(x.title));
 }
 
 // 플랫폼별로 같은 상품 매물을 낮은 가격순으로 모읍니다. (본인 플랫폼 매물은 항상 포함)
@@ -10158,7 +10226,7 @@ async function usedFetchExtra(q, force) {
       const t = String(x.title || "");
       const p = Number(x.price) || 0;
       if (!t || !p || !x.platform) return false;
-      if (isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && FANDOM_BLOCK_RE.test(t))) return false;
+      if (isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || isScamPost(t) || (!FEMALE_MODE && FANDOM_BLOCK_RE.test(t))) return false;
       if (FEMALE_MODE && femNoiseTitle(t, activeCat === "pc" ? "pc" : "used")) return false;
       if (extraNoise && extraNoise.test(t)) return false;
       if (!USED_QUERY && activeCat === "figure" && !figureSubOwnsTitleWords() && FIGURE_NOISE_RE.test(t)) return false;
@@ -10679,7 +10747,7 @@ async function loadUsedQueries(queries, label, freeQuery) {
   // 새 검색어로 다시 찾을 때는 직전 검색의 상품을 남기지 않습니다(3초간 엉뚱한 옛 상품이 보이던 문제).
   // 카테고리 전환은 같은 분류의 상품을 남겨 두어 화면이 튀지 않게 합니다.
   const prevItems = freeQuery ? [] : USED_ITEMS.filter(x =>
-    !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) && !isWantedPost(x.title) &&
+    !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) && !isWantedPost(x.title) && !isScamPost(x.title) &&
     (FEMALE_MODE || !FANDOM_BLOCK_RE.test(x.title)) && usedTitleMatch(x.title)
   );
   USED_ITEMS = prevItems;
@@ -10840,7 +10908,7 @@ function buildUsedResults(results, queries, freeQuery) {
     const p = Number(x.price) || 0;
     // 사용자가 직접 검색어를 넣었을 때는 남/여 모드 필터로 0건이 되지 않게 합니다.
     // (여성 모드에서 '레고 스타워즈'를 검색했는데 남성 키워드라 전부 빠지던 문제)
-    if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || (!FEMALE_MODE && !freeQuery && FANDOM_BLOCK_RE.test(t))) return false;
+    if (!t || isBaitPrice(p) || isKnockoffTitle(t) || isUsedNoise(t) || isWantedPost(t) || isScamPost(t) || (!FEMALE_MODE && !freeQuery && FANDOM_BLOCK_RE.test(t))) return false;
     if (!freeQuery && FEMALE_MODE && femNoiseTitle(t, activeCat === "pc" ? "pc" : "used")) return false;
     if (!freeQuery && FEMALE_MODE && FEM_MALE_RE.test(t) && !FEM_KEY_RE.test(t)) return false;
     if (!freeQuery && extraNoise && extraNoise.test(t)) return false;
@@ -10896,6 +10964,7 @@ async function ensureUsedPlatform(p) {
       const rows = (data && Array.isArray(data.items)) ? data.items : [];
       for (const x of rows) {
         if (!x || x.platform !== "daangn" || !x.title || !(Number(x.price) > 0)) continue;
+        if (isBaitPrice(x.price) || isKnockoffTitle(x.title) || isUsedNoise(x.title) || isWantedPost(x.title) || isScamPost(x.title)) continue;
         const k = x.platform + "|" + (x.id || x.url || x.title);
         if (have.has(k)) continue;
         have.add(k);
@@ -10907,7 +10976,7 @@ async function ensureUsedPlatform(p) {
   USED_SUPPLEMENTING = false;
   if (my !== usedToken || !usedMode) return;
   if (added) {
-    USED_ITEMS = USED_ITEMS.filter(x => !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) && !isWantedPost(x.title));
+    USED_ITEMS = USED_ITEMS.filter(x => !isBaitPrice(x.price) && !isKnockoffTitle(x.title) && !isUsedNoise(x.title) && !isWantedPost(x.title) && !isScamPost(x.title));
     renderUsed();
   }
 }
@@ -14745,6 +14814,23 @@ window.goFavTab = function(tab) {
   window.scrollTo({ top: 0, behavior: "auto" });
 };
 
+// 2026-12-12 QA(항목 26): 찜(#fav) 화면에서 상단 검색창으로 검색하면
+// 찜 화면에 머물지 않고 '최저가' 탭의 검색 결과로 넘어갑니다.
+window.kdExitFavViewForSearch = function () {
+  if (!kdInFavView()) return;
+  activeCat = "hot";
+  activeSub = "전체";
+  activeSub3 = "전체";
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (eHE) {}
+  try { applyCatUI(); renderSubchips(); } catch (eAC) {}
+  try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFP2) {}
+  try { setNavActive("home"); } catch (eNA) {}
+};
+function kdExitFavViewForSearchNow() {
+  try { if (window.kdExitFavViewForSearch) window.kdExitFavViewForSearch(); } catch (e) {}
+}
+
 // ── 찜 · 장바구니 통합 뷰 (2026-12-11) ──────────────────────────
 //  · 상단 헤더 ♡ 하나로 열리고, 같은 화면 안의 세그먼트 탭으로 찜한 상품 / 장바구니를 전환합니다.
 //  · 찜 탭의 시세 트래커·목록과 장바구니 탭의 목록·묶음배송 최저가는 기존 그대로 동작합니다.
@@ -17231,7 +17317,7 @@ function kdExitOverlaysForSearch() {
 async function runLiveSearch(q, page = 1, hint = null) {
   if (usedMode) return;
   // 카테고리 칩·목록용 호출(hint)이 아닌 '검색창 검색'일 때만 다른 화면을 닫습니다.
-  if (page === 1 && !hint) { try { kdExitOverlaysForSearch(); } catch (eEx) {} }
+  if (page === 1 && !hint) { try { kdExitOverlaysForSearch(); kdExitFavViewForSearchNow(); } catch (eEx) {} }
   if (page === 1 && window.kdTrack) {
     try { kdTrack("search", { q: String(q || "").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: hint ? "category" : "query" });
     } catch (e) {}
@@ -17772,6 +17858,9 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   // 카테고리 값이 없는 매장도 이름·설명에 단서가 있으면 쿠지·전자기기로 찾아 줍니다.
   var KUJI_RE = /쿠지|복권|이치방쿠지/;
   var TECH_RE = /전자|키보드|타건|컴퓨터|게이밍기어|일렉트로|용산|테크노마트/;
+  // 매장 '이름'에 전자상가 신호가 있을 때만 전자기기로 분류합니다(소개글의 '일렉트로마트 옆' 같은 문구 제외).
+  var TECH_NAME_RE = /전자랜드|전자상가|전자\s*백화점|용산\s*전자|테크노마트|키보드|컴퓨터|하이마트|일렉트로마트|전자파워센터/;
+  var CASINO_SUPPLY_RE = /카지노|홀덤|포커\s*테이블|포커\s*용품|마작|화투|바둑|체스/;
   var DATA_URL = "data/stores.json";
   var LIST_PAGE = 28;     // 목록은 한 번에 28곳만 그리고, 스크롤하면 이어서 붙입니다(1,014곳 DOM 절감)
   var CLUSTER_PX = 58;    // 줌 15 미만에서는 화면 격자 58px 단위로 묶어 숫자 배지
@@ -18627,8 +18716,15 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (!box) return;
     var html = [], lastReg = "";
     if (STORES.length) {
-      for (var i = 0; i < ROUTE_PLACES.length; i++) {
-        var pl = ROUTE_PLACES[i], n = routeCount(ROUTE.theme, pl.id);
+      // 2026-12-12 QA(항목 25): 지도에서 고른 지역(예: 부산)의 코스를 먼저 보여 줍니다.
+      var ROUTE_REG_GROUP = { "서울": "서울", "경기": "경기·인천", "인천": "경기·인천", "부산": "부산·경남", "울산": "부산·경남", "경남": "부산·경남",
+        "대구": "대구·경북", "경북": "대구·경북", "대전": "대전·충청", "세종": "대전·충청", "충북": "대전·충청", "충남": "대전·충청",
+        "광주": "광주·전라", "전북": "광주·전라", "전남": "광주·전라", "강원": "강원·제주", "제주": "강원·제주" };
+      var wantReg = ROUTE_REG_GROUP[state.region] || "";
+      var places = ROUTE_PLACES.slice();
+      if (wantReg) places.sort(function (a, b) { return (b.reg === wantReg ? 1 : 0) - (a.reg === wantReg ? 1 : 0); });
+      for (var i = 0; i < places.length; i++) {
+        var pl = places[i], n = routeCount(ROUTE.theme, pl.id);
         if (n < 3) continue;
         // 코스가 늘어났으니 서울·경기·지방을 작은 라벨로 나눠 끝까지 찾기 쉽게
         if (pl.reg && pl.reg !== lastReg) {
@@ -18655,7 +18751,13 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var note = $("kdRouteNote");
     if (note) {
       if (ROUTE.on) note.textContent = ROUTE.custom ? "담은 매장을 가까운 순서로 이어 드려요" : "번호 순서대로 걸어 보세요";
-      else { var th0 = routeThemeFind(ROUTE.theme); note.textContent = (th0 ? th0.desc : "") || "테마를 골라 하루 동선을 짜 보세요"; }
+      else {
+        var th0 = routeThemeFind(ROUTE.theme);
+        var wantReg2 = (typeof wantReg === "string") ? wantReg : "";
+        note.textContent = (wantReg2 && state.region !== "전체")
+          ? wantReg2 + " 코스를 먼저 보여 드려요 · 다른 지역 코스도 옆으로 넘겨 고를 수 있어요"
+          : ((th0 ? th0.desc : "") || "테마를 골라 하루 동선을 짜 보세요");
+      }
     }
   }
   function renderRoutePanel() {
@@ -19176,7 +19278,11 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (cs.indexOf(cat) >= 0) return true;
     // cats 배열이 없는 매장도 이름·설명에 단서가 있으면 쿠지·전자기기로 찾아 줍니다(기존 동작 유지).
     if (cat === "kuji") return s.cat === "kuji" || KUJI_RE.test(storeText(s));
-    if (cat === "tech") return s.cat === "tech" || TECH_RE.test(storeText(s));
+    // 2026-12-12 QA(항목 25): 건담베이스 고양점처럼 소개글에 '일렉트로마트 옆'이라고 적힌 피규어
+    // 매장이 전자기기로 분류되던 문제 — 전자기기는 분류값이 있거나 이름 자체가 전자상가일 때만.
+    if (cat === "tech") return s.cat === "tech" || TECH_NAME_RE.test(String(s.name || ""));
+    // 2026-12-12 QA(항목 25): 카지노·홀덤·포커 용품점은 트레이딩 카드 매장이 아닙니다.
+    if (cat === "card") return s.cat === "card" && !CASINO_SUPPLY_RE.test(String(s.name || "") + " " + String(s.desc || ""));
     return false;
   }
   // 상세 카드·목록 카드의 장르 줄: 여러 장르면 "피규어·건프라 · 쿠지"처럼 모두 적습니다.
@@ -22579,12 +22685,15 @@ window.openLegalModal = function(kind) {
     border-bottom: 1px solid var(--line, #eef0f3);
   }
   .kdgal-htitle { font-size: 18px; font-weight: 800; letter-spacing: -.035em; display: inline-flex; align-items: center; }
-  /* 브랜드 점 — 제목 끝에 작게. AI 티 나는 배지 대신 타이포그래피만으로 마감(2026-12-10) */
-  .kdgal-hdot {
-    flex: 0 0 auto; width: 5px; height: 5px; margin: 2px 0 0 4px;
-    border-radius: 999px; background: var(--accent, #ff3f57);
+  /* 브랜드 마침표 — 홈 헤더 'KIDULT DROP.'처럼 글자 바로 옆에 붙는 점.
+     2026-12-12 사용자 지시: '키덜트존.'으로 찍고, 남성 모드는 파랑 · 여성 모드는 핑크. */
+  .kdgal-htitle .kdgal-hdot {
+    color: #2f6bff; margin: 0 0 0 -0.3em; padding: 0; background: none;
+    font-size: inherit; font-weight: 900; letter-spacing: 0; line-height: 1;
   }
-  .kdgal-hdot[hidden] { display: none; }
+  :root[data-mode="female"] .kdgal-htitle .kdgal-hdot { color: #d94b80; }
+  :root[data-theme="dark"] .kdgal-htitle .kdgal-hdot { color: #5b8bff; }
+  :root[data-mode="female"][data-theme="dark"] .kdgal-htitle .kdgal-hdot { color: #ff6f9c; }
   .kdgal-head .sp { flex: 1 1 auto; }
   /* 제목 오른쪽 미니 필터 — 한 줄 안에서 헤더 높이를 늘이지 않습니다. */
   .kdgal-htools { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; }
@@ -22649,6 +22758,11 @@ window.openLegalModal = function(kind) {
   .kdgal-chips button.on { border-color: transparent; background: var(--text, #1d1d1f); color: var(--kd-bg, #fff); }
 
   .kdgal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; padding-bottom: 8px; }
+  /* 2026-12-12 QA(항목 24): 데스크톱에서 2열 사진이 950px씩 커지던 문제 — 본문 폭을 묶어 한 장이 350px 안팎이 되게 합니다. */
+  @media (min-width: 860px) {
+    .kdgal-body, .kdgal-lead, .kdgal-chips { max-width: 760px; margin-left: auto; margin-right: auto; }
+    .kdgal-grid { gap: 20px 14px; }
+  }
   /* 하단 탭이 떠 있어 마지막 줄이 가려지지 않도록 본문 끝에 여백을 둡니다. */
   .kdgal-body { padding-bottom: 96px; }
   /* 상세(B안, 2026-12-09): 하단 탭을 숨기고 상세 전용 '최저가 보기' 바를 띄웁니다.
@@ -23180,7 +23294,7 @@ window.openLegalModal = function(kind) {
       left: 12px; right: 12px;
       bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px));
     }
-    .wrap{ padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)); }
+    .wrap{ padding-bottom: calc(146px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)); }
     .used-cmp-bar{ bottom: calc(102px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)); }
   }
   @media (max-width: 390px){
@@ -23276,8 +23390,7 @@ window.openLegalModal = function(kind) {
     <button id="kdGalBack" class="kdgal-back" type="button" aria-label="뒤로" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
-    <div class="kdgal-htitle" id="kdGalHeadTitle">키덜트존</div>
-    <span class="kdgal-hdot" aria-hidden="true"></span>
+    <div class="kdgal-htitle" id="kdGalHeadTitle">키덜트존<span class="kdgal-hdot" aria-hidden="true">.</span></div>
     <span class="sp"></span>
     <div class="kdgal-htools" id="kdGalHeadTools" hidden>
       <button type="button" class="h-chip" data-gmy="1" id="kdGalMine">내 글</button>
@@ -24235,7 +24348,17 @@ window.openLegalModal = function(kind) {
 
   function setHeader(title, back, write) {
     var t = $("kdGalHeadTitle");
-    if (t) t.textContent = title;
+    if (t) {
+      t.textContent = title;
+      // 브랜드 마침표는 '키덜트존' 워드마크에만 붙입니다(자랑하기·상세 설명 제목에는 없음).
+      if (title === "키덜트존") {
+        var d = document.createElement("span");
+        d.className = "kdgal-hdot";
+        d.setAttribute("aria-hidden", "true");
+        d.textContent = ".";
+        t.appendChild(d);
+      }
+    }
     var b = $("kdGalBack");
     if (b) b.hidden = !back;
     var w = $("kdGalWriteBtn");
@@ -24243,9 +24366,6 @@ window.openLegalModal = function(kind) {
     // '내 글 · ♡ 좋아요' 미니 필터는 피드(제목 줄)에서만 보입니다.
     var tools = $("kdGalHeadTools");
     if (tools) tools.hidden = !!back;
-    // 브랜드 점은 '키덜트존' 워드마크에만 붙입니다(자랑하기·상세 설명 제목에는 없음).
-    var dot = document.querySelector(".kdgal-hdot");
-    if (dot) dot.hidden = title !== "키덜트존";
   }
 
   /* ────────────────────────── 상세 ────────────────────────── */

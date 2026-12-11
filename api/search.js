@@ -239,6 +239,16 @@ function relevanceScore(title, q) {
   return score;
 }
 
+// 2026-12-12 QA(항목 26): '3900'처럼 숫자만 넣은 검색은 모델번호 부분 일치로
+// 연료필터(31922D3900)·스팀해빙기(JT-3900)·AV 리시버(AVC-X3900H) 같은 생활/자동차 부품까지 끌어옵니다.
+// 숫자만 검색할 때는 제목에 키덜트 신호(취미 상품명·브랜드)가 있는 상품만 남깁니다.
+const KIDULT_SIGNAL_RE =
+  /레고|lego|브릭|블록|블럭|미니피규어|미피|피규어|넨도로이드|피그마|핫토이|메탈\s*빌드|아트토이|프라모델|건프라|건담|반다이|타카라토미|굿스마일|반프레스토|마블|스타워즈|디시|해리포터|원피스|포켓몬|유희왕|드래곤볼|나루토|블리치|귀멸|주술회전|진격|체인소맨|가챠|가샤|캡슐토이|쿠지|이치방|제일복권|키링|인형|봉제|아크릴\s*스탠드|다이캐스트|모형|트레이딩\s*카드|\bTCG\b|부스터|카드\s*게임|닌텐도|스위치|플레이스테이션|\bPS5\b|엑스박스|게임기|그래픽카드|지포스|라데온|\bRTX\b|\bGTX\b|키보드|마우스|모니터|데스크|노트북|태블릿|아이패드/i;
+function isNumericQuery(q) {
+  return /^\s*\d[\d,]*\s*(?:번)?\s*$/.test(String(q || ""));
+}
+
+
 // 전문몰 결과를 기존 fromFigureFarm()과 같은 카드 형태로 정규화합니다.
 function mallItem(o) {
   const price = o.price;
@@ -930,6 +940,8 @@ export default async function handler(req, res) {
   const cat = oneOf(String(req.query?.cat || ""), ["lego", "pc", "tablet", "tv", "game", "figure", "card", "decor", "gacha", "doll", "book"], "");
   if (!q) return res.status(400).json({ ok: false, error: "missing_query", items: [] });
 
+  // 숫자만 검색(예: 3900)이면 취미와 무관한 생활·자동차 부품을 응답에서 뺍니다.
+  const numericOnly = isNumericQuery(q);
   const explicitFigureWord = /피규어|넨도로이드|프라모델|건프라|핫토이|피그마|아트토이/.test(q);
   // 레고 탭에서는 명시적인 피규어 단어가 있을 때만 피규어 전문몰을 호출해 불필요한 요청을 줄입니다.
   // 카드(TCG) 탭은 원피스·포켓몬 카드게임을 취급하는 피규어몰까지 함께 조회해야 상품이 모입니다.
@@ -1038,6 +1050,8 @@ export default async function handler(req, res) {
     if (homonymBlocked(q, x.title)) continue;
     // 레고 탭: '보레고'·운동화·CD·의류 같은 비(非)레고 상품은 응답에서 아예 뺍니다.
     if (cat === "lego" && !isRealLegoItem(x.title, (Array.isArray(x.malls) && x.malls[0] && x.malls[0].name) || x.release || "")) continue;
+    // 숫자만 넣은 검색에서 취미 신호가 없는 상품(연료필터·해빙기·AV 리시버 등)은 뺍니다.
+    if (numericOnly && !KIDULT_SIGNAL_RE.test(String(x.title || ""))) continue;
     // 캐릭터 낚시(반려동물 스팸)·명품/패션 백참·유아 완구는 탭과 무관하게 응답에서 뺀다.
     if (isKidultNoiseTitle(x.title)) continue;
     if (/품절|sold[\s_-]*out/i.test(String(x.tag || "")) || (x.badges || []).some((b) => /품절|sold[\s_-]*out/i.test(String(b)))) continue;

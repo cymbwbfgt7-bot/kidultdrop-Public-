@@ -65,6 +65,15 @@ function usedRelevant(title, base, q) {
   return strong === 0 && numeric === 0;
 }
 
+// 2026-12-12 QA(항목 9·10): 구매글·사기 신고글은 판매 매물이 아니므로 API 응답에서도 뺍니다.
+// (index.html 의 isWantedPost·isScamPost 와 같은 규칙 — 한쪽만 고치면 화면과 API가 어긋납니다.)
+const WANTED_POST_RE = /구매\s*(?:합니다|해요|원해요|원함|희망|구함|글|함)|삽니다|삽니당|삼니다|구합니다|구해요|구함|매입|[([{]\s*(?:구매|매입|삽니다|삼니다)\s*[)\]}]|구매\s*[:：]|구매\s*(?:원|희망)/;
+const SCAM_POST_RE = /사기\s*꾼|사기(?:입니다|네요|당했|당함|피해|글|신고|주의|조심)|피해\s*(?:자|사례|입|당|봤|주의)|먹튀|신고합니다|거래\s*주의|판매자\s*주의/;
+function isWantedOrScam(title) {
+  const t = String(title || "");
+  return WANTED_POST_RE.test(t) || SCAM_POST_RE.test(t);
+}
+
 function isUsedNoise(title) {
   const t = String(title || "");
   return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽\s*유닛|오른쪽\s*유닛|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택|쿨러|방열판|백플레이트|브라켓|지지대|수직\s*마운트|그래픽\s*카드\s*팬|글카\s*팬|전용\s*액자|액자|쿨링\s*팬/.test(t);
@@ -408,7 +417,7 @@ function composePayload(opts) {
   const qTokens = usedQueryTokens(opts.q);
   const isSane = (x) =>
     x && x.price >= 3000 && x.price <= 50000000 &&
-    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title) &&
+    !isBaitPrice(x.price) && !isKnockoff(x.title) && !isUsedNoise(x.title) && !isWantedOrScam(x.title) &&
     usedRelevant(x.title, qTokens, opts.q);
   const sane = items.filter(isSane);
   const saneDg = daangnItems.filter(isSane);

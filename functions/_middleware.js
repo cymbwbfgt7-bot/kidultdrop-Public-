@@ -6,6 +6,62 @@
 
 import { resolveShareMeta, rewriteHead, hasShareParams } from "./_og.js";
 
+// ── 404 (2026-12-12 QA 항목 12) ─────────────────────────────────────────────
+// Cloudflare Pages 프로젝트가 SPA 모드라 없는 경로에도 index.html 을 200 으로 돌려줍니다.
+// 그래서 존재하지 않는 주소는 상태 404 + 안내 화면으로 직접 응답합니다.
+// 실제 페이지(정적 SEO 폴더·확장자 있는 자산)는 그대로 통과시킵니다.
+const KNOWN_PAGE_DIRS =
+  /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
+function isRealPage(pathname) {
+  const p = String(pathname || "");
+  if (p === "/" || p === "/index.html") return true;
+  if (KNOWN_PAGE_DIRS.test(p)) return true;
+  // 로고·사이트맵·robots.txt 처럼 확장자가 있는 파일은 자산 요청으로 봅니다.
+  if (/\.[a-z0-9]{1,5}$/i.test(p)) return true;
+  return false;
+}
+function notFoundHtml(origin) {
+  const home = origin + "/";
+  const map = origin + "/?tab=map";
+  return `<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, follow" />
+<title>페이지를 찾을 수 없어요 · KIDULT DROP</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --ink:#191f28; --sub:#6b7280; --line:#eef0f3; --cta:#2f6bff; --soft:#f2f4f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141518; --ink:#f2f4f7; --sub:#9aa3ae; --line:#2a2d34; --soft:#1e2126; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px 20px;
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .box { width:100%; max-width:420px; text-align:center; }
+  .brand { display:inline-flex; align-items:center; gap:7px; font-size:15px; font-weight:900; letter-spacing:-.03em; margin-bottom:26px; }
+  .brand i { width:7px; height:7px; border-radius:999px; background:#2f6bff; display:inline-block; }
+  .code { display:inline-block; font-size:12px; font-weight:800; letter-spacing:.16em; color:var(--sub); }
+  h1 { margin:10px 0 8px; font-size:22px; font-weight:900; letter-spacing:-.045em; }
+  p { margin:0; font-size:13.5px; line-height:1.6; color:var(--sub); letter-spacing:-.02em; }
+  .acts { margin-top:26px; display:flex; gap:8px; justify-content:center; }
+  a.btn { display:inline-flex; align-items:center; justify-content:center; height:46px; padding:0 22px; border-radius:14px;
+    font-size:14px; font-weight:800; letter-spacing:-.02em; text-decoration:none; }
+  a.primary { background:var(--cta); color:#fff; }
+  a.ghost { background:var(--soft); color:var(--ink); }
+</style></head>
+<body><div class="box">
+  <div class="brand">KIDULT DROP<i></i></div>
+  <span class="code">404</span>
+  <h1>페이지를 찾을 수 없어요</h1>
+  <p>주소가 바뀌었거나 삭제된 페이지예요.<br />홈에서 다시 찾아보시겠어요?</p>
+  <div class="acts"><a class="btn primary" href="${home}">홈으로 가기</a><a class="btn ghost" href="${map}">지도 보기</a></div>
+</div></body></html>`;
+}
+function isNavigation(request) {
+  const accept = (request.headers.get("accept") || "").toLowerCase();
+  return accept.includes("text/html") || accept.includes("*/*") || accept === "";
+}
+
 const INDEX_PATH = "/data/og-index.json";
 const INDEX_TTL_MS = 5 * 60 * 1000;
 let indexCache = { at: 0, data: null };
@@ -36,6 +92,16 @@ async function jsonWithTimeout(origin, path, ms) {
 export async function onRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
+  if ((request.method === "GET" || request.method === "HEAD") && isNavigation(request) && !isRealPage(url.pathname)) {
+    return new Response(request.method === "HEAD" ? null : notFoundHtml(url.origin), {
+      status: 404,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-robots-tag": "noindex"
+      }
+    });
+  }
   if (request.method === "GET" || request.method === "HEAD") {
     if (url.pathname === "/spot" || url.pathname.startsWith("/spot/")) {
       const res = await next();
