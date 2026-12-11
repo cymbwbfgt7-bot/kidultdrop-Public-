@@ -225,7 +225,10 @@
     var ps = jobs.map(function (j) {
       return fetchJSON(j.url, j.ms).then(function (d) {
         var items = (d && d.items) || [];
-        out[j.k] = { ok: true, items: items, meta: d || {}, reason: (d && d.reason) || "" };
+        var reason = String((d && d.reason) || "");
+        // 업스트림이 막혔거나 자격증명이 없으면 '응답 없음'으로 기록합니다(정상 0건과 구분).
+        var bad = j.k === "ebay" && /blocked|upstream|not_ready|missing|fetch_|no_query/i.test(reason);
+        out[j.k] = { ok: !bad, items: items, meta: d || {}, reason: reason };
         if (onPartial) { try { onPartial(out, j.k); } catch (e) {} }
         return out[j.k];
       }).catch(function (e) {
@@ -1076,9 +1079,13 @@
 
     var html = "";
     if (medAll || lowAll) {
+      var srcBits = [];
+      if (newP.length) srcBits.push("신품 " + newP.length);
+      if (usedP.length) srcBits.push("중고 " + usedP.length);
+      if (ebayP.length) srcBits.push("이베이 " + ebayP.length);
       html += '<div class="dg-mkt">' +
         '<div class="dg-mkt-main"><span>‘' + esc(q) + '’ 시세 중앙</span><b>' + money(medAll) + '</b>' +
-        '<u>신품 ' + newP.length + ' · 중고 ' + usedP.length + ' · 이베이 ' + ebayP.length + '값의 중앙값(미끼·호환품 제외)</u></div>' +
+        '<u>' + esc(srcBits.join(" · ")) + '값의 중앙값(미끼·호환품 제외)</u></div>' +
         '<div class="dg-mkt-low"><span>지금 최저</span><b>' + money(lowAll) + '</b></div>' +
         '</div>';
     } else {
@@ -1095,7 +1102,7 @@
           title: it.title,
           tag: (it.mallCount || it.offerCount || (it.malls || []).length) ? ((it.mallCount || it.offerCount || (it.malls || []).length) + "곳 비교") : (it.tag || "신품"),
           low: num(it.now),
-          sub: p.usedMed ? "중고 중앙 " + money(p.usedMed) : (p.ebayLow ? "이베이 " + money(p.ebayLow) : "중고 매물 없음"),
+          sub: p.usedLow ? "중고 최저 " + money(p.usedLow) : (p.ebayLow ? "이베이 " + money(p.ebayLow) : "중고 매물 없음"),
           med: p.med,
           usedLow: p.usedLow,
           ebayLow: p.ebayLow,
