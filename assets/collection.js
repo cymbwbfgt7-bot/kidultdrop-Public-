@@ -93,7 +93,7 @@
   }
 
   /* ── 저장 ─────────────────────────────────────────────────── */
-  function blankStore() { return { v: 2, order: [], dogams: {}, exampleHidden: false }; }
+  function blankStore() { return { v: 2, order: [], dogams: {}, exampleHidden: false, exampleSeen: false }; }
   function loadStore() {
     var st = blankStore();
     try {
@@ -103,6 +103,7 @@
         st.dogams = obj.dogams;
         st.order = Array.isArray(obj.order) ? obj.order.filter(function (id) { return st.dogams[id]; }) : [];
         st.exampleHidden = !!obj.exampleHidden;
+        st.exampleSeen = !!obj.exampleSeen;
         // order 에 빠진 도감(예전 저장)도 살립니다.
         Object.keys(st.dogams).forEach(function (id) {
           if (st.order.indexOf(id) < 0) st.order.push(id);
@@ -150,9 +151,13 @@
 
   /* ── 값 계산 ───────────────────────────────────────────────── */
   function entryPrice(e) {
+    // 검색에서 같은 상품을 묶어 담은 칸은 '평균 시세'를 값으로 씁니다(담을 때 보여 준 숫자 그대로).
+    if (e.grp && e.mkt && num(e.mkt.avg)) return num(e.mkt.avg);
     if (e.mkt && num(e.mkt.low)) return num(e.mkt.low);
     return num(e.price);
   }
+  // 칸에 붙일 가격 이름 — 묶어 담은 칸은 '평균', 아니면 '최저'.
+  function priceLabel(e) { return e.grp ? "평균" : "최저"; }
   function stats(d) {
     var total = d.entries.length, owned = 0, value = 0, base = 0, priced = 0, wish = 0, wishPriced = 0;
     d.entries.forEach(function (e) {
@@ -206,6 +211,47 @@
     var m = median(p);
     if (!m) return p;
     return p.filter(function (n) { return n >= m / 3 && n <= m * 3; });
+  }
+
+  /* ── 같은 상품 묶기(검색 결과) ─────────────────────────────────
+     한 상품을 검색하면 몰마다·판매글마다 다른 가격이 수십 줄로 늘어섭니다.
+     품번이 같거나 이름의 핵심 낱말이 같은 것끼리 한 장으로 묶고,
+     그 안의 값들은 이상치를 걷어낸 '평균 시세' 하나로 보여 줍니다. */
+  // 본품이 아닌 것(아크릴 케이스·거치대·조명 키트·설명서 등) — 평균에 섞지 않고 아래로 내립니다.
+  var ACC_RE = /아크릴|진열장|거치대|스탠드|브래킷|디스플레이|디오라마|조명|LED|받침대|커버|보관함|전시|홀더|장식장|미포함|블록\s*없|포함되지\s*않|부품만|설명서|호환|레플리카|케이스/i;
+  // 상태·판매 표현은 '같은 상품'을 가르는 기준에서 뺍니다.
+  var TITLE_COND = { "판매": 1, "판매합니다": 1, "판매해요": 1, "팝니다": 1, "팔아요": 1, "처분": 1, "정품": 1, "새상품": 1, "새제품": 1, "미개봉": 1, "미사용": 1, "중고": 1, "개당": 1, "일괄": 1, "완성품": 1, "완조립": 1, "조립": 1, "분해": 1, "역순": 1, "택포": 1, "무료배송": 1, "급처": 1, "구해요": 1, "삽니다": 1 };
+  // 크기·수량만 적은 낱말도 상품을 가르지 않습니다(60cm, 40, 12색 …). '종'은 세트 구성이라 남깁니다.
+  var SIZE_TOKEN = /^\d+(\.\d+)?(cm|mm|ml|kg|g|p|개|입|색|인치)?$/;
+  function modelNoOf(s) {
+    var m = String(s || "").match(/\d{4,6}/g) || [];
+    for (var i = 0; i < m.length; i++) {
+      var v = Number(m[i]);
+      // 연도(2027)는 품번이 아닙니다.
+      if (v >= 1000 && v <= 99999 && !(v >= 1900 && v <= 2100)) return m[i];
+    }
+    return "";
+  }
+  function productKey(title, series) {
+    var no = modelNoOf(title);
+    if (no) return "no:" + no;
+    var core = tokens(title).filter(function (t) {
+      return !series[t] && !TITLE_COND[t] && !SIZE_TOKEN.test(t);
+    });
+    if (!core.length) return "tt:" + String(title || "").trim().toLowerCase();
+    core.sort();
+    return "tk:" + core.join(" ");
+  }
+  function accTitle(title) {
+    var t = String(title || "");
+    if (NOISE_RE.test(t) || ACC_RE.test(t)) return true;
+    // 품번이 서로 다른 세트를 여러 개 늘어놓은 ‘묶음 글’은 한 상품으로 묶지 않고 기타로 내립니다.
+    var m = t.match(/\d{4,6}/g) || [], uniq = {}, cnt = 0;
+    for (var i = 0; i < m.length; i++) {
+      var v = Number(m[i]);
+      if (v >= 1000 && v <= 99999 && !(v >= 1900 && v <= 2100) && !uniq[m[i]]) { uniq[m[i]] = 1; cnt++; }
+    }
+    return cnt >= 3;
   }
 
   /* ── 세 소스 동시 검색 ────────────────────────────────────── */
@@ -282,13 +328,14 @@
     };
   }
 
-  function collectPrices(res, title, pid) {
+  function collectPrices(res, title, pid, agg) {
     var n = (res.new && res.new.items) || [];
     var u = (res.used && res.used.items) || [];
     var e = (res.ebay && res.ebay.items) || [];
     // 같은 상품 id가 검색 결과에 있으면 제목 매칭보다 그 상품의 지금 가격을 먼저 믿습니다.
     // ("75192" 검색에 섞이는 아크릴 케이스·조명 키트 같은 다른 상품 가격을 집어 오지 않습니다.)
-    if (pid) {
+    // 단, 검색에서 여러 매물을 묶어 담은 칸(agg)은 그 한 상품이 아니라 묶음 전체의 평균을 다시 냅니다.
+    if (pid && !agg) {
       var hn = null, hu = null, k;
       for (k = 0; k < n.length; k++) if (n[k] && String(n[k].id) === String(pid)) { hn = n[k]; break; }
       if (!hn) for (k = 0; k < u.length; k++) if (u[k] && String(u[k].id) === String(pid)) { hu = u[k]; break; }
@@ -316,20 +363,23 @@
     var usedP = trimPrices(u.map(function (x) { return num(x.price); }));
     var ebayP = trimPrices(e.map(function (x) { return num(x.priceKrw); }));
     var all = newP.concat(usedP).concat(ebayP);
+    var sum = 0;
+    for (var i = 0; i < all.length; i++) sum += all[i];
     return {
       newP: newP, usedP: usedP, ebayP: ebayP,
       newLow: newP.length ? Math.min.apply(null, newP) : 0,
       usedLow: usedP.length ? Math.min.apply(null, usedP) : 0,
       ebayLow: ebayP.length ? Math.min.apply(null, ebayP) : 0,
       med: median(all),
+      avg: all.length ? Math.round(sum / all.length) : 0,
       usedMed: median(usedP),
       n: { new: newP.length, used: usedP.length, ebay: ebayP.length },
       low: all.length ? Math.min.apply(null, all) : 0
     };
   }
 
-  function marketFor(title, res, pid) {
-    var p = collectPrices(res, title, pid);
+  function marketFor(title, res, pid, agg) {
+    var p = collectPrices(res, title, pid, agg);
     // 한 칸의 '지금 가치'는 같은 상품의 신품 최저가를 먼저 봅니다. 신품이 없을 때만 중고·이베이로 내려갑니다.
     // (중고 목록에는 같은 품번의 미니피규어·부속품이 싸게 섮여 실제 세트 가치를 까내리는 일이 있습니다.)
     var low = p.newLow || p.usedLow || p.ebayLow || 0;
@@ -337,6 +387,7 @@
       at: Date.now(),
       low: low,
       med: p.med,
+      avg: p.avg,
       usedLow: p.usedLow,
       ebayLow: p.ebayLow,
       newLow: p.newLow,
@@ -441,6 +492,8 @@
       catLabel: ex.catLabel || "",
       example: true,
       entries: (ex.entries || []).map(function (e, i) {
+        // 예시는 절반을 이미 채운 상태로 보여 줍니다 — 진행 바·보유 시세·카드가 바로 체험되게.
+        var owned = i < 3;
         return {
           k: "ex" + i,
           pid: e.pid || "",
@@ -449,8 +502,8 @@
           thumb: e.thumb || "",
           cat: e.cat || "",
           q: e.q || ex.q || "",
-          state: "wish",
-          date: "",
+          state: owned ? "own" : "wish",
+          date: owned ? "2026-11-02" : "",
           buy: 0,
           memo: "",
           mkt: null
@@ -502,25 +555,31 @@
     }
 
     var list = myDogams();
+    var showEx = EXAMPLES.length && !S.exampleHidden;
+    // 예시를 한 번이라도 열어 봤거나 내 도감이 있으면, 예시는 내 목록 아래로 내립니다.
+    var exBottom = !!(S.exampleSeen || list.length);
+    var exBlock = showEx
+      ? '<div class="dg-ex-head">예시 도감' + (exBottom ? '' : ' <i>눌러서 바로 체험해 보세요</i>') + '</div>' +
+        '<div class="dg-cards">' + exampleList().map(function (ex) { return cardHtml(exampleAsDogam(ex), true); }).join("") + '</div>'
+      : "";
     html += '<button class="dg-new" type="button" id="dgNewBtn">' +
       '<span class="dg-new-ic" aria-hidden="true">+</span>' +
       '<span class="dg-new-txt"><b>새 도감 만들기</b></span>' +
       '</button>';
+
+    if (!exBottom) html += exBlock;
 
     if (list.length) {
       html += '<div class="dg-list-head"><span>' + list.length + '개</span>' +
         '<span class="dg-list-sum">' + list.reduce(function (n, d) { return n + stats(d).owned; }, 0) + '점 보유</span></div>';
       html += '<div class="dg-cards">' + list.map(cardHtml).join("") + '</div>';
     } else {
-      html += '<p class="dg-empty-line">' + (EXAMPLES.length && !S.exampleHidden
-        ? '아직 만든 도감이 없어요. 예시부터 시작해 보세요.'
+      html += '<p class="dg-empty-line">' + (showEx
+        ? '아직 만든 도감이 없어요. ' + (exBottom ? '아래' : '위') + ' 예시 도감을 눌러 보거나 새로 만들어 보세요.'
         : '아직 만든 도감이 없어요.') + '</p>';
     }
 
-    if (EXAMPLES.length && !S.exampleHidden) {
-      html += '<div class="dg-ex-head"><span>예시 도감</span></div>' +
-        '<div class="dg-cards">' + exampleList().map(function (ex) { return cardHtml(exampleAsDogam(ex), true); }).join("") + '</div>';
-    }
+    if (exBottom) html += exBlock;
 
     html += '<div class="dg-foot-note">도감은 이 기기에 저장되고, 공개한 도감만 다른 사람에게 보여요.</div>';
     wrap.innerHTML = html;
@@ -547,7 +606,7 @@
       mosaic += '<span class="dg-card-th' + (e && e.state === "wish" ? " wish" : "") + '">' +
         (e ? imgTag(thumbOf(e), "dg-card-img", "") : '<i></i>') + '</span>';
     }
-    var right = st.total ? (st.total + "개" + (isExample ? "" : " · " + st.owned + "개 보유")) : "";
+    var right = st.total ? (st.owned + "/" + st.total + " 보유") : "";
     return '<button class="dg-card' + (isExample ? " is-example" : "") + '" type="button" data-open="' +
       (isExample ? "__ex:" + esc(d.id) : esc(d.id)) + '">' +
       '<span class="dg-card-mosaic">' + mosaic +
@@ -558,6 +617,7 @@
       '<span class="dg-card-sub">' + esc(d.sub || (st.total ? st.total + "개" : "빈 도감")) + '</span>' +
       '<span class="dg-card-line"><span class="dg-bar"><i style="width:' + st.pct + '%"></i></span>' +
       (right ? '<span class="dg-card-pct">' + right + '</span>' : '') + '</span>' +
+      (isExample ? '<span class="dg-card-go">보기 ›</span>' : '') +
       '</span></button>';
   }
 
@@ -640,6 +700,7 @@
     EXAMPLES.forEach(function (x) { if (!src && x.id === id) src = x; });
     if (!src) src = exampleList()[0] || null;
     if (!src) { toast("예시 도감을 불러오지 못했어요"); return; }
+    if (!S.exampleSeen) { S.exampleSeen = true; saveStore(); }
     view = "detail";
     curId = null;
     renderExample(exampleAsDogam(src));
@@ -650,28 +711,33 @@
     if (!wrap) return;
     var st = stats(ex);
     var html = '<button class="dg-back" type="button" id="dgBack">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>도감</button>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>도감 목록</button>' +
       '<div class="dg-detail-head">' +
       '<h2 class="dg-detail-title">' + esc(ex.title) + '</h2>' +
       (ex.sub ? '<p class="dg-detail-sub">' + esc(ex.sub) + '</p>' : '') +
       '</div>' +
       summaryHtml(ex, st) +
-      '<div class="dg-actions">' +
+      '<div class="dg-actions grid">' +
       '<button class="dg-btn primary" type="button" id="dgClone">내 도감으로 복제</button>' +
-      '<button class="dg-btn" type="button" id="dgHideEx">숨기기</button>' +
+      '<button class="dg-btn" type="button" id="dgCardEx">공유 카드 만들기</button>' +
       '</div>' +
+      '<div class="dg-actions">' +
+      '<button class="dg-btn" type="button" id="dgHideEx">예시 도감 숨기기</button>' +
+      '</div>' +
+      '<p class="dg-ex-note">예시예요 · 3종은 <b>보유 중</b>, 3종은 <b>구하는 중</b>으로 채워 뒀어요. ‘내 도감으로 복제’하면 그대로 내 기록이 돼요.</p>' +
       '<p class="dg-note" id="dgNote"></p>' +
       gridHtml(ex, st, true);
     wrap.innerHTML = html;
 
     $("dgBack").addEventListener("click", function () { renderList(); scrollTop(); });
+    $("dgCardEx").addEventListener("click", function () { openCardSheet(ex); });
     $("dgClone").addEventListener("click", function () {
       var d = newDogam(ex.title, { sub: ex.sub, cat: ex.cat, catLabel: ex.catLabel });
       d.entries = ex.entries.map(function (e) {
         return Object.assign({}, e, { k: uid("e"), state: "own" === e.state ? "own" : "wish", date: "", buy: 0, mkt: null });
       });
       saveStore();
-      toast("예시를 내 도감으로 가져왔어요");
+      toast("예시를 내 도감으로 가져왔어요 · 보유 표시는 그대로예요");
       openDetail(d.id);
     });
     $("dgHideEx").addEventListener("click", function () {
@@ -708,21 +774,23 @@
     if (!wrap) return;
     var st = stats(d);
     var html = '<button class="dg-back" type="button" id="dgBack">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>도감</button>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 7.5 12l7 7"/></svg>도감 목록</button>' +
       '<div class="dg-detail-head">' +
       '<div class="dg-detail-row"><h2 class="dg-detail-title">' + esc(d.title) + '</h2>' +
-      '<button class="dg-more" type="button" id="dgMenu" aria-label="도감 메뉴">⋯</button></div>' +
+      '<button class="dg-more" type="button" id="dgMenu" aria-label="도감 관리 메뉴">⋯</button></div>' +
       (d.sub ? '<p class="dg-detail-sub">' + esc(d.sub) + '</p>' : '') +
       (d.published ? '<p class="dg-detail-pub">공개 중</p>' : '') +
       '</div>' +
       summaryHtml(d, st) +
-      '<div class="dg-actions">' +
+      '<div class="dg-actions grid">' +
       '<button class="dg-btn primary" type="button" id="dgAdd">+ 상품 추가</button>' +
       '<button class="dg-btn" type="button" id="dgCard"' + (st.owned ? "" : " disabled") + '>카드 만들기</button>' +
-      '<button class="dg-btn icon" type="button" id="dgRefresh" aria-label="시세 새로고침">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2A8 8 0 1 0 18 16"/><path d="M20 4.6v6.6h-6.4"/></svg></button>' +
+      '<button class="dg-btn" type="button" id="dgPub">' + (d.published ? "공개 관리" : "키덜트존에 공개") + '</button>' +
+      '<button class="dg-btn" type="button" id="dgRefresh">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.2A8 8 0 1 0 18 16"/><path d="M20 4.6v6.6h-6.4"/></svg>시세 새로고침</button>' +
       '</div>' +
       '<p class="dg-note" id="dgNote"></p>' +
+      '<p class="dg-tiles-hint">상품을 누르면 <b>보유 중 표시</b> · <b>구하는 중 되돌리기</b> · <b>도감에서 삭제</b>를 할 수 있어요.</p>' +
       gridHtml(d, st, false);
     wrap.innerHTML = html;
 
@@ -734,6 +802,7 @@
       openCardSheet(d);
     });
     $("dgRefresh").addEventListener("click", function () { refreshAll(d, true); });
+    $("dgPub").addEventListener("click", function () { openPublishSheet(d); });
     $("dgMenu").addEventListener("click", function () { openMenuSheet(d); });
     bindGrid(d, false);
     refreshEntries(d, false);
@@ -757,7 +826,7 @@
       if (owned) {
         sub = (e.date ? "수집 " + mmdd(e.date) : "보유") + (num(e.buy) ? " · " + comma(e.buy) + "원" : "");
       } else {
-        sub = price ? "최저 " + money(price) : "가격 확인 중";
+        sub = price ? priceLabel(e) + " " + money(price) : "가격 확인 중";
       }
       html += '<div class="dg-tile ' + (owned ? "own" : "wish") + '" data-k="' + esc(e.k) + '">' +
         '<div class="dg-tile-img">' + tileImg(e) + '</div>' +
@@ -788,10 +857,7 @@
         var m = ev.target.closest("[data-act='menu']");
         if (m) { ev.preventDefault(); ev.stopPropagation(); openTileSheet(d, k, isExample); return; }
         if (isExample) { toast("예시 도감이에요 · 복제하면 채울 수 있어요"); return; }
-        var e = findEntry(d, k);
-        if (!e) return;
-        if (e.state === "own") openTileSheet(d, k, isExample);
-        else openCompareSheet(d, e);
+        openTileSheet(d, k, isExample);
       });
     });
   }
@@ -807,7 +873,13 @@
     if (!mkt) return;
     var prev = e.mkt && e.mkt.low ? e.mkt.low : 0;
     var low = mkt.newLow || prev || mkt.low || 0;
-    e.mkt = Object.assign({}, e.mkt || {}, mkt, { low: low });
+    var patch = Object.assign({}, mkt);
+    // 묶어 담은 칸은 평균을 유지합니다. 이번에 평균을 못 구했으면 담을 때 값을 그대로 둡니다.
+    if (e.grp) {
+      patch.grp = 1;
+      if (!num(patch.avg) && e.mkt && num(e.mkt.avg)) patch.avg = e.mkt.avg;
+    }
+    e.mkt = Object.assign({}, e.mkt || {}, patch, { low: low });
   }
   function refreshEntries(d, isExample) {
     if (isExample) {
@@ -841,7 +913,7 @@
           var q = e.q || e.title;
           // 자동 갱신은 신품·중고만(요청 수를 줄입니다). 직접 새로고침할 때만 이베이까지 봅니다.
           searchAll(q, null, { ebay: withEbay && idx < 6 }).then(function (res) {
-            apply(e, marketFor(e.title, res, e.pid));
+            apply(e, marketFor(e.title, res, e.pid, !!e.grp));
           }).catch(function () {
             apply(e, null);
           }).then(function () {
@@ -876,7 +948,7 @@
       if (e.state === "own") {
         sub.textContent = (e.date ? "수집 " + mmdd(e.date) : "보유") + (num(e.buy) ? " · " + comma(e.buy) + "원" : (price ? " · " + money(price) : ""));
       } else {
-        sub.textContent = price ? "최저 " + money(price) : "가격 확인 중";
+        sub.textContent = price ? priceLabel(e) + " " + money(price) : "가격 확인 중";
         sub.classList.toggle("low", !!price);
       }
       var ph = tile.querySelector(".dg-tile-img .dg-ph");
@@ -950,7 +1022,21 @@
     $("dgSheetBody").innerHTML = html;
     el.classList.add("open");
     try { document.body.style.overflow = "hidden"; } catch (e) {}
+    // 어느 시트든 오른쪽 위에 큰 × 닫기 버튼이 늘 보이게 합니다(44×44 터치 영역).
     var x = $("dgSheetX");
+    if (x) {
+      x.innerHTML = "&times;";
+      x.setAttribute("aria-label", "닫기");
+      x.title = "닫기";
+    } else {
+      var body = $("dgSheetBody");
+      var head = body.querySelector(".dg-sh-head");
+      if (!head) {
+        body.insertAdjacentHTML("afterbegin", '<div class="dg-sh-head"><h3></h3>' +
+          '<button class="dg-sh-x" type="button" id="dgSheetX" aria-label="닫기" title="닫기">&times;</button></div>');
+      }
+      x = $("dgSheetX");
+    }
     if (x) x.addEventListener("click", closeSheet);
     var sc = $("dgSheetBody").querySelector(".dg-sheet-scroll");
     if (sc) sc.scrollTop = 0;
@@ -1099,17 +1185,10 @@
     var box = $("dgResults");
     if (!box) return;
     ROWS = {};
-    var news = relFilter(q, (res.new && res.new.items || []).filter(function (x) { return x && x.title && num(x.now) > 0; }), function (x) { return x.title; }, d.cat).slice(0, 14);
-    var useds = relFilter(q, (res.used && res.used.items || []).filter(function (x) { return x && x.title && num(x.price) > 0; }), function (x) { return x.title; }, d.cat);
-    var ebays = relFilter(q, (res.ebay && res.ebay.items || []).filter(function (x) { return x && x.title && num(x.priceKrw) > 0; }), function (x) { return x.title; }, d.cat);
-    var usedP = trimPrices(useds.map(function (x) { return num(x.price); }));
-    var ebayP = trimPrices(ebays.map(function (x) { return num(x.priceKrw); }));
-    var newP = trimPrices(news.map(function (x) { return num(x.now); }));
-    var allP = newP.concat(usedP).concat(ebayP);
-    var medAll = median(allP);
-    var lowAll = allP.length ? Math.min.apply(null, allP) : 0;
-
-    if (!news.length && !useds.length && !ebays.length) {
+    var built = buildProducts(q, d, res);
+    RESULT = { products: built.products, shown: 0, d: d, q: q };
+    if (!built.products.length && !built.acc.length) {
+      box.onclick = null;
       box.innerHTML = '<div class="dg-none"><b>‘' + esc(q) + '’ 검색 결과가 없어요</b>' +
         '<p>이름을 조금 바꿔 보거나, 아래에서 직접 입력해 도감에 담을 수 있어요.</p>' +
         '<button class="dg-btn primary" type="button" id="dgNoneDirect">직접 입력해서 추가</button></div>';
@@ -1117,107 +1196,257 @@
       if (nd) nd.addEventListener("click", function () { openDirectSheet(d, q); });
       return;
     }
-
-    var html = "";
-    if (medAll || lowAll) {
-      var srcBits = [];
-      if (newP.length) srcBits.push("신품 " + newP.length);
-      if (usedP.length) srcBits.push("중고 " + usedP.length);
-      if (ebayP.length) srcBits.push("이베이 " + ebayP.length);
-      html += '<div class="dg-mkt">' +
-        '<div class="dg-mkt-main"><span>‘' + esc(q) + '’ 시세 중앙</span><b>' + money(medAll) + '</b>' +
-        '<u>' + esc(srcBits.join(" · ")) + '값의 중앙값(미끼·호환품 제외)</u></div>' +
-        '<div class="dg-mkt-low"><span>지금 최저</span><b>' + money(lowAll) + '</b></div>' +
-        '</div>';
-    } else {
-      html += '<div class="dg-mkt plain"><div class="dg-mkt-main"><span>시세</span><b>확인 중</b><u>국내 · 중고 · 이베이 응답을 기다리고 있어요</u></div></div>';
-    }
-
-    if (news.length) {
-      html += '<div class="dg-grp"><span>국내 신품 <b>' + news.length + '</b></span><i>키덜트드롭 최저가</i></div>';
-      news.forEach(function (it, i) {
-        var p = collectPrices(res, it.title);
-        html += rowHtml({
-          idx: "n" + i,
-          thumb: it.thumbUrl || it.thumb || "",
-          title: it.title,
-          tag: (it.mallCount || it.offerCount || (it.malls || []).length) ? ((it.mallCount || it.offerCount || (it.malls || []).length) + "곳 비교") : (it.tag || "신품"),
-          low: num(it.now),
-          sub: p.usedLow ? "중고 최저 " + money(p.usedLow) : (p.ebayLow ? "이베이 " + money(p.ebayLow) : "중고 매물 없음"),
-          med: p.med,
-          usedLow: p.usedLow,
-          ebayLow: p.ebayLow,
-          item: it,
-          pid: String(it.id || ""),
-          kind: "new"
-        }, i);
-      });
-    }
-    if (useds.length) {
-      html += '<div class="dg-grp"><span>중고 3사 <b>' + useds.length + '</b></span><i>당근 · 중고나라 · 번개장터</i></div>';
-      useds.slice(0, 10).forEach(function (it, i) {
-        html += rowHtml({
-          idx: "u" + i,
-          thumb: it.thumb || "",
-          title: it.title,
-          tag: ({ daangn: "당근", joongna: "중고나라", bunjang: "번개장터" }[it.platform] || "중고"),
-          low: num(it.price),
-          sub: it.region || "중고 매물",
-          kind: "used",
-          pid: "",
-          url: it.url || ""
-        }, i);
-      });
-    }
-    if (ebays.length) {
-      html += '<div class="dg-grp"><span>이베이 <b>' + ebays.length + '</b></span><i>배송비 별도 · 원화 환산</i></div>';
-      ebays.slice(0, 8).forEach(function (it, i) {
-        html += rowHtml({
-          idx: "e" + i,
-          thumb: it.thumb || "",
-          title: it.title,
-          tag: "이베이",
-          low: num(it.priceKrw),
-          sub: (it.currency === "USD" ? "$" + (Number(it.price) || 0).toFixed(2) : it.currency + " " + it.price) + (it.shipKrw ? " · 배송 " + money(it.shipKrw) : ""),
-          kind: "ebay",
-          pid: "",
-          url: it.url || ""
-        }, i);
-      });
-    } else {
-      var eb = res.ebay;
-      if (eb && eb.ok) {
-        html += '<div class="dg-grp"><span>이베이 <b>0</b></span><i>이 검색어로는 매물이 없어요</i></div>';
-      } else if (eb) {
-        html += '<div class="dg-grp off"><span>이베이</span><i>' + esc(ebOffText(eb)) + ' · 국내 값으로 계산했어요</i></div>';
-      }
+    var bits = [];
+    if (built.counts.new) bits.push("신품 " + built.counts.new);
+    if (built.counts.used) bits.push("중고 " + built.counts.used);
+    if (built.counts.ebay) bits.push("이베이 " + built.counts.ebay);
+    var html = '<div class="dg-res-sum">상품 <b>' + built.products.length + '</b>개' +
+      (bits.length ? ' · ' + esc(bits.join(" · ")) + '건 기준' : '') + '</div>' +
+      '<div id="dgProdList"></div>' +
+      '<button class="dg-more-btn" id="dgMore" type="button"></button>';
+    if (built.acc.length) {
+      html += '<div class="dg-acc-wrap"><button class="dg-acc-btn" id="dgAccBtn" type="button">부속품·기타 <b>' + built.acc.length + '</b>건 보기</button>' +
+        '<div class="dg-acc" id="dgAcc" hidden>' + built.acc.map(accRowHtml).join("") + '</div></div>';
     }
     if (partial) html += '<div class="dg-loadrow">나머지 결과를 모으는 중…</div>';
     box.innerHTML = html;
+    box.onclick = function (ev) { onResultClick(ev, d, q); };
+    paintResultBatch();
+  }
 
-    box.querySelectorAll("[data-row]").forEach(function (row) {
-      var key = row.getAttribute("data-row");
-      var data = ROWS[key];
-      if (!data) return;
-      row.querySelectorAll("[data-add]").forEach(function (b) {
-        b.addEventListener("click", function (ev) {
-          ev.stopPropagation();
-          var state = b.getAttribute("data-add");
-          data.q = q;
-          addFromRow(d, data, state);
-        });
-      });
-      row.addEventListener("click", function (ev) {
-        if (ev.target.closest("[data-add]")) return;
-        if (data.kind === "new" && data.pid) {
-          try { if (window.rememberItem && data.item) window.rememberItem(Object.assign({}, data.item)); } catch (e) {}
-          try { if (window.openDetail) { closeSheet(); window.openDetail(data.pid); return; } } catch (e2) {}
-        }
-        if (data.url) { try { window.open(data.url, "_blank", "noopener"); } catch (e3) {} }
-      });
+  var RESULT = null;
+
+  // 결과 한 장 = 같은 상품 하나. 흩어진 가격은 평균 시세 하나로만 보여 줍니다.
+  function resultCardHtml(g, d) {
+    ROWS[g.idx] = g;
+    var n = g.nNew + g.nUsed + g.nEbay;
+    var bits = [];
+    if (g.nNew) bits.push("신품 " + g.nNew);
+    if (g.nUsed) bits.push("중고 " + g.nUsed);
+    if (g.nEbay) bits.push("이베이 " + g.nEbay);
+    var sub = bits.join(" · ") + "건";
+    if (n > 1 && g.low && g.avg && g.low !== g.avg) sub += " · 최저 " + money(g.low);
+    return '<div class="dg-prod" data-row="' + esc(g.idx) + '">' +
+      '<span class="dg-prod-th">' + imgTag(g.thumb, "dg-prod-img", "") + '</span>' +
+      '<span class="dg-prod-body">' +
+      '<span class="dg-prod-title">' + esc(g.title) + '</span>' +
+      '<span class="dg-prod-meta">' + esc(sub) + '</span></span>' +
+      '<span class="dg-prod-right"><span class="dg-prod-avg"><span>' + (n > 1 ? "평균" : "시세") + '</span>' +
+      '<b>' + ((g.avg || g.low) ? money(g.avg || g.low) : "확인 중") + '</b></span>' +
+      addBtnHtml(d, g) + '</span>' +
+      '</div>';
+  }
+
+  // 이미 담아 둔 상품인지 — 상품 id·제목·품번 순서로 확인합니다.
+  function findInDogam(d, g) {
+    var no = modelNoOf(g.title);
+    for (var i = 0; i < d.entries.length; i++) {
+      var e = d.entries[i];
+      if (g.pid && e.pid === g.pid) return e;
+      if (norm(e.title) === norm(g.title)) return e;
+      var en = modelNoOf(e.title);
+      if (no && en && no === en) return e;
+    }
+    return null;
+  }
+  function addBtnHtml(d, g) {
+    var ex = findInDogam(d, g);
+    return '<button class="dg-addbtn' + (ex ? " on" : "") + '" type="button" data-add="toggle" aria-label="' +
+      (ex ? "담김 · 누르면 취소" : "도감에 담기") + '">' + (ex ? "✓ 담김" : "+ 담기") + '</button>';
+  }
+  function paintCardStates(d) {
+    var list = $("dgProdList");
+    if (!list) return;
+    list.querySelectorAll(".dg-prod").forEach(function (row) {
+      var g = ROWS[row.getAttribute("data-row")];
+      if (!g) return;
+      var b = row.querySelector("[data-add='toggle']");
+      if (!b) return;
+      var ex = findInDogam(d, g);
+      b.className = "dg-addbtn" + (ex ? " on" : "");
+      b.textContent = ex ? "✓ 담김" : "+ 담기";
+      b.setAttribute("aria-label", ex ? "담김 · 누르면 취소" : "도감에 담기");
     });
   }
 
+  function accRowHtml(x) {
+    return '<div class="dg-acc-row" data-accrow="1" data-pid="' + esc(x.pid || "") + '" data-url="' + esc(x.url || "") + '">' +
+      '<span class="dg-acc-th">' + imgTag(x.thumb, "dg-acc-img", "") + '</span>' +
+      '<span class="dg-acc-title">' + esc(x.title) + '</span>' +
+      '<b>' + (x.price ? money(x.price) : "—") + '</b></div>';
+  }
+
+  function paintResultBatch() {
+    if (!RESULT) return;
+    var list = $("dgProdList");
+    if (!list) return;
+    var chunk = RESULT.products.slice(RESULT.shown, RESULT.shown + 6);
+    if (chunk.length) list.insertAdjacentHTML("beforeend", chunk.map(function (g) { return resultCardHtml(g, RESULT.d); }).join(""));
+    RESULT.shown += chunk.length;
+    var more = $("dgMore");
+    if (more) {
+      var left = RESULT.products.length - RESULT.shown;
+      if (left > 0) { more.style.display = ""; more.textContent = "대표 상품 " + left + "개 더 보기"; }
+      else more.style.display = "none";
+    }
+  }
+
+  function onResultClick(ev, d, q) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var accBtn = t.closest("#dgAccBtn");
+    if (accBtn) {
+      var acc = $("dgAcc");
+      if (!acc) return;
+      var open = acc.hasAttribute("hidden");
+      if (open) acc.removeAttribute("hidden"); else acc.setAttribute("hidden", "");
+      accBtn.textContent = open ? "부속품·기타 접기" : "부속품·기타 " + acc.querySelectorAll(".dg-acc-row").length + "건 보기";
+      return;
+    }
+    if (t.closest("#dgMore")) { paintResultBatch(); return; }
+    var add = t.closest("[data-add]");
+    if (add) {
+      ev.stopPropagation();
+      var rw = add.closest("[data-row]");
+      var data = rw && ROWS[rw.getAttribute("data-row")];
+      if (!data) return;
+      data.q = q;
+      var ex = findInDogam(d, data);
+      if (ex) {
+        // 담김 상태에서 다시 누르면 바로 취소(빼기).
+        d.entries = d.entries.filter(function (x) { return x.k !== ex.k; });
+        touch(d);
+        if (view === "detail" && curId === d.id) renderDetail(d.id);
+        toast("도감에서 뺐어요 · 다시 누르면 담겨요");
+      } else {
+        addFromRow(d, data, "wish");
+      }
+      paintCardStates(d);
+      return;
+    }
+    var ar = t.closest("[data-accrow]");
+    if (ar) {
+      var pid = ar.getAttribute("data-pid"), url = ar.getAttribute("data-url");
+      if (pid) {
+        try { if (window.openDetail) { closeSheet(); window.openDetail(pid); return; } } catch (e) {}
+      }
+      if (url) { try { window.open(url, "_blank", "noopener"); } catch (e2) {} }
+      return;
+    }
+    var row = t.closest("[data-row]");
+    if (!row) return;
+    var g = ROWS[row.getAttribute("data-row")];
+    if (!g) return;
+    if (g.pid) {
+      try { if (window.rememberItem && g.item) window.rememberItem(Object.assign({}, g.item)); } catch (e) {}
+      try { if (window.openDetail) { closeSheet(); window.openDetail(g.pid); return; } } catch (e2) {}
+    }
+    if (g.url) { try { window.open(g.url, "_blank", "noopener"); } catch (e3) {} }
+  }
+
+  // 검색 결과 → 상품 묶음. 품번이 같거나 이름의 핵심 낱말이 같은 것끼리 한 상품으로 봅니다.
+  function buildProducts(q, d, res) {
+    var news = relFilter(q, (res.new && res.new.items || []).filter(function (x) { return x && x.title && num(x.now) > 0; }), function (x) { return x.title; }, d.cat);
+    var useds = relFilter(q, (res.used && res.used.items || []).filter(function (x) { return x && x.title && num(x.price) > 0; }), function (x) { return x.title; }, d.cat);
+    var ebays = relFilter(q, (res.ebay && res.ebay.items || []).filter(function (x) { return x && x.title && num(x.priceKrw) > 0; }), function (x) { return x.title; }, d.cat);
+    var gNews = news.filter(function (x) { return !accTitle(x.title); });
+    var gUseds = useds.filter(function (x) { return !accTitle(x.title); });
+    var gEbays = ebays.filter(function (x) { return !accTitle(x.title); });
+    var acc = [];
+    // 본품이 하나도 없으면(검색어 자체가 부속품일 때) 부속품을 본품처럼 보여 줍니다.
+    if (!gNews.length && !gUseds.length && !gEbays.length) {
+      gNews = news; gUseds = useds; gEbays = ebays;
+    } else {
+      news.concat(useds, ebays).forEach(function (x) {
+        if (!accTitle(x.title)) return;
+        var isNew = news.indexOf(x) >= 0, isEbay = ebays.indexOf(x) >= 0;
+        acc.push({
+          title: x.title,
+          thumb: x.thumbUrl || x.thumb || "",
+          price: num(x.now) || num(x.price) || num(x.priceKrw),
+          pid: isNew ? String(x.id || "") : "",
+          url: (!isNew && x.url) || ""
+        });
+      });
+      acc.sort(function (a, b) { return a.price - b.price; });
+    }
+    var titles = gNews.concat(gUseds, gEbays).map(function (x) { return x.title; });
+    var series = seriesTokens(titles);
+    var map = {}, list = [];
+    function put(kind, x, price) {
+      var k = productKey(x.title, series);
+      var g = map[k];
+      if (!g) {
+        g = map[k] = { idx: "g" + list.length, key: k, item: null, title: "", thumb: "", pid: "", url: "",
+          newP: [], usedP: [], ebayP: [], newItems: [], usedItems: [], ebayItems: [] };
+        list.push(g);
+      }
+      if (kind === "new") { g.newP.push(price); g.newItems.push(x); }
+      else if (kind === "used") { g.usedP.push(price); g.usedItems.push(x); }
+      else { g.ebayP.push(price); g.ebayItems.push(x); }
+    }
+    gNews.forEach(function (x) { put("new", x, num(x.now)); });
+    gUseds.forEach(function (x) { put("used", x, num(x.price)); });
+    gEbays.forEach(function (x) { put("ebay", x, num(x.priceKrw)); });
+
+    var counts = { new: 0, used: 0, ebay: 0 };
+    list.forEach(function (g) {
+      var all = trimPrices(g.newP.concat(g.usedP).concat(g.ebayP));
+      var band = function (arr) {
+        if (all.length < 3) return arr.filter(function (n) { return n > 0; });
+        var m = median(all);
+        return arr.filter(function (n) { return n > 0 && n >= m / 3 && n <= m * 3; });
+      };
+      var np = band(g.newP), up = band(g.usedP), ep = band(g.ebayP);
+      var vals = np.concat(up, ep);
+      g.nNew = np.length; g.nUsed = up.length; g.nEbay = ep.length;
+      counts.new += np.length; counts.used += up.length; counts.ebay += ep.length;
+      g.avg = vals.length ? Math.round(vals.reduce(function (s, n) { return s + n; }, 0) / vals.length) : 0;
+      g.med = median(vals);
+      g.low = vals.length ? Math.min.apply(null, vals) : 0;
+      g.newLow = np.length ? Math.min.apply(null, np) : 0;
+      g.usedLow = up.length ? Math.min.apply(null, up) : 0;
+      g.ebayLow = ep.length ? Math.min.apply(null, ep) : 0;
+
+      // 대표: 신품 상품(카탈로그)을 먼저, 없으면 중고·이베이 매물. 사진이 있는 쪽을 씁니다.
+      var pool = g.newItems.length ? g.newItems : (g.usedItems.length ? g.usedItems : g.ebayItems);
+      var rep = pool[0];
+      for (var i = 0; i < pool.length; i++) {
+        var it = pool[i];
+        if ((it.thumbUrl || it.thumb) && !(rep.thumbUrl || rep.thumb)) { rep = it; break; }
+      }
+      g.rep = rep;
+      g.title = String(rep.title || "").replace(/\s+/g, " ").trim();
+      g.item = rep;
+      g.thumb = rep.thumbUrl || rep.thumb || "";
+      if (!g.thumb) {
+        for (var j = 0; j < pool.length; j++) {
+          if (pool[j].thumbUrl || pool[j].thumb) { g.thumb = pool[j].thumbUrl || pool[j].thumb; break; }
+        }
+      }
+      g.pid = g.newItems.length ? String(rep.id || "") : "";
+      if (g.pid) g.url = "";
+      else {
+        // 중고·이베이만 있는 상품은 가장 싼 매물로 바로 갈 수 있게 합니다.
+        var cheap = null;
+        pool.forEach(function (x) {
+          var p = num(x.price) || num(x.priceKrw);
+          if (p && (!cheap || p < cheap.p)) cheap = { p: p, x: x };
+        });
+        g.url = cheap ? (cheap.x.url || "") : "";
+      }
+      g.sortScore = relScore(q, g.title) + catBoost(d.cat, g.title) + (g.nNew ? 2 : 0);
+      g.sortN = g.nNew + g.nUsed + g.nEbay;
+    });
+    list.sort(function (a, b) {
+      if ((b.nNew > 0) !== (a.nNew > 0)) return b.nNew > 0 ? 1 : -1;
+      if (b.sortScore !== a.sortScore) return b.sortScore - a.sortScore;
+      if (b.sortN !== a.sortN) return b.sortN - a.sortN;
+      return a.idx < b.idx ? -1 : 1;
+    });
+    list.forEach(function (g, i) { g.idx = "g" + i; });
+    return { products: list, acc: acc, counts: counts };
+  }
   function relScore(q, title) {
     var qs = String(q || "").trim();
     var nums = qs.match(/\d{4,6}/g) || [];
@@ -1274,24 +1503,12 @@
   }
 
   var ROWS = {};
-  function rowHtml(r, i) {
-    ROWS[r.idx] = r;
-    return '<div class="dg-row" data-row="' + esc(r.idx) + '">' +
-      '<span class="dg-row-th">' + imgTag(r.thumb, "dg-row-img", "") + '</span>' +
-      '<span class="dg-row-body"><span class="dg-row-title">' + esc(r.title) + '</span>' +
-      '<span class="dg-row-tags"><i>' + esc(r.tag || "") + '</i>' +
-      (NOISE_RE.test(String(r.title || "")) ? '<i class="warn">해외·호환</i>' : '') +
-      (r.med && r.med !== r.low ? '<i class="med">시세 ' + money(r.med) + '</i>' : '') + '</span>' +
-      '<span class="dg-row-sub">' + esc(r.sub || "") + '</span></span>' +
-      '<span class="dg-row-right"><b>' + money(r.low) + '</b>' +
-      '<span class="dg-row-btns">' +
-      '<button type="button" data-add="own">보유</button>' +
-      '<button type="button" data-add="wish">위시</button>' +
-      '</span></span>' +
-      '</div>';
-  }
 
   function addFromRow(d, r, state) {
+    // 검색에서 고른 카드는 '같은 상품 여러 건의 평균 시세'입니다. 그 숫자를 그대로 담고,
+    // grp 표시를 남겨서 상세 칸·시세 새로고침도 같은 방식(평균)으로 맞춥니다.
+    var avg = num(r.avg);
+    var low = avg || num(r.low);
     var entry = {
       k: uid("e"),
       pid: r.pid || "",
@@ -1303,12 +1520,24 @@
       q: r.q || "",
       state: state,
       date: state === "own" ? todayISO() : "",
-      buy: state === "own" ? r.low : 0,
+      buy: state === "own" ? low : 0,
       memo: "",
-      price: r.low,
-      mkt: { at: Date.now(), low: r.low, med: r.med || 0, usedLow: r.usedLow || 0, ebayLow: r.ebayLow || 0, newLow: r.low }
+      price: low,
+      grp: avg ? 1 : 0,
+      mkt: {
+        at: Date.now(), low: num(r.low) || low, med: num(r.med) || avg, avg: avg,
+        usedLow: num(r.usedLow), ebayLow: num(r.ebayLow), newLow: num(r.newLow) || (r.nNew ? num(r.low) : 0),
+        n: { new: num(r.nNew), used: num(r.nUsed), ebay: num(r.nEbay) }, grp: avg ? 1 : 0
+      }
     };
-    var dup = d.entries.filter(function (e) { return (entry.pid && e.pid === entry.pid) || norm(e.title) === norm(entry.title); })[0];
+    // 품번이 같은 칸은 제목이 조금 달라도 같은 상품으로 봅니다.
+    var entryNo = modelNoOf(entry.title);
+    var dup = d.entries.filter(function (e) {
+      if (entry.pid && e.pid === entry.pid) return true;
+      if (norm(e.title) === norm(entry.title)) return true;
+      var no = modelNoOf(e.title);
+      return !!(entryNo && no && entryNo === no);
+    })[0];
     var target = dup || entry;
     if (dup) {
       dup.state = state;
@@ -1320,7 +1549,9 @@
     } else {
       d.entries.push(entry);
       touch(d);
-      toast(state === "own" ? "보유로 담았어요 · 구매가는 나중에 고칠 수 있어요" : "위시로 담았어요");
+      toast(state === "own"
+        ? (avg && (r.nNew + r.nUsed + r.nEbay) > 1 ? "평균 " + money(avg) + "으로 담았어요 · 구매가는 나중에 고칠 수 있어요" : "보유로 담았어요 · 구매가는 나중에 고칠 수 있어요")
+        : (avg && (r.nNew + r.nUsed + r.nEbay) > 1 ? "평균 " + money(avg) + "으로 위시에 담았어요" : "위시로 담았어요"));
     }
     if (view === "detail" && curId === d.id) renderDetail(d.id);
     if (state === "own") openOwnSheet(d, target.k, true);
@@ -1373,29 +1604,40 @@
       '<div class="dg-sh-body">' +
       '<div class="dg-tile-detail">' + imgTag(thumbOf(e), "dg-tile-detail-img", "") +
       '<div><div class="dg-tile-detail-name">' + esc(e.title) + '</div>' +
-      '<div class="dg-tile-detail-price">' + (price ? "지금 최저 " + money(price) : "가격 확인 중") + '</div>' +
+      '<div class="dg-tile-detail-price">' + (price ? (e.grp ? "평균 시세 " : "지금 최저 ") + money(price) : "가격 확인 중") + '</div>' +
       '<div class="dg-tile-detail-state">' + (owned ? "보유 중" : "구하는 중") + (e.memo ? " · " + esc(e.memo) : "") + '</div></div></div>' +
       '<div class="dg-tile-menu">' +
       (owned
-        ? '<button type="button" data-m="edit">보유 정보 수정</button><button type="button" data-m="wish">구하는 중으로 바꾸기</button>'
-        : '<button type="button" data-m="edit" class="primary">보유로 등록</button><button type="button" data-m="compare">가격 비교 보기</button>') +
+        ? '<button type="button" data-m="edit" class="primary">보유 정보 수정</button>' +
+          '<button type="button" data-m="wish">구하는 중으로 되돌리기</button>'
+        : '<button type="button" data-m="edit" class="primary">보유 중으로 표시</button>') +
+      '<button type="button" data-m="compare">가격 비교 보기</button>' +
       (e.pid ? '<button type="button" data-m="open">키덜트드롭에서 최저가 보기</button>' : '') +
-      (isExample ? '' : '<button type="button" data-m="del" class="danger">도감에서 빼기</button>') +
+      (isExample ? '' : '<button type="button" data-m="del" class="danger">도감에서 삭제</button>') +
       '</div></div>');
     $("dgSheetBody").querySelectorAll("[data-m]").forEach(function (b) {
       b.addEventListener("click", function () {
         var m = b.getAttribute("data-m");
-        if (m === "edit") { closeSheet(); setTimeout(function () { openOwnSheet(d, k, false); }, 60); return; }
+        if (m === "edit") {
+          if (owned) { closeSheet(); setTimeout(function () { openOwnSheet(d, k, false); }, 60); }
+          else {
+            e.state = "own"; e.date = todayISO(); if (!num(e.buy)) e.buy = entryPrice(e);
+            touch(d); closeSheet(); if (curId === d.id) renderDetail(d.id);
+            toast("보유 중으로 표시했어요");
+          }
+          return;
+        }
         if (m === "wish") {
           e.state = "wish"; e.buy = 0; e.date = ""; touch(d);
           closeSheet(); if (curId === d.id) renderDetail(d.id);
-          toast("구하는 중으로 바꿨어요");
+          toast("구하는 중으로 되돌렸어요");
           return;
         }
         if (m === "del") {
+          if (isExample) { toast("예시 도감이에요 · 복제하면 정리할 수 있어요"); return; }
           d.entries = d.entries.filter(function (x) { return x.k !== k; }); touch(d);
           closeSheet(); if (curId === d.id) renderDetail(d.id);
-          toast("도감에서 뺐어요");
+          toast("도감에서 삭제했어요");
           return;
         }
         if (m === "open") { closeSheet(); openProduct(e); return; }
@@ -1412,7 +1654,7 @@
       '<div class="dg-sh-body">' +
       '<div class="dg-tile-detail">' + imgTag(thumbOf(e), "dg-tile-detail-img", "") +
       '<div><div class="dg-tile-detail-name">' + esc(e.title) + '</div>' +
-      '<div class="dg-tile-detail-price">' + (price ? "지금 최저 " + money(price) : "가격 확인 중") + '</div>' +
+      '<div class="dg-tile-detail-price">' + (price ? (e.grp ? "평균 시세 " : "지금 최저 ") + money(price) : "가격 확인 중") + '</div>' +
       '<div class="dg-tile-detail-state">구매가를 비우면 담는 날 최저가로 기록해요</div></div></div>' +
       '<div class="dg-field-row"><label class="dg-field"><span>구매가 <i>선택</i></span>' +
       '<input type="number" id="dgBuyInp" inputmode="numeric" placeholder="' + (price || "") + '" value="' + (num(e.buy) ? num(e.buy) : "") + '" /></label>' +
@@ -1436,6 +1678,7 @@
   function openCompareSheet(d, e) {
     var m = e.mkt || {};
     var rows = [];
+    if (e.grp && m.avg) rows.push({ k: "avg", label: "묶은 평균 시세", v: m.avg, n: ((m.n && (m.n.new + m.n.used + m.n.ebay)) || 0) });
     if (m.newLow) rows.push({ k: "new", label: "국내 신품 최저", v: m.newLow, n: (m.n && m.n.new) || 0 });
     if (m.usedLow) rows.push({ k: "used", label: "중고 3사 최저", v: m.usedLow, n: (m.n && m.n.used) || 0 });
     if (m.ebayLow) rows.push({ k: "ebay", label: "이베이 최저(배송 별도)", v: m.ebayLow, n: (m.n && m.n.ebay) || 0 });
@@ -1444,7 +1687,7 @@
       '<div class="dg-sh-body">' +
       '<div class="dg-tile-detail">' + imgTag(thumbOf(e), "dg-tile-detail-img", "") +
       '<div><div class="dg-tile-detail-name">' + esc(e.title) + '</div>' +
-      '<div class="dg-tile-detail-price">' + (m.med ? "시세 중앙 " + money(m.med) : "시세 확인 전") + '</div>' +
+      '<div class="dg-tile-detail-price">' + (e.grp && m.avg ? "평균 시세 " + money(m.avg) : (m.med ? "시세 중앙 " + money(m.med) : "시세 확인 전")) + '</div>' +
       '<div class="dg-tile-detail-state">' + (m.at ? hhmm(m.at) + " 확인" : "담을 때 확인한 값") + '</div></div></div>' +
       '<div class="dg-cmp">' +
       (rows.length ? rows.map(function (r) {
@@ -1452,10 +1695,13 @@
       }).join("") : '<div class="dg-cmp-empty">저장된 시세가 없어요. 새로고침하면 지금 값을 다시 찾아요.</div>') +
       '</div>' +
       '<div class="dg-tile-menu">' +
-      (e.pid ? '<button type="button" data-m="open" class="primary">키덜트드롭 최저가 · 중고 비교</button>' : '<button type="button" data-m="find" class="primary">이 이름으로 다시 찾아보기</button>') +
+      (e.state === "own"
+        ? '<button type="button" data-m="edit">보유 정보 수정</button><button type="button" data-m="wish">구하는 중으로 되돌리기</button>'
+        : '<button type="button" data-m="own" class="primary">보유 중으로 표시</button>') +
+      (e.pid ? '<button type="button" data-m="open">키덜트드롭 최저가 · 중고 비교</button>' : '<button type="button" data-m="find">이 이름으로 다시 찾아보기</button>') +
       (e.url ? '<button type="button" data-m="link">매물 페이지 열기</button>' : '') +
       '<button type="button" data-m="refresh">시세 새로고침</button>' +
-      '<button type="button" data-m="own">보유로 등록</button>' +
+      '<button type="button" data-m="del" class="danger">도감에서 삭제</button>' +
       '</div></div>');
     $("dgSheetBody").querySelectorAll("[data-m]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1463,11 +1709,24 @@
         if (mm === "open") { closeSheet(); openProduct(e); return; }
         if (mm === "link" && e.url) { try { window.open(e.url, "_blank", "noopener"); } catch (x) {} return; }
         if (mm === "own") { closeSheet(); setTimeout(function () { openOwnSheet(d, e.k, false); }, 60); return; }
+        if (mm === "edit") { closeSheet(); setTimeout(function () { openOwnSheet(d, e.k, false); }, 60); return; }
+        if (mm === "wish") {
+          e.state = "wish"; e.buy = 0; e.date = ""; touch(d);
+          closeSheet(); if (curId === d.id) renderDetail(d.id);
+          toast("구하는 중으로 되돌렸어요");
+          return;
+        }
+        if (mm === "del") {
+          d.entries = d.entries.filter(function (x) { return x.k !== e.k; }); touch(d);
+          closeSheet(); if (curId === d.id) renderDetail(d.id);
+          toast("도감에서 삭제했어요");
+          return;
+        }
         if (mm === "find") { closeSheet(); openSearchSheet(d); return; }
         if (mm === "refresh") {
           b.textContent = "확인 중…"; b.disabled = true;
           searchAll(e.q || e.title, null, { ebay: true }).then(function (res) {
-            var mk = marketFor(e.title, res, e.pid);
+            var mk = marketFor(e.title, res, e.pid, !!e.grp);
             mergeMkt(e, mk);
             if (!num(e.price) && e.mkt && e.mkt.low) e.price = e.mkt.low;
             touch(d);
@@ -1793,7 +2052,7 @@
       html += '<div class="dg-tile ' + (owned ? "own" : "wish") + ' ro" data-k="' + esc(e.k) + '">' +
         '<div class="dg-tile-img">' + tileImg(e) + '</div>' +
         '<div class="dg-tile-name">' + esc(e.name || e.title) + '</div>' +
-        '<div class="dg-tile-sub' + (owned ? "" : " low") + '">' + (entryPrice(e) ? (owned ? money(entryPrice(e)) : "최저 " + money(entryPrice(e))) : "—") + '</div>' +
+        '<div class="dg-tile-sub' + (owned ? "" : " low") + '">' + (entryPrice(e) ? (owned ? money(entryPrice(e)) : priceLabel(e) + " " + money(entryPrice(e))) : "—") + '</div>' +
         '</div>';
     });
     html += '</div>';
