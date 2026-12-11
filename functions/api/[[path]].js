@@ -98,7 +98,9 @@ const SNAP_KIND_BY_PATH = { "/api/search": "search", "/api/used": "used" };
 // (2026-12-08 v3: 캐릭터 탭 노이즈 제거 — 가나디 반려동물 스팸·명품/패션 백찬·유아 완구를 응답에서 제외)
 // 이걸 올리지 않으면 예전 payload 가 최대 45분간 그대로 서빙되어 노이즈가 계속 보입니다.
 // (2026-12-08 v4: 실시간 상품의 가짜 '검색 몰 7곳' 제거 · 카드/피규어/컴퓨터 새 소분류 쿼리)
-const SNAP_VERSION = "v4";
+// (2026-12-11 v5: 애드픽 연동 — 11번가·SSG·이마트몰·GS샵·하이마트·예스24·보리보리·이유몰·앱스토리의
+//  아웃바운드를 /go 로 바꿨습니다. 이걸 올리지 않으면 예전 payload 가 최대 3시간 그대로 서빙됩니다.)
+const SNAP_VERSION = "v5";
 const SNAP_MAX_AGE_MS = 180 * 60 * 1000; // 3시간 — 2026-12-09 무료 티어 경량화로 45분→3시간(워머 주기 + 여유)
 const SNAP_MAX_CHARS = 900 * 1024; // D1 행 한도(1MB) 아래. 넘는 응답은 저장하지 않고 매번 실시간
 const SNAP_CC = "public, s-maxage=60, stale-while-revalidate=240";
