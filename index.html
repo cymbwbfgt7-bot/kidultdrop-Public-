@@ -8974,6 +8974,9 @@ function kdHasAffiliateMall(it) {
     for (const m of malls) {
       const u = String((m && m.url) || "");
       if (!u) continue;
+      // 2026-12-12: 네이버 쇼핑 커넥트 단축링크(naver.me)도 수익이 붙는 제휴 출구입니다.
+      // (지금까지 몰 이름·호스트로만 판별해서 제휴 핫딜이 '일반 상품'으로 분류됐습니다)
+      if (/naver\.me\/|brandconnect\.naver\.com/i.test(u)) return true;
       if (/coupang\.com|lotteon\.com|gmarket\.co\.kr|auction\.co\.kr|11st\.co\.kr|aliexpress|ebay\.com|amazon\.|ssg\.com|hmall\.com|e-himart/i.test(u)) return true;
       const host = lpHostOf(u);
       if (!host) continue;
@@ -9364,6 +9367,8 @@ function kdNaverCoupangDeal(it) {
       const u = String((m && m.url) || "");
       const nm = String((m && m.name) || "");
       if (/coupang\.com/i.test(u) || /쿠팡/i.test(nm)) return true;
+      // 2026-12-12: 네이버 쇼핑 커넥트(naver.me)는 네이버 1순위 제휴로 칩니다(카테고리 핫딜 1~2위 노출).
+      if (/naver\.me\/|brandconnect\.naver\.com/i.test(u)) return true;
       if (/search\.shopping\.naver\.com|brand\.naver\.com|smartstore\.naver\.com/i.test(u) && /네이버/i.test(nm)) return true;
     }
     if (/쿠팡|네이버/.test(String(it.source || "") + "|" + String(it.catLabel || ""))) return true;
