@@ -1238,10 +1238,15 @@
       });
       pool = strict.length ? strict : (loose.length ? loose : list);
     }
-    var scored = pool.map(function (x, i) { return { x: x, s: relScore(q, titleFn(x)) + catBoost(cat, titleFn(x)), i: i }; });
+    var scored = pool.map(function (x, i) {
+      var base = relScore(q, titleFn(x)) + catBoost(cat, titleFn(x));
+      var noisy = NOISE_RE.test(String(titleFn(x) || ""));
+      return { x: x, s: base, n: noisy ? 1 : 0, i: i };
+    });
+    // 검색어와 맞는 것만 남기되, 호환품·부속품 글은 목록에 남기고 뒤로 보냅니다.
     var kept = scored.filter(function (o) { return o.s > 0; });
     if (!kept.length) return pool;
-    kept.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+    kept.sort(function (a, b) { return a.n - b.n || b.s - a.s || a.i - b.i; });
     return kept.map(function (o) { return o.x; });
   }
 
@@ -1252,6 +1257,7 @@
       '<span class="dg-row-th">' + imgTag(r.thumb, "dg-row-img", "") + '</span>' +
       '<span class="dg-row-body"><span class="dg-row-title">' + esc(r.title) + '</span>' +
       '<span class="dg-row-tags"><i>' + esc(r.tag || "") + '</i>' +
+      (NOISE_RE.test(String(r.title || "")) ? '<i class="warn">호환·부속</i>' : '') +
       (r.med && r.med !== r.low ? '<i class="med">시세 ' + money(r.med) + '</i>' : '') + '</span>' +
       '<span class="dg-row-sub">' + esc(r.sub || "") + '</span></span>' +
       '<span class="dg-row-right"><b>' + money(r.low) + '</b>' +
