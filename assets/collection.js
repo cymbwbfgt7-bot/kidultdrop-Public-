@@ -513,7 +513,7 @@
       html += '<div class="dg-cards">' + list.map(cardHtml).join("") + '</div>';
     } else {
       html += '<p class="dg-empty-line">' + (EXAMPLES.length && !S.exampleHidden
-        ? '아직 만든 도감이 없어요. 아래 예시를 복제하면 바로 시작할 수 있어요.'
+        ? '아직 만든 도감이 없어요. 예시부터 시작해 보세요.'
         : '아직 만든 도감이 없어요.') + '</p>';
     }
 
@@ -547,7 +547,7 @@
       mosaic += '<span class="dg-card-th' + (e && e.state === "wish" ? " wish" : "") + '">' +
         (e ? imgTag(thumbOf(e), "dg-card-img", "") : '<i></i>') + '</span>';
     }
-    var right = st.total ? st.total + "개 · " + st.owned + "개 보유" : "";
+    var right = st.total ? (st.total + "개" + (isExample ? "" : " · " + st.owned + "개 보유")) : "";
     return '<button class="dg-card' + (isExample ? " is-example" : "") + '" type="button" data-open="' +
       (isExample ? "__ex:" + esc(d.id) : esc(d.id)) + '">' +
       '<span class="dg-card-mosaic">' + mosaic +
@@ -861,7 +861,7 @@
     if (!el) return;
     if (!el.getAttribute("data-base")) el.setAttribute("data-base", el.innerHTML);
     var base = el.getAttribute("data-base");
-    el.innerHTML = done < total ? '<span class="dg-live">시세 확인 중 ' + done + '/' + total + '</span> · ' + base : base;
+    el.innerHTML = done < total ? '<span class="dg-live">시세 확인 중 ' + done + '/' + total + '</span>' + (base ? ' · ' + base : '') : base;
   }
   function paintRowPrices(d, quiet) {
     var wrap = $("kdCollexBody");
