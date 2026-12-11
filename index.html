@@ -9339,6 +9339,15 @@ function renderTop3() {
     const sec = rail.closest ? rail.closest(".top3-sec") : null;
     if (sec) sec.style.display = on ? "" : "none";
   };
+  // 2026-12-12 2차 QA: 카테고리 탭에는 이미 '카테고리 핫딜' 줄(renderCatDrops)이 따로 있습니다.
+  // 이 줄이 하위 칩까지 걸러 그리므로, 카테고리 탭에서는 그쪽에 맡기고 표시 여부만 맞춥니다.
+  const isCatTab = !usedMode && !window.__kdMapMode && !window.__kdCalMode && !!SUBCATS[activeCat] && activeCat !== "fav";
+  if (isCatTab && typeof window.kdRefreshTopDrop === "function") {
+    try { window.kdRefreshTopDrop(); } catch (eRD) {}
+    const nCards = rail.querySelectorAll(".top3-card").length;
+    showRail(nCards > 0);
+    return;
+  }
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
   // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
   if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
