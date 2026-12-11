@@ -23199,6 +23199,7 @@ window.openLegalModal = function(kind) {
   .kdgal-cta .cta-l { flex: 1 1 auto; min-width: 0; }
   .kdgal-cta .cta-l span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
   .kdgal-cta .cta-l b { display: block; margin-top: 1px; font-size: 18px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .kdgal-cta .cta-l em { display: block; margin-top: 1px; font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .kdgal-cta > button {
     flex: 0 0 auto; min-width: 124px; height: 46px; padding: 0 18px;
     border: 0; border-radius: 12px; background: #ff3f57; color: #fff;
@@ -24700,7 +24701,20 @@ window.openLegalModal = function(kind) {
       return;
     }
     KDG.ctaItem = rep;
-    bar.innerHTML = '<div class="cta-l"><span>최저가</span><b>' + fmt(rep.price) + "</b></div>" +
+    // 2026-12-12 3차 QA: 연결 상품 중 가장 싼 것(1팩·브로마이드 등)만 '최저가'로 크게 띄우면
+    // 사진 속 박스·티셔츠 본체 가격으로 오해됩니다. 라벨을 '최저 태그 상품'으로 두고,
+    // 더 비싼 태그가 있으면 '2,500원~ (최고 90,000원)'처럼 범위임을 같이 보여 줍니다.
+    var prices = [];
+    (tagList || []).forEach(function (t) {
+      if (!t || t.text) return;
+      var p = 0;
+      try { p = galTagPrice(t).price; } catch (e) { p = Number(t.price) || 0; }
+      if (p > 0) prices.push(p);
+    });
+    var maxP = prices.length ? Math.max.apply(null, prices) : 0;
+    var more = maxP > rep.price;
+    bar.innerHTML = '<div class="cta-l"><span>최저 태그 상품</span><b>' + fmt(rep.price) + (more ? "~" : "") + "</b>" +
+      (more ? '<em>연결 상품 최고 ' + fmt(maxP) + "</em>" : "") + "</div>" +
       '<button type="button" id="kdGalCtaBtn">최저가 보기</button>';
     bar.hidden = false;
     bar.setAttribute("aria-hidden", "false");
