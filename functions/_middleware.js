@@ -15,6 +15,9 @@ const KNOWN_PAGE_DIRS =
 function isRealPage(pathname) {
   const p = String(pathname || "");
   if (p === "/" || p === "/index.html") return true;
+  // 2026-12-12 4차 QA: /go 는 functions/go.js(제휴 리다이렉트 함수)가 받는 경로입니다.
+  // 여기서 404를 먼저 내려보내면 상품 링크 클릭이 전부 kidultdrop 404로 떨어집니다(SSG 등).
+  if (p === "/go" || p === "/go/") return true;
   if (KNOWN_PAGE_DIRS.test(p)) return true;
   // 로고·사이트맵·robots.txt 처럼 확장자가 있는 파일은 자산 요청으로 봅니다.
   if (/\.[a-z0-9]{1,5}$/i.test(p)) return true;

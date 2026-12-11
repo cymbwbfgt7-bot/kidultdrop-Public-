@@ -1151,7 +1151,10 @@ function parseCafe24m(html, base, asset) {
     // anchorBoxId 기반으로 잡은 스킨은 href가 없어, 카드(win) 안에서 같은 상품 번호의 링크를 찾아 붙입니다.
     let href = occ[k].href || "";
     if (!href) href = findCafe24Href(win, uid);
-    const url = href ? absUrl(base, href) : `${base}/product/${uid}`;
+    // 2026-12-12 4차 QA: href를 못 찾았을 때 예전에는 `${base}/product/${uid}` 를 썼는데,
+    // 그 주소는 카페24에서 404입니다(호비랜드푸치 product/21641 → 404, detail.html?product_no=21641 → 200).
+    // 카페24 정식 상품 주소로 내보내 상품 링크가 죽지 않게 합니다.
+    const url = href ? absUrl(base, href) : `${base}/product/detail.html?product_no=${uid}`;
     out.push({ uid, title, price, img, url });
   }
   return out;

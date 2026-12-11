@@ -23,3 +23,5 @@
 /spot/yeosu/ /spot/ 301
 /spot/cardroom-hongdae/ /spot/hongdae/ 301
 /spot/pacific-hongdae/ /spot/hongdae/ 301
+# 2026-12-12 4차 QA: 같은 주소(대구 중구 교동2길 39 3층) 중복 매장 병합
+/spot/kd_0142d974be/ /spot/kd_8d33fd5f86/ 301

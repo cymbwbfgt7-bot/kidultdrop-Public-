@@ -142,7 +142,7 @@ def load_stores():
 
 
 def kakao_url(s):
-    return "https://map.kakao.com/?q=" + urllib.parse.quote(f"{s['name']} {s.get('addr','')}".strip())
+    return "https://map.kakao.com/link/search/" + urllib.parse.quote(f"{s['name']} {s.get('addr','')}".strip())
 
 
 def naver_url(s):

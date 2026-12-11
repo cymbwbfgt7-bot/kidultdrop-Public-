@@ -4994,7 +4994,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdmap-head">
       <div>
         <div class="kdmap-title">오프라인 성지<span class="kdmap-beta">BETA</span></div>
-        <p class="kdmap-sub"><span id="kdMapScope">전국</span> 키덜트 오프라인 매장 <b id="kdMapCount">951</b>곳 · 지도에서 골라 보세요</p>
+        <p class="kdmap-sub"><span id="kdMapScope">전국</span> 키덜트 오프라인 매장 <b id="kdMapCount">947</b>곳 · 지도에서 골라 보세요</p>
       </div>
       <button class="kdmap-report" id="kdMapReport" type="button">매장 제보</button>
     </div>
@@ -7922,7 +7922,7 @@ function isUsedNoise(title) {
   // 2026-12-09 사용자 지시: 시나모룰 키즈폰처럼 캐릭터명이 붙은 중고 휴대폰은 키덜트 상품이 아닙니다.
   // (태블릿은 '전자·PC' 카테고리에서 정상 상품이라 여기서 막지 않습니다.)
   if (/키즈폰|스마트폰|핸드폰|휴대폰|휴대전화|공기계|유심|USIM|eSIM|알뜰폰|통신사\s*(?:폰|기기)|폰\s*기기/i.test(t)) return true;
-  return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽|오른쪽|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택|가방|백팩|미니백|쿨러|방열판|백플레이트|브라켓|지지대|수직\s*마운트|그래픽카드\s*팬|글카\s*팬|전용\s*액자|액자|쿨링\s*팬|그래픽\s*카드\s*팬/.test(t);
+  return /케이스|커버|파우치|키링|키홀더|스트랩|보호필름|필름|실리콘|철가루|한쪽|왼쪽|오른쪽|빈박스|공박스|박스만|박스\s*단품|설명서|본체만|충전\s*본체|충전기만|부품용|부품\s*용|고장|불량|먹통|액정만|보드만|잔여|잔량|미개봉\s*박스|정품박스|케이블|젠더|어댑터|거치대|스탠드만|리모컨|사용감|낱개|단품\s*선택|가방|백팩|미니백|쿨러|방열판|백플레이트|브라켓|지지대|수직\s*마운트|그래픽카드\s*팬|글카\s*팬|전용\s*액자|액자|쿨링\s*팬|그래픽\s*카드\s*팬|화면\s*(?:이|가)?\s*(?:안|불)\s*(?:나|켜|들|옴|오)|화면\s*깨|액정\s*깨|액정\s*나가|파손|깨짐|깨진|박살|작동\s*(?:안|불)|전원\s*(?:안|불)|부팅\s*(?:안|불)|수리\s*(?:필요|해서|한|된)|미작동|침수|물\s*먹|도색|망가|고장품|하자\s*있|부품\s*판매|보드\s*만|기판\s*만|치마|스커트|벨트|가디건|니트|블라우스|셔츠|맨투맨|후드\s*티|청바지|바지|자켓|재킷|패딩|(?:^|[^가-힣])코트|운동화|스니커즈|구두|부츠|샌들|슬리퍼|크로스백|토트백|숄더백|지갑|목걸이|귀걸이|팔찌|안경|선글라스|비니|목도리|스카프|장갑|양말|원피스\s*(?:드레스|미니|롱)|빈티지\s*(?:치마|원피스|벨트|가방)/.test(t);
 }
 
 // 구함글(구매합니다·삽니다·구합니다 등)은 판매 매물이 아니므로 중고 목록에서 제외합니다.
@@ -8902,6 +8902,14 @@ function kdHasAffiliateMall(it) {
 // ── 제휴 네트워크 분류 (2026-12-10 사용자 지시: 1~2위 네이버 / 3~4위 쿠팡 / 5~6위 링크프라이스) ──
 // 상품이 어느 제휴망으로 나가는지 돌려줍니다: 'naver' | 'coupang' | 'lp' | "".
 var kdAffNetCache = {};
+// 네이버 쇼핑 커넥트 제휴 링크인지 — 커넥트 단축 링크(naver.me)만 실제 수수료가 붙습니다.
+// (스마트스토어·브랜드스토어·네이버쇼핑 검색은 수수료 0원이라 제휴 슬롯 대상이 아닙니다.)
+function isNaverConnectUrl(url) {
+  var host = lpHostOf(url);
+  if (!host) return false;
+  if (host === "naver.me" || host.endsWith(".naver.me")) return true;
+  return /(?:^|[?&])(?:aff|nc)_?(?:id|key)=/i.test(String(url || "")) && /naver\.com/i.test(host);
+}
 function kdAffNetwork(it) {
   try {
     if (!it) return "";
@@ -8919,16 +8927,24 @@ function kdAffNetwork(it) {
       for (var u = 0; u < urls.length && !net; u++) {
         var s = urls[u];
         if (/coupang\.com/i.test(s)) { if (!/coupang\.com\/np\/search/i.test(s)) net = "coupang"; }
-        else if (/naver\.me|smartstore\.naver\.com|search\.shopping\.naver\.com|brand\.naver\.com/i.test(s)) net = "naver";
+        // 2026-12-12 4차 QA(수익 누수): 네이버 '쇼핑 커넥트' 제휴만 'naver' 로 인정합니다.
+        // 예전에는 smartstore.naver.com · search.shopping.naver.com · brand.naver.com 까지 네이버 제휴로 잡아서
+        // 수수료 0원인 일반 스마트스토어(브릭샾 등)가 1~2위 제휴 슬롯을 차지했습니다.
+        else if (isNaverConnectUrl(s)) net = "naver";
         else if (/lpweb\.kr|linkprice/i.test(s)) net = "lp";
         else {
           var host = lpHostOf(s);
           if (host && (LP_HOSTS.some(function (h) { return lpHostMatch(host, h); }) ||
               LP_MERCHANTS.some(function (m) { return m.hosts.some(function (h) { return lpHostMatch(host, h); }); }))) net = "lp";
+          // 2026-12-12 4차 QA: 애드픽으로 보내는 9개 몰(11번가·SSG·이마트몰·GS샵·예스24·보리보리·이유몰·하이마트·앱스토리)도
+          // /go 를 거쳐 커미션 링크로 나가므로 링크프라이스와 같은 '제휴' 슬롯으로 봅니다.
+          else if (host && adpickMallOfHost(host)) net = "lp";
         }
       }
     }
-    if (!net && /^(nc-|aff-)/.test(id)) net = "naver";
+    // 제휴 링크가 어디에도 안 잡혔고 판매처 URL 자체가 없을 때만 id 접두사로 보정합니다.
+    // (스마트스토어 직링크가 붙은 nc- 상품을 네이버 제휴로 오인하지 않도록)
+    if (!net && !urls.length && /^(nc-|aff-)/.test(id)) net = "naver";
     kdAffNetCache[id] = net;
     return net;
   } catch (e) { return ""; }
@@ -9033,6 +9049,52 @@ function kdTopBandPinnable(list, isHome) {
   } catch (e) { return false; }
 }
 // 상단 1~6위를 규칙에 맞게 다시 세우고, 나머지는 원래 순위를 그대로 이어 붙입니다(상품이 사라지지 않음).
+//
+// ── 2026-12-12 4차 QA: 1~6위 제휴 슬롯은 '잘 나가는 주력 상품'만 ─────────────────
+// 사용자 지적: '레고' 인기순 1등이 브릭샾 미니피규어 단품(8096 클론파일럿, 30,000원)이었다.
+// 그래서 상단 슬롯에서는 ① 단품·부속품·키링/스티커 같은 잡화 ② 단품/커스텀 셀러(브릭샾 등) 상품
+// ③ 정식 세트번호가 없는 레고 낱개 ④ 만원 미만 초저가를 빼고 고릅니다.
+// (미니피규어 소분류를 직접 눌렀을 때는 단품이 정상 상품이므로 거르지 않습니다.)
+var KD_TOPJUNK_RE = /미니피규어|미니피겨|minifigure|피규어\s*단품|단품|낱개|부품|부속|키링|키홀더|키캡|스티커|슬리브|탑로더|아크릴|클리어\s*파일|발매트|설명서|데칼|디스플레이|진열|거치대|보관함|보호필름|마그넷|뱃지|엽서|홀더/i;
+var KD_SINGLE_SELLER_RE = /브릭샾|브릭샵|브릭위즈|브릭몰|미니피규어\s*샵|피규어샵|커스텀|brick\s*shop/i;
+var KD_SETNO_RE = /\b[1-8]\d{4}\b/;
+// 2026-12-12 4차 QA(사용자 승인): 홈 첫 화면 상단은 레고·피규어·건담·게임·그래픽카드·모니터·게이밍 기어 위주로.
+// 램·파워·메인보드·쿨러·CPU·케이스 같은 '단품 조립 부품'은 홈 1~10위에서 밀어냅니다.
+// (전자·PC 카테고리나 램/메인보드 같은 소분류를 직접 누르면 그때는 그대로 상단에 나옵니다.)
+var KD_PC_PART_RE = /(?:^|[^가-힣])(?:그래픽카드|지포스|geforce|라데온|radeon|rtx\s?\d{4}|rx\s?\d{4}|ddr[45]|d램|램|메모리|파워|정격|psu|메인보드|마더보드|b650|b760|b850|b860|z790|z890|x670|x870|a620|h610|쿨러|수랭|aio|cpu|라이젠|ryzen|인텔|코어\s*i[3579]|케이스)(?:[^가-힣]|$)/i;
+function kdHomeCatNow() {
+  var c = String(activeCat || "");
+  return c === "hot" || c === "all";
+}
+function kdIsPcPartItem(it) {
+  try {
+    var t = String((it && it.title) || "");
+    if (!t) return false;
+    if (/모니터|마우스|키보드|헤드셋|헤드폰|스피커|사운드바|노트북|태블릿|이어폰|마우스패드|장패드|웹캠|마이크/i.test(t)) return false;
+    return KD_PC_PART_RE.test(t);
+  } catch (e) { return false; }
+}
+function kdTopSlotJunk(it) {
+  try {
+    if (!it) return true;
+    var t = String(it.title || "");
+    var sub = String(activeSub || "");
+    // 단품·미니피규어를 보려고 그 소분류를 직접 고른 화면에서는 거르지 않습니다.
+    if (sub && /미니피규어|단품|부품|낱개/.test(sub)) return false;
+    if (!t.trim()) return true;
+    if (KD_TOPJUNK_RE.test(t)) return true;
+    var mall = String(itemMallName(it) || "");
+    if (KD_SINGLE_SELLER_RE.test(mall) || KD_SINGLE_SELLER_RE.test(t)) return true;
+    var now = Number(it.now) || 0;
+    if (now > 0 && now < 10000) return true;
+    // 레고는 정식 박스 세트(75xxx·42xxx·10xxx …)만 상단에 올립니다. 세트번호가 없으면 낱개·부품입니다.
+    var cat = String(it.cat || activeCat || "");
+    if (cat === "lego" && !KD_SETNO_RE.test(t)) return true;
+    // 홈 상단: 조립 단품 부품은 소분류를 직접 고른 게 아니면 뒤로 보냅니다.
+    if (kdHomeCatNow() && !(sub && /램|메모리|파워|메인보드|쿨러|CPU|케이스|SSD/i.test(sub)) && kdIsPcPartItem(it)) return true;
+    return false;
+  } catch (e) { return false; }
+}
 function kdShapeHomeTop(list, isHome) {
   try {
     if (!Array.isArray(list) || list.length < 8) return list;
@@ -9046,70 +9108,81 @@ function kdShapeHomeTop(list, isHome) {
     function titleOf(it) { return String((it && it.title) || ""); }
     function netOf(it) { return kdAffNetwork(it); }
     function ok(it) { return !!it && !!it.id && !used[it.id] && !kdSearchOnlyItem(it); }
-    function takeIn(pred, hi) {
+    function takeIn(pred, hi, allowJunk) {
       var end = Math.min(SCAN, hi || SCAN);
       for (var i = 0; i < end; i++) {
         var it = list[i];
         if (!ok(it)) continue;
+        if (!allowJunk && kdTopSlotJunk(it)) continue;
         if (pred && !pred(it)) continue;
         used[it.id] = 1;
         return it;
       }
       return null;
     }
+    // 상단 슬롯은 '단품·부속품·초저가 잡화'를 먼저 피하고, 그런 상품밖에 없을 때만 허용합니다.
+    function takeInTop(pred, hi) { return takeIn(pred, hi, false) || takeIn(pred, hi, true); }
     // 제휴망 우선순위대로: 가까운 순위에서 먼저 찾고, 없으면 목록 전체에서 찾습니다.
-    function takeNet(nets, pred) {
+    function takeNet(nets, pred, hi, allowJunk) {
+      var near = hi || NEAR;
       for (var n = 0; n < nets.length; n++) {
-        var r = takeIn(function (it) { return netOf(it) === nets[n] && (!pred || pred(it)); }, NEAR);
+        var r = takeIn(function (it) { return netOf(it) === nets[n] && (!pred || pred(it)); }, near, allowJunk);
         if (r) return r;
       }
       for (var m = 0; m < nets.length; m++) {
-        var r2 = takeIn(function (it) { return netOf(it) === nets[m] && (!pred || pred(it)); }, SCAN);
+        var r2 = takeIn(function (it) { return netOf(it) === nets[m] && (!pred || pred(it)); }, SCAN, allowJunk);
         if (r2) return r2;
       }
       return null;
     }
-    function takeAny() { return takeIn(null, NEAR) || takeIn(null, SCAN); }
+    function takeNetTop(nets, pred) {
+      return takeNet(nets, pred, NEAR, false) || takeNet(nets, pred, SCAN, false) || takeNet(nets, pred, SCAN, true);
+    }
+    function takeAny() { return takeInTop(null, NEAR) || takeInTop(null, SCAN); }
+    // 제휴 슬롯(1~2 네이버 / 3~4 쿠팡 / 5~6 링크프라이스·애드픽)에는 수수료가 붙는 상품만 넣습니다.
+    var ALL_AFF = ["naver", "coupang", "lp"];
+    function takeAnyAff() { return takeNetTop(ALL_AFF) || takeAny(); }
     var head = [];
     // 1위 — 남성 홈은 레고/건담, 여성 홈은 치이카와·산리오, 카테고리 탭은 원래 1위 상품.
+    // (단품·부속품·초저가 )
     var p1 = null;
-    if (isHome && !fem) p1 = takeIn(kdMaleHeadItem, NEAR) || takeIn(kdMaleHeadItem, SCAN);
+    if (isHome && !fem) p1 = takeInTop(kdMaleHeadItem, NEAR) || takeInTop(kdMaleHeadItem, SCAN);
     else if (isHome && fem) {
-      p1 = takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
-        || takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN)
-        || takeIn(function (it) { return typeof FEM_FEATURED_RE === "object" && FEM_FEATURED_RE.test(titleOf(it)); }, NEAR);
+      p1 = takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
+        || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN)
+        || takeInTop(function (it) { return typeof FEM_FEATURED_RE === "object" && FEM_FEATURED_RE.test(titleOf(it)); }, NEAR);
     }
-    if (!p1) p1 = takeAny();
+    if (!p1) p1 = takeAnyAff();
     if (p1) head.push(p1);
     // 2위 — 남성 홈은 1위와 다른 카테고리, 여성 홈은 치이카와·산리오. 네이버 슬롯(1~2위)은 여기서 맞춥니다.
     var p2 = null;
     if (p1) {
       if (isHome && fem) {
-        p2 = takeNet(["naver"], function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); })
-          || takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
-          || takeIn(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN);
-        if (!p2 && netOf(p1) !== "naver") p2 = takeNet(["naver", "coupang", "lp"]);
+        p2 = takeNetTop(["naver"], function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); })
+          || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
+          || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN);
+        if (!p2 && netOf(p1) !== "naver") p2 = takeNetTop(ALL_AFF);
       } else if (isHome) {
         var diffCat = function (it) { return catOf(it) !== catOf(p1); };
-        if (netOf(p1) === "naver") p2 = takeIn(diffCat, NEAR) || takeIn(diffCat, SCAN);
-        else p2 = takeNet(["naver"], diffCat) || takeIn(diffCat, NEAR) || takeIn(diffCat, SCAN);
+        if (netOf(p1) === "naver") p2 = takeInTop(diffCat, NEAR) || takeInTop(diffCat, SCAN);
+        else p2 = takeNetTop(["naver"], diffCat) || takeInTop(diffCat, NEAR) || takeInTop(diffCat, SCAN);
         if (p2 && catOf(p2) === catOf(p1)) p2 = null;
       } else {
-        if (netOf(p1) === "naver") p2 = takeAny();
-        else p2 = takeNet(["naver", "coupang", "lp"]);
+        if (netOf(p1) === "naver") p2 = takeAnyAff();
+        else p2 = takeNetTop(["naver", "coupang", "lp"]);
       }
-      if (!p2) p2 = takeAny();
+      if (!p2) p2 = takeAnyAff();
       if (p2) head.push(p2);
     }
     // 3~4위 — 쿠팡 1개(없으면 네이버·링크프라이스).
-    var p3 = takeNet(["coupang"]) || takeAny();
+    var p3 = takeNetTop(["coupang"]) || takeAnyAff();
     if (p3) head.push(p3);
-    var p4 = (p3 && netOf(p3) === "coupang") ? takeAny() : (takeNet(["coupang", "naver", "lp"]) || takeAny());
+    var p4 = (p3 && netOf(p3) === "coupang") ? takeAnyAff() : (takeNetTop(["coupang", "naver", "lp"]) || takeAnyAff());
     if (p4) head.push(p4);
-    // 5~6위 — 링크프라이스 1개(없으면 쿠팡·네이버).
-    var p5 = takeNet(["lp"]) || takeAny();
+    // 5~6위 — 링크프라이스·애드픽 1개(없으면 쿠팡·네이버).
+    var p5 = takeNetTop(["lp"]) || takeAnyAff();
     if (p5) head.push(p5);
-    var p6 = (p5 && netOf(p5) === "lp") ? takeAny() : (takeNet(["lp", "coupang", "naver"]) || takeAny());
+    var p6 = (p5 && netOf(p5) === "lp") ? takeAnyAff() : (takeNetTop(["lp", "coupang", "naver"]) || takeAnyAff());
     if (p6) head.push(p6);
     if (!head.length) return list;
     var rest = [];
@@ -13870,6 +13943,18 @@ function render() {
   if (!q && activeCat !== "fav") {
     try { kdMergeAffiliateDrops(combined, activeCat, activeSub, activeSub3); } catch (eADrop) {}
   }
+  // 2026-12-12 4차 QA: 검색어와 무관한 상품(다른 게임·헤드셋)이 섮여 나오던 문제.
+  // 제목 기준으로 먼저 엄격하게 거르고, 엄격히 거르면 3개 미만이면 느슨하게(한 낱말이라도 맞으면) 다시 겁니다.
+  if (q) {
+    try {
+      const strictQ = kdFilterByQuery(combined, q, false);
+      if (strictQ.length >= 3) combined = strictQ;
+      else {
+        const looseQ = kdFilterByQuery(combined, q, true);
+        if (looseQ.length >= 3) combined = looseQ;
+      }
+    } catch (eQF) {}
+  }
   // 검색 중에는 검색어와 정확히 맞는 상품을 먼저 보여 줍니다.
   // (모델번호 검색이 부품·미니피규어에 밀리지 않도록)
   // 2026-12-12 QA 버그 6: 모델번호가 제목에 있고, 부속품(클리어파일·발매트·스티커)이 아니며,
@@ -13940,6 +14025,22 @@ function render() {
       .map((it, i) => ({ it, i, img: rankOf(it) }))
       .sort((a, b) => (b.img - a.img) || (a.i - b.i))
       .map(x => x.it);
+  }
+  // 2026-12-12 4차 QA(사용자 승인): 홈 첫 화면 1~10위는 레고·피규어·건담·게임·모니터·게이밍 기어 위주로.
+  // PC 조립 단품(그래픽카드·램·CPU·메인보드·파워·쿨러·케이스·SSD)은 홈 1~10위에서 뒤로 내립니다.
+  // (전자·PC 카테고리나 그래픽카드/램 같은 소분류를 직접 누르면 그대로 상단에 나옵니다.)
+  if (!FEMALE_MODE && (sortMode === "default" || sortMode === "pop") && !q && (activeCat === "hot" || activeCat === "all") && combined.length > 10) {
+    try {
+      const topN = Math.min(10, combined.length);
+      for (let pi = 0; pi < topN; pi++) {
+        if (!kdIsPcPartItem(combined[pi])) continue;
+        for (let pj = topN; pj < Math.min(pi + 121, combined.length); pj++) {
+          if (kdIsPcPartItem(combined[pj])) continue;
+          const tmp = combined[pi]; combined[pi] = combined[pj]; combined[pj] = tmp;
+          break;
+        }
+      }
+    } catch (ePcPart) {}
   }
   // 2026-12-10 사용자 지시: PC 주변기기(마우스·키보드·패드·헤드셋)가 남성 홈 상단 1~2줄에
   // 나란히 몰리지 않게, 같은 줄(2칸)에 두 번째 주변기기가 나오면 뒤쪽의 다른 상품과 자리를 맞바꿉니다.
@@ -17365,6 +17466,53 @@ function kdHayHit(hay, qRaw, qNorm) {
   if (toks.length < 2) return false;
   for (let i = 0; i < toks.length; i++) if (flat.indexOf(toks[i]) < 0) return false;
   return true;
+}
+
+// ── 검색 결과 제목 검증 (2026-12-12 4차 QA) ────────────────────────────────
+// '닌텐도 스위치 2'를 찾았는데 콜 오브 듀티·헤드셋·다른 게임이 섮여 나와던 문제.
+// 몰 검색이 '관련 상품'을 같이 주므로, 제목에 검색어가 들어 있는 상품만 남깁니다.
+// '닌텐도'↔'Nintendo'처럼 한/영 표기가 다른 경우를 위해 짝을 맞춰 봅니다.
+const KD_Q_ALIAS = [
+  ["닌텐도", "nintendo"], ["스위치", "switch"], ["레고", "lego"], ["포켓몬", "pokemon"],
+  ["유희왕", "yugioh"], ["원피스", "onepiece"], ["건담", "gundam"], ["건프루", "gunpla"],
+  ["피규어", "figure"], ["넨도로이드", "nendoroid"], ["플레이스테이션", "playstation"],
+  ["엑스박스", "xbox"], ["아이패드", "ipad"], ["에어팟", "airpods"], ["갤럭시", "galaxy"],
+  ["마우스", "mouse"], ["키보드", "keyboard"], ["헤드셋", "headset"], ["모니터", "monitor"],
+  ["노트북", "laptop"], ["그래픽카드", "graphic"], ["스타워즈", "starwars"],
+  ["마리오", "mario"], ["젤다", "zelda"], ["포켓몬스터", "pokemon"], ["사운드바", "soundbar"]
+];
+function kdQTokenHit(flat, tok) {
+  if (!tok) return true;
+  // 숫자만 있는 낱말(2, 5070)은 다른 숫자의 일부에 걸리지 않게 경계를 봅니다.
+  if (/^\d+$/.test(tok)) return new RegExp("(^|[^0-9])" + tok + "([^0-9]|$)").test(flat);
+  if (flat.indexOf(tok) >= 0) return true;
+  for (let i = 0; i < KD_Q_ALIAS.length; i++) {
+    const a = KD_Q_ALIAS[i];
+    if (tok === a[0] && flat.indexOf(a[1]) >= 0) return true;
+    if (tok === a[1] && flat.indexOf(a[0]) >= 0) return true;
+  }
+  return false;
+}
+function kdTitleMatchesQuery(it, q, loose) {
+  const qn = String(q || "").toLowerCase().replace(/[\s\-_\/]+/g, "");
+  if (!qn) return true;
+  const t = String((it && it.title) || "").toLowerCase();
+  const flat = t.replace(/[\s\-_\/]+/g, "");
+  if (!flat) return false;
+  if (flat.indexOf(qn) >= 0) return true;
+  const toks = String(q || "").toLowerCase().split(/[\s+\-_\/]+/).filter(tk => tk && tk.length >= (tk.length === 1 ? 0 : 1));
+  if (!toks.length) return true;
+  let hit = 0;
+  for (let i = 0; i < toks.length; i++) if (kdQTokenHit(flat, toks[i])) hit++;
+  if (loose) return hit > 0;
+  return hit === toks.length;
+}
+function kdFilterByQuery(list, q, loose) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    if (kdTitleMatchesQuery(list[i], q, loose)) out.push(list[i]);
+  }
+  return out;
 }
 function searchQueries(q) {
   const base = String(q || "").trim();
@@ -21958,7 +22106,7 @@ window.openLegalModal = function(kind) {
     { id: "banner", name: "홈 · 캘린더 배너", desc: "최저가·발매 캘린더 상시 노출", icon: "calendar" },
     { id: "mall", name: "쇼핑몰 제휴 · 입점", desc: "실시간 최저가 검색 연동", icon: "store" }
   ];
-  var adForm = { area: "map", busy: false, stores: 951 };
+  var adForm = { area: "map", busy: false, stores: 947 };
 
   function adAreaById(id) {
     for (var i = 0; i < AD_AREAS.length; i++) if (AD_AREAS[i].id === id) return AD_AREAS[i];
