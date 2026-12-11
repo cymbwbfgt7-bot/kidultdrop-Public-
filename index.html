@@ -1886,12 +1886,14 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* 바텀시트: 열기/닫기 모두 부드럽게 */
   .modal-bg {
     display: flex; opacity: 0; visibility: hidden; pointer-events: none;
-    transition: opacity 0.22s ease, visibility 0.22s ease;
+    /* 닫힌 뒤 페이드가 길게 남아 잔상처럼 보이던 문제 — 닫기는 짧게, visibility는 바로 정리합니다. */
+    transition: opacity 0.15s ease, visibility 0s linear 0.15s;
     animation: none;
   }
-  .modal-bg.open { opacity: 1; visibility: visible; pointer-events: auto; animation: none; }
+  .modal-bg.open { opacity: 1; visibility: visible; pointer-events: auto; animation: none; transition: opacity 0.18s ease, visibility 0s linear 0s; }
   .modal-bg .modal { transform: translate3d(0, 28px, 0); transition: transform 0.32s var(--ease-spring); animation: none; }
   .modal-bg.open .modal { transform: translate3d(0, 0, 0); animation: none; }
+  .modal-bg:not(.open) .modal { transform: translate3d(0, 12px, 0); transition: transform 0.15s ease; }
 
   /* 하단 탭 아이콘 스프링 */
   .nav-btn.active .nav-ico { animation: navPop 0.3s var(--ease-spring); }
@@ -2336,6 +2338,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .top3-sec .aff-note { margin: 6px 0 0; font-size: 9.5px; font-weight: 500; color: rgba(107, 114, 128, 0.55); letter-spacing: -0.01em; }
   #detailModal .aff-note { margin: 0 0 6px; }
   .detail-cta .aff-note { margin: 0 0 6px; text-align: center; }
+  /* '전체 N곳 중 M곳 확인' 아래 한 줄 — 확인 못한 몰의 이유를 밝힙니다. */
+  .mall-miss-note { margin: -2px 0 8px; font-size: 10.5px; font-weight: 600; line-height: 1.5; letter-spacing: -0.01em; color: var(--muted); }
+  .mall-miss-note[hidden] { display: none; }
+  /* 느린 회선에서 지도를 못 불러왔을 때 다시 시도 버튼. */
+  .kdmap-retry { margin-top: 8px; height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .kdmap-retry:active { transform: scale(0.97); }
 
   /* ---- AD 카드 · 기타 ---- */
   .ad-cta { color: var(--text); font-weight: 700 }
@@ -2747,6 +2755,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .top3-name { font-size: 11.5px; font-weight: 600; line-height: 1.3; -webkit-line-clamp: 1; letter-spacing: -0.02em; color: var(--kd-ink); }
   .top3-price { margin-top: 3px; gap: 4px; white-space: nowrap }
   .top3-pct { color: var(--kd-red); font-size: 11px; font-weight: 800; }
+  /* 정가(할인 전 가격)가 없는 상품은 빈 자리 대신 '시세'라고 적어 왜 %가 없는지 알 수 있게 합니다. */
+  .top3-pct-none { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: -0.01em; }
   .top3-now { font-size: 12.5px; font-weight: 800; letter-spacing: -0.03em; color: var(--kd-ink); white-space: nowrap; }
 
   /* ---- 상품 카드: 무테두리 · 무그림자, 사진 타일 + 글 ---- */
@@ -4758,7 +4768,9 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-sheet-date span { font-size: 12px; font-weight: 700; color: var(--muted); }
   .kdcal-sheet-title { margin: 0 0 10px; font-size: 17px; font-weight: 800; letter-spacing: -.03em; line-height: 1.35; }
   .kdcal-sheet-hero { display: flex; gap: 12px; align-items: flex-start; }
-  .kdcal-sheet-hero img { flex: 0 0 92px; width: 92px; height: 92px; border-radius: 14px; object-fit: cover; border: 1px solid var(--line); background: var(--surface-2); }
+  /* 썸네일이 오른쪽 가장자리에서 잘리거나 밀리지 않게: 고정 폭 + 최대 34% + 테두리 포함(border-box) 계산 */
+  .kdcal-sheet-hero > div { min-width: 0; flex: 1 1 auto; }
+  .kdcal-sheet-hero img { flex: 0 0 auto; width: 92px; max-width: 34%; height: 92px; box-sizing: border-box; border-radius: 14px; object-fit: cover; border: 1px solid var(--line); background: var(--surface-2); overflow: hidden; }
   .kdcal-sheet-rows { margin: 12px 0 0; border-top: 1px solid var(--line); }
   .kdcal-sheet-rows div { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; font-weight: 600; line-height: 1.45; }
   .kdcal-sheet-rows b { flex: 0 0 42px; font-weight: 700; color: var(--muted); }
@@ -9153,7 +9165,7 @@ function ncDropCardHtml(d, idx) {
       <div class="top3-meta">
         <div class="top3-name">${esc(d.title)}</div>
         <div class="top3-price">
-          ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : ""}
+          ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : `<span class="top3-pct top3-pct-none">시세</span>`}
           <span class="top3-now ${priceSizeClass(now)}">${fmt(now)}</span>
         </div>
         <div class="top3-foot">
@@ -9200,7 +9212,7 @@ function renderTop3() {
         <div class="top3-meta">
           <div class="top3-name">${esc(it.title)}</div>
           <div class="top3-price">
-            ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : ""}
+            ${pct > 0 ? `<span class="top3-pct">${pct}%</span>` : `<span class="top3-pct top3-pct-none">시세</span>`}
             <span class="top3-now ${priceSizeClass(it.now)}">${fmt(it.now)}</span>
           </div>
           <div class="top3-foot">
@@ -11525,6 +11537,17 @@ function refreshDetailSellerBadge(it, shown, loading) {
   const txt = detailSellerBadgeText(it, shown, loading);
   el.textContent = txt;
   el.hidden = !txt;
+  // '전체 N곳 중 M곳 확인'만 적으면 나머지 몰이 왜 없는지를 알 수 없습니다.
+  // 확인하지 못한 몰 수와 이유(검색 결과로 연결)를 바로 아래에 적어 둡니다(2026-12-12 QA).
+  const noteEl = document.getElementById("detailMallNote");
+  if (noteEl) {
+    const total = detailSellerTotal(it);
+    const miss = (!loading && shown > 0 && total > shown) ? (total - shown) : 0;
+    noteEl.hidden = !(miss > 0);
+    if (miss > 0) {
+      noteEl.textContent = "확인하지 못한 " + miss + "곳은 상품 페이지가 없어 일부는 검색 결과로 연결됩니다. 표시 가격은 확인된 몰 기준이에요.";
+    }
+  }
 }
 
 function renderDetailMalls(malls, it) {
@@ -11563,6 +11586,8 @@ function renderDetailMalls(malls, it) {
       const totalEl = document.getElementById("detailBestTotal");
       if (totalEl) totalEl.textContent = fmt(bestTotal || nowV);
       updateCardPrice(it);
+      // 목표가 -5/-10/-15% 버튼 금액도 새 가격 기준으로 다시 맞춥니다.
+      try { refreshTargetChips(it); } catch (eTC) {}
       // 실제 판매처가 확인됐으니 카드의 '시세' 칩·'검색' 문구도 최저가 표기로 바꿉니다(2026-12-10).
       try { if (typeof kdCardCtaRefresh === "function") kdCardCtaRefresh(it); } catch (eCta) {}
       // 카드의 할인 배지·정가·시세 게이지도 상세에서 확인된 실제 최저가로 맞춥니다.
@@ -12374,6 +12399,7 @@ window.openDetail = function (id) {
     <div class="detail-sec-title"><span class="t-with-ico">${icon("store", 14)}몰별 최저가</span><span>총액순</span></div>
     <div class="aff-note">제휴링크로 구매 시 수수료를 받습니다.</div>
     <div id="detailMallHead" style="font-size:11px;font-weight:700;color:var(--muted);">${isLive ? "판매처 불러오는 중…" : mallHeadText(detailSellerTotal(it), getMallList(it).length)}</div>
+    <div class="mall-miss-note" id="detailMallNote" hidden></div>
     <div id="detailMallList" class="mall-list" data-track-product="${esc(it.title)}">${detailMallInitialHtml(it, isLive)}</div>
     <!-- 제휴 몰이 0건인 개인몰·시세 상품에만 나타나는 한 줄 출구(쿠팡·11번가) -->
     <div id="detailAffExit" hidden></div>
@@ -13980,9 +14006,9 @@ function makeTargetBox(it) {
       </div>
       ${diffHtml}
       <div class="target-chips">
-        <button class="target-chip" type="button" onclick="fillTargetInput('${it.id}', ${p5})">-5% (${fmt(p5)})</button>
-        <button class="target-chip" type="button" onclick="fillTargetInput('${it.id}', ${p10})">-10% (${fmt(p10)})</button>
-        <button class="target-chip" type="button" onclick="fillTargetInput('${it.id}', ${p15})">-15%</button>
+        <button class="target-chip" type="button" data-tp="5" onclick="fillTargetInput('${it.id}', ${p5})">-5% (${fmt(p5)})</button>
+        <button class="target-chip" type="button" data-tp="10" onclick="fillTargetInput('${it.id}', ${p10})">-10% (${fmt(p10)})</button>
+        <button class="target-chip" type="button" data-tp="15" onclick="fillTargetInput('${it.id}', ${p15})">-15% (${fmt(p15)})</button>
         ${tNum > 0 ? `<button class="target-chip clear" type="button" onclick="setTarget('${it.id}', '');openDetail('${it.id}')">해제</button>` : ''}
       </div>
       <div class="target-notice">
@@ -13997,6 +14023,26 @@ window.fillTargetInput = function(id, val) {
   const el = document.getElementById("tInput_" + id);
   if (el) { el.value = val; el.focus(); }
 };
+
+// 상세를 연 뒤 실시간 최저가가 갱신되면 목표가 -5/-10/-15% 버튼 금액도 새 가격 기준으로 다시 씁니다.
+// (직전 가격 기준 금액이 그대로 남아 있던 문제 — 2026-12-12 QA)
+function refreshTargetChips(it) {
+  const box = document.querySelector("#detailBody .target-box");
+  if (!box || !it) return;
+  const now = Number(it.now) || 0;
+  if (!now) return;
+  const rates = { 5: 0.95, 10: 0.90, 15: 0.85 };
+  const sid = String(it.id).replace(/'/g, "");
+  box.querySelectorAll(".target-chip[data-tp]").forEach(btn => {
+    const r = Number(btn.getAttribute("data-tp"));
+    if (!rates[r]) return;
+    const v = Math.round(now * rates[r] / 100) * 100;
+    btn.textContent = "-" + r + "% (" + fmt(v) + ")";
+    btn.setAttribute("onclick", "fillTargetInput('" + sid + "', " + v + ")");
+  });
+  const inp = box.querySelector(".target-input");
+  if (inp) inp.placeholder = String(Math.round(now * 0.9 / 100) * 100);
+}
 window.applyTargetInput = function(id) {
   const el = document.getElementById("tInput_" + id);
   if (!el) return;
@@ -17065,8 +17111,18 @@ async function runLiveMultiSearch(queries, hint) {
   render();
 }
 
+// 헤더 검색창으로 상품을 찾으면 키덜트존·캘린더·지도 화면을 닫고 '최저가' 탭으로 돌아갑니다.
+// (키덜트존이 열린 채로 검색하면 결과가 그 뒤에 그려지고, 하단 내비도 키덜트존이 활성으로 남던 문제 — 2026-12-12 QA)
+function kdExitOverlaysForSearch() {
+  try { if (window.kdGalClose) window.kdGalClose(); } catch (e) {}
+  try { if (window.kdCalClose) window.kdCalClose(); } catch (e) {}
+  try { if (typeof setNavActive === "function") setNavActive(usedMode ? "used" : "home"); } catch (e) {}
+}
+
 async function runLiveSearch(q, page = 1, hint = null) {
   if (usedMode) return;
+  // 카테고리 칩·목록용 호출(hint)이 아닌 '검색창 검색'일 때만 다른 화면을 닫습니다.
+  if (page === 1 && !hint) { try { kdExitOverlaysForSearch(); } catch (eEx) {} }
   if (page === 1 && window.kdTrack) {
     try { kdTrack("search", { q: String(q || "").slice(0, 160), cat: String((hint && hint.cat) || activeCat || ""), sub: String((hint && hint.sub) || activeSub || ""), source: hint ? "category" : "query" });
     } catch (e) {}
@@ -18970,6 +19026,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     });
   }
   var maplibreState = 0; // 0 대기 · 1 로딩 중 · 2 준비됨 · 3 실패
+  var maplibreFailedAt = 0;   // 실패로 굳히지 않고 잠시 뒤 다시 받아 봅니다
   var drawTimer = null;
 
   function $(id) { return document.getElementById(id); }
@@ -18979,7 +19036,14 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function mapLink(kind, s) {
-    var q = encodeURIComponent(s.name + " " + (s.addr || ""));
+    var name = String(s.name || "").trim();
+    var addr = String(s.addr || "").trim();
+    var area = String(s.area || "").trim();
+    // 네이버지도는 '매장명 + 도로명주소'를 한 검색어로 넣으면 '조건에 맞는 업체가 없습니다'로 끝납니다.
+    // 도로명주소만 넣으면 주소 핀이 정확히 찍히고(주소의 장소 목록까지 보임), 주소가 없을 때만 매장명+지역으로 찾습니다.
+    // (카카오맵은 주소를 자동 재분석하므로 기존처럼 '매장명 + 주소'를 씁니다.)
+    var qn = kind === "n" ? (addr || (name + (area ? " " + area : ""))) : (name + " " + addr);
+    var q = encodeURIComponent(qn.trim());
     return kind === "n" ? "https://map.naver.com/p/search/" + q : "https://map.kakao.com/link/search/" + q;
   }
   function qflat(s) {
@@ -19193,7 +19257,12 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   var maplibreWaiters = [];
   function ensureMapLibre(cb) {
     if (window.maplibregl && window.maplibregl.Map) return cb(true);
-    if (maplibreState === 3) return cb(false);
+    // 느린 회선에서 9초 안에 라이브러리를 못 받았다고 영구 실패로 굳히면,
+    // 그 뒤로는 지도를 아예 못 그립니다(QA: 베이지 빈 지도). 15초 쿨다운 뒤 다시 시도합니다.
+    if (maplibreState === 3) {
+      if (Date.now() - maplibreFailedAt < 15000) return cb(false);
+      maplibreState = 0;
+    }
     // 이미 받는 중이면(홈 유휴 프리로드 등) 줄을 서고, 끝날 때 한꺼번에 깨웁니다(중복 다운로드 방지).
     if (maplibreState === 1) { if (cb) maplibreWaiters.push(cb); return; }
     maplibreState = 1;
@@ -19203,6 +19272,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       if (done) return;
       done = true;
       maplibreState = ok ? 2 : 3;
+      if (!ok) maplibreFailedAt = Date.now();
       var ws = maplibreWaiters.splice(0);
       ws.forEach(function (fn) { try { fn(ok); } catch (e) {} });
     };
@@ -19214,7 +19284,17 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       var lib = document.createElement("script");
       lib.src = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
       lib.async = true;
-      lib.onload = function () { finish(!!(window.maplibregl && window.maplibregl.Map)); };
+      lib.onload = function () {
+        finish(!!(window.maplibregl && window.maplibregl.Map));
+        // 타임아웃으로 이미 '실패'가 됐어도, 뒤늦게 도착한 라이브러리로 지도를 그립니다(새로고침 없이 복구).
+        if (window.maplibregl && window.maplibregl.Map && window.__kdMapMode && !state.map) {
+          maplibreState = 2; maplibreFailedAt = 0;
+          try { var cvL = $("kdMapCanvas"); if (cvL) cvL.innerHTML = ""; } catch (eCvL) {}
+          try {
+            if (buildMap()) { state.ready = true; applyFilters(true); resizeMapSoon(); }
+          } catch (eLate) {}
+        }
+      };
       lib.onerror = function () { finish(false); };
       document.head.appendChild(lib);
     } catch (e) {
@@ -19479,6 +19559,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     } catch (e) { return false; }
     map.on("style.load", function () {
       // setStyle(테마 전환) 뒤에는 이미지·레이어가 초기화되므로 핀 이미지부터 다시 등록합니다.
+      try { clearTimeout(map.__kdWatchdog); } catch (eW0) {}
       map.__kdPinImages = false;
       ensurePinImages(map);
       ensureStoreLayers(map);
@@ -19491,6 +19572,19 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       patchLabelsSoon(map);
     });
     map.on("styledata", function () { patchLabelsSoon(map); });
+    // 스타일·벡터 타일이 막히면 배경색만 남는 '베이지 빈 지도'가 됩니다.
+    // 스타일은 9초 감시로, 타일은 오류 횟수로 감지해 OSM 래스터 폴백으로 갈아 끼웁니다.
+    armMapWatchdog(map);
+    map.on("error", function (ev) {
+      if (map.__kdRaster) return;
+      var sid = String((ev && ev.sourceId) || "");
+      var er = (ev && ev.error) || {};
+      var st = Number(er.status || er.statusCode || 0);
+      var isTile = sid === "openmaptiles" || sid === "ne2_shaded";
+      if (!isTile && !(st >= 400)) return;
+      map.__kdTileErrs = (map.__kdTileErrs || 0) + 1;
+      if (map.__kdTileErrs >= 4) useRasterFallback(map);
+    });
     try { map.addControl(new maplibregl.NavigationControl({ showCompass: false, showZoom: true }), "bottom-right"); } catch (e4) {}
     // 핀·묶음 클릭(벡터 레이어) — 매장은 상세 카드, 묶음은 그 일대를 확대합니다.
     map.on("click", "kd_pin", function (e) {
@@ -19954,7 +20048,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (redraw !== false && had) drawMarkers(false);
   }
 
-  function selectStore(id, where) {
+  function selectStore(id, where, opts) {
+    var focusPin = !!(opts && opts.focus);
     state.selected = id;
     var s = null;
     for (var i = 0; i < STORES.length; i++) if (STORES[i].id === id) s = STORES[i];
@@ -19992,11 +20087,12 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     // 매장 카드는 지도 밖(아래)으로 내려갔으니, 이미 화면에 보이는 핀이면 카메라를 건드리지 않습니다.
     // (핀을 누를 때마다 확대·이동하면 다른 핀이 사라져 연속으로 담기 어렵습니다.)
     if (state.map) {
-      var keepCam = false;
+      // '지도에서 보기'(카드·공유 링크)는 핀이 묶음(클러스터) 속에 있어도 그 매장을 보여 줘야 하므로 항상 그 위치로 이동합니다.
+      var keepCam = !focusPin;
       try {
         var pt = state.map.project([s.lng, s.lat]);
         var cvb = $("kdMapCanvas").getBoundingClientRect();
-        keepCam = pt.x > 44 && pt.x < cvb.width - 44 && pt.y > 54 && pt.y < cvb.height - 54;
+        keepCam = keepCam && pt.x > 44 && pt.x < cvb.width - 44 && pt.y > 54 && pt.y < cvb.height - 54;
       } catch (eP) { keepCam = false; }
       if (!keepCam) {
         try {
@@ -20025,10 +20121,76 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   function fallbackNote() {
     var el = $("kdMapCanvas");
     if (el && !state.map) {
-      el.innerHTML = '<div class="kdmap-fallback"><b>지도를 불러오지 못했어요</b>오프라인이거나 지도 서버가 막혀 있으면 아래 매장 목록으로 확인해 주세요.<br>네이버지도·카카오맵 버튼은 그대로 동작합니다.</div>';
+      el.innerHTML = '<div class="kdmap-fallback"><b>지도를 불러오지 못했어요</b>오프라인이거나 지도 서버가 막혀 있으면 아래 매장 목록으로 확인해 주세요.<br>네이버지도·카카오맵 버튼은 그대로 동작합니다.' +
+        '<button type="button" class="kdmap-retry" onclick="window.kdMapRetry&&window.kdMapRetry()">다시 시도</button></div>';
     }
     var meta = $("kdMapMeta");
     if (meta) meta.textContent = "지도 없이 목록으로 보고 있어요";
+  }
+
+  // '다시 시도' — 실패 상태를 풀고 지도 로딩을 처음부터 다시 겁니다(새로고침 없이).
+  window.kdMapRetry = function () {
+    maplibreState = 0;
+    maplibreFailedAt = 0;
+    state.ready = false;
+    var cv = $("kdMapCanvas");
+    if (cv && !state.map) cv.innerHTML = "";
+    if (window.kdOpenMap) window.kdOpenMap();
+  };
+
+  function resizeMapSoon() {
+    [80, 320, 900].forEach(function (t) {
+      setTimeout(function () { try { if (state.map) state.map.resize(); } catch (e) {} }, t);
+    });
+  }
+
+  // ── 지도가 '베이지색 빈 화면'으로 남지 않게 하는 안전장치 (2026-12-12 QA) ──
+  // 스타일 JSON이나 벡터 타일이 막히면 캔버스는 배경색만 칠한 채 남습니다(줌 +/- 만 보임).
+  //   ① 스타일을 9초 안에 못 받으면 래스터 폴백으로 교체  ② 벡터 타일이 4번 실패해도 래스터로 교체.
+  // 래스터 폴백은 OSM 타일이라, 벡터 지도 장애와 무관하게 매장 핀은 항상 보입니다.
+  function rasterStyle() {
+    var dark = isDark();
+    // 글리프(클러스터 숫자·매장 이름)는 원래 스타일이 쓰던 경로를 그대로 빌립니다.
+    // 스타일 자체를 못 받았을 때만 알려진 주소로 시도합니다.
+    var glyphs = "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf";
+    try {
+      var cur = state.map && state.map.getStyle ? state.map.getStyle() : null;
+      if (cur && cur.glyphs) glyphs = cur.glyphs;
+    } catch (eG) {}
+    return {
+      version: 8,
+      glyphs: glyphs,
+      sources: {
+        kd_raster: {
+          type: "raster",
+          tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+          tileSize: 256,
+          maxzoom: 19,
+          attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+        }
+      },
+      layers: [
+        { id: "kd_bg", type: "background", paint: { "background-color": dark ? "#1b2332" : "#f2f1ec" } },
+        { id: "kd_raster", type: "raster", source: "kd_raster", paint: { "raster-opacity": dark ? 0.85 : 1 } }
+      ]
+    };
+  }
+  function useRasterFallback(map) {
+    map = map || state.map;
+    if (!map || map.__kdRaster) return;
+    map.__kdRaster = true;
+    try { map.setStyle(rasterStyle(), { diff: false }); } catch (e) {}
+    try { if (window.kdTrack) window.kdTrack("map_fallback", { kind: "raster" }); } catch (e2) {}
+  }
+  function armMapWatchdog(map) {
+    if (!map) return;
+    try { clearTimeout(map.__kdWatchdog); } catch (e) {}
+    map.__kdWatchdog = setTimeout(function () {
+      if (!state.map || state.map !== map || map.__kdRaster) return;
+      var ok = false;
+      try { ok = !!map.isStyleLoaded() && !!(map.getStyle() && (map.getStyle().layers || []).length); } catch (e) { ok = false; }
+      if (!ok) useRasterFallback(map);
+    }, 9000);
   }
 
   // 상단 검색창 → 지도 안 매장 핀·목록 실시간 필터
@@ -20137,11 +20299,12 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         try { resetRouteIfNotLinked(); } catch (eRR) {}
         applyFilters(true);
         try { applyDeepRoute(); } catch (eDR) {}
-        setTimeout(function () { if (state.map) state.map.resize(); }, 120);
+        // 레이아웃이 늦게 잡히는 기기(이미지·폰트 로딩)에서도 캔버스가 0px로 남지 않게 여러 번 맞춥니다.
+        resizeMapSoon();
         // 공유 링크(?beta=map&store=kd_xxxx)로 열면 그 매장 상세 카드가 바로 뜼니다.
         var shareId = "";
         try { shareId = String(new URLSearchParams(location.search).get("store") || "").trim(); } catch (e5) {}
-        if (shareId) selectStore(shareId);
+        if (shareId) selectStore(shareId, "map", { focus: true });
       });
     });
     });
@@ -20179,7 +20342,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   window.kdFocusStore = function (id) {
     if (!id) return false;
     loadStores(function () {
-      try { selectStore(String(id)); } catch (e) {}
+      try { selectStore(String(id), "map", { focus: true }); } catch (e) {}
     });
     return true;
   };
@@ -20239,7 +20402,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var list = $("kdMapList");
     if (list) list.addEventListener("click", function (e) {
       var f = e.target.closest("[data-focus]");
-      if (f) { selectStore(f.getAttribute("data-focus"), "map"); return; }
+      if (f) { selectStore(f.getAttribute("data-focus"), "map", { focus: true }); return; }
       var card = e.target.closest("[data-store]");
       if (card && e.target.tagName !== "A" && e.target.tagName !== "BUTTON") selectStore(card.getAttribute("data-store"), "map");
     });
@@ -23893,6 +24056,10 @@ window.openLegalModal = function(kind) {
     gridEl.innerHTML = galGridHtml(list);
     var cnt = $("kdGalCount");
     if (cnt) cnt.textContent = String(list.length);
+    else {
+      var wrapCnt = $("kdGalCountWrap");
+      if (wrapCnt && !KDG.loading) wrapCnt.innerHTML = '<b id="kdGalCount">' + list.length + "</b>개의 장식장";
+    }
   }
   function bindGalSearch() {
     var qi = $("kdGalQ");
@@ -23924,6 +24091,9 @@ window.openLegalModal = function(kind) {
     }).join("");
     var list = galFeedList();
     var grid = galGridHtml(list);
+    // 데이터가 오기 전에 '0개의 장식장'을 먼저 보여 주면 빈 커뮤니티처럼 보입니다(QA 2026-12-12).
+    // 첫 로딩 중에는 개수 자리에 '불러오는 중…'을 적고, 도착하면 그때 숫자로 바꿉니다.
+    var galLoadingFirst = KDG.loading && !(KDG.posts || []).length;
     var sorts = [["rec", "추천"], ["new", "최신"], ["hot", "인기"]];
     var segHtml = sorts.map(function (s) {
       return '<button type="button" data-gsort="' + s[0] + '"' + ((KDG.sort || "rec") === s[0] ? ' class="on"' : "") + ' role="tab">' + s[1] + "</button>";
@@ -23940,7 +24110,7 @@ window.openLegalModal = function(kind) {
       "</div></div>" +
       '<div class="kdgal-chips" id="kdGalChips">' + chipHtml + "</div>" +
       '<div class="kdgal-sort">' +
-      '<span class="s-n"><b id="kdGalCount">' + list.length + "</b>개의 장식장</span>" +
+      '<span class="s-n" id="kdGalCountWrap">' + (galLoadingFirst ? "불러오는 중…" : '<b id="kdGalCount">' + list.length + "</b>개의 장식장") + "</span>" +
       '<div class="s-seg" role="tablist" aria-label="정렬">' + segHtml + "</div>" +
       '<button class="s-rf" type="button" id="kdGalRefresh" aria-label="새로고침">' + KG_REFRESH_SVG + "</button>" +
       "</div>" +
@@ -25060,6 +25230,9 @@ window.openLegalModal = function(kind) {
       try { kdGalOpenWanted(); } catch (eGF) {}
       return;
     }
+    // 첫 진입은 목록이 오기 전이라 '0개의 장식장'이 먼저 번쩍입니다.
+    // 그릴 때부터 로딩 상태로 두고, 도착하면 숫자로 바꿉니다(2026-12-12 QA).
+    if (!(KDG.posts || []).length) KDG.loading = true;
     renderFeed();
     if (!fresh) loadPosts();
     if (postId) kdGalDeepOpen(postId);
