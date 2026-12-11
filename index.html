@@ -9780,7 +9780,7 @@ function usedPartialOnly(title) {
   return USED_PARTIAL_ONLY_RE.test(String(title || ""));
 }
 
-// 게임기 본쁴가 아닌 전용 액세서리 — 본쁴와 섞으면 '닌텐도 스위치' 가격이 조이콘 가격으로 보입니다.
+// 게임기 본체가 아닌 전용 액세서리 — 본체와 섞으면 '닌텐도 스위치' 가격이 조이콘 가격으로 보입니다.
 const USED_CONSOLE_ACC_RE = /조이콘|joy-?con|프로콘|pro\s*controller|충전\s*독|도크|독\s*(?:만|단품)|게임\s*카트리지|게임팩|타이틀\s*칩|카트리지\s*만|링\s*피트|그립|스트랩/i;
 
 // 같은 상품인가? 그래픽카드는 칩셋(+VRAM), 레고·제품은 모델번호, 그 밖엔 핵심 이름으로 판단합니다.
@@ -9792,7 +9792,7 @@ function usedSameProduct(x, rep) {
   // 2026-12-09 사용자 지시: 품목(베개·쿠션·키링·가방·옷·카드·피규어 등)이 다르면 같은 상품이 아닙니다.
   // (낮잠베개 vs 인형, 키링 vs 가방처럼 엉뚱한 매물로 연결되던 문제)
   if (!usedSameForm(x, rep)) return false;
-  // 2026-12-12 QA(항목 10): 게임기 본쁴 ↔ 조이콘·프로콘·독 같은 전용 액세서리는 같은 상품이 아닙니다.
+  // 2026-12-12 QA(항목 10): 게임기 본체 ↔ 조이콘·프로콘·독 같은 전용 액세서리는 같은 상품이 아닙니다.
   if (USED_CONSOLE_ACC_RE.test(String(x.title || "")) !== USED_CONSOLE_ACC_RE.test(String(rep.title || ""))) return false;
   const a = usedInfoOf(rep);
   const b = usedInfoOf(x);
