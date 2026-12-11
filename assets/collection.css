@@ -645,3 +645,47 @@ html.collex-mode .kdcollex { display: block; }
   .dg-detail-title, .dg-title { font-size: 20px; }
   .dg-pct-wrap b { font-size: 30px; }
 }
+
+/* ==========================================================================
+   2026-12-11 · 도감 첫 화면 상단 잘림 · 이름/개수 편집 · 수량 표기
+   ========================================================================== */
+/* #58586: 도감 탭이 해시(#collex)로 열릴 때 섹션 상단이 sticky 헤더/칩 바에
+   가려 '+ 새 도감 만들기' 윗부분이 잘렸습니다. 앵커 스크롤 여유를 둡니다. */
+.kdcollex { scroll-margin-top: 118px; }
+.kdx-wrap { padding-top: 16px; }
+.dg-head { padding-top: 4px; }
+.dg-new { margin-top: 2px; }
+
+/* 개수(×2) 배지 — 타일 사진 오른쪽 위 */
+.dg-tile-q {
+  position: absolute; right: 6px; top: 6px; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 20px; padding: 0 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95); color: var(--kd-ink);
+  font-size: 11px; font-weight: 800; letter-spacing: -0.02em; line-height: 1;
+  box-shadow: 0 1px 3px rgba(17, 19, 24, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 보유 개수 스테퍼 */
+.dg-step {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 6px; border: 1px solid var(--kd-line); border-radius: 12px;
+  background: var(--kd-bg);
+}
+.dg-step button {
+  width: 42px; height: 38px; flex: 0 0 42px; border: 0; border-radius: 9px;
+  background: var(--kd-tile); color: var(--kd-ink);
+  font-family: inherit; font-size: 19px; font-weight: 700; line-height: 1;
+  cursor: pointer; transition: transform .1s ease, background .12s ease;
+}
+.dg-step button:active { transform: scale(0.94); background: #ecebe7; }
+.dg-step b {
+  min-width: 26px; text-align: center; font-size: 15px; font-weight: 800;
+  font-variant-numeric: tabular-nums; color: var(--kd-ink);
+}
+.dg-step em {
+  margin-left: auto; padding-right: 4px; font-style: normal;
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

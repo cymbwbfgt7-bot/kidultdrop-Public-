@@ -14056,7 +14056,20 @@ window.toggleChart = function(id) {
 };
 
 function setNavActive(nav) {
+  var prevNav = "";
+  try {
+    var a0 = document.querySelector(".nav-btn.active");
+    prevNav = a0 ? (a0.dataset.nav || "") : "";
+  } catch (eN0) {}
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === nav));
+  if (nav && prevNav && nav !== prevNav) {
+    window.__kdPendingSlide = { to: nav, from: prevNav };
+    requestAnimationFrame(function () {
+      var p = window.__kdPendingSlide;
+      window.__kdPendingSlide = null;
+      try { if (p && window.kdSlide) window.kdSlide(p.to, p.from); } catch (eSlide) {}
+    });
+  }
   // 하단 탭 활성 필을 새 탭 위치로 미끄러뜨립니다(캐시된 좌표 → 탭 시 레이아웃 읽기 없음).
   try { if (window.kdNavSync) window.kdNavSync(nav); } catch (e) {}
   // 탭 체류시간: 이전 탭에 머문 초를 남기고 새 탭 시계를 켭니다.
@@ -14107,19 +14120,136 @@ function setNavActive(nav) {
     }, 160);
   }, { passive: true });
 
-  // 탭 전환 시 보이는 섹션만 160ms 페이드-인(강제 리플로 없이 더블 rAF로 클래스만 토글).
-  window.kdTabIn = function () {
+  /* 탭 전환: 이동 방향에 맞춰 새 화면이 좌/우에서 살짝 들어옵니다(#58549).
+     · transform·opacity만 써서 컴포지터에서 돌고, 200ms 뒤 클래스를 지웁니다.
+     · 화면이 바뀌는 순간 레이아웃을 읽지 않도록 클래스 토글만 하고, 재시작은 rAF로 합니다. */
+  var NAV_ORDER = ["home", "used", "map", "gal", "cal", "collex", "me"];
+  window.kdNavOrder = NAV_ORDER;
+  window.kdNavIndex = function (name) { return NAV_ORDER.indexOf(name); };
+  var slideTimer = {};
+  window.kdSlide = function (to, from) {
+    var a = NAV_ORDER.indexOf(from), b = NAV_ORDER.indexOf(to);
+    if (a < 0 || b < 0 || a === b) return;
+    var dir = b > a ? 1 : -1;
+    var el = document.querySelector(".kdmap.open, .kdcal.open, #kdGal.open");
+    if (!el) {
+      var cx = document.getElementById("kdCollex");
+      if (cx && cx.classList.contains("open")) el = cx;
+    }
+    if (!el) el = document.querySelector(".dg-app.open, #collex.open");
+    if (!el) el = document.getElementById("list");
+    if (!el) return;
+    var r = "kd-slide-r", l = "kd-slide-l";
+    el.classList.remove(r); el.classList.remove(l);
+    clearTimeout(slideTimer[el.id || "list"]);
     requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        var el = document.querySelector(".kdmap.open, .kdcal.open, #kdGal.open");
-        if (!el) el = document.querySelector(".dg-app.open, #collex.open");
-        if (!el) el = document.getElementById("list");
-        if (!el) return;
-        el.classList.remove("kd-tabin");
-        requestAnimationFrame(function () { el.classList.add("kd-tabin"); });
-      });
+      el.classList.add(dir > 0 ? r : l);
+      slideTimer[el.id || "list"] = setTimeout(function () {
+        el.classList.remove(r); el.classList.remove(l);
+      }, 240);
     });
   };
+  // 기존 호출부(탭 클릭) 호환 — 방향 슬라이드는 setNavActive가 rAF로 넘겨 줍니다.
+  window.kdTabIn = function () {};
+
+  /* 화면 좌우 스와이프로 이전/다음 탭 넘기기 (#58549)
+     · 56px 이상 + 수평이 수직의 1.6배 이상일 때만.
+     · 지도·가로스크롤·시트·입력창 위에서는 시작조차 하지 않습니다(기존 스와이프 버그 재발 방지). */
+  (function () {
+    var SWIPE_TABS = ["home", "used", "map", "gal", "cal", "collex"]; // 로그인은 페이지가 아니라 모달이라 제외
+    var sx = 0, sy = 0, st = 0, live = false, lock = 0;
+    function activeNav() {
+      var a = document.querySelector("#bottomNav .nav-btn.active");
+      return a ? a.dataset.nav : "home";
+    }
+    function inSheetOrModal() {
+      if (document.querySelector(".modal-bg.open, #dgSheet.open, .dg-sheet, .kdw, #kdGal.open, .kdgal.open")) return true;
+      if (document.body.classList.contains("dg-sheet-open")) return true;
+      return false;
+    }
+    function startBlocked(t) {
+      if (!t || !t.closest) return true;
+      if (t.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']")) return true;
+      if (t.closest("#bottomNav, .bottom-nav")) return true;
+      if (t.closest("#spot, .kdmap, .maplibregl-map, .maplibregl-canvas, .leaflet-container, canvas")) return true;
+      // 가로로 스크롤되는 요소(카테고리 칩바·표·슬라이더) 위에서 시작한 터치는 탭 전환에서 뺍니다.
+      var el = t, n = 0;
+      while (el && el !== document.body && n++ < 8) {
+        var cs = null;
+        try { cs = getComputedStyle(el); } catch (e) { cs = null; }
+        if (cs && el.scrollWidth > el.clientWidth + 2 && /(auto|scroll)/.test(cs.overflowX)) return true;
+        el = el.parentElement;
+      }
+      return false;
+    }
+    document.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) { live = false; return; }
+      var t = e.target;
+      var cur = activeNav();
+      if (SWIPE_TABS.indexOf(cur) < 0 || inSheetOrModal() || startBlocked(t)) { live = false; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); live = true;
+    }, { passive: true, capture: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!live) return;
+      if (e.touches.length !== 1) { live = false; return; }
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (Math.abs(dy) > 46 && Math.abs(dy) > Math.abs(dx) * 1.2) live = false; // 세로 스크롤로 판정
+    }, { passive: true, capture: true });
+    document.addEventListener("touchend", function (e) {
+      if (!live) return;
+      live = false;
+      var t = (e.changedTouches && e.changedTouches[0]);
+      if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      var dt = Date.now() - st;
+      if (dt > 900) return;
+      if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      var cur = activeNav();
+      var i = SWIPE_TABS.indexOf(cur);
+      if (i < 0) return;
+      var next = i + (dx < 0 ? 1 : -1); // 왼손가락으로 밀면 다음 탭
+      if (next < 0 || next >= SWIPE_TABS.length) return;
+      var btn = document.querySelector("#bottomNav .nav-btn[data-nav='" + SWIPE_TABS[next] + "']");
+      if (!btn) return;
+      lock = Date.now();
+      window.__kdPendingSlide = { to: SWIPE_TABS[next], from: cur, swipe: 1 };
+      try { btn.click(); } catch (err) {}
+    }, { passive: true, capture: true });
+    // 스와이프 직후 따라오는 클릭(카드 열림 등)은 한 번 삼킵니다.
+    document.addEventListener("click", function (e) {
+      if (Date.now() - lock < 420) {
+        lock = 0;
+        e.preventDefault(); e.stopPropagation();
+      }
+    }, true);
+  })();
+})();
+
+/* iOS Safari 하단 툴바가 fixed 바닥을 덮을 때만 바를 들어올립니다(#58540).
+   · visualViewport 차이(툴바·홈인디케이터)가 20px를 넘으면 그만큼 --kdnav-lift 로 올립니다.
+   · 키보드가 올라온 경우(140px 이상)는 홈 검색 중이므로 바를 잠시 숨깁니다. */
+(function () {
+  var nav = document.getElementById("bottomNav");
+  var vv = window.visualViewport;
+  if (!nav || !vv) return;
+  var raf = 0;
+  function apply() {
+    raf = 0;
+    var overlap = Math.max(0, Math.round((window.innerHeight || 0) - vv.height - vv.offsetTop));
+    if (overlap > 140) {
+      nav.style.setProperty("--kdnav-lift", "0px");
+      nav.classList.add("kd-nav-kb");
+      return;
+    }
+    nav.classList.remove("kd-nav-kb");
+    var lift = overlap > 20 ? Math.min(overlap, 96) : 0;
+    nav.style.setProperty("--kdnav-lift", lift + "px");
+  }
+  function sync() { if (!raf) raf = requestAnimationFrame(apply); }
+  vv.addEventListener("resize", sync, { passive: true });
+  vv.addEventListener("scroll", sync, { passive: true });
+  window.addEventListener("orientationchange", sync, { passive: true });
+  sync();
 })();
 
 // ── 여성 키덜트 모드 전환 ───────────────────────────────
@@ -22343,6 +22473,71 @@ window.openLegalModal = function(kind) {
     .bottom-nav .nav-btn.active > .nav-ico,
     .bottom-nav .nav-btn.active > .nav-ico-wrap { animation: none !important; }
     .kd-tabin { animation: none !important; }
+  }
+
+  /* ==========================================================================
+     2026-12-11 · 하단바 잘림 수정 + 탭 좌우 슬라이드 (사용자 #58540 · #58549)
+     · 캡슐/버튼의 overflow를 열어 HOT 배지 위쪽·아이콘 아래쪽이 잘리지 않게 하고,
+       좁은 화면(360·375·390)에서도 7칸 라벨이 한 줄로 다 보이게 여백을 다시 잡습니다.
+     · iOS Safari 하단 툴바가 fixed 바닥을 덮을 때는 JS가 --kdnav-lift 만큼 들어올립니다.
+     ========================================================================== */
+  .bottom-nav{
+    overflow: visible !important;
+    height: auto !important; max-height: none !important;
+    padding: 7px 7px 8px !important;
+    box-sizing: border-box;
+  }
+  .bottom-nav .nav-btn{
+    overflow: visible !important;
+    padding: 9px 1px 6px !important;
+    min-width: 0;
+    line-height: 1.12;
+  }
+  .bottom-nav .nav-btn > span:last-child{
+    display: block; width: 100%;
+    white-space: nowrap; overflow: visible; text-overflow: clip;
+    line-height: 1.16; padding-bottom: 1px;
+    letter-spacing: -0.02em;
+    font-size: 8.8px;
+  }
+  .bottom-nav .nav-hot,
+  .bottom-nav .nav-hot.kdgal-hot{
+    top: -5px; right: -9px;
+    padding: 2px 4px; font-size: 5.8px; line-height: 1.2;
+  }
+  @media (max-width: 560px){
+    .bottom-nav{
+      left: 12px; right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px));
+    }
+    .wrap{ padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)); }
+    .used-cmp-bar{ bottom: calc(102px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)); }
+  }
+  @media (max-width: 390px){
+    .bottom-nav{ left: 10px; right: 10px; padding-left: 5px !important; padding-right: 5px !important; }
+    .bottom-nav .nav-btn{ padding: 9px 0 6px !important; }
+    .bottom-nav .nav-btn > span:last-child{ font-size: 8.5px; letter-spacing: -0.03em; }
+    .bottom-nav .nav-btn .nav-ico .ic{ width: 21px; height: 21px; }
+  }
+  @media (max-width: 360px){
+    .bottom-nav{ left: 8px; right: 8px; padding-left: 4px !important; padding-right: 4px !important; }
+    .bottom-nav .nav-btn > span:last-child{ font-size: 8.2px; letter-spacing: -0.04em; }
+    .bottom-nav .nav-btn .nav-ico .ic{ width: 20px; height: 20px; }
+  }
+  /* '키덜트존'처럼 네 글자인 탭은 한 칸 폭에 맞춰 살짝만 조입니다(말줄임 없음). */
+  .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{ font-size: 8.2px; letter-spacing: -0.045em; }
+  @media (min-width: 391px){ .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{ font-size: 8.8px; } }
+
+  /* iOS 키보드가 올라온 동안(홈 검색)에는 하단 바가 키보드에 가리지 않게 잠시 숨깁니다. */
+  .bottom-nav.kd-nav-kb{ opacity: 0; pointer-events: none; transition: opacity .16s ease; }
+
+  /* 탭 전환 슬라이드 — transform·opacity만 쓰는 합성 전용 200ms */
+  @keyframes kdSlideR{ from{ opacity: .5; transform: translate3d(28px,0,0); } to{ opacity: 1; transform: translate3d(0,0,0); } }
+  @keyframes kdSlideL{ from{ opacity: .5; transform: translate3d(-28px,0,0); } to{ opacity: 1; transform: translate3d(0,0,0); } }
+  .kd-slide-r{ animation: kdSlideR .2s cubic-bezier(.22,1,.36,1) both; }
+  .kd-slide-l{ animation: kdSlideL .2s cubic-bezier(.22,1,.36,1) both; }
+  @media (prefers-reduced-motion: reduce){
+    .kd-slide-r, .kd-slide-l{ animation: none !important; }
   }
 </style>
 
