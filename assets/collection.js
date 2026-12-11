@@ -30,6 +30,7 @@
   var tab = "mine";        // mine | others
   var hidden = [];         // 도감 모드에서 숨긴 목록 화면 요소
   var refreshSeq = 0;
+  var storageReady = null; // null=모름, true=공개 저장소 있음, false=베타 미연결
 
   /* ── 작은 도구 ─────────────────────────────────────────────── */
   function $(id) { return document.getElementById(id); }
@@ -138,6 +139,15 @@
   function touch(d) { d.updatedAt = Date.now(); saveStore(); }
   function getDogam(id) { return (id && S.dogams[id]) || null; }
 
+  // 공개 저장소(D1)가 연결되어 있는지 한 번만 확인합니다.
+  function checkStorage() {
+    if (storageReady !== null) return Promise.resolve(storageReady);
+    return fetchJSON("/api/collection?dogams=1&limit=1", 8000).then(function (d) {
+      storageReady = !!(d && d.storage !== false);
+      return storageReady;
+    }).catch(function () { return false; });
+  }
+
   /* ── 값 계산 ───────────────────────────────────────────────── */
   function entryPrice(e) {
     if (e.mkt && num(e.mkt.low)) return num(e.mkt.low);
@@ -215,11 +225,11 @@
     var ps = jobs.map(function (j) {
       return fetchJSON(j.url, j.ms).then(function (d) {
         var items = (d && d.items) || [];
-        out[j.k] = { ok: true, items: items, meta: d || {} };
+        out[j.k] = { ok: true, items: items, meta: d || {}, reason: (d && d.reason) || "" };
         if (onPartial) { try { onPartial(out, j.k); } catch (e) {} }
         return out[j.k];
       }).catch(function (e) {
-        out[j.k] = { ok: false, items: [], error: String((e && e.message) || e) };
+        out[j.k] = { ok: false, items: [], error: String((e && e.message) || e), reason: "" };
         if (onPartial) { try { onPartial(out, j.k); } catch (e2) {} }
         return out[j.k];
       });
@@ -514,6 +524,13 @@
     if (!box) return;
     fetchJSON("/api/collection?dogams=1&limit=30", 9000).then(function (d) {
       var list = (d && d.dogams) || [];
+      storageReady = !d || d.storage !== false;
+      if (d && d.storage === false) {
+        box.innerHTML = storagePendingHtml();
+        var b = $("dgGoMine2");
+        if (b) b.addEventListener("click", function () { tab = "mine"; renderList(); });
+        return;
+      }
       if (!list.length) {
         box.innerHTML = '<div class="dg-others-empty">' +
           '<div class="dg-empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
@@ -537,6 +554,16 @@
       var r = $("dgRetry");
       if (r) r.addEventListener("click", loadOthers);
     });
+  }
+
+  function storagePendingHtml() {
+    return '<div class="dg-others-empty">' +
+      '<div class="dg-empty-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="dg-empty-title">공개 도감 저장소를 준비 중이에요</div>' +
+      '<p class="dg-empty-sub">아직 다른 사람 도감을 받을 저장소가 연결되지 않았어요.<br/>내 도감은 지금도 이 기기에 안전하게 저장되고, 연결되는 대로 이곳에 공개 도감이 보입니다.</p>' +
+      '<button class="dg-empty-btn" type="button" id="dgGoMine2">내 도감 보러 가기</button>' +
+      '</div>' +
+      '<div class="dg-foot-note">공유 카드는 저장소 없이도 만들 수 있어요 — 도감을 열고 <b>카드 만들기</b>를 눌러 보세요.</div>';
   }
 
   function otherCardHtml(o) {
@@ -982,16 +1009,24 @@
   }
 
   function srcBarHtml(res, q) {
-    function chip(k, label, state, n) {
+    function chip(label, state, n, offText) {
       var cls = state === "loading" ? "load" : state === "off" ? "off" : "on";
-      return '<span class="dg-src ' + cls + '"><i></i>' + label + (state === "on" ? ' <b>' + n + '</b>' : (state === "off" ? ' <em>응답 없음</em>' : '')) + '</span>';
+      var tail = state === "on" ? ' <b>' + n + '</b>' : (state === "off" ? ' <em>' + (offText || "응답 없음") + '</em>' : '');
+      return '<span class="dg-src ' + cls + '"><i></i>' + label + tail + '</span>';
     }
     var nb = (res.new && res.new.items || []).length;
     var ub = (res.used && res.used.items || []).length;
     var eb = (res.ebay && res.ebay.items || []).length;
-    return chip("new", "국내 신품", res.new ? (res.new.ok ? "on" : "off") : "loading", nb) +
-      chip("used", "중고 3사", res.used ? (res.used.ok ? "on" : "off") : "loading", ub) +
-      chip("ebay", "이베이", res.ebay ? (res.ebay.ok ? "on" : "off") : "loading", eb);
+    var ebState = res.ebay ? (res.ebay.ok ? "on" : "off") : "loading";
+    return chip("국내 신품", res.new ? (res.new.ok ? "on" : "off") : "loading", nb) +
+      chip("중고 3사", res.used ? (res.used.ok ? "on" : "off") : "loading", ub) +
+      chip("이베이", ebState, eb, ebOffText(res.ebay));
+  }
+  function ebOffText(eb) {
+    var r = String((eb && eb.reason) || "");
+    if (!r) return "응답 없음";
+    if (/blocked|upstream|not_ready|missing/i.test(r)) return "연결 준비 중";
+    return "응답 없음";
   }
 
   function doSearch(d, q) {
@@ -1106,7 +1141,7 @@
       if (eb && eb.ok) {
         html += '<div class="dg-grp"><span>이베이 <b>0</b></span><i>이 검색어로는 매물이 없어요</i></div>';
       } else if (eb) {
-        html += '<div class="dg-grp off"><span>이베이</span><i>지금 응답이 없어 국내 값으로 계산했어요</i></div>';
+        html += '<div class="dg-grp off"><span>이베이</span><i>' + esc(ebOffText(eb)) + ' · 국내 값으로 계산했어요</i></div>';
       }
     }
     if (partial) html += '<div class="dg-loadrow">나머지 결과를 모으는 중…</div>';
@@ -1480,10 +1515,35 @@
   function openPublishSheet(d) {
     var st = stats(d);
     if (!st.total) { toast("상품을 먼저 담아 주세요"); return; }
-    var nick = "";
-    try { nick = localStorage.getItem(NICK_KEY) || ""; } catch (e) {}
-    var comment = "「" + d.title + "」 " + st.owned + "/" + st.total + " · " + st.pct + "% 채웠어요.";
-    if (d.published) {
+    if (d.published) { renderPublishedSheet(d); return; }
+    openSheet('<div class="dg-sh-head"><h3>키덜트존에 공개</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body"><div class="dg-loading">공개 저장소를 확인하는 중…</div></div>');
+    checkStorage().then(function (ok) {
+      if (!ok) { renderStorageNotice(d); return; }
+      openPublishForm(d, false);
+    });
+  }
+
+  function renderStorageNotice(d) {
+    openSheet('<div class="dg-sh-head"><h3>키덜트존에 공개</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
+      '<div class="dg-sh-body">' +
+      '<div class="dg-notice"><b>공개 저장소를 준비 중이에요</b>' +
+      '<p>베타 서버에 공개 저장소가 아직 연결되지 않아 다른 사람에게 보여 줄 수 없어요. ' +
+      '도감과 시세는 지금도 이 기기에 저장되고, 저장소가 연결되면 이 버튼이 바로 켜집니다.</p></div>' +
+      '<div class="dg-tile-menu">' +
+      '<button type="button" data-m="card" class="primary">공유 카드로 먼저 자랑하기</button>' +
+      '<button type="button" data-m="close">닫기</button>' +
+      '</div></div>');
+    $("dgSheetBody").querySelectorAll("[data-m]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = b.getAttribute("data-m");
+        if (m === "card") { closeSheet(); setTimeout(function () { openCardSheet(d); }, 60); return; }
+        closeSheet();
+      });
+    });
+  }
+
+  function renderPublishedSheet(d) {
       openSheet('<div class="dg-sh-head"><h3>공개 중</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
         '<div class="dg-sh-body"><p class="dg-hint2">이 도감은 ‘다른 사람 도감’에 공개되어 있어요' +
         (d.published.gal ? ' · 키덜트존 장식장 게시물과 연결됨' : '') + '.</p>' +
@@ -1507,9 +1567,6 @@
           }
         });
       });
-      return;
-    }
-    openPublishForm(d, false);
   }
 
   function openPublishForm(d, isUpdate) {
@@ -1568,6 +1625,11 @@
         })
       }).then(function (r) { return r.json(); });
     }).then(function (j) {
+      if (j && j.error === "storage_missing") {
+        storageReady = false;
+        renderStorageNotice(d);
+        throw new Error("__storage");
+      }
       if (!j || !j.ok || !j.id) throw new Error((j && j.error) || "publish");
       d.published = { id: j.id, key: j.key || "", gal: j.gal || "", at: Date.now(), nick: nick };
       // 서버는 gal 을 처음부터 알고 저장했으므로 응답에 없으면 목록에서 다시 확인합니다.
@@ -1575,7 +1637,8 @@
       toast("공개했어요 · 다른 사람 도감에 보여요");
       renderDetail(d.id);
       return refreshPublishedGal(d);
-    }).catch(function () {
+    }).catch(function (e) {
+      if (String((e && e.message) || "") === "__storage") return;
       toast("공개하지 못했어요. 잠시 뒤 다시 시도해 주세요");
     });
   }
