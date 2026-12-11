@@ -9404,6 +9404,27 @@ function renderTop3() {
 
 // 2026-12-12 2차 QA: 핫딜 줄의 표시 여부는 '내용'이 결정하게 합니다.
 // (카테고리 핫딜 줄은 다른 렌더러가 채우기 때문에, 한쪽이 숨기면 내용이 있어도 안 보이던 문제)
+// 카테고리 핫딜 줄에는 제휴 상품도 섞여 오므로, 하위 칩이 걸려 있으면 그 분류가 아닌 카드는 지우고
+// 남은 카드로 1~5위를 다시 매깁니다(피규어 '자동차' 탭에 건담 카드가 남는 문제).
+function kdFilterCatRail(rail) {
+  if (!rail) return;
+  if (!activeSub || activeSub === "전체") return;
+  const cards = Array.from(rail.querySelectorAll(".top3-card"));
+  let removed = 0;
+  for (const card of cards) {
+    if (!card.classList.contains("top3-card")) continue;
+    const nameEl = card.querySelector(".top3-name");
+    const t = String((nameEl ? nameEl.textContent : card.textContent) || "").trim();
+    let ok = false;
+    try { ok = matchesSub({ title: t, cat: activeCat, sub: "" }, activeCat, activeSub, activeSub3); } catch (e) { ok = true; }
+    if (!ok) { card.remove(); removed += 1; }
+  }
+  if (!removed) return;
+  Array.from(rail.querySelectorAll(".top3-card")).forEach((c, i) => {
+    const r = c.querySelector(".top3-rank");
+    if (r) r.textContent = (i + 1) + "위";
+  });
+}
 (function kdWatchTopRail() {
   const rail = document.getElementById("top3Rail");
   if (!rail || rail.__kdWatch) return;
@@ -9414,6 +9435,7 @@ function renderTop3() {
       if (activeCat === "fav") return;
       const sec = rail.closest ? rail.closest(".top3-sec") : null;
       if (!sec) return;
+      kdFilterCatRail(rail);
       const has = !!rail.querySelector(".top3-card");
       if (has && sec.style.display === "none") sec.style.display = "";
       if (!has && sec.style.display !== "none") sec.style.display = "none";
