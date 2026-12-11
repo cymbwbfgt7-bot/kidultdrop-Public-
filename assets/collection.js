@@ -1597,9 +1597,11 @@
     "피규어": ["피규어", "figure"], "figure": ["피규어", "figure"],
     "프라모델": ["프라모델", "플라모델", "plastic model"], "가챠": ["가챠", "gacha", "캡슐"],
     "디즈니": ["디즈니", "disney"], "마블": ["마블", "marvel"], "스타워즈": ["스타워즈", "star wars"],
+    "케어베어": ["케어베어", "케어 베어", "care bears", "carebears", "care bear"],
+    "carebears": ["케어베어", "care bears", "carebears"],
     "해리포터": ["해리포터", "harry potter"], "가나디": ["가나디", "ganadi"]
   };
-  var KD_MARK = /(레고|lego|브릭|건담|건프라|gundam|gunpla|반다이|bandai|피규어|프라모델|플라모델|figure|plush|인형|봉제|마스코트|가챠|캡슐|gacha|카드|tcg|포켓몬|pokemon|넨도로이드|nendoroid|굿스마일|코토부키야|토이|toy)/i;
+  var KD_MARK = /(레고|lego|브릭|건담|건프라|gundam|gunpla|반다이|bandai|피규어|프라모델|플라모델|figure|plush|인형|봉제|마스코트|가챠|캡슐|gacha|카드|tcg|포켓몬|pokemon|넨도로이드|nendoroid|굿스마일|코토부키야|토이|toy|케어베어|care\s*bears?)/i;
   // 원피스(애니)·반지(반지의 제왕)·코트(브랜드명) 같은 동음 오탐을 피하려고 잡화 낱말만 좁게 잡습니다.
   var APPAREL_RE = /(여성장갑|가죽장갑|장갑|핸드백|크로스백|토트백|숄더백|지갑|구두|하이힐|스니커즈|샌들|슬리퍼|니트웨어|코트|블라우스|스커트|청바지|트렌치|점퍼|패딩|머플러|목도리|스카프|브래지어|수영복|귀걸이|목걸이|팔찌|선글라스|안경테)/;
   function isMismatch(q, title) {
