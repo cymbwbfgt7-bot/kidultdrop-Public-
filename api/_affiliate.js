@@ -9,6 +9,73 @@
 export const LINKPRICE_SITE_CODE = "A100711201";
 const LINKPRICE_HOSTS = ["lpweb.kr", "click.linkprice.com", "linkmoa.kr", "lase.kr", "bestmore.net", "newtip.net"];
 
+// ── 애드픽 BIZ (ADPICK, 2026-12-11 매체 승인) ────────────────────────────────
+// 애드픽 계정 전용 링크(bitl.bz/xxxx)는 몰 '홈'으로만 가서 상품 딥링크가 안 됩니다.
+// 상품 페이지로 보내면서 수수료를 받으려면 서버에서 /link API 로 커미션 링크를 만들어야 하고,
+// 그 변환은 functions/go.js 가 "클릭 시점"에 합니다(분당 60회 제한·렌더 지연 회피).
+//
+// 여기 표는 2026-12-11 실측 비교입니다.
+//   lpRate  : 링크프라이스 머천트 목록의 '최대 %' (ac.linkprice.net/merchants/cps)
+//   adRate  : 애드픽 콘솔 제휴몰 목록 커미션
+//   mobileLp: 링크프라이스 게이트가 모바일에서 상품을 열어 주는지(실측). false 면 모바일은
+//             지금까지 추적 없이 직결(0원)이었으므로 애드픽으로 돌립니다.
+// 데스크톱은 요율이 높은 쪽, 모바일은 게이트가 살아 있는 쪽을 우선합니다.
+export const ADPICK_MALLS = [
+  // emart.ssg.com 이 ssg.com 의 하위 호스트라 반드시 먼저 둡니다.
+  { key: "emart", hosts: ["emart.ssg.com"], lp: "emart", lpRate: 1.0, adRate: 1.6, mobileLp: false },
+  { key: "11st", hosts: ["11st.co.kr"], lp: "11st", lpRate: 1.05, adRate: 2.1, mobileLp: true },
+  { key: "ssg", hosts: ["ssg.com"], lp: "", lpRate: 0, adRate: 1.6, mobileLp: false },
+  { key: "himart", hosts: ["e-himart.co.kr", "himart.co.kr"], lp: "himart", lpRate: 1.26, adRate: 1.0, mobileLp: false },
+  { key: "gsshop", hosts: ["gsshop.com"], lp: "", lpRate: 0, adRate: 1.28, mobileLp: false },
+  { key: "yes24", hosts: ["yes24.com"], lp: "yes24", lpRate: 2.1, adRate: 3.3, mobileLp: true },
+  { key: "boribori", hosts: ["boribori.co.kr"], lp: "boribori", lpRate: 2.1, adRate: 3.0, mobileLp: false },
+  { key: "eyoumall", hosts: ["eyoumall.co.kr"], lp: "eyoumall", lpRate: 2.8, adRate: 2.8, mobileLp: false },
+  { key: "cappstory", hosts: ["appstory.co.kr"], lp: "cappstory", lpRate: 1.4, adRate: 1.12, mobileLp: false }
+];
+
+function adpickHostMatch(host, allowed) {
+  return host === allowed || host.endsWith("." + allowed);
+}
+
+/** 애드픽으로 링크를 만드는 몰인지 — 호스트로 찾습니다(없으면 null) */
+export function adpickMallForHost(hostname) {
+  const host = String(hostname || "")
+    .toLowerCase()
+    .replace(/^www\./, "");
+  if (!host) return null;
+  return ADPICK_MALLS.find((m) => m.hosts.some((h) => adpickHostMatch(host, h))) || null;
+}
+
+/**
+ * 이 기기에서 어느 제휴사로 보낼지 고릅니다.
+ * - 링크프라이스가 없는 몰 → 애드픽
+ * - 모바일에서 링크프라이스 게이트가 막히는 몰 → 애드픽(지금은 직결 0원이던 자리)
+ * - 그 외 → 요율이 높은 쪽
+ */
+export function adpickPlan(mall, isMobile) {
+  if (!mall) return { provider: "direct" };
+  if (!mall.lp) return { provider: "adpick" };
+  if (isMobile && !mall.mobileLp) return { provider: "adpick" };
+  return { provider: (mall.lpRate || 0) >= (mall.adRate || 0) ? "lp" : "adpick" };
+}
+
+/** 링크프라이스 클릭 게이트 URL (go.js 폴백에서 사용) */
+export function linkpriceGate(slug, targetUrl) {
+  return (
+    "https://lpweb.kr/click.php?m=" +
+    slug +
+    "&a=" +
+    LINKPRICE_SITE_CODE +
+    "&l=9999&l_cd1=3&l_cd2=0&tu=" +
+    encodeURIComponent(String(targetUrl || ""))
+  );
+}
+
+/** 애드픽 대상 몰의 상품 URL → 우리 /go 리다이렉트 주소(상대 경로) */
+export function toGoUrl(targetUrl) {
+  return "/go?u=" + encodeURIComponent(String(targetUrl || ""));
+}
+
 // 쿠팡 파트너스 (파트너스 ID AF9289787)
 // 상품 페이지는 파트너스 공식 '랜딩 URL'(link.coupang.com/re/AFFSDP?lptag=..&pageKey=..)로 바꿉니다.
 // 2026-12-06 실측: https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=9658360919
