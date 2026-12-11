@@ -14857,6 +14857,7 @@ window.kdCalOpen = function () {
   var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "none";
   var favHead = document.getElementById("favHead"); if (favHead) favHead.hidden = true;
   var ft = document.getElementById("favTracker"); if (ft) ft.hidden = true;
+  try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP2) {}
   var usedBar = document.getElementById("usedBar"); if (usedBar) usedBar.hidden = true;
   var sub1 = document.getElementById("subchips"); if (sub1) sub1.style.display = "none";
   var sub2 = document.getElementById("subsubchips"); if (sub2) sub2.style.display = "none";
@@ -15238,6 +15239,8 @@ function applyCatUI() {
   if (cmpBar && !isUsed) cmpBar.hidden = true;
   const cmpDock = document.getElementById("cmpDock");
   if (cmpDock && (isUsed || isFav)) cmpDock.hidden = true;
+  // 지도·캘린더·중고 탭으로 나가면 찜·장바구니 세그먼트를 같이 걷어 둡니다(2026-12-11).
+  try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP0) {}
 }
 
 const budgetModal = document.getElementById("budgetModal");
@@ -19573,6 +19576,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var more = $("liveMoreWrap"); if (more) more.style.display = "none";
     var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "none";
     var favHead = $("favHead"); if (favHead) favHead.hidden = true;
+    try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP3) {}
     // 중고 탭에서 지도로 넘어왔을 때 중고 필터(플랫폼 알약)와 하위 카테고리 줄이 남지 않게 숨깁니다.
     var usedBar = $("usedBar"); if (usedBar) usedBar.hidden = true;
     var sub1 = $("subchips"); if (sub1) sub1.style.display = "none";
