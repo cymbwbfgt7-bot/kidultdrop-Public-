@@ -22532,6 +22532,66 @@ window.openLegalModal = function(kind) {
   /* iOS 키보드가 올라온 동안(홈 검색)에는 하단 바가 키보드에 가리지 않게 잠시 숨깁니다. */
   .bottom-nav.kd-nav-kb{ opacity: 0; pointer-events: none; transition: opacity .16s ease; }
 
+  /* ==========================================================================
+     2026-12-11 · 하단바 정중앙 '키덜트존' 강조 (사용자 #58690)
+     · 다른 탭은 그대로 두고 가운데만 그라데이션 스쿼클 배지 + 흰 아이콘 + 굵은 라벨.
+     · 배지/HOT이 잘리지 않도록 칸 위쪽 여유(padding-top)를 더 주고 overflow는 열어 둡니다.
+     ========================================================================== */
+  .bottom-nav .nav-btn[data-nav="gal"]{
+    padding-top: 11px !important;
+  }
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico-wrap{
+    width: 38px; height: 27px; border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 52%, #ec4899 100%);
+    box-shadow: 0 3px 9px rgba(59, 91, 219, 0.28);
+    background-clip: padding-box;
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+  }
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico,
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico .kdx-navsvg{ color: #fff; }
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico .kdx-navsvg,
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico svg{ width: 19px; height: 19px; stroke-width: 1.9; }
+  .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{
+    font-size: 8.6px !important; font-weight: 800; letter-spacing: -0.045em;
+    color: var(--kd-ink);
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{ color: #fff; }
+  .bottom-nav .nav-btn[data-nav="gal"].active .nav-ico-wrap{
+    box-shadow: 0 4px 12px rgba(59, 91, 219, 0.38), 0 0 0 2px rgba(255, 255, 255, 0.9);
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"].active .nav-ico-wrap{
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(20, 20, 23, 0.9);
+  }
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-hot.kdgal-hot{
+    top: -7px; right: -11px; z-index: 2;
+  }
+  @media (max-width: 390px){
+    .bottom-nav .nav-btn[data-nav="gal"] .nav-ico-wrap{ width: 35px; height: 25px; }
+    .bottom-nav .nav-btn[data-nav="gal"] .nav-ico .kdx-navsvg,
+    .bottom-nav .nav-btn[data-nav="gal"] .nav-ico svg{ width: 18px; height: 18px; }
+    .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{ font-size: 8.4px !important; }
+  }
+  @media (max-width: 360px){
+    .bottom-nav .nav-btn[data-nav="gal"] .nav-ico-wrap{ width: 33px; height: 24px; border-radius: 8px; }
+    .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{ font-size: 8.1px !important; }
+  }
+
+  /* 2026-12-11 · 키덜트존 인스타그램 배지(글 상세 링크·카드 표시) */
+  .kgd-insta{
+    display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0;
+    height: 22px; padding: 0 8px 0 6px; margin-left: 2px;
+    border: 1px solid var(--kd-line, #e8ebef); border-radius: 999px;
+    background: var(--kd-bg, #fff); color: var(--kd-ink, #111114);
+    font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; text-decoration: none;
+    max-width: 46%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .kgd-insta svg{ width: 12px; height: 12px; flex: 0 0 12px; }
+  .kgd-insta i{ font-style: normal; font-size: 9px; color: var(--muted); transform: translateY(-1px); }
+  .kgd-insta:active{ opacity: .6; }
+  :root[data-theme="dark"] .kgd-insta{ border-color: #2a2a32; background: #141417; color: #fff; }
+  .kg-insta{ display: inline-flex; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 36%; flex: 0 1 auto; }
+  .kg-foot .kg-nick{ flex: 1 1 auto; min-width: 0; }
+
   /* 탭 전환 슬라이드 — transform·opacity만 쓰는 합성 전용 200ms */
   @keyframes kdSlideR{ from{ opacity: .5; transform: translate3d(28px,0,0); } to{ opacity: 1; transform: translate3d(0,0,0); } }
   @keyframes kdSlideL{ from{ opacity: .5; transform: translate3d(-28px,0,0); } to{ opacity: 1; transform: translate3d(0,0,0); } }
@@ -23065,6 +23125,7 @@ window.openLegalModal = function(kind) {
         photoW: Number(p.photoW) || 0,
         photoH: Number(p.photoH) || 0,
         credit: p.credit || "",
+        insta: p.insta || "",
         photo: /^https?:/i.test(String(p.photo || "")) ? p.photo : "",
         created_at: p.created_at
       }
@@ -23088,6 +23149,7 @@ window.openLegalModal = function(kind) {
       official: !!m.official,
       seed: !!m.official,
       credit: m.credit || "",
+      insta: m.insta || m.instagram || "",
       photo: m.photo || "",
       likes: Number(m.likes_base) || 0,
       created_at: m.created_at || r.created_at
@@ -23256,6 +23318,7 @@ window.openLegalModal = function(kind) {
       '<span class="kg-img-fb" aria-hidden="true">' + kdCatSvg(fbCat) + "</span></div>" +
       '<div class="kg-title">' + esc(p.comment) + "</div>" +
       '<div class="kg-foot"><span class="kg-nick">' + esc(p.nick) + (p.local ? ' <i class="kg-local">이 기기</i>' : "") + '</span>' +
+      (p.insta ? '<span class="kg-insta">@' + esc(instaHandle(p.insta)) + "</span>" : "") +
       '<span class="kg-like">' + KG_HEART_SVG + (Number(p.likes) || 0) + "</span></div>" +
       "</button>"
     );
@@ -23531,6 +23594,10 @@ window.openLegalModal = function(kind) {
     return '<span class="hrt">' + heart + '</span><span class="num">' + (Number(p && p.likes) || 0) + "</span>";
   }
   var GAL_SHARE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.4V4.2"/><path d="M8.2 7.6 12 3.9l3.8 3.7"/><path d="M5.2 13.2v5.2a1.6 1.6 0 0 0 1.6 1.6h10.4a1.6 1.6 0 0 0 1.6-1.6v-5.2"/></svg>';
+  // 인스타그램 배지 아이콘 — 선만 쓰는 우리 UI 톤에 맞춰 얇게.
+  function instaGlyph() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.9" r="1" fill="currentColor" stroke="none"/></svg>';
+  }
 
   function openDetailView(p) {
     if (!p) return;
@@ -23550,6 +23617,7 @@ window.openLegalModal = function(kind) {
       // (2026-12-10 사용자 지정 순서. 작성자 줄은 사진 위 그대로 둡니다.)
       '<div class="kgd-head"><span class="kgd-avatar kd-av" data-avpid="' + esc(p.id) + '">' + galAvInner(p) + "</span>" +
       '<span class="kgd-nick">' + esc(p.nick) + "</span>" +
+      (p.insta ? '<a class="kgd-insta" href="' + esc(p.insta) + '" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 @' + esc(instaHandle(p.insta)) + ' 열기">' + instaGlyph() + '@' + esc(instaHandle(p.insta)) + "<i>↗</i></a>" : "") +
       '<span class="kgd-time">' + esc(timeAgo(p.created_at)) + "</span></div>" +
       '<div class="kgd-img"><img src="' + esc(galPhotoUrl(p.photo)) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' + pinDotsHtml(p, "contain") +
       '<span class="kgd-img-fb" aria-hidden="true">' + kdCatSvg((galCats(p) || [])[0]) + "</span></div>" +
@@ -23782,6 +23850,51 @@ window.openLegalModal = function(kind) {
     }
     return ok;
   }
+
+  /* ── 인스타그램 링크 ────────────────────────────────────────
+     @아이디 / instagram.com/아이디 / 전체 URL 모두 받아 https://instagram.com/<id> 로 맞춥니다.
+     javascript: 같은 위험한 스킴과 다른 사이트 주소는 빈 값으로 버립니다. */
+  var INSTA_RE = /^[a-z0-9._]{1,30}$/i;
+  function normInsta(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    s = s.replace(/\s+/g, "");
+    if (/^@/.test(s)) s = s.slice(1);
+    if (/^https?:\/\//i.test(s) || /^www\./i.test(s)) {
+      var withScheme = /^https?:\/\//i.test(s) ? s : "https://" + s;
+      var u;
+      try { u = new URL(withScheme); } catch (e) { return ""; }
+      var host = String(u.hostname || "").replace(/^www\./i, "").toLowerCase();
+      if (host !== "instagram.com" && host !== "instagr.am") return "";
+      var seg = String(u.pathname || "").split("/").filter(Boolean)[0] || "";
+      return INSTA_RE.test(seg) ? "https://instagram.com/" + seg.toLowerCase() : "";
+    }
+    // 'instagram.com/아이디' 처럼 스킴 없이 도메인만 적은 경우
+    var m = s.match(/^(?:instagram\.com|instagr\.am)\/([^/?#]+)/i);
+    if (m) return INSTA_RE.test(m[1]) ? "https://instagram.com/" + m[1].toLowerCase() : "";
+    return INSTA_RE.test(s) ? "https://instagram.com/" + s.toLowerCase() : "";
+  }
+  function instaHandle(url) {
+    var m = String(url || "").match(/instagram\.com\/([^/?#]+)/i);
+    return m ? m[1] : "";
+  }
+  function writeInstaValue() {
+    var el = $("kgwInsta");
+    if (!el) return "";
+    var raw = String(el.value || "").trim();
+    var hint = $("kgwInstaHint");
+    if (!raw) {
+      if (hint) { hint.textContent = "적으면 글에 @아이디 배지가 붙어요"; hint.classList.remove("warn"); }
+      return "";
+    }
+    var ok = normInsta(raw);
+    if (!ok) {
+      if (hint) { hint.textContent = "인스타 아이디(@handle) 또는 instagram.com 링크만 넣을 수 있어요"; hint.classList.add("warn"); }
+      return "";
+    }
+    if (hint) { hint.textContent = "@" + instaHandle(ok) + " 로 저장돼요"; hint.classList.remove("warn"); }
+    return ok;
+  }
   function renderWrite() {
     KDG.view = "write";
     try { document.documentElement.classList.remove("gal-detail"); } catch (e) {}
@@ -23797,6 +23910,7 @@ window.openLegalModal = function(kind) {
     KDG.photoW = 0;
     KDG.photoH = 0;
     KDG.url = "";
+    KDG.insta = "";
     var nick = "";
     try { nick = localStorage.getItem("kd_gal_nick") || ""; } catch (e) {}
     $("kdGalBody").innerHTML =
@@ -23831,6 +23945,11 @@ window.openLegalModal = function(kind) {
       '<div class="kgw-url-lab"><b>상품 링크</b><span>선택 (필수 아님)</span></div>' +
       '<input type="url" id="kgwUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="상품 링크(URL) 붙여넣기">' +
       '<span class="kgw-urlhint" id="kgwUrlHint">상품 링크(URL)를 넣으면 더 정확한 상품이 매칭돼요</span>' +
+      '</div>' +
+      '<div class="kgw-url">' +
+      '<div class="kgw-url-lab"><b>인스타그램</b><span>선택 (필수 아님)</span></div>' +
+      '<input type="text" id="kgwInsta" inputmode="url" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="@아이디 또는 instagram.com/아이디">' +
+      '<span class="kgw-urlhint" id="kgwInstaHint">적으면 글에 @아이디 배지가 붙어요</span>' +
       '</div>' +
       authorHtml() +
       '<button class="kgw-submit" type="button" id="kgwSubmit">올리기</button>' +
@@ -24019,6 +24138,10 @@ window.openLegalModal = function(kind) {
   function bindWrite() {
     var box = $("kgwPhoto"), file = $("kgwFile");
     if (!box || !file) return;
+    // 인스타 입력 — 치는 대로 @handle 로 바뀌는지 힌트에 바로 보여 줍니다.
+    var ig = $("kgwInsta");
+    if (ig) ig.addEventListener("input", function () { KDG.insta = writeInstaValue(); });
+    if (ig) ig.addEventListener("blur", function () { KDG.insta = writeInstaValue(); });
     box.addEventListener("click", function (e) {
       if (e.target && e.target.closest && e.target.closest("#kgwRe")) { e.stopPropagation(); return; }
       // 사진이 있으면 사진 탭은 '핀 찍기'가 되고, 사진 바꾸기는 오른쪽 아래 버튼으로 합니다.
@@ -24336,6 +24459,10 @@ window.openLegalModal = function(kind) {
     if (!KDG.catSel.length) return toast("카테고리를 하나 이상 골라 주세요");
     if (!pinTags.length && !KDG.tags.length) return toast("사진 속 제품을 핀으로 찍거나 상품명을 적어 주세요");
     if (!nick) return toast("닉네임을 적어 주세요");
+    // 인스타는 선택 — 적었는데 형식이 틀리면 조용히 버리지 않고 한 번 알려 줍니다.
+    var instaRaw = ($("kgwInsta") && $("kgwInsta").value || "").trim();
+    var insta = writeInstaValue();
+    if (instaRaw && !insta) return toast("인스타 아이디(@handle)를 확인해 주세요");
     try { localStorage.setItem("kd_gal_nick", nick); } catch (e) {}
     // 로그인했는데 닉네임이 없던 경우: 계정(user_metadata)에 한 번 저장해 다음부터 자동으로 씁니다.
     if (kdGalLoggedIn() && !accountNick && typedNick && window.sbFetch) {
@@ -24364,6 +24491,7 @@ window.openLegalModal = function(kind) {
       photoH: KDG.photoH,
       photo: KDG.photo,
       av: profGet(),
+      insta: insta,
       likes: 0,
       seed: false,
       created_at: new Date().toISOString()

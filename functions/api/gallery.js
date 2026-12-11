@@ -27,6 +27,7 @@ const DDL = `CREATE TABLE IF NOT EXISTS gallery_posts (
   photo_type TEXT NOT NULL DEFAULT 'image/jpeg',
   likes INTEGER NOT NULL DEFAULT 0,
   is_seed INTEGER NOT NULL DEFAULT 0,
+  insta TEXT DEFAULT '',
   created_at TEXT NOT NULL,
   ip TEXT
 )`;
@@ -85,6 +86,8 @@ let schemaReady = false;
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.prepare(DDL).run();
+  // 이미 만들어진 표에는 insta 열이 없습니다(2026-12-11 추가) — 있을 때 나는 오류는 무시합니다.
+  try { await db.prepare("ALTER TABLE gallery_posts ADD COLUMN insta TEXT DEFAULT ''").run(); } catch (e) {}
   schemaReady = true;
 }
 
@@ -171,11 +174,13 @@ function rowToPost(r, origin) {
     tags = [];
   }
   const isData = r.photo_kind === "data";
+  const ig = String(r.insta || "");
   return {
     id: r.id,
     nick: r.nick,
     comment: r.comment,
     cat: r.cat || "",
+    insta: /^[a-z0-9._]{1,30}$/i.test(ig) ? "https://instagram.com/" + ig.toLowerCase() : "",
     tags,
     photo: isData ? origin + "/api/gallery?photo=" + encodeURIComponent(r.id) : r.photo,
     likes: Number(r.likes) || 0,
@@ -227,7 +232,7 @@ export async function onRequestGet(context) {
     await seedIfEmpty(db);
     const cat = cleanText(url.searchParams.get("cat"), 12);
     const limit = Math.max(1, Math.min(LIST_LIMIT, Number(url.searchParams.get("limit")) || LIST_LIMIT));
-    const sel = "SELECT id,nick,comment,cat,tags,photo,photo_kind,likes,is_seed,created_at FROM gallery_posts";
+    const sel = "SELECT id,nick,comment,cat,tags,photo,photo_kind,likes,is_seed,insta,created_at FROM gallery_posts";
     const rows =
       cat && cat !== "all"
         ? await db.prepare(sel + " WHERE cat = ?1 ORDER BY created_at DESC LIMIT ?2").bind(cat, limit).all()
@@ -284,17 +289,19 @@ export async function onRequestPost(context) {
     const id = "g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const createdAt = new Date().toISOString();
     const cat = cleanText((body && body.cat) || (tags[0] && tags[0].cat) || "", 12);
+    const instaM = String((body && body.insta) || "").match(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([A-Za-z0-9._]{1,30})\/?$/i);
+    const insta = instaM ? instaM[1].toLowerCase() : "";
     await db
       .prepare(
-        "INSERT INTO gallery_posts (id,nick,comment,cat,tags,photo,photo_kind,photo_type,likes,is_seed,created_at,ip) " +
-          "VALUES (?1,?2,?3,?4,?5,?6,'data',?7,0,0,?8,?9)"
+        "INSERT INTO gallery_posts (id,nick,comment,cat,tags,photo,photo_kind,photo_type,likes,is_seed,insta,created_at,ip) " +
+          "VALUES (?1,?2,?3,?4,?5,?6,'data',?7,0,0,?8,?9,?10)"
       )
-      .bind(id, nick, comment, cat, JSON.stringify(tags), photo, (typeMatch && typeMatch[1]) || "image/jpeg", createdAt, ip)
+      .bind(id, nick, comment, cat, JSON.stringify(tags), photo, (typeMatch && typeMatch[1]) || "image/jpeg", insta, createdAt, ip)
       .run();
 
     return json({
       ok: true,
-      post: { id, nick, comment, cat, tags, photo: url.origin + "/api/gallery?photo=" + id, likes: 0, seed: false, created_at: createdAt }
+      post: { id, nick, comment, cat, insta: insta ? "https://instagram.com/" + insta : "", tags, photo: url.origin + "/api/gallery?photo=" + id, likes: 0, seed: false, created_at: createdAt }
     });
   } catch (e) {
     return json({ ok: false, error: "저장 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요." }, 500);
