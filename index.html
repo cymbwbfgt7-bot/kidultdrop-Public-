@@ -14044,9 +14044,12 @@ function setNavActive(nav) {
   var cache = null;
   function measure() {
     var w = ind ? (ind.offsetWidth || 44) : 44;
+    var nr = nav.getBoundingClientRect();
+    var left0 = nr.left + nav.clientLeft;
     var map = {};
     nav.querySelectorAll(".nav-btn").forEach(function (b) {
-      map[b.dataset.nav] = b.offsetLeft + (b.offsetWidth - w) / 2;
+      var r = b.getBoundingClientRect();
+      map[b.dataset.nav] = (r.left - left0) + (r.width - w) / 2;
     });
     cache = map;
   }
@@ -14058,9 +14061,13 @@ function setNavActive(nav) {
     ind.style.opacity = "1";
   }
   window.kdNavSync = move;
-  // 첫 페인트 전에 제자리에 놓습니다(0에서 미끄러져 들어오는 모습이 보이지 않게).
-  try { measure(); var a0 = nav.querySelector(".nav-btn.active"); if (a0) move(a0.dataset.nav); } catch (e) {}
+  // 첫 레이아웃이 잡힌 다음 프레임에 한 번만 재서, 0에서 미끄러져 들어오는 모습 없이 제자리에 놓습니다.
+  requestAnimationFrame(function () {
+    var a = nav.querySelector(".nav-btn.active");
+    if (a) move(a.dataset.nav);
+  });
   var rz = 0;
+  window.addEventListener("load", function () { cache = null; }, { once: true });
   window.addEventListener("resize", function () {
     clearTimeout(rz);
     rz = setTimeout(function () {
