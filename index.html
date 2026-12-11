@@ -9074,6 +9074,24 @@ function kdIsPcPartItem(it) {
     return KD_PC_PART_RE.test(t);
   } catch (e) { return false; }
 }
+// 홈 1~10위에서 PC 조립 단품(글카·램·CPU·보드·파워·쿨러·케이스·SSD)을 뒤로 내립니다.
+// 같은 줄에서 두 번 부릅니다(정렬 직후 / 중복·상단 정리 직후) — 중복 제거로 순서가 다시 당겨지기 때문입니다.
+function kdDemotePcParts(list, topN) {
+  try {
+    if (!Array.isArray(list) || list.length <= (topN || 10)) return list;
+    if (!(activeCat === "hot" || activeCat === "all")) return list;
+    var N = Math.min(topN || 10, list.length);
+    for (var pi = 0; pi < N; pi++) {
+      if (!list[pi] || !kdIsPcPartItem(list[pi])) continue;
+      for (var pj = N; pj < Math.min(pi + 121, list.length); pj++) {
+        if (!list[pj] || kdIsPcPartItem(list[pj])) continue;
+        var tmp = list[pi]; list[pi] = list[pj]; list[pj] = tmp;
+        break;
+      }
+    }
+  } catch (e) {}
+  return list;
+}
 function kdTopSlotJunk(it) {
   try {
     if (!it) return true;
@@ -14030,17 +14048,7 @@ function render() {
   // PC 조립 단품(그래픽카드·램·CPU·메인보드·파워·쿨러·케이스·SSD)은 홈 1~10위에서 뒤로 내립니다.
   // (전자·PC 카테고리나 그래픽카드/램 같은 소분류를 직접 누르면 그대로 상단에 나옵니다.)
   if (!FEMALE_MODE && (sortMode === "default" || sortMode === "pop") && !q && (activeCat === "hot" || activeCat === "all") && combined.length > 10) {
-    try {
-      const topN = Math.min(10, combined.length);
-      for (let pi = 0; pi < topN; pi++) {
-        if (!kdIsPcPartItem(combined[pi])) continue;
-        for (let pj = topN; pj < Math.min(pi + 121, combined.length); pj++) {
-          if (kdIsPcPartItem(combined[pj])) continue;
-          const tmp = combined[pi]; combined[pi] = combined[pj]; combined[pj] = tmp;
-          break;
-        }
-      }
-    } catch (ePcPart) {}
+    kdDemotePcParts(combined, 10);
   }
   // 2026-12-10 사용자 지시: PC 주변기기(마우스·키보드·패드·헤드셋)가 남성 홈 상단 1~2줄에
   // 나란히 몰리지 않게, 같은 줄(2칸)에 두 번째 주변기기가 나오면 뒤쪽의 다른 상품과 자리를 맞바꿉니다.
@@ -14259,6 +14267,10 @@ function render() {
   const homePinOn = !q && (activeCat === "hot" || activeCat === "all") && (sortMode === "default" || sortMode === "pop");
   if (!q && (sortMode === "default" || sortMode === "pop") && activeCat !== "fav") {
     try { filtered = kdShapeHomeTop(filtered, homePinOn); } catch (eShapeTop) {}
+  }
+  // 2026-12-12 4차 QA: 중복 제거·상단 재정렬로 PC 부품이 1~10위에 다시 끼어드는 경우를 한 번 더 정리합니다.
+  if (!q && (sortMode === "default" || sortMode === "pop") && !FEMALE_MODE && (activeCat === "hot" || activeCat === "all")) {
+    filtered = kdDemotePcParts(filtered, 10);
   }
   // ── 홈 상단 고정(Append-Only) ────────────────────────────────
   // 위 규칙까지 적용한 '최종 1~8위'를 기준으로 고정합니다(첫 로드 페인트 경합으로 옛 순서가 남지 않게).
