@@ -9402,7 +9402,26 @@ function renderTop3() {
   }).join("");
 }
 
-// ===================== 중고 탭 (당근 · 중고나라 · 번개장터) =====================
+// 2026-12-12 2차 QA: 핫딜 줄의 표시 여부는 '내용'이 결정하게 합니다.
+// (카테고리 핫딜 줄은 다른 렌더러가 채우기 때문에, 한쪽이 숨기면 내용이 있어도 안 보이던 문제)
+(function kdWatchTopRail() {
+  const rail = document.getElementById("top3Rail");
+  if (!rail || rail.__kdWatch) return;
+  rail.__kdWatch = 1;
+  const sync = () => {
+    try {
+      if (usedMode || window.__kdMapMode || window.__kdCalMode) return;
+      if (activeCat === "fav") return;
+      const sec = rail.closest ? rail.closest(".top3-sec") : null;
+      if (!sec) return;
+      const has = !!rail.querySelector(".top3-card");
+      if (has && sec.style.display === "none") sec.style.display = "";
+      if (!has && sec.style.display !== "none") sec.style.display = "none";
+    } catch (e) {}
+  };
+  try { new MutationObserver(sync).observe(rail, { childList: true, subtree: true }); } catch (e) {}
+  sync();
+})();
 const USED_PLATFORMS = {
   daangn: { name: "당근", full: "당근마켓", cls: "plat-daangn" },
   joongna: { name: "중고나라", full: "중고나라", cls: "plat-joongna" },
