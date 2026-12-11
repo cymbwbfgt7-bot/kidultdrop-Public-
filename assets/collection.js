@@ -846,7 +846,6 @@
             apply(e, null);
           }).then(function () {
             running--; finished++;
-            try{console.log("[dbg] done", finished, total, view, !!$("dgNote"));}catch(e){}
             if (view === "detail") paintProgress(finished, total);
             next();
           });
@@ -859,10 +858,10 @@
   }
   function paintProgress(done, total) {
     var el = $("dgNote");
-    try{console.log("[dbg] paint", done, total, !!el, view);}catch(e){}
     if (!el) return;
-    if (!el.getAttribute("data-base")) el.setAttribute("data-base", el.innerHTML);
-    var base = el.getAttribute("data-base");
+    // 기준 문구가 비어 있어도(data-base="") 다시 저장하지 않아야 진행 문구가 지워집니다.
+    if (!el.hasAttribute("data-base")) el.setAttribute("data-base", el.innerHTML);
+    var base = el.getAttribute("data-base") || "";
     el.innerHTML = done < total ? '<span class="dg-live">시세 확인 중 ' + done + '/' + total + '</span>' + (base ? ' · ' + base : '') : base;
   }
   function paintRowPrices(d, quiet) {
