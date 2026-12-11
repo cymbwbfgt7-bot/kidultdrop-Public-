@@ -14157,7 +14157,7 @@ function setNavActive(nav) {
      · 지도·가로스크롤·시트·입력창 위에서는 시작조차 하지 않습니다(기존 스와이프 버그 재발 방지). */
   (function () {
     var SWIPE_TABS = ["home", "used", "map", "gal", "cal", "collex"]; // 로그인은 페이지가 아니라 모달이라 제외
-    var sx = 0, sy = 0, st = 0, live = false, lock = 0;
+    var sx = 0, sy = 0, st = 0, live = false, lock = 0, synthetic = false;
     function activeNav() {
       var a = document.querySelector("#bottomNav .nav-btn.active");
       return a ? a.dataset.nav : "home";
@@ -14212,11 +14212,12 @@ function setNavActive(nav) {
       var btn = document.querySelector("#bottomNav .nav-btn[data-nav='" + SWIPE_TABS[next] + "']");
       if (!btn) return;
       lock = Date.now();
-      window.__kdPendingSlide = { to: SWIPE_TABS[next], from: cur, swipe: 1 };
-      try { btn.click(); } catch (err) {}
+      synthetic = true;
+      try { btn.click(); } catch (err) {} finally { synthetic = false; }
     }, { passive: true, capture: true });
-    // 스와이프 직후 따라오는 클릭(카드 열림 등)은 한 번 삼킵니다.
+    // 스와이프 직후 따라오는 클릭(카드 열림 등)은 한 번 삼킵니다. 우리가 보낸 탭 클릭은 통과.
     document.addEventListener("click", function (e) {
+      if (synthetic) return;
       if (Date.now() - lock < 420) {
         lock = 0;
         e.preventDefault(); e.stopPropagation();
@@ -24447,6 +24448,10 @@ window.openLegalModal = function(kind) {
   function openGallery(postId) {
     var g = $("kdGal");
     if (!g) return;
+    // 지도·캘린더·도감을 연 채로 키덜트존을 누르면 두 화면이 겹쳤습니다(2026-12-11 QA).
+    try { if (window.kdCloseMap) window.kdCloseMap(); } catch (eG0) {}
+    try { if (window.kdCalClose) window.kdCalClose(); } catch (eG1) {}
+    try { if (window.kdCollexClose) window.kdCollexClose(); } catch (eG2) {}
     g.hidden = false;
     g.setAttribute("aria-hidden", "false");
     try { document.documentElement.classList.add("gal-mode"); } catch (e) {}
