@@ -902,27 +902,37 @@
     });
   }
   function runRefresh(list, apply, done, withEbay) {
-    var i = 0, running = 0, total = list.length, finished = 0;
+    var running = 0, total = list.length, finished = 0;
     if (!total) { if (done) done(); return; }
     var seq = ++refreshSeq;
+    // 같은 검색어를 쓰는 칸은 한 번만 조회해 나눠 씁니다(예시·같은 상품 여러 칸이 훨씬 빨라집니다).
+    var queue = [], byQ = {};
+    list.forEach(function (e) {
+      var q = e.q || e.title;
+      if (!byQ[q]) { byQ[q] = { q: q, items: [] }; queue.push(byQ[q]); }
+      byQ[q].items.push(e);
+    });
+    var qi = 0;
     function next() {
-      if (i >= total && running === 0) { if (done) done(); return; }
-      while (running < 2 && i < total) {
-        (function (e, idx) {
+      if (qi >= queue.length && running === 0) { if (done) done(); return; }
+      while (running < 2 && qi < queue.length) {
+        (function (job, idx) {
           running++;
-          var q = e.q || e.title;
           // 자동 갱신은 신품·중고만(요청 수를 줄입니다). 직접 새로고침할 때만 이베이까지 봅니다.
-          searchAll(q, null, { ebay: withEbay && idx < 6 }).then(function (res) {
-            apply(e, marketFor(e.title, res, e.pid, !!e.grp));
+          searchAll(job.q, null, { ebay: withEbay && idx < 3 }).then(function (res) {
+            job.items.forEach(function (e) {
+              try { apply(e, marketFor(e.title, res, e.pid, !!e.grp)); } catch (x) {}
+              finished++;
+            });
           }).catch(function () {
-            apply(e, null);
+            job.items.forEach(function (e) { apply(e, null); finished++; });
           }).then(function () {
-            running--; finished++;
+            running--;
             if (view === "detail") paintProgress(finished, total);
             next();
           });
-        })(list[i], i);
-        i++;
+        })(queue[qi], qi);
+        qi++;
       }
     }
     if (view === "detail") paintProgress(0, total);
