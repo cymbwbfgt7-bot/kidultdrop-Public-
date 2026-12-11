@@ -14243,7 +14243,10 @@ function render() {
   const isPrefix = sameHead && sortMode !== "low" && sortMode !== "high" && !!prevPaint && prevPaint.ids.length > 0 && prevPaint.ids.length < idsNow.length &&
     prevPaint.ids.every((id, i) => idsNow[i] === id);
   const sameIds = !!prevPaint && prevPaint.ids.length === idsNow.length && prevPaint.ids.every((id, i) => idsNow[i] === id);
-  if (!skelOnly && sameHead && sameIds && !sameSet && !domHasSkel) {
+  // 2026-12-12 2차 QA: '이미 그린 목록'이라고 판단해 건너뛰기 전에, 화면에 카드가 실제로 있는지 봅니다.
+  // 검색 중 목록이 잠깐 비었다가 다시 채워질 때 빈 안내문만 남고 카드가 안 뜨던 문제(42143 등).
+  const domHasCards = !!list.querySelector(":scope > .prod-card, .prod-card");
+  if (!skelOnly && sameHead && sameIds && !sameSet && !domHasSkel && (idsNow.length === 0 || domHasCards)) {
     try { kdPatchCardPrices(visibleItems); } catch (ePP) {}
     window.__kdPaint = { key: paintKey, head: paintHead, ids: idsNow };
   } else if (skelOnly) {
@@ -14282,7 +14285,7 @@ function render() {
     cardParts = [skeletonCards(8, kdLoadingNote())];
     kdArmSkeletonRelease(kdViewSig);
   }
-  if (!skelOnly && sameSet && sameIds && idsNow.length > 0 && prevPaint.ids.length === idsNow.length && splitAt < 0) {
+  if (!skelOnly && sameSet && sameIds && idsNow.length > 0 && domHasCards && prevPaint.ids.length === idsNow.length && splitAt < 0) {
     // 내용·필터·순서가 그대로면 다시 그리지 않습니다(같은 목록을 반복해서 갈아엎지 않음).
     // ※ 순서만 바뀌었을 때(제휴 슬롯 보정 등)는 아래에서 다시 그립니다 — 2026-12-10.
     // 단, 0건(빈 화면)일 때는 스켈레톤 → 안내문 교체를 위해 항상 다시 그립니다.
