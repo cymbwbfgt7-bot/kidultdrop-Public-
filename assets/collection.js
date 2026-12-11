@@ -1131,7 +1131,7 @@
   function openSearchSheet(d) {
     lastQuery = "";
     openSheet('<div class="dg-sh-head"><h3>상품 추가</h3><button class="dg-sh-x" type="button" id="dgSheetX">닫기</button></div>' +
-      '<div class="dg-sh-dock"><div class="dg-search"><input type="search" id="dgQ" placeholder="상품명 · 모델번호 (예: 치이카와, 75409)" enterkeyhint="search" autocomplete="off" />' +
+      '<div class="dg-sh-dock"><div class="dg-search"><input type="search" id="dgQ" placeholder="상품명 · 모델번호 (예: 75409)" enterkeyhint="search" autocomplete="off" />' +
       '<button type="button" id="dgQGo" aria-label="검색">검색</button></div></div>' +
       '<div class="dg-sh-body">' +
       '<div class="dg-sugg" id="dgSugg">' + ["치이카와", "시나모롤", "실바니안", "레고 75409", "건담 RG", "포켓몬 카드"].map(function (t) {
