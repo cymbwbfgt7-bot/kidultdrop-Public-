@@ -9393,8 +9393,14 @@ function usedModelKeys(title) {
 //  10,000~32,000원까지 벌어짐 — 등급이 다른 프라모델은 서로 다른 상품입니다.)
 const USED_GUNPLA_GRADE_RE = /(?:^|[^A-Z0-9])(PG|MGEX|MG|RG|HG|EG|SD)(?![A-Z0-9])/;
 const USED_SD_CARD_RE = /SD\s*(?:카드|메모리|HC|XC)|마이크로\s*SD|MICRO\s*SD/i;
+const USED_GRADE_MEMO = new Map();
 function usedGunplaGrade(title) {
-  const t = String(title || "").toUpperCase();
+  // 2026-12-12 탭 전환 렉: 같은 제목으로 묶음 계산 중 수없이 불리는 함수라 결과를 기억합니다(4x 스로틀 42ms → 거의 0).
+  const memoKey = String(title || "");
+  const memoHit = USED_GRADE_MEMO.get(memoKey);
+  if (memoHit !== undefined) return memoHit;
+  const gradeOut = (function (title2) {
+  const t = String(title2 || "").toUpperCase();
   if (!t) return "";
   // '메가사이즈(MEGA SIZE)'는 MG 와 다른 1/48 등급입니다.
   if (/메가\s*사이즈|MEGA\s*SIZE/.test(t)) return "MEGA";
@@ -9406,6 +9412,10 @@ function usedGunplaGrade(title) {
     return m ? m[1] : "";
   }
   return m[1];
+  })(title);
+  if (USED_GRADE_MEMO.size > 5000) USED_GRADE_MEMO.clear();
+  USED_GRADE_MEMO.set(memoKey, gradeOut);
+  return gradeOut;
 }
 
 function usedTokensOf(x) {
@@ -14613,6 +14623,13 @@ window.kdFavCartSet = function (tab) {
   window.scrollTo({ top: 0, behavior: "auto" });
 };
 
+/* 하단바 탭 전환 헬퍼(2026-12-12): 두 프레임 뒤로 미뤄, 먼저 그려지는 프레임에서
+   알약 모션이 부드럽게 시작되고 그 다음에 무거운 목록 생성이 돌게 합니다. */
+function kdDeferTabPaint(fn) {
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () { try { fn(); } catch (eDP) {} });
+  });
+}
 window.goUsedTab = function(opts) {
   var galEl = document.getElementById("kdGal");
   var galOpen = !!(galEl && !galEl.hidden);
@@ -14651,8 +14668,15 @@ window.goUsedTab = function(opts) {
     try { chipsScroller.scrollTo({ left: 0, behavior: "auto" }); } catch (e) { chipsScroller.scrollLeft = 0; }
   }
   if (typeof updateChipsHint === "function") updateChipsHint();
-  render();
-  triggerCatLive();
+  // 2026-12-12 사용자 제보("하단바에서 다른카테고리로넘어갈때렉"):
+  // 중고 첫 진입은 3사 묶음·카드 20행 생성이 무거워(4x 스로틀 0.9초) 알약 모션이 통째로 멈췄습니다.
+  // 화면 전환(탭 활성·중고 모드)은 지금 하고, 목록 생성만 두 프레임 뒤로 미룹니다.
+  try { document.documentElement.classList.add("used-mode"); } catch (eUM) {}
+  kdDeferTabPaint(function () {
+    if (!usedMode || window.__kdView !== "used" || USED_QUERY) return; // 그 사이 다른 탭·검색으로 갔으면 취소
+    render();
+    triggerCatLive();
+  });
   window.__kdView = "used";
   window.scrollTo({ top: 0, behavior: "auto" });
 };
