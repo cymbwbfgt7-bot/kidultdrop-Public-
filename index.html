@@ -11777,6 +11777,17 @@ function filterOutlierMalls(malls) {
   return kept.length ? kept : [clean.find(m => m.price === low)].filter(Boolean);
 }
 
+// 상세에서 '중앙값'으로 보여 줄 하나의 값 — 중앙값 기준 박스·게이지 가운데·'대비' 문구가
+// 같은 숫자를 쓰도록 한 곳에서 고릅니다(2026-12-12 3차 QA: 레고 71846 123,900 ↔ 124,810).
+function kdMedianShown(it, deal) {
+  try {
+    const s = deal && deal.stats;
+    if (s && s.source === "malls" && s.count >= 3 && Number(s.median) > 0) return Number(s.median);
+    if (Number(it && it.refMedian) > 0) return Number(it.refMedian);
+  } catch (e) {}
+  return 0;
+}
+
 // 상세 모달의 '할인율 기준' 박스: 어떤 값과 비교했는지 명확히 읽히도록 표시합니다.
 function makePriceBandBox(it, deal) {
   const now = Number(it.now) || 0;
@@ -11916,7 +11927,7 @@ function kdRefreshDetailPrice(it) {
   }
   // '왜 지금 사면 좋을까요' — 중앙값 대비 문구도 같은 기준으로 다시 계산합니다.
   try {
-    const refAvg = Number(deal.ref) > 0 && (deal.base === "ref" || deal.base === "median") ? Number(deal.ref) : 0;
+    const refAvg = kdMedianShown(it, deal);
     const highV = Math.max(Number(it.high) || now, now);
     const useRefAvg = refAvg > 0 && refAvg < highV;
     const avgV = useRefAvg ? refAvg : (Number(it.avg) > 0 ? Number(it.avg) : now);
@@ -12035,8 +12046,10 @@ function refreshDetailGauge(it) {
   const verLow = mi && mi.bestTotal > 0 ? mi.bestTotal : 0;
   const lowV = Math.min(verLow || Number(it.low) || now, now);
   const highV = Math.max(Number(it.high) || now, now);
-  const avgV = Number(it.refMedian) > 0 && Number(it.refMedian) < highV
-    ? Number(it.refMedian)
+  // 가운데 값은 중앙값 기준 박스와 같은 숫자(kdMedianShown)를 씁니다.
+  const medG = kdMedianShown(it, discountInfo(it));
+  const avgV = medG > 0 && medG < highV
+    ? medG
     : (Number(it.avg) > 0 ? Number(it.avg) : Math.round((lowV + highV) / 2));
   const pos = highV > lowV ? Math.max(2, Math.min(98, ((now - lowV) / (highV - lowV)) * 100)) : 50;
   const pin = box.querySelector(".gauge-pin");
@@ -12731,7 +12744,7 @@ window.openDetail = function (id) {
     ? `<strong class="diff">${fmt(avgGap)} 저렴</strong>`
     : `<strong>평균가 수준</strong>`;
   // 평균가도 최고가(웃돈 호가)에 끌려 올라가지 않도록, 중앙값을 알면 그 값을 기준으로 씁니다.
-  const refAvg = Number(deal.ref) > 0 && (deal.base === "ref" || deal.base === "median") ? Number(deal.ref) : 0;
+  const refAvg = kdMedianShown(it, deal);
   const useRefAvg = refAvg > 0 && refAvg < highV;
   const avgV2 = Math.round(useRefAvg ? refAvg : avgV);
   const avgGap2 = avgV2 - Math.round(Number(it.now || 0));
