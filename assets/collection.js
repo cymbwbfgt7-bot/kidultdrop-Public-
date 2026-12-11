@@ -2401,6 +2401,9 @@
     $("dgShare").addEventListener("click", function () { shareCard(d); });
     paintPreview(d);
     try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { paintPreview(d); }); } catch (e) {}
+    // 시세가 조금 늦게 도착해도 카드의 보유 시세가 따라 갱신되게 한 번 더 그립니다.
+    setTimeout(function () { if ($("dgCardCanvas")) paintPreview(d); }, 2600);
+    setTimeout(function () { if ($("dgCardCanvas")) paintPreview(d); }, 6500);
   }
   function paintCanvas(cv, built) {
     cv.width = built.canvas.width;
