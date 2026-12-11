@@ -2192,18 +2192,26 @@
     ctx.fillStyle = SUB;
     ctx.fillText(fitText(ctx, (d.catLabel || d.sub || (st.total + "점")) + "  ·  " + st.owned + "/" + st.total + " 채움", inner), P, y);
 
+    var footY = H - (fmt === "story" ? 118 : 96);
+    var statY = footY - 210;
+
     // 사진 모자이크 — 담은 칸 수만큼 그립니다(사진을 못 받은 칸은 이름이 적힌 타일).
     var slots = posterItems(d).slice(0, fmt === "story" ? 9 : 6);
     var n = slots.length;
     var cols = n <= 4 ? 2 : 3;
     var rows = Math.max(1, Math.ceil(n / cols));
     var gap = 12;
+    var gy0 = y + (fmt === "story" ? 74 : 66);
+    // 통계는 아래쪽에 고정하고, 사진 칸은 남은 높이에 맞춰 줄여 겹치지 않게 합니다.
+    var availH = Math.max(240, statY - 40 - gy0);
     var cell = Math.floor((inner - gap * (cols - 1)) / cols);
-    var maxH = fmt === "story" ? 1010 : 660;
+    var maxH = Math.min(fmt === "story" ? 1010 : 660, availH);
     if (rows * cell + (rows - 1) * gap > maxH) {
       cell = Math.floor((maxH - gap * (rows - 1)) / rows);
     }
-    var gy = y + (fmt === "story" ? 74 : 66);
+    var gridH = rows * cell + (rows - 1) * gap;
+    // 네 칸 이하면 위아래 여백이 고루 보이게 가운데로 옮깁니다.
+    var gy = (n && n <= 4) ? gy0 + Math.max(0, Math.floor((availH - gridH) / 2)) : gy0;
     var gx = P + Math.max(0, Math.floor((inner - (cell * cols + gap * (cols - 1))) / 2));
     for (var r = 0; r < rows; r++) {
       var count = Math.min(cols, n - r * cols);
@@ -2217,7 +2225,7 @@
       }
     }
     if (!n) {
-      var boxH = fmt === "story" ? 560 : 420;
+      var boxH = Math.min(fmt === "story" ? 560 : 420, maxH);
       ctx.fillStyle = TILE;
       rr(ctx, gx, gy, inner, boxH, 26); ctx.fill();
       setFont(ctx, 700, 28); ctx.fillStyle = "#a9a49a"; ctx.textAlign = "center";
@@ -2227,11 +2235,6 @@
     } else {
       gy += rows * cell + (rows - 1) * gap;
     }
-
-    // 하단 통계 — 남는 공간이 너무 크면 사진 바로 밑으로 올려 포스터 여백을 아래에 둡니다.
-    var footY = H - (fmt === "story" ? 118 : 96);
-    var statY = Math.min(gy + 110, footY - 210);
-    if (statY < gy + 90) statY = gy + 90;
 
     setFont(ctx, 600, 17, 1.4);
     ctx.fillStyle = SUB;
