@@ -1093,8 +1093,14 @@ export default async function handler(req, res) {
     if (homonymBlocked(q, x.title)) continue;
     // 레고 탭: '보레고'·운동화·CD·의류 같은 비(非)레고 상품은 응답에서 아예 뺍니다.
     if (cat === "lego" && !isRealLegoItem(x.title, (Array.isArray(x.malls) && x.malls[0] && x.malls[0].name) || x.release || "")) continue;
-    // 숫자만 넣은 검색에서 취미 신호가 없는 상품(연료필터·해빙기·AV 리시버 등)은 뺍니다.
-    if (numericOnly && !KIDULT_SIGNAL_RE.test(String(x.title || ""))) continue;
+    // 숫자만 넣은 검색에서 취미 신호가 없는 상품(연료필터·해빙기·AV 리시버·파자마)은 뺍니다.
+    // 2026-12-13: 그 숫자가 제목에 **독립된 숫자**로 있어야 합니다. 예전엔 '5315'가
+    // '2602759186 531577'의 일부로 걸려 여성 파자마가 1건 나왔습니다(원피스=원피스(의류) 오탐).
+    if (numericOnly) {
+      const digits = String(q || "").replace(/[^0-9]/g, "");
+      if (digits && !new RegExp("(^|[^0-9])" + digits + "([^0-9]|$)").test(String(x.title || ""))) continue;
+      if (!KIDULT_SIGNAL_RE.test(String(x.title || ""))) continue;
+    }
     // 캐릭터 낚시(반려동물 스팸)·명품/패션 백참·유아 완구는 탭과 무관하게 응답에서 뺀다.
     if (isKidultNoiseTitle(x.title)) continue;
     if (/품절|sold[\s_-]*out/i.test(String(x.tag || "")) || (x.badges || []).some((b) => /품절|sold[\s_-]*out/i.test(String(b)))) continue;
