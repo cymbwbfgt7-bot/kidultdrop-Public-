@@ -24860,9 +24860,13 @@ window.openLegalModal = function(kind) {
   // 공유 링크·단건 조회용 — 그 글 하나만 삭제 여부를 확인합니다.
   function kdDelCheckOne(p) {
     if (!p || !p.id) return Promise.resolve();
-    return fetch(SB_EV + "?event_type=eq.gallery_del&session_id=eq." + encodeURIComponent(String(p.id)) + "&select=meta&limit=5", { headers: SB_H })
+    // session_id 도 함께 받아야 kdDelMetaRows 가 행을 버리지 않습니다(2026-12-12 수정).
+    return fetch(SB_EV + "?event_type=eq.gallery_del&session_id=eq." + encodeURIComponent(String(p.id)) + "&select=session_id,meta&limit=5", { headers: SB_H })
       .then(function (r) { return r.ok ? r.json() : []; })
-      .then(function (rows) { return Promise.all(kdDelMetaRows(rows)); })
+      .then(function (rows) {
+        (rows || []).forEach(function (r) { if (r && !r.session_id) r.session_id = String(p.id); });
+        return Promise.all(kdDelMetaRows(rows));
+      })
       .then(function (marks) {
         (marks || []).forEach(function (x) {
           if (!x) return;
