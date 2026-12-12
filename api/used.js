@@ -204,7 +204,7 @@ async function fromDaangn(q, timeoutMs) {
 // Cloudflare Workers(키덜트드롭 Pages)에서는 daangn.com 이 IP 차단되어 당근 결과가 늘 0건입니다.
 // 기존 Vercel 배포(kidultdrop-kr.vercel.app)는 당근이 정상 수집되므로, Workers 환경에서는
 // 같은 검색어의 당근 결과를 Vercel API에서 받아옵니다. (Vercel 자신은 이 경로를 타지 않아 재귀 호출이 없습니다.)
-const DAANGN_FALLBACK_BASE = "https://kidultdrop-kr.vercel.app/api/used";
+const DAANGN_FALLBACK_BASE = "https://kidultdrop-kr-lake.vercel.app/api/used";
 const DAANGN_FALLBACK_MS = 8000;
 const DAANGN_ONLY_WAIT_MS = 6800; // Vercel 의 당근 전용 수집이 스스로 기다리는 시간(폴백 예산 안쪽)
 
