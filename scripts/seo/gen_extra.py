@@ -7,7 +7,7 @@ gen_pages.py 가 만드는 화이트 카드 UI(page_shell·seo_style)를 그대�
   · seo_preview/seo-used.json     라이브 /api/used 스냅샷(fetch_used.py)
   · seo_preview/seo-deals.json    라이브 /api/search·/api/detail 스냅샷(fetch_deals.py)
   · data/calendar.json            index.html 인라인 KD_CAL_DATA 추출본
-  · data/stores.json              오프라인 매장 1,029곳
+  · data/stores.json              오프라인 매장 987곳
 
 페이지 수가 많아 prepare()(데이터·푸터 준비)와 render()(파일 쓰기)를 나눕니다.
 푸터에 새 섹션 링크가 들어가야 해서, 성지·최저가 페이지를 그리기 전에 prepare()를 먼저 부릅니다.
@@ -1101,7 +1101,7 @@ def theme_hub():
     cards = "".join(f'<a href="/theme/{e(t["slug"])}/">{e(t["label"])}<span>{e(t.get("d") or "바로 보기")}</span></a>' for t in THEMES)
     faq = [
         ("꿀팁 페이지는 어떤 데이터로 만드나요?",
-         "매장 1,029곳 지도 데이터, 중고 3사 실제 매물, 판매처 가격 스냅샷, 신제품 발매 일정만 씁니다. 확인되지 않은 매장·가격은 넣지 않았습니다."),
+         "매장 987곳 지도 데이터, 중고 3사 실제 매물, 판매처 가격 스냅샷, 신제품 발매 일정만 씁니다. 확인되지 않은 매장·가격은 넣지 않았습니다."),
         ("가격은 언제 기준인가요?",
          "각 페이지에 확인 시각을 적었습니다. 가격은 수시로 바뀌므로 결제 전에 최저가 페이지에서 다시 확인하세요."),
         ("매장 정보가 지도와 다를 수 있나요?",
@@ -1113,7 +1113,7 @@ def theme_hub():
 <p class="lead">{e(_lead("키덜트 제품을 살 때 바로 쓰는 8가지 가이드입니다. 매장·시세·발매일·배송비를 실제 데이터로 정리했습니다."))}</p>
 <div class="stats">
 <div class="s"><div class="k">가이드</div><div class="v">8<small>편</small></div></div>
-<div class="s"><div class="k">매장 데이터</div><div class="v">1,029<small>곳</small></div></div>
+<div class="s"><div class="k">매장 데이터</div><div class="v">987<small>곳</small></div></div>
 <div class="s"><div class="k">가격 기준</div><div class="v" style="font-size:13px">배송비 포함</div></div>
 </div>
 <div class="grid">{cards}</div>
@@ -1142,7 +1142,7 @@ def theme_hub():
 <div class="sec">
 <div class="sh"><h2>이 페이지들이 쓰는 데이터</h2></div>
 <div class="prose">
-<p>꿀팁 페이지는 감으로 쓴 글이 아니라 세 가지 실제 데이터로 만듭니다. 첫째, 카카오·구글 지도에서 모은 전국 오프라인 매장 1,029곳(가챠·피규어·쿠지·카드·레고·게임). 둘째, 당근마켓·중고나라·번개장터에서 실제로 검색된 중고 매물. 셋째, 판매처별 신품 가격과 신제품 발매 일정입니다.</p>
+<p>꿀팁 페이지는 감으로 쓴 글이 아니라 세 가지 실제 데이터로 만듭니다. 첫째, 카카오·구글 지도에서 모은 전국 오프라인 매장 987곳(가챠·피규어·쿠지·카드·레고·게임). 둘째, 당근마켓·중고나라·번개장터에서 실제로 검색된 중고 매물. 셋째, 판매처별 신품 가격과 신제품 발매 일정입니다.</p>
 <p>그래서 ‘쿠지 매장이 몇 곳인지’, ‘배송비를 더하면 어느 판매처가 싼지’, ‘중고 중앙값이 얼마인지’를 숫자로 보여 줍니다. 확인되지 않은 매장이나 가격은 넣지 않았고, 영업시간처럼 바뀔 수 있는 값은 방문 전 확인하라고 적었습니다.</p>
 <p>가격은 각 페이지에 적힌 확인 시각 기준입니다. 결제 전에는 최저가 페이지에서 실시간 가격을 다시 보고, 중고는 매물 상태와 구성을 판매자에게 확인하세요.</p>
 </div>
