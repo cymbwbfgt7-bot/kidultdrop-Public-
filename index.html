@@ -3956,6 +3956,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdm-acts a, .kdm-acts button { flex: 1 1 0; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; }
   .kdm-acts .kdm-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
   .kdm-acts a:active, .kdm-acts button:active { transform: scale(0.98); }
+  /* 목록 카드 → 상품 최저가 출구 (2026-12-13 beta) */
+  .kdm-low { display: flex; width: 100%; align-items: center; justify-content: center; gap: 4px; height: 34px; margin-top: 7px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--cta); background: var(--accent-soft); color: var(--cta); font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
+  .kdm-low span { font-size: 11.5px; opacity: .8; margin-left: 1px; }
+  .kdm-low:active { transform: scale(0.985); }
+  :root[data-theme="dark"] .kdm-low { background: rgba(255, 255, 255, .06); }
   .chip .chip-beta { margin-left: 4px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; padding: 1.5px 4px; border-radius: 4px; background: var(--cta); color: var(--cta-text); vertical-align: 1px; }
 
   /* 중고 탭: 상단 카테고리 줄(구분선)과 '전체·당근·중고나라·번개장터' 알약이 붙어 보이지 않게 여백을 확보 */
@@ -20218,6 +20223,11 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener">카카오맵</a>' +
         '<button type="button" data-focus="' + esc(s.id) + '">지도에서 보기</button>' +
       '</div>' +
+      // 2026-12-13 (beta 전용): 목록 카드에서도 바로 상품으로 나갈 수 있는 출구.
+      // 핀→상세 카드까지 가지 않아도 '이 매장 취급 ○○ 최저가'가 한 번에 보입니다.
+      '<button type="button" class="kdm-low" data-kdmlow="' + esc(s.id) + '">' +
+        esc(lowestLabel(s)) + ' 최저가 보기<span aria-hidden="true">→</span>' +
+      '</button>' +
     '</article>';
   }
 
@@ -21041,7 +21051,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<span><b>영업</b><i>' + esc(s.hours || "방문 전 확인") + (tel ? " · " + esc(tel) : "") + '</i></span>' +
       '</div>' +
       '<div class="kdmd-acts">' +
-        '<a class="kdmd-primary" href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver">네이버지도</a>' +
+        '<a href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver">네이버지도</a>' +
         '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="카카오맵" data-cta="map_kakao">카카오맵</a>' +
         (telHref ? '<a href="tel:' + esc(telHref) + '">전화</a>' : "") +
         '<button type="button" class="kdmd-share" data-kdmd-share="' + esc(s.id) + '" aria-label="매장 공유" title="공유">' + icon("share", 16) + '</button>' +
@@ -21499,6 +21509,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     });
     var list = $("kdMapList");
     if (list) list.addEventListener("click", function (e) {
+      var lw = e.target.closest("[data-kdmlow]");
+      if (lw) { var ls = storeById(lw.getAttribute("data-kdmlow")); if (ls) openLowestForStore(ls); return; }
       var f = e.target.closest("[data-focus]");
       if (f) { selectStore(f.getAttribute("data-focus"), "map", { focus: true }); return; }
       var card = e.target.closest("[data-store]");
