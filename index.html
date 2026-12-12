@@ -24461,6 +24461,7 @@ window.openLegalModal = function(kind) {
     loading: false,
     tags: [],
     catSel: [],
+    minFillTried: false,  // 2026-12-12: '최소 제품 2개' 자동 채우기를 이번 작성에서 이미 시도했는지
     lastQ: "",
     results: [],
     photo: "",
@@ -25537,6 +25538,9 @@ window.openLegalModal = function(kind) {
     var wrap = $("kdGal");
     if (wrap) wrap.scrollTop = 0;
     renderCta(tagList);
+    // 2026-12-12: 예전에 올라온 글(다른 유저 글 포함)이 제품 1개만 달고 있으면,
+    // 그 자리에서 같은 라인의 실물 상품을 찾아 '사진 속 물건과 비슷한 제품'을 2개로 채웁니다.
+    kdGalFillStrip(p, tagList);
     galLoadAvatar(p);
   }
 
@@ -25609,6 +25613,50 @@ window.openLegalModal = function(kind) {
     return '<div class="kgd-strip"><div class="kgd-strip-h"><b>사진 속 물건과 비슷한 제품 <i>' + list.length + "</i></b>" +
       '<button class="h-go" type="button" data-spall="' + list.length + '">최저가 바로 보기 ›</button></div>' +
       '<div class="kgd-strip-row">' + cards + "</div></div>";
+  }
+
+  /* ── 2026-12-12: 1개만 달린 글도 2개로 ─────────────────────────────────
+     예전 글·다른 유저 글·검색이 실패한 글처럼 연결 제품이 1개뿐이면, 상세를 열 때
+     같은 라인의 실물 상품을 서버에서 찾아 스트립과 최저가 바를 2개로 맞춥니다.
+     글 데이터는 이 기기 메모리에서만 늘리고(서버 저장은 저장 단계에서 별도), 찾은 결과는
+     같은 글·같은 제품이면 다시 부르지 않도록 기억합니다. */
+  var KD_REL_CACHE = {};
+  function kdGalFillStrip(p, tagList) {
+    if (!p || !p.id || !Array.isArray(tagList) || tagList.length !== 1) return;
+    var only = tagList[0];
+    if (!only || !only.title || only.text) return;
+    var key = (only.id || normKey(only.title)) + "|" + p.id;
+    if (KD_REL_CACHE[key] === 0) return;
+    if (KD_REL_CACHE[key]) { kdGalApplyStrip(p, KD_REL_CACHE[key]); return; }
+    var taken = {};
+    if (only.id) taken[only.id] = 1;
+    taken[normKey(only.title)] = 1;
+    var cat = only.cat || "";
+    if (!cat) { try { cat = (galCats(p) || [])[0] || ""; } catch (e) {} }
+    var seedTitle = only.title;
+    if (String(only.id || "").indexOf("url-") === 0 || seedTitle === "직접 연결 상품") seedTitle = "";   // 링크 카드는 이름이 없어 카테고리로 찾습니다.
+    KD_REL_CACHE[key] = 0;   // 같은 글을 여러 번 부르지 않게 먼저 잠급니다.
+    kdRelatedFill({ title: seedTitle, cat: cat }, 1, taken).then(function (items) {
+      var it = items && items[0];
+      if (!it || !it.id) return;   // 못 찾으면 이번 실행에선 그대로 둡니다(1개짜리 글은 저장 단계에서 보강).
+      var tag = { id: it.id, title: it.title, price: Number(it.now) || 0, thumb: it.thumbUrl, cat: it.cat || "", auto: 1 };
+      KD_REL_CACHE[key] = tag;
+      kdGalApplyStrip(p, tag);
+    }).catch(function () { KD_REL_CACHE[key] = 0; });
+  }
+  function kdGalApplyStrip(p, tag) {
+    try {
+      if (!p || !tag || !tag.id) return;
+      if (!Array.isArray(p.tags)) p.tags = [];
+      if (p.tags.some(function (t) { return t && (String(t.id || "") === String(tag.id) || (t.title && normKey(t.title) === normKey(tag.title))); })) return;
+      p.tags.push(tag);
+      if (!KDG.cur || KDG.cur.id !== p.id || KDG.view !== "detail") return;
+      var list = galTagListOf(p);
+      var body = $("kdGalBody");
+      var strip = body && body.querySelector(".kgd-strip");
+      if (strip) strip.outerHTML = galStripHtml(list);
+      renderCta(list);
+    } catch (e) {}
   }
 
   // 스트립 카드 → 연결된 제품 모달 / 직접 입력 핀은 키워드 검색
@@ -25891,6 +25939,7 @@ window.openLegalModal = function(kind) {
     setHeader("자랑하기", true, false);
     KDG.tags = [];
     KDG.catSel = [];
+    KDG.minFillTried = false;
     KDG.photo = "";
     KDG.pins = [];
     KDG.pinIdx = -1;
@@ -26416,11 +26465,163 @@ window.openLegalModal = function(kind) {
         if (!KDG.catSel.length && it.cat && GAL_CAT_LABEL[it.cat]) KDG.catSel = [it.cat];
       });
       renderTags();
+      if (added) KDG.minFillTried = false;   // 새로 붙었으면 '2개 채우기'를 다시 시도할 수 있게
       var cbox = $("kgwCats");
       if (cbox) cbox.innerHTML = writeCatChips();
       return { added: added, missed: missed, full: full };
     });
   }
+  /* ── 2026-12-12: 글이 제품 1개만 달고 올라오지 않게 ─────────────────────
+     핀이나 태그를 하나만 골랐거나(0개여도) 그러면, 그 제품과 같은 라인(레고·스타워즈·치이카와…)의
+     실제 카탈로그 상품을 찾아 '최소 2개'까지 채웁니다. 2개 이상이면 그대로 두고 5개 상한은 지킵니다. */
+  var KD_REL_STOP = { "정품": 1, "새제품": 1, "미개봉": 1, "무료배송": 1, "국내": 1, "당일발송": 1, "오늘출발": 1, "해외": 1, "정식": 1, "판매": 1, "구성": 1, "박스": 1, "개봉": 1, "한정": 1, "재판": 1, "입고": 1, "상반기": 1, "하반기": 1, "버전": 1, "컬러": 1, "색상": 1, "사이즈": 1 };
+  // 상품명에서 '라인을 알아볼 단어'만 뽑습니다. 모델번호·수식어는 빼고, 같은 라인을 찾는 데 씁니다.
+  function kdRelParts(title) {
+    var t = String(title || "").replace(/\[[^\]]*\]/g, " ").replace(/\([^)]*\)/g, " ");
+    var raw = t.toLowerCase().split(/[\s,·\/+_|]+/).map(function (s) { return s.replace(/[^0-9a-z가-힣]/g, ""); }).filter(Boolean);
+    var words = [], nums = [];
+    raw.forEach(function (w) {
+      if (/^\d+$/.test(w)) { if (w.length >= 3 && nums.indexOf(w) < 0) nums.push(w); return; }
+      if (w.length < 2 || KD_REL_STOP[w]) return;
+      if (words.indexOf(w) < 0) words.push(w);
+    });
+    return { words: words, nums: nums };
+  }
+  // 같은 라인이면 관련으로 봅니다 — 단어가 겹치면 강하게, 카테고리가 같으면 약하게.
+  function kdRelScore(title, parts, cat) {
+    var t = normKey(title);
+    if (!t) return 0;
+    var hit = 0;
+    (parts.words || []).forEach(function (w) { if (t.indexOf(normKey(w)) >= 0) hit++; });
+    if (hit) return 2 + hit;
+    if (cat && kdNormCat("", title) === cat) return 1;
+    return 0;
+  }
+  function kdRelQuery(parts, cat) {
+    if (parts.words.length) return parts.words.slice(0, 3).join(" ");
+    if (parts.nums.length) return parts.nums[0];
+    if (cat && GAL_CAT_LABEL[cat]) return GAL_CAT_LABEL[cat];
+    return "";
+  }
+  function kdSearchItems(q) {
+    if (!q) return Promise.resolve([]);
+    return fetch("/api/search?q=" + encodeURIComponent(String(q).slice(0, 60)), { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        return (d && Array.isArray(d.items) ? d.items : []).filter(function (x) {
+          return x && x.id && Number(x.now) > 0 && /^https:\/\//i.test(String(x.thumbUrl || ""));
+        }).map(normItem);
+      })
+      .catch(function () { return []; });
+  }
+  // 후보 줄 세우기 — 라인이 가까운 것 → 국내 → 더 싼 것.
+  function kdRelPick(items, seed, taken) {
+    var parts = kdRelParts(seed.title);
+    var cat = seed.cat || kdGuessCat(seed.title);
+    var seedKey = normKey(String(seed.title || "").replace(/\[[^\]]*\]/g, ""));
+    var cands = [];
+    (items || []).forEach(function (it) {
+      if (!it || !it.id || !it.title) return;
+      if (taken[it.id] || taken[normKey(it.title)]) return;
+      if (tagNoisy(it.title, seed.title)) return;
+      // 같은 상품을 다른 판매처에서 한 번 더 붙이지 않습니다(이름이 사실상 같으면 건너뜀).
+      var ck = normKey(String(it.title).replace(/\[[^\]]*\]/g, ""));
+      if (seedKey.length >= 10 && ck.length >= 10 && ck.slice(0, 10) === seedKey.slice(0, 10)) return;
+      var sc = kdRelScore(it.title, parts, cat);
+      if (sc <= 0) return;
+      cands.push({ it: it, sc: sc, over: /^\s*\[해외\]|^\s*\[오늘출발\]\s*\[해외\]/i.test(String(it.title)) || /^overseas/i.test(String(it.id)), price: Number(it.now) || 0 });
+    });
+    cands.sort(function (a, b) {
+      if (b.sc !== a.sc) return b.sc - a.sc;
+      if (a.over !== b.over) return a.over ? 1 : -1;
+      var pa = a.price > 0 ? a.price : Infinity, pb = b.price > 0 ? b.price : Infinity;
+      return pa - pb;
+    });
+    var out = [];
+    cands.forEach(function (c) {
+      var k1 = c.it.id, k2 = normKey(c.it.title);
+      if (taken[k1] || taken[k2]) return;
+      taken[k1] = 1; taken[k2] = 1;
+      out.push(c.it);
+    });
+    return out;
+  }
+  // seed 와 비슷한 실물 상품을 need 개까지. 첫 검색으로 모자라면 카테고리 이름으로 한 번 더.
+  function kdRelatedFill(seed, need, taken) {
+    if (!seed || need <= 0) return Promise.resolve([]);
+    var parts = kdRelParts(seed.title);
+    var cat = seed.cat || kdGuessCat(seed.title);
+    var first = kdRelQuery(parts, cat);
+    var catQ = (cat && GAL_CAT_LABEL[cat]) ? GAL_CAT_LABEL[cat] : "";
+    var second = catQ && catQ !== first ? catQ : "";
+    var acc = [];
+    function take(items) {
+      kdRelPick(items, seed, taken).slice(0, need - acc.length).forEach(function (it) { acc.push(it); });
+    }
+    if (!first) return second ? kdSearchItems(second).then(function (items) { take(items); return acc; }) : Promise.resolve(acc);
+    return kdSearchItems(first).then(function (items) {
+      take(items);
+      if (acc.length >= need || !second) return acc;
+      return kdSearchItems(second).then(function (more) { take(more); return acc; });
+    });
+  }
+  // 지금까지 붙은 제품(핀 + 태그) 목록 — 같은 상품은 id/이름으로 한 번만 셉니다.
+  function kdHaveList(pinTags) {
+    var list = [], seen = {};
+    function push(t) {
+      if (!t) return;
+      var k = t.text ? "t:" + normKey(t.text) : String(t.id || normKey(t.title || ""));
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      list.push(t);
+    }
+    (pinTags || []).forEach(push);
+    (KDG.tags || []).forEach(push);
+    return list;
+  }
+  function kdTakenMap(pinTags) {
+    var m = {};
+    (pinTags || []).concat(KDG.tags || []).forEach(function (t) {
+      if (!t) return;
+      if (t.id) m[t.id] = 1;
+      if (t.title) m[normKey(t.title)] = 1;
+    });
+    return m;
+  }
+  // 부족한 만큼 KDG.tags 에 채워 넣고, 몇 개를 더했는지 돌려줍니다.
+  function kdMinFill(min, pinTags) {
+    var have = kdHaveList(pinTags).length;
+    var need = Math.min(min - have, 5 - Math.min(have, 5));
+    if (need <= 0) return Promise.resolve(0);
+    var seeds = [];
+    (pinTags || []).forEach(function (t) { if (t && t.title) seeds.push({ title: t.title, cat: t.cat || "" }); });
+    (KDG.tags || []).forEach(function (t) {
+      if (!t || !t.title) return;
+      if (String(t.id || "").indexOf("url-") === 0 || t.title === "직접 연결 상품") return;   // 링크 카드는 이름이 없어 씨앗으로 못 씁니다.
+      seeds.push({ title: t.title, cat: t.cat || "" });
+    });
+    var seed = seeds[0] || { title: "", cat: "" };
+    if (!seed.cat) seed.cat = (KDG.catSel || [])[0] || "";
+    return kdRelatedFill(seed, need, kdTakenMap(pinTags)).then(function (items) {
+      var added = 0;
+      (items || []).forEach(function (it) {
+        if (!it || !it.id || KDG.tags.length >= 5) return;
+        KDG.tags.push({ id: it.id, title: it.title, price: Number(it.now) || 0, thumb: it.thumbUrl, cat: it.cat || "" });
+        added++;
+      });
+      if (added) {
+        renderTags();
+        if (!KDG.catSel.length) {
+          var c = items[0] && items[0].cat;
+          if (c && GAL_CAT_LABEL[c]) KDG.catSel = [c];
+        }
+        var cbox = $("kgwCats");
+        if (cbox) cbox.innerHTML = writeCatChips();
+      }
+      return added;
+    });
+  }
+
   var NOMATCH = "일치하는 상품을 못 찾았어요. 모델명이나 정확한 상품명을 적어 주세요";
   function addFromInput() {
     var q = $("kgwQ");
@@ -26447,6 +26648,7 @@ window.openLegalModal = function(kind) {
     var linkUrl = writeUrlValue();
     if (linkUrl && !t.url) t.url = linkUrl;   // 링크를 넣었으면 그 상품 카드가 정확한 상품으로 이어집니다
     KDG.tags.push(t);
+    KDG.minFillTried = false;   // 제품을 직접 붙였으니 다음 '올리기'에서 다시 채워 볼 수 있게
     renderTags();
     // 처음 붙인 제품이 속한 카테고리를 기본으로 잡아 줍니다(직접 고르면 그대로 둡니다).
     if (!KDG.catSel.length && t.cat && GAL_CAT_LABEL[t.cat]) {
@@ -26497,6 +26699,25 @@ window.openLegalModal = function(kind) {
       return;
     }
     if (!KDG.catSel.length) return toast("카테고리를 하나 이상 골라 주세요");
+    // 2026-12-12: 상품 링크만 넣은 글은 링크를 '직접 연결 상품' 카드로 먼저 세워 두고,
+    // 빈자리만 비슷한 제품으로 채웁니다(링크가 엉뚱한 상품 카드에 붙지 않게).
+    if (!pinTags.length && !KDG.tags.length && writeUrlValue()) {
+      KDG.tags.push({ id: "url-" + Date.now().toString(36), title: "직접 연결 상품", price: 0, thumb: "", cat: KDG.catSel[0] || "", url: writeUrlValue() });
+      renderTags();
+    }
+    // 2026-12-12: 핀·태그를 하나만 골랐거나(0개여도) 해도 '사진 속 물건과 비슷한 제품'이 최소 2개 뜨도록,
+    // 같은 라인의 실물 카탈로그 상품을 찾아 채웁니다. 5개 상한은 그대로 지키고, 검색이 실패해도 글은 막지 않습니다.
+    if (kdHaveList(pinTags).length < 2 && !KDG.minFillTried) {
+      KDG.minFillTried = true;
+      if (btn) { btn.disabled = true; btn.textContent = "비슷한 제품 찾는 중…"; }
+      kdMinFill(2, pinTags).then(function (added) {
+        if (btn) { btn.disabled = false; btn.textContent = "올리기"; }
+        if (added) toast("사진 속 물건과 비슷한 제품 " + added + "개를 더 붙였어요");
+        if (!kdHaveList(pinTags).length && !writeUrlValue()) { toast("사진 속 제품을 핀으로 찍거나 상품명·상품 링크를 넣어 주세요"); return; }
+        submitPost();
+      });
+      return;
+    }
     // 상품 링크만 넣어도 올릴 수 있게 — 태그가 없으면 '직접 연결 상품' 태그를 만들어 붙입니다.
     var urlOnly = (!pinTags.length && !KDG.tags.length) ? writeUrlValue() : "";
     if (!pinTags.length && !KDG.tags.length && !urlOnly) return toast("사진 속 제품을 핀으로 찍거나 상품명·상품 링크를 넣어 주세요");
