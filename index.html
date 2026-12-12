@@ -15135,18 +15135,26 @@ function setNavActive(nav) {
       map[btns[i].dataset.nav] = l + (r.width - pillW) / 2;
     }
     cache = map;
-    ind.style.opacity = "1";
+    // 알약을 켤지(끌지)는 move()·firstPaint()가 정합니다 — 하단 탭이 없는 찜 화면에서
+    // 측정만으로 알약이 되살아나지 않게 여기서는 opacity를 건드리지 않습니다(2026-12-12).
   }
 
   function place(x) {
     curX = x;
+    // 손가락으로 끌 때(찜 화면에서 하단바를 긁는 경우)도 알약이 보이게 합니다.
+    if (ind.style.opacity !== "1") ind.style.opacity = "1";
     ind.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
   }
 
   function move(name, animate) {
     if (!cache) measure();
     var x = cache && cache[name];
-    if (x == null) return;
+    // 2026-12-12 사용자 제보(IMG_5417): 찜(헤더 ♡)처럼 하단 탭바에 버튼이 없는 화면으로 가면
+    // 활성 알약이 이전 탭(지도 등)에 그대로 남았습니다 → 그 화면에서는 알약을 끄고,
+    // 하단 탭으로 돌아오면 다시 켭니다.
+    if (!ind) return;
+    if (x == null) { ind.style.opacity = "0"; return; }
+    ind.style.opacity = "1";
     // 키덜트존은 스쿼클 배지가 하이라이트 → 알약은 페이드(드래그 중에는 보임)
     ind.classList.toggle("kd-pill-off", name === "gal");
     var from = curX;
@@ -15190,7 +15198,11 @@ function setNavActive(nav) {
     var n = activeName();
     if (n) {
       ind.classList.toggle("kd-pill-off", n === "gal");
+      ind.style.opacity = "1";
       place(cache[n] == null ? 0 : cache[n]);
+    } else {
+      // 하단 탭이 하나도 활성이 아닌 화면(찜) — 글꼴·회전으로 다시 재도 알약을 켜지 않습니다.
+      ind.style.opacity = "0";
     }
   }
   requestAnimationFrame(firstPaint);
@@ -15538,8 +15550,10 @@ window.goFavTab = function(tab) {
   if (dropFav) dropFav.hidden = true;
   document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
   // 2026-12-11 사용자 지시: 찜은 헤더 ♡(하단 탭 없음), 장바구니는 하단 6번째 탭.
-  // 찜 뷰에서는 하단 활성 탭을 그대로 두고, 장바구니 뷰로 열 때만 '장바구니' 탭을 활성화합니다.
+  // 2026-12-12 사용자 제보(IMG_5417): 찜 화면에서도 하단 알약이 이전 탭(지도 등)에 남아 있었습니다.
+  //  찜은 하단 탭이 없는 화면이라 활성 탭을 비워 알약을 끄고, 장바구니 뷰만 '장바구니' 탭을 켭니다.
   if (window.__kdFavCartTab === "cart") setNavActive("cart");
+  else setNavActive("fav");
   applyCatUI();
   renderSubchips();
   render();
@@ -16326,6 +16340,9 @@ window.kdCalOpen = function () {
   var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "none";
   var favHead = document.getElementById("favHead"); if (favHead) favHead.hidden = true;
   var ft = document.getElementById("favTracker"); if (ft) ft.hidden = true;
+  // 2026-12-12: 캘린더에서도 찜 카드·띠배너가 남지 않게 한 곳에서 같이 정리합니다.
+  try { if (window.kdSyncFavCards) window.kdSyncFavCards(); } catch (eFC3) {}
+  try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHB3) {}
   try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP2) {}
   var usedBar = document.getElementById("usedBar"); if (usedBar) usedBar.hidden = true;
   var sub1 = document.getElementById("subchips"); if (sub1) sub1.style.display = "none";
@@ -16361,6 +16378,8 @@ window.kdCalClose = function () {
   var sub1 = document.getElementById("subchips"); if (sub1) sub1.style.display = "";
   var sub2 = document.getElementById("subsubchips"); if (sub2) sub2.style.display = "";
   if (typeof kdSyncListChrome === "function") kdSyncListChrome();
+  try { if (window.kdSyncFavCards) window.kdSyncFavCards(); } catch (eFC4) {}
+  try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHB4) {}
 };
 // 상품 사진 크게 보기 — 카드 이동 없이 사진만 띄우고, 닫기 버튼·바깥 클릭·ESC로 닫습니다.
 function kdCalLightbox(src, caption) {
@@ -16496,7 +16515,7 @@ function kdFmtTime(ts) {
 function renderFavTracker() {
   var box = document.getElementById("favTracker");
   if (!box) return;
-  if (!(activeCat === "fav" && !usedMode && !window.__kdMapMode && !window.__kdCalMode && kdBeta2())) { box.hidden = true; return; }
+  if (!kdFavCardsOn()) { box.hidden = true; return; }
   kdEnsureFavPrices();
   var list = kdFavItems();
   var nowSum = 0, addSum = 0;
@@ -16527,6 +16546,27 @@ function renderFavTracker() {
   var btn = document.getElementById("ftRefresh");
   if (btn) btn.onclick = function () { kdRefreshFavPrices(); };
 }
+// 2026-12-12 사용자 제보(IMG_5418): 지도·캘린더·키덜트존으로 넘어가도 '내 찜 시세' 카드와
+// '찜한 상품 N개' 머리가 남아 겹쳐 보였습니다. 찜 화면일 때만 보이게 한 곳에서 판단합니다.
+function kdFavCardsOn() {
+  try {
+    if (typeof kdBeta2 === "function" && !kdBeta2()) return false;
+    if (activeCat !== "fav" || usedMode) return false;
+    if (window.__kdMapMode || window.__kdCalMode) return false;
+    if (document.documentElement.classList.contains("gal-mode")) return false;
+    return true;
+  } catch (e) { return false; }
+}
+window.kdSyncFavCards = function () {
+  try {
+    var on = kdFavCardsOn();
+    var fh = document.getElementById("favHead");
+    if (fh) fh.hidden = !on;
+    if (on) { try { renderFavTracker(); } catch (eR) {} return; }
+    var ft = document.getElementById("favTracker");
+    if (ft) ft.hidden = true;
+  } catch (e) {}
+};
 function kdTitleMatch(a, b) {
   var na = String(a || "").toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
   var nb = String(b || "").toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
@@ -21315,6 +21355,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var more = $("liveMoreWrap"); if (more) more.style.display = "none";
     var meta = document.querySelector(".list-meta"); if (meta) meta.style.display = "none";
     var favHead = $("favHead"); if (favHead) favHead.hidden = true;
+    // 2026-12-12 사용자 제보(IMG_5418): 지도로 넘어오면 '내 찜 시세' 카드가 그대로 남았습니다.
+    // 찜 카드·머리(찜한 상품 N개)와 '오늘의 핫딜' 띠배너를 지도 화면에서는 확실히 걷어 냅니다.
+    try { if (window.kdSyncFavCards) window.kdSyncFavCards(); } catch (eFC) {}
+    try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHB) {}
     try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFCP3) {}
     // 중고 탭에서 지도로 넘어왔을 때 중고 필터(플랫폼 알약)와 하위 카테고리 줄이 남지 않게 숨깁니다.
     var usedBar = $("usedBar"); if (usedBar) usedBar.hidden = true;
@@ -21384,6 +21428,9 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var sub1 = $("subchips"); if (sub1) sub1.style.display = "";
     var sub2 = $("subsubchips"); if (sub2) sub2.style.display = "";
     if (typeof kdSyncListChrome === "function") kdSyncListChrome();
+    // 지도에서 나가면 찜 화면이었다면 찜 카드·머리를 되살리고, 띠배너 상태도 다시 맞춥니다.
+    try { if (window.kdSyncFavCards) window.kdSyncFavCards(); } catch (eFC2) {}
+    try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHB2) {}
   }
 
   window.kdOpenMap = openMap;
@@ -26890,6 +26937,8 @@ window.openLegalModal = function(kind) {
     g.hidden = false;
     g.setAttribute("aria-hidden", "false");
     try { document.documentElement.classList.add("gal-mode"); } catch (e) {}
+    try { if (window.kdSyncFavCards) window.kdSyncFavCards(); } catch (eFC5) {}
+    try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHB5) {}
     try { if (typeof setNavActive === "function") setNavActive("gal"); } catch (e) {}
     try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) {}
     // 2026-12-12 사용자 지시: 키덜트존에서도 상단 헤더의 [🎮|🎀] 토글이 그 자리(오른쪽 위)에
@@ -26942,6 +26991,8 @@ window.openLegalModal = function(kind) {
     try { document.documentElement.classList.remove("gal-detail"); } catch (e) {}
     try { document.documentElement.classList.remove("gal-write"); } catch (eW) {}
     try { document.documentElement.removeAttribute("data-gal-view"); } catch (eV) {}
+    try { if (window.kdSyncFavCards) window.kdSyncFavCards(); } catch (eFC6) {}
+    try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHB6) {}
     resetCta();
     KDG.view = "feed";
     // 상단 [🎮|🎀] 토글을 원래 자리(헤더 ♡ 옆)로 되돌립니다.
@@ -27240,7 +27291,13 @@ window.openLegalModal = function(kind) {
   function bandMode() {
     try {
       var h = document.documentElement.classList;
-      return h.contains("used-mode") || h.contains("map-mode") || h.contains("cal-mode");
+      // 2026-12-12 사용자 제보(IMG_5418): 지도 탭 검색창 아래에 '오늘의 핫딜' 띠배너가
+      // 그대로 남았습니다. 지도·캘린더·찜·키덜트존에서는 띠배너를 띄우지 않고,
+      // 교차 노출은 중고 탭에서만 유지합니다.
+      if (window.__kdMapMode || window.__kdCalMode) return false;
+      if (h.contains("map-mode") || h.contains("cal-mode") || h.contains("gal-mode")) return false;
+      if (activeCat === "fav" || usedMode) return false;
+      return h.contains("used-mode");
     } catch (e) { return false; }
   }
   function catPool() {
