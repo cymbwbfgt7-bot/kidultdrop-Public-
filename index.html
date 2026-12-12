@@ -27296,7 +27296,7 @@ window.openLegalModal = function(kind) {
       // 교차 노출은 중고 탭에서만 유지합니다.
       if (window.__kdMapMode || window.__kdCalMode) return false;
       if (h.contains("map-mode") || h.contains("cal-mode") || h.contains("gal-mode")) return false;
-      if (activeCat === "fav" || usedMode) return false;
+      if (activeCat === "fav") return false;
       return h.contains("used-mode");
     } catch (e) { return false; }
   }
