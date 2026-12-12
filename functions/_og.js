@@ -189,7 +189,7 @@ export async function resolveShareMeta(params, index, opts) {
     return {
       kind: "",
       title: "키덜트드롭 · 레고 · 피규어 · 카드 최저가",
-      description: "레고·피규어·카드·건프라 최저가를 온라인 1,014곳과 중고 3사에서 배송비 포함 총액으로 비교합니다.",
+      description: "키덜트드롭 — 레고·피규어·카드 최저가를 중고 3사(당근·중고나라·번개장터)와 배송비 포함 총액으로 비교하고, 전국 성지 지도까지.",
       image: absolutize(OG_FALLBACK_IMAGE, origin),
       imageAlt: "키덜트드롭",
       price: 0
