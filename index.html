@@ -8620,14 +8620,16 @@ const NAVER_CONNECT_LINKS = {
 // 썸네일은 상품마다 다른 원격 URL을 씁니다(같은 파일명을 재사용하면 서비스 워커 캐시에
 // 전날 사진이 남습니다). KST_DAY 키는 다른 곳에서 쓰므로 남겨 둡니다.
 //
-// 2026-12-11 교체: 브랜드 커넥트에서 실조회한 '리뷰 30건↑ · 평점 4.5↑ 또는 공식 브랜드
-// 스토어' 상품만 5종 넣었습니다(리뷰 0~10건 영세 스토어는 수수료가 높아도 제외).
-//  · 반다이 RG 건담 에일 스트라이크(프로젝트G) 4.89·27 · 40% 할인 · 수수료 5%
-//  · 로지텍코리아 G PRO X SUPERLIGHT 2 DEX 블랙 4.94·1,710 · 27% 할인 · 수수료 5%
-//  · 메가하우스 룩업 원피스 돈키호테 도플라밍고(공식 스토어) 4.94·48 · 수수료 5%
-//  · 삼성 990 PRO NVMe SSD 1TB(삼성공식파트너 케이원정보기술) 4.93·293 · 20% 할인
-//  · 제닉스 TITAN WH6 무선 게이밍 헤드셋(제닉스 브랜드 스토어) 4.81·5,740 · 56% 할인
-//  · 1·2위는 건프라→마우스로 카테고리를 교차해 마우스·키보드가 연달아 오지 않게 했습니다.
+// 2026-12-14(월) 보충: 브랜드 커넥트에서 실조회한 '리뷰 30건↑ · 평점 4.5↑ 또는 공식 브랜드
+// 스토어' 상품만 1~5위에 넣었습니다(리뷰 0~10건 영세 스토어는 수수료가 높아도 제외).
+//  · 1위 반다이 RG 건담 에일 스트라이크(프로젝트G) 4.89·27 · 40% 할인 · 유지(건프라 자리)
+//  · 2위 로지텍코리아 G PRO X SUPERLIGHT 2 DEX 블랙 4.94·1,710 · 유지
+//  · 3위 루나랩 라이트 싱글 블랙 모니터암 거치대(루나 랩) 4.81·13,074 · 41% 할인 · 신규 진입(기존 13위에서 승격)
+//  · 4위 AULA F87Pro 유무선 독거미 인디고 블랙 저소음 피치축 V2(펀키스 국내정품) 4.94·1,863 · 신규
+//  · 5위 [팝마트] THE MONSTERS x 원피스 랜덤피규어(팝마트코리아 공식 스토어) 4.89·1,041 · 신규
+//  · 뺀 상품: 삼성 990 PRO 1TB — 1TB인데 490,000원(정가 612,500원)으로 1TB 시세보다 크게 높아 제외
+//    (발급 링크 https://naver.me/5QsYYUaU 는 ON 그대로 두었습니다).
+//  · 1·2위는 건프라→마우스로 카테고리를 교차하고, 마우스(2위)와 키보드(4위)가 연달아 오지 않게 했습니다.
 const KST_DAY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const NAVER_CONNECT_DROPS = [
   {
@@ -8645,23 +8647,37 @@ const NAVER_CONNECT_DROPS = [
     thumb: "https://shop-phinf.pstatic.net/20260706_31/1783302638436RelcU_JPEG/22132880627959194_1749116246.jpg?type=f500_500"
   },
   {
-    id: "nc-megahouse-lookup-doflamingo", cat: "figure", rank: 3, brand: "메가하우스",
+    id: "nc-lunalab-light-single-arm", cat: "decor", rank: 3, brand: "루나랩",
+    title: "루나랩 라이트 싱글 블랙 모니터암 거치대",
+    now: 33000, orig: 56000, mall: "루나 랩", reviews: 13074,
+    link: "https://naver.me/xdMNHBNl",
+    thumb: "https://shop-phinf.pstatic.net/20210629_217/1624932926443TOF7d_JPEG/26068815112725622_781863221.jpg?type=f500_500"
+  },
+  {
+    id: "nc-aula-f87pro-peach", cat: "pc", rank: 4, brand: "AULA",
+    title: "AULA F87Pro 유무선 독거미 한글 기계식 키보드 인디고 블랙 저소음 피치축 V2",
+    now: 67000, orig: 67000, mall: "펀키스", reviews: 1863,
+    link: "https://naver.me/I5wGFA6D",
+    thumb: "https://shop-phinf.pstatic.net/20240701_96/1719824021418Jdd3R_JPEG/1226621500926452_1628962963.jpg?type=f500_500"
+  },
+  {
+    id: "nc-popmart-onepiece-monsters", cat: "figure", rank: 5, brand: "팝마트",
+    title: "[팝마트] THE MONSTERS x 원피스 시리즈 랜덤피규어",
+    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", reviews: 1041,
+    link: "https://naver.me/56XsIGl0",
+    thumb: "https://shop-phinf.pstatic.net/20250324_241/1742779705621zRWvb_JPEG/20619634490478858_1189248214.jpg?type=f500_500"
+  },
+  {
+    id: "nc-megahouse-lookup-doflamingo", cat: "figure", rank: 6, brand: "메가하우스",
     title: "메가하우스 룩업 원피스 돈키호테 도플라밍고 인형 피규어",
     now: 44000, orig: 44000, mall: "메가하우스 공식 스토어",
     link: "https://naver.me/F3EqqCiY",
     thumb: "https://shop-phinf.pstatic.net/20251105_274/1762336639636xNNPI_JPEG/96469510772220216_198425376.jpg?type=f500_500"
   },
   {
-    id: "nc-samsung-990pro-1tb", cat: "pc", rank: 4, brand: "삼성전자",
-    title: "삼성 990 PRO NVMe SSD (정품) 1TB",
-    now: 490000, orig: 612500, mall: "케이원정보기술",
-    link: "https://naver.me/5QsYYUaU",
-    thumb: "https://shop-phinf.pstatic.net/20250521_3/1747794229821H0D7w_JPEG/41217262631810438_479277099.jpg?type=f500_500"
-  },
-  {
-    id: "nc-genex-titan-wh6", cat: "pc", rank: 5, brand: "제닉스",
+    id: "nc-genex-titan-wh6", cat: "pc", rank: 7, brand: "제닉스",
     title: "제닉스 TITAN WH6 가상 7.1채널 무선 게이밍 헤드셋",
-    now: 34000, orig: 79000, mall: "제닉스 브랜드 스토어",
+    now: 34000, orig: 79000, mall: "제닉스 브랜드 스토어", reviews: 5740,
     link: "https://naver.me/x7eVVPDl",
     thumb: "https://shop-phinf.pstatic.net/20220608_268/1654648206433OlhIO_JPEG/100922_1.jpg?type=f500_500"
   },
@@ -8703,20 +8719,13 @@ const NAVER_CONNECT_DROPS = [
     now: 56000, orig: 80000, mall: "루나 랩", reviews: 21454,
     link: "https://naver.me/GVVRBHXL",
     thumb: "https://shop-phinf.pstatic.net/20191223_268/1577110519365zS5IP_JPEG/14471257991606586_1243708853.jpg?type=f500_500"
-  },
-  {
-    id: "nc-lunalab-light-single-arm", cat: "decor", rank: 13, brand: "루나랩",
-    title: "루나랩 라이트 싱글 블랙 모니터암 거치대",
-    now: 33000, orig: 56000, mall: "루나 랩", reviews: 13074,
-    link: "https://naver.me/xdMNHBNl",
-    thumb: "https://shop-phinf.pstatic.net/20210629_217/1624932926443TOF7d_JPEG/26068815112725622_781863221.jpg?type=f500_500"
   }
 ];
 // ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 10종 ----
 // 수수료 5% naver.me 제휴 링크 · 정확한 할인가/스토어명 · 네이버 CDN 500x500 썸네일.
 //
-// 2026-12-11 교체: 1·2위는 치이카와·산리오로 고정하고 3~5위에 키티·라부부·산리오를 섞었습니다.
-// 실조회 리뷰 40건↑·평점 4.79↑ 상품만 넣었습니다(리뷰 0건 스토어 제외).
+// 2026-12-14(월) 보충: 1·2위는 치이카와·산리오 그대로 두고 3위를 키티 프린세스 인형 키링(4.95·188)으로 교체했습니다.
+// 실조회 리뷰 30건↑·평점 4.79↑ 상품만 넣었습니다(리뷰 0건 스토어 제외).
 //  · 먼작귀 치이카와 파자마파티즈 페이스체인지 랜덤박스(이젠돌스) 4.92·61 · 9,000원
 //  · 산리오 키링 인형 모노톤(21세기 문방구) 4.96·108 · 27% 할인
 //  · 키티 인형키링 컬러패턴 하운드투스(21세기 문방구) 4.79·43 · 23% 할인
@@ -8734,9 +8743,9 @@ const FEM_HOT_AFFILIATE = [
     thumb: "https://shop-phinf.pstatic.net/20260331_4/1774954857834JvJa6_PNG/158311874183147_230547119.png?type=f500_500"
   },
   {
-    id: "aff-kitty-pattern-keyring", cat: "figure", title: "키티 인형키링 컬러패턴 하운드투스 타탄 체크 도트 백꾸 산리오 키홀더",
-    now: 6900, orig: 9000, mall: "21세기 문방구", link: "https://naver.me/FlBKKvcU",
-    thumb: "https://shop-phinf.pstatic.net/20251119_268/1763551265744gsboX_PNG/17726518497636446_1540125224.png?type=f500_500"
+    id: "aff-hello-kitty-princess-keyring", cat: "figure", title: "헬로키티 프린세스 인형 키링 산리오 백꾸 인형고리",
+    now: 14900, orig: 20000, mall: "21세기 문방구", link: "https://naver.me/5RAIikoF", reviews: 188,
+    thumb: "https://shop-phinf.pstatic.net/20260305_122/1772700561048h1BEE_PNG/18805733268617295_2094000748.png?type=f500_500"
   },
   {
     id: "aff-popmart-labubu-password", cat: "gacha", title: "[팝마트] 라부부 더몬스터즈 THE MONSTERS 내 마음속 비밀번호 시리즈 인형 키링",
