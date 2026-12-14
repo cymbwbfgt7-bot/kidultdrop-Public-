@@ -189,6 +189,7 @@
     if (/(^|\.)(s\.click\.aliexpress\.com|s\.click\.aliexpress\.us|star\.aliexpress\.com)$/.test(rawHost)) return "ali_portals";
     if (/(^|\.)aliexpress\.(com|us)$/.test(destHost) && /[?&](aff_trace_key|aff_fsk|aff_short_key|aff_fcid)=/.test(destQ)) return "ali_portals";
     if (/(^|\.)amazon\.co\.jp$/.test(destHost) && /[?&]tag=/.test(destQ)) return "amazon_jp";
+    if (/(^|\.)ebay\.(com|co\.uk|de|co\.jp|com\.au|fr|ca)$/.test(destHost) && /[?&]campid=/.test(destQ)) return "ebay_epn";
     return "none";
   }
   function mallOf(u) {
