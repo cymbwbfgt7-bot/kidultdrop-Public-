@@ -5096,7 +5096,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <span style="display:inline-block;margin-top:3px;font-size:10px;font-weight:500;line-height:1.5;letter-spacing:-0.01em;opacity:.6;">각 중고 플랫폼과 제휴 관계가 없는 가격 비교 링크이며, 권리자 요청 시 즉시 조치합니다 <span style="white-space:nowrap;">(문의: kidultdrop.kr@gmail.com)</span></span>
       </div>
       <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <a href="/info/" style="color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;">서비스 소개</a>
+        <button type="button" onclick="openLegalModal('about')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">서비스 소개</button>
         <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
         <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
         <button type="button" onclick="openAdModal()" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">광고 · 입점 문의</button>
@@ -21685,7 +21685,29 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
 window.openLegalModal = function(kind) {
   const titleEl = document.getElementById("legalTitle");
   const bodyEl = document.getElementById("legalBody");
-  if (kind === "terms") {
+  if (kind === "about") {
+    titleEl.textContent = "서비스 소개";
+    bodyEl.textContent =
+      "KIDULT DROP(키덜트드롭)은 레고·피규어·트레이딩 카드·건프라·데스크테리어처럼 모으는 사람이 있는 취미 용품을 사고팔 때 필요한 정보를 한곳에 정리해 보여 주는 가격 비교 정보 서비스입니다. 물건을 직접 팔지 않고, 여러 판매처에 흩어져 있는 정보를 모아 비교할 수 있게 정리합니다.\n\n" +
+      "1. 제공하는 정보\n" +
+      "· 판매처별 가격 비교 — 같은 상품을 파는 여러 쇼핑몰의 가격과 배송비를 함께 놓고 총액으로 비교합니다. 카드 할인·쿠폰에 따라 실제 결제액이 달라질 수 있다는 점을 화면에 함께 적습니다.\n" +
+      "· 중고 시세 — 당근·중고나라·번개장터에 올라온 매물을 모아 새 상품 가격과 나란히 보여 줍니다. 중고 거래의 당사자는 각 플랫폼의 판매자·구매자이며, 저희는 중개하거나 대금을 받지 않습니다.\n" +
+      "· 오프라인 매장 지도 — 가챠·피규어·레고·카드를 직접 고를 수 있는 매장의 주소·영업시간·취급 품목과 하루에 도는 동선 예시를 정리합니다.\n" +
+      "· 발매 일정 캘린더, 이용자 소장품 게시판.\n\n" +
+      "2. 정보가 만들어지는 방식\n" +
+      "가격과 매물 정보는 각 쇼핑몰·중고 플랫폼이 공개한 상품 정보를 모아 정리한 것입니다. 매장 정보는 공개된 가게 정보를 바탕으로 정리하고, 영업시간·휴무가 바뀐 곳은 계속 고칩니다. 가격은 판매처 사정에 따라 하루에도 여러 번 바뀌므로, 실제 구매 조건은 연결된 판매처 페이지에서 확인하시는 것이 정확합니다.\n\n" +
+      "3. 운영 원칙\n" +
+      "· 상품을 직접 판매하거나 결제를 받지 않습니다. 주문·배송·환불의 의무는 각 판매처에 있습니다.\n" +
+      "· 일부 링크는 쿠팡 파트너스·링크프라이스·네이버 쇼핑 커넥트 등 제휴 마케팅 링크이며, 이를 통해 수수료를 받을 수 있습니다. 제휴 여부와 관계없이 가격이 낮은 순서로 보여 주고, 제휴 링크는 화면에 표시합니다.\n" +
+      "· 광고 영역은 'AD'로 구분해 표시하고, 광고 상품을 정보보다 위에 두지 않습니다.\n\n" +
+      "4. 운영자 정보\n" +
+      "· 서비스명: 키덜트드롭 (KIDULT DROP)\n" +
+      "· 주소: https://kidultdrop.com\n" +
+      "· 운영: 키덜트드롭 (개인이 직접 운영하는 정보 서비스)\n" +
+      "· 문의: kidultdrop.kr@gmail.com\n\n" +
+      "5. 정보 수정·삭제 요청\n" +
+      "가게 정보가 틀렸거나 상품·이미지·글의 권리를 침해한다고 생각되면 위 메일로 알려 주세요. 확인 후 수정하거나 내리겠습니다.";
+  } else if (kind === "terms") {
     titleEl.textContent = "이용약관";
     bodyEl.textContent =
       "1. 서비스 목적: KIDULT DROP은 '레고 · 컴퓨터 · 피규어 최저가 검색' 서비스로, 국내 쇼핑몰에 등록된 상품 가격을 몰별로 비교해 정보를 제공합니다.\n\n" +
