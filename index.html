@@ -4138,6 +4138,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   :root.cal-mode .list-meta { display: none; }
   :root.cal-mode #list { display: none; }
   :root.cal-mode #liveMoreWrap { display: none !important; }
+  /* 2026-12-16 사용자 제보: 캘린더·지도에서 남↔여 모드를 바꾸면 홈 전용 '오늘의 핫딜' 줄이
+     위에 튀어나왔습니다. 홈(최저가)에서만 보이는 줄이라 두 화면에서는 무조건 걷어 냅니다. */
+  html.cal-mode .top3-sec, html.map-mode .top3-sec { display: none !important; }
+  /* 찜·장바구니·캘린더·지도 화면에서는 상단 띠배너도 홈과 같이 두지 않습니다(중복 노출 방지). */
+  .wrap.kd-fc-view .kd-hotband, html.cal-mode .kd-hotband, html.map-mode .kd-hotband { display: none !important; }
   .kdcal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 4px 0 10px; }
   .kdcal-title { display: flex; align-items: center; gap: 7px; font-size: 18px; font-weight: 800; letter-spacing: -0.035em; }
   .kdcal-beta { font-size: 9px; font-weight: 800; letter-spacing: 0.09em; padding: 2.5px 6px; border-radius: 6px; background: var(--cta); color: var(--cta-text); }
@@ -9654,7 +9659,11 @@ function renderTop3() {
   };
   const showRail = (on) => {
     const sec = rail.closest ? rail.closest(".top3-sec") : null;
-    if (sec) sec.style.display = on ? "" : "none";
+    if (!sec) return;
+    // 2026-12-16 사용자 제보: 캘린더(또는 중고・지도・찜) 화면에서 남↔여 모드를 바꾸면
+    // 홈 전용 '오늘의 핫딜' 줄이 위에 튀어나왔습니다. 이 줄은 최저가 홈에서만 보입니다.
+    const homeOnly = !usedMode && !window.__kdMapMode && !window.__kdCalMode && activeCat !== "fav";
+    sec.style.display = (on && homeOnly) ? "" : "none";
   };
   // 2026-12-12 2차 QA: 카테고리 탭에는 이미 '카테고리 핫딜' 줄(renderCatDrops)이 따로 있습니다.
   // 이 줄이 하위 칩까지 걸러 그리므로, 카테고리 탭에서는 그쪽에 맡기고 표시 여부만 맞춥니다.
@@ -15601,6 +15610,29 @@ window.kdSetFemaleMode = function (on, opts) {
   displayLimit = 20;
   try { kdResetInfinite(); } catch (eRI0) {}
   kdResetHomePin();
+  // 캘린더 탭을 보고 있을 때는 홈 목록을 다시 그리지 않고, 캘린더만 새 모드로 그리고 여기서 끝냅니다.
+  // (2026-12-16 사용자 제보: 캘린더에서 남↔여를 바꾸면 홈 전용 '오늘의 핫딜' 줄이 캘린더 위로 튀어나왔습니다)
+  if (window.__kdCalMode) {
+    activeCat = "hot";
+    activeSub = "전체";
+    activeSub3 = "전체";
+    document.querySelectorAll(".chips .chip").forEach(function (c) { c.classList.toggle("active", c.dataset.cat === "hot"); });
+    // 위에서 이미 캘린더를 새 모드로 다시 그렸습니다. 다음에 캘린더를 열 때도 새 모드로 그리게 서명을 비웁니다.
+    window.__kdCalSig = null;
+    var top3Cal = document.querySelector(".top3-sec"); if (top3Cal) top3Cal.style.display = "none";
+    var listCal = document.getElementById("list"); if (listCal) listCal.style.display = "none";
+    var moreCal = document.getElementById("liveMoreWrap"); if (moreCal) moreCal.style.display = "none";
+    try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHBc) {}
+    try { if (usedMode) { USED_QUERY = ""; loadUsedForCurrent(); } else { loadHomeMix(); } } catch (eCalMix) {}
+    return FEMALE_MODE;
+  }
+  // 장바구니・찜 화면을 보고 있을 때도 화면을 홈으로 옮기지 않고 그 자리에서 새 모드로 다시 그립니다.
+  if (typeof kdInFavView === "function" && kdInFavView()) {
+    try { applyCatUI(); renderSubchips(); render(); } catch (eFavRe) {}
+    try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFavPane) {}
+    try { kdMaybePrefetchUsed(350); } catch (eFavPF) {}
+    return FEMALE_MODE;
+  }
   // 지도 탭 안에서는 화면을 닫거나 옮기지 않고, 뒤에서 데이터만 새 모드로 준비합니다.
   if (window.__kdMapMode) {
     activeCat = "hot";
@@ -16837,7 +16869,9 @@ function applyCatUI() {
   const controls = document.querySelector(".controls");
   if (controls) controls.style.display = isFav ? "none" : "";
   const top3 = document.querySelector(".top3-sec");
-  if (top3) top3.style.display = (!isUsed && !isFav && activeCat === "hot") ? "" : "none";
+  // 홈(최저가)에서만 '오늘의 핫딜' 줄을 보입니다 — 지도・캘린더・찜 화면을 보고 있을 때는
+  // 모드 전환・재렌더가 일어나도 이 줄을 다시 켜지 않습니다(2026-12-16).
+  if (top3) top3.style.display = (!isUsed && !isFav && activeCat === "hot" && !window.__kdMapMode && !window.__kdCalMode) ? "" : "none";
   const pills = document.getElementById("sortPills");
   if (pills) pills.style.display = (isUsed || isFav) ? "none" : "inline-flex";
   // 중고 탭에서는 첫 칩이 '전체' 역할을 합니다 — 라벨을 바꾸고 선택 상태가 화면에 남게 합니다.
