@@ -8663,11 +8663,16 @@ const NAVER_CONNECT_DROPS = [
     thumb: "https://shop-phinf.pstatic.net/20240701_96/1719824021418Jdd3R_JPEG/1226621500926452_1628962963.jpg?type=f500_500"
   },
   {
-    id: "nc-popmart-onepiece-monsters", cat: "figure", rank: 5, brand: "팝마트",
-    title: "[팝마트] THE MONSTERS x 원피스 시리즈 랜덤피규어",
-    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", reviews: 1041,
-    link: "https://naver.me/56XsIGl0",
-    thumb: "https://shop-phinf.pstatic.net/20250324_241/1742779705621zRWvb_JPEG/20619634490478858_1189248214.jpg?type=f500_500"
+    // 2026-12-15: 5번이 계속 컴퓨터 기기로만 이어지지 않게 '정품 레고 박스 세트'로 교체(사용자 지시).
+    // 네이버 브랜드 커넥트에는 정품 레고 박스 세트가 0건(레고 공식스토어 진행 상품 0개)이라,
+    // 11번가 현대홈쇼핑 [레고공식] 정품으로 넣었습니다. 링크는 /go?u= 로 두어 클릭 시점에
+    // 링크프라이스/애드픽 커미션 링크로 바뀝니다(2026-12-15 실측: 302 → bitl.bz, x-kd-aff: adpick).
+    // 정가 119,900원(lego.com ko-kr) 대비 15% 할인 · 무료배송 · 리뷰 0건 · 상품번호 9820845395.
+    id: "nc-lego-75375-millennium-falcon", cat: "lego", rank: 5, brand: "레고",
+    title: "레고 스타워즈 75375 밀레니엄 팔콘 [레고공식]",
+    now: 101900, orig: 119900, mall: "현대홈쇼핑", reviews: 0,
+    link: "https://kidultdrop.com/go?u=https%3A%2F%2Fwww.11st.co.kr%2Fproducts%2F9820845395",
+    thumb: "https://cdn.011st.com/11dims/resize/500x500/quality/75/11src/product/9820845395/B.webp"
   },
   {
     id: "nc-megahouse-lookup-doflamingo", cat: "figure", rank: 6, brand: "메가하우스",
@@ -8721,6 +8726,14 @@ const NAVER_CONNECT_DROPS = [
     now: 56000, orig: 80000, mall: "루나 랩", reviews: 21454,
     link: "https://naver.me/GVVRBHXL",
     thumb: "https://shop-phinf.pstatic.net/20191223_268/1577110519365zS5IP_JPEG/14471257991606586_1243708853.jpg?type=f500_500"
+  },
+  {
+    // 2026-12-15: 5번 자리를 레고로 비우면서 팝마트 원피스는 뒤 순위(13번)로 내렸습니다.
+    id: "nc-popmart-onepiece-monsters", cat: "figure", rank: 13, brand: "팝마트",
+    title: "[팝마트] THE MONSTERS x 원피스 시리즈 랜덤피규어",
+    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", reviews: 1041,
+    link: "https://naver.me/56XsIGl0",
+    thumb: "https://shop-phinf.pstatic.net/20250324_241/1742779705621zRWvb_JPEG/20619634490478858_1189248214.jpg?type=f500_500"
   }
 ];
 // ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 10종 ----
