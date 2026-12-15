@@ -150,10 +150,12 @@ def store_page(s, zone, same_zone, zones, deals):
     low_word = G.CAT.get(low_cat, "같은 장르")
     low_href = G.ONLINE_LOW_HREF.get(low_cat, "/?cat=gacha&sort=low")
     # 매장이 직접 파는 상품이 아니라, 같은 장르 상품의 온라인 몰 가격 비교로 보냅니다(2026-12-16).
-    acts = [f'<a class="btn map" href="{e(map_href)}" title="키덜트드롭 지도에서 {e(s["name"])} 위치 열기">'
-            f'<span>키덜트드롭 지도에서 위치 보기</span><span class="ar" aria-hidden="true">→</span></a>',
-            f'<a class="btn low" href="{e(low_href)}" title="{e(low_word)} 상품을 온라인 몰 가격으로 비교 — 이 매장 재고 아님">'
-            f'<span>{e(low_word)} 온라인 최저가 보기</span><span class="ar" aria-hidden="true">→</span></a>']
+    # CTA 위계 — 위: 같은 장르 '온라인 최저가'(검정 메인), 아래: 지도 위치(연한 보조).
+    # 매출 출구인 최저가 비교를 메인으로 올리고, 지도는 보조로 내렸습니다(2026-12-16 사용자 확정).
+    acts = [f'<a class="btn low" href="{e(low_href)}" title="{e(low_word)} 상품을 온라인 몰 가격으로 비교 — 이 매장 재고 아님">'
+            f'<span>{e(low_word)} 온라인 최저가 보기</span><span class="ar" aria-hidden="true">→</span></a>',
+            f'<a class="btn map" href="{e(map_href)}" title="키덜트드롭 지도에서 {e(s["name"])} 위치 열기">'
+            f'<span>키덜트드롭 지도에서 위치 보기</span><span class="ar" aria-hidden="true">→</span></a>']
     links = [f'<a href="{e(G.kakao_url(s))}" target="_blank" rel="nofollow noopener">카카오맵</a>',
              f'<a href="{e(G.naver_url(s))}" target="_blank" rel="nofollow noopener">네이버지도</a>',
              f'<a href="{e(G.google_url(s))}" target="_blank" rel="nofollow noopener">구글지도</a>']
@@ -225,11 +227,11 @@ def store_page(s, zone, same_zone, zones, deals):
 <h1>{e(s['name'])} — {e(ctext)} 매장</h1>
 <p class="lead">{e(f'{zone_title}의 {ctext} 취급 매장입니다. 주소는 {addr or "확인 필요"}입니다.')}</p>
 <div class="stats">{stats_html}</div>
-{''.join(acts)}
+<div class="cta-stack">{''.join(acts)}</div>
 <div class="sec">
 <div class="sh"><h2>매장 정보</h2><span class="aside">{G.STORE_DATA_DATE} 지도 기준</span></div>
 <dl class="dl">{dl_html}</dl>
-<div class="shop-act" style="margin-top:10px">{''.join(links)}</div>
+<div class="shop-act-g" style="margin-top:10px">{''.join(links)}</div>
 <p class="cap">영업시간·휴무·재고는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요.</p>
 </div>
 

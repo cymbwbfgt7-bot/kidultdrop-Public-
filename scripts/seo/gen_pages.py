@@ -706,11 +706,13 @@ def shop_card(s):
     first = cats[0] if cats else "gacha"
     # 매장 카드에서 바로 같은 장르 '온라인 최저가'로 나가는 출구 (2026-12-16).
     # 이 매장이 직접 파는 상품이 아니라, 같은 장르 상품의 온라인 몰 가격 비교임을 이름으로 밝힙니다.
+    # 윗단은 풀폭 '○○ 온라인 최저가 →', 아랫단은 지도·전화·매장정보 2열 그리드라
+    # 버튼이 3개든 4개든 좌우 끝선과 높이가 카드마다 같은 자리에 떨어집니다.
     low = (f'<a class="low" href="{e(ONLINE_LOW_HREF.get(first, "/?cat=gacha&sort=low"))}" '
            f'title="{(CAT.get(first, "같은 장르"))} 상품을 온라인 몰 가격으로 비교 — 매장 재고 아님">'
-           f'{(CAT.get(first, "같은 장르"))} 온라인 최저가</a>')
-    acts = [low,
-            f'<a href="{e(kakao_url(s))}" target="_blank" rel="nofollow noopener">카카오맵</a>',
+           f'<span class="t">{(CAT.get(first, "같은 장르"))} 온라인 최저가</span>'
+           f'<span class="ar" aria-hidden="true">→</span></a>')
+    acts = [f'<a href="{e(kakao_url(s))}" target="_blank" rel="nofollow noopener">카카오맵</a>',
             f'<a href="{e(naver_url(s))}" target="_blank" rel="nofollow noopener">네이버지도</a>']
     if tel:
         acts.append(f'<a href="tel:{e(re.sub(r"[^0-9+]", "", tel))}">전화 {e(tel)}</a>')
@@ -719,7 +721,7 @@ def shop_card(s):
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store={e(s['id'])}">{e(s['name'])}{''.join(f'<span class="badge {e(c)}">{CAT.get(c, '기타')}</span>' for c in cats_of(s))}</a>{rate}</div>
 <div class="shop-meta">{' · '.join(meta)}</div>
 <div class="shop-addr">{e(s.get('addr') or s.get('place') or '주소 확인 필요')}</div>
-<div class="shop-act">{''.join(acts)}</div>
+<div class="shop-act">{low}<div class="shop-act-g">{''.join(acts)}</div></div>
 </li>"""
 
 

@@ -92,13 +92,22 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .shop-meta{margin-top:5px;font-size:11.5px;font-weight:500;line-height:1.5;color:var(--kd-mid);overflow-wrap:anywhere}
 .shop-meta .kind{color:var(--kd-sub)}
 .shop-addr{margin-top:2px;font-size:11.5px;font-weight:500;line-height:1.5;color:var(--kd-sub);overflow-wrap:anywhere}
-.shop-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.shop-act a{height:30px;display:inline-flex;align-items:center;padding:0 10px;border-radius:6px;
-  border:1px solid var(--kd-line);background:var(--surface);color:var(--kd-mid);
-  font-size:11px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.shop-act a:hover{color:var(--kd-ink)}
-/* 매장 카드 → 같은 장르 '온라인 최저가'(매장 재고 아님) */
-.shop-act a.low{color:var(--kd-ink);font-weight:800;border-color:#dfe3e8}
+/* 매장 카드 액션 — 1단: 같은 장르 '온라인 최저가'(풀폭) / 2단: 지도·전화·매장정보 2열 그리드.
+   버튼이 3개든 4개든 좌우 끝선과 높이가 같은 자리에 떨어지게 그리드로 고정했습니다(2026-12-16). */
+.shop-act{display:grid;gap:6px;margin-top:12px}
+.shop-act .low{height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 13px;border-radius:10px;border:1px solid #dfe3e8;background:var(--surface);
+  color:var(--kd-ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.shop-act .low .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop-act .low .ar{flex:0 0 auto;font-size:14px;font-weight:700;line-height:1;opacity:.5}
+.shop-act .low:hover{border-color:var(--kd-ink)}
+.shop-act-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shop-act-g a{height:34px;min-width:0;display:flex;align-items:center;justify-content:center;
+  padding:0 8px;border-radius:10px;border:1px solid var(--kd-line);background:var(--surface);
+  color:var(--kd-mid);font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-act-g a:last-child:nth-child(odd){grid-column:1 / -1}
+.shop-act-g a:hover{color:var(--kd-ink);border-color:#dfe3e8}
 
 /* ---- CTA 카드 ---- */
 .ctacard{display:flex;align-items:center;gap:12px;background:var(--kd-tile);border-radius:14px;padding:16px;margin:20px 0 0}
@@ -145,13 +154,19 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   font-size:15.5px;font-weight:800;letter-spacing:-.02em}
 .btn:active{opacity:.86}
 /* ---- 지도 딥링크 CTA (index.html .btn 크기·검정 반전은 그대로) ---- */
-.btn.map{margin:16px 0 0;justify-content:space-between;padding:0 18px;gap:10px}
+.btn.map{margin:14px 0 0;height:50px;justify-content:space-between;padding:0 18px;gap:10px}
 .btn.map span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn.map .ar{flex:0 0 auto;font-size:16px;font-weight:700;line-height:1;opacity:.92}
-/* 매장 페이지 → 같은 장르 온라인 최저가 */
-.btn.low{margin:8px 0 0;height:48px;justify-content:space-between;padding:0 18px;gap:10px;
-  background:var(--kd-tile);color:var(--kd-ink);border:1px solid var(--kd-line);font-size:14px}
-.btn.low .ar{flex:0 0 auto;font-size:15px;font-weight:700;line-height:1;opacity:.6}
+/* ---- 매장 페이지 CTA 위계 — 위: 같은 장르 '온라인 최저가'(검정 메인) / 아래: 지도 위치(연한 보조).
+    매출 출구인 최저가 비교를 메인으로 올리고 지도는 보조로 내렸습니다(2026-12-16 사용자 확정). ---- */
+.cta-stack{display:grid;gap:6px;margin:14px 0 0}
+.cta-stack .btn{margin:0;height:50px;justify-content:space-between;padding:0 18px;gap:10px}
+.cta-stack .btn>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cta-stack .btn .ar{flex:0 0 auto;font-weight:700;line-height:1}
+.cta-stack .btn.low{background:var(--cta);color:var(--cta-text);font-size:15.5px}
+.cta-stack .btn.low .ar{font-size:16px;opacity:.92}
+.cta-stack .btn.map{background:var(--kd-tile);color:var(--kd-ink);border:1px solid var(--kd-line);font-size:14px}
+.cta-stack .btn.map .ar{font-size:15px;opacity:.6}
 
 /* ---- 판매처 리스트 (index.html .mall-row · .best) ---- */
 .malls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
