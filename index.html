@@ -9148,6 +9148,19 @@ function kdTopBandPinnable(list, isHome) {
     if (isHome && !FEMALE_MODE) {
       if (!kdMaleHeadItem(list[0])) return false;
       if (String((list[0] && list[0].cat) || "") === String((list[1] && list[1].cat) || "")) return false;
+      // 3~4위 안에 정품 레고 박스 세트 1개 이상 필수, 1~6위 카테고리 중복 금지
+      var hasLego34 = false;
+      var seenCats = Object.create(null);
+      for (var j = 0; j < 6; j++) {
+        var it = list[j];
+        var c = String((it && it.cat) || "");
+        if ((j === 2 || j === 3) && c === "lego" && !kdTopSlotJunk(it)) hasLego34 = true;
+        if (c) {
+          if (seenCats[c]) return false;
+          seenCats[c] = 1;
+        }
+      }
+      if (!hasLego34) return false;
     }
     if (isHome && FEMALE_MODE) {
       if (!KD_FEM_HEAD_RE.test(String((list[0] && list[0].title) || ""))) return false;
@@ -9269,18 +9282,48 @@ function kdShapeHomeTop(list, isHome) {
     var ALL_AFF = ["naver", "coupang", "lp"];
     function takeAnyAff() { return takeNetTop(ALL_AFF) || takeAny(); }
     var head = [];
-    // 1위 — 남성 홈은 레고/건담, 여성 홈은 치이카와·산리오, 카테고리 탭은 원래 1위 상품.
-    // (단품·부속품·초저가 )
+    var catCount = Object.create(null);
+    function markPick(it) {
+      if (!it) return null;
+      head.push(it);
+      var c = catOf(it);
+      if (c) catCount[c] = (catCount[c] || 0) + 1;
+      return it;
+    }
+    function freshCat(it) {
+      var c = catOf(it);
+      return !c || !catCount[c];
+    }
+    function takeAnyAffFresh(pred) {
+      var fPred = function (it) { return freshCat(it) && (!pred || pred(it)); };
+      var r = takeNetTop(ALL_AFF, fPred) || takeInTop(fPred, NEAR) || takeInTop(fPred, SCAN);
+      if (r) return r;
+      var lastC = head.length ? catOf(head[head.length - 1]) : "";
+      var noConsec = function (it) { return (!lastC || catOf(it) !== lastC) && (!pred || pred(it)); };
+      return takeNetTop(ALL_AFF, noConsec) || takeInTop(noConsec, NEAR) || takeInTop(noConsec, SCAN) || takeAnyAff();
+    }
+    var isLegoBox = function (it) { return catOf(it) === "lego" && !kdTopSlotJunk(it); };
+    var hasLegoBox = false;
+    if (isHome && !fem) {
+      for (var li = 0; li < SCAN; li++) {
+        var lx = list[li];
+        if (ok(lx) && isLegoBox(lx)) { hasLegoBox = true; break; }
+      }
+    }
+    // 1위 — 남성 홈은 건담/프라모델(레고 박스가 따로 있으면 레고는 3~4위에 배치), 여성 홈은 치이카와·산리오, 카테고리 탭은 원래 1위 상품.
     var p1 = null;
-    if (isHome && !fem) p1 = takeInTop(kdMaleHeadItem, NEAR) || takeInTop(kdMaleHeadItem, SCAN);
-    else if (isHome && fem) {
+    if (isHome && !fem) {
+      var isGunplaHead = function (it) { return catOf(it) === "figure" && kdMaleHeadItem(it); };
+      if (hasLegoBox) p1 = takeInTop(isGunplaHead, NEAR) || takeInTop(isGunplaHead, SCAN);
+      if (!p1) p1 = takeInTop(kdMaleHeadItem, NEAR) || takeInTop(kdMaleHeadItem, SCAN);
+    } else if (isHome && fem) {
       p1 = takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
         || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN)
         || takeInTop(function (it) { return typeof FEM_FEATURED_RE === "object" && FEM_FEATURED_RE.test(titleOf(it)); }, NEAR);
     }
     if (!p1) p1 = takeAnyAff();
-    if (p1) head.push(p1);
-    // 2위 — 남성 홈은 1위와 다른 카테고리, 여성 홈은 치이카와·산리오. 네이버 슬롯(1~2위)은 여기서 맞춥니다.
+    markPick(p1);
+    // 2위 — 남성 홈은 1위와 다른 카테고리(레고는 3~4위용으로 비워둠), 여성 홈은 치이카와·산리오.
     var p2 = null;
     if (p1) {
       if (isHome && fem) {
@@ -9289,27 +9332,50 @@ function kdShapeHomeTop(list, isHome) {
           || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN);
         if (!p2 && netOf(p1) !== "naver") p2 = takeNetTop(ALL_AFF);
       } else if (isHome) {
-        var diffCat = function (it) { return catOf(it) !== catOf(p1); };
-        if (netOf(p1) === "naver") p2 = takeInTop(diffCat, NEAR) || takeInTop(diffCat, SCAN);
-        else p2 = takeNetTop(["naver"], diffCat) || takeInTop(diffCat, NEAR) || takeInTop(diffCat, SCAN);
-        if (p2 && catOf(p2) === catOf(p1)) p2 = null;
+        var p2Pred = function (it) { return freshCat(it) && (!hasLegoBox || catOf(it) !== "lego"); };
+        if (netOf(p1) === "naver") p2 = takeNetTop(ALL_AFF, p2Pred) || takeInTop(p2Pred, NEAR) || takeInTop(p2Pred, SCAN);
+        else p2 = takeNetTop(["naver"], p2Pred) || takeNetTop(ALL_AFF, p2Pred) || takeInTop(p2Pred, NEAR) || takeInTop(p2Pred, SCAN);
+        if (!p2) p2 = takeAnyAffFresh();
       } else {
         if (netOf(p1) === "naver") p2 = takeAnyAff();
         else p2 = takeNetTop(["naver", "coupang", "lp"]);
       }
-      if (!p2) p2 = takeAnyAff();
-      if (p2) head.push(p2);
+      if (!p2) p2 = isHome ? takeAnyAffFresh() : takeAnyAff();
+      markPick(p2);
     }
-    // 3~4위 — 쿠팡 1개(없으면 네이버·링크프라이스).
-    var p3 = takeNetTop(["coupang"]) || takeAnyAff();
-    if (p3) head.push(p3);
-    var p4 = (p3 && netOf(p3) === "coupang") ? takeAnyAff() : (takeNetTop(["coupang", "naver", "lp"]) || takeAnyAff());
-    if (p4) head.push(p4);
-    // 5~6위 — 링크프라이스·애드픽 1개(없으면 쿠팡·네이버).
-    var p5 = takeNetTop(["lp"]) || takeAnyAff();
-    if (p5) head.push(p5);
-    var p6 = (p5 && netOf(p5) === "lp") ? takeAnyAff() : (takeNetTop(["lp", "coupang", "naver"]) || takeAnyAff());
-    if (p6) head.push(p6);
+    // 3~4위 — 쿠팡 우선 + 남성 홈은 3~4위 안에 정품 레고 박스 세트 1개 필수, 1~6위 카테고리 중복 금지.
+    var p3 = null;
+    var p4 = null;
+    if (isHome && !fem) {
+      p3 = takeNetTop(["coupang"], function (it) { return freshCat(it); })
+        || takeAnyAffFresh(function (it) { return !hasLegoBox || catOf(it) !== "lego"; });
+      markPick(p3);
+      if (p3 && catOf(p3) === "lego") {
+        p4 = (netOf(p3) === "coupang" ? null : takeNetTop(["coupang"], freshCat)) || takeAnyAffFresh();
+      } else {
+        p4 = takeNetTop(["coupang", "lp", "naver"], function (it) { return freshCat(it) && isLegoBox(it); })
+          || takeIn(function (it) { return freshCat(it) && isLegoBox(it); }, SCAN, false)
+          || takeNetTop(["coupang", "lp", "naver"], isLegoBox)
+          || takeIn(isLegoBox, SCAN, false)
+          || takeAnyAffFresh();
+      }
+      markPick(p4);
+      // 5~6위 — 링크프라이스·애드픽 우선 + 이미 나온 카테고리(PC·모니터암 등) 중복 금지.
+      var p5 = takeNetTop(["lp"], freshCat) || takeAnyAffFresh();
+      markPick(p5);
+      var p6 = (p5 && netOf(p5) === "lp") ? takeAnyAffFresh() : (takeNetTop(["lp", "coupang", "naver"], freshCat) || takeAnyAffFresh());
+      markPick(p6);
+    } else {
+      p3 = takeNetTop(["coupang"]) || takeAnyAff();
+      markPick(p3);
+      p4 = (p3 && netOf(p3) === "coupang") ? takeAnyAff() : (takeNetTop(["coupang", "naver", "lp"]) || takeAnyAff());
+      markPick(p4);
+      // 5~6위 — 링크프라이스·애드픽 1개(없으면 쿠팡·네이버).
+      var p5b = takeNetTop(["lp"]) || takeAnyAff();
+      markPick(p5b);
+      var p6b = (p5b && netOf(p5b) === "lp") ? takeAnyAff() : (takeNetTop(["lp", "coupang", "naver"]) || takeAnyAff());
+      markPick(p6b);
+    }
     if (!head.length) return list;
     var rest = [];
     for (var i = 0; i < list.length; i++) { if (list[i] && !used[list[i].id]) rest.push(list[i]); }
