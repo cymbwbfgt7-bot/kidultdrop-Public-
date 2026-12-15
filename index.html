@@ -14595,9 +14595,9 @@ function render() {
   if (!homePinOn) {
     kdHomePin = { key: "", ids: [] };
   } else if (kdHomePin.key !== "home") {
-    // 판매처·제휴 정보가 도착하기 전의 얇은 목록을 그대로 고정하면 '검색 →' 폴백이 1~6위에 남습니다.
-    // 규칙을 다 지킨 1~6위가 실제로 만들어졌을 때만 고정합니다(그 전에는 렌더마다 다시 세움).
-    if (filtered.length >= 20 && kdTopBandPinnable(filtered, true)) {
+    // 판매처·제휴 정보가 도착하기 전(SEEDS 단계)의 얇은 목록을 그대로 고정하면 LIVE_ITEMS 도착 시 ID가 빠져
+    // 1~6위 규칙이 무너집니다. LIVE_ITEMS가 도착하고 규칙을 다 지킨 1~6위가 만들어졌을 때만 고정합니다.
+    if (LIVE_ITEMS.length > 0 && filtered.length >= 20 && kdTopBandPinnable(filtered, true)) {
       kdHomePin.key = "home";
       kdHomePin.ids = filtered.slice(0, 8).map(x => x.id);
     }
@@ -14607,15 +14607,18 @@ function render() {
     if (head.length) {
       const hs = new Set(head.map(x => x.id));
       filtered = head.concat(filtered.filter(x => !hs.has(x.id)));
-      // 고정된 1~6위에 '검색 →' 폴백(판매처 없음·가격 갱신으로 제휴 매칭이 풀린 상품)이 남았으면
-      // 규칙으로 다시 세우고, 그 순서를 새 고정 순서로 삼습니다(다음 렌더에서 또 흔들리지 않게).
-      for (let hi = 0; hi < Math.min(6, filtered.length); hi++) {
-        const it = filtered[hi];
-        if (it && (it.noSeller || kdSearchOnlyItem(it))) {
-          filtered = kdShapeHomeTop(filtered, homePinOn);
-          kdHomePin.ids = filtered.slice(0, 8).map(x => x.id);
-          break;
+      // 고정된 1~6위 중 빠진 ID가 있거나 규칙(3~4위 레고, 카테고리 중복 금지, 검색 폴백 없음)이 깨졌으면
+      // 규칙으로 다시 세우고, 그 순서를 새 고정 순서로 삼습니다.
+      let needRepin = head.length < Math.min(6, kdHomePin.ids.length) || !kdTopBandPinnable(filtered, true);
+      if (!needRepin) {
+        for (let hi = 0; hi < Math.min(6, filtered.length); hi++) {
+          const it = filtered[hi];
+          if (it && (it.noSeller || kdSearchOnlyItem(it))) { needRepin = true; break; }
         }
+      }
+      if (needRepin) {
+        filtered = kdShapeHomeTop(filtered, homePinOn);
+        kdHomePin.ids = filtered.slice(0, 8).map(x => x.id);
       }
     }
   }
