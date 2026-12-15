@@ -165,6 +165,12 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .btn.map{margin:16px 0 0;justify-content:space-between;padding:0 18px;gap:10px}
 .btn.map span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn.map .ar{flex:0 0 auto;font-size:16px;font-weight:700;line-height:1;opacity:.92}
+/* 매장 카드 → 같은 장르 '온라인 최저가'(매장 재고 아님) */
+.shop-act a.low{color:var(--kd-ink);font-weight:800;border-color:#dfe3e8}
+/* 매장 페이지 → 같은 장르 온라인 최저가 */
+.btn.low{margin:8px 0 0;height:48px;justify-content:space-between;padding:0 18px;gap:10px;
+  background:var(--kd-tile);color:var(--kd-ink);border:1px solid var(--kd-line);font-size:14px}
+.btn.low .ar{flex:0 0 auto;font-size:15px;font-weight:700;line-height:1;opacity:.6}
 
 /* ---- 판매처 리스트 (index.html .mall-row · .best) ---- */
 .malls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -321,6 +327,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h1>티씨지샵 셔플 동래 — 카드 매장</h1>
 <p class="lead">부산 동래·온천장의 카드 취급 매장입니다. 주소는 부산 동래구 충렬대로 134-1입니다.</p>
 <div class="stats"><div class="s"><div class="k">취급</div><div class="v">카드</div></div><div class="s"><div class="k">같은 동네</div><div class="v">9곳</div></div><div class="s"><div class="k">지역</div><div class="v">부산</div></div></div>
+<a class="btn low" href="/?cat=card&amp;sort=low" title="카드 상품을 온라인 몰 가격으로 비교 — 이 매장 재고 아님"><span>카드 온라인 최저가 보기</span><span class="ar" aria-hidden="true">→</span></a>
 <a class="btn map" href="/?beta=map&amp;tab=map&amp;area=%EB%B6%80%EC%82%B0&amp;zone=%EB%8F%99%EB%9E%98%C2%B7%EC%98%A8%EC%B2%9C%EC%9E%A5&amp;store=shuffle-busan" title="키덜트드롭 지도에서 티씨지샵 셔플 동래 위치 열기"><span>키덜트드롭 지도에서 위치 보기</span><span class="ar" aria-hidden="true">→</span></a>
 <div class="sec">
 <div class="sh"><h2>매장 정보</h2><span class="aside">2026-12-07 지도 기준</span></div>

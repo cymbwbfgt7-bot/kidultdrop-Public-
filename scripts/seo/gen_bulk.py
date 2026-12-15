@@ -146,8 +146,14 @@ def store_page(s, zone, same_zone, zones, deals):
     dl_html = "".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in rows)
 
     map_href = G.map_link(area=s.get("region") or "", zone=s.get("zone") or "", store=s["id"])
+    low_cat = cats[0] if cats else "gacha"
+    low_word = G.CAT.get(low_cat, "같은 장르")
+    low_href = G.ONLINE_LOW_HREF.get(low_cat, "/?cat=gacha&sort=low")
+    # 매장이 직접 파는 상품이 아니라, 같은 장르 상품의 온라인 몰 가격 비교로 보냅니다(2026-12-16).
     acts = [f'<a class="btn map" href="{e(map_href)}" title="키덜트드롭 지도에서 {e(s["name"])} 위치 열기">'
-            f'<span>키덜트드롭 지도에서 위치 보기</span><span class="ar" aria-hidden="true">→</span></a>']
+            f'<span>키덜트드롭 지도에서 위치 보기</span><span class="ar" aria-hidden="true">→</span></a>',
+            f'<a class="btn low" href="{e(low_href)}" title="{e(low_word)} 상품을 온라인 몰 가격으로 비교 — 이 매장 재고 아님">'
+            f'<span>{e(low_word)} 온라인 최저가 보기</span><span class="ar" aria-hidden="true">→</span></a>']
     links = [f'<a href="{e(G.kakao_url(s))}" target="_blank" rel="nofollow noopener">카카오맵</a>',
              f'<a href="{e(G.naver_url(s))}" target="_blank" rel="nofollow noopener">네이버지도</a>',
              f'<a href="{e(G.google_url(s))}" target="_blank" rel="nofollow noopener">구글지도</a>']

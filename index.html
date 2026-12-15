@@ -3748,6 +3748,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmd-prs[hidden] { display: none; }
   .kdmd-prs-h { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
   .kdmd-prs-h b { flex: 1 1 auto; min-width: 0; font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kdmd-prs-n { flex: 0 0 auto; padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
   .kdmd-prs-h button { flex: 0 0 auto; height: 22px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; }
   .kdmd-prs-h button:active { transform: scale(.97); }
   .kdmd-pr { display: flex; align-items: center; gap: 8px; padding: 5px 0; cursor: pointer; }
@@ -3957,6 +3958,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdm-acts a, .kdm-acts button { flex: 1 1 0; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; text-decoration: none; cursor: pointer; }
   .kdm-acts .kdm-primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
   .kdm-acts a:active, .kdm-acts button:active { transform: scale(0.98); }
+  /* 목록 카드 → 같은 장르 온라인 최저가 출구 (2026-12-16) */
+  .kdm-low { display: flex; width: 100%; align-items: center; justify-content: center; gap: 4px; height: 34px; margin-top: 7px; padding: 0 10px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--cta); font-family: inherit; font-size: 12px; font-weight: 800; letter-spacing: -0.02em; cursor: pointer; }
+  .kdm-low .ar { font-size: 11.5px; opacity: .55; }
+  .kdm-low:active { transform: scale(0.985); }
   .chip .chip-beta { margin-left: 4px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; padding: 1.5px 4px; border-radius: 4px; background: var(--cta); color: var(--cta-text); vertical-align: 1px; }
 
   /* 중고 탭: 상단 카테고리 줄(구분선)과 '전체·당근·중고나라·번개장터' 알약이 붙어 보이지 않게 여백을 확보 */
@@ -19925,64 +19930,95 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     try { closeDetail(false); } catch (e) {}
     rtrack("route_share", { route: String(key).slice(0, 80), n: ROUTE.stops.length });
   }
-  // 매장 상세 카드: "이 매장 취급 품목 최저가 보기" — 그 장르 상품 목록으로 바로 넘깁니다.
+  // 매장 상세 카드: "○○ 온라인 최저가" — 이 매장이 파는 상품이 아니라, 같은 장르 상품을 온라인 몰에서 비교한 곳으로 넘깁니다.
   function lowestLabel(s) {
     var c = storeCatList(s)[0] || s.cat || "gacha";
-    return ({ gacha: "가챠", kuji: "쿠지", figure: "피규어", lego: "레고", card: "카드", game: "게임", tech: "전자기기" })[c] || "취급 품목";
+    return ({ gacha: "가챠", kuji: "쿠지", figure: "피규어", lego: "레고", card: "카드", game: "게임", tech: "전자기기" })[c] || "같은 장르";
   }
 
   // ── 지도 → 상품 출구 ───────────────────────────────────────────
-  // 핀 → 상세 카드에서 끝나지 않고, 그 매장이 취급하는 장르의 인기 상품 2개를 카드 안에 붙입니다.
+  // 핀 → 상세 카드에서 끝나지 않고, 같은 장르 상품 2개를 온라인 몰 최저가로 카드 안에 붙입니다.
   // (상품을 누르면 상품 상세(몰별 최저가), 옆 '최저가 ›'는 제휴 링크로 바로 나갑니다.)
-  // 같은 장르를 다시 누르면 메모리 캐시를 쓰므로 요청은 장르당 하루 세션 1회입니다.
+  // 같은 검색어를 다시 쓰면 메모리 캐시를 쓰므로 요청은 검색어당 세션 1회입니다.
   var STORE_SEARCH = {
-    gacha: { cat: "gacha", q: "가챠" },
-    kuji: { cat: "gacha", q: "쿠지" },
-    figure: { cat: "figure", q: "피규어" },
-    lego: { cat: "lego", q: "레고" },
-    card: { cat: "card", q: "포켓몬 카드" },
-    game: { cat: "game", q: "닌텐도 스위치" },
-    tech: { cat: "pc", q: "키보드" }
+    gacha: { key: "gacha", cat: "gacha", q: "캡슐토이" },
+    kuji: { key: "kuji", cat: "gacha", q: "이치방쿠지" },
+    figure: { key: "figure", cat: "figure", q: "피규어" },
+    lego: { key: "lego", cat: "lego", q: "레고" },
+    card: { key: "card", cat: "card", q: "포켓몬 카드" },
+    game: { key: "game", cat: "game", q: "닌텐도 스위치" },
+    tech: { key: "tech", cat: "pc", q: "키보드" }
   };
-  var STORE_PROD_MEM = {};    // 장르 → [상품]
+  // 이름에 취급 브랜드가 또렷한 매장은 그 브랜드로 찾습니다.
+  // (건담베이스에 잔망루피가, 산리오샵에 베놈 피규어가 뜨던 오매칭 방지 — 2026-12-16)
+  var STORE_NAME_Q = [
+    { re: /건담|건프라|프라모델/, q: "건프라", need: /건담|프라모/ },
+    { re: /유희왕/, q: "유희왕 카드", need: /유희왕/ },
+    { re: /원피스/, q: "원피스 카드", need: /원피스/ },
+    { re: /포켓몬/, q: "포켓몬 카드", need: /포켓몬/ },
+    { re: /보드게임/, q: "보드게임", need: /보드게임/ },
+    { re: /산리오|시나모롤|헬로키티|쿠로미|마이멜로디|포차코|폼폼푸린/, q: "산리오", need: /산리오|시나모롤|헬로키티|쿠로미|마이멜로디|포차코|폼폼푸린|키티/, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|쿠션|미니어처/ },
+    { re: /치이카와|짱구|미피|디즈니|지브리|토토로|카카오프렌즈|라인프렌즈|스누피|피너츠|미니언|세일러문/, q: "캐릭터 굿즈", need: /치이카와|짱구|미피|디즈니|지브리|토토로|카카오프렌즈|라인프렌즈|스누피|피너츠|미니언|세일러문/, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|쿠션|미니어처/ }
+  ];
+  var STORE_PROD_MEM = {};    // 검색어 → [상품]
   var STORE_PROD_BY_ID = {};  // 상품 id → 상품
-  var STORE_PROD_REQ = {};    // 장르 → 요청 중 표시
+  var STORE_PROD_REQ = {};    // 검색어 → 요청 중 표시
   var STORE_PROD_TIMER = 0;
   var STORE_PROD_WANT = "";
 
   function storeSearchOf(s) {
     var c = storeCatList(s)[0] || (s && s.cat) || "gacha";
-    return STORE_SEARCH[c] || STORE_SEARCH.gacha;
+    var base = STORE_SEARCH[c] || STORE_SEARCH.gacha;
+    var nm = String((s && s.name) || "");
+    for (var i = 0; i < STORE_NAME_Q.length; i++) {
+      var h = STORE_NAME_Q[i];
+      if (h.re.test(nm)) return { key: base.key, cat: base.cat, q: h.q, need: h.need, ok: h.ok || null, base: base.q };
+    }
+    return { key: base.key, cat: base.cat, q: base.q, need: null, base: "" };
   }
 
   // 매장 장르에 맞는 상품만 올립니다. (예: '가챠' 검색이 브랜드명 GOTCHA 때문에 맨투맨을 물어 오는 오탐 방지)
   var STORE_TITLE_OK = {
-    gacha: /가챠|가샤|캡슐|ガチャ|블라인드|쿠지|피규어|인형|토이|키탄|キタン/i,
+    gacha: /캡슐|가챠|가샤|ガチャ|ガシャ|블라인드/i,
+    kuji: /이치방|제일복권|一番|쿠지|프라이즈/i,
     figure: /피규어|프라모|건프라|건담|넨도|피그마|스케일|フィギュア|모형|피규/i,
     lego: /레고|브릭|LEGO/i,
     card: /카드|TCG|트레이딩|확장팩|부스터|슬리브|부스터박스/i,
     game: /스위치|플레이스테이션|닌텐도|PS4|PS5|엑스박스|게임|타이틀/i,
-    pc: /키보드|마우스|모니터|헤드셋|스피커|노트|데스크/i
+    tech: /키보드|마우스|모니터|헤드셋|스피커|노트북|데스크/i
   };
-  var STORE_TITLE_NO = /맨투맨|스웨트|후드|셔츠|니트|자켓|패딩|팬츠|바지|스니커|가방|지갑|향수|화장품|립스틱|세제|휴지|샴푸|마스크팩|커피|영양제|비타민|텀블러|이불|커튼/i;
+  // 취급 품목이 아닌 것(패션·생필품·보관용품·뽑기기계)은 올리지 않습니다. 2026-12-16 오매칭 정리.
+  var STORE_TITLE_NO = /맨투맨|스웨트|후드|셔츠|니트|자켓|패딩|팬츠|바지|스니커|운동화|가방|지갑|향수|화장품|립스틱|세제|휴지|샴푸|마스크팩|커피|영양제|비타민|텀블러|이불|커튼|파우치|케이스|보관|수납|정리|거치|스티커|데칼|부품|호환|교체|뽑기공|캡슐볼|뽑기기계|캡슐머신|행사용|티슈|키친타월|물티슈|바인더|앨범|파일|우산|그릇|밥그릇|수저|도마|행거|옷걸이|방석|쿠션솜|라면|과자|간식|우유|초콜릿|사탕|생수/i;
 
-  // 상품 2개 고르기: 장르에 맞는 상품 중 제휴(구매) 링크가 붙는 상품을 먼저, 그다음 할인율·사진·가격대(2~25만원).
-  // (가장 싼 폴리백만 보이면 눌러 볼 맛이 없어서, 매장 성격에 맞는 '살 만한' 상품이 올라오게 합니다.)
-  function storeProdPick(items, cat) {
-    var all = (items || []).filter(function (it) {
-      return it && it.id && String(it.title || "").trim() && Number(it.now) > 0;
-    });
-    var reOk = STORE_TITLE_OK[cat] || null;
-    var list = all.filter(function (it) {
-      var t = String(it.title || "");
-      if (STORE_TITLE_NO.test(t)) return false;
-      return reOk ? reOk.test(t) : true;
-    });
-    // 장르 필터가 너무 좁혀 2개 미만이면 장르 조건만 풀고(패션·생필품 제외는 유지) 다시 고릅니다.
-    if (list.length < 2) {
-      list = all.filter(function (it) { return !STORE_TITLE_NO.test(String(it.title || "")); });
+  // 상품 2개 고르기: 장르(또는 매장 브랜드)에 정확히 맞는 상품만 남기고,
+  // 그중 제휴(구매) 링크가 붙는 상품 → 할인율·사진·가격대(2~25만원) 순으로 고릅니다.
+  // 맞는 상품이 1개면 1개만, 0개면 아무것도 올리지 않습니다 — 엉뚱한 상품으로 채우지 않습니다(2026-12-16).
+  function storeProdPick(items, sp) {
+    var ok = STORE_TITLE_OK[(sp && sp.key) || ""] || null;
+    var need = (sp && sp.need) || null;
+    if (sp && sp.ok) ok = sp.ok;   // 캐릭터 굿즈샵: 그 브랜드의 굿즈(피규어·인형·키링)만
+    var out = [], seen = {};
+    for (var i = 0; i < (items || []).length; i++) {
+      var it = items[i];
+      if (!it || !it.id) continue;
+      var t = String(it.title || "").trim();
+      if (!t) continue;
+      if (!(Number(it.now) > 0)) continue;                        // 0원·가격 미확인 제외
+      if (!String(it.thumbUrl || it.img || "").trim()) continue;  // 사진 없음 제외
+      if (it.soldout || it.soldOut) continue;                     // 품절 제외
+      var bu = "";
+      try { bu = String((dropBuyTarget(it) || {}).url || ""); } catch (e0) { bu = ""; }
+      if (!/^https?:\/\//i.test(bu) && it.url) bu = String(it.url);
+      if (!/^https?:\/\//i.test(bu)) continue;                    // 이동 링크 없음 제외
+      if (STORE_TITLE_NO.test(t)) continue;                       // 패션·생필품·보관용품 제외
+      if (ok && !ok.test(t)) continue;                            // 장르(또는 캐릭터 굿즈) 상품만
+      if (need && !need.test(t)) continue;                        // 브랜드 매장: 그 브랜드 상품만
+      var dk = t.replace(/\s+/g, " ").slice(0, 26);
+      if (seen[dk]) continue;
+      seen[dk] = 1;
+      out.push(it);
     }
-    var scored = list.map(function (it, i) {
+    var scored = out.map(function (it, i) {
       var s = 0;
       try { if (kdHasAffiliateMall(it)) s += 16; } catch (e1) {}
       // '최저가 ›'가 실제 상품 페이지(제휴 포함)로 가는 상품을 먼저 — 쿠팡 검색 결과 페이지는 뒤로.
@@ -20041,7 +20077,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var box = d.querySelector(".kdmd-prs");
     if (!box) return;
     var sp = storeSearchOf(s);
-    var mem = STORE_PROD_MEM[sp.cat];
+    var mem = STORE_PROD_MEM[sp.q];
     if (mem && mem.length) { paintStoreProds(box, mem, s); return; }
     box.hidden = true;
     STORE_PROD_WANT = String(s.id || "");
@@ -20054,45 +20090,51 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       var cur = detailEl();
       var curBox = cur ? cur.querySelector(".kdmd-prs") : null;
       if (!curBox || curBox.getAttribute("data-store") !== want) return;
-      if (STORE_PROD_REQ[sp.cat]) return;
-      var seeded = STORE_PROD_MEM[sp.cat];
-      if (seeded && seeded.length) { paintStoreProds(curBox, seeded, s); return; }
-      STORE_PROD_REQ[sp.cat] = 1;
-      var done = function (data) {
-        STORE_PROD_REQ[sp.cat] = 0;
-        var picked = storeProdPick(data && data.items, sp.cat);
-        if (!picked.length) return;
-        STORE_PROD_MEM[sp.cat] = picked;
-        // 요청 중에 다른 매장을 눌렀을 수 있으니, 지금 카드에 떠 있는 매장의 장르가 같으면 그 카드에 그립니다.
-        var c2 = detailEl();
-        var b2 = c2 ? c2.querySelector(".kdmd-prs") : null;
-        if (!b2) return;
-        var curS = storeById(b2.getAttribute("data-store"));
-        if (!curS || storeSearchOf(curS).cat !== sp.cat) return;
-        paintStoreProds(b2, picked, curS);
-      };
-      try {
-        apiSearchJson(sp.q, 1, sp.cat).then(done).catch(function () { STORE_PROD_REQ[sp.cat] = 0; });
-      } catch (e) { STORE_PROD_REQ[sp.cat] = 0; }
+      loadStoreProds(sp, 0);
     }, 220);
+  }
+
+  // 요청 중에 다른 매장을 눌렀어도, 지금 카드에 떠 있는 매장의 검색어 캐시만 그립니다.
+  function paintStoreProdsNow() {
+    var c2 = detailEl();
+    var b2 = c2 ? c2.querySelector(".kdmd-prs") : null;
+    if (!b2) return;
+    var curS = storeById(b2.getAttribute("data-store"));
+    if (!curS) return;
+    var list = STORE_PROD_MEM[storeSearchOf(curS).q];
+    if (list && list.length) paintStoreProds(b2, list, curS);
+  }
+
+  // 검색어 하나당 세션 1회만 부릅니다. 브랜드 매장에서 그 브랜드 상품이 0개면 장르 검색으로 한 번 더 봅니다.
+  function loadStoreProds(sp, round) {
+    var key = sp.q;
+    if (STORE_PROD_REQ[key]) return;
+    var seeded = STORE_PROD_MEM[key];
+    if (seeded && seeded.length) { paintStoreProdsNow(); return; }
+    STORE_PROD_REQ[key] = 1;
+    var done = function (data) {
+      STORE_PROD_REQ[key] = 0;
+      var picked = storeProdPick(data && data.items, sp);
+      if (picked.length) { STORE_PROD_MEM[key] = picked; paintStoreProdsNow(); return; }
+      if (sp.need && sp.base && !round) {
+        loadStoreProds({ key: sp.key, cat: sp.cat, q: sp.base, need: null }, 1);
+        return;
+      }
+      paintStoreProdsNow();
+    };
+    try {
+      apiSearchJson(sp.q, 1, sp.cat).then(done).catch(function () { STORE_PROD_REQ[key] = 0; });
+    } catch (e) { STORE_PROD_REQ[key] = 0; }
   }
   function openLowestForStore(s) {
     if (!s) return;
     var c = storeCatList(s)[0] || s.cat || "gacha";
     var cat = ({ gacha: "gacha", kuji: "gacha", figure: "figure", lego: "lego", card: "card", game: "game", tech: "pc" })[c] || "gacha";
-    var word = ({ gacha: "가챠", kuji: "쿠지", figure: "건프라", lego: "레고", card: "카드", game: "게임", tech: "PC" })[c] || "가챠";
     rtrack("store_lowest", { store: String(s.id || ""), cat: cat });
     try { if (window.kdCloseMap) window.kdCloseMap(); } catch (e) {}
-    setTimeout(function () {
-      var chip = document.querySelector('#chips .chip[data-cat="' + cat + '"]');
-      if (chip && chip.click) chip.click();
-      var q = $("q");
-      if (q) { try { q.value = word; } catch (e) {} }
-      setTimeout(function () {
-        try { if (typeof runLiveSearch === "function") runLiveSearch(word, 1); } catch (e) {}
-        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e2) {}
-      }, 120);
-    }, 80);
+    // /spot/ 정적 페이지의 '○○ 온라인 최저가'와 같은 곳(장르별 온라인 최저가 목록)으로 보냅니다.
+    // 검색어를 직접 넣지 않는 이유: '가챠' 검색에는 뽑기공·캡슐볼 같은 용품이 섞여 올라옵니다.
+    location.href = "/?cat=" + encodeURIComponent(cat) + "&sort=low";
   }
   function applyDeepRoute() {
     if (ROUTE_DEEP_DONE) return;
@@ -20308,10 +20350,13 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<span><b>영업</b>' + esc(s.hours || "방문 전 확인") + (s.tel ? " · " + esc(s.tel) : "") + '</span>' +
       '</div>' +
       '<div class="kdm-acts">' +
-        '<a class="kdm-primary" href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener">네이버지도</a>' +
+        '<a href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener">네이버지도</a>' +
         '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener">카카오맵</a>' +
         '<button type="button" data-focus="' + esc(s.id) + '">지도에서 보기</button>' +
       '</div>' +
+      '<button type="button" class="kdm-low" data-kdmlow="' + esc(s.id) + '">' +
+        esc(lowestLabel(s)) + ' 온라인 최저가 보기<span class="ar" aria-hidden="true">→</span>' +
+      '</button>' +
     '</article>';
   }
 
@@ -21135,17 +21180,17 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<span><b>영업</b><i>' + esc(s.hours || "방문 전 확인") + (tel ? " · " + esc(tel) : "") + '</i></span>' +
       '</div>' +
       '<div class="kdmd-acts">' +
-        '<a class="kdmd-primary" href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver">네이버지도</a>' +
+        '<a href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver">네이버지도</a>' +
         '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="카카오맵" data-cta="map_kakao">카카오맵</a>' +
         (telHref ? '<a href="tel:' + esc(telHref) + '">전화</a>' : "") +
         '<button type="button" class="kdmd-share" data-kdmd-share="' + esc(s.id) + '" aria-label="매장 공유" title="공유">' + icon("share", 16) + '</button>' +
       '</div>' +
       '<div class="kdmd-route-acts">' +
         '<button type="button" class="kdmd-add' + (routeHas(s.id) ? ' on' : '') + '" data-kdmd-route="' + esc(s.id) + '">' + (routeHas(s.id) ? '✓ 담김' : '＋ 동선에 추가') + '</button>' +
-        '<button type="button" class="kdmd-low" data-kdmd-low="' + esc(s.id) + '">' + esc(lowestLabel(s)) + ' 최저가 보기 →</button>' +
+        '<button type="button" class="kdmd-low" data-kdmd-low="' + esc(s.id) + '">' + esc(lowestLabel(s)) + ' 온라인 최저가 →</button>' +
       '</div>' +
       '<div class="kdmd-prs" data-store="' + esc(s.id) + '" hidden>' +
-        '<div class="kdmd-prs-h"><b>' + esc(lowestLabel(s)) + ' 인기 상품</b></div>' +
+        '<div class="kdmd-prs-h"><b>' + esc(lowestLabel(s)) + ' 온라인 최저가</b><span class="kdmd-prs-n">매장 재고 아님</span></div>' +
         '<div class="kdmd-prs-list"></div>' +
       '</div>';
   }
@@ -21593,6 +21638,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     });
     var list = $("kdMapList");
     if (list) list.addEventListener("click", function (e) {
+      var lw = e.target.closest("[data-kdmlow]");
+      if (lw) { var ls = storeById(lw.getAttribute("data-kdmlow")); if (ls) openLowestForStore(ls); return; }
       var f = e.target.closest("[data-focus]");
       if (f) { selectStore(f.getAttribute("data-focus"), "map", { focus: true }); return; }
       var card = e.target.closest("[data-store]");
