@@ -316,6 +316,25 @@
     } catch (e) {}
   }
   window.kdClientError = kdClientError;
+  /* 페이지를 떠나는 중(창 닫기·다른 화면 이동·백그라운드 전환)에 끊긴 fetch 는
+     iOS Safari 등에서 Load failed / Failed to fetch 로 떨어집니다. 실제 오류가 아니므로
+     이탈 중에는 api_net · promise 네트워크 오류를 남기지 않습니다. */
+  var _kdPageLeaving = false;
+  function _kdPageGone() {
+    try {
+      if (_kdPageLeaving) return true;
+      if (document.visibilityState === "hidden") return true;
+      if (navigator.onLine === false) return true;
+    } catch (eG) { return _kdPageLeaving; }
+    return false;
+  }
+  window.addEventListener("pagehide", function () { _kdPageLeaving = true; });
+  window.addEventListener("beforeunload", function () { _kdPageLeaving = true; });
+  window.addEventListener("pageshow", function () { _kdPageLeaving = false; });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") _kdPageLeaving = true;
+    else if (document.visibilityState === "visible") _kdPageLeaving = false;
+  });
   // 화면이 완전히 빈 경우(대분류·소분류 최종 0건) — render() 가 호출합니다.
   window.kdReportEmpty = function (cat, sub) {
     var c = String(cat || "");
@@ -329,8 +348,14 @@
   });
   window.addEventListener("unhandledrejection", function (ev) {
     var r = ev && ev.reason;
+    var nm = String((r && r.name) || "");
     var m = (r && (r.message || r)) || "unhandled rejection";
-    kdClientError("promise", String(m));
+    var ms = String(m);
+    // 스스로 취소한 요청(AbortError)은 정상 동작입니다.
+    if (nm === "AbortError" || /aborted|abort/i.test(ms)) return;
+    // 페이지 이탈 중 발생한 네트워크 예외(Load failed / Failed to fetch)도 오류가 아닙니다.
+    if (/load failed|failed to fetch|networkerror|network request failed/i.test(ms) && _kdPageGone()) return;
+    kdClientError("promise", ms);
   });
   // /api/ 500 · 네트워크 실패 감지(요청 자체는 그대로 흐르게 둡니다).
   (function () {
@@ -350,7 +375,16 @@
             var nm = String((err && err.name) || "");
             var ms = String((err && err.message) || "");
             if (nm === "AbortError" || /aborted|abort/i.test(ms)) return;
-            kdClientError("api_net", "네트워크 실패 " + String(url).split("?")[0].slice(0, 120));
+            // 페이지 이탈 중 · 백그라운드 · 오프라인에서 끊긴 요청은 기록하지 않습니다.
+            if (_kdPageGone()) return;
+            var path = String(url).split("?")[0].slice(0, 120);
+            // 페이지 이탈 직전에 끊긴 fetch 는 250ms 뒤에도 페이지가 살아 있을 때만 기록합니다.
+            setTimeout(function () {
+              try {
+                if (_kdPageGone()) return;
+                kdClientError("api_net", "네트워크 실패 " + path);
+              } catch (eT) {}
+            }, 250);
           });
         }
       } catch (eP) {}
