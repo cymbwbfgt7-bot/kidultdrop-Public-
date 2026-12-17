@@ -12184,7 +12184,7 @@ function makePriceBandBox(it, deal) {
   return `<div class="price-band">
     <div class="price-band-head"><span>${head}</span><span>${count ? `${count}곳` : ""}</span></div>
     <div class="price-band-main"><strong>${fmt(median)}</strong><span>중앙값</span>${diffHtml}</div>
-    ${low && high && high > low ? `<div class="price-band-range">실제 가격대 ${fmt(low)} ~ ${fmt(high)}</div>` : ""}
+    ${low && high && high > low ? `<div class="price-band-range">실제 가격대(상품가) ${fmt(low)} ~ ${fmt(high)}</div>` : ""}
     ${excluded > 0 ? `<div class="price-band-note">단종·웃돈 매물 ${excluded}곳은 기준가 계산에서 제외했습니다.</div>` : ""}
   </div>`;
 }
@@ -12299,10 +12299,13 @@ function kdRefreshDetailPrice(it) {
   }
   // '왜 지금 사면 좋을까요' — 중앙값 대비 문구도 같은 기준으로 다시 계산합니다.
   try {
+    const g = kdGaugeRange(it);
     const refAvg = kdMedianShown(it, deal);
     const highV = Math.max(Number(it.high) || now, now);
-    const useRefAvg = refAvg > 0 && refAvg < highV;
-    const avgV = useRefAvg ? refAvg : (Number(it.avg) > 0 ? Number(it.avg) : now);
+    // 게이지 가운데 값과 같은 중앙값을 씁니다(게이지는 72,960 / 93,400 / 99,680 인데
+    // '평균가 대비 평균가 수준'으로 나오던 문제 — 2026-12-17).
+    const useRefAvg = g ? g.basis === "malls" : (refAvg > 0 && refAvg < highV);
+    const avgV = g ? (Number(g.med) || now) : (useRefAvg ? refAvg : (Number(it.avg) > 0 ? Number(it.avg) : now));
     const gap = Math.round(avgV) - Math.round(now);
     const lbl = document.getElementById("detailAvgLabel");
     if (lbl) lbl.textContent = useRefAvg ? "다수 판매처 중앙값 대비" : "평균가 대비";
@@ -12406,43 +12409,73 @@ function renderDetailMalls(malls, it) {
   return true;
 }
 
-// 상세에서 실제 최저가가 확인되면 '시세 게이지'의 최저점·위치·문구도 그 값으로 다시 그립니다.
-// (카드 가격만 바뀌고 게이지가 예전 최저가를 가리키던 문제 — 2026-12-08)
-function refreshDetailGauge(it) {
-  if (!it) return;
-  const box = document.querySelector("#detailBody .gauge-box");
-  if (!box) return;
+// ── 시세 게이지(최저점·중앙값·고점) ───────────────────────────────────────
+// 2026-12-17: 실시간(에누리) 상품은 검색 응답의 high·avg 가 '최저가의 1.35배' 상한에 걸려
+// low=high=avg=현재가로 접혀 오고, 게이지가 그 값을 그대로 써서 세 칸이 모두 현재가로
+// 나왔습니다(레고 75324·42138). 확인된 판매처 목록(/api/detail)이 있으면 그 실제 가격대를
+// 쓰고, 가격대가 확인되지 않았을 때만 저장된 시세(low/high/avg)로 내려갑니다.
+// 값은 바로 아래 '실제 판매처 중앙값 기준' 박스와 같은 재료(판매처 상품가)에서 뽑아,
+// 한 화면에 적히는 중앙값·가격대가 서로 다른 숫자로 어긋나지 않게 합니다.
+// 비교할 폭이 없으면(판매처 가격이 모두 같거나 한 곳뿐) null 을 돌려 게이지를 그리지 않습니다.
+function kdGaugeRange(it) {
+  if (!it) return null;
   const now = Number(it.now) || 0;
-  if (!now) return;
-  // 몰 목록에서 확인된 배송비 포함 최저 총액이 있으면 그것을 최저점으로 씁니다.
-  const mi = mallPriceInfo(it);
-  const verLow = mi && mi.bestTotal > 0 ? mi.bestTotal : 0;
-  const lowV = Math.min(verLow || Number(it.low) || now, now);
-  const highV = Math.max(Number(it.high) || now, now);
-  // 가운데 값은 중앙값 기준 박스와 같은 숫자(kdMedianShown)를 씁니다.
-  const medG = kdMedianShown(it, discountInfo(it));
-  const avgV = medG > 0 && medG < highV
-    ? medG
-    : (Number(it.avg) > 0 ? Number(it.avg) : Math.round((lowV + highV) / 2));
-  const pos = highV > lowV ? Math.max(2, Math.min(98, ((now - lowV) / (highV - lowV)) * 100)) : 50;
-  const pin = box.querySelector(".gauge-pin");
-  if (pin) pin.style.left = pos + "%";
-  const vals = box.querySelectorAll(".gauge-vals span");
-  if (vals.length >= 3) {
-    vals[0].textContent = fmt(lowV);
-    vals[1].textContent = fmt(avgV);
-    vals[2].textContent = fmt(highV);
+  const list = filterOutlierMalls(Array.isArray(it.malls) ? it.malls : []);
+  if (list.length >= 2) {
+    const st = priceStats({ malls: list, now: now });
+    if (st && st.source === "malls" && Number(st.high) > Number(st.low)) {
+      const low = Number(st.low) || 0;
+      const high = Number(st.high) || 0;
+      let med = Number(st.median) || 0;
+      if (!(med > low && med < high)) med = Math.round((low + high) / 2);
+      // '지금이 가장 싼 가격이에요' 문구는 배송비까지 넣은 실제 결제액끼리 비교해야
+      // 같은 몰인데 '최저가보다 3% 높아요'로 잘못 나오지 않습니다(상품가 91,520 + 배송 3,000).
+      const totals = list.map(m => (Number(m.price) || 0) + (mallFee(m.delivery, m.name) || 0)).filter(v => v > 0);
+      return { low: low, med: med, high: high, lowTotal: totals.length ? Math.min.apply(null, totals) : 0, count: Number(st.count) || list.length, basis: "malls" };
+    }
+    // 확인된 판매처 가격이 모두 같으면 비교할 시세 폭이 없습니다 — 저장된 시세로 미루지 않고 숨깁니다.
+    return null;
   }
-  const gapLow = lowV > 0 ? Math.round(((now - lowV) / lowV) * 100) : 0;
-  const note = box.querySelector(".gauge-note");
-  if (note) {
-    note.innerHTML = gapLow <= 2
-      ? "지금이 <b>가장 싼 가격</b>이에요."
-      : gapLow <= 10
-      ? `최저가보다 <b>${gapLow}%</b> 높아요. 조금 더 기다려 볼까요?`
-      : `최저가보다 <b>${gapLow}%</b> 비싸요. 목표가를 걸어 두면 알려 드릴게요.`;
-  }
-  // 카드 사진 위 할인 배지(%)도 같은 기준으로 다시 씁니다.
+  const safe = safePriceFields(it);
+  const low = Math.min(Number(safe.low) || now, now || Number(safe.low) || 0);
+  const high = Math.max(Number(safe.high) || now, now);
+  if (!(low > 0) || !(high > low)) return null;
+  const avg = Number(safe.avg) || 0;
+  const med = avg > low && avg < high ? avg : Math.round((low + high) / 2);
+  return { low: low, med: med, high: high, lowTotal: 0, count: 0, basis: "item" };
+}
+
+function kdGaugeNoteText(g, now) {
+  const base = Number(g && (g.lowTotal || g.low)) || 0;
+  const n = Number(now) || 0;
+  const gapLow = base > 0 && n > 0 ? Math.round(((n - base) / base) * 100) : 0;
+  return gapLow <= 2
+    ? "지금이 <b>가장 싼 가격</b>이에요."
+    : gapLow <= 10
+    ? `최저가보다 <b>${gapLow}%</b> 높아요. 조금 더 기다려 볼까요?`
+    : `최저가보다 <b>${gapLow}%</b> 비싸요. 목표가를 걸어 두면 알려 드릴게요.`;
+}
+
+// 게이지 마크업은 처음 그릴 때(상세)와 판매처 목록이 늦게 도착했을 때(refreshDetailGauge)가
+// 같은 모양이 되도록 한 곳에서 만듭니다.
+function kdGaugeHtml(now, g, noteOverride, midLabel) {
+  if (!g) return "";
+  const low = Number(g.low) || 0;
+  const high = Number(g.high) || 0;
+  const n = Number(now) || 0;
+  const pos = high > low ? Math.max(2, Math.min(98, ((n - low) / (high - low)) * 100)) : 50;
+  const label = midLabel || (g.basis === "malls" ? "중앙값" : "평균가");
+  const note = noteOverride || kdGaugeNoteText(g, now);
+  return `<div class="gauge-box">
+      <div class="gauge-lab"><span>최저점</span><span>${label}</span><span>고점</span></div>
+      <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
+      <div class="gauge-vals"><span class="g">${fmt(low)}</span><span>${fmt(g.med)}</span><span class="h">${fmt(high)}</span></div>
+      <div class="gauge-note">${note}</div>
+    </div>`;
+}
+
+// 카드 사진 위 할인 배지(%)도 상세에서 확인된 가격과 같은 기준으로 다시 씁니다.
+function kdGaugeCardBadges(it) {
   try {
     const deal = discountInfo(it);
     const pct = deal.pct;
@@ -12455,6 +12488,46 @@ function refreshDetailGauge(it) {
       } else if (badge) badge.remove();
     });
   } catch (e) {}
+}
+
+// 상세에서 실제 최저가가 확인되면 '시세 게이지'의 최저점·위치·문구도 그 값으로 다시 그립니다.
+// (카드 가격만 바뀌고 게이지가 예전 최저가를 가리키던 문제 — 2026-12-08)
+// 2026-12-17: 상세를 처음 열 때는 판매처 목록이 비어 게이지가 아예 없을 수 있습니다(값이 모두 현재가로
+// 접혀 오는 실시간 상품). 목록이 도착해 가격대가 확인되면 그때 게이지를 그리고, 확인된 판매처 가격이
+// 모두 같아 비교할 폭이 없으면 세 칸이 같은 숫자로 늘어선 게이지를 보여 주지 않습니다.
+function refreshDetailGauge(it) {
+  if (!it) return;
+  const body = document.getElementById("detailBody");
+  if (!body) return;
+  const now = Number(it.now) || 0;
+  if (!now) return;
+  const g = kdGaugeRange(it);
+  let box = body.querySelector(".gauge-box");
+  if (!g) {
+    if (box) box.remove();
+    kdGaugeCardBadges(it);
+    return;
+  }
+  if (!box) {
+    const anchor = body.querySelector(".whybuy");
+    if (anchor) anchor.insertAdjacentHTML("afterend", kdGaugeHtml(now, g));
+    box = body.querySelector(".gauge-box");
+  }
+  if (!box) return;
+  const pos = g.high > g.low ? Math.max(2, Math.min(98, ((now - g.low) / (g.high - g.low)) * 100)) : 50;
+  const pin = box.querySelector(".gauge-pin");
+  if (pin) pin.style.left = pos + "%";
+  const vals = box.querySelectorAll(".gauge-vals span");
+  if (vals.length >= 3) {
+    vals[0].textContent = fmt(g.low);
+    vals[1].textContent = fmt(g.med);
+    vals[2].textContent = fmt(g.high);
+  }
+  const lab = box.querySelectorAll(".gauge-lab span");
+  if (lab.length >= 2 && g.basis === "malls") lab[1].textContent = "중앙값";
+  const note = box.querySelector(".gauge-note");
+  if (note) note.innerHTML = kdGaugeNoteText(g, now);
+  kdGaugeCardBadges(it);
 }
 
 // ── 알리익스프레스 해외직구 참고가 ──────────────────────────────
@@ -13105,21 +13178,17 @@ window.openDetail = function (id) {
   const lowV = Math.min(Number(safe.low) || it.now, it.now);
   const highV = Math.max(Number(safe.high) || it.now, it.now);
   const avgV = Number(safe.avg) || Math.round((lowV + highV) / 2);
-  const pos = highV > lowV ? Math.max(2, Math.min(98, ((it.now - lowV) / (highV - lowV)) * 100)) : 50;
-  const gapLow = lowV > 0 ? Math.round(((it.now - lowV) / lowV) * 100) : 0;
-  const gaugeNote = gapLow <= 2
-    ? "지금이 <b>가장 싼 가격</b>이에요."
-    : gapLow <= 10
-    ? `최저가보다 <b>${gapLow}%</b> 높아요. 조금 더 기다려 볼까요?`
-    : `최저가보다 <b>${gapLow}%</b> 비싸요. 목표가를 걸어 두면 알려 드릴게요.`;
+  // 시세 게이지의 세 값(최저점·중앙값·고점)은 확인된 판매처 가격대에서 뽑습니다(2026-12-17).
+  const gauge = kdGaugeRange(it);
   const avgGap = avgV - Number(it.now || 0);
   const avgDiffHtml = avgGap > 0
     ? `<strong class="diff">${fmt(avgGap)} 저렴</strong>`
     : `<strong>평균가 수준</strong>`;
   // 평균가도 최고가(웃돈 호가)에 끌려 올라가지 않도록, 중앙값을 알면 그 값을 기준으로 씁니다.
+  // 확인된 판매처 가격대가 있으면 게이지 가운데 값과 같은 중앙값을 씁니다(2026-12-17).
   const refAvg = kdMedianShown(it, deal);
-  const useRefAvg = refAvg > 0 && refAvg < highV;
-  const avgV2 = Math.round(useRefAvg ? refAvg : avgV);
+  const useRefAvg = gauge ? gauge.basis === "malls" : (refAvg > 0 && refAvg < highV);
+  const avgV2 = gauge ? Math.round(Number(gauge.med) || 0) : Math.round(useRefAvg ? refAvg : avgV);
   const avgGap2 = avgV2 - Math.round(Number(it.now || 0));
   const avgDiffHtml2 = avgGap2 > 0
     ? `<strong class="diff">${fmt(avgGap2)} 저렴</strong>`
@@ -13135,7 +13204,7 @@ window.openDetail = function (id) {
   const shipInfo = parseDelivery(bestMall && bestMall.delivery, bestMall && bestMall.name);
   // 몰 목록을 아직 못 받은 실시간 상품은 '최저가보다 N% 높아요'를 단정하지 않습니다
   // (목록에는 없는 예전 최저가를 기준으로 문구가 나와 상세와 어긋나던 문제 — 2026-12-08).
-  const gaugeNoteFinal = isLive && !mallInfo ? "판매처 가격을 확인하고 있어요." : gaugeNote;
+  const gaugeNoteFinal = isLive && !mallInfo ? "판매처 가격을 확인하고 있어요." : "";
   const shipFee = shipInfo.fee;
   const targetVal = targetOf(it.id);
   const hitTarget = targetVal > 0 && it.now <= targetVal;
@@ -13177,12 +13246,7 @@ window.openDetail = function (id) {
       <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipNoteHtml(shipInfo)}</span></span></div>
     </div>
 
-    ${singleSeller ? "" : `<div class="gauge-box">
-      <div class="gauge-lab"><span>최저점</span><span>${useRefAvg ? "중앙값" : "평균가"}</span><span>고점</span></div>
-      <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
-      <div class="gauge-vals"><span class="g">${fmt(lowV)}</span><span>${fmt(avgV2)}</span><span class="h">${fmt(highV)}</span></div>
-      <div class="gauge-note">${gaugeNoteFinal}</div>
-    </div>`}
+    ${singleSeller || !gauge ? "" : kdGaugeHtml(it.now, gauge, gaugeNoteFinal, useRefAvg ? "중앙값" : "평균가")}
 
     ${makePriceBandBox(it, deal)}
 
