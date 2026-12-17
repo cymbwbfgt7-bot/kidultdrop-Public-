@@ -5226,8 +5226,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
           <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
           <a href="/tools/dna-test/" style="color:var(--muted);text-decoration:none;">덕질 DNA 테스트</a>
           <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
-          <a href="/tools/hold-or-sell/" style="color:var(--muted);text-decoration:none;">존버 vs 손절</a>
-          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
           <a href="/radar/" style="color:var(--muted);text-decoration:none;">급매 레이더</a>
         </div>
       </div>
@@ -5268,8 +5266,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <!-- 2026-12-11 사용자 지시: 키덜트존을 하단 7칸의 정중앙(4번째)으로 이동 -->
   <button class="nav-btn nav-gal" data-nav="gal" type="button"><span class="nav-ico-wrap"><span class="nav-ico kdgal-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.2" width="16.8" height="15.6" rx="2.4"/><path d="M3.6 12h16.8"/><path d="M7.4 8.1h2.8M13.8 8.1h2.8M7.4 15.9h2.8M13.8 15.9h2.8"/></svg></span><i class="nav-hot kdgal-hot">HOT</i></span><span>키덜트존</span></button>
   <button class="nav-btn nav-cal" data-nav="cal" type="button"><span class="nav-ico nav-ico-line" data-icon="calendar" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="calendarSolid" data-size="22" aria-hidden="true"></span><span>캘린더</span></button>
-  <!-- 2026-12-11 사용자 지시: 장바구니를 하단바 6번째(캘린더·로그인 사이)로 복원 -->
-  <button class="nav-btn nav-cart" data-nav="cart" type="button"><span class="nav-ico-wrap"><span class="nav-ico nav-ico-line" data-icon="cart" data-size="22"></span><span class="nav-ico nav-ico-solid" data-icon="cartSolid" data-size="22" aria-hidden="true"></span><i class="nav-badge" id="cartNavBadge" hidden>0</i></span><span>장바구니</span></button>
+  <!-- 2026-12-17 사용자 지시: 장바구니는 상단 ♡(찜·장바구니)로 합치고, 그 자리에 도구 탭 -->
+  <a class="nav-btn nav-tools" data-nav="tools" href="/tools/" aria-label="도구"><span class="nav-ico"><svg class="kdx-navsvg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.8"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.8"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.8"/></svg></span><span>도구</span></a>
   <!-- 2026-12-11 사용자 지시: 도감 탭은 잠시 비노출(코드·기능은 그대로 유지) -->
   <button class="nav-btn nav-collex" data-nav="collex" type="button"><span class="nav-ico"><svg class="kdx-navsvg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.2" width="7.2" height="7.2" rx="1.7"/><rect x="13.3" y="4.2" width="7.2" height="7.2" rx="1.7"/><rect x="3.5" y="13.3" width="7.2" height="7.2" rx="1.7"/><path d="M16.9 13.6v6.5M13.65 16.85h6.5"/></svg></span><span>도감</span></button>
   <!-- 하단 탭: 찜·장바구니는 상단 헤더의 ♡ 버튼 하나로 통합(2026-12-11) -->
@@ -11777,18 +11775,16 @@ function renderSubchips() {
 function renderNavBadges() {
   const favN = countLocal("kd_fav_");
   const cartN = countLocal("kd_cart_");
-  // 2026-12-11 사용자 지시: 찜은 헤더 ♡, 장바구니는 하단 6번째 탭 — 배지를 각자 따로 표시합니다.
+  // 2026-12-17 사용자 지시: 찜·장바구니를 헤더 ♡ 하나에 합산해 표시합니다.
+  const totalN = favN + cartN;
   const fb = document.getElementById("headFavBadge");
-  if (fb) { fb.textContent = favN > 99 ? "99+" : String(favN); fb.hidden = favN === 0; }
+  if (fb) { fb.textContent = totalN > 99 ? "99+" : String(totalN); fb.hidden = totalN === 0; }
   const hf = document.getElementById("headFavBtn");
   if (hf) {
-    hf.classList.toggle("on", favN > 0);
-    hf.setAttribute("aria-label", `찜한 상품 ${favN}`);
-    hf.title = `찜한 상품 ${favN}`;
+    hf.classList.toggle("on", totalN > 0);
+    hf.setAttribute("aria-label", `찜 ${favN} · 장바구니 ${cartN}`);
+    hf.title = `찜 ${favN} · 장바구니 ${cartN}`;
   }
-  const cb = document.getElementById("cartNavBadge");
-  if (cb) { cb.textContent = cartN > 99 ? "99+" : String(cartN); cb.hidden = cartN === 0; }
-  // 통합 뷰 세그먼트의 개수(세그먼트는 숨김 처리되지만 값은 계속 맞춰 둡니다)
   const fsn = document.getElementById("fcsFavN");
   if (fsn) fsn.textContent = String(favN);
   const fcn = document.getElementById("fcsCartN");
@@ -15607,6 +15603,12 @@ function setNavActive(nav) {
     nav.classList.remove("kd-nav-drag");
     ind.style.transition = "";
     move(target.dataset.nav, true);   // 알약을 가까운 탭으로 스르륵 스냅
+    // 도구처럼 링크로 이동하는 칸은 드래그로 이동시키지 않습니다(스크롤 중 오작동 방지).
+    if (target.tagName === "A") {
+      try { var actA = activeName(); if (actA) move(actA, false); } catch (eA0) {}
+      suppressClick = Date.now();
+      return;
+    }
     try { target.click(); } catch (eCl) {}   // 해당 탭으로 실제 전환
     // 로그인처럼 모달만 열고 탭이 바뀌지 않는 칸이면 알약을 원래 활성 탭으로 되돌립니다.
     try {
@@ -15887,8 +15889,8 @@ window.goFavTab = function(tab) {
   // 2026-12-11 사용자 지시: 찜은 헤더 ♡(하단 탭 없음), 장바구니는 하단 6번째 탭.
   // 2026-12-12 사용자 제보(IMG_5417): 찜 화면에서도 하단 알약이 이전 탭(지도 등)에 남아 있었습니다.
   //  찜은 하단 탭이 없는 화면이라 활성 탭을 비워 알약을 끄고, 장바구니 뷰만 '장바구니' 탭을 켭니다.
-  if (window.__kdFavCartTab === "cart") setNavActive("cart");
-  else setNavActive("fav");
+  // 찜·장바구니 통합 뷰에는 하단 탭이 없습니다 — 알약을 끕니다.
+  setNavActive("fav");
   applyCatUI();
   renderSubchips();
   render();
@@ -24473,8 +24475,7 @@ window.openLegalModal = function(kind) {
   :root[data-theme="dark"] .bottom-nav { background: rgba(24, 25, 30, 0.92); }
   /* 2026-12-11 사용자 지시: 도감 탭은 하단바에서 잠시 비노출(코드·기능은 유지, 노출만 끔) */
   #bottomNav .nav-btn[data-nav="collex"] { display: none !important; }
-  /* 찜은 헤더 ♡, 장바구니는 하단바 탭으로 분리 → 통합 뷰의 세그먼트 탭은 감춥니다 */
-  #favCartSeg { display: none !important; }
+  /* 2026-12-17 사용자 지시: 장바구니를 찜과 다시 합쳐 헤더 ♡ 하나로 엽니다(세그먼트 표시). */
   .bottom-nav .nav-ind {
     /* 세로는 top/bottom 고정 + height:auto — 버튼 높이를 따로 계산하지 않아도
        알약이 항상 바 안쪽(top 5px ~ bottom 5px)에만 머뭅니다(2026-12-12 IMG_5374). */

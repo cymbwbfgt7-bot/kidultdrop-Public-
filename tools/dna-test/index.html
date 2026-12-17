@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>덕질 DNA 테스트 — 나는 어떤 수집가일까 | 키덜트드롭</title>
-<meta name="description" content="8문항 1분 테스트로 8가지 수집가 유형 중 내 유형을 찾고, 결과 카드 저장과 유형별 성지 코스·검색까지 연결합니다.">
+<title>덕질 DNA 테스트 — 12문항으로 찾는 16가지 수집가 유형 | 키덜트드롭</title>
+<meta name="description" content="12문항 2분 테스트로 16가지 수집가 유형 중 내 유형을 찾고, 1080×1350 결과 카드를 저장해 공유할 수 있습니다.">
 <link rel="canonical" href="https://kidultdrop.com/tools/dna-test/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="키덜트드롭">
-<meta property="og:title" content="덕질 DNA 테스트 — 나는 어떤 수집가일까 | 키덜트드롭">
-<meta property="og:description" content="8문항 1분 테스트로 8가지 수집가 유형 중 내 유형을 찾고, 결과 카드 저장과 유형별 성지 코스·검색까지 연결합니다.">
+<meta property="og:title" content="덕질 DNA 테스트 — 12문항으로 찾는 16가지 수집가 유형 | 키덜트드롭">
+<meta property="og:description" content="12문항 2분 테스트로 16가지 수집가 유형 중 내 유형을 찾고, 1080×1350 결과 카드를 저장해 공유할 수 있습니다.">
 <meta property="og:url" content="https://kidultdrop.com/tools/dna-test/">
 <meta property="og:image" content="https://kidultdrop.com/img/og-default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="덕질 DNA 테스트 — 나는 어떤 수집가일까 | 키덜트드롭">
-<meta name="twitter:description" content="8문항 1분 테스트로 8가지 수집가 유형 중 내 유형을 찾고, 결과 카드 저장과 유형별 성지 코스·검색까지 연결합니다.">
+<meta name="twitter:title" content="덕질 DNA 테스트 — 12문항으로 찾는 16가지 수집가 유형 | 키덜트드롭">
+<meta name="twitter:description" content="12문항 2분 테스트로 16가지 수집가 유형 중 내 유형을 찾고, 1080×1350 결과 카드를 저장해 공유할 수 있습니다.">
 <meta name="twitter:image" content="https://kidultdrop.com/img/og-default.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="shortcut icon" href="/favicon.ico?v=20261210-2">
@@ -399,11 +399,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .v-warn{background:var(--amber-soft);color:var(--amber)}
 .v-bad{background:var(--sale-soft);color:var(--sale)}
 .chklist{list-style:none;margin:0;padding:0}
+/* 계산기 3종 탭 (2026-12-17): ?tab=customs|used|gacha 로 바로 열립니다. */
+/* ── 정품 감별기 고도화 (2026-12-17): 항목별 실전 포인트 · 위험 신호 · 사진 요청 복사 ── */
+.fc-hero{display:flex;align-items:center;gap:11px;background:var(--fc-bg,#fff0f2);border-radius:13px;padding:11px 12px;margin:6px 0 0}
+.fc-hero-ico{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--fc-fg,#e0325b);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.fc-hero-t{min-width:0}
+.fc-hero-t b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink)}
+.fc-hero-t em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--fc-fg,#e0325b);opacity:.9}
+.fc-items label{align-items:flex-start}
+.fc-items label span,.fc-risks label span{min-width:0}
+.fc-items label b,.fc-risks label b{display:block;font-weight:700;letter-spacing:-.02em}
+.fc-items label em,.fc-risks label em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;line-height:1.55;letter-spacing:-.01em;color:var(--kd-sub)}
+.fc-risk{margin:14px 0 0;border:1px solid rgba(240,68,82,.18);background:rgba(240,68,82,.045);border-radius:13px;padding:11px 11px 4px}
+.fc-risk-h{font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#c92b38;margin:0 0 8px}
+.fc-risks li{margin:0 0 6px}
+.fc-risks label{background:#fff;border-color:rgba(240,68,82,.22)}
+.fc-risks input{accent-color:#f04452}
+.fc-risks input:checked + span b{color:#c92b38}
+.fc-copy{margin-top:12px}
+.res ul#fcMissing li b{color:var(--kd-red)}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 14px;padding:3px;border-radius:13px;background:var(--kd-tile)}
+.ctab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--kd-sub);font-family:inherit;
+  font-size:12px;font-weight:700;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab.on{background:#fff;color:var(--kd-ink);font-weight:800;box-shadow:0 1px 2px rgba(17,24,39,.08),0 2px 5px rgba(17,24,39,.05)}
+@media(min-width:560px){.ctab{font-size:13px}}
 .chklist li{margin:0 0 6px}
 .chklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);
   border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--kd-mid);cursor:pointer}
 .chklist input{margin:2px 0 0;width:16px;height:16px;accent-color:#111;flex:0 0 auto}
 .chklist input:checked + span{color:var(--kd-ink);font-weight:700}
+/* 미개봉을 고르면 상태 항목은 자동으로 채워지고 수정할 수 없습니다(2026-12-17). */
+.chklist li.dim label{background:var(--kd-tile);border-color:var(--kd-tile);color:var(--kd-sub)}
+.chklist li.dim input{opacity:.55}
+.chklist li.dim input:checked + span{color:var(--kd-sub);font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:11px 13px}
 .rlist .rn{font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
@@ -414,33 +443,49 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .rlist .ra a:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
 .small{font-size:11px;font-weight:500;line-height:1.6;color:var(--kd-sub);margin:8px 0 0}
 
-.prog{height:6px;border-radius:999px;background:#fff;overflow:hidden;margin:0 0 14px}
-.prog i{display:block;height:100%;width:12%;background:var(--kd-ink);border-radius:999px;transition:width .25s ease}
-.dnabox .q{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);line-height:1.45;margin:4px 0 12px}
-.opts{display:grid;gap:7px}
-.opts .opt{text-align:left;border:1px solid #dfe3e8;background:#fff;border-radius:12px;padding:13px 14px;
-  font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--kd-mid);cursor:pointer;line-height:1.45}
-.opts .opt:hover,.opts .opt:active{border-color:var(--kd-ink);color:var(--kd-ink)}
-.dnares{text-align:center;padding:6px 0 2px}
-.dnatag{font-size:11px;font-weight:800;color:var(--kd-red);letter-spacing:.04em}
-.dnaname{margin-top:6px;font-size:26px;font-weight:900;letter-spacing:-.045em;color:var(--kd-ink);line-height:1.2}
-.dnaen{margin-top:2px;font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:.02em;text-transform:uppercase}
-.dnad{margin:12px 0 0;font-size:12.5px;font-weight:500;line-height:1.7;color:var(--kd-mid);text-align:left}
-.dnaacts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
-.dnaacts button,.dnaacts a{height:40px;display:flex;align-items:center;justify-content:center;border-radius:11px;
-  border:1px solid #dfe3e8;background:#fff;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:var(--kd-mid);cursor:pointer}
-.dnaacts button:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
-.retry{margin-top:10px;background:none;border:none;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--kd-sub);text-decoration:underline;cursor:pointer}
-.dnaprev{display:block;width:100%;max-width:320px;margin:12px auto 0;border-radius:14px;border:1px solid var(--kd-line)}
+.prog{height:5px;border-radius:999px;background:#fff;overflow:hidden;margin:0 0 16px}
+.prog i{display:block;height:100%;width:8%;background:var(--kd-ink);border-radius:999px;transition:width .25s ease}
+.dna-step{color:var(--kd-red);font-size:12px;font-variant-numeric:tabular-nums}
+.dnabox .q{font-size:16px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink);line-height:1.42;margin:2px 0 14px}
+.opts{display:grid;gap:8px}
+.opts .opt{text-align:left;border:1px solid #e6e9ee;background:#fff;border-radius:13px;padding:14px 15px;
+  font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.025em;color:var(--kd-ink);cursor:pointer;line-height:1.4}
+.opts .opt:active{border-color:var(--kd-ink)}
+.dnaback{margin-top:14px;background:none;border:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--kd-sub);text-decoration:underline;cursor:pointer;padding:0}
+.dnares{text-align:center}
+.dnacode{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--kd-red)}
+.dnaname{margin-top:6px;font-size:27px;font-weight:900;letter-spacing:-.05em;color:var(--kd-ink);line-height:1.2}
+.dnaen{margin-top:3px;font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:.04em;text-transform:uppercase}
+.dnaone{margin:12px 0 0;font-size:14px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
+.dnad{margin:8px 0 0;font-size:12.5px;font-weight:500;line-height:1.7;color:var(--kd-mid);text-align:left}
+.dnapair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;text-align:left}
+.dnapair > div{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:10px 12px}
+.dnapair span{display:block;font-size:10.5px;font-weight:700;color:var(--kd-sub)}
+.dnapair b{display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--kd-ink);letter-spacing:-.03em}
+.dna-cardwrap{margin:16px auto 0;max-width:360px}
+.dna-card{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 24px rgba(17,24,39,.12)}
+.dnaacts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
+.dnaacts button{height:44px;border-radius:12px;border:1px solid #dfe3e8;background:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--kd-ink);cursor:pointer}
+.dnaacts button.primary{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
+.dnalinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.dnalinks a{background:#fff;border:1px solid var(--kd-line);border-radius:999px;padding:7px 11px;font-size:11.5px;font-weight:700;color:var(--kd-mid)}
+.retry{margin:14px auto 0;display:block;background:none;border:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--kd-sub);text-decoration:underline;cursor:pointer}
 .toast2{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);background:#111;color:#fff;border-radius:999px;
   padding:10px 16px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s ease;z-index:60;max-width:80vw;text-align:center}
 .toast2.show{opacity:1;transform:translate(-50%,0)}
-.hsmini{list-style:none;margin:0;padding:0}
-.hsmini li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--kd-line);font-size:11.5px;font-weight:600;color:var(--kd-mid)}
-.hsmini li b{color:var(--kd-ink);font-weight:800;white-space:nowrap}
 .dnabox .chip{background:#fff;border:1px solid var(--kd-line)}
+.typelist{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:6px}
+.typelist li{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-areas:"c b" "c o";column-gap:11px;
+  align-items:center;background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:10px 12px;min-width:0}
+.typelist .tc{grid-area:c;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--kd-sub);
+  background:var(--kd-tile);border-radius:7px;padding:6px 0;text-align:center}
+.typelist .tb{grid-area:b;min-width:0}
+.typelist .tb b{display:block;font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
+.typelist .tb em{margin-left:5px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--kd-sub);letter-spacing:.01em}
+.typelist .to{grid-area:o;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--kd-mid);letter-spacing:-.01em;line-height:1.45}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"덕질 DNA 테스트 — 나는 어떤 수집가일까","url":"https://kidultdrop.com/tools/dna-test/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"덕질 DNA 테스트 — 12문항으로 찾는 16가지 수집가 유형","url":"https://kidultdrop.com/tools/dna-test/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 </head>
 <body>
 <header class="topbar"><div class="in">
@@ -453,30 +498,43 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>덕질 DNA 테스트</span></div>
 <h1>덕질 DNA 테스트</h1>
-<p class="lead">8문항, 1분이면 내 수집 성향이 나옵니다. 결과는 8가지 수집가 유형 중 하나로, 유형에 맞는 검색과 성지 코스를 바로 연결해 드립니다.</p>
-<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/" class="on">덕질 DNA 테스트</a><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
-<div class="panel">
-<div class="ph">테스트 진행 <span id="dnaStep" style="color:var(--kd-red);font-size:12px">1 / 8</span></div>
+<p class="lead">12문항, 2분. 수집 성향을 16유형으로 정리합니다. 결과 카드는 1080×1350 PNG로 저장해 스토리에 올릴 수 있습니다.</p>
+<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/" class="on">덕질 DNA 테스트</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="panel dnap">
+<div class="ph">테스트 진행 <span id="dnaStep" class="dna-step">1 / 12</span></div>
 <div class="prog"><i id="dnaBar"></i></div>
 <div id="dnaBox" class="dnabox"></div>
+<div id="dnaCardWrap" class="dna-cardwrap" hidden>
+  <canvas id="dnaCard" class="dna-card" width="1080" height="1350" aria-label="덕질 DNA 결과 카드"></canvas>
+</div>
+<div id="dnaAfter" class="dna-after" hidden>
+  <div class="dnaacts">
+    <button type="button" id="dnaSave" class="primary">이미지 저장 (PNG)</button>
+    <button type="button" id="dnaCopy">공유 문구 복사</button>
+  </div>
+  <div class="dnalinks">
+    <a href="/radar/">급매 레이더</a><a href="/tools/route-builder/">성지 코스 짜기</a><a href="/zone/">키덜트존 둘러보기</a>
+  </div>
+  <button type="button" class="retry" id="dnaAgain">다시 하기</button>
+</div>
 <div id="dnaToast" class="toast2"></div>
-<div id="dnaPreview"></div>
 </div>
 <div class="art">
-<h2>8가지 수집가 유형</h2>
-<p>테스트는 같은 상황에서 무엇을 먼저 보는지를 묻습니다. 정답은 없고, 점수가 가장 높은 유형이 결과로 나옵니다. 유형이 하나로 딱 떨어지지 않으면 두 번째 점수도 함께 참고하세요.</p>
-<h3>성배 수호자 — 단종·한정판을 오래 들고 가는 유형</h3><p>값이 오르는 것보다 다시 안 나온다는 사실에 마음이 움직입니다. 박스와 설명서까지 모아 두고, 팔기보다 들여다보는 데 만족이 큽니다.</p><h3>도파민 가챠 헌터 — 뽑는 순간이 목적인 유형</h3><p>매장 앞에서 한 번 더 돌릴지 고민하는 시간이 가장 즐겁습니다. 올클보다 오늘 뭐가 나올까가 목적이라 중복 처리도 빠릅니다.</p><h3>0.1초 최저가 스나이퍼 — 총액 비교가 습관인 유형</h3><p>상품가 1위보다 배송비 포함 총액 1위를 먼저 봅니다. 3,000원 차이를 찾아내는 데서 쾌감을 얻고 쿠폰 조건도 메모합니다.</p><h3>올드 브릭 고고학자 — 복원 과정이 재미인 유형</h3><p>단종 세트를 완성하려 부품표를 그리고 미피 각인을 확대합니다. 완성품보다 벌크 더미에서 부품을 찾는 과정이 즐겁습니다.</p><h3>진열 연출가 — 배치와 조명에 진심인 유형</h3><p>새 물건을 사기 전에 둘 자리를 먼저 정합니다. 조명과 높이, 간격을 계산하고 사진으로 남기는 걸 좋아합니다.</p><h3>원본주의자 — 정품 확인 없이는 못 사는 유형</h3><p>가품·호환품에 민감해 사진을 여러 장 요청합니다. 조금 비싸도 정품을 사고 판매 이력까지 확인합니다.</p><h3>카드 감정사 — 상태와 보관에 민감한 유형</h3><p>카드 상태를 등급처럼 이야기하고 탑로더 두께를 구분합니다. 보관 용품에도 돈을 쓰는 편입니다.</p><h3>조용한 완성형 — 도감을 한 칸씩 채우는 유형</h3><p>한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중합니다.</p>
+<h2>16유형은 이렇게 갈립니다</h2>
+<p>네 가지 축으로 나눕니다. <b>무엇을 모으는지</b>(희귀 G / 시리즈 S), <b>어떻게 사는지</b>(최저가 사냥 H / 즉시 질주 R), <b>무엇으로 판단하는지</b>(정품 검증 P / 감각 F), <b>어떻게 간직하는지</b>(미개봉 보관 K / 진열 공유 D)입니다.</p>
+<p>문항마다 답 하나가 축 점수 1점이 됩니다. 축마다 3문항씩이라 최대 3점, 동점이면 앞 글자(희귀·사냥·검증·보관)가 됩니다. 점수는 결과 카드의 세 지표(최저가 집착도·충동 지름력·희귀템 감별력)로 환산해 보여 줍니다.</p>
+<ul class="typelist"><li><span class="tc">GHPK</span><span class="tb"><b>성배 수호자</b><em>Grail Keeper</em></span><span class="to">단종은 다시 오지 않는다</span></li><li><span class="tc">GHPD</span><span class="tb"><b>아카이브 큐레이터</b><em>Archive Curator</em></span><span class="to">모으고, 벌려 놓고, 기록한다</span></li><li><span class="tc">GHFK</span><span class="tb"><b>숨은 보물 사냥꾼</b><em>Treasure Hunter</em></span><span class="to">남들이 안 보는 자리를 판다</span></li><li><span class="tc">GHFD</span><span class="tb"><b>빈티지 스타일리스트</b><em>Vintage Stylist</em></span><span class="to">분위기가 값이다</span></li><li><span class="tc">GRPK</span><span class="tb"><b>봉인 수집가</b><em>Sealed Collector</em></span><span class="to">실링은 뜯지 않는다</span></li><li><span class="tc">GRPD</span><span class="tb"><b>한정판 쇼맨</b><em>Limited Showman</em></span><span class="to">한정판은 보여 줘야 한다</span></li><li><span class="tc">GRFK</span><span class="tb"><b>감성 소장가</b><em>Mood Keeper</em></span><span class="to">값보다 기분</span></li><li><span class="tc">GRFD</span><span class="tb"><b>디오라마 연출가</b><em>Diorama Director</em></span><span class="to">배치가 완성이다</span></li><li><span class="tc">SHPK</span><span class="tb"><b>도감 완성자</b><em>Codex Completer</em></span><span class="to">빈칸이 있으면 못 견딘다</span></li><li><span class="tc">SHPD</span><span class="tb"><b>도감 큐레이터</b><em>Codex Curator</em></span><span class="to">모은 것을 체계로 만든다</span></li><li><span class="tc">SHFK</span><span class="tb"><b>조용한 완성형</b><em>Quiet Completer</em></span><span class="to">말없이 한 세트를 끝낸다</span></li><li><span class="tc">SHFD</span><span class="tb"><b>컬렉션 디자이너</b><em>Collection Designer</em></span><span class="to">한 세트를 한 장면으로</span></li><li><span class="tc">SRPK</span><span class="tb"><b>정품 올콜렉터</b><em>Authentic All-Collector</em></span><span class="to">정품으로만 채운다</span></li><li><span class="tc">SRPD</span><span class="tb"><b>시리즈 아카이비스트</b><em>Series Archivist</em></span><span class="to">다 모으고, 순서대로 남긴다</span></li><li><span class="tc">SRFK</span><span class="tb"><b>도파민 가챠 헌터</b><em>Dopamine Gacha Hunter</em></span><span class="to">뽑는 순간이 목적이다</span></li><li><span class="tc">SRFD</span><span class="tb"><b>오픈런 축제가</b><em>Open-Run Festival</em></span><span class="to">줄 서는 아침이 제일 신난다</span></li></ul>
 <h2>이 테스트는 어떻게 쓰나요</h2>
-<p>결과 카드는 1080×1080 PNG로 저장해 스토리에 올릴 수 있습니다. 유형별로 키덜트드롭의 검색어와 성지 코스가 연결돼 있어, 결과를 본 뒤 바로 매장 동선을 짜거나 가격을 비교할 수 있습니다.</p>
+<p>결과 카드는 화면에 보이는 그대로 1080×1350 PNG로 저장됩니다. 유형마다 착한 궁합과 상극 유형을 표시하고, 아래 링크로 레이더·성지 코스·키덜트존에 바로 넘어갈 수 있습니다.</p>
 <p>응답은 브라우저 밖으로 나가지 않습니다. 서버에 저장하지 않으니 다시 하면 처음부터 시작합니다.</p>
-<div class="linkrow"><a href="/tools/route-builder/">성지 코스 빌더</a><a href="/guide/gacha-kuji-odds/">가챠·쿠지 계산</a><a href="/tools/fake-check/">가품 감별기</a><a href="/used/">중고 시세</a></div>
+<div class="linkrow"><a href="/tools/route-builder/">성지 코스 빌더</a><a href="/tools/calc/?tab=gacha">가챠·쿠지 계산</a><a href="/tools/fake-check/">가품 감별기</a><a href="/used/">중고 시세</a></div>
 </div>
 
 <div class="foot">
 <h4>실전 가이드</h4>
-<div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
+<div class="links"><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>
@@ -506,150 +564,271 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <script>
 (function () {
   "use strict";
-  var T = {
-    grail: { n: "성배 수호자", e: "The Grail Keeper", s: "단종·한정판을 오래 들고 가는 사람",
-      d: "값이 오르는 것보다 '이건 다시 안 나온다'는 사실에 마음이 움직입니다. 박스와 설명서까지 모아 두고, 팔 때보다 들여다볼 때 만족이 큽니다.",
-      tags: ["단종", "미개봉", "장기보관"], q: "단종 레고", go: "/used/lego-10316/" },
-    gacha: { n: "도파민 가챠 헌터", e: "Dopamine Gacha Hunter", s: "1회 500원에 심장이 뛰는 사람",
-      d: "매장 앞에서 한 번 더 돌릴지 고민하는 시간이 가장 즐겁습니다. 올클보다 '오늘 뭐가 나올까'가 목적이라, 뽑은 뒤 중복 처리도 빠릅니다.",
-      tags: ["가챠", "쿠지", "중복교환"], q: "가챠", go: "/theme/kuji/" },
-    sniper: { n: "0.1초 최저가 스나이퍼", e: "Price Sniper", s: "배송비까지 계산해야 직성이 풀리는 사람",
-      d: "상품가 1위보다 총액 1위를 먼저 봅니다. 3,000원 차이를 찾아내는 데서 쾌감을 얻고, 쿠폰 조건도 메모해 둡니다.",
-      tags: ["배송비", "총액비교", "쿠폰"], q: "레고", go: "/guide/shipping-total-price/" },
-    brick: { n: "올드 브릭 고고학자", e: "Old Brick Archaeologist", s: "벌크 더미에서 부품을 찾는 사람",
-      d: "단종 세트를 완성하기 위해 부품표를 그리고, 미피 각인을 확대해 봅니다. 완성품보다 복원 과정이 재미입니다.",
-      tags: ["벌크", "복원", "각인확인"], q: "레고 벌크", go: "/guide/lego-old-brick-check/" },
-    diorama: { n: "진열 연출가", e: "Display Director", s: "사는 것보다 배치가 중요한 사람",
-      d: "조명과 높이, 간격까지 계산합니다. 새 물건을 사기 전에 둘 자리를 먼저 정하고, 사진으로 남기는 걸 좋아합니다.",
-      tags: ["진열", "조명", "디오라마"], q: "디오라마", go: "/zone/" },
-    purist: { n: "원본주의자", e: "Authenticity Purist", s: "정품 각인을 확인하지 않으면 못 사는 사람",
-      d: "가품·호환품에 민감해 사진을 여러 장 요청합니다. 조금 비싸도 정품을 사고, 판매 이력까지 확인합니다.",
-      tags: ["정품", "감별", "각인"], q: "정품", go: "/tools/fake-check/" },
-    cardist: { n: "카드 감정사", e: "Card Curator", s: "슬리브 각도까지 신경 쓰는 사람",
-      d: "카드 상태를 등급처럼 이야기하고, 탑로더 두께를 구분합니다. 보관 용품에도 돈을 쓰는 편입니다.",
-      tags: ["카드", "슬리브", "보관"], q: "포켓몬 카드", go: "/guide/card-sleeve-toploader/" },
-    complete: { n: "조용한 완성형", e: "Quiet Completer", s: "도감을 한 칸씩 채우는 사람",
-      d: "한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중하고, 목록을 정리해 두는 걸 좋아합니다.",
-      tags: ["도감", "시리즈", "완성"], q: "피규어", go: "/zone/" }
-  };
-  var Q = [
-    ["새 물건을 살 때 가장 먼저 보는 건?", [["가격과 배송비 총액", "sniper"], ["정품인지, 각인이 있는지", "purist"], ["다시 안 나오는 물건인지", "grail"], ["지금 뽑기로 나오는지", "gacha"]]],
-    ["주말에 시간이 비면?", [["매장 3~4곳을 돌며 구경", "gacha"], ["집에서 진열장 정리", "diorama"], ["중고 매물 검색", "grail"], ["도감 빈칸 채우기", "complete"]]],
-    ["물건을 살 때 가장 아까운 지출은?", [["배송비", "sniper"], ["호환품에 쓴 돈", "purist"], ["안 쓰는 슬리브·케이스", "cardist"], ["중복으로 뽑은 가챠", "gacha"]]],
-    ["친구가 내 컬렉션을 보면?", [["'이거 단종 아니야?'라고 묻는다", "grail"], ["'이거 진짜야?'라고 묻는다", "purist"], ["'몇 개나 있어?'라고 묻는다", "complete"], ["'이거 어디서 뽑았어?'라고 묻는다", "gacha"]]],
-    ["사고 나서 가장 먼저 하는 일은?", [["박스와 설명서 정리", "grail"], ["슬리브 씌우고 탑로더에 넣기", "cardist"], ["어디에 둘지 배치 그리기", "diorama"], ["가격이 올랐는지 검색", "sniper"]]],
-    ["가장 참기 힘든 순간은?", [["최저가가 3,000원 내려갔을 때", "sniper"], ["가챠 신작이 나왔을 때", "gacha"], ["미피 하나가 빠진 세트를 봤을 때", "brick"], ["시리즈 마지막 한 종이 품절일 때", "complete"]]],
-    ["중고로 팔게 된다면?", [["미개봉은 아깝다, 계속 보관", "grail"], ["상태 등급부터 정리한다", "cardist"], ["시세 중앙값부터 확인한다", "sniper"], ["팔고 다른 칸을 채운다", "complete"]]],
-    ["내 물건을 한 단어로 표현하면?", [["복원", "brick"], ["연출", "diorama"], ["완성", "complete"], ["정품", "purist"]]]
-  ];
+
+  var T = {"GHPK":{"n":"성배 수호자","e":"Grail Keeper","o":"단종은 다시 오지 않는다","d":"값이 오르는 것보다 ‘다시 안 나온다’는 사실에 마음이 움직입니다. 최저가를 오래 지켜보다가, 결국 미개봉으로 남겨 둡니다.","st":[92,38,88],"best":"GHPD","worst":"SRFD","c1":"#0E1B33","c2":"#263D63","ac":"#E7B65A","sy":"grail"},"GHPD":{"n":"아카이브 큐레이터","e":"Archive Curator","o":"모으고, 벌려 놓고, 기록한다","d":"희귀한 것을 싸게 사서 제자리에 두는 데 만족이 큽니다. 박스와 설명서까지 함께 진열하는 몇 안 되는 유형입니다.","st":[88,40,90],"best":"GHPK","worst":"SRFK","c1":"#15171E","c2":"#2C323E","ac":"#D8B463","sy":"archive"},"GHFK":{"n":"숨은 보물 사냥꾼","e":"Treasure Hunter","o":"남들이 안 보는 자리를 판다","d":"각인은 잘 안 보지만, 어디에 뭐가 있는지는 압니다. 벌크 더미와 오래된 매물 글에서 값을 찾아냅니다.","st":[90,52,58],"best":"GHRD","worst":"SHPK","c1":"#152A22","c2":"#2E4B3D","ac":"#8FD6A9","sy":"compass"},"GHFD":{"n":"빈티지 스타일리스트","e":"Vintage Stylist","o":"분위기가 값이다","d":"세트 구성보다 화면에 놓였을 때의 느낌을 먼저 봅니다. 오래된 프린트와 색 바램도 취향으로 받아들입니다.","st":[84,60,62],"best":"GHRK","worst":"SHPK","c1":"#2A1E2E","c2":"#4A3050","ac":"#D6A6E0","sy":"record"},"GRPK":{"n":"봉인 수집가","e":"Sealed Collector","o":"실링은 뜯지 않는다","d":"상태 확인에 엄격하고, 사면 그대로 봉인해 둡니다. 몇 년 뒤에도 개봉하지 않는 것이 이 유형의 자랑입니다.","st":[48,86,92],"best":"GRPD","worst":"SHFD","c1":"#111424","c2":"#26204A","ac":"#9AA8FF","sy":"seal"},"GRPD":{"n":"한정판 쇼맨","e":"Limited Showman","o":"한정판은 보여 줘야 한다","d":"공개런에 나가서 사고, 오자마자 조명 아래 세웁니다. 구매도 진열도 남들보다 빠릅니다.","st":[44,90,88],"best":"GRPK","worst":"SHFK","c1":"#2A1030","c2":"#5A2050","ac":"#FF9BD2","sy":"spotlight"},"GRFK":{"n":"감성 소장가","e":"Mood Keeper","o":"값보다 기분","d":"비싸게 사도 좋고, 싸게 사도 좋습니다. 기준은 그날의 마음이고, 산 물건은 조용히 오래 곁에 둡니다.","st":[52,84,55],"best":"GRFD","worst":"SHPK","c1":"#1E1B16","c2":"#3A3226","ac":"#E4C07A","sy":"heart"},"GRFD":{"n":"디오라마 연출가","e":"Diorama Director","o":"배치가 완성이다","d":"물건 하나보다 장면을 삽니다. 새로 들인 피규어 때문에 장식장 전체를 다시 짜는 일이 잦습니다.","st":[46,88,60],"best":"GRFK","worst":"SHPK","c1":"#101E2A","c2":"#1F4257","ac":"#7FD1E0","sy":"frame"},"SHPK":{"n":"도감 완성자","e":"Codex Completer","o":"빈칸이 있으면 못 견딘다","d":"한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중하고, 목록을 정리해 둡니다.","st":[94,42,78],"best":"SHPD","worst":"GRFD","c1":"#122A2A","c2":"#1E4A47","ac":"#6FE0C8","sy":"grid"},"SHPD":{"n":"도감 큐레이터","e":"Codex Curator","o":"모은 것을 체계로 만든다","d":"시리즈를 순서대로 채우고, 도감과 시세를 함께 관리합니다. 컬렉션이 곧 데이터베이스입니다.","st":[90,46,82],"best":"SHPK","worst":"GRFK","c1":"#1A2233","c2":"#2E3F5C","ac":"#A9C4FF","sy":"gridstar"},"SHFK":{"n":"조용한 완성형","e":"Quiet Completer","o":"말없이 한 세트를 끝낸다","d":"자랑하지 않지만 어느새 전권이 모여 있습니다. 상태만 좋으면 가격은 크게 따지지 않습니다.","st":[92,50,52],"best":"SHFD","worst":"GRPD","c1":"#1C1C22","c2":"#33333D","ac":"#C9CDD6","sy":"target"},"SHFD":{"n":"컬렉션 디자이너","e":"Collection Designer","o":"한 세트를 한 장면으로","d":"시리즈를 다 모은 다음, 그 시리즈로 공간을 꾸밉니다. 사진으로 남겨 두는 것도 이 유형의 일부입니다.","st":[86,56,56],"best":"SHFK","worst":"GRPK","c1":"#231A2E","c2":"#3E2C55","ac":"#C0A2FF","sy":"venn"},"SRPK":{"n":"정품 올콜렉터","e":"Authentic All-Collector","o":"정품으로만 채운다","d":"빠르게 사 모으되, 정품 각인과 행택은 반드시 확인합니다. 호환품이 섞이는 걸 가장 싫어합니다.","st":[50,82,86],"best":"SRPD","worst":"GHFD","c1":"#221018","c2":"#4A1D2C","ac":"#FF8FA3","sy":"shield"},"SRPD":{"n":"시리즈 아카이비스트","e":"Series Archivist","o":"다 모으고, 순서대로 남긴다","d":"세트를 통째로 사서 연도별로 정리합니다. 팔 때도 구성과 이력을 함께 넘깁니다.","st":[46,86,84],"best":"SRPK","worst":"GHFK","c1":"#2A1408","c2":"#55280F","ac":"#FFB27A","sy":"layers"},"SRFK":{"n":"도파민 가챠 헌터","e":"Dopamine Gacha Hunter","o":"뽑는 순간이 목적이다","d":"올클보다 오늘 뭐가 나올지가 궁금합니다. 중복은 금방 정리하고, 다음 신작을 기다립니다.","st":[54,96,48],"best":"SRFD","worst":"GHPK","c1":"#171A2E","c2":"#2C2F66","ac":"#7C8CFF","sy":"capsule"},"SRFD":{"n":"오픈런 축제가","e":"Open-Run Festival","o":"줄 서는 아침이 제일 신난다","d":"발매일 아침 매장 앞이 가장 즐겁습니다. 사고 나면 바로 사진을 올리고, 다음 행사를 찾습니다.","st":[48,98,52],"best":"SRFK","worst":"GHPK","c1":"#241026","c2":"#4B1B4E","ac":"#FF7AC8","sy":"confetti"}};
+  var Q = [["새 세트가 나왔을 때 가장 먼저 보는 건?",[["단종·한정 표기","G"],["시리즈 몇 번째인지","S"],["리셀 프리미엄이 붙을지","G"],["도감 빈칸이 채워지는지","S"]]],["3년 뒤 장식장에 남아 있으면 하는 건?",[["지금은 아무도 안 찾는 단종 세트","G"],["그 시리즈 전권","S"],["한정 수량 각인이 들어간 것","G"],["빠짐없이 모은 한 세트","S"]]],["중고 목록에서 눈이 먼저 가는 말은?",[["단종·절판","G"],["전권·일괄","S"],["초판·한정판","G"],["구성 완비","S"]]],["한정판 공지가 뜨자마자 드는 생각은?",[["최저가 몇 군데를 비교한다","H"],["일단 예약부터 누른다","R"],["쿠폰·카드 할인을 계산한다","H"],["오픈런 동선을 짠다","R"]]],["마음에 드는 물건을 발견했을 때 평소 행동은?",[["며칠 묵혀 가격을 지켜본다","H"],["없어질 것 같으면 바로 산다","R"],["장바구니에 넣고 세일을 기다린다","H"],["매장에 있으면 그날 간다","R"]]],["지난 1년, 가장 자주 한 행동은?",[["최저가 알림을 걸어 둔다","H"],["오픈런·현장 대기를 한다","R"],["중고 매물을 검색한다","H"],["신작 공지를 확인한다","R"]]],["사진만 있는 중고 매물, 어디서 판단이 갈리나?",[["각인·행택 사진이 없으면 사지 않는다","P"],["사진과 설명이 믿음직하면 산다","F"],["판매 이력과 후기를 먼저 본다","P"],["직접 볼 수 있으면 산다","F"]]],["친구가 “이거 진짜야?”라고 물으면?",[["각인을 확대해서 보여 준다","P"],["그냥 믿으라고 한다","F"],["구매처 영수증을 꺼낸다","P"],["촉이 그렇다고 말한다","F"]]],["싸게 나온 매물에서 가장 먼저 확인하는 건?",[["정품 표시(홀로그램·로고)","P"],["전체 실루엣과 색","F"],["제조사·유통 각인","P"],["찍힌 사진의 질감","F"]]],["물건이 도착하면 가장 먼저 하는 일은?",[["박스째 보관 자리로 옮긴다","K"],["장식장에서 위치를 잡는다","D"],["실링과 비닐 상태를 확인한다","K"],["조명 켜고 사진부터 찍는다","D"]]],["장식장은 어떤 편인가?",[["박스와 설명서까지 정리해 둔다","K"],["계절마다 배치를 바꾼다","D"],["직사광선과 습도부터 막는다","K"],["손님에게 먼저 보여 준다","D"]]],["SNS에 컬렉션을 올리는 편인가?",[["올리지 않는다. 혼자 본다","K"],["새로 들이면 올린다","D"],["팔 때만 사진을 찍는다","K"],["배치가 바뀔 때마다 올린다","D"]]]];
+  var AXES = [["G","S"],["H","R"],["P","F"],["K","D"]];
+
   var ans = new Array(Q.length).fill(null);
   var cur = 0;
   var box = document.getElementById("dnaBox");
+  var cv = document.getElementById("dnaCard");
+  var lastType = null;
+
   function render() {
     var q = Q[cur];
-    var pct = Math.round((cur) / Q.length * 100);
-    document.getElementById("dnaBar").style.width = pct + "%";
+    document.getElementById("dnaBar").style.width = Math.round(cur / Q.length * 100) + "%";
     document.getElementById("dnaStep").textContent = (cur + 1) + " / " + Q.length;
     var opts = q[1].map(function (o, i) {
-      return '<button type="button" class="opt" data-i="' + i + '">' + o[0] + "</button>";
+      return '<button type="button" class="opt" data-i="' + i + '"><span>' + o[0] + '</span></button>';
     }).join("");
-    box.innerHTML = '<div class="q">' + q[0] + '</div><div class="opts">' + opts + '</div>';
+    box.innerHTML = '<div class="q">' + q[0] + '</div><div class="opts">' + opts + '</div>'
+      + (cur > 0 ? '<button type="button" class="dnaback" id="dnaBack">이전 질문</button>' : "");
     box.querySelectorAll(".opt").forEach(function (b) {
       b.addEventListener("click", function () {
         ans[cur] = q[1][+b.getAttribute("data-i")][1];
         if (cur < Q.length - 1) { cur++; render(); } else { result(); }
       });
     });
+    var back = document.getElementById("dnaBack");
+    if (back) back.addEventListener("click", function () { if (cur > 0) { cur--; render(); } });
   }
+
+  function score() {
+    var sc = {};
+    ["G","S","H","R","P","F","K","D"].forEach(function (k) { sc[k] = 0; });
+    ans.forEach(function (k) { if (k) sc[k] += 1; });
+    return AXES.map(function (p) { return sc[p[0]] >= sc[p[1]] ? p[0] : p[1]; }).join("");
+  }
+
   function result() {
-    var score = {};
-    Object.keys(T).forEach(function (k) { score[k] = 0; });
-    ans.forEach(function (k) { if (k) score[k] += 1; });
-    var best = Object.keys(score).sort(function (a, b) { return score[b] - score[a]; })[0];
-    var t = T[best];
+    var code = score();
+    var t = T[code];
+    lastType = { code: code, t: t };
     document.getElementById("dnaBar").style.width = "100%";
     document.getElementById("dnaStep").textContent = "결과";
-    box.innerHTML = '<div class="dnares"><div class="dnatag">나의 덕질 유형</div>'
-      + '<div class="dnaname">' + t.n + "</div>"
-      + '<div class="dnaen">' + t.e + "</div>"
-      + '<p class="dnad">' + t.d + "</p>"
-      + '<div class="seg" style="justify-content:center">' + t.tags.map(function (x) { return '<span class="chip">#' + x + "</span>"; }).join("") + "</div>"
-      + '<div class="dnaacts"><button type="button" id="dnaSave">결과 카드 저장</button>'
-      + '<button type="button" id="dnaCopy">공유 문구 복사</button>'
-      + '<a href="' + t.go + '">' + t.q + " 보기</a>"
-      + '<a href="/tools/route-builder/?theme=' + (best === "gacha" ? "gacha" : best === "cardist" ? "card" : best === "sniper" ? "all" : "figure") + '&time=t2">성지 코스 짜기</a></div>'
-      + '<button type="button" class="retry" id="dnaAgain">다시 하기</button></div>';
-    window.__dna = t;
-    document.getElementById("dnaAgain").addEventListener("click", function () { ans = new Array(Q.length).fill(null); cur = 0; render(); });
-    document.getElementById("dnaCopy").addEventListener("click", function () {
-      var txt = "나의 덕질 DNA는 [" + t.n + "] — " + t.s + " 키덜트드롭에서 8문항으로 확인해 봤다.";
-      if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function () { toast("공유 문구를 복사했습니다."); }, function () { toast(txt); }); }
-      else { toast(txt); }
-    });
-    document.getElementById("dnaSave").addEventListener("click", function () { saveCard(t); });
-    drawCard(t);
+    var tags = code.split("");
+    box.innerHTML =
+      '<div class="dnares">'
+      + '<div class="dnacode">' + code + '</div>'
+      + '<div class="dnaname">' + t.n + '</div>'
+      + '<div class="dnaen">' + t.e + '</div>'
+      + '<p class="dnaone">' + t.o + '</p>'
+      + '<p class="dnad">' + t.d + '</p>'
+      + '<div class="dnapair">'
+      +   '<div><span>찰떡 유형</span><b>' + T[t.best].n + '</b></div>'
+      +   '<div><span>상극 유형</span><b>' + T[t.worst].n + '</b></div>'
+      + '</div>'
+      + '</div>';
+    document.getElementById("dnaCardWrap").hidden = false;
+    document.getElementById("dnaAfter").hidden = false;
+    drawCard(code, t);
   }
-  function toast(msg) {
-    var el = document.getElementById("dnaToast");
-    el.textContent = msg; el.classList.add("show");
-    setTimeout(function () { el.classList.remove("show"); }, 1800);
+
+  function rr(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
   }
-  var cardCanvas = document.createElement("canvas");
-  function wrapText(ctx, text, x, y, maxW, lh) {
+
+  function wrapText(c, text, x, y, maxW, lh) {
     var line = "", lines = [];
     for (var i = 0; i < text.length; i++) {
       var test = line + text[i];
-      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = text[i]; }
+      if (c.measureText(test).width > maxW && line) { lines.push(line); line = text[i]; }
       else line = test;
     }
     lines.push(line);
-    lines.forEach(function (l, i) { ctx.fillText(l, x, y + i * lh); });
-    return y + lines.length * lh;
+    lines.forEach(function (l, i) { c.fillText(l, x, y + i * lh); });
+    return y + (lines.length - 1) * lh;
   }
-  function drawCard(t) {
-    var S = 1080;
-    cardCanvas.width = S; cardCanvas.height = S;
-    var c = cardCanvas.getContext("2d");
-    c.fillStyle = "#ffffff"; c.fillRect(0, 0, S, S);
-    c.fillStyle = "#f5f6f8"; c.fillRect(0, 0, S, S * 0.62);
-    c.fillStyle = "#111111";
-    c.font = "900 54px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("KIDULT DROP.", 80, 120);
-    c.fillStyle = "#64707d"; c.font = "700 30px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("덕질 DNA 테스트", 80, 172);
-    c.fillStyle = "#f04452"; c.font = "800 26px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("MY COLLECTOR TYPE", 80, 300);
-    c.fillStyle = "#111111"; c.font = "900 76px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText(t.n, 80, 396);
-    c.fillStyle = "#3f4a57"; c.font = "700 30px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText(t.s, 80, 450);
-    c.fillStyle = "#3f4a57"; c.font = "500 30px 'Pretendard Variable', Pretendard, sans-serif";
-    wrapText(c, t.d, 80, 560, 920, 44);
-    c.fillStyle = "#111111"; c.font = "800 28px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("#" + t.tags.join("  #"), 80, 800);
-    c.fillStyle = "#64707d"; c.font = "600 26px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("kidultdrop.com/tools/dna-test/", 80, 980);
-    document.getElementById("dnaPreview").innerHTML = "";
-    var img = document.createElement("img");
-    img.src = cardCanvas.toDataURL("image/png");
-    img.alt = "덕질 DNA 결과 카드";
-    img.className = "dnaprev";
-    document.getElementById("dnaPreview").appendChild(img);
+
+  function symbol(c, cx, cy, S, key) {
+    c.save();
+    c.translate(cx - S / 2, cy - S / 2);
+    c.scale(S / 100, S / 100);
+    c.lineWidth = 6;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.beginPath();
+    if (key === "grail") {
+      c.moveTo(26, 30); c.lineTo(74, 30); c.lineTo(64, 58); c.lineTo(36, 58); c.closePath();
+      c.moveTo(50, 58); c.lineTo(50, 74); c.moveTo(33, 80); c.lineTo(67, 80);
+    } else if (key === "archive") {
+      c.moveTo(24, 32); c.lineTo(76, 32); c.moveTo(24, 50); c.lineTo(76, 50); c.moveTo(24, 68); c.lineTo(76, 68);
+    } else if (key === "compass") {
+      c.arc(50, 50, 26, 0, Math.PI * 2);
+      c.moveTo(50, 34); c.lineTo(59, 50); c.lineTo(50, 66); c.lineTo(41, 50); c.closePath();
+    } else if (key === "record") {
+      c.arc(50, 50, 26, 0, Math.PI * 2); c.moveTo(56, 44); c.arc(50, 50, 8, Math.PI * 1.75, Math.PI * 0.25);
+    } else if (key === "seal") {
+      c.moveTo(30, 48); c.lineTo(30, 78); c.lineTo(70, 78); c.lineTo(70, 48);
+      c.moveTo(37, 48); c.lineTo(37, 37); c.arc(50, 37, 13, Math.PI, 0); c.lineTo(63, 48);
+    } else if (key === "spotlight") {
+      c.moveTo(50, 24); c.lineTo(26, 76); c.lineTo(74, 76); c.closePath();
+      c.moveTo(40, 66); c.lineTo(60, 66);
+    } else if (key === "heart") {
+      c.moveTo(50, 76); c.bezierCurveTo(26, 60, 24, 44, 34, 36); c.bezierCurveTo(42, 30, 50, 38, 50, 44);
+      c.bezierCurveTo(50, 38, 58, 30, 66, 36); c.bezierCurveTo(76, 44, 74, 60, 50, 76);
+    } else if (key === "frame") {
+      c.rect(24, 28, 52, 44); c.moveTo(24, 58); c.lineTo(40, 46); c.lineTo(52, 58); c.lineTo(62, 50); c.lineTo(76, 60);
+    } else if (key === "grid") {
+      c.rect(26, 26, 20, 20); c.rect(54, 26, 20, 20); c.rect(26, 54, 20, 20); c.rect(54, 54, 20, 20);
+    } else if (key === "gridstar") {
+      c.rect(24, 24, 18, 18); c.rect(24, 58, 18, 18); c.rect(58, 24, 18, 18);
+      c.moveTo(67, 52); c.lineTo(67, 80); c.moveTo(53, 66); c.lineTo(81, 66);
+    } else if (key === "target") {
+      c.arc(50, 50, 26, 0, Math.PI * 2); c.moveTo(60, 50); c.arc(50, 50, 10, 0, Math.PI * 2);
+    } else if (key === "venn") {
+      c.moveTo(62, 50); c.arc(38, 50, 20, 0, Math.PI * 2); c.moveTo(62, 50); c.arc(62, 50, 20, 0, Math.PI * 2);
+    } else if (key === "shield") {
+      c.moveTo(50, 24); c.lineTo(74, 33); c.lineTo(74, 50); c.quadraticCurveTo(74, 68, 50, 78);
+      c.quadraticCurveTo(26, 68, 26, 50); c.lineTo(26, 33); c.closePath();
+      c.moveTo(41, 51); c.lineTo(48, 58); c.lineTo(60, 43);
+    } else if (key === "layers") {
+      c.moveTo(50, 26); c.lineTo(74, 40); c.lineTo(50, 54); c.lineTo(26, 40); c.closePath();
+      c.moveTo(30, 52); c.lineTo(50, 64); c.lineTo(70, 52);
+      c.moveTo(30, 64); c.lineTo(50, 76); c.lineTo(70, 64);
+    } else if (key === "capsule") {
+      c.arc(50, 50, 26, 0, Math.PI * 2); c.moveTo(24, 50); c.lineTo(76, 50);
+      c.moveTo(50, 40); c.arc(50, 40, 9, 0, Math.PI * 2);
+    } else if (key === "confetti") {
+      c.moveTo(50, 20); c.lineTo(50, 34); c.moveTo(50, 66); c.lineTo(50, 80);
+      c.moveTo(20, 50); c.lineTo(34, 50); c.moveTo(66, 50); c.lineTo(80, 50);
+      c.moveTo(29, 29); c.lineTo(38, 38); c.moveTo(62, 62); c.lineTo(71, 71);
+      c.moveTo(71, 29); c.lineTo(62, 38); c.moveTo(38, 62); c.lineTo(29, 71);
+    }
+    c.stroke();
+    c.restore();
   }
-  function saveCard(t) {
-    drawCard(t);
-    var a = document.createElement("a");
-    a.download = "덕질DNA-" + t.n + ".png";
-    a.href = cardCanvas.toDataURL("image/png");
-    document.body.appendChild(a); a.click(); a.remove();
-    toast("결과 카드를 저장했습니다. 스토리에 올려 보세요.");
-  }
-  render();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      if (!document.getElementById("dnaBox").children.length) render();
+
+  function drawCard(code, t) {
+    var W = 1080, H = 1350;
+    cv.width = W; cv.height = H;
+    var c = cv.getContext("2d");
+    var g = c.createLinearGradient(0, 0, W * 0.4, H);
+    g.addColorStop(0, t.c1); g.addColorStop(1, t.c2);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // 상단 광원
+    var rg = c.createRadialGradient(W * 0.82, -H * 0.05, 40, W * 0.82, -H * 0.05, H * 0.55);
+    rg.addColorStop(0, t.ac + "55"); rg.addColorStop(1, t.ac + "00");
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+
+    var F = "'Pretendard Variable', Pretendard, -apple-system, sans-serif";
+    // 브랜드
+    c.fillStyle = "#FFFFFF";
+    c.font = "900 40px " + F;
+    c.fillText("KIDULT DROP", 80, 108);
+    c.fillStyle = t.ac;
+    c.fillRect(80 + c.measureText("KIDULT DROP").width + 6, 84, 12, 12);
+    c.fillStyle = "rgba(255,255,255,.62)";
+    c.font = "700 26px " + F;
+    c.fillText("덕질 DNA", 80, 152);
+
+    // 심볼 배지
+    c.save();
+    rr(c, 80, 208, 168, 168, 48);
+    c.fillStyle = "rgba(255,255,255,.08)"; c.fill();
+    c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = 2; c.stroke();
+    c.restore();
+    c.strokeStyle = t.ac;
+    symbol(c, 164, 292, 124, t.sy);
+
+    // 코드 · 이름
+    c.fillStyle = t.ac;
+    c.font = "800 26px " + F;
+    c.fillText(code.split("").join("  "), 80, 456);
+    c.fillStyle = "#FFFFFF";
+    c.font = "900 92px " + F;
+    c.fillText(t.n, 80, 560);
+    c.fillStyle = "rgba(255,255,255,.72)";
+    c.font = "700 32px " + F;
+    c.fillText(t.e, 80, 610);
+
+    // 한 줄 요약
+    c.fillStyle = "#FFFFFF";
+    c.font = "800 38px " + F;
+    c.fillText("“" + t.o + "”", 80, 686);
+
+    // 스탯 3줄
+    var stats = [["최저가 집착도", t.st[0]], ["충동 지름력", t.st[1]], ["희귀템 감별력", t.st[2]]];
+    var sy0 = 768;
+    stats.forEach(function (s, i) {
+      var y = sy0 + i * 104;
+      c.fillStyle = "rgba(255,255,255,.78)";
+      c.font = "700 26px " + F;
+      c.fillText(s[0], 80, y);
+      c.fillStyle = "#FFFFFF";
+      c.font = "800 26px " + F;
+      var pv = s[1] + "%";
+      c.fillText(pv, W - 80 - c.measureText(pv).width, y);
+      rr(c, 80, y + 16, W - 160, 12, 6);
+      c.fillStyle = "rgba(255,255,255,.16)"; c.fill();
+      rr(c, 80, y + 16, Math.max(12, (W - 160) * s[1] / 100), 12, 6);
+      c.fillStyle = t.ac; c.fill();
     });
+
+    // 찰떡 / 상극
+    c.fillStyle = "rgba(255,255,255,.14)";
+    c.fillRect(80, 1112, W - 160, 1);
+    c.fillStyle = "rgba(255,255,255,.6)";
+    c.font = "700 24px " + F;
+    c.fillText("찰떡 유형", 80, 1166);
+    c.fillText("상극 유형", 560, 1166);
+    c.fillStyle = "#FFFFFF";
+    c.font = "800 32px " + F;
+    c.fillText(T[t.best].n + "  " + t.best, 80, 1214);
+    c.fillText(T[t.worst].n + "  " + t.worst, 560, 1214);
+
+    // 푸터
+    c.fillStyle = "rgba(255,255,255,.5)";
+    c.font = "600 24px " + F;
+    c.fillText("kidultdrop.com/tools/dna-test/", 80, 1290);
   }
+
+  function saveCard() {
+    if (!lastType) return;
+    drawCard(lastType.code, lastType.t);
+    var a = document.createElement("a");
+    a.download = "덕질DNA-" + lastType.code + "-" + lastType.t.n + ".png";
+    a.href = cv.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("결과 카드를 저장했습니다. 스토리에 올리면 됩니다.");
+  }
+
+  function copyText() {
+    if (!lastType) return;
+    var t = lastType.t;
+    var txt = "덕질 DNA 테스트 — " + t.n + " (" + lastType.code + ")\n" + t.o
+      + "\n최저가 집착 " + t.st[0] + "% · 지름 충동 " + t.st[1] + "% · 감별력 " + t.st[2] + "%"
+      + "\nkidultdrop.com/tools/dna-test/";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast("공유 문구를 복사했습니다."); }, function () { toast(txt); });
+    } else { toast(txt); }
+  }
+
+  function toast(msg) {
+    var el = document.getElementById("dnaToast");
+    el.textContent = msg; el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 2000);
+  }
+
+  document.getElementById("dnaSave").addEventListener("click", saveCard);
+  document.getElementById("dnaCopy").addEventListener("click", copyText);
+  document.getElementById("dnaAgain").addEventListener("click", function () {
+    ans = new Array(Q.length).fill(null); cur = 0;
+    document.getElementById("dnaCardWrap").hidden = true;
+    document.getElementById("dnaAfter").hidden = true;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  render();
+  function start() { render(); if (document.fonts) document.fonts.ready.then(function () { render(); }); }
+  start();
 })();
 </script>
 </body>

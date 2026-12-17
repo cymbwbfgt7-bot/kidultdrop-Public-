@@ -399,11 +399,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .v-warn{background:var(--amber-soft);color:var(--amber)}
 .v-bad{background:var(--sale-soft);color:var(--sale)}
 .chklist{list-style:none;margin:0;padding:0}
+/* 계산기 3종 탭 (2026-12-17): ?tab=customs|used|gacha 로 바로 열립니다. */
+/* ── 정품 감별기 고도화 (2026-12-17): 항목별 실전 포인트 · 위험 신호 · 사진 요청 복사 ── */
+.fc-hero{display:flex;align-items:center;gap:11px;background:var(--fc-bg,#fff0f2);border-radius:13px;padding:11px 12px;margin:6px 0 0}
+.fc-hero-ico{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--fc-fg,#e0325b);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.fc-hero-t{min-width:0}
+.fc-hero-t b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink)}
+.fc-hero-t em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--fc-fg,#e0325b);opacity:.9}
+.fc-items label{align-items:flex-start}
+.fc-items label span,.fc-risks label span{min-width:0}
+.fc-items label b,.fc-risks label b{display:block;font-weight:700;letter-spacing:-.02em}
+.fc-items label em,.fc-risks label em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;line-height:1.55;letter-spacing:-.01em;color:var(--kd-sub)}
+.fc-risk{margin:14px 0 0;border:1px solid rgba(240,68,82,.18);background:rgba(240,68,82,.045);border-radius:13px;padding:11px 11px 4px}
+.fc-risk-h{font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#c92b38;margin:0 0 8px}
+.fc-risks li{margin:0 0 6px}
+.fc-risks label{background:#fff;border-color:rgba(240,68,82,.22)}
+.fc-risks input{accent-color:#f04452}
+.fc-risks input:checked + span b{color:#c92b38}
+.fc-copy{margin-top:12px}
+.res ul#fcMissing li b{color:var(--kd-red)}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 14px;padding:3px;border-radius:13px;background:var(--kd-tile)}
+.ctab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--kd-sub);font-family:inherit;
+  font-size:12px;font-weight:700;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab.on{background:#fff;color:var(--kd-ink);font-weight:800;box-shadow:0 1px 2px rgba(17,24,39,.08),0 2px 5px rgba(17,24,39,.05)}
+@media(min-width:560px){.ctab{font-size:13px}}
 .chklist li{margin:0 0 6px}
 .chklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);
   border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--kd-mid);cursor:pointer}
 .chklist input{margin:2px 0 0;width:16px;height:16px;accent-color:#111;flex:0 0 auto}
 .chklist input:checked + span{color:var(--kd-ink);font-weight:700}
+/* 미개봉을 고르면 상태 항목은 자동으로 채워지고 수정할 수 없습니다(2026-12-17). */
+.chklist li.dim label{background:var(--kd-tile);border-color:var(--kd-tile);color:var(--kd-sub)}
+.chklist li.dim input{opacity:.55}
+.chklist li.dim input:checked + span{color:var(--kd-sub);font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:11px 13px}
 .rlist .rn{font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
@@ -428,7 +457,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>성지 코스 빌더</span></div>
 <h1>성지 코스 빌더</h1>
 <p class="lead">지역과 테마, 가용 시간을 고르면 지도에 등록된 매장 좌표로 도보 동선을 만들어 줍니다. 매장 카드에서 상세 페이지와 지도 탭으로 바로 넘어갈 수 있습니다.</p>
-<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/" class="on">성지 코스 빌더</a></div>
+<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/" class="on">성지 코스 빌더</a></div>
 <div class="panel">
 <div class="ph">어디를, 무엇을 보러, 얼마나</div>
 <div class="pd">지역을 고르고 테마와 시간을 정하면 가까운 순서로 코스를 짭니다.</div>
@@ -476,9 +505,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
 <div class="foot">
 <h4>실전 가이드</h4>
-<div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
+<div class="links"><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

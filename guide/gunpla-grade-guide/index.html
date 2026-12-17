@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -382,7 +383,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <p class="lead">처음이면 HG 1/144부터 사세요. 조립 2시간 안쪽, 가격 2만 원 안팎이라 실패해도 부담이 적습니다. RG는 같은 크기에서 디테일이 두 배가 되지만 부품이 잘 부러지고, MG·PG는 크기와 조립 시간이 확 늘어납니다.</p>
 <p>등급은 크기만 다른 게 아니라 부품 수·색분할·내부 프레임이 다릅니다. 같은 건담이라도 HG와 MG는 완성품 인상이 전혀 다릅니다.</p>
 <div class="stats"><div class="s"><div class="k">HG 중고 중앙값</div><div class="v">27,000원</div></div><div class="s"><div class="k">RG</div><div class="v">40,000원</div></div><div class="s"><div class="k">MG</div><div class="v">50,000원</div></div><div class="s"><div class="k">PG</div><div class="v">250,000원</div></div></div>
-<div class="tblwrap"><table class="tbl" style="min-width:620px"><thead><tr><th>등급</th><th>스케일·크기</th><th>부품 수 감각</th><th>조립 시간</th><th>중고 중앙값</th><th>표본</th></tr></thead><tbody><tr><td>HG</td><td>1/144 · 13cm</td><td>100~200개</td><td>1~2시간</td><td class="num">27,000원</td><td>60건</td></tr><tr><td>RG</td><td>1/144 · 13cm</td><td>300~400개</td><td>3~4시간</td><td class="num">40,000원</td><td>60건</td></tr><tr><td>MG</td><td>1/100 · 18cm</td><td>400~600개</td><td>5~8시간</td><td class="num">50,000원</td><td>60건</td></tr><tr><td>PG</td><td>1/60 · 30cm</td><td>700개 이상</td><td>10시간 이상</td><td class="num">250,000원</td><td>60건</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>등급</th><th>스케일·크기</th><th>부품 수 감각</th><th>조립 시간</th><th>중고 중앙값</th><th>표본</th></tr></thead><tbody><tr><td>HG</td><td>1/144 · 13cm</td><td>100~200개</td><td>1~2시간</td><td class="num">27,000원</td><td>60건</td></tr><tr><td>RG</td><td>1/144 · 13cm</td><td>300~400개</td><td>3~4시간</td><td class="num">40,000원</td><td>60건</td></tr><tr><td>MG</td><td>1/100 · 18cm</td><td>400~600개</td><td>5~8시간</td><td class="num">50,000원</td><td>60건</td></tr><tr><td>PG</td><td>1/60 · 30cm</td><td>700개 이상</td><td>10시간 이상</td><td class="num">250,000원</td><td>60건</td></tr></tbody></table></div>
 <p>중고 중앙값은 각 등급 60건씩 모은 값입니다. HG 2만 7천 원, RG 4만 원, MG 5만 원, PG 25만 원으로 등급이 오를수록 뜁니다. 부품 수와 조립 시간은 등급별 통상 범위이고, 키트에 따라 달라집니다. 같은 등급 안에서도 중고가가 지나치게 싸면 조립 완료품이나 파손품일 수 있습니다.</p>
 <h2>HG — 입문은 이 등급으로</h2>
 <p>HG는 색분할이 단순하고 접착제가 필요 없습니다. 최신 HG는 관절 가동 범위가 넓어 서 있는 자세만으로도 충분히 볼 만합니다. 2만 원 안쪽 키트가 많아 두세 개 사서 조립 감각을 익히기 좋습니다.</p>
@@ -408,7 +409,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

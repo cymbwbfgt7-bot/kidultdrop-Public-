@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -381,11 +382,11 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h2>먼저 결론</h2>
 <p class="lead">서울에서 하루에 돌 수 있는 곳은 두 동네까지입니다. 쿠지·가챠는 홍대·연남·합정(94곳), 피규어와 건프라는 용산(34곳)·서초·국전(37곳), 카드는 강남(18곳)이 밀도가 높습니다.</p>
 <p>지도에 등록된 전국 1,030곳 가운데 서울 주요 상권만 세어도 이렇게 차이가 납니다. 같은 값을 쓰더라도 동네를 잘못 고르면 하루에 두세 곳밖에 못 봅니다. 아래 표는 키덜트드롭 지도 데이터로 센 숫자입니다.</p>
-<div class="tblwrap"><table class="tbl" style="min-width:560px"><thead><tr><th>동네</th><th>매장</th><th>강한 카테고리</th><th>한 바퀴</th></tr></thead><tbody><tr><td>홍대·연남·합정</td><td>94곳</td><td>피규어 48 · 쿠지 22 · 가챠 17</td><td>약 4.5km</td></tr><tr><td>용산</td><td>34곳</td><td>피규어 22 · 가챠 7 · 레고 2</td><td>역 주변 도보</td></tr><tr><td>서초·국전</td><td>37곳</td><td>피규어 21 · 가챠 5</td><td>건물 안 이동</td></tr><tr><td>강남·역삼</td><td>18곳</td><td>피규어 8 · 카드 6</td><td>약 4.5km</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>동네</th><th>매장</th><th>강한 카테고리</th><th>한 바퀴</th></tr></thead><tbody><tr><td>홍대·연남·합정</td><td>94곳</td><td>피규어 48 · 쿠지 22 · 가챠 17</td><td>약 4.5km</td></tr><tr><td>용산</td><td>34곳</td><td>피규어 22 · 가챠 7 · 레고 2</td><td>역 주변 도보</td></tr><tr><td>서초·국전</td><td>37곳</td><td>피규어 21 · 가챠 5</td><td>건물 안 이동</td></tr><tr><td>강남·역삼</td><td>18곳</td><td>피규어 8 · 카드 6</td><td>약 4.5km</td></tr></tbody></table></div>
 <h2>홍대·연남·합정 — 쿠지와 가챠가 많은 동네</h2>
 <p>전국에서 이치방쿠지를 파는 매장 70곳 중 22곳이 이 동네에 있습니다. 가챠 매장도 17곳이라, 한 시간 안에 여러 곳을 비교할 수 있는 몇 안 되는 상권입니다.</p>
 <p>지도 좌표로 계산한 도보 순서는 가챠오션 → 쿠지판다 1호점 → 굿즈모먼트 → 건담이 지키는 작업실 → 애니플러스 합정점 → 레인몰이고, 총 4.5km 정도입니다. 걷는 시간만 60~70분이니, 매장마다 15분씩만 봐도 반나절이 됩니다.</p>
-<div class="tblwrap"><table class="tbl" style="min-width:420px"><thead><tr><th>구간</th><th>거리</th></tr></thead><tbody><tr><td>가챠오션 → 쿠지판다 1호점</td><td class="num">0.6km</td></tr><tr><td>쿠지판다 → 굿즈모먼트</td><td class="num">1.2km</td></tr><tr><td>굿즈모먼트 → 건담이 지키는 작업실</td><td class="num">1.4km</td></tr><tr><td>건담이 지키는 작업실 → 애니플러스 합정점</td><td class="num">0.5km</td></tr><tr><td>애니플러스 합정점 → 레인몰</td><td class="num">0.8km</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>구간</th><th>거리</th></tr></thead><tbody><tr><td>가챠오션 → 쿠지판다 1호점</td><td class="num">0.6km</td></tr><tr><td>쿠지판다 → 굿즈모먼트</td><td class="num">1.2km</td></tr><tr><td>굿즈모먼트 → 건담이 지키는 작업실</td><td class="num">1.4km</td></tr><tr><td>건담이 지키는 작업실 → 애니플러스 합정점</td><td class="num">0.5km</td></tr><tr><td>애니플러스 합정점 → 레인몰</td><td class="num">0.8km</td></tr></tbody></table></div>
 <p>가챠오션은 매일 10시부터 자정까지 열어 저녁 일정에도 넣기 좋고, 굿즈모먼트는 월요일이 휴무입니다. 화~목 10시~19시로 닫는 시간이 빨라, 이 집을 넣을 때는 오후 일정을 앞에 두세요.</p>
 <h2>용산·국전 — 피규어와 건프라</h2>
 <p>용산은 피규어 22곳이 몰려 있고, 굿스마일·지브리·팝마트 매장이 역 주변에 모여 있습니다. 국전(서초)은 피규어 21곳이 건물 안에 층별로 들어 있어, 비가 오는 날에도 우산 없이 돌 수 있습니다.</p>
@@ -409,7 +410,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

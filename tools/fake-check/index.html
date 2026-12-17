@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라 | 키덜트드롭</title>
-<meta name="description" content="카테고리별 체크리스트로 정품 신뢰도와 남은 확인 항목을 알려 주는 무료 감별 도구. 품목별 실전 감별 포인트도 함께.">
+<meta name="description" content="품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 주는 무료 감별 도구.">
 <link rel="canonical" href="https://kidultdrop.com/tools/fake-check/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="키덜트드롭">
 <meta property="og:title" content="정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라 | 키덜트드롭">
-<meta property="og:description" content="카테고리별 체크리스트로 정품 신뢰도와 남은 확인 항목을 알려 주는 무료 감별 도구. 품목별 실전 감별 포인트도 함께.">
+<meta property="og:description" content="품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 주는 무료 감별 도구.">
 <meta property="og:url" content="https://kidultdrop.com/tools/fake-check/">
 <meta property="og:image" content="https://kidultdrop.com/img/og-default.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라 | 키덜트드롭">
-<meta name="twitter:description" content="카테고리별 체크리스트로 정품 신뢰도와 남은 확인 항목을 알려 주는 무료 감별 도구. 품목별 실전 감별 포인트도 함께.">
+<meta name="twitter:description" content="품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 주는 무료 감별 도구.">
 <meta name="twitter:image" content="https://kidultdrop.com/img/og-default.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="shortcut icon" href="/favicon.ico?v=20261210-2">
@@ -399,11 +399,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .v-warn{background:var(--amber-soft);color:var(--amber)}
 .v-bad{background:var(--sale-soft);color:var(--sale)}
 .chklist{list-style:none;margin:0;padding:0}
+/* 계산기 3종 탭 (2026-12-17): ?tab=customs|used|gacha 로 바로 열립니다. */
+/* ── 정품 감별기 고도화 (2026-12-17): 항목별 실전 포인트 · 위험 신호 · 사진 요청 복사 ── */
+.fc-hero{display:flex;align-items:center;gap:11px;background:var(--fc-bg,#fff0f2);border-radius:13px;padding:11px 12px;margin:6px 0 0}
+.fc-hero-ico{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--fc-fg,#e0325b);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.fc-hero-t{min-width:0}
+.fc-hero-t b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink)}
+.fc-hero-t em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--fc-fg,#e0325b);opacity:.9}
+.fc-items label{align-items:flex-start}
+.fc-items label span,.fc-risks label span{min-width:0}
+.fc-items label b,.fc-risks label b{display:block;font-weight:700;letter-spacing:-.02em}
+.fc-items label em,.fc-risks label em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;line-height:1.55;letter-spacing:-.01em;color:var(--kd-sub)}
+.fc-risk{margin:14px 0 0;border:1px solid rgba(240,68,82,.18);background:rgba(240,68,82,.045);border-radius:13px;padding:11px 11px 4px}
+.fc-risk-h{font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#c92b38;margin:0 0 8px}
+.fc-risks li{margin:0 0 6px}
+.fc-risks label{background:#fff;border-color:rgba(240,68,82,.22)}
+.fc-risks input{accent-color:#f04452}
+.fc-risks input:checked + span b{color:#c92b38}
+.fc-copy{margin-top:12px}
+.res ul#fcMissing li b{color:var(--kd-red)}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 14px;padding:3px;border-radius:13px;background:var(--kd-tile)}
+.ctab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--kd-sub);font-family:inherit;
+  font-size:12px;font-weight:700;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab.on{background:#fff;color:var(--kd-ink);font-weight:800;box-shadow:0 1px 2px rgba(17,24,39,.08),0 2px 5px rgba(17,24,39,.05)}
+@media(min-width:560px){.ctab{font-size:13px}}
 .chklist li{margin:0 0 6px}
 .chklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);
   border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--kd-mid);cursor:pointer}
 .chklist input{margin:2px 0 0;width:16px;height:16px;accent-color:#111;flex:0 0 auto}
 .chklist input:checked + span{color:var(--kd-ink);font-weight:700}
+/* 미개봉을 고르면 상태 항목은 자동으로 채워지고 수정할 수 없습니다(2026-12-17). */
+.chklist li.dim label{background:var(--kd-tile);border-color:var(--kd-tile);color:var(--kd-sub)}
+.chklist li.dim input{opacity:.55}
+.chklist li.dim input:checked + span{color:var(--kd-sub);font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:11px 13px}
 .rlist .rn{font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
@@ -427,34 +456,43 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>정품 감별기</span></div>
 <h1>정품 vs 가품 감별기</h1>
-<p class="lead">카테고리를 고르고, 사진으로 확인한 항목을 체크하세요. 확인하지 못한 항목과 대처법을 바로 알려 줍니다.</p>
-<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><a href="/tools/fake-check/" class="on">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<p class="lead">품목을 고르고 사진으로 확인한 항목만 체크하세요. 항목마다 어디를 어떻게 봐야 하는지 적어 두었고, 위험 신호가 하나라도 걸리면 거래 보류로 넘깁니다.</p>
+<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/fake-check/" class="on">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <div class="panel">
 <div class="ph">어떤 물건인가요</div>
 <div class="pd">품목을 고르면 확인 항목이 바뀝니다. 항목은 사진으로 판정할 수 있는 것만 넣었습니다.</div>
 <div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-fc="labubu">라부부·팝마트</button><button type="button" data-fc="chiikawa">치이카와</button><button type="button" data-fc="sanrio">산리오</button><button type="button" data-fc="lego">레고 미피</button><button type="button" data-fc="gunpla">건프라</button></div>
-<div class="ph" style="margin-top:4px"><span id="fcName">라부부 · 팝마트</span> 확인 항목 <span id="fcCount" style="color:var(--kd-red)">6</span>가지</div>
-<ul class="chklist" id="fcItems" style="margin-top:10px"></ul>
+<div class="fc-hero" id="fcHero">
+  <span class="fc-hero-ico" id="fcHeroIco"></span>
+  <span class="fc-hero-t"><b id="fcName">라부부 · 팝마트</b><em>정품 확인 <span id="fcCount">6</span>항목 · 사진으로 판정</em></span>
+</div>
+<ul class="chklist fc-items" id="fcItems" style="margin-top:10px"></ul>
+<div class="fc-risk">
+<div class="fc-risk-h">위험 신호 — 하나라도 해당되면 거래를 멈추세요</div>
+<ul class="chklist fc-risks" id="fcRisks"></ul>
+</div>
 <div class="res" id="fcRes">
 <div class="rh"><span class="rt">정품 신뢰도</span><span class="rv" id="fcPct">0%</span></div>
 <div class="verdict v-warn" id="fcVerdict"></div>
 <ul id="fcMissing"></ul>
 <p class="small" id="fcTip"></p>
+<button class="calc-btn fc-copy" id="fcCopy" type="button">판매자에게 보낼 사진 요청 문구 복사</button>
 </div>
+<div class="toast2" id="fcToast"></div>
 </div>
 <div class="art">
 <h2>감별 기준은 이렇게 잡았습니다</h2>
 <p>가품은 대부분 세 곳에서 걸립니다. <b>표시</b>(행택·홀로그램·각인), <b>인쇄와 마감</b>(얼굴·박음질·사출), <b>가격과 판매 이력</b>입니다. 이 세 가지 중 두 가지가 어긋나면 거래를 미루는 게 안전합니다.</p>
-<p>각 항목의 배점은 가품 판별에 얼마나 결정적인지를 반영했습니다. 행택·각인처럼 위조가 어려운 항목은 2점, 인쇄 품질·판매 이력처럼 참고용인 항목은 1점입니다. 신뢰도가 85% 이상이면 정품 가능성이 높고, 55% 아래면 추가 확인이 필요합니다.</p>
+<p>각 항목의 배점은 가품 판별에 얼마나 결정적인지를 반영했습니다. 행택·각인처럼 위조가 어려운 항목은 2점, 인쇄 품질·판매 이력처럼 참고용인 항목은 1점입니다. 위험 신호는 점수와 별개로 깎입니다. 초저가·홀로그램 누락·각인 거부는 30~35점이 빠지고, 하나라도 있으면 신뢰도와 상관없이 <b>거래 보류</b>로 표시됩니다.</p>
 <h2>품목별 실전 포인트</h2>
 <h3>라부부 · 팝마트</h3>
-<p>정품 박스에는 홀로그램 스티커가 붙고, 발바닥·꼬리에 각인이 있습니다. 블라인드박스 정가가 2만 원 안팎이라 1만 원 이하 매물은 가품이나 파손품입니다. 중고 중앙값은 2만 5,500원입니다.</p>
+<p>발바닥 각인의 <b>깊이</b>를 봅니다. POP MART·Kasing Lung 각인이 얕거나 테두리가 뭉개졌으면 카피입니다. 박스 홀로그램 스티커, 눈·치아 인쇄의 좌우 대칭도 함께 확인하세요. 정품 중고 중앙값은 2만 5,500원입니다.</p>
 <h3>치이카와 · 산리오</h3>
-<p>행택과 © 표기, 얼굴 인쇄, 박음질 세 가지를 봅니다. 치이카와 인형 중고 중앙값은 2만 5,000원, 산리오 인형은 1만 6,750원, 쿠로미는 1만 5,250원입니다. 이보다 크게 낮으면 상태를 먼저 확인하세요.</p>
+<p>종이택의 <b>바코드와 © 표기</b>가 1순위입니다. 나카노(중野) 정식 원단의 결, 얼굴 자수 밀도, 박음질 간격(1cm에 4~5땀)을 봅니다. 치이카와 인형 중고 중앙값은 2만 5,000원, 산리오 인형은 1만 6,750원, 쿠로미는 1만 5,250원입니다.</p>
 <h3>레고 미니피규어</h3>
-<p>스터드의 LEGO 각인과 미피 발·다리·목 각인이 기준입니다. 제목에 ‘호환·자체제작·커스텀’이 있으면 정품 시세와 비교하면 안 됩니다. 미피가 호환품이면 세트 값에서 10~30%를 빼야 합니다.</p>
+<p>미피를 뒤집어 <b>스터드 위 LEGO 음각</b>을 확인합니다. 목 아래 LEGO 각인과 다리 안쪽 각인까지 봐야 합니다. 제목에 ‘호환·자체제작·커스텀’이 있으면 정품 시세와 비교하면 안 되고, 호환 미피면 세트 값에서 10~30%를 빼야 합니다.</p>
 <h3>건프라</h3>
-<p>박스 반다이 로고·정품 스티커, 런너의 BANDAI 각인, 사출 상태를 봅니다. 정가 절반 이하라면 카피나 파손품입니다. 다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다.</p>
+<p>박스 <b>우측 하단의 반다이 남코 로고</b>(파란·빨간)와 국내 정품 스티커, 런너의 BANDAI 각인을 봅니다. 정가 절반 이하라면 카피나 파손·부품 누락을 먼저 의심하세요. 다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다.</p>
 <h2>가품을 받았을 때</h2>
 <p>플랫폼 안전결제를 썼다면 수령 후 7일 안에 분쟁 신청이 가능합니다. 계좌이체 거래는 환불이 어려우니, 고가 캐릭터는 반드시 플랫폼 결제를 쓰세요. 판매자에게 행택·각인 사진을 요구하고, 답이 없으면 플랫폼 신고로 넘어가는 게 빠릅니다.</p>
 <div class="linkrow"><a href="/guide/chiikawa-sanrio-fake-check/">가품 구별 가이드</a><a href="/theme/fake/">가짜·호환품 구별법</a><a href="/used/">중고 3사 시세</a><a href="/used/labubu/">라부부 시세</a></div>
@@ -462,9 +500,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
 <div class="foot">
 <h4>실전 가이드</h4>
-<div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
+<div class="links"><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>
@@ -494,115 +532,251 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <script>
 (function () {
   "use strict";
+  /* 위험 신호 — 하나라도 해당되면 신뢰도를 크게 깎고 "거래 보류"로 넘깁니다. */
+  var RISKS = [
+    ["정가의 40% 이하 초저가", "가품·파손품·미끼 매물의 전형입니다. 정품 중고 중앙값과 먼저 비교하세요.", 35],
+    ["홀로그램·정품 로고가 사진에서 안 보인다", "정품 표시를 일부러 가린 사진은 이유가 있습니다.", 30],
+    ["각인 사진 요청에 답이 없다", "각인은 위조가 가장 어려운 부분입니다. 못 보여 주면 거래를 미루세요.", 30],
+    ["같은 상품을 수십 개 올리는 판매자", "재고형 가품 유통에서 자주 보이는 패턴입니다.", 25],
+    ["계좌이체·외부 메신저로 유도", "플랫폼 보호를 피하려는 신호입니다. 안전결제만 쓰세요.", 35],
+    ["실사진 대신 쇼핑몰 스톡 이미지", "실물 없이 주문만 받는 대행 판매일 수 있습니다.", 20]
+  ];
   var DATA = {
     labubu: {
       name: "라부부 · 팝마트",
       base: 25500,
       items: [
-        ["박스 홀로그램 스티커가 있다", 2, "팝마트 정품 박스에는 홀로그램 스티커가 붙어 있습니다. 스티커를 가린 사진이면 추가 요청하세요."],
-        ["발바닥·꼬리에 각인이 있다", 2, "정품은 발바닥이나 꼬리 쪽에 브랜드 각인이 있습니다. 각인이 없거나 뭉개졌으면 가품을 의심하세요."],
-        ["치아·눈 인쇄가 선명하다", 2, "인쇄가 번지거나 좌우 눈 크기가 다르면 가품입니다. 얼굴 확대 사진을 요청하세요."],
-        ["정가의 60% 이상 가격이다", 2, "블라인드박스 정가는 2만 원 안팎입니다. 1만 원 이하 매물은 가품이거나 파손품입니다."],
-        ["판매 이력과 실사진이 있다", 1, "같은 상품을 수십 개 연속 올리는 판매자는 재고형 가품일 수 있습니다."],
-        ["구성품 설명이 정품과 같다", 1, "카드·파우치 등 구성품이 정품 구성과 맞는지 확인하세요."]
+        ["박스 홀로그램 스티커가 있다", 2, "홀로그램 스티커",
+         "박스 앞면에 각도에 따라 색이 바뀌는 홀로그램 스티커가 붙습니다. 스티커가 가려졌거나 흐릿하면 추가 사진을 요청하세요.",
+         "박스 앞면 홀로그램 스티커가 또렷하게 보이는 사진"],
+        ["발바닥에 POP MART · Kasing Lung 각인이 있다", 2, "발바닥 각인",
+         "발바닥에 POP MART 로고와 Kasing Lung 각인이 깊게 들어갑니다. 각인 테두리가 뭉개지거나 깊이가 얕으면 카피를 의심하세요.",
+         "발바닥 각인을 비스듬히 비춘 접사 사진"],
+        ["눈·치아 인쇄가 선명하고 좌우가 같다", 2, "얼굴 인쇄",
+         "정품은 눈 테두리와 치아 경계가 번지지 않습니다. 좌우 눈 크기가 다르거나 치아 사이가 뭉개졌으면 가품입니다.",
+         "정면 얼굴 접사 사진(눈·치아가 보이게)"],
+        ["꼬리·목 뒤 봉제 마감이 깔끔하다", 1, "봉제 마감",
+         "정품은 박음질 간격이 일정하고 실밥이 정리돼 있습니다. 실이 삐져나오거나 솜이 비치면 재봉 카피입니다.",
+         "꼬리와 목 뒤 봉제선 접사 사진"],
+        ["구성품(카드·파우치)이 정품 구성과 같다", 1, "구성품 일치",
+         "박스 뒷면 구성 그림과 실제 구성품을 비교하세요. 카드 인쇄가 흐리거나 파우치 재질이 다르면 가품입니다.",
+         "카드·파우치 등 구성품을 펼친 사진"],
+        ["정가의 60% 이상 가격이다", 2, "가격대",
+         "블라인드박스 정가는 2만 원 안팎, 정품 중고 중앙값은 2만 5,500원입니다. 1만 원 이하라면 가품이거나 파손품입니다.",
+         "정가·구매 시기(영수증이나 주문 내역이 있으면 함께)"]
       ],
-      tip: "라부부는 정품 중고 중앙값이 2만 5,500원입니다. 이 값의 절반 이하라면 사진을 더 받으세요."
+      tip: "라부부 정품 중고 중앙값은 2만 5,500원입니다. 이 값의 절반 이하라면 사진을 더 받으세요."
     },
     chiikawa: {
       name: "치이카와",
       base: 25000,
       items: [
-        ["행택과 © 표기가 있다", 2, "정품은 꼬리표에 브랜드 표기가 있습니다. 행택을 가린 사진만 있으면 요청하세요."],
-        ["얼굴 인쇄가 선명하다", 2, "눈·볼 인쇄가 번지거나 좌우가 다르면 가품입니다."],
-        ["박음질 간격이 일정하다", 2, "정품은 솔기가 안쪽으로 들어가고 실밥이 겉으로 나오지 않습니다."],
-        ["원단 질감이 촘촘하다", 1, "가품은 원단이 얇고 보풀이 잘 생깁니다."],
-        ["정가의 60% 이상 가격이다", 1, "중고 중앙값 2만 5,000원과 비교해 지나치게 싸면 의심하세요."],
-        ["판매처가 공식·정식 유통이다", 1, "공식몰·대형마트·정식 유통 매장인지 확인하세요."]
+        ["종이택(행택)에 바코드와 ©nagano 표기가 있다", 2, "행택·바코드",
+         "정품 행택에는 바코드와 ©nagano / ちいかわ 표기가 인쇄돼 있습니다. 행택을 잘라낸 매물은 정품 확인이 어려우니 가격을 낮게 잡으세요.",
+         "행택 앞·뒤 전체가 나온 사진(바코드 확인)"],
+        ["표면 원단 결이 정식 판과 같다", 2, "원단 질감",
+         "정품은 짧은 파일 원단의 결이 일정합니다. 광택이 과하거나 결이 성글면 중국 카피에서 흔합니다.",
+         "원단 결이 보이는 몸통 접사 사진"],
+        ["얼굴 자수·인쇄가 선명하다", 2, "얼굴 자수",
+         "눈·볼 자수가 촘촘하고 좌우가 같아야 합니다. 자수 끝 실이 풀려 있거나 인쇄가 번지면 카피입니다.",
+         "얼굴 정면 접사 사진"],
+        ["봉제 박음질 밀도가 일정하다", 1, "박음질 밀도",
+         "정품은 1cm에 4~5땀 수준으로 일정합니다. 간격이 들쭉날쭉하면 재봉 불량이거나 카피입니다.",
+         "이음새 접사 사진"],
+        ["공식 스토어·정식 수입 이력이 있다", 1, "유통 이력",
+         "공식 스토어·정식 수입처 구매 이력이 있으면 가장 확실합니다. 판매 이력과 후기도 함께 보세요.",
+         "구매처와 구매 시기"],
+        ["정가의 50% 이상 가격이다", 2, "가격대",
+         "치이카와 인형 정가와 중고 중앙값(2만 5,000원)을 기준으로 보세요. 절반 이하라면 상태 하자나 가품을 먼저 의심합니다.",
+         "정가와 구매 시기"]
       ],
-      tip: "치이카와 인형은 정품 중고 중앙값이 2만 5,000원입니다. 1만 원 이하 매물은 파손·가품을 먼저 확인하세요."
+      tip: "치이카와 인형 중고 중앙값은 2만 5,000원, 산리오 인형은 1만 6,750원입니다. 이보다 크게 낮으면 상태를 먼저 확인하세요."
     },
     sanrio: {
       name: "산리오",
       base: 16750,
       items: [
-        ["행택에 홀로그램·정품 표시가 있다", 2, "산리오 정품 행택에는 정품 표시가 있습니다."],
-        ["© SANRIO 각인이 있다", 2, "발·꼬리표·천에 © 표기가 각인돼 있습니다."],
-        ["색과 비율이 정품과 같다", 2, "가품은 얼굴이 넓거나 팔이 짧습니다. 정품 사진과 비교하세요."],
-        ["박음질이 일정하다", 1, "솔기 간격과 마감을 확인하세요."],
-        ["정가의 60% 이상 가격이다", 1, "산리오 인형 중고 중앙값은 1만 6,750원입니다."],
-        ["판매 이력과 실사진이 있다", 1, "다른 매물 사진을 돌려 쓰는 경우가 있습니다."]
+        ["©SANRIO 표기가 행택·라벨에 있다", 2, "© 표기",
+         "정품은 행택과 라벨에 ©SANRIO 표기가 들어갑니다. 표기가 없거나 글자가 뭉개졌으면 카피입니다.",
+         "행택·라벨의 © 표기 접사 사진"],
+        ["정품 홀로그램 택이 있다", 2, "홀로그램 택",
+         "정식 라이선스 제품은 홀로그램 정품 택이 붙습니다. 택을 떼어낸 매물은 확인이 어렵습니다.",
+         "홀로그램 정품 택 사진"],
+        ["자수 밀도와 색상 톤이 정품과 같다", 1, "자수·색상",
+         "정품은 자수가 촘촘하고 색이 탁하지 않습니다. 색이 형광에 가깝거나 자수가 성기면 카피입니다.",
+         "얼굴·몸통 접사 사진"],
+        ["봉제 마감과 솜 상태가 좋다", 1, "봉제·솜",
+         "이음새가 정리돼 있고 솜이 고르게 차 있어야 합니다. 눌린 자국이 오래 남으면 보관 상태가 나쁜 것입니다.",
+         "이음새와 전체 형태가 보이는 사진"],
+        ["정식 라이선스 유통 제품이다", 1, "라이선스",
+         "산리오는 라이선스 업체가 많아 정식 유통 여부가 중요합니다. 택의 업체명을 확인하세요.",
+         "택에 인쇄된 제조·라이선스 업체명"],
+        ["정가의 50% 이상 가격이다", 2, "가격대",
+         "산리오 인형 중고 중앙값은 1만 6,750원, 쿠로미는 1만 5,250원입니다. 절반 이하라면 가품·파손을 먼저 보세요.",
+         "정가와 구매 시기"]
       ],
-      tip: "쿠로미 인형 중고 중앙값은 1만 5,250원, 산리오 인형은 1만 6,750원입니다. 이보다 크게 낮으면 상태를 먼저 보세요."
+      tip: "산리오 인형 중고 중앙값은 1만 6,750원, 쿠로미는 1만 5,250원입니다."
     },
     lego: {
       name: "레고 미니피규어",
-      base: 0,
+      base: 12000,
       items: [
-        ["스터드에 LEGO 각인이 있다", 2, "정품 브릭 스터드에는 LEGO 로고가 찍혀 있습니다."],
-        ["미피 발·다리·목에 각인이 있다", 2, "각인이 없거나 뭉개져 있으면 호환품입니다."],
-        ["얼굴 인쇄가 선명하다", 2, "호환 미피는 인쇄가 번지고 색이 다릅니다."],
-        ["색·비율이 정품과 같다", 1, "호환 미피는 팔·다리 길이와 색감이 다릅니다."],
-        ["제목에 호환·자체제작이 없다", 2, "‘레고 호환’ ‘중국산’ ‘커스텀’ 문구가 있으면 정품이 아닙니다."],
-        ["미피 확대 사진이 있다", 1, "박스 없는 벌크는 각인 확대 사진을 요청하세요."]
+        ["스터드 위에 LEGO 음각 각인이 있다", 2, "스터드 LEGO 각인",
+         "미피를 뒤집어 목 위 스터드에 LEGO 음각이 있는지 봅니다. 각인이 없거나 LEG0처럼 글자가 바뀐 카피가 있습니다.",
+         "미피를 뒤집어 스터드 각인을 찍은 접사 사진"],
+        ["목·다리 각인이 정품과 같다", 2, "목·다리 각인",
+         "목 아래에 LEGO, 다리 안쪽에 홀수 형태의 각인이 들어갑니다. 각인이 아예 없으면 호환품입니다.",
+         "목 아래와 다리 안쪽 각인 접사 사진"],
+        ["눈·로고 인쇄가 선명하다", 2, "인쇄 정밀도",
+         "정품은 눈 테두리와 로고 인쇄가 또렷합니다. 인쇄가 번지거나 위치가 어긋나면 카피·재인쇄입니다.",
+         "얼굴 정면 접사 사진"],
+        ["사출 자국과 색이 균일하다", 1, "사출·색",
+         "정품은 색 편차와 사출 자국이 적습니다. 같은 색인데 톤이 다르면 다른 생산批次일 수 있습니다.",
+         "몸통 전체가 보이는 사진"],
+        ["세트 대응 미피 구성과 일치한다", 1, "세트 구성",
+         "세트에 들어 있던 미피인지, 구성과 인쇄가 맞는지 확인하세요. 세트 미피를 단품으로 팔 때 값이 더 셉니다.",
+         "세트 번호와 미피 구성 정보"],
+        ["정품 단품 시세 범위 안이다", 2, "가격대",
+         "미피 단품은 캐릭터·세트에 따라 3천~3만 원대로 갈립니다. 시세보다 크게 싸면 호환품을 의심하세요.",
+         "구매 시기와 세트 번호"]
       ],
-      tip: "미피가 호환품이면 세트 값에서 미피 몫(10~30%)을 빼고 계산해야 합니다."
+      tip: "제목에 ‘호환·자체제작·커스텀’이 있으면 정품 시세와 비교하면 안 됩니다. 호환 미피면 세트 값에서 10~30%를 빼세요."
     },
     gunpla: {
-      name: "건프라 (반다이)",
-      base: 0,
+      name: "건프라 · 반다이",
+      base: 30000,
       items: [
-        ["박스에 반다이 로고·정품 스티커가 있다", 2, "국내 정품은 박스에 반다이 로고와 유통 스티커가 붙습니다."],
-        ["런너에 BANDAI 각인이 있다", 2, "런너 끝부분에 각인이 있습니다. 없으면 카피를 의심하세요."],
-        ["성형색과 사출 상태가 깔끔하다", 1, "카피는 사출 자국과 색 얼룩이 눈에 띕니다."],
-        ["설명서 인쇄가 선명하다", 1, "카피는 설명서 글자가 뭉개져 있습니다."],
-        ["정가의 50% 이상 가격이다", 2, "정가 절반 이하라면 카피나 파손품입니다."],
-        ["판매처가 공식·정식 유통이다", 1, "반다이 공식몰·건담베이스·정식 유통 여부를 확인하세요."]
+        ["박스 우측 하단에 BANDAI NAMCO 로고가 있다", 2, "반다이 로고",
+         "정품 박스 우측 하단에 파란·빨간 반다이 남코 로고가 인쇄돼 있습니다. 로고 색이 다르거나 위치가 어긋나면 카피 박스입니다.",
+         "박스 앞면 우측 하단 로고가 보이는 사진"],
+        ["국내 정식 유통 정품 스티커가 있다", 2, "정품 스티커",
+         "국내 정식 판매분에는 정품 스티커가 붙습니다. 스티커가 없으면 병행·직구이거나 카피일 수 있습니다.",
+         "박스 측면 정품 스티커 사진"],
+        ["런너에 BANDAI 각인이 있다", 2, "런너 각인",
+         "런너 끝부분에 BANDAI 각인이 들어갑니다. 각인이 없으면 비반다이 키트입니다.",
+         "런너 끝 각인 접사 사진"],
+        ["사출 상태와 게이트 마감이 깔끔하다", 1, "사출 상태",
+         "카피는 사출 자국과 색 얼룩이 눈에 띄고 게이트 자리가 거칠습니다.",
+         "런너 전체와 게이트 부분 사진"],
+        ["설명서 인쇄가 선명하다", 1, "설명서",
+         "카피는 설명서 글자가 뭉개져 있고 색이 바랜 경우가 많습니다.",
+         "설명서 첫 장 사진"],
+        ["정가의 50% 이상 가격이다", 2, "가격대",
+         "정가 절반 이하라면 카피나 파손·부품 누락을 먼저 의심하세요.",
+         "정가와 구매 시기"]
       ],
       tip: "다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다. 가격이 절반 이하면 이 차이를 감안하세요."
     }
   };
   var cur = "labubu";
   var root = document.getElementById("fcItems");
+  var riskRoot = document.getElementById("fcRisks");
   function render() {
     var d = DATA[cur];
     document.getElementById("fcName").textContent = d.name;
     document.getElementById("fcCount").textContent = d.items.length;
     root.innerHTML = d.items.map(function (it, i) {
-      return '<li><label><input type="checkbox" data-i="' + i + '"><span>' + it[0] + '</span></label></li>';
+      return '<li><label><input type="checkbox" data-i="' + i + '"><span><b>' + it[0] + '</b><em>' + it[3] + '</em></span></label></li>';
     }).join("");
-    root.querySelectorAll("input").forEach(function (inp) {
-      inp.addEventListener("change", judge);
-    });
+    riskRoot.innerHTML = RISKS.map(function (r, i) {
+      return '<li><label class="risk"><input type="checkbox" data-r="' + i + '"><span><b>' + r[0] + '</b><em>' + r[1] + '</em></span></label></li>';
+    }).join("");
+    root.querySelectorAll("input").forEach(function (inp) { inp.addEventListener("change", judge); });
+    riskRoot.querySelectorAll("input").forEach(function (inp) { inp.addEventListener("change", judge); });
     document.getElementById("fcRes").classList.add("hide");
   }
   function judge() {
     var d = DATA[cur];
-    var got = 0, max = 0, miss = [];
+    var got = 0, max = 0, miss = [], checkedIdx = {};
     root.querySelectorAll("input").forEach(function (inp) {
-      var it = d.items[+inp.getAttribute("data-i")];
+      var i = +inp.getAttribute("data-i"), it = d.items[i];
       max += it[1];
-      if (inp.checked) got += it[1]; else miss.push(it);
+      if (inp.checked) { got += it[1]; checkedIdx[i] = 1; } else miss.push(it);
     });
     var pctv = max ? Math.round(got / max * 100) : 0;
-    document.getElementById("fcPct").textContent = pctv + "%";
+    var riskN = 0, riskPenalty = 0;
+    riskRoot.querySelectorAll("input").forEach(function (inp) {
+      if (!inp.checked) return;
+      riskN += 1;
+      riskPenalty += RISKS[+inp.getAttribute("data-r")][2];
+    });
+    var score = Math.max(0, pctv - riskPenalty);
+    document.getElementById("fcPct").textContent = score + "%";
     var v = document.getElementById("fcVerdict");
-    if (pctv >= 85) { v.className = "verdict v-ok"; v.textContent = "정품 가능성이 높습니다. 남은 항목까지 확인하면 더 안전합니다."; }
-    else if (pctv >= 55) { v.className = "verdict v-warn"; v.textContent = "주의가 필요합니다. 확인하지 못한 항목을 판매자에게 사진으로 요구하세요."; }
-    else { v.className = "verdict v-bad"; v.textContent = "가품을 의심할 만합니다. 결제를 미루고 추가 사진과 구매 이력을 확인하세요."; }
+    if (riskN > 0) {
+      v.className = "verdict v-bad";
+      v.textContent = "거래 보류 · 정품 인증 요청 필수 — 위험 신호 " + riskN + "건이 확인됐습니다. 홀로그램·각인 사진과 구매 이력을 받기 전에는 결제하지 마세요.";
+    } else if (score >= 85) {
+      v.className = "verdict v-ok";
+      v.textContent = "정품 가능성이 높습니다. 남은 항목까지 사진으로 확인하면 더 안전합니다.";
+    } else if (score >= 55) {
+      v.className = "verdict v-warn";
+      v.textContent = "주의가 필요합니다. 확인하지 못한 항목을 판매자에게 사진으로 요구하세요.";
+    } else {
+      v.className = "verdict v-bad";
+      v.textContent = "가품을 의심할 만합니다. 결제를 미루고 추가 사진과 구매 이력을 확인하세요.";
+    }
+    // 미확인 항목 → 판매자에게 보낼 사진 요청 목록
     document.getElementById("fcMissing").innerHTML = miss.length
-      ? miss.map(function (m) { return '<li><span>' + m[0].replace("가 있다", "확인") + '</span><b>확인 필요</b></li>'; }).join("")
+      ? miss.map(function (m) { return '<li><span>' + m[2] + '</span><b>확인 필요</b></li>'; }).join("")
       : '<li><span>모든 항목 확인 완료</span><b>통과</b></li>';
-    document.getElementById("fcTip").textContent = d.tip;
+    document.getElementById("fcTip").textContent = d.tip + (riskN ? " 위험 신호는 점수와 별개로 거래 보류 사유입니다." : "");
+    window.__fcAsk = miss.map(function (m) { return m[4]; });
+    window.__fcName = d.name;
+    var cb = document.getElementById("fcCopy");
+    cb.textContent = miss.length ? "판매자에게 보낼 사진 요청 문구 복사 (" + miss.length + "개)" : "확인 완료 — 문구 복사";
     document.getElementById("fcRes").classList.remove("hide");
+  }
+  document.getElementById("fcCopy").addEventListener("click", function () {
+    var asks = window.__fcAsk || [];
+    var txt = asks.length
+      ? "안녕하세요, " + window.__fcName + " 구매 전에 정품 확인 부탁드려요. 아래 사진을 받을 수 있을까요?\n" +
+        asks.map(function (a, i) { return (i + 1) + ". " + a; }).join("\n") +
+        "\n확인되면 바로 결제하겠습니다. 감사합니다."
+      : "안녕하세요, 확인 항목은 모두 봤습니다. 안전결제로 진행하겠습니다.";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toastBox("사진 요청 문구를 복사했습니다. 판매자에게 붙여넣으세요."); },
+        function () { toastBox(txt); });
+    } else { toastBox(txt); }
+  });
+  function toastBox(msg) {
+    var el = document.getElementById("fcToast");
+    el.textContent = msg; el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 2000);
+  }
+  var CAT_STYLE = {
+    labubu: ["#fff0f2", "#e0325b", '<path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/>'],
+    chiikawa: ["#fff4e8", "#c07b18", '<path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/>'],
+    sanrio: ["#fdeef6", "#c93b8a", '<path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/>'],
+    lego: ["#fff6e0", "#b8860b", '<rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/>'],
+    gunpla: ["#eef3ff", "#2f6bd8", '<path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/>']
+  };
+  function selectCat(name) {
+    if (!DATA[name]) name = "labubu";
+    cur = name;
+    document.querySelectorAll("[data-fc]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-fc") === name); });
+    var st = CAT_STYLE[name] || CAT_STYLE.labubu;
+    var hero = document.getElementById("fcHero");
+    hero.style.setProperty("--fc-bg", st[0]);
+    hero.style.setProperty("--fc-fg", st[1]);
+    document.getElementById("fcHeroIco").innerHTML =
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + st[2] + "</svg>";
+    render();
   }
   document.querySelectorAll("[data-fc]").forEach(function (b) {
     b.addEventListener("click", function () {
-      cur = b.getAttribute("data-fc");
-      document.querySelectorAll("[data-fc]").forEach(function (x) { x.classList.toggle("on", x === b); });
-      render();
+      var name = b.getAttribute("data-fc");
+      selectCat(name);
+      try {
+        var u = new URL(location.href);
+        if (name === "labubu") u.searchParams.delete("cat"); else u.searchParams.set("cat", name);
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
     });
   });
-  render();
+  // /tools/fake-check/?cat=chiikawa 처럼 품목을 지정해 들어오면 그 품목으로 바로 엽니다(2026-12-17).
+  try { selectCat(new URLSearchParams(location.search).get("cat") || "labubu"); }
+  catch (e) { selectCat("labubu"); }
 })();
 </script>
 </body>

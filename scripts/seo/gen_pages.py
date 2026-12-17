@@ -1304,7 +1304,6 @@ GUIDE_TOOL_URLS = [
     ("/tools/", "0.7", "monthly"),
     ("/tools/calc/", "0.7", "monthly"),
     ("/tools/dna-test/", "0.7", "monthly"),
-    ("/tools/hold-or-sell/", "0.7", "monthly"),
     ("/tools/fake-check/", "0.7", "monthly"),
     ("/tools/route-builder/", "0.7", "monthly"),
     ("/about/", "0.5", "yearly"),

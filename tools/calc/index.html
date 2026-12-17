@@ -399,11 +399,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .v-warn{background:var(--amber-soft);color:var(--amber)}
 .v-bad{background:var(--sale-soft);color:var(--sale)}
 .chklist{list-style:none;margin:0;padding:0}
+/* 계산기 3종 탭 (2026-12-17): ?tab=customs|used|gacha 로 바로 열립니다. */
+/* ── 정품 감별기 고도화 (2026-12-17): 항목별 실전 포인트 · 위험 신호 · 사진 요청 복사 ── */
+.fc-hero{display:flex;align-items:center;gap:11px;background:var(--fc-bg,#fff0f2);border-radius:13px;padding:11px 12px;margin:6px 0 0}
+.fc-hero-ico{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--fc-fg,#e0325b);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.fc-hero-t{min-width:0}
+.fc-hero-t b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink)}
+.fc-hero-t em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--fc-fg,#e0325b);opacity:.9}
+.fc-items label{align-items:flex-start}
+.fc-items label span,.fc-risks label span{min-width:0}
+.fc-items label b,.fc-risks label b{display:block;font-weight:700;letter-spacing:-.02em}
+.fc-items label em,.fc-risks label em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;line-height:1.55;letter-spacing:-.01em;color:var(--kd-sub)}
+.fc-risk{margin:14px 0 0;border:1px solid rgba(240,68,82,.18);background:rgba(240,68,82,.045);border-radius:13px;padding:11px 11px 4px}
+.fc-risk-h{font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#c92b38;margin:0 0 8px}
+.fc-risks li{margin:0 0 6px}
+.fc-risks label{background:#fff;border-color:rgba(240,68,82,.22)}
+.fc-risks input{accent-color:#f04452}
+.fc-risks input:checked + span b{color:#c92b38}
+.fc-copy{margin-top:12px}
+.res ul#fcMissing li b{color:var(--kd-red)}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 14px;padding:3px;border-radius:13px;background:var(--kd-tile)}
+.ctab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--kd-sub);font-family:inherit;
+  font-size:12px;font-weight:700;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab.on{background:#fff;color:var(--kd-ink);font-weight:800;box-shadow:0 1px 2px rgba(17,24,39,.08),0 2px 5px rgba(17,24,39,.05)}
+@media(min-width:560px){.ctab{font-size:13px}}
 .chklist li{margin:0 0 6px}
 .chklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);
   border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--kd-mid);cursor:pointer}
 .chklist input{margin:2px 0 0;width:16px;height:16px;accent-color:#111;flex:0 0 auto}
 .chklist input:checked + span{color:var(--kd-ink);font-weight:700}
+/* 미개봉을 고르면 상태 항목은 자동으로 채워지고 수정할 수 없습니다(2026-12-17). */
+.chklist li.dim label{background:var(--kd-tile);border-color:var(--kd-tile);color:var(--kd-sub)}
+.chklist li.dim input{opacity:.55}
+.chklist li.dim input:checked + span{color:var(--kd-sub);font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:11px 13px}
 .rlist .rn{font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
@@ -428,8 +457,13 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>키덜트 계산기</span></div>
 <h1>키덜트 계산기</h1>
 <p class="lead">직구 총액, 중고 적정가, 가챠 올클 비용을 브라우저에서 바로 계산합니다. 입력한 값은 어디에도 저장되지 않습니다.</p>
-<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/" class="on">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
-<div class="panel" id="calcImport">
+<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/" class="on">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="ctabs" role="tablist" aria-label="계산기 선택">
+<button type="button" class="ctab on" data-ctab="customs" role="tab" aria-selected="true">직구 관부가세</button>
+<button type="button" class="ctab" data-ctab="used" role="tab" aria-selected="false">중고 적정가</button>
+<button type="button" class="ctab" data-ctab="gacha" role="tab" aria-selected="false">가챠·쿠지 예산</button>
+</div>
+<div class="panel" id="calcImport" data-cpane="customs">
 <div class="ph">① 직구 관부가세 + 배대지 총액</div>
 <div class="pd">물품가격이 미국발 200달러, 그 외 150달러를 넘으면 전체 금액에 관세·부가세가 붙습니다. 국제배송비와 배대지 수수료까지 더해 국내 최저가와 비교하세요.</div>
 <div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-cur="jpy">일본 엔</button><button type="button" data-cur="usd">미국 달러</button><button type="button" data-cur="cny">중국 위안</button></div>
@@ -463,9 +497,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 </div>
 </div>
 
-<div class="panel">
+<div class="panel" id="calcUsed" data-cpane="used" hidden>
 <div class="ph">② 중고 적정가 · 네고 판독</div>
-<div class="pd">정가와 상태를 넣으면 정가 대비 적정 시세 범위를 계산합니다. 실제 거래가는 중고 3사 중앙값이 더 정확합니다.</div>
+<div class="pd">정가와 상태를 넣으면 정가 대비 적정 시세 범위를 계산합니다. <b>미개봉(봉인)</b>을 고르면 박스·구성·변색 감가 없이 정가의 85~100% 구간으로 계산합니다. 실제 거래가는 중고 3사 중앙값이 더 정확합니다.</div>
 <div class="f">
 <div><label class="lb">정가(원)</label><input class="inp" id="usRetail" inputmode="decimal" value="120000"></div>
 <div><label class="lb">품목</label><select class="inp" id="usCat"><option value="lego">레고</option><option value="figure">피규어</option><option value="gunpla">건프라</option><option value="character">캐릭터 인형</option><option value="card">트레이딩 카드</option></select></div>
@@ -491,7 +525,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 </div>
 </div>
 
-<div class="panel">
+<div class="panel" id="calcGacha" data-cpane="gacha" hidden>
 <div class="ph">③ 가챠 올클 기대값 · 예산</div>
 <div class="pd">종류 수와 1회 금액을 넣으면 올클까지 평균 몇 번 뽑아야 하는지 계산합니다. 모든 종류가 같은 확률로 나온다고 가정한 값입니다.</div>
 <div class="f">
@@ -517,7 +551,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <h3>관부가세</h3>
 <p>물품가격이 면세 한도를 넘으면 초과분이 아니라 전체 금액에 과세됩니다. 과세가격에는 국제운송료와 보험료가 포함되고, 관세는 품목별 세율을 곱한 뒤 부가세 10%가 다시 붙습니다. 이 계산기는 목록통관 기준(미국 200달러, 그 외 150달러)을 쓰며, 같은 날 같은 판매처에서 나눠 사면 합산과세될 수 있습니다.</p>
 <h3>중고 적정가</h3>
-<p>정가 대비 비율은 품목별 경험값(레고 55%, 피규어 60%, 건프라 50%, 캐릭터 55%, 카드 70%)에서 시작해 상태를 가감합니다. 실제 시세는 품목·단종 여부·표본 수에 따라 크게 달라지므로, 중고 3사 중앙값과 함께 보세요. 표본이 10건 미만인 품목은 하루 사이에도 20%씩 움직입니다.</p>
+<p>개봉품은 품목별 경험값(레고 55%, 피규어 60%, 건프라 50%, 캐릭터 55%, 카드 70%)에서 시작해 상태를 가감합니다. 미개봉·봉인 상태는 이 감가를 적용하지 않고 정가의 85~100%(트레이딩 카드는 88~105%) 구간으로 계산합니다. 실제 시세는 품목·단종 여부·표본 수에 따라 크게 달라지므로, 중고 3사 중앙값과 함께 보세요. 표본이 10건 미만인 품목은 하루 사이에도 20%씩 움직입니다.</p>
 <h3>가챠 올클</h3>
 <p>모든 종류가 같은 확률일 때 올클까지 필요한 뽑기 횟수의 기대값은 n×(1+1/2+…+1/n)입니다. 6종이면 약 14.7회, 10종이면 29.3회입니다. 실제 가샤폰은 캐릭터별 배분이 달라 인기 캐릭터가 늦게 나오는 경우가 많고, 쿠지는 세트 구매가 가능하면 그쪽이 쌀 수 있습니다.</p>
 <div class="linkrow"><a href="/theme/overseas/">관부가세 자세히</a><a href="/guide/gacha-kuji-odds/">가챠·쿠지 계산</a><a href="/guide/used-market-3-apps/">중고 3사 비교</a><a href="/theme/kuji/">이치방쿠지 매장</a></div>
@@ -525,9 +559,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
 <div class="foot">
 <h4>실전 가이드</h4>
-<div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
+<div class="links"><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>
@@ -626,43 +660,101 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
   /* ── ② 중고 적정가 ── */
   var CAT_BASE = { lego: 0.55, figure: 0.60, gunpla: 0.50, character: 0.55, card: 0.70 };
+  // 미개봉(봉인)은 상태 감가를 적용하지 않고 정가 대비 85~100%(카드·단종 인기 품목은 105%) 구간으로 봅니다.
+  // 2026-12-17 사용자 제보(IMG_5570): 미개봉만 체크했는데 박스·구성 누락으로 깎여 65%가 나오던 오류 수정.
+  var SEALED_BASE = { lego: 0.92, figure: 0.93, gunpla: 0.90, character: 0.92, card: 0.96 };
+  var SEALED_BAND = { lego: [0.85, 1.00], figure: [0.85, 1.00], gunpla: [0.85, 1.00], character: [0.85, 1.00], card: [0.88, 1.05] };
+  var STATE_IDS = ["usBox", "usManual", "usComplete", "usClean"];
+  function syncSealed() {
+    var sealed = document.getElementById("usSealed").checked;
+    STATE_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (sealed) { el.checked = true; el.disabled = true; }
+      else { el.disabled = false; }
+      var li = el.closest("li");
+      if (li) li.classList.toggle("dim", sealed);
+    });
+  }
   function calcUsed() {
     var retail = n("usRetail");
     var cat = document.getElementById("usCat").value;
     var base = CAT_BASE[cat] || 0.55;
+    var sealed = document.getElementById("usSealed").checked;
     var checks = {
-      sealed: document.getElementById("usSealed").checked,
-      box: document.getElementById("usBox").checked,
-      manual: document.getElementById("usManual").checked,
-      complete: document.getElementById("usComplete").checked,
-      clean: document.getElementById("usClean").checked
+      sealed: sealed,
+      box: sealed || document.getElementById("usBox").checked,
+      manual: sealed || document.getElementById("usManual").checked,
+      complete: sealed || document.getElementById("usComplete").checked,
+      clean: sealed || document.getElementById("usClean").checked
     };
-    var rate = base;
-    if (checks.sealed) rate += 0.20;
-    if (checks.box) rate += 0.05;
-    if (checks.manual) rate += 0.03;
-    if (checks.complete) rate += 0.07;
-    if (checks.clean) rate += 0.03; else rate -= 0.10;
-    if (rate < 0.15) rate = 0.15;
-    if (rate > 1.05) rate = 1.05;
-    var point = retail * rate;
-    var lo = point * 0.92, hi = point * 1.08;
+    var rate, lo, hi, point, verdict, vcls, minus;
+    if (sealed) {
+      // 미개봉: 박스·설명서·구성·변색을 감가 요인에서 제외하고 봉인 프리미엄 구간으로 계산합니다.
+      var band = SEALED_BAND[cat] || [0.85, 1.00];
+      rate = SEALED_BASE[cat] || 0.92;
+      point = retail * rate;
+      lo = retail * band[0];
+      hi = retail * band[1];
+      minus = [];
+      verdict = "미개봉·봉인 상태 기준 적정 구간입니다. 박스·구성·변색 감가는 적용하지 않았습니다.";
+      vcls = "verdict v-ok";
+    } else {
+      rate = base;
+      if (checks.box) rate += 0.05;
+      if (checks.manual) rate += 0.03;
+      if (checks.complete) rate += 0.07;
+      if (checks.clean) rate += 0.03; else rate -= 0.10;
+      if (rate < 0.15) rate = 0.15;
+      if (rate > 1.05) rate = 1.05;
+      point = retail * rate;
+      lo = point * 0.92; hi = point * 1.08;
+      minus = [];
+      if (!checks.clean) minus.push("변색·파손");
+      if (!checks.complete) minus.push("구성 누락");
+      if (!checks.box) minus.push("박스 없음");
+      if (rate >= 0.78) { vcls = "verdict v-ok"; verdict = "구성·상태가 거의 온전한 개봉품 구간입니다. 정가의 80% 안팎까지 부르는 매물이 있습니다."; }
+      else if (rate >= 0.5) { vcls = "verdict v-warn"; verdict = "개봉·사용감이 반영된 일반적인 중고 구간입니다. 같은 상태 매물 3건 이상과 비교하는 게 정확합니다."; }
+      else { vcls = "verdict v-bad"; verdict = "구성 누락·변색이 겹친 상태입니다. 정가의 절반 아래로 부르는 게 맞고, 사진으로 하자를 확인해야 합니다."; }
+    }
     document.getElementById("usRate").textContent = pct(rate * 100);
     document.getElementById("usRange").textContent = won(lo) + " ~ " + won(hi);
     document.getElementById("usPoint").textContent = won(point);
-    document.getElementById("usRetailRow").textContent = won(retail) + " · 정가 대비 " + pct(rate * 100);
-    var minus = [];
-    if (!checks.clean) minus.push("변색·파손");
-    if (!checks.complete) minus.push("구성 누락");
-    if (!checks.box) minus.push("박스 없음");
-    document.getElementById("usMinus").textContent = minus.length ? minus.join(" · ") : "없음";
+    document.getElementById("usRetailRow").textContent = won(retail) + (sealed ? " · 미개봉 기준" : " · 정가 대비 " + pct(rate * 100));
+    document.getElementById("usMinus").textContent = sealed ? "없음 (미개봉·봉인)" : (minus.length ? minus.join(" · ") : "없음");
     var v = document.getElementById("usVerdict");
-    if (rate >= 0.8) { v.className = "verdict v-ok"; v.textContent = "미개봉·구성 완비에 가까운 상태입니다. 이 경우 정가의 80% 안팎까지 부르는 매물이 있습니다."; }
-    else if (rate >= 0.5) { v.className = "verdict v-warn"; v.textContent = "개봉·사용감이 반영된 일반적인 중고 구간입니다. 같은 상태 매물 3개 이상과 비교해 보세요."; }
-    else { v.className = "verdict v-bad"; v.textContent = "구성 누락·변색이 겹친 상태입니다. 정가의 절반 아래로 부르는 게 맞고, 사진으로 하자를 확인해야 합니다."; }
+    v.className = vcls; v.textContent = verdict;
     show("usRes");
   }
   document.getElementById("usGo").addEventListener("click", calcUsed);
+  document.getElementById("usSealed").addEventListener("change", syncSealed);
+  syncSealed();
+
+  /* ── 계산기 탭: ?tab=customs|used|gacha 로 바로 열립니다(2026-12-17) ── */
+  var CTAB = ["customs", "used", "gacha"];
+  function applyCalcTab(name, push) {
+    if (CTAB.indexOf(name) < 0) name = "customs";
+    document.querySelectorAll(".ctab").forEach(function (b) {
+      var on = b.getAttribute("data-ctab") === name;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll("[data-cpane]").forEach(function (p) {
+      p.hidden = p.getAttribute("data-cpane") !== name;
+    });
+    if (push) {
+      try {
+        var u = new URL(location.href);
+        if (name === "customs") u.searchParams.delete("tab"); else u.searchParams.set("tab", name);
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
+  }
+  document.querySelectorAll(".ctab").forEach(function (b) {
+    b.addEventListener("click", function () { applyCalcTab(b.getAttribute("data-ctab"), true); });
+  });
+  try { applyCalcTab(new URLSearchParams(location.search).get("tab") || "customs", false); }
+  catch (e) { applyCalcTab("customs", false); }
 
   /* ── ③ 가챠 올클 기대값 ── */
   function harmonic(k) {

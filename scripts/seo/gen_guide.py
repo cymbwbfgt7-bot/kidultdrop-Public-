@@ -87,14 +87,53 @@ def w(n):
     return f"{n:,}원"
 
 
+
+# 2026-12-17: 카드마다 모노라인 아이콘 타일 (토스·무신사 카드 톤). 이모지 대신 1.7px 선 아이콘.
+GCAT_ICON = {
+    "사기 전에": ("#eef1ff", "#4b5ce0", '<path d="M20.5 3.5 3.7 10.2l6.2 2.4 2.4 6.2 8.2-15.3Z"/><path d="M9.9 12.6l4.9-4.9"/>'),
+    "중고·가품": ("#fff0f2", "#e0325b", '<path d="M12 3.6 19 6.5v5.2c0 4.2-2.9 6.9-7 8.7-4.1-1.8-7-4.5-7-8.7V6.5l7-2.9Z"/><path d="M9.1 12.1l2.2 2.2 3.9-4.1"/>'),
+    "보관": ("#f2ecff", "#7048d8", '<path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/>'),
+    "매장·동선": ("#e9f8f0", "#0d9a63", '<circle cx="6.5" cy="6.5" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/><path d="M9 6.5h5.2a3.3 3.3 0 0 1 0 6.6H9.8a3.3 3.3 0 0 0 0 6.6H15"/>'),
+}
+SLUG_ICON = {
+    "shipping-total-price": "사기 전에", "preorder-calendar-tips": "사기 전에", "gunpla-grade-guide": "사기 전에",
+    "used-market-3-apps": "중고·가품", "chiikawa-sanrio-fake-check": "중고·가품",
+    "card-sleeve-toploader": "보관", "price-data-method": "보관", "lego-old-brick-check": "보관",
+    "seoul-gacha-route": "매장·동선", "gacha-kuji-odds": "매장·동선",
+}
+
+
+def _gicon(slug_or_cat, cat=None):
+    key = cat or SLUG_ICON.get(slug_or_cat) or "사기 전에"
+    bg, fg, path = GCAT_ICON.get(key, GCAT_ICON["사기 전에"])
+    return (f'<span class="gic" style="--g-bg:{bg};--g-fg:{fg}">'
+            f'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{path}</svg></span>')
+
+
+GICON_CSS = """
+<style>
+/* 가이드 허브 카드 (2026-12-17): 아이콘 타일 + 제목/설명 정렬 */
+.gcards .gcard{position:relative;padding-top:12px}
+.gic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;
+  background:var(--g-bg,#eef1ff);color:var(--g-fg,#4b5ce0);margin-bottom:8px}
+</style>
+"""
+
 # ───────────────────────── 공통 껍데기 ─────────────────────────
 GUIDE_LINKS = []   # (slug, title) — 렌더 전에 채웁니다.
 TOOL_LINKS = [
     ("calc", "키덜트 계산기", "관부가세 · 중고 적정가 · 가챠 예산"),
     ("dna-test", "덕질 DNA 테스트", "8문항으로 수집가 유형 찾기"),
-    ("hold-or-sell", "존버 vs 손절 판독기", "내 물건, 지금 팔까?"),
     ("fake-check", "정품 vs 가품 감별기", "라부부 · 치이카와 · 산리오 · 레고 · 건프라"),
     ("route-builder", "성지 코스 빌더", "지역·테마·시간으로 동선 만들기"),
+]
+
+# 2026-12-17 사용자 지시: 계산기 하나로 묶지 않고, 계산기 3종을 각각 카드로 꺼내 바로 진입합니다.
+CALC_CARDS = [
+    ("customs", "직구 관부가세 계산기", "관세·부가세·배대지 수수료까지 총액"),
+    ("used", "중고 적정가 계산기", "정가와 상태로 네고 범위 계산"),
+    ("gacha", "가챠·쿠지 예산 계산기", "올클 기대값과 예산"),
 ]
 
 THEME_LINKS = [
@@ -820,27 +859,29 @@ def hub():
     blocks = []
     for c in cats:
         cards = "".join(
-            f'<a class="gcard" href="/guide/{g["slug"]}/"><div class="gt">{e(g["title"])}</div>'
+            f'<a class="gcard" href="/guide/{g["slug"]}/">{_gicon(g["slug"], g["cat"])}<div class="gt">{e(g["title"])}</div>'
             f'<div class="gd">{e(g["desc"])}</div><div class="gm">{g["min"]}분 · {e(", ".join(g["tags"]))}</div></a>'
             for g in GUIDES if g["cat"] == c)
         blocks.append(f'<div class="sec"><div class="sh"><h2>{c}</h2><span class="aside">{sum(1 for g in GUIDES if g["cat"]==c)}편</span></div><div class="gcards">{cards}</div></div>')
     tool_cards = "".join(
-        f'<a class="gcard" href="/tools/{s}/"><div class="gt">{e(t)}</div><div class="gd">{e(d)}</div><div class="gm">도구 · 무료</div></a>'
-        for s, t, d in TOOL_LINKS)
-    body = f"""
+        f'<a class="gcard" href="/tools/calc/?tab={s}"><span class="gic" style="--g-bg:#eef1ff;--g-fg:#4b5ce0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 19V9M12 19V5M17 19v-7"/></svg></span><div class="gt">{e(t)}</div><div class="gd">{e(d)}</div><div class="gm">계산기 · 무료</div></a>'
+        for s, t, d in CALC_CARDS) + "".join(
+        f'<a class="gcard" href="/tools/{s}/"><span class="gic" style="--g-bg:#fff0f2;--g-fg:#e0325b"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 19 6.5v5.2c0 4.2-2.9 6.9-7 8.7-4.1-1.8-7-4.5-7-8.7V6.5l7-2.9Z"/><path d="M9.1 12.1l2.2 2.2 3.9-4.1"/></svg></span><div class="gt">{e(t)}</div><div class="gd">{e(d)}</div><div class="gm">도구 · 무료</div></a>'
+        for s, t, d in TOOL_LINKS if s != "calc")
+    body = GICON_CSS + f"""
 {crumb([("홈", "/"), ("가이드", None)])}
 <h1>키덜트드롭 가이드</h1>
 <p class="lead">레고·피규어·카드·건프라를 사고팔 때 실제로 확인해야 하는 것들을 정리했습니다. 모든 글은 키덜트드롭이 모은 매장 {N_STORES:,}곳, 중고 표본 1,516건, 발매 일정 데이터를 기준으로 씁니다.</p>
-{stat_row([("가이드", f"{len(GUIDES)}편"), ("계산 도구", f"{len(TOOL_LINKS)}종"), ("지도 매장", f"{N_STORES:,}곳"), ("중고 표본", "1,516건")])}
+{stat_row([("가이드", f"{len(GUIDES)}편"), ("도구", f"{len(CALC_CARDS) + len(TOOL_LINKS) - 1}종"), ("지도 매장", f"{N_STORES:,}곳"), ("중고 표본", "1,516건")])}
 <div class="sec"><div class="sh"><h2>먼저 읽으면 좋은 글</h2><span class="aside">4편</span></div>
 <div class="gcards">
-<a class="gcard" href="/guide/shipping-total-price/"><div class="gt">배송비 포함 총액으로 비교해야 하는 이유</div><div class="gd">상품가 1위가 총액 1위가 아닌 실제 사례 2건.</div><div class="gm">5분 · 레고</div></a>
-<a class="gcard" href="/guide/seoul-gacha-route/"><div class="gt">서울 가챠·피규어 성지 동선</div><div class="gd">홍대 94곳·용산 37곳·국전 34곳·강남 18곳 비교.</div><div class="gm">7분 · 동선</div></a>
-<a class="gcard" href="/guide/used-market-3-apps/"><div class="gt">당근·중고나라·번개장터 가격 차이</div><div class="gd">1,516건 표본으로 본 세 플랫폼의 중앙값.</div><div class="gm">6분 · 중고</div></a>
-<a class="gcard" href="/guide/chiikawa-sanrio-fake-check/"><div class="gt">치이카와·산리오·라부부 가품 구별</div><div class="gd">사진으로 확인하는 6가지와 정품 중앙값.</div><div class="gm">6분 · 가품</div></a>
+<a class="gcard" href="/guide/shipping-total-price/">{_gicon("shipping-total-price")}<div class="gt">배송비 포함 총액으로 비교해야 하는 이유</div><div class="gd">상품가 1위가 총액 1위가 아닌 실제 사례 2건.</div><div class="gm">5분 · 레고</div></a>
+<a class="gcard" href="/guide/seoul-gacha-route/">{_gicon("seoul-gacha-route")}<div class="gt">서울 가챠·피규어 성지 동선</div><div class="gd">홍대 94곳·용산 37곳·국전 34곳·강남 18곳 비교.</div><div class="gm">7분 · 동선</div></a>
+<a class="gcard" href="/guide/used-market-3-apps/">{_gicon("used-market-3-apps")}<div class="gt">당근·중고나라·번개장터 가격 차이</div><div class="gd">1,516건 표본으로 본 세 플랫폼의 중앙값.</div><div class="gm">6분 · 중고</div></a>
+<a class="gcard" href="/guide/chiikawa-sanrio-fake-check/">{_gicon("chiikawa-sanrio-fake-check")}<div class="gt">치이카와·산리오·라부부 가품 구별</div><div class="gd">사진으로 확인하는 6가지와 정품 중앙값.</div><div class="gm">6분 · 가품</div></a>
 </div></div>
 {''.join(blocks)}
-<div class="sec"><div class="sh"><h2>직접 계산해 보기</h2><span class="aside">{len(TOOL_LINKS) + 1}종</span></div><div class="gcards">{tool_cards}<a class="gcard" href="/radar/"><div class="gt">오늘의 급매 레이더</div><div class="gd">중고 3사에서 중앙값 -15% 매물만 추립니다.</div><div class="gm">레이더 · 매일 갱신</div></a></div></div>
+<div class="sec"><div class="sh"><h2>직접 계산해 보기</h2><span class="aside">{len(CALC_CARDS) + len(TOOL_LINKS)}종</span></div><div class="gcards">{tool_cards}<a class="gcard" href="/radar/"><div class="gt">오늘의 급매 레이더</div><div class="gd">중고 3사에서 중앙값 -15% 매물만 추립니다.</div><div class="gm">레이더 · 매일 갱신</div></a></div></div>
 <div class="ctacard"><div><div class="t">가이드에서 본 상품, 지금 가격은?</div><div class="d">전문몰 가격과 중고 3사 시세를 한 화면에서 비교합니다.</div></div><a class="b" href="/">최저가 보기</a></div>
 """
     ld = [
@@ -860,7 +901,7 @@ def hub():
 
 def guide_page(g):
     others = [x for x in GUIDES if x["slug"] != g["slug"]][:3]
-    more = "".join(f'<a class="gcard" href="/guide/{x["slug"]}/"><div class="gt">{e(x["title"])}</div><div class="gd">{e(x["desc"])}</div><div class="gm">{x["min"]}분</div></a>' for x in others)
+    more = "".join(f'<a class="gcard" href="/guide/{x["slug"]}/">{_gicon(x["slug"])}<div class="gt">{e(x["title"])}</div><div class="gd">{e(x["desc"])}</div><div class="gm">{x["min"]}분</div></a>' for x in others)
     body = f"""
 {crumb([("홈", "/"), ("가이드", "/guide/"), (g["title"], None)])}
 <h1>{e(g["title"])}</h1>

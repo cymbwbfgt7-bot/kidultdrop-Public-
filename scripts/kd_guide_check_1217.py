@@ -16,7 +16,6 @@ PAGES = [
     ("tools-fake", "/tools/fake-check/"),
     ("tools-route", "/tools/route-builder/"),
     ("tools-dna", "/tools/dna-test/"),
-    ("tools-hold", "/tools/hold-or-sell/"),
     ("radar", "/radar/"),
 ]
 
@@ -97,19 +96,6 @@ async def run():
         print("DNA", json.dumps(r, ensure_ascii=False))
         await pg.screenshot(path=f"{OUT}/dna-390-result.png", full_page=True)
 
-        # 존버 vs 손절
-        await pg.goto(BASE + "/tools/hold-or-sell/", wait_until="networkidle")
-        await pg.click("#hsGo")
-        await pg.wait_for_timeout(6000)
-        r = await pg.evaluate("""() => ({mid:document.getElementById('hsMid').textContent,
-              src:document.getElementById('hsSrc').textContent,
-              v:document.getElementById('hsVerdict').textContent,
-              rate:document.getElementById('hsRate').textContent,
-              ch:document.getElementById('hsChicken').textContent,
-              items:document.getElementById('hsItems').innerText.slice(0,80),
-              note:document.getElementById('hsNote').textContent})""")
-        print("HOLD", json.dumps(r, ensure_ascii=False))
-        await pg.screenshot(path=f"{OUT}/hold-390.png", full_page=True)
 
         # 레이더
         await pg.goto(BASE + "/radar/", wait_until="networkidle")

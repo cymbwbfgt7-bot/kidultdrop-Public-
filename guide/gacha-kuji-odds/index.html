@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -381,7 +382,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h2>먼저 결론</h2>
 <p class="lead">가챠 올클은 종류 수의 약 1.5~3배를 뽑아야 하고, 쿠지 올클은 세트를 통째로 사는 게 정가입니다. 6종 가챠를 1회 500원에 올클하려면 기대값이 7,350원입니다.</p>
 <p>뽑기 전에 종류 수와 1회 가격만 알면 예산을 계산할 수 있습니다. 계산 없이 뽑으면 같은 캐릭터가 서너 개씩 나옵니다.</p>
-<div class="tblwrap"><table class="tbl" style="min-width:480px"><thead><tr><th>종류 수</th><th>올클 기대 뽑기</th><th>1회 500원</th><th>1회 1,000원</th></tr></thead><tbody><tr><td>4종</td><td>8.3회</td><td class="num">4,170원</td><td class="num">8,330원</td></tr><tr><td>6종</td><td>14.7회</td><td class="num">7,350원</td><td class="num">14,700원</td></tr><tr><td>8종</td><td>21.7회</td><td class="num">10,870원</td><td class="num">21,740원</td></tr><tr><td>10종</td><td>29.3회</td><td class="num">14,650원</td><td class="num">29,290원</td></tr><tr><td>12종</td><td>37.2회</td><td class="num">18,620원</td><td class="num">37,240원</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>종류 수</th><th>올클 기대 뽑기</th><th>1회 500원</th><th>1회 1,000원</th></tr></thead><tbody><tr><td>4종</td><td>8.3회</td><td class="num">4,170원</td><td class="num">8,330원</td></tr><tr><td>6종</td><td>14.7회</td><td class="num">7,350원</td><td class="num">14,700원</td></tr><tr><td>8종</td><td>21.7회</td><td class="num">10,870원</td><td class="num">21,740원</td></tr><tr><td>10종</td><td>29.3회</td><td class="num">14,650원</td><td class="num">29,290원</td></tr><tr><td>12종</td><td>37.2회</td><td class="num">18,620원</td><td class="num">37,240원</td></tr></tbody></table></div>
 <p>이 표는 모든 종류가 같은 확률로 나온다고 가정한 값입니다. 실제 가샤폰은 캐릭터별 배분이 달라 인기 캐릭터가 늦게 나오는 경우가 많습니다. 그래서 기대값보다 더 뽑는 일이 흔합니다.</p>
 <h2>쿠지는 세트로 사는 게 정가</h2>
 <p>이치방쿠지는 한 세트에 60~80장이 들어 있고, 1회 700~1,500원입니다. 올클을 노린다면 한 장씩 뽑는 것보다 세트 구매가 싸고, 라스트원상은 마지막 한 장을 뽑은 사람에게 갑니다.</p>
@@ -402,7 +403,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

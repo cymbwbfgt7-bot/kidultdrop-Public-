@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -377,7 +378,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h1>지역별 성지 매장 1,030곳</h1>
 <p class="lead">키덜트드롭 지도에 등록된 전국 취미 매장 1,030곳을 권역·동네별로 정리했습니다. 서울 353곳, 경기 204곳, 부산 103곳 순으로 많고, 각 매장은 상세 페이지와 지도로 바로 이어집니다.</p>
 <div class="stats"><div class="s"><div class="k">전국 매장</div><div class="v">1,030곳</div></div><div class="s"><div class="k">권역</div><div class="v">17곳</div></div><div class="s"><div class="k">매장이 가장 많은 곳</div><div class="v">서울 353곳</div></div><div class="s"><div class="k">가장 많은 취급</div><div class="v">피규어 497곳</div></div></div>
-<div class="tblwrap"><table class="tbl" style="min-width:460px"><thead><tr><th>권역</th><th>매장 수</th><th>매장이 많은 동네</th></tr></thead><tbody><tr><td>서울</td><td>353곳</td><td>홍대·연남·합정 94곳, 용산 37곳</td></tr><tr><td>경기</td><td>204곳</td><td>수원 44곳, 고양·일산 29곳</td></tr><tr><td>인천</td><td>69곳</td><td>부평 31곳, 구월·남동 15곳</td></tr><tr><td>부산</td><td>103곳</td><td>서면·부전 48곳, 해운대·센텀 14곳</td></tr><tr><td>대구</td><td>58곳</td><td>동성로·중구 39곳, 달서·상인 5곳</td></tr><tr><td>대전</td><td>32곳</td><td>은행동·중구 19곳, 둔산·서구 6곳</td></tr><tr><td>광주</td><td>23곳</td><td>충장로·동구 9곳, 광산·첨단 4곳</td></tr><tr><td>울산</td><td>15곳</td><td>성남동·중구 8곳, 삼산·남구 5곳</td></tr><tr><td>세종</td><td>3곳</td><td>세종 3곳</td></tr><tr><td>강원</td><td>21곳</td><td>원주 6곳, 춘천 6곳</td></tr><tr><td>충북</td><td>26곳</td><td>청주 22곳, 충주 3곳</td></tr><tr><td>충남</td><td>34곳</td><td>천안 26곳, 아산 4곳</td></tr><tr><td>전북</td><td>18곳</td><td>전주 15곳, 익산 2곳</td></tr><tr><td>전남</td><td>12곳</td><td>순천 6곳, 여수 4곳</td></tr><tr><td>경북</td><td>17곳</td><td>구미 6곳, 경주 5곳</td></tr><tr><td>경남</td><td>27곳</td><td>창원 14곳, 김해 6곳</td></tr><tr><td>제주</td><td>15곳</td><td>제주 12곳, 서귀포 3곳</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>권역</th><th>매장 수</th><th>매장이 많은 동네</th></tr></thead><tbody><tr><td>서울</td><td>353곳</td><td>홍대·연남·합정 94곳, 용산 37곳</td></tr><tr><td>경기</td><td>204곳</td><td>수원 44곳, 고양·일산 29곳</td></tr><tr><td>인천</td><td>69곳</td><td>부평 31곳, 구월·남동 15곳</td></tr><tr><td>부산</td><td>103곳</td><td>서면·부전 48곳, 해운대·센텀 14곳</td></tr><tr><td>대구</td><td>58곳</td><td>동성로·중구 39곳, 달서·상인 5곳</td></tr><tr><td>대전</td><td>32곳</td><td>은행동·중구 19곳, 둔산·서구 6곳</td></tr><tr><td>광주</td><td>23곳</td><td>충장로·동구 9곳, 광산·첨단 4곳</td></tr><tr><td>울산</td><td>15곳</td><td>성남동·중구 8곳, 삼산·남구 5곳</td></tr><tr><td>세종</td><td>3곳</td><td>세종 3곳</td></tr><tr><td>강원</td><td>21곳</td><td>원주 6곳, 춘천 6곳</td></tr><tr><td>충북</td><td>26곳</td><td>청주 22곳, 충주 3곳</td></tr><tr><td>충남</td><td>34곳</td><td>천안 26곳, 아산 4곳</td></tr><tr><td>전북</td><td>18곳</td><td>전주 15곳, 익산 2곳</td></tr><tr><td>전남</td><td>12곳</td><td>순천 6곳, 여수 4곳</td></tr><tr><td>경북</td><td>17곳</td><td>구미 6곳, 경주 5곳</td></tr><tr><td>경남</td><td>27곳</td><td>창원 14곳, 김해 6곳</td></tr><tr><td>제주</td><td>15곳</td><td>제주 12곳, 서귀포 3곳</td></tr></tbody></table></div>
 <div class="chips" style="margin:6px 0 4px">
 <a class="chip" href="#서울">서울 353</a><a class="chip" href="#경기">경기 204</a><a class="chip" href="#인천">인천 69</a><a class="chip" href="#부산">부산 103</a><a class="chip" href="#대구">대구 58</a><a class="chip" href="#대전">대전 32</a><a class="chip" href="#광주">광주 23</a><a class="chip" href="#울산">울산 15</a><a class="chip" href="#세종">세종 3</a><a class="chip" href="#강원">강원 21</a><a class="chip" href="#충북">충북 26</a><a class="chip" href="#충남">충남 34</a><a class="chip" href="#전북">전북 18</a><a class="chip" href="#전남">전남 12</a><a class="chip" href="#경북">경북 17</a><a class="chip" href="#경남">경남 27</a><a class="chip" href="#제주">제주 15</a>
 </div>
@@ -386,7 +387,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="서울">
 <div class="sh"><h2>서울</h2><span class="aside">353곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=서울&zone=홍대·연남·합정">홍대·연남·합정 94</a><a href="/?tab=map&area=서울&zone=용산">용산 37</a><a href="/?tab=map&area=서울&zone=서초·국전">서초·국전 34</a><a href="/?tab=map&area=서울&zone=잠실·송파">잠실·송파 26</a><a href="/?tab=map&area=서울&zone=구로·신도림">구로·신도림 20</a><a href="/?tab=map&area=서울&zone=강남·역삼">강남·역삼 18</a><a href="/?tab=map&area=서울&zone=성수·왕십리">성수·왕십리 18</a><a href="/?tab=map&area=서울&zone=건대·광진">건대·광진 16</a><a href="/?tab=map&area=서울&zone=명동·을지로">명동·을지로 15</a><a href="/?tab=map&area=서울&zone=목동·양천">목동·양천 9</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/heyone-seongsu/">HEYONE 성수 플래그십</a></td><td>성수·왕십리</td><td>피규어</td><td>11:00~20:00 (금 휴무)</td></tr><tr><td><a href="/spot/kd_c454fe249a/">K팝스퀘어 홍대</a></td><td>홍대·연남·합정</td><td>피규어</td><td>매일 11:00~22:00</td></tr><tr><td><a href="/spot/kd_fbbee04838/">TCG 라보</a></td><td>은평</td><td>카드</td><td>화 휴무</td></tr><tr><td><a href="/spot/kd_ae9c3fabee/">anipeace 애니피스</a></td><td>서초·국전</td><td>피규어</td><td>월,일 휴무</td></tr><tr><td><a href="/spot/kd_ef75e38749/">가차샵 구로점</a></td><td>구로·신도림</td><td>가챠</td><td>월 11:00~20:00 · 화 11:00~20:00 · 수 11:00~20:00 · 일 휴무</td></tr><tr><td><a href="/spot/kd_349b1753b7/">가챠네스트</a></td><td>천호·강동</td><td>가챠</td><td>화 11:00~23:00 · 수 11:00~23:00 · 목 11:00~23:00 · 월 휴무</td></tr><tr><td><a href="/spot/gundam-coex/">건담베이스 코엑스점</a></td><td>강남·역삼</td><td>피규어</td><td>10:00~21:00</td></tr><tr><td><a href="/spot/kd_921f6d0ed1/">건프라샵 사이드7</a></td><td>건대·광진</td><td>피규어</td><td>임시휴업</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=서울" style="font-weight:800;color:var(--kd-ink)">서울 지도에서 열기 →</a></p>
@@ -394,7 +395,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="경기">
 <div class="sh"><h2>경기</h2><span class="aside">204곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=경기&zone=수원">수원 44</a><a href="/?tab=map&area=경기&zone=고양·일산">고양·일산 29</a><a href="/?tab=map&area=경기&zone=성남">성남 17</a><a href="/?tab=map&area=경기&zone=부천">부천 14</a><a href="/?tab=map&area=경기&zone=평택">평택 10</a><a href="/?tab=map&area=경기&zone=하남">하남 10</a><a href="/?tab=map&area=경기&zone=김포">김포 9</a><a href="/?tab=map&area=경기&zone=안양·범계">안양·범계 9</a><a href="/?tab=map&area=경기&zone=남양주">남양주 7</a><a href="/?tab=map&area=경기&zone=의정부">의정부 7</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_ae13b0aaaa/">D CAVE</a></td><td>성남</td><td>카드</td><td>화 휴무 · 그 외 12:00~22:00</td></tr><tr><td><a href="/spot/kd_191a4aefbe/">LAS TCG</a></td><td>안산</td><td>카드</td><td>평일 휴무 · 주말 12:00~10:00</td></tr><tr><td><a href="/spot/kd_63c89bb086/">MTG 오산 테이블탑</a></td><td>평택</td><td>게임</td><td>월,화 휴무</td></tr><tr><td><a href="/spot/kd_9223a7fd8a/">TCG 라운지</a></td><td>부천</td><td>카드</td><td>토 11:30~21:00</td></tr><tr><td><a href="/spot/kd_ee2fa02ca3/">TCG 킹덤</a></td><td>남양주</td><td>카드</td><td>월 09:00~16:00 · 수 09:00~16:00 · 목 09:00~16:00 · 화,토,일 휴무</td></tr><tr><td><a href="/spot/kd_57d533f0eb/">가챠로운하루</a></td><td>수원</td><td>가챠</td><td>토 00:00~20:00 · 일 00:00~20:00</td></tr><tr><td><a href="/spot/kd_c08e46c46d/">건담 메카닉</a></td><td>안양·범계</td><td>피규어</td><td>매일 10:00~22:00</td></tr><tr><td><a href="/spot/gundam-goyang/">건담베이스 고양점</a></td><td>고양</td><td>피규어</td><td>매일 10:00~22:00</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=경기" style="font-weight:800;color:var(--kd-ink)">경기 지도에서 열기 →</a></p>
@@ -402,7 +403,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="인천">
 <div class="sh"><h2>인천</h2><span class="aside">69곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=인천&zone=부평">부평 31</a><a href="/?tab=map&area=인천&zone=구월·남동">구월·남동 15</a><a href="/?tab=map&area=인천&zone=청라·검단">청라·검단 9</a><a href="/?tab=map&area=인천&zone=송도·연수">송도·연수 6</a><a href="/?tab=map&area=인천&zone=계양">계양 3</a><a href="/?tab=map&area=인천&zone=주안·미추홀">주안·미추홀 3</a><a href="/?tab=map&area=인천&zone=인천 중구·동인천">인천 중구·동인천 2</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_ace9243673/">ILT듀얼존</a></td><td>구월·남동</td><td>카드</td><td>토·일 10:30~19:00 · 월-금 14:00~19:00</td></tr><tr><td><a href="/spot/kd_22b21aeb47/">SPNR하비샵</a></td><td>계양</td><td>피규어</td><td>토·일 12:00~21:00 · 월-금 19:00~21:00</td></tr><tr><td><a href="/spot/gacha-kucha-bupyeong/">가챠쿠챠 부평</a></td><td>부평</td><td>가챠</td><td>13:00~21:00</td></tr><tr><td><a href="/spot/kd_32a2931fac/">게임홀릭</a></td><td>주안·미추홀</td><td>게임</td><td>월 10:00~21:00 · 화 10:00~21:00 · 수 10:00~21:00</td></tr><tr><td><a href="/spot/kd_2210aea1a4/">고릴라보드샵</a></td><td>청라·검단</td><td>게임</td><td>토 10:00~20:00</td></tr><tr><td><a href="/spot/kd_60b33eba48/">대원샵 현대프리미엄아울렛 송도점 (닌텐도 전문 매장)</a></td><td>송도·연수</td><td>게임</td><td>매일 10:30~21:00</td></tr><tr><td><a href="/spot/kd_443c073440/">레드브릭</a></td><td>인천 중구·동인천</td><td>레고</td><td>매일 08:00~23:30</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=인천" style="font-weight:800;color:var(--kd-ink)">인천 지도에서 열기 →</a></p>
@@ -410,7 +411,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="부산">
 <div class="sh"><h2>부산</h2><span class="aside">103곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=부산&zone=서면·부전">서면·부전 48</a><a href="/?tab=map&area=부산&zone=해운대·센텀">해운대·센텀 14</a><a href="/?tab=map&area=부산&zone=동래·온천장">동래·온천장 9</a><a href="/?tab=map&area=부산&zone=남포·광복">남포·광복 7</a><a href="/?tab=map&area=부산&zone=대연·경성대">대연·경성대 5</a><a href="/?tab=map&area=부산&zone=기장·정관">기장·정관 4</a><a href="/?tab=map&area=부산&zone=덕천·화명">덕천·화명 4</a><a href="/?tab=map&area=부산&zone=연산·연제">연산·연제 3</a><a href="/?tab=map&area=부산&zone=광안리·수영">광안리·수영 2</a><a href="/?tab=map&area=부산&zone=부산대·금정">부산대·금정 2</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/jclover-busan/">J클로버 양정</a></td><td>서면·부전</td><td>카드</td><td>평일 15:00~21:00 · 주말 11:00~21:00</td></tr><tr><td><a href="/spot/kd_9093f41787/">건담몰</a></td><td>사하</td><td>피규어</td><td>월 10:00~20:00 · 화 10:00~20:00 · 수 10:00~20:00 · 일 휴무</td></tr><tr><td><a href="/spot/kd_b4954cf4aa/">건담베이스 센텀시티</a></td><td>해운대·센텀</td><td>피규어</td><td>월 10:30~20:00 · 화 10:30~20:00 · 수 10:30~20:00</td></tr><tr><td><a href="/spot/kd_88c2302846/">건담짐</a></td><td>동래·온천장</td><td>피규어</td><td>월 06:00~23:00 · 화 06:00~23:00 · 수 06:00~23:00</td></tr><tr><td><a href="/spot/kd_afcf0ad99e/">게임스테이션</a></td><td>남포·광복</td><td>게임</td><td>월 00:00~20:00 · 화 00:00~20:00 · 수 00:00~20:00</td></tr><tr><td><a href="/spot/kd_adf3fe4f72/">다니게임</a></td><td>광안리·수영</td><td>게임</td><td>매일 10:00~20:00</td></tr><tr><td><a href="/spot/kd_fa1651023c/">레고 롯데프리미엄아울렛 동부산점</a></td><td>기장·정관</td><td>레고</td><td>매일 10:30~21:00</td></tr><tr><td><a href="/spot/kd_f0f39f97a8/">부산모형</a></td><td>연산·연제</td><td>피규어</td><td>월 10:00~18:00 · 화 10:00~18:00 · 수 10:00~18:00 · 일 휴무</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=부산" style="font-weight:800;color:var(--kd-ink)">부산 지도에서 열기 →</a></p>
@@ -418,7 +419,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="대구">
 <div class="sh"><h2>대구</h2><span class="aside">58곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=대구&zone=동성로·중구">동성로·중구 39</a><a href="/?tab=map&area=대구&zone=달서·상인">달서·상인 5</a><a href="/?tab=map&area=대구&zone=수성·범어">수성·범어 5</a><a href="/?tab=map&area=대구&zone=대구 기타">대구 기타 4</a><a href="/?tab=map&area=대구&zone=대구 북구">대구 북구 2</a><a href="/?tab=map&area=대구&zone=달성">달성 1</a><a href="/?tab=map&area=대구&zone=대구 남구">대구 남구 1</a><a href="/?tab=map&area=대구&zone=대구 서구">대구 서구 1</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_4d9aa4d927/">건담베이스 대구</a></td><td>동성로·중구</td><td>피규어</td><td>매일 11:00~21:00</td></tr><tr><td><a href="/spot/kd_6a98a406c3/">대구듀얼챔프</a></td><td>대구 기타</td><td>카드</td><td>월,화,수 휴무</td></tr><tr><td><a href="/spot/kd_d7dcbc7ab2/">레전드 TCG 카드샵</a></td><td>수성·범어</td><td>카드</td><td>월 09:00~17:00 · 화 09:00~17:00 · 수 09:00~17:00 · 토 휴무</td></tr><tr><td><a href="/spot/kd_fb22e960f9/">모모루가챠</a></td><td>달서·상인</td><td>가챠</td><td>매일 12:00~00:00</td></tr><tr><td><a href="/spot/kd_7045762a69/">무비피규어</a></td><td>대구 북구</td><td>피규어</td><td>토 09:00~17:00 · 일 09:00~17:00</td></tr><tr><td><a href="/spot/kd_0964a5da18/">브릭 매니악스</a></td><td>달성</td><td>레고</td><td>매일 10:00~20:00</td></tr><tr><td><a href="/spot/kd_0479e6eb65/">레츠고레고</a></td><td>대구 서구</td><td>레고</td><td>확인 필요</td></tr><tr><td><a href="/spot/kd_a36aa9a332/">마이하비</a></td><td>대구 남구</td><td>피규어</td><td>확인 필요</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=대구" style="font-weight:800;color:var(--kd-ink)">대구 지도에서 열기 →</a></p>
@@ -426,7 +427,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="대전">
 <div class="sh"><h2>대전</h2><span class="aside">32곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=대전&zone=은행동·중구">은행동·중구 19</a><a href="/?tab=map&area=대전&zone=둔산·서구">둔산·서구 6</a><a href="/?tab=map&area=대전&zone=유성">유성 4</a><a href="/?tab=map&area=대전&zone=대전 동구">대전 동구 3</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_eb645067b6/">MIR TCG</a></td><td>은행동·중구</td><td>카드</td><td>토 11:00~22:00 · 일 11:00~22:00</td></tr><tr><td><a href="/spot/kd_db7299d641/">건담베이스 대전복합터미널점</a></td><td>대전 동구</td><td>피규어</td><td>월 11:00~21:00 · 화 11:00~21:00 · 수 11:00~21:00</td></tr><tr><td><a href="/spot/kd_381fb93fa9/">게임다이브</a></td><td>둔산·서구</td><td>게임</td><td>월 11:00~20:00 · 화 11:00~20:00 · 수 11:00~20:00</td></tr><tr><td><a href="/spot/kd_1871884287/">대전 장난감백화점 토이프렌즈</a></td><td>유성</td><td>피규어</td><td>매일 10:00~21:00</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=대전" style="font-weight:800;color:var(--kd-ink)">대전 지도에서 열기 →</a></p>
@@ -434,7 +435,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="광주">
 <div class="sh"><h2>광주</h2><span class="aside">23곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=광주&zone=충장로·동구">충장로·동구 9</a><a href="/?tab=map&area=광주&zone=광산·첨단">광산·첨단 4</a><a href="/?tab=map&area=광주&zone=광주 북구">광주 북구 4</a><a href="/?tab=map&area=광주&zone=상무·서구">상무·서구 4</a><a href="/?tab=map&area=광주&zone=광주 남구">광주 남구 2</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_a44bf2c144/">TCG플레이어</a></td><td>상무·서구</td><td>카드</td><td>토·일 12:00~20:00 · 월-금 12:00~19:00</td></tr><tr><td><a href="/spot/kd_b2af62652f/">가챠샵</a></td><td>광산·첨단</td><td>가챠</td><td>월 10:30~20:30 · 화 10:30~20:30 · 수 10:30~20:30</td></tr><tr><td><a href="/spot/kd_8e27fbec1f/">건담웍스</a></td><td>광주 북구</td><td>피규어</td><td>월 09:30~18:30 · 화 09:30~18:30 · 수 09:30~18:30 · 토,일 휴무</td></tr><tr><td><a href="/spot/kd_535e35a5f3/">게임매니아</a></td><td>충장로·동구</td><td>게임</td><td>매일 11:00~20:00</td></tr><tr><td><a href="/spot/kd_42053c2fd5/">블럭세상</a></td><td>광주 남구</td><td>레고</td><td>토 10:00~21:00 · 일 10:00~21:00</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=광주" style="font-weight:800;color:var(--kd-ink)">광주 지도에서 열기 →</a></p>
@@ -442,7 +443,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="울산">
 <div class="sh"><h2>울산</h2><span class="aside">15곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=울산&zone=성남동·중구">성남동·중구 8</a><a href="/?tab=map&area=울산&zone=삼산·남구">삼산·남구 5</a><a href="/?tab=map&area=울산&zone=울산 동구">울산 동구 1</a><a href="/?tab=map&area=울산&zone=울산 북구">울산 북구 1</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_9e681c6c6d/">던전다이스 울산</a></td><td>삼산·남구</td><td>카드</td><td>토·일 11:00~20:00 · 월 휴무 · 화-금 13:00~20:00</td></tr><tr><td><a href="/spot/kd_2aa7fba669/">모형천국유니콘</a></td><td>성남동·중구</td><td>피규어</td><td>화 11:00~20:00 · 수 11:00~20:00 · 목 11:00~20:00 · 월 휴무</td></tr><tr><td><a href="/spot/kd_f2a93aa991/">준토이아울렛</a></td><td>울산 북구</td><td>피규어</td><td>월 10:00~21:00 · 화 10:00~21:00 · 수 10:00~21:00</td></tr><tr><td><a href="/spot/kd_daf71ca065/">더브릭THEBRICK</a></td><td>울산 동구</td><td>레고</td><td>확인 필요</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=울산" style="font-weight:800;color:var(--kd-ink)">울산 지도에서 열기 →</a></p>
@@ -450,7 +451,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="세종">
 <div class="sh"><h2>세종</h2><span class="aside">3곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=세종&zone=세종">세종 3</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_ce2a7ada31/">플레이캡슐토이 세종점</a></td><td>세종</td><td>가챠</td><td>매일 08:00~24:00</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=세종" style="font-weight:800;color:var(--kd-ink)">세종 지도에서 열기 →</a></p>
@@ -458,7 +459,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="강원">
 <div class="sh"><h2>강원</h2><span class="aside">21곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=강원&zone=원주">원주 6</a><a href="/?tab=map&area=강원&zone=춘천">춘천 6</a><a href="/?tab=map&area=강원&zone=속초">속초 4</a><a href="/?tab=map&area=강원&zone=강릉">강릉 3</a><a href="/?tab=map&area=강원&zone=동해">동해 1</a><a href="/?tab=map&area=강원&zone=삼척">삼척 1</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_5bf7e3dff7/">가챠몽땅</a></td><td>원주</td><td>가챠</td><td>매일 11:00~21:00</td></tr><tr><td><a href="/spot/kd_1b6e7fbdce/">더쿠다</a></td><td>춘천</td><td>피규어</td><td>토·일 13:30~20:00 · 화-금 13:00~19:00 · 월 휴무</td></tr><tr><td><a href="/spot/kd_ad14bd4006/">아트박스 속초</a></td><td>속초</td><td>피규어</td><td>매일 10:30~22:00</td></tr><tr><td><a href="/spot/kd_78d0ef3f9c/">포스트카드오피스 강릉점</a></td><td>강릉</td><td>카드</td><td>화,수 휴무</td></tr><tr><td><a href="/spot/kd_7030efedc1/">토이플러스</a></td><td>삼척</td><td>피규어</td><td>확인 필요</td></tr><tr><td><a href="/spot/kd_62f3fbbcad/">해별이와 친구들 굿즈샵</a></td><td>동해</td><td>피규어</td><td>확인 필요</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=강원" style="font-weight:800;color:var(--kd-ink)">강원 지도에서 열기 →</a></p>
@@ -466,7 +467,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="충북">
 <div class="sh"><h2>충북</h2><span class="aside">26곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=충북&zone=청주">청주 22</a><a href="/?tab=map&area=충북&zone=충주">충주 3</a><a href="/?tab=map&area=충북&zone=제천">제천 1</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_f51ece63be/">TCG카드프리덤</a></td><td>청주</td><td>카드</td><td>매일 12:00~21:00</td></tr><tr><td><a href="/spot/kd_d92b8a5438/">장난감백화점</a></td><td>충주</td><td>피규어</td><td>확인 필요</td></tr><tr><td><a href="/spot/kd_d0a84a71e0/">굿즈샵 퐁당</a></td><td>제천</td><td>피규어</td><td>확인 필요</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=충북" style="font-weight:800;color:var(--kd-ink)">충북 지도에서 열기 →</a></p>
@@ -474,7 +475,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="충남">
 <div class="sh"><h2>충남</h2><span class="aside">34곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=충남&zone=천안">천안 26</a><a href="/?tab=map&area=충남&zone=아산">아산 4</a><a href="/?tab=map&area=충남&zone=논산">논산 1</a><a href="/?tab=map&area=충남&zone=보령">보령 1</a><a href="/?tab=map&area=충남&zone=공주">공주 1</a><a href="/?tab=map&area=충남&zone=홍성">홍성 1</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_323d68729c/">글로벌루나 불당동 본점</a></td><td>천안</td><td>쿠지</td><td>화-일 13:00~22:00 · 월 14:00~22:00</td></tr><tr><td><a href="/spot/kd_949d6e172d/">프렌즈게임#</a></td><td>아산</td><td>게임</td><td>월,일 휴무</td></tr><tr><td><a href="/spot/kd_488ea72159/">홍성토이스토리(장난감백화점)</a></td><td>홍성</td><td>피규어</td><td>매일 10:00~20:30</td></tr><tr><td><a href="/spot/kd_e64f3deb7b/">장난감백화점</a></td><td>공주</td><td>피규어</td><td>확인 필요</td></tr><tr><td><a href="/spot/kd_7064449928/">제우스모형</a></td><td>논산</td><td>피규어</td><td>확인 필요</td></tr><tr><td><a href="/spot/kd_c390c378ba/">캡슐토이</a></td><td>보령</td><td>가챠</td><td>확인 필요</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=충남" style="font-weight:800;color:var(--kd-ink)">충남 지도에서 열기 →</a></p>
@@ -482,7 +483,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="전북">
 <div class="sh"><h2>전북</h2><span class="aside">18곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=전북&zone=전주">전주 15</a><a href="/?tab=map&area=전북&zone=익산">익산 2</a><a href="/?tab=map&area=전북&zone=군산">군산 1</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_c206e26689/">가챠샵 전주점</a></td><td>전주</td><td>가챠</td><td>매일 10:00~22:30</td></tr><tr><td><a href="/spot/kd_b97ed13ca0/">게임친구</a></td><td>익산</td><td>게임</td><td>월 10:30~19:30 · 화 10:30~19:30 · 수 10:30~19:30</td></tr><tr><td><a href="/spot/kd_b790b086db/">이로아</a></td><td>군산</td><td>피규어</td><td>확인 필요</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=전북" style="font-weight:800;color:var(--kd-ink)">전북 지도에서 열기 →</a></p>
@@ -490,7 +491,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="전남">
 <div class="sh"><h2>전남</h2><span class="aside">12곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=전남&zone=순천">순천 6</a><a href="/?tab=map&area=전남&zone=여수">여수 4</a><a href="/?tab=map&area=전남&zone=목포">목포 2</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_580ccb0c7f/">아트박스 순천 중앙</a></td><td>순천</td><td>피규어</td><td>매일 10:00~21:30</td></tr><tr><td><a href="/spot/kd_7a66653636/">아트박스 여수</a></td><td>여수</td><td>피규어</td><td>매일 10:30~22:00</td></tr><tr><td><a href="/spot/kd_a0db9c1046/">으라차챠 목포장미거리점</a></td><td>목포</td><td>가챠</td><td>24시간 연중무휴</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=전남" style="font-weight:800;color:var(--kd-ink)">전남 지도에서 열기 →</a></p>
@@ -498,7 +499,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="경북">
 <div class="sh"><h2>경북</h2><span class="aside">17곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=경북&zone=구미">구미 6</a><a href="/?tab=map&area=경북&zone=경주">경주 5</a><a href="/?tab=map&area=경북&zone=포항">포항 3</a><a href="/?tab=map&area=경북&zone=김천">김천 2</a><a href="/?tab=map&area=경북&zone=영천">영천 1</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_e2fe77240f/">가챠샵 포항점</a></td><td>포항</td><td>가챠</td><td>매일 10:00~21:00</td></tr><tr><td><a href="/spot/kd_04e68002ac/">아트박스 경주</a></td><td>경주</td><td>피규어</td><td>매일 10:30~22:00</td></tr><tr><td><a href="/spot/kd_95ccd29300/">아트박스 구미</a></td><td>구미</td><td>피규어</td><td>월 11:00~22:00 · 화 11:00~22:00 · 수 11:00~22:00</td></tr><tr><td><a href="/spot/kd_da2ca7116c/">부곡완구백화점</a></td><td>김천</td><td>피규어</td><td>확인 필요</td></tr><tr><td><a href="/spot/kd_b0a61c1c27/">포켓몬카드SSR</a></td><td>영천</td><td>카드</td><td>확인 필요</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=경북" style="font-weight:800;color:var(--kd-ink)">경북 지도에서 열기 →</a></p>
@@ -506,7 +507,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="경남">
 <div class="sh"><h2>경남</h2><span class="aside">27곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=경남&zone=창원">창원 14</a><a href="/?tab=map&area=경남&zone=김해">김해 6</a><a href="/?tab=map&area=경남&zone=거제">거제 3</a><a href="/?tab=map&area=경남&zone=양산">양산 2</a><a href="/?tab=map&area=경남&zone=진주">진주 2</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_9a99038fc0/">TCG팩토리</a></td><td>진주</td><td>카드</td><td>월 휴무</td></tr><tr><td><a href="/spot/kd_235e2e98ba/">아츠메굿즈</a></td><td>창원</td><td>피규어</td><td>목-화 13:00~20:00 · 수 휴무</td></tr><tr><td><a href="/spot/kd_6fa8d7d6e3/">아트박스 김해 아이스퀘어몰</a></td><td>김해</td><td>피규어</td><td>매일 10:30~22:00</td></tr><tr><td><a href="/spot/kd_1e3aabd3c4/">아트박스 양산 물금</a></td><td>양산</td><td>피규어</td><td>매일 10:30~22:00</td></tr><tr><td><a href="/spot/kd_6f8e7ad2b5/">하쿠하비샵</a></td><td>거제</td><td>피규어</td><td>토,일 휴무</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=경남" style="font-weight:800;color:var(--kd-ink)">경남 지도에서 열기 →</a></p>
@@ -514,7 +515,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div class="sec" id="제주">
 <div class="sh"><h2>제주</h2><span class="aside">15곳</span></div>
 <div class="chips" style="margin-bottom:10px"><a href="/?tab=map&area=제주&zone=제주">제주 12</a><a href="/?tab=map&area=제주&zone=서귀포">서귀포 3</a></div>
-<div class="tblwrap"><table class="tbl" style="min-width:520px">
+<div class="tblwrap"><table class="tbl">
 <thead><tr><th>대표 매장</th><th>동네</th><th>취급</th><th>영업시간</th></tr></thead>
 <tbody><tr><td><a href="/spot/kd_c16eb60344/">고팡굿즈스토어 제주연동점</a></td><td>제주</td><td>피규어</td><td>매일 10:00~20:00</td></tr><tr><td><a href="/spot/kd_4d0062470a/">TCG 아일랜드</a></td><td>서귀포</td><td>카드</td><td>월 10:00~20:00 · 화 10:00~20:00 · 목 10:00~20:00 · 수 휴무</td></tr></tbody></table></div>
 <p class="small" style="margin-top:8px"><a href="/?tab=map&area=제주" style="font-weight:800;color:var(--kd-ink)">제주 지도에서 열기 →</a></p>
@@ -534,7 +535,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

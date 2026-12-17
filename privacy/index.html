@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -387,7 +388,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <p>일부 상품 링크는 쿠팡 파트너스, 링크프라이스, 애드픽, 네이버 쇼핑 커넥트 등 제휴 마케팅 링크입니다. 이 링크를 통해 구매하면 키덜트드롭이 일정 수수료를 받을 수 있으며, 구매 가격은 달라지지 않습니다. 제휴 링크 클릭 여부는 익명으로 집계됩니다.</p>
 <h2>5. 외부 서비스</h2>
 <p>서비스 운영을 위해 다음 외부 서비스를 이용하며, 각 서비스는 자체 개인정보처리방침을 따릅니다.</p>
-<div class="tblwrap"><table class="tbl" style="min-width:480px"><thead><tr><th>서비스</th><th>용도</th><th>전달되는 정보</th></tr></thead><tbody><tr><td>Cloudflare</td><td>사이트 호스팅·보안</td><td>접속 기록(서버 로그)</td></tr><tr><td>Supabase</td><td>요청 게시판·익명 통계 저장</td><td>익명 세션 ID, 작성한 요청 내용</td></tr><tr><td>Google Analytics</td><td>방문 통계</td><td>익명 세션 ID, 페이지·검색 기록</td></tr><tr><td>Google AdSense</td><td>광고 게재</td><td>쿠키 기반 광고 식별자</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>서비스</th><th>용도</th><th>전달되는 정보</th></tr></thead><tbody><tr><td>Cloudflare</td><td>사이트 호스팅·보안</td><td>접속 기록(서버 로그)</td></tr><tr><td>Supabase</td><td>요청 게시판·익명 통계 저장</td><td>익명 세션 ID, 작성한 요청 내용</td></tr><tr><td>Google Analytics</td><td>방문 통계</td><td>익명 세션 ID, 페이지·검색 기록</td></tr><tr><td>Google AdSense</td><td>광고 게재</td><td>쿠키 기반 광고 식별자</td></tr></tbody></table></div>
 <h2>6. 이용자가 남긴 글</h2>
 <p>요청 게시판에 자발적으로 남긴 내용은 요청 확인·반영 목적으로 저장되며 관리자만 열람합니다. 다른 방문자에게 공개되지 않습니다. 키덜트존에 게시한 글과 사진은 서비스 화면에 공개되며, 삭제를 원하면 게시글 삭제 기능이나 아래 메일로 요청할 수 있습니다.</p>
 <h2>7. 보관과 파기</h2>
@@ -407,7 +408,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

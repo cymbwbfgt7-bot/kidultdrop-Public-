@@ -7,7 +7,7 @@ PAGES = sys.argv[1:] or [
     "/guide/lego-old-brick-check/", "/guide/gunpla-grade-guide/", "/guide/chiikawa-sanrio-fake-check/",
     "/guide/card-sleeve-toploader/", "/guide/preorder-calendar-tips/", "/guide/gacha-kuji-odds/",
     "/guide/price-data-method/", "/about/", "/privacy/", "/tools/", "/tools/calc/", "/tools/fake-check/",
-    "/tools/route-builder/", "/tools/dna-test/", "/tools/hold-or-sell/", "/radar/",
+    "/tools/route-builder/", "/tools/dna-test/", "/radar/",
 ]
 
 async def main():

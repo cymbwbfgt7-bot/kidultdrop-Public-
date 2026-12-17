@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -382,7 +383,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <p class="lead">2027년 1월 1일 하루에만 135건이 나옵니다. 레고 신작이 이 날 몰리기 때문에, 원하는 세트가 있으면 12월 안에 예약하거나 발매일 오전에 재고를 확인해야 합니다.</p>
 <p>키덜트드롭 캘린더에 정리된 일정은 485건입니다. 레고 155건, 가챠 151건, 피규어 117건, 게임 54건, 카드 8건으로 2026년 12월부터 2027년 6월까지 퍼져 있습니다.</p>
 <div class="stats"><div class="s"><div class="k">정리한 일정</div><div class="v">485건</div></div><div class="s"><div class="k">1월 1일</div><div class="v">135건</div></div><div class="s"><div class="k">가장 많은 품목</div><div class="v">레고</div></div><div class="s"><div class="k">기간</div><div class="v">7개월</div></div></div>
-<div class="tblwrap"><table class="tbl" style="min-width:360px"><thead><tr><th>발매 월</th><th>일정</th></tr></thead><tbody><tr><td>2026년 12월</td><td>115건</td></tr><tr><td>2027년 1월</td><td>191건</td></tr><tr><td>2027년 2월</td><td>53건</td></tr><tr><td>2027년 3월</td><td>57건</td></tr><tr><td>2027년 4월</td><td>34건</td></tr><tr><td>2027년 5월</td><td>27건</td></tr><tr><td>2027년 6월</td><td>8건</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>발매 월</th><th>일정</th></tr></thead><tbody><tr><td>2026년 12월</td><td>115건</td></tr><tr><td>2027년 1월</td><td>191건</td></tr><tr><td>2027년 2월</td><td>53건</td></tr><tr><td>2027년 3월</td><td>57건</td></tr><tr><td>2027년 4월</td><td>34건</td></tr><tr><td>2027년 5월</td><td>27건</td></tr><tr><td>2027년 6월</td><td>8건</td></tr></tbody></table></div>
 <h2>예약구매는 언제 하는 게 좋나</h2>
 <p>레고 한정판은 공식 공지가 나온 뒤 1~2주 안에 예약이 닫힙니다. 인기 세트는 예약 오픈 당일 오전에 마감되기도 하니, 관심 세트는 발매 두 달 전부터 공지를 보는 게 안전합니다.</p>
 <p>가챠·쿠지는 예약 개념이 없고 발매 주에 매장에 풀립니다. 일본 발매가 먼저이고 국내는 2~4주 늦게 들어오는 경우가 많아, 국내 매장 재고를 기다릴지 직구할지 결정해야 합니다.</p>
@@ -403,7 +404,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

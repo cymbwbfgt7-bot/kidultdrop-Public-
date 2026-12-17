@@ -23,6 +23,15 @@ UPDATED = G.UPDATED
 
 TOOLS = G.TOOL_LINKS  # 5종 (gen_guide.py 와 같은 목록을 씁니다)
 
+# 2026-12-17 사용자 지시: 감별기도 품목별로 카드를 꺼내 /tools/fake-check/?cat=… 으로 바로 들어갑니다.
+FAKE_CARDS = [
+    ("labubu", "라부부·팝마트 정품 감별", "홀로그램 스티커·발바닥 각인·인쇄"),
+    ("chiikawa", "치이카와 정품 감별", "행택 © 표기·얼굴 인쇄·박음질"),
+    ("sanrio", "산리오 정품 감별", "© 표기·인쇄·마감"),
+    ("lego", "레고 미니피규어 정품 감별", "스터드 LEGO 각인·목 각인"),
+    ("gunpla", "건프라 정품 감별", "반다이 로고·런너 각인·사출"),
+]
+
 TOOL_CSS = """
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
 .toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
@@ -65,11 +74,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .v-warn{background:var(--amber-soft);color:var(--amber)}
 .v-bad{background:var(--sale-soft);color:var(--sale)}
 .chklist{list-style:none;margin:0;padding:0}
+/* 계산기 3종 탭 (2026-12-17): ?tab=customs|used|gacha 로 바로 열립니다. */
+/* ── 정품 감별기 고도화 (2026-12-17): 항목별 실전 포인트 · 위험 신호 · 사진 요청 복사 ── */
+.fc-hero{display:flex;align-items:center;gap:11px;background:var(--fc-bg,#fff0f2);border-radius:13px;padding:11px 12px;margin:6px 0 0}
+.fc-hero-ico{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--fc-fg,#e0325b);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.fc-hero-t{min-width:0}
+.fc-hero-t b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink)}
+.fc-hero-t em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--fc-fg,#e0325b);opacity:.9}
+.fc-items label{align-items:flex-start}
+.fc-items label span,.fc-risks label span{min-width:0}
+.fc-items label b,.fc-risks label b{display:block;font-weight:700;letter-spacing:-.02em}
+.fc-items label em,.fc-risks label em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;line-height:1.55;letter-spacing:-.01em;color:var(--kd-sub)}
+.fc-risk{margin:14px 0 0;border:1px solid rgba(240,68,82,.18);background:rgba(240,68,82,.045);border-radius:13px;padding:11px 11px 4px}
+.fc-risk-h{font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#c92b38;margin:0 0 8px}
+.fc-risks li{margin:0 0 6px}
+.fc-risks label{background:#fff;border-color:rgba(240,68,82,.22)}
+.fc-risks input{accent-color:#f04452}
+.fc-risks input:checked + span b{color:#c92b38}
+.fc-copy{margin-top:12px}
+.res ul#fcMissing li b{color:var(--kd-red)}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 14px;padding:3px;border-radius:13px;background:var(--kd-tile)}
+.ctab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--kd-sub);font-family:inherit;
+  font-size:12px;font-weight:700;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab.on{background:#fff;color:var(--kd-ink);font-weight:800;box-shadow:0 1px 2px rgba(17,24,39,.08),0 2px 5px rgba(17,24,39,.05)}
+@media(min-width:560px){.ctab{font-size:13px}}
 .chklist li{margin:0 0 6px}
 .chklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);
   border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--kd-mid);cursor:pointer}
 .chklist input{margin:2px 0 0;width:16px;height:16px;accent-color:#111;flex:0 0 auto}
 .chklist input:checked + span{color:var(--kd-ink);font-weight:700}
+/* 미개봉을 고르면 상태 항목은 자동으로 채워지고 수정할 수 없습니다(2026-12-17). */
+.chklist li.dim label{background:var(--kd-tile);border-color:var(--kd-tile);color:var(--kd-sub)}
+.chklist li.dim input{opacity:.55}
+.chklist li.dim input:checked + span{color:var(--kd-sub);font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:11px 13px}
 .rlist .rn{font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
@@ -173,32 +211,135 @@ def page(title, desc, rel, body, js="", extra_ld=None, extra_css=""):
 
 
 # ───────────────────────── 도구 허브 ─────────────────────────
+ICONS = {
+    "spark": '<path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.2 6.2l2.6 2.6M15.2 15.2l2.6 2.6M17.8 6.2l-2.6 2.6M8.8 15.2l-2.6 2.6"/>',
+    "radar": '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l5.2-5.2"/>',
+    "route": '<circle cx="6.5" cy="6.5" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/><path d="M9 6.5h5.2a3.3 3.3 0 0 1 0 6.6H9.8a3.3 3.3 0 0 0 0 6.6H15"/>',
+    "plane": '<path d="M20.5 3.5 3.7 10.2l6.2 2.4 2.4 6.2 8.2-15.3Z"/><path d="M9.9 12.6l4.9-4.9"/>',
+    "tag": '<path d="M11.4 3.9H5.2a1.3 1.3 0 0 0-1.3 1.3v6.2l8.9 8.9 6.2-6.2-8.6-8.6a1.3 1.3 0 0 0-.9-.4Z"/><circle cx="8" cy="7.6" r="1.3"/>',
+    "dice": '<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.15"/><circle cx="15.4" cy="15.4" r="1.15"/><circle cx="12" cy="12" r="1.15"/>',
+    "shield": '<path d="M12 3.6 19 6.5v5.2c0 4.2-2.9 6.9-7 8.7-4.1-1.8-7-4.5-7-8.7V6.5l7-2.9Z"/><path d="M9.1 12.1l2.2 2.2 3.9-4.1"/>',
+    "box": '<path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/>',
+    "cat": '<path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/>',
+    "heart": '<path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/>',
+    "brick": '<rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/>',
+    "mecha": '<path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/>',
+    "grid": '<rect x="4" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="4" width="6.4" height="6.4" rx="1.6"/><rect x="4" y="13.6" width="6.4" height="6.4" rx="1.6"/><rect x="13.6" y="13.6" width="6.4" height="6.4" rx="1.6"/>',
+}
+
+
+def icon(name, size=20, color="currentColor"):
+    return (f'<svg viewBox="0 0 24 24" width="{size}" height="{size}" fill="none" stroke="{color}" '
+            f'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            f'{ICONS[name]}</svg>')
+
+
+# 인기 도구 — 상단 강조 카드 (2열 그리드, 마지막 한 칸은 전폭)
+HUB_POPULAR = [
+    ("/tools/dna-test/", "spark", "덕질 DNA 테스트", "12문항 · 16유형", "인기", "#eef1ff", "#4b5ce0", "16"),
+    ("/radar/", "radar", "오늘의 급매 레이더", "중앙값 −15% 매물", "실시간", "#fff0f2", "#e0325b", "3사"),
+    ("/tools/route-builder/", "route", "성지 코스 빌더", "지역·테마·시간 동선", "NEW", "#e9f8f0", "#0d9a63", "1,030"),
+]
+
+HUB_CALC = [
+    ("/tools/calc/?tab=customs", "plane", "직구 관부가세 계산기", "관세·부가세·배대지까지 총액", "#eef1ff", "#4b5ce0"),
+    ("/tools/calc/?tab=used", "tag", "중고 적정가 계산기", "정가와 상태로 네고 범위", "#fff4e8", "#c07b18"),
+    ("/tools/calc/?tab=gacha", "dice", "가챠·쿠지 예산 계산기", "올클 기대값과 예산", "#f2ecff", "#7048d8"),
+]
+
+HUB_FAKE = [
+    ("/tools/fake-check/?cat=labubu", "box", "라부부 · 팝마트", "홀로그램·발바닥 각인", "#fff0f2", "#e0325b"),
+    ("/tools/fake-check/?cat=chiikawa", "cat", "치이카와", "행택 바코드·원단 결", "#fff4e8", "#c07b18"),
+    ("/tools/fake-check/?cat=sanrio", "heart", "산리오", "© 표기·홀로그램 택", "#fdeef6", "#c93b8a"),
+    ("/tools/fake-check/?cat=lego", "brick", "레고 미니피규어", "스터드 LEGO 음각", "#fff6e0", "#b8860b"),
+    ("/tools/fake-check/?cat=gunpla", "mecha", "건프라 · 반다이", "반다이 로고·런너 각인", "#eef3ff", "#2f6bd8"),
+]
+
+
+def _pcard(href, ic, title, desc, badge, bg, fg, num):
+    return (f'<a class="pcard" href="{href}" style="--pc-bg:{bg};--pc-fg:{fg}">'
+            f'<span class="pcard-top"><span class="pcard-ico">{icon(ic, 22)}</span>'
+            f'<span class="pcard-badge">{badge}</span></span>'
+            f'<span class="pcard-t">{html.escape(title)}</span>'
+            f'<span class="pcard-d">{html.escape(desc)}</span>'
+            f'<span class="pcard-num">{num}</span></a>')
+
+
+def _row(href, ic, title, desc, bg, fg):
+    return (f'<a class="trow" href="{href}">'
+            f'<span class="tico" style="--ti-bg:{bg};--ti-fg:{fg}">{icon(ic, 19)}</span>'
+            f'<span class="tbody"><b>{html.escape(title)}</b><em>{html.escape(desc)}</em></span>'
+            f'<span class="tgo" aria-hidden="true">'
+            f'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" '
+            f'stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a>')
+
+
 def hub():
-    cards = "".join(
-        f'<a class="gcard" href="/tools/{s}/"><div class="gt">{html.escape(t)}</div><div class="gd">{html.escape(d)}</div>'
-        f'<div class="gm">무료 · 로그인 없음</div></a>' for s, t, d in TOOLS)
+    popular = "".join(_pcard(*p) for p in HUB_POPULAR)
+    calc = "".join(_row(*c) for c in HUB_CALC)
+    fake = "".join(_row(*f) for f in HUB_FAKE)
     body = f"""
 {G.crumb([("홈", "/"), ("도구", None)])}
 <h1>키덜트드롭 도구</h1>
-<p class="lead">사기 전에 계산하고, 받기 전에 확인하는 도구 다섯 가지입니다. 응답과 입력값은 서버에 저장하지 않고, 계산은 브라우저 안에서만 합니다.</p>
-{G.stat_row([("도구", "5종"), ("로그인", "없음"), ("지도 매장", f"{G.N_STORES:,}곳"), ("중고 표본", "1,516건")])}
-<div class="gcards">{cards}<a class="gcard" href="/radar/"><div class="gt">오늘의 급매 레이더</div><div class="gd">중고 3사에서 중앙값보다 15% 이상 싼 매물만 자동으로</div><div class="gm">레이더 · 매일 갱신</div></a></div>
-<div class="art" style="margin-top:20px">
-<h2>어떻게 쓰나</h2>
-<p><b>키덜트 계산기</b>는 직구 총액, 중고 적정가, 가챠 올클 예상 비용을 한 화면에서 계산합니다. 관부가세는 통화·환율·관세율을 직접 넣을 수 있어, 결제 직전 실제 금액으로 확인하기 좋습니다.</p>
-<p><b>정품 vs 가품 감별기</b>는 카테고리를 고르고 사진으로 확인한 항목을 체크하면 신뢰도와 남은 확인 항목을 알려 줍니다. 판정은 참고용이고, 최종 확인은 판매자에게 사진을 요청하는 게 정확합니다.</p>
-<p><b>덕질 DNA 테스트</b>는 8문항으로 수집 성향을 찾고, 결과 카드를 이미지로 저장해 스토리에 올릴 수 있게 합니다. 유형별로 검색어와 성지 코스가 연결됩니다.</p>
-<p><b>존버 vs 손절 판독기</b>는 구매가와 보유 기간을 넣으면 중고 3사 실시간 매물로 시세를 계산해 존버·분할익절·손절을 가릅니다. 매물이 적으면 참고 시세로 계산합니다.</p>
-<p><b>성지 코스 빌더</b>는 지도에 등록된 매장 데이터로 지역·테마·시간에 맞는 도보 동선을 만듭니다. 매장 카드에서 상세 페이지와 지도 탭으로 바로 넘어갈 수 있습니다.</p>
+<p class="lead">사기 전에 계산하고, 받기 전에 확인합니다. 응답과 입력값은 서버로 보내지 않고 브라우저 안에서만 처리합니다.</p>
+<div class="pgrid3">{popular}</div>
+<div class="tsec">
+  <div class="tsec-h"><h2>계산기</h2><span>3종</span></div>
+  <div class="tlist">{calc}</div>
+</div>
+<div class="tsec">
+  <div class="tsec-h"><h2>정품 vs 가품 감별기</h2><span>품목 5종</span></div>
+  <div class="tlist">{fake}</div>
+</div>
+<div class="art" style="margin-top:24px">
+<h2>어떤 도구부터 쓰면 되나</h2>
+<p><b>직구 관부가세 계산기</b>는 통화·환율·관세율을 직접 넣어 결제 직전 총액을 확인합니다. <b>중고 적정가 계산기</b>는 정가와 상태로 네고 범위를 잡고, <b>가챠·쿠지 예산 계산기</b>는 올클까지 드는 기대값을 계산합니다.</p>
+<p><b>정품 감별기</b>는 품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 줍니다. 판정은 참고용이며 최종 확인은 판매자 사진이 가장 정확합니다.</p>
+<p><b>덕질 DNA 테스트</b>는 12문항으로 수집 성향을 16유형 중 하나로 정리하고, 결과 카드를 이미지로 저장할 수 있게 합니다. <b>성지 코스 빌더</b>는 지도에 등록된 매장 데이터로 도보 동선을 만듭니다.</p>
 <h2>같이 보면 좋은 글</h2>
 {G.links([("배송비 포함 총액", "/guide/shipping-total-price/"), ("서울 성지 동선", "/guide/seoul-gacha-route/"), ("중고 3사 비교", "/guide/used-market-3-apps/"), ("관부가세 계산 기준", "/theme/overseas/")])}
 </div>
 """
-    return page("키덜트드롭 도구 — 계산기·감별기·DNA 테스트·코스 빌더", "직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고, 정품 감별·덕질 DNA 테스트·성지 코스 빌더·급매 레이더까지 무료로 쓰는 도구 모음.",
-                "/tools/", body)
+    return page("키덜트드롭 도구 — 계산기 3종·품목별 감별기·DNA 테스트·코스 빌더",
+                "직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고 라부부·치이카와·산리오·레고·건프라 정품 감별, 덕질 DNA 테스트, 성지 코스 빌더까지 무료로 쓰는 도구 모음.",
+                "/tools/", body, extra_css=HUB_CSS)
 
 
-# ───────────────────────── 1. 계산기 3종 ─────────────────────────
+HUB_CSS = """
+/* ── 도구 허브 (2026-12-17 리디자인): 인기 카드 + 그룹 리스트 ── */
+.pgrid3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 22px}
+.pgrid3 > .pcard:last-child{grid-column:1 / -1}
+.pcard{position:relative;display:flex;flex-direction:column;min-width:0;padding:13px 13px 12px;border-radius:15px;
+  background:var(--pc-bg);text-decoration:none;overflow:hidden}
+.pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
+.pcard-ico{width:34px;height:34px;border-radius:11px;background:#fff;color:var(--pc-fg);display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.pcard-badge{font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--pc-fg);background:#fff;
+  border-radius:999px;padding:3px 7px;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+.pcard-t{font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink);line-height:1.32}
+.pcard-d{margin-top:2px;font-size:11.5px;font-weight:600;letter-spacing:-.02em;color:var(--pc-fg);opacity:.82;line-height:1.4}
+.pcard-num{position:absolute;right:12px;bottom:8px;font-size:19px;font-weight:900;letter-spacing:-.05em;
+  color:var(--pc-fg);opacity:.14;font-variant-numeric:tabular-nums}
+@media(min-width:760px){.pgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid3 > .pcard:last-child{grid-column:auto}}
+.tsec{margin:0 0 20px}
+.tsec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 9px}
+.tsec-h h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.04em;color:var(--kd-ink)}
+.tsec-h span{font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:-.02em}
+.tlist{display:grid;gap:6px}
+.trow{display:flex;align-items:center;gap:11px;min-width:0;padding:10px 12px;border-radius:13px;background:#fff;
+  border:1px solid var(--kd-line);text-decoration:none}
+.trow:active{background:var(--kd-tile)}
+.tico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--ti-bg);color:var(--ti-fg);
+  display:inline-flex;align-items:center;justify-content:center}
+.tbody{flex:1 1 auto;min-width:0}
+.tbody b{display:block;font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbody em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.01em;
+  color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgo{flex:0 0 auto;color:#c2c8d0;display:inline-flex;align-items:center}
+"""
+
+
 CALC_JS = """<script>
 (function () {
   "use strict";
@@ -271,43 +412,101 @@ CALC_JS = """<script>
 
   /* ── ② 중고 적정가 ── */
   var CAT_BASE = { lego: 0.55, figure: 0.60, gunpla: 0.50, character: 0.55, card: 0.70 };
+  // 미개봉(봉인)은 상태 감가를 적용하지 않고 정가 대비 85~100%(카드·단종 인기 품목은 105%) 구간으로 봅니다.
+  // 2026-12-17 사용자 제보(IMG_5570): 미개봉만 체크했는데 박스·구성 누락으로 깎여 65%가 나오던 오류 수정.
+  var SEALED_BASE = { lego: 0.92, figure: 0.93, gunpla: 0.90, character: 0.92, card: 0.96 };
+  var SEALED_BAND = { lego: [0.85, 1.00], figure: [0.85, 1.00], gunpla: [0.85, 1.00], character: [0.85, 1.00], card: [0.88, 1.05] };
+  var STATE_IDS = ["usBox", "usManual", "usComplete", "usClean"];
+  function syncSealed() {
+    var sealed = document.getElementById("usSealed").checked;
+    STATE_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (sealed) { el.checked = true; el.disabled = true; }
+      else { el.disabled = false; }
+      var li = el.closest("li");
+      if (li) li.classList.toggle("dim", sealed);
+    });
+  }
   function calcUsed() {
     var retail = n("usRetail");
     var cat = document.getElementById("usCat").value;
     var base = CAT_BASE[cat] || 0.55;
+    var sealed = document.getElementById("usSealed").checked;
     var checks = {
-      sealed: document.getElementById("usSealed").checked,
-      box: document.getElementById("usBox").checked,
-      manual: document.getElementById("usManual").checked,
-      complete: document.getElementById("usComplete").checked,
-      clean: document.getElementById("usClean").checked
+      sealed: sealed,
+      box: sealed || document.getElementById("usBox").checked,
+      manual: sealed || document.getElementById("usManual").checked,
+      complete: sealed || document.getElementById("usComplete").checked,
+      clean: sealed || document.getElementById("usClean").checked
     };
-    var rate = base;
-    if (checks.sealed) rate += 0.20;
-    if (checks.box) rate += 0.05;
-    if (checks.manual) rate += 0.03;
-    if (checks.complete) rate += 0.07;
-    if (checks.clean) rate += 0.03; else rate -= 0.10;
-    if (rate < 0.15) rate = 0.15;
-    if (rate > 1.05) rate = 1.05;
-    var point = retail * rate;
-    var lo = point * 0.92, hi = point * 1.08;
+    var rate, lo, hi, point, verdict, vcls, minus;
+    if (sealed) {
+      // 미개봉: 박스·설명서·구성·변색을 감가 요인에서 제외하고 봉인 프리미엄 구간으로 계산합니다.
+      var band = SEALED_BAND[cat] || [0.85, 1.00];
+      rate = SEALED_BASE[cat] || 0.92;
+      point = retail * rate;
+      lo = retail * band[0];
+      hi = retail * band[1];
+      minus = [];
+      verdict = "미개봉·봉인 상태 기준 적정 구간입니다. 박스·구성·변색 감가는 적용하지 않았습니다.";
+      vcls = "verdict v-ok";
+    } else {
+      rate = base;
+      if (checks.box) rate += 0.05;
+      if (checks.manual) rate += 0.03;
+      if (checks.complete) rate += 0.07;
+      if (checks.clean) rate += 0.03; else rate -= 0.10;
+      if (rate < 0.15) rate = 0.15;
+      if (rate > 1.05) rate = 1.05;
+      point = retail * rate;
+      lo = point * 0.92; hi = point * 1.08;
+      minus = [];
+      if (!checks.clean) minus.push("변색·파손");
+      if (!checks.complete) minus.push("구성 누락");
+      if (!checks.box) minus.push("박스 없음");
+      if (rate >= 0.78) { vcls = "verdict v-ok"; verdict = "구성·상태가 거의 온전한 개봉품 구간입니다. 정가의 80% 안팎까지 부르는 매물이 있습니다."; }
+      else if (rate >= 0.5) { vcls = "verdict v-warn"; verdict = "개봉·사용감이 반영된 일반적인 중고 구간입니다. 같은 상태 매물 3건 이상과 비교하는 게 정확합니다."; }
+      else { vcls = "verdict v-bad"; verdict = "구성 누락·변색이 겹친 상태입니다. 정가의 절반 아래로 부르는 게 맞고, 사진으로 하자를 확인해야 합니다."; }
+    }
     document.getElementById("usRate").textContent = pct(rate * 100);
     document.getElementById("usRange").textContent = won(lo) + " ~ " + won(hi);
     document.getElementById("usPoint").textContent = won(point);
-    document.getElementById("usRetailRow").textContent = won(retail) + " · 정가 대비 " + pct(rate * 100);
-    var minus = [];
-    if (!checks.clean) minus.push("변색·파손");
-    if (!checks.complete) minus.push("구성 누락");
-    if (!checks.box) minus.push("박스 없음");
-    document.getElementById("usMinus").textContent = minus.length ? minus.join(" · ") : "없음";
+    document.getElementById("usRetailRow").textContent = won(retail) + (sealed ? " · 미개봉 기준" : " · 정가 대비 " + pct(rate * 100));
+    document.getElementById("usMinus").textContent = sealed ? "없음 (미개봉·봉인)" : (minus.length ? minus.join(" · ") : "없음");
     var v = document.getElementById("usVerdict");
-    if (rate >= 0.8) { v.className = "verdict v-ok"; v.textContent = "미개봉·구성 완비에 가까운 상태입니다. 이 경우 정가의 80% 안팎까지 부르는 매물이 있습니다."; }
-    else if (rate >= 0.5) { v.className = "verdict v-warn"; v.textContent = "개봉·사용감이 반영된 일반적인 중고 구간입니다. 같은 상태 매물 3개 이상과 비교해 보세요."; }
-    else { v.className = "verdict v-bad"; v.textContent = "구성 누락·변색이 겹친 상태입니다. 정가의 절반 아래로 부르는 게 맞고, 사진으로 하자를 확인해야 합니다."; }
+    v.className = vcls; v.textContent = verdict;
     show("usRes");
   }
   document.getElementById("usGo").addEventListener("click", calcUsed);
+  document.getElementById("usSealed").addEventListener("change", syncSealed);
+  syncSealed();
+
+  /* ── 계산기 탭: ?tab=customs|used|gacha 로 바로 열립니다(2026-12-17) ── */
+  var CTAB = ["customs", "used", "gacha"];
+  function applyCalcTab(name, push) {
+    if (CTAB.indexOf(name) < 0) name = "customs";
+    document.querySelectorAll(".ctab").forEach(function (b) {
+      var on = b.getAttribute("data-ctab") === name;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll("[data-cpane]").forEach(function (p) {
+      p.hidden = p.getAttribute("data-cpane") !== name;
+    });
+    if (push) {
+      try {
+        var u = new URL(location.href);
+        if (name === "customs") u.searchParams.delete("tab"); else u.searchParams.set("tab", name);
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }
+  }
+  document.querySelectorAll(".ctab").forEach(function (b) {
+    b.addEventListener("click", function () { applyCalcTab(b.getAttribute("data-ctab"), true); });
+  });
+  try { applyCalcTab(new URLSearchParams(location.search).get("tab") || "customs", false); }
+  catch (e) { applyCalcTab("customs", false); }
 
   /* ── ③ 가챠 올클 기대값 ── */
   function harmonic(k) {
@@ -358,7 +557,12 @@ def calc_page():
 <h1>키덜트 계산기</h1>
 <p class="lead">직구 총액, 중고 적정가, 가챠 올클 비용을 브라우저에서 바로 계산합니다. 입력한 값은 어디에도 저장되지 않습니다.</p>
 {toolbar("calc")}
-<div class="panel" id="calcImport">
+<div class="ctabs" role="tablist" aria-label="계산기 선택">
+<button type="button" class="ctab on" data-ctab="customs" role="tab" aria-selected="true">직구 관부가세</button>
+<button type="button" class="ctab" data-ctab="used" role="tab" aria-selected="false">중고 적정가</button>
+<button type="button" class="ctab" data-ctab="gacha" role="tab" aria-selected="false">가챠·쿠지 예산</button>
+</div>
+<div class="panel" id="calcImport" data-cpane="customs">
 <div class="ph">① 직구 관부가세 + 배대지 총액</div>
 <div class="pd">물품가격이 미국발 200달러, 그 외 150달러를 넘으면 전체 금액에 관세·부가세가 붙습니다. 국제배송비와 배대지 수수료까지 더해 국내 최저가와 비교하세요.</div>
 <div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-cur="jpy">일본 엔</button><button type="button" data-cur="usd">미국 달러</button><button type="button" data-cur="cny">중국 위안</button></div>
@@ -392,9 +596,9 @@ def calc_page():
 </div>
 </div>
 
-<div class="panel">
+<div class="panel" id="calcUsed" data-cpane="used" hidden>
 <div class="ph">② 중고 적정가 · 네고 판독</div>
-<div class="pd">정가와 상태를 넣으면 정가 대비 적정 시세 범위를 계산합니다. 실제 거래가는 중고 3사 중앙값이 더 정확합니다.</div>
+<div class="pd">정가와 상태를 넣으면 정가 대비 적정 시세 범위를 계산합니다. <b>미개봉(봉인)</b>을 고르면 박스·구성·변색 감가 없이 정가의 85~100% 구간으로 계산합니다. 실제 거래가는 중고 3사 중앙값이 더 정확합니다.</div>
 <div class="f">
 <div><label class="lb">정가(원)</label><input class="inp" id="usRetail" inputmode="decimal" value="120000"></div>
 <div><label class="lb">품목</label><select class="inp" id="usCat"><option value="lego">레고</option><option value="figure">피규어</option><option value="gunpla">건프라</option><option value="character">캐릭터 인형</option><option value="card">트레이딩 카드</option></select></div>
@@ -420,7 +624,7 @@ def calc_page():
 </div>
 </div>
 
-<div class="panel">
+<div class="panel" id="calcGacha" data-cpane="gacha" hidden>
 <div class="ph">③ 가챠 올클 기대값 · 예산</div>
 <div class="pd">종류 수와 1회 금액을 넣으면 올클까지 평균 몇 번 뽑아야 하는지 계산합니다. 모든 종류가 같은 확률로 나온다고 가정한 값입니다.</div>
 <div class="f">
@@ -446,7 +650,7 @@ def calc_page():
 <h3>관부가세</h3>
 <p>물품가격이 면세 한도를 넘으면 초과분이 아니라 전체 금액에 과세됩니다. 과세가격에는 국제운송료와 보험료가 포함되고, 관세는 품목별 세율을 곱한 뒤 부가세 10%가 다시 붙습니다. 이 계산기는 목록통관 기준(미국 200달러, 그 외 150달러)을 쓰며, 같은 날 같은 판매처에서 나눠 사면 합산과세될 수 있습니다.</p>
 <h3>중고 적정가</h3>
-<p>정가 대비 비율은 품목별 경험값(레고 55%, 피규어 60%, 건프라 50%, 캐릭터 55%, 카드 70%)에서 시작해 상태를 가감합니다. 실제 시세는 품목·단종 여부·표본 수에 따라 크게 달라지므로, 중고 3사 중앙값과 함께 보세요. 표본이 10건 미만인 품목은 하루 사이에도 20%씩 움직입니다.</p>
+<p>개봉품은 품목별 경험값(레고 55%, 피규어 60%, 건프라 50%, 캐릭터 55%, 카드 70%)에서 시작해 상태를 가감합니다. 미개봉·봉인 상태는 이 감가를 적용하지 않고 정가의 85~100%(트레이딩 카드는 88~105%) 구간으로 계산합니다. 실제 시세는 품목·단종 여부·표본 수에 따라 크게 달라지므로, 중고 3사 중앙값과 함께 보세요. 표본이 10건 미만인 품목은 하루 사이에도 20%씩 움직입니다.</p>
 <h3>가챠 올클</h3>
 <p>모든 종류가 같은 확률일 때 올클까지 필요한 뽑기 횟수의 기대값은 n×(1+1/2+…+1/n)입니다. 6종이면 약 14.7회, 10종이면 29.3회입니다. 실제 가샤폰은 캐릭터별 배분이 달라 인기 캐릭터가 늦게 나오는 경우가 많고, 쿠지는 세트 구매가 가능하면 그쪽이 쌀 수 있습니다.</p>
 {G.links([("관부가세 자세히", "/theme/overseas/"), ("가챠·쿠지 계산", "/guide/gacha-kuji-odds/"), ("중고 3사 비교", "/guide/used-market-3-apps/"), ("이치방쿠지 매장", "/theme/kuji/")])}
@@ -460,115 +664,251 @@ def calc_page():
 FAKE_JS = """<script>
 (function () {
   "use strict";
+  /* 위험 신호 — 하나라도 해당되면 신뢰도를 크게 깎고 "거래 보류"로 넘깁니다. */
+  var RISKS = [
+    ["정가의 40% 이하 초저가", "가품·파손품·미끼 매물의 전형입니다. 정품 중고 중앙값과 먼저 비교하세요.", 35],
+    ["홀로그램·정품 로고가 사진에서 안 보인다", "정품 표시를 일부러 가린 사진은 이유가 있습니다.", 30],
+    ["각인 사진 요청에 답이 없다", "각인은 위조가 가장 어려운 부분입니다. 못 보여 주면 거래를 미루세요.", 30],
+    ["같은 상품을 수십 개 올리는 판매자", "재고형 가품 유통에서 자주 보이는 패턴입니다.", 25],
+    ["계좌이체·외부 메신저로 유도", "플랫폼 보호를 피하려는 신호입니다. 안전결제만 쓰세요.", 35],
+    ["실사진 대신 쇼핑몰 스톡 이미지", "실물 없이 주문만 받는 대행 판매일 수 있습니다.", 20]
+  ];
   var DATA = {
     labubu: {
       name: "라부부 · 팝마트",
       base: 25500,
       items: [
-        ["박스 홀로그램 스티커가 있다", 2, "팝마트 정품 박스에는 홀로그램 스티커가 붙어 있습니다. 스티커를 가린 사진이면 추가 요청하세요."],
-        ["발바닥·꼬리에 각인이 있다", 2, "정품은 발바닥이나 꼬리 쪽에 브랜드 각인이 있습니다. 각인이 없거나 뭉개졌으면 가품을 의심하세요."],
-        ["치아·눈 인쇄가 선명하다", 2, "인쇄가 번지거나 좌우 눈 크기가 다르면 가품입니다. 얼굴 확대 사진을 요청하세요."],
-        ["정가의 60% 이상 가격이다", 2, "블라인드박스 정가는 2만 원 안팎입니다. 1만 원 이하 매물은 가품이거나 파손품입니다."],
-        ["판매 이력과 실사진이 있다", 1, "같은 상품을 수십 개 연속 올리는 판매자는 재고형 가품일 수 있습니다."],
-        ["구성품 설명이 정품과 같다", 1, "카드·파우치 등 구성품이 정품 구성과 맞는지 확인하세요."]
+        ["박스 홀로그램 스티커가 있다", 2, "홀로그램 스티커",
+         "박스 앞면에 각도에 따라 색이 바뀌는 홀로그램 스티커가 붙습니다. 스티커가 가려졌거나 흐릿하면 추가 사진을 요청하세요.",
+         "박스 앞면 홀로그램 스티커가 또렷하게 보이는 사진"],
+        ["발바닥에 POP MART · Kasing Lung 각인이 있다", 2, "발바닥 각인",
+         "발바닥에 POP MART 로고와 Kasing Lung 각인이 깊게 들어갑니다. 각인 테두리가 뭉개지거나 깊이가 얕으면 카피를 의심하세요.",
+         "발바닥 각인을 비스듬히 비춘 접사 사진"],
+        ["눈·치아 인쇄가 선명하고 좌우가 같다", 2, "얼굴 인쇄",
+         "정품은 눈 테두리와 치아 경계가 번지지 않습니다. 좌우 눈 크기가 다르거나 치아 사이가 뭉개졌으면 가품입니다.",
+         "정면 얼굴 접사 사진(눈·치아가 보이게)"],
+        ["꼬리·목 뒤 봉제 마감이 깔끔하다", 1, "봉제 마감",
+         "정품은 박음질 간격이 일정하고 실밥이 정리돼 있습니다. 실이 삐져나오거나 솜이 비치면 재봉 카피입니다.",
+         "꼬리와 목 뒤 봉제선 접사 사진"],
+        ["구성품(카드·파우치)이 정품 구성과 같다", 1, "구성품 일치",
+         "박스 뒷면 구성 그림과 실제 구성품을 비교하세요. 카드 인쇄가 흐리거나 파우치 재질이 다르면 가품입니다.",
+         "카드·파우치 등 구성품을 펼친 사진"],
+        ["정가의 60% 이상 가격이다", 2, "가격대",
+         "블라인드박스 정가는 2만 원 안팎, 정품 중고 중앙값은 2만 5,500원입니다. 1만 원 이하라면 가품이거나 파손품입니다.",
+         "정가·구매 시기(영수증이나 주문 내역이 있으면 함께)"]
       ],
-      tip: "라부부는 정품 중고 중앙값이 2만 5,500원입니다. 이 값의 절반 이하라면 사진을 더 받으세요."
+      tip: "라부부 정품 중고 중앙값은 2만 5,500원입니다. 이 값의 절반 이하라면 사진을 더 받으세요."
     },
     chiikawa: {
       name: "치이카와",
       base: 25000,
       items: [
-        ["행택과 © 표기가 있다", 2, "정품은 꼬리표에 브랜드 표기가 있습니다. 행택을 가린 사진만 있으면 요청하세요."],
-        ["얼굴 인쇄가 선명하다", 2, "눈·볼 인쇄가 번지거나 좌우가 다르면 가품입니다."],
-        ["박음질 간격이 일정하다", 2, "정품은 솔기가 안쪽으로 들어가고 실밥이 겉으로 나오지 않습니다."],
-        ["원단 질감이 촘촘하다", 1, "가품은 원단이 얇고 보풀이 잘 생깁니다."],
-        ["정가의 60% 이상 가격이다", 1, "중고 중앙값 2만 5,000원과 비교해 지나치게 싸면 의심하세요."],
-        ["판매처가 공식·정식 유통이다", 1, "공식몰·대형마트·정식 유통 매장인지 확인하세요."]
+        ["종이택(행택)에 바코드와 ©nagano 표기가 있다", 2, "행택·바코드",
+         "정품 행택에는 바코드와 ©nagano / ちいかわ 표기가 인쇄돼 있습니다. 행택을 잘라낸 매물은 정품 확인이 어려우니 가격을 낮게 잡으세요.",
+         "행택 앞·뒤 전체가 나온 사진(바코드 확인)"],
+        ["표면 원단 결이 정식 판과 같다", 2, "원단 질감",
+         "정품은 짧은 파일 원단의 결이 일정합니다. 광택이 과하거나 결이 성글면 중국 카피에서 흔합니다.",
+         "원단 결이 보이는 몸통 접사 사진"],
+        ["얼굴 자수·인쇄가 선명하다", 2, "얼굴 자수",
+         "눈·볼 자수가 촘촘하고 좌우가 같아야 합니다. 자수 끝 실이 풀려 있거나 인쇄가 번지면 카피입니다.",
+         "얼굴 정면 접사 사진"],
+        ["봉제 박음질 밀도가 일정하다", 1, "박음질 밀도",
+         "정품은 1cm에 4~5땀 수준으로 일정합니다. 간격이 들쭉날쭉하면 재봉 불량이거나 카피입니다.",
+         "이음새 접사 사진"],
+        ["공식 스토어·정식 수입 이력이 있다", 1, "유통 이력",
+         "공식 스토어·정식 수입처 구매 이력이 있으면 가장 확실합니다. 판매 이력과 후기도 함께 보세요.",
+         "구매처와 구매 시기"],
+        ["정가의 50% 이상 가격이다", 2, "가격대",
+         "치이카와 인형 정가와 중고 중앙값(2만 5,000원)을 기준으로 보세요. 절반 이하라면 상태 하자나 가품을 먼저 의심합니다.",
+         "정가와 구매 시기"]
       ],
-      tip: "치이카와 인형은 정품 중고 중앙값이 2만 5,000원입니다. 1만 원 이하 매물은 파손·가품을 먼저 확인하세요."
+      tip: "치이카와 인형 중고 중앙값은 2만 5,000원, 산리오 인형은 1만 6,750원입니다. 이보다 크게 낮으면 상태를 먼저 확인하세요."
     },
     sanrio: {
       name: "산리오",
       base: 16750,
       items: [
-        ["행택에 홀로그램·정품 표시가 있다", 2, "산리오 정품 행택에는 정품 표시가 있습니다."],
-        ["© SANRIO 각인이 있다", 2, "발·꼬리표·천에 © 표기가 각인돼 있습니다."],
-        ["색과 비율이 정품과 같다", 2, "가품은 얼굴이 넓거나 팔이 짧습니다. 정품 사진과 비교하세요."],
-        ["박음질이 일정하다", 1, "솔기 간격과 마감을 확인하세요."],
-        ["정가의 60% 이상 가격이다", 1, "산리오 인형 중고 중앙값은 1만 6,750원입니다."],
-        ["판매 이력과 실사진이 있다", 1, "다른 매물 사진을 돌려 쓰는 경우가 있습니다."]
+        ["©SANRIO 표기가 행택·라벨에 있다", 2, "© 표기",
+         "정품은 행택과 라벨에 ©SANRIO 표기가 들어갑니다. 표기가 없거나 글자가 뭉개졌으면 카피입니다.",
+         "행택·라벨의 © 표기 접사 사진"],
+        ["정품 홀로그램 택이 있다", 2, "홀로그램 택",
+         "정식 라이선스 제품은 홀로그램 정품 택이 붙습니다. 택을 떼어낸 매물은 확인이 어렵습니다.",
+         "홀로그램 정품 택 사진"],
+        ["자수 밀도와 색상 톤이 정품과 같다", 1, "자수·색상",
+         "정품은 자수가 촘촘하고 색이 탁하지 않습니다. 색이 형광에 가깝거나 자수가 성기면 카피입니다.",
+         "얼굴·몸통 접사 사진"],
+        ["봉제 마감과 솜 상태가 좋다", 1, "봉제·솜",
+         "이음새가 정리돼 있고 솜이 고르게 차 있어야 합니다. 눌린 자국이 오래 남으면 보관 상태가 나쁜 것입니다.",
+         "이음새와 전체 형태가 보이는 사진"],
+        ["정식 라이선스 유통 제품이다", 1, "라이선스",
+         "산리오는 라이선스 업체가 많아 정식 유통 여부가 중요합니다. 택의 업체명을 확인하세요.",
+         "택에 인쇄된 제조·라이선스 업체명"],
+        ["정가의 50% 이상 가격이다", 2, "가격대",
+         "산리오 인형 중고 중앙값은 1만 6,750원, 쿠로미는 1만 5,250원입니다. 절반 이하라면 가품·파손을 먼저 보세요.",
+         "정가와 구매 시기"]
       ],
-      tip: "쿠로미 인형 중고 중앙값은 1만 5,250원, 산리오 인형은 1만 6,750원입니다. 이보다 크게 낮으면 상태를 먼저 보세요."
+      tip: "산리오 인형 중고 중앙값은 1만 6,750원, 쿠로미는 1만 5,250원입니다."
     },
     lego: {
       name: "레고 미니피규어",
-      base: 0,
+      base: 12000,
       items: [
-        ["스터드에 LEGO 각인이 있다", 2, "정품 브릭 스터드에는 LEGO 로고가 찍혀 있습니다."],
-        ["미피 발·다리·목에 각인이 있다", 2, "각인이 없거나 뭉개져 있으면 호환품입니다."],
-        ["얼굴 인쇄가 선명하다", 2, "호환 미피는 인쇄가 번지고 색이 다릅니다."],
-        ["색·비율이 정품과 같다", 1, "호환 미피는 팔·다리 길이와 색감이 다릅니다."],
-        ["제목에 호환·자체제작이 없다", 2, "‘레고 호환’ ‘중국산’ ‘커스텀’ 문구가 있으면 정품이 아닙니다."],
-        ["미피 확대 사진이 있다", 1, "박스 없는 벌크는 각인 확대 사진을 요청하세요."]
+        ["스터드 위에 LEGO 음각 각인이 있다", 2, "스터드 LEGO 각인",
+         "미피를 뒤집어 목 위 스터드에 LEGO 음각이 있는지 봅니다. 각인이 없거나 LEG0처럼 글자가 바뀐 카피가 있습니다.",
+         "미피를 뒤집어 스터드 각인을 찍은 접사 사진"],
+        ["목·다리 각인이 정품과 같다", 2, "목·다리 각인",
+         "목 아래에 LEGO, 다리 안쪽에 홀수 형태의 각인이 들어갑니다. 각인이 아예 없으면 호환품입니다.",
+         "목 아래와 다리 안쪽 각인 접사 사진"],
+        ["눈·로고 인쇄가 선명하다", 2, "인쇄 정밀도",
+         "정품은 눈 테두리와 로고 인쇄가 또렷합니다. 인쇄가 번지거나 위치가 어긋나면 카피·재인쇄입니다.",
+         "얼굴 정면 접사 사진"],
+        ["사출 자국과 색이 균일하다", 1, "사출·색",
+         "정품은 색 편차와 사출 자국이 적습니다. 같은 색인데 톤이 다르면 다른 생산批次일 수 있습니다.",
+         "몸통 전체가 보이는 사진"],
+        ["세트 대응 미피 구성과 일치한다", 1, "세트 구성",
+         "세트에 들어 있던 미피인지, 구성과 인쇄가 맞는지 확인하세요. 세트 미피를 단품으로 팔 때 값이 더 셉니다.",
+         "세트 번호와 미피 구성 정보"],
+        ["정품 단품 시세 범위 안이다", 2, "가격대",
+         "미피 단품은 캐릭터·세트에 따라 3천~3만 원대로 갈립니다. 시세보다 크게 싸면 호환품을 의심하세요.",
+         "구매 시기와 세트 번호"]
       ],
-      tip: "미피가 호환품이면 세트 값에서 미피 몫(10~30%)을 빼고 계산해야 합니다."
+      tip: "제목에 ‘호환·자체제작·커스텀’이 있으면 정품 시세와 비교하면 안 됩니다. 호환 미피면 세트 값에서 10~30%를 빼세요."
     },
     gunpla: {
-      name: "건프라 (반다이)",
-      base: 0,
+      name: "건프라 · 반다이",
+      base: 30000,
       items: [
-        ["박스에 반다이 로고·정품 스티커가 있다", 2, "국내 정품은 박스에 반다이 로고와 유통 스티커가 붙습니다."],
-        ["런너에 BANDAI 각인이 있다", 2, "런너 끝부분에 각인이 있습니다. 없으면 카피를 의심하세요."],
-        ["성형색과 사출 상태가 깔끔하다", 1, "카피는 사출 자국과 색 얼룩이 눈에 띕니다."],
-        ["설명서 인쇄가 선명하다", 1, "카피는 설명서 글자가 뭉개져 있습니다."],
-        ["정가의 50% 이상 가격이다", 2, "정가 절반 이하라면 카피나 파손품입니다."],
-        ["판매처가 공식·정식 유통이다", 1, "반다이 공식몰·건담베이스·정식 유통 여부를 확인하세요."]
+        ["박스 우측 하단에 BANDAI NAMCO 로고가 있다", 2, "반다이 로고",
+         "정품 박스 우측 하단에 파란·빨간 반다이 남코 로고가 인쇄돼 있습니다. 로고 색이 다르거나 위치가 어긋나면 카피 박스입니다.",
+         "박스 앞면 우측 하단 로고가 보이는 사진"],
+        ["국내 정식 유통 정품 스티커가 있다", 2, "정품 스티커",
+         "국내 정식 판매분에는 정품 스티커가 붙습니다. 스티커가 없으면 병행·직구이거나 카피일 수 있습니다.",
+         "박스 측면 정품 스티커 사진"],
+        ["런너에 BANDAI 각인이 있다", 2, "런너 각인",
+         "런너 끝부분에 BANDAI 각인이 들어갑니다. 각인이 없으면 비반다이 키트입니다.",
+         "런너 끝 각인 접사 사진"],
+        ["사출 상태와 게이트 마감이 깔끔하다", 1, "사출 상태",
+         "카피는 사출 자국과 색 얼룩이 눈에 띄고 게이트 자리가 거칠습니다.",
+         "런너 전체와 게이트 부분 사진"],
+        ["설명서 인쇄가 선명하다", 1, "설명서",
+         "카피는 설명서 글자가 뭉개져 있고 색이 바랜 경우가 많습니다.",
+         "설명서 첫 장 사진"],
+        ["정가의 50% 이상 가격이다", 2, "가격대",
+         "정가 절반 이하라면 카피나 파손·부품 누락을 먼저 의심하세요.",
+         "정가와 구매 시기"]
       ],
       tip: "다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다. 가격이 절반 이하면 이 차이를 감안하세요."
     }
   };
   var cur = "labubu";
   var root = document.getElementById("fcItems");
+  var riskRoot = document.getElementById("fcRisks");
   function render() {
     var d = DATA[cur];
     document.getElementById("fcName").textContent = d.name;
     document.getElementById("fcCount").textContent = d.items.length;
     root.innerHTML = d.items.map(function (it, i) {
-      return '<li><label><input type="checkbox" data-i="' + i + '"><span>' + it[0] + '</span></label></li>';
+      return '<li><label><input type="checkbox" data-i="' + i + '"><span><b>' + it[0] + '</b><em>' + it[3] + '</em></span></label></li>';
     }).join("");
-    root.querySelectorAll("input").forEach(function (inp) {
-      inp.addEventListener("change", judge);
-    });
+    riskRoot.innerHTML = RISKS.map(function (r, i) {
+      return '<li><label class="risk"><input type="checkbox" data-r="' + i + '"><span><b>' + r[0] + '</b><em>' + r[1] + '</em></span></label></li>';
+    }).join("");
+    root.querySelectorAll("input").forEach(function (inp) { inp.addEventListener("change", judge); });
+    riskRoot.querySelectorAll("input").forEach(function (inp) { inp.addEventListener("change", judge); });
     document.getElementById("fcRes").classList.add("hide");
   }
   function judge() {
     var d = DATA[cur];
-    var got = 0, max = 0, miss = [];
+    var got = 0, max = 0, miss = [], checkedIdx = {};
     root.querySelectorAll("input").forEach(function (inp) {
-      var it = d.items[+inp.getAttribute("data-i")];
+      var i = +inp.getAttribute("data-i"), it = d.items[i];
       max += it[1];
-      if (inp.checked) got += it[1]; else miss.push(it);
+      if (inp.checked) { got += it[1]; checkedIdx[i] = 1; } else miss.push(it);
     });
     var pctv = max ? Math.round(got / max * 100) : 0;
-    document.getElementById("fcPct").textContent = pctv + "%";
+    var riskN = 0, riskPenalty = 0;
+    riskRoot.querySelectorAll("input").forEach(function (inp) {
+      if (!inp.checked) return;
+      riskN += 1;
+      riskPenalty += RISKS[+inp.getAttribute("data-r")][2];
+    });
+    var score = Math.max(0, pctv - riskPenalty);
+    document.getElementById("fcPct").textContent = score + "%";
     var v = document.getElementById("fcVerdict");
-    if (pctv >= 85) { v.className = "verdict v-ok"; v.textContent = "정품 가능성이 높습니다. 남은 항목까지 확인하면 더 안전합니다."; }
-    else if (pctv >= 55) { v.className = "verdict v-warn"; v.textContent = "주의가 필요합니다. 확인하지 못한 항목을 판매자에게 사진으로 요구하세요."; }
-    else { v.className = "verdict v-bad"; v.textContent = "가품을 의심할 만합니다. 결제를 미루고 추가 사진과 구매 이력을 확인하세요."; }
+    if (riskN > 0) {
+      v.className = "verdict v-bad";
+      v.textContent = "거래 보류 · 정품 인증 요청 필수 — 위험 신호 " + riskN + "건이 확인됐습니다. 홀로그램·각인 사진과 구매 이력을 받기 전에는 결제하지 마세요.";
+    } else if (score >= 85) {
+      v.className = "verdict v-ok";
+      v.textContent = "정품 가능성이 높습니다. 남은 항목까지 사진으로 확인하면 더 안전합니다.";
+    } else if (score >= 55) {
+      v.className = "verdict v-warn";
+      v.textContent = "주의가 필요합니다. 확인하지 못한 항목을 판매자에게 사진으로 요구하세요.";
+    } else {
+      v.className = "verdict v-bad";
+      v.textContent = "가품을 의심할 만합니다. 결제를 미루고 추가 사진과 구매 이력을 확인하세요.";
+    }
+    // 미확인 항목 → 판매자에게 보낼 사진 요청 목록
     document.getElementById("fcMissing").innerHTML = miss.length
-      ? miss.map(function (m) { return '<li><span>' + m[0].replace("가 있다", "확인") + '</span><b>확인 필요</b></li>'; }).join("")
+      ? miss.map(function (m) { return '<li><span>' + m[2] + '</span><b>확인 필요</b></li>'; }).join("")
       : '<li><span>모든 항목 확인 완료</span><b>통과</b></li>';
-    document.getElementById("fcTip").textContent = d.tip;
+    document.getElementById("fcTip").textContent = d.tip + (riskN ? " 위험 신호는 점수와 별개로 거래 보류 사유입니다." : "");
+    window.__fcAsk = miss.map(function (m) { return m[4]; });
+    window.__fcName = d.name;
+    var cb = document.getElementById("fcCopy");
+    cb.textContent = miss.length ? "판매자에게 보낼 사진 요청 문구 복사 (" + miss.length + "개)" : "확인 완료 — 문구 복사";
     document.getElementById("fcRes").classList.remove("hide");
+  }
+  document.getElementById("fcCopy").addEventListener("click", function () {
+    var asks = window.__fcAsk || [];
+    var txt = asks.length
+      ? "안녕하세요, " + window.__fcName + " 구매 전에 정품 확인 부탁드려요. 아래 사진을 받을 수 있을까요?\\n" +
+        asks.map(function (a, i) { return (i + 1) + ". " + a; }).join("\\n") +
+        "\\n확인되면 바로 결제하겠습니다. 감사합니다."
+      : "안녕하세요, 확인 항목은 모두 봤습니다. 안전결제로 진행하겠습니다.";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toastBox("사진 요청 문구를 복사했습니다. 판매자에게 붙여넣으세요."); },
+        function () { toastBox(txt); });
+    } else { toastBox(txt); }
+  });
+  function toastBox(msg) {
+    var el = document.getElementById("fcToast");
+    el.textContent = msg; el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 2000);
+  }
+  var CAT_STYLE = {
+    labubu: ["#fff0f2", "#e0325b", '<path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/>'],
+    chiikawa: ["#fff4e8", "#c07b18", '<path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/>'],
+    sanrio: ["#fdeef6", "#c93b8a", '<path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/>'],
+    lego: ["#fff6e0", "#b8860b", '<rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/>'],
+    gunpla: ["#eef3ff", "#2f6bd8", '<path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/>']
+  };
+  function selectCat(name) {
+    if (!DATA[name]) name = "labubu";
+    cur = name;
+    document.querySelectorAll("[data-fc]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-fc") === name); });
+    var st = CAT_STYLE[name] || CAT_STYLE.labubu;
+    var hero = document.getElementById("fcHero");
+    hero.style.setProperty("--fc-bg", st[0]);
+    hero.style.setProperty("--fc-fg", st[1]);
+    document.getElementById("fcHeroIco").innerHTML =
+      '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + st[2] + "</svg>";
+    render();
   }
   document.querySelectorAll("[data-fc]").forEach(function (b) {
     b.addEventListener("click", function () {
-      cur = b.getAttribute("data-fc");
-      document.querySelectorAll("[data-fc]").forEach(function (x) { x.classList.toggle("on", x === b); });
-      render();
+      var name = b.getAttribute("data-fc");
+      selectCat(name);
+      try {
+        var u = new URL(location.href);
+        if (name === "labubu") u.searchParams.delete("cat"); else u.searchParams.set("cat", name);
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
     });
   });
-  render();
+  // /tools/fake-check/?cat=chiikawa 처럼 품목을 지정해 들어오면 그 품목으로 바로 엽니다(2026-12-17).
+  try { selectCat(new URLSearchParams(location.search).get("cat") || "labubu"); }
+  catch (e) { selectCat("labubu"); }
 })();
 </script>"""
 
@@ -583,259 +923,419 @@ def fake_page():
     body = f"""
 {G.crumb([("홈", "/"), ("도구", "/tools/"), ("정품 감별기", None)])}
 <h1>정품 vs 가품 감별기</h1>
-<p class="lead">카테고리를 고르고, 사진으로 확인한 항목을 체크하세요. 확인하지 못한 항목과 대처법을 바로 알려 줍니다.</p>
+<p class="lead">품목을 고르고 사진으로 확인한 항목만 체크하세요. 항목마다 어디를 어떻게 봐야 하는지 적어 두었고, 위험 신호가 하나라도 걸리면 거래 보류로 넘깁니다.</p>
 {toolbar("fake-check")}
 <div class="panel">
 <div class="ph">어떤 물건인가요</div>
 <div class="pd">품목을 고르면 확인 항목이 바뀝니다. 항목은 사진으로 판정할 수 있는 것만 넣었습니다.</div>
 {cat_btns}
-<div class="ph" style="margin-top:4px"><span id="fcName">라부부 · 팝마트</span> 확인 항목 <span id="fcCount" style="color:var(--kd-red)">6</span>가지</div>
-<ul class="chklist" id="fcItems" style="margin-top:10px"></ul>
+<div class="fc-hero" id="fcHero">
+  <span class="fc-hero-ico" id="fcHeroIco"></span>
+  <span class="fc-hero-t"><b id="fcName">라부부 · 팝마트</b><em>정품 확인 <span id="fcCount">6</span>항목 · 사진으로 판정</em></span>
+</div>
+<ul class="chklist fc-items" id="fcItems" style="margin-top:10px"></ul>
+<div class="fc-risk">
+<div class="fc-risk-h">위험 신호 — 하나라도 해당되면 거래를 멈추세요</div>
+<ul class="chklist fc-risks" id="fcRisks"></ul>
+</div>
 <div class="res" id="fcRes">
 <div class="rh"><span class="rt">정품 신뢰도</span><span class="rv" id="fcPct">0%</span></div>
 <div class="verdict v-warn" id="fcVerdict"></div>
 <ul id="fcMissing"></ul>
 <p class="small" id="fcTip"></p>
+<button class="calc-btn fc-copy" id="fcCopy" type="button">판매자에게 보낼 사진 요청 문구 복사</button>
 </div>
+<div class="toast2" id="fcToast"></div>
 </div>
 <div class="art">
 <h2>감별 기준은 이렇게 잡았습니다</h2>
 <p>가품은 대부분 세 곳에서 걸립니다. <b>표시</b>(행택·홀로그램·각인), <b>인쇄와 마감</b>(얼굴·박음질·사출), <b>가격과 판매 이력</b>입니다. 이 세 가지 중 두 가지가 어긋나면 거래를 미루는 게 안전합니다.</p>
-<p>각 항목의 배점은 가품 판별에 얼마나 결정적인지를 반영했습니다. 행택·각인처럼 위조가 어려운 항목은 2점, 인쇄 품질·판매 이력처럼 참고용인 항목은 1점입니다. 신뢰도가 85% 이상이면 정품 가능성이 높고, 55% 아래면 추가 확인이 필요합니다.</p>
+<p>각 항목의 배점은 가품 판별에 얼마나 결정적인지를 반영했습니다. 행택·각인처럼 위조가 어려운 항목은 2점, 인쇄 품질·판매 이력처럼 참고용인 항목은 1점입니다. 위험 신호는 점수와 별개로 깎입니다. 초저가·홀로그램 누락·각인 거부는 30~35점이 빠지고, 하나라도 있으면 신뢰도와 상관없이 <b>거래 보류</b>로 표시됩니다.</p>
 <h2>품목별 실전 포인트</h2>
 <h3>라부부 · 팝마트</h3>
-<p>정품 박스에는 홀로그램 스티커가 붙고, 발바닥·꼬리에 각인이 있습니다. 블라인드박스 정가가 2만 원 안팎이라 1만 원 이하 매물은 가품이나 파손품입니다. 중고 중앙값은 2만 5,500원입니다.</p>
+<p>발바닥 각인의 <b>깊이</b>를 봅니다. POP MART·Kasing Lung 각인이 얕거나 테두리가 뭉개졌으면 카피입니다. 박스 홀로그램 스티커, 눈·치아 인쇄의 좌우 대칭도 함께 확인하세요. 정품 중고 중앙값은 2만 5,500원입니다.</p>
 <h3>치이카와 · 산리오</h3>
-<p>행택과 © 표기, 얼굴 인쇄, 박음질 세 가지를 봅니다. 치이카와 인형 중고 중앙값은 2만 5,000원, 산리오 인형은 1만 6,750원, 쿠로미는 1만 5,250원입니다. 이보다 크게 낮으면 상태를 먼저 확인하세요.</p>
+<p>종이택의 <b>바코드와 © 표기</b>가 1순위입니다. 나카노(중野) 정식 원단의 결, 얼굴 자수 밀도, 박음질 간격(1cm에 4~5땀)을 봅니다. 치이카와 인형 중고 중앙값은 2만 5,000원, 산리오 인형은 1만 6,750원, 쿠로미는 1만 5,250원입니다.</p>
 <h3>레고 미니피규어</h3>
-<p>스터드의 LEGO 각인과 미피 발·다리·목 각인이 기준입니다. 제목에 ‘호환·자체제작·커스텀’이 있으면 정품 시세와 비교하면 안 됩니다. 미피가 호환품이면 세트 값에서 10~30%를 빼야 합니다.</p>
+<p>미피를 뒤집어 <b>스터드 위 LEGO 음각</b>을 확인합니다. 목 아래 LEGO 각인과 다리 안쪽 각인까지 봐야 합니다. 제목에 ‘호환·자체제작·커스텀’이 있으면 정품 시세와 비교하면 안 되고, 호환 미피면 세트 값에서 10~30%를 빼야 합니다.</p>
 <h3>건프라</h3>
-<p>박스 반다이 로고·정품 스티커, 런너의 BANDAI 각인, 사출 상태를 봅니다. 정가 절반 이하라면 카피나 파손품입니다. 다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다.</p>
+<p>박스 <b>우측 하단의 반다이 남코 로고</b>(파란·빨간)와 국내 정품 스티커, 런너의 BANDAI 각인을 봅니다. 정가 절반 이하라면 카피나 파손·부품 누락을 먼저 의심하세요. 다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다.</p>
 <h2>가품을 받았을 때</h2>
 <p>플랫폼 안전결제를 썼다면 수령 후 7일 안에 분쟁 신청이 가능합니다. 계좌이체 거래는 환불이 어려우니, 고가 캐릭터는 반드시 플랫폼 결제를 쓰세요. 판매자에게 행택·각인 사진을 요구하고, 답이 없으면 플랫폼 신고로 넘어가는 게 빠릅니다.</p>
 {G.links([("가품 구별 가이드", "/guide/chiikawa-sanrio-fake-check/"), ("가짜·호환품 구별법", "/theme/fake/"), ("중고 3사 시세", "/used/"), ("라부부 시세", "/used/labubu/")])}
 </div>
 """
-    return page("정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라", "카테고리별 체크리스트로 정품 신뢰도와 남은 확인 항목을 알려 주는 무료 감별 도구. 품목별 실전 감별 포인트도 함께.",
+    return page("정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라", "품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 주는 무료 감별 도구.",
                 "/tools/fake-check/", body, js=FAKE_JS)
 
 
-# ───────────────────────── 4. 덕질 DNA 테스트 ─────────────────────────
+# ───────────────────────── 2.5 덕질 DNA 테스트 (12문항 · 16유형) ─────────────────────────
+# 12문항 · 16유형 데이터 (2026-12-17)
+DNA_TYPES = [["GHPK", "성배 수호자", "Grail Keeper", "단종은 다시 오지 않는다", "값이 오르는 것보다 ‘다시 안 나온다’는 사실에 마음이 움직입니다. 최저가를 오래 지켜보다가, 결국 미개봉으로 남겨 둡니다.", [92, 38, 88], "GHPD", "SRFD", "#0E1B33", "#263D63", "#E7B65A", "grail"], ["GHPD", "아카이브 큐레이터", "Archive Curator", "모으고, 벌려 놓고, 기록한다", "희귀한 것을 싸게 사서 제자리에 두는 데 만족이 큽니다. 박스와 설명서까지 함께 진열하는 몇 안 되는 유형입니다.", [88, 40, 90], "GHPK", "SRFK", "#15171E", "#2C323E", "#D8B463", "archive"], ["GHFK", "숨은 보물 사냥꾼", "Treasure Hunter", "남들이 안 보는 자리를 판다", "각인은 잘 안 보지만, 어디에 뭐가 있는지는 압니다. 벌크 더미와 오래된 매물 글에서 값을 찾아냅니다.", [90, 52, 58], "GHRD", "SHPK", "#152A22", "#2E4B3D", "#8FD6A9", "compass"], ["GHFD", "빈티지 스타일리스트", "Vintage Stylist", "분위기가 값이다", "세트 구성보다 화면에 놓였을 때의 느낌을 먼저 봅니다. 오래된 프린트와 색 바램도 취향으로 받아들입니다.", [84, 60, 62], "GHRK", "SHPK", "#2A1E2E", "#4A3050", "#D6A6E0", "record"], ["GRPK", "봉인 수집가", "Sealed Collector", "실링은 뜯지 않는다", "상태 확인에 엄격하고, 사면 그대로 봉인해 둡니다. 몇 년 뒤에도 개봉하지 않는 것이 이 유형의 자랑입니다.", [48, 86, 92], "GRPD", "SHFD", "#111424", "#26204A", "#9AA8FF", "seal"], ["GRPD", "한정판 쇼맨", "Limited Showman", "한정판은 보여 줘야 한다", "공개런에 나가서 사고, 오자마자 조명 아래 세웁니다. 구매도 진열도 남들보다 빠릅니다.", [44, 90, 88], "GRPK", "SHFK", "#2A1030", "#5A2050", "#FF9BD2", "spotlight"], ["GRFK", "감성 소장가", "Mood Keeper", "값보다 기분", "비싸게 사도 좋고, 싸게 사도 좋습니다. 기준은 그날의 마음이고, 산 물건은 조용히 오래 곁에 둡니다.", [52, 84, 55], "GRFD", "SHPK", "#1E1B16", "#3A3226", "#E4C07A", "heart"], ["GRFD", "디오라마 연출가", "Diorama Director", "배치가 완성이다", "물건 하나보다 장면을 삽니다. 새로 들인 피규어 때문에 장식장 전체를 다시 짜는 일이 잦습니다.", [46, 88, 60], "GRFK", "SHPK", "#101E2A", "#1F4257", "#7FD1E0", "frame"], ["SHPK", "도감 완성자", "Codex Completer", "빈칸이 있으면 못 견딘다", "한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중하고, 목록을 정리해 둡니다.", [94, 42, 78], "SHPD", "GRFD", "#122A2A", "#1E4A47", "#6FE0C8", "grid"], ["SHPD", "도감 큐레이터", "Codex Curator", "모은 것을 체계로 만든다", "시리즈를 순서대로 채우고, 도감과 시세를 함께 관리합니다. 컬렉션이 곧 데이터베이스입니다.", [90, 46, 82], "SHPK", "GRFK", "#1A2233", "#2E3F5C", "#A9C4FF", "gridstar"], ["SHFK", "조용한 완성형", "Quiet Completer", "말없이 한 세트를 끝낸다", "자랑하지 않지만 어느새 전권이 모여 있습니다. 상태만 좋으면 가격은 크게 따지지 않습니다.", [92, 50, 52], "SHFD", "GRPD", "#1C1C22", "#33333D", "#C9CDD6", "target"], ["SHFD", "컬렉션 디자이너", "Collection Designer", "한 세트를 한 장면으로", "시리즈를 다 모은 다음, 그 시리즈로 공간을 꾸밉니다. 사진으로 남겨 두는 것도 이 유형의 일부입니다.", [86, 56, 56], "SHFK", "GRPK", "#231A2E", "#3E2C55", "#C0A2FF", "venn"], ["SRPK", "정품 올콜렉터", "Authentic All-Collector", "정품으로만 채운다", "빠르게 사 모으되, 정품 각인과 행택은 반드시 확인합니다. 호환품이 섞이는 걸 가장 싫어합니다.", [50, 82, 86], "SRPD", "GHFD", "#221018", "#4A1D2C", "#FF8FA3", "shield"], ["SRPD", "시리즈 아카이비스트", "Series Archivist", "다 모으고, 순서대로 남긴다", "세트를 통째로 사서 연도별로 정리합니다. 팔 때도 구성과 이력을 함께 넘깁니다.", [46, 86, 84], "SRPK", "GHFK", "#2A1408", "#55280F", "#FFB27A", "layers"], ["SRFK", "도파민 가챠 헌터", "Dopamine Gacha Hunter", "뽑는 순간이 목적이다", "올클보다 오늘 뭐가 나올지가 궁금합니다. 중복은 금방 정리하고, 다음 신작을 기다립니다.", [54, 96, 48], "SRFD", "GHPK", "#171A2E", "#2C2F66", "#7C8CFF", "capsule"], ["SRFD", "오픈런 축제가", "Open-Run Festival", "줄 서는 아침이 제일 신난다", "발매일 아침 매장 앞이 가장 즐겁습니다. 사고 나면 바로 사진을 올리고, 다음 행사를 찾습니다.", [48, 98, 52], "SRFK", "GHPK", "#241026", "#4B1B4E", "#FF7AC8", "confetti"]]
+
+DNA_Q = [["새 세트가 나왔을 때 가장 먼저 보는 건?", [["단종·한정 표기", "G"], ["시리즈 몇 번째인지", "S"], ["리셀 프리미엄이 붙을지", "G"], ["도감 빈칸이 채워지는지", "S"]]], ["3년 뒤 장식장에 남아 있으면 하는 건?", [["지금은 아무도 안 찾는 단종 세트", "G"], ["그 시리즈 전권", "S"], ["한정 수량 각인이 들어간 것", "G"], ["빠짐없이 모은 한 세트", "S"]]], ["중고 목록에서 눈이 먼저 가는 말은?", [["단종·절판", "G"], ["전권·일괄", "S"], ["초판·한정판", "G"], ["구성 완비", "S"]]], ["한정판 공지가 뜨자마자 드는 생각은?", [["최저가 몇 군데를 비교한다", "H"], ["일단 예약부터 누른다", "R"], ["쿠폰·카드 할인을 계산한다", "H"], ["오픈런 동선을 짠다", "R"]]], ["마음에 드는 물건을 발견했을 때 평소 행동은?", [["며칠 묵혀 가격을 지켜본다", "H"], ["없어질 것 같으면 바로 산다", "R"], ["장바구니에 넣고 세일을 기다린다", "H"], ["매장에 있으면 그날 간다", "R"]]], ["지난 1년, 가장 자주 한 행동은?", [["최저가 알림을 걸어 둔다", "H"], ["오픈런·현장 대기를 한다", "R"], ["중고 매물을 검색한다", "H"], ["신작 공지를 확인한다", "R"]]], ["사진만 있는 중고 매물, 어디서 판단이 갈리나?", [["각인·행택 사진이 없으면 사지 않는다", "P"], ["사진과 설명이 믿음직하면 산다", "F"], ["판매 이력과 후기를 먼저 본다", "P"], ["직접 볼 수 있으면 산다", "F"]]], ["친구가 “이거 진짜야?”라고 물으면?", [["각인을 확대해서 보여 준다", "P"], ["그냥 믿으라고 한다", "F"], ["구매처 영수증을 꺼낸다", "P"], ["촉이 그렇다고 말한다", "F"]]], ["싸게 나온 매물에서 가장 먼저 확인하는 건?", [["정품 표시(홀로그램·로고)", "P"], ["전체 실루엣과 색", "F"], ["제조사·유통 각인", "P"], ["찍힌 사진의 질감", "F"]]], ["물건이 도착하면 가장 먼저 하는 일은?", [["박스째 보관 자리로 옮긴다", "K"], ["장식장에서 위치를 잡는다", "D"], ["실링과 비닐 상태를 확인한다", "K"], ["조명 켜고 사진부터 찍는다", "D"]]], ["장식장은 어떤 편인가?", [["박스와 설명서까지 정리해 둔다", "K"], ["계절마다 배치를 바꾼다", "D"], ["직사광선과 습도부터 막는다", "K"], ["손님에게 먼저 보여 준다", "D"]]], ["SNS에 컬렉션을 올리는 편인가?", [["올리지 않는다. 혼자 본다", "K"], ["새로 들이면 올린다", "D"], ["팔 때만 사진을 찍는다", "K"], ["배치가 바뀔 때마다 올린다", "D"]]]]
+
+DNA_AXES = [["G", "S"], ["H", "R"], ["P", "F"], ["K", "D"]]
+
 DNA_JS = """<script>
 (function () {
   "use strict";
-  var T = {
-    grail: { n: "성배 수호자", e: "The Grail Keeper", s: "단종·한정판을 오래 들고 가는 사람",
-      d: "값이 오르는 것보다 '이건 다시 안 나온다'는 사실에 마음이 움직입니다. 박스와 설명서까지 모아 두고, 팔 때보다 들여다볼 때 만족이 큽니다.",
-      tags: ["단종", "미개봉", "장기보관"], q: "단종 레고", go: "/used/lego-10316/" },
-    gacha: { n: "도파민 가챠 헌터", e: "Dopamine Gacha Hunter", s: "1회 500원에 심장이 뛰는 사람",
-      d: "매장 앞에서 한 번 더 돌릴지 고민하는 시간이 가장 즐겁습니다. 올클보다 '오늘 뭐가 나올까'가 목적이라, 뽑은 뒤 중복 처리도 빠릅니다.",
-      tags: ["가챠", "쿠지", "중복교환"], q: "가챠", go: "/theme/kuji/" },
-    sniper: { n: "0.1초 최저가 스나이퍼", e: "Price Sniper", s: "배송비까지 계산해야 직성이 풀리는 사람",
-      d: "상품가 1위보다 총액 1위를 먼저 봅니다. 3,000원 차이를 찾아내는 데서 쾌감을 얻고, 쿠폰 조건도 메모해 둡니다.",
-      tags: ["배송비", "총액비교", "쿠폰"], q: "레고", go: "/guide/shipping-total-price/" },
-    brick: { n: "올드 브릭 고고학자", e: "Old Brick Archaeologist", s: "벌크 더미에서 부품을 찾는 사람",
-      d: "단종 세트를 완성하기 위해 부품표를 그리고, 미피 각인을 확대해 봅니다. 완성품보다 복원 과정이 재미입니다.",
-      tags: ["벌크", "복원", "각인확인"], q: "레고 벌크", go: "/guide/lego-old-brick-check/" },
-    diorama: { n: "진열 연출가", e: "Display Director", s: "사는 것보다 배치가 중요한 사람",
-      d: "조명과 높이, 간격까지 계산합니다. 새 물건을 사기 전에 둘 자리를 먼저 정하고, 사진으로 남기는 걸 좋아합니다.",
-      tags: ["진열", "조명", "디오라마"], q: "디오라마", go: "/zone/" },
-    purist: { n: "원본주의자", e: "Authenticity Purist", s: "정품 각인을 확인하지 않으면 못 사는 사람",
-      d: "가품·호환품에 민감해 사진을 여러 장 요청합니다. 조금 비싸도 정품을 사고, 판매 이력까지 확인합니다.",
-      tags: ["정품", "감별", "각인"], q: "정품", go: "/tools/fake-check/" },
-    cardist: { n: "카드 감정사", e: "Card Curator", s: "슬리브 각도까지 신경 쓰는 사람",
-      d: "카드 상태를 등급처럼 이야기하고, 탑로더 두께를 구분합니다. 보관 용품에도 돈을 쓰는 편입니다.",
-      tags: ["카드", "슬리브", "보관"], q: "포켓몬 카드", go: "/guide/card-sleeve-toploader/" },
-    complete: { n: "조용한 완성형", e: "Quiet Completer", s: "도감을 한 칸씩 채우는 사람",
-      d: "한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중하고, 목록을 정리해 두는 걸 좋아합니다.",
-      tags: ["도감", "시리즈", "완성"], q: "피규어", go: "/zone/" }
-  };
-  var Q = [
-    ["새 물건을 살 때 가장 먼저 보는 건?", [["가격과 배송비 총액", "sniper"], ["정품인지, 각인이 있는지", "purist"], ["다시 안 나오는 물건인지", "grail"], ["지금 뽑기로 나오는지", "gacha"]]],
-    ["주말에 시간이 비면?", [["매장 3~4곳을 돌며 구경", "gacha"], ["집에서 진열장 정리", "diorama"], ["중고 매물 검색", "grail"], ["도감 빈칸 채우기", "complete"]]],
-    ["물건을 살 때 가장 아까운 지출은?", [["배송비", "sniper"], ["호환품에 쓴 돈", "purist"], ["안 쓰는 슬리브·케이스", "cardist"], ["중복으로 뽑은 가챠", "gacha"]]],
-    ["친구가 내 컬렉션을 보면?", [["'이거 단종 아니야?'라고 묻는다", "grail"], ["'이거 진짜야?'라고 묻는다", "purist"], ["'몇 개나 있어?'라고 묻는다", "complete"], ["'이거 어디서 뽑았어?'라고 묻는다", "gacha"]]],
-    ["사고 나서 가장 먼저 하는 일은?", [["박스와 설명서 정리", "grail"], ["슬리브 씌우고 탑로더에 넣기", "cardist"], ["어디에 둘지 배치 그리기", "diorama"], ["가격이 올랐는지 검색", "sniper"]]],
-    ["가장 참기 힘든 순간은?", [["최저가가 3,000원 내려갔을 때", "sniper"], ["가챠 신작이 나왔을 때", "gacha"], ["미피 하나가 빠진 세트를 봤을 때", "brick"], ["시리즈 마지막 한 종이 품절일 때", "complete"]]],
-    ["중고로 팔게 된다면?", [["미개봉은 아깝다, 계속 보관", "grail"], ["상태 등급부터 정리한다", "cardist"], ["시세 중앙값부터 확인한다", "sniper"], ["팔고 다른 칸을 채운다", "complete"]]],
-    ["내 물건을 한 단어로 표현하면?", [["복원", "brick"], ["연출", "diorama"], ["완성", "complete"], ["정품", "purist"]]]
-  ];
+
+  var T = {"GHPK":{"n":"성배 수호자","e":"Grail Keeper","o":"단종은 다시 오지 않는다","d":"값이 오르는 것보다 ‘다시 안 나온다’는 사실에 마음이 움직입니다. 최저가를 오래 지켜보다가, 결국 미개봉으로 남겨 둡니다.","st":[92,38,88],"best":"GHPD","worst":"SRFD","c1":"#0E1B33","c2":"#263D63","ac":"#E7B65A","sy":"grail"},"GHPD":{"n":"아카이브 큐레이터","e":"Archive Curator","o":"모으고, 벌려 놓고, 기록한다","d":"희귀한 것을 싸게 사서 제자리에 두는 데 만족이 큽니다. 박스와 설명서까지 함께 진열하는 몇 안 되는 유형입니다.","st":[88,40,90],"best":"GHPK","worst":"SRFK","c1":"#15171E","c2":"#2C323E","ac":"#D8B463","sy":"archive"},"GHFK":{"n":"숨은 보물 사냥꾼","e":"Treasure Hunter","o":"남들이 안 보는 자리를 판다","d":"각인은 잘 안 보지만, 어디에 뭐가 있는지는 압니다. 벌크 더미와 오래된 매물 글에서 값을 찾아냅니다.","st":[90,52,58],"best":"GHRD","worst":"SHPK","c1":"#152A22","c2":"#2E4B3D","ac":"#8FD6A9","sy":"compass"},"GHFD":{"n":"빈티지 스타일리스트","e":"Vintage Stylist","o":"분위기가 값이다","d":"세트 구성보다 화면에 놓였을 때의 느낌을 먼저 봅니다. 오래된 프린트와 색 바램도 취향으로 받아들입니다.","st":[84,60,62],"best":"GHRK","worst":"SHPK","c1":"#2A1E2E","c2":"#4A3050","ac":"#D6A6E0","sy":"record"},"GRPK":{"n":"봉인 수집가","e":"Sealed Collector","o":"실링은 뜯지 않는다","d":"상태 확인에 엄격하고, 사면 그대로 봉인해 둡니다. 몇 년 뒤에도 개봉하지 않는 것이 이 유형의 자랑입니다.","st":[48,86,92],"best":"GRPD","worst":"SHFD","c1":"#111424","c2":"#26204A","ac":"#9AA8FF","sy":"seal"},"GRPD":{"n":"한정판 쇼맨","e":"Limited Showman","o":"한정판은 보여 줘야 한다","d":"공개런에 나가서 사고, 오자마자 조명 아래 세웁니다. 구매도 진열도 남들보다 빠릅니다.","st":[44,90,88],"best":"GRPK","worst":"SHFK","c1":"#2A1030","c2":"#5A2050","ac":"#FF9BD2","sy":"spotlight"},"GRFK":{"n":"감성 소장가","e":"Mood Keeper","o":"값보다 기분","d":"비싸게 사도 좋고, 싸게 사도 좋습니다. 기준은 그날의 마음이고, 산 물건은 조용히 오래 곁에 둡니다.","st":[52,84,55],"best":"GRFD","worst":"SHPK","c1":"#1E1B16","c2":"#3A3226","ac":"#E4C07A","sy":"heart"},"GRFD":{"n":"디오라마 연출가","e":"Diorama Director","o":"배치가 완성이다","d":"물건 하나보다 장면을 삽니다. 새로 들인 피규어 때문에 장식장 전체를 다시 짜는 일이 잦습니다.","st":[46,88,60],"best":"GRFK","worst":"SHPK","c1":"#101E2A","c2":"#1F4257","ac":"#7FD1E0","sy":"frame"},"SHPK":{"n":"도감 완성자","e":"Codex Completer","o":"빈칸이 있으면 못 견딘다","d":"한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중하고, 목록을 정리해 둡니다.","st":[94,42,78],"best":"SHPD","worst":"GRFD","c1":"#122A2A","c2":"#1E4A47","ac":"#6FE0C8","sy":"grid"},"SHPD":{"n":"도감 큐레이터","e":"Codex Curator","o":"모은 것을 체계로 만든다","d":"시리즈를 순서대로 채우고, 도감과 시세를 함께 관리합니다. 컬렉션이 곧 데이터베이스입니다.","st":[90,46,82],"best":"SHPK","worst":"GRFK","c1":"#1A2233","c2":"#2E3F5C","ac":"#A9C4FF","sy":"gridstar"},"SHFK":{"n":"조용한 완성형","e":"Quiet Completer","o":"말없이 한 세트를 끝낸다","d":"자랑하지 않지만 어느새 전권이 모여 있습니다. 상태만 좋으면 가격은 크게 따지지 않습니다.","st":[92,50,52],"best":"SHFD","worst":"GRPD","c1":"#1C1C22","c2":"#33333D","ac":"#C9CDD6","sy":"target"},"SHFD":{"n":"컬렉션 디자이너","e":"Collection Designer","o":"한 세트를 한 장면으로","d":"시리즈를 다 모은 다음, 그 시리즈로 공간을 꾸밉니다. 사진으로 남겨 두는 것도 이 유형의 일부입니다.","st":[86,56,56],"best":"SHFK","worst":"GRPK","c1":"#231A2E","c2":"#3E2C55","ac":"#C0A2FF","sy":"venn"},"SRPK":{"n":"정품 올콜렉터","e":"Authentic All-Collector","o":"정품으로만 채운다","d":"빠르게 사 모으되, 정품 각인과 행택은 반드시 확인합니다. 호환품이 섞이는 걸 가장 싫어합니다.","st":[50,82,86],"best":"SRPD","worst":"GHFD","c1":"#221018","c2":"#4A1D2C","ac":"#FF8FA3","sy":"shield"},"SRPD":{"n":"시리즈 아카이비스트","e":"Series Archivist","o":"다 모으고, 순서대로 남긴다","d":"세트를 통째로 사서 연도별로 정리합니다. 팔 때도 구성과 이력을 함께 넘깁니다.","st":[46,86,84],"best":"SRPK","worst":"GHFK","c1":"#2A1408","c2":"#55280F","ac":"#FFB27A","sy":"layers"},"SRFK":{"n":"도파민 가챠 헌터","e":"Dopamine Gacha Hunter","o":"뽑는 순간이 목적이다","d":"올클보다 오늘 뭐가 나올지가 궁금합니다. 중복은 금방 정리하고, 다음 신작을 기다립니다.","st":[54,96,48],"best":"SRFD","worst":"GHPK","c1":"#171A2E","c2":"#2C2F66","ac":"#7C8CFF","sy":"capsule"},"SRFD":{"n":"오픈런 축제가","e":"Open-Run Festival","o":"줄 서는 아침이 제일 신난다","d":"발매일 아침 매장 앞이 가장 즐겁습니다. 사고 나면 바로 사진을 올리고, 다음 행사를 찾습니다.","st":[48,98,52],"best":"SRFK","worst":"GHPK","c1":"#241026","c2":"#4B1B4E","ac":"#FF7AC8","sy":"confetti"}};
+  var Q = [["새 세트가 나왔을 때 가장 먼저 보는 건?",[["단종·한정 표기","G"],["시리즈 몇 번째인지","S"],["리셀 프리미엄이 붙을지","G"],["도감 빈칸이 채워지는지","S"]]],["3년 뒤 장식장에 남아 있으면 하는 건?",[["지금은 아무도 안 찾는 단종 세트","G"],["그 시리즈 전권","S"],["한정 수량 각인이 들어간 것","G"],["빠짐없이 모은 한 세트","S"]]],["중고 목록에서 눈이 먼저 가는 말은?",[["단종·절판","G"],["전권·일괄","S"],["초판·한정판","G"],["구성 완비","S"]]],["한정판 공지가 뜨자마자 드는 생각은?",[["최저가 몇 군데를 비교한다","H"],["일단 예약부터 누른다","R"],["쿠폰·카드 할인을 계산한다","H"],["오픈런 동선을 짠다","R"]]],["마음에 드는 물건을 발견했을 때 평소 행동은?",[["며칠 묵혀 가격을 지켜본다","H"],["없어질 것 같으면 바로 산다","R"],["장바구니에 넣고 세일을 기다린다","H"],["매장에 있으면 그날 간다","R"]]],["지난 1년, 가장 자주 한 행동은?",[["최저가 알림을 걸어 둔다","H"],["오픈런·현장 대기를 한다","R"],["중고 매물을 검색한다","H"],["신작 공지를 확인한다","R"]]],["사진만 있는 중고 매물, 어디서 판단이 갈리나?",[["각인·행택 사진이 없으면 사지 않는다","P"],["사진과 설명이 믿음직하면 산다","F"],["판매 이력과 후기를 먼저 본다","P"],["직접 볼 수 있으면 산다","F"]]],["친구가 “이거 진짜야?”라고 물으면?",[["각인을 확대해서 보여 준다","P"],["그냥 믿으라고 한다","F"],["구매처 영수증을 꺼낸다","P"],["촉이 그렇다고 말한다","F"]]],["싸게 나온 매물에서 가장 먼저 확인하는 건?",[["정품 표시(홀로그램·로고)","P"],["전체 실루엣과 색","F"],["제조사·유통 각인","P"],["찍힌 사진의 질감","F"]]],["물건이 도착하면 가장 먼저 하는 일은?",[["박스째 보관 자리로 옮긴다","K"],["장식장에서 위치를 잡는다","D"],["실링과 비닐 상태를 확인한다","K"],["조명 켜고 사진부터 찍는다","D"]]],["장식장은 어떤 편인가?",[["박스와 설명서까지 정리해 둔다","K"],["계절마다 배치를 바꾼다","D"],["직사광선과 습도부터 막는다","K"],["손님에게 먼저 보여 준다","D"]]],["SNS에 컬렉션을 올리는 편인가?",[["올리지 않는다. 혼자 본다","K"],["새로 들이면 올린다","D"],["팔 때만 사진을 찍는다","K"],["배치가 바뀔 때마다 올린다","D"]]]];
+  var AXES = [["G","S"],["H","R"],["P","F"],["K","D"]];
+
   var ans = new Array(Q.length).fill(null);
   var cur = 0;
   var box = document.getElementById("dnaBox");
+  var cv = document.getElementById("dnaCard");
+  var lastType = null;
+
   function render() {
     var q = Q[cur];
-    var pct = Math.round((cur) / Q.length * 100);
-    document.getElementById("dnaBar").style.width = pct + "%";
+    document.getElementById("dnaBar").style.width = Math.round(cur / Q.length * 100) + "%";
     document.getElementById("dnaStep").textContent = (cur + 1) + " / " + Q.length;
     var opts = q[1].map(function (o, i) {
-      return '<button type="button" class="opt" data-i="' + i + '">' + o[0] + "</button>";
+      return '<button type="button" class="opt" data-i="' + i + '"><span>' + o[0] + '</span></button>';
     }).join("");
-    box.innerHTML = '<div class="q">' + q[0] + '</div><div class="opts">' + opts + '</div>';
+    box.innerHTML = '<div class="q">' + q[0] + '</div><div class="opts">' + opts + '</div>'
+      + (cur > 0 ? '<button type="button" class="dnaback" id="dnaBack">이전 질문</button>' : "");
     box.querySelectorAll(".opt").forEach(function (b) {
       b.addEventListener("click", function () {
         ans[cur] = q[1][+b.getAttribute("data-i")][1];
         if (cur < Q.length - 1) { cur++; render(); } else { result(); }
       });
     });
+    var back = document.getElementById("dnaBack");
+    if (back) back.addEventListener("click", function () { if (cur > 0) { cur--; render(); } });
   }
+
+  function score() {
+    var sc = {};
+    ["G","S","H","R","P","F","K","D"].forEach(function (k) { sc[k] = 0; });
+    ans.forEach(function (k) { if (k) sc[k] += 1; });
+    return AXES.map(function (p) { return sc[p[0]] >= sc[p[1]] ? p[0] : p[1]; }).join("");
+  }
+
   function result() {
-    var score = {};
-    Object.keys(T).forEach(function (k) { score[k] = 0; });
-    ans.forEach(function (k) { if (k) score[k] += 1; });
-    var best = Object.keys(score).sort(function (a, b) { return score[b] - score[a]; })[0];
-    var t = T[best];
+    var code = score();
+    var t = T[code];
+    lastType = { code: code, t: t };
     document.getElementById("dnaBar").style.width = "100%";
     document.getElementById("dnaStep").textContent = "결과";
-    box.innerHTML = '<div class="dnares"><div class="dnatag">나의 덕질 유형</div>'
-      + '<div class="dnaname">' + t.n + "</div>"
-      + '<div class="dnaen">' + t.e + "</div>"
-      + '<p class="dnad">' + t.d + "</p>"
-      + '<div class="seg" style="justify-content:center">' + t.tags.map(function (x) { return '<span class="chip">#' + x + "</span>"; }).join("") + "</div>"
-      + '<div class="dnaacts"><button type="button" id="dnaSave">결과 카드 저장</button>'
-      + '<button type="button" id="dnaCopy">공유 문구 복사</button>'
-      + '<a href="' + t.go + '">' + t.q + " 보기</a>"
-      + '<a href="/tools/route-builder/?theme=' + (best === "gacha" ? "gacha" : best === "cardist" ? "card" : best === "sniper" ? "all" : "figure") + '&time=t2">성지 코스 짜기</a></div>'
-      + '<button type="button" class="retry" id="dnaAgain">다시 하기</button></div>';
-    window.__dna = t;
-    document.getElementById("dnaAgain").addEventListener("click", function () { ans = new Array(Q.length).fill(null); cur = 0; render(); });
-    document.getElementById("dnaCopy").addEventListener("click", function () {
-      var txt = "나의 덕질 DNA는 [" + t.n + "] — " + t.s + " 키덜트드롭에서 8문항으로 확인해 봤다.";
-      if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function () { toast("공유 문구를 복사했습니다."); }, function () { toast(txt); }); }
-      else { toast(txt); }
-    });
-    document.getElementById("dnaSave").addEventListener("click", function () { saveCard(t); });
-    drawCard(t);
+    var tags = code.split("");
+    box.innerHTML =
+      '<div class="dnares">'
+      + '<div class="dnacode">' + code + '</div>'
+      + '<div class="dnaname">' + t.n + '</div>'
+      + '<div class="dnaen">' + t.e + '</div>'
+      + '<p class="dnaone">' + t.o + '</p>'
+      + '<p class="dnad">' + t.d + '</p>'
+      + '<div class="dnapair">'
+      +   '<div><span>찰떡 유형</span><b>' + T[t.best].n + '</b></div>'
+      +   '<div><span>상극 유형</span><b>' + T[t.worst].n + '</b></div>'
+      + '</div>'
+      + '</div>';
+    document.getElementById("dnaCardWrap").hidden = false;
+    document.getElementById("dnaAfter").hidden = false;
+    drawCard(code, t);
   }
-  function toast(msg) {
-    var el = document.getElementById("dnaToast");
-    el.textContent = msg; el.classList.add("show");
-    setTimeout(function () { el.classList.remove("show"); }, 1800);
+
+  function rr(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
   }
-  var cardCanvas = document.createElement("canvas");
-  function wrapText(ctx, text, x, y, maxW, lh) {
+
+  function wrapText(c, text, x, y, maxW, lh) {
     var line = "", lines = [];
     for (var i = 0; i < text.length; i++) {
       var test = line + text[i];
-      if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = text[i]; }
+      if (c.measureText(test).width > maxW && line) { lines.push(line); line = text[i]; }
       else line = test;
     }
     lines.push(line);
-    lines.forEach(function (l, i) { ctx.fillText(l, x, y + i * lh); });
-    return y + lines.length * lh;
+    lines.forEach(function (l, i) { c.fillText(l, x, y + i * lh); });
+    return y + (lines.length - 1) * lh;
   }
-  function drawCard(t) {
-    var S = 1080;
-    cardCanvas.width = S; cardCanvas.height = S;
-    var c = cardCanvas.getContext("2d");
-    c.fillStyle = "#ffffff"; c.fillRect(0, 0, S, S);
-    c.fillStyle = "#f5f6f8"; c.fillRect(0, 0, S, S * 0.62);
-    c.fillStyle = "#111111";
-    c.font = "900 54px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("KIDULT DROP.", 80, 120);
-    c.fillStyle = "#64707d"; c.font = "700 30px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("덕질 DNA 테스트", 80, 172);
-    c.fillStyle = "#f04452"; c.font = "800 26px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("MY COLLECTOR TYPE", 80, 300);
-    c.fillStyle = "#111111"; c.font = "900 76px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText(t.n, 80, 396);
-    c.fillStyle = "#3f4a57"; c.font = "700 30px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText(t.s, 80, 450);
-    c.fillStyle = "#3f4a57"; c.font = "500 30px 'Pretendard Variable', Pretendard, sans-serif";
-    wrapText(c, t.d, 80, 560, 920, 44);
-    c.fillStyle = "#111111"; c.font = "800 28px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("#" + t.tags.join("  #"), 80, 800);
-    c.fillStyle = "#64707d"; c.font = "600 26px 'Pretendard Variable', Pretendard, sans-serif";
-    c.fillText("kidultdrop.com/tools/dna-test/", 80, 980);
-    document.getElementById("dnaPreview").innerHTML = "";
-    var img = document.createElement("img");
-    img.src = cardCanvas.toDataURL("image/png");
-    img.alt = "덕질 DNA 결과 카드";
-    img.className = "dnaprev";
-    document.getElementById("dnaPreview").appendChild(img);
+
+  function symbol(c, cx, cy, S, key) {
+    c.save();
+    c.translate(cx - S / 2, cy - S / 2);
+    c.scale(S / 100, S / 100);
+    c.lineWidth = 6;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.beginPath();
+    if (key === "grail") {
+      c.moveTo(26, 30); c.lineTo(74, 30); c.lineTo(64, 58); c.lineTo(36, 58); c.closePath();
+      c.moveTo(50, 58); c.lineTo(50, 74); c.moveTo(33, 80); c.lineTo(67, 80);
+    } else if (key === "archive") {
+      c.moveTo(24, 32); c.lineTo(76, 32); c.moveTo(24, 50); c.lineTo(76, 50); c.moveTo(24, 68); c.lineTo(76, 68);
+    } else if (key === "compass") {
+      c.arc(50, 50, 26, 0, Math.PI * 2);
+      c.moveTo(50, 34); c.lineTo(59, 50); c.lineTo(50, 66); c.lineTo(41, 50); c.closePath();
+    } else if (key === "record") {
+      c.arc(50, 50, 26, 0, Math.PI * 2); c.moveTo(56, 44); c.arc(50, 50, 8, Math.PI * 1.75, Math.PI * 0.25);
+    } else if (key === "seal") {
+      c.moveTo(30, 48); c.lineTo(30, 78); c.lineTo(70, 78); c.lineTo(70, 48);
+      c.moveTo(37, 48); c.lineTo(37, 37); c.arc(50, 37, 13, Math.PI, 0); c.lineTo(63, 48);
+    } else if (key === "spotlight") {
+      c.moveTo(50, 24); c.lineTo(26, 76); c.lineTo(74, 76); c.closePath();
+      c.moveTo(40, 66); c.lineTo(60, 66);
+    } else if (key === "heart") {
+      c.moveTo(50, 76); c.bezierCurveTo(26, 60, 24, 44, 34, 36); c.bezierCurveTo(42, 30, 50, 38, 50, 44);
+      c.bezierCurveTo(50, 38, 58, 30, 66, 36); c.bezierCurveTo(76, 44, 74, 60, 50, 76);
+    } else if (key === "frame") {
+      c.rect(24, 28, 52, 44); c.moveTo(24, 58); c.lineTo(40, 46); c.lineTo(52, 58); c.lineTo(62, 50); c.lineTo(76, 60);
+    } else if (key === "grid") {
+      c.rect(26, 26, 20, 20); c.rect(54, 26, 20, 20); c.rect(26, 54, 20, 20); c.rect(54, 54, 20, 20);
+    } else if (key === "gridstar") {
+      c.rect(24, 24, 18, 18); c.rect(24, 58, 18, 18); c.rect(58, 24, 18, 18);
+      c.moveTo(67, 52); c.lineTo(67, 80); c.moveTo(53, 66); c.lineTo(81, 66);
+    } else if (key === "target") {
+      c.arc(50, 50, 26, 0, Math.PI * 2); c.moveTo(60, 50); c.arc(50, 50, 10, 0, Math.PI * 2);
+    } else if (key === "venn") {
+      c.moveTo(62, 50); c.arc(38, 50, 20, 0, Math.PI * 2); c.moveTo(62, 50); c.arc(62, 50, 20, 0, Math.PI * 2);
+    } else if (key === "shield") {
+      c.moveTo(50, 24); c.lineTo(74, 33); c.lineTo(74, 50); c.quadraticCurveTo(74, 68, 50, 78);
+      c.quadraticCurveTo(26, 68, 26, 50); c.lineTo(26, 33); c.closePath();
+      c.moveTo(41, 51); c.lineTo(48, 58); c.lineTo(60, 43);
+    } else if (key === "layers") {
+      c.moveTo(50, 26); c.lineTo(74, 40); c.lineTo(50, 54); c.lineTo(26, 40); c.closePath();
+      c.moveTo(30, 52); c.lineTo(50, 64); c.lineTo(70, 52);
+      c.moveTo(30, 64); c.lineTo(50, 76); c.lineTo(70, 64);
+    } else if (key === "capsule") {
+      c.arc(50, 50, 26, 0, Math.PI * 2); c.moveTo(24, 50); c.lineTo(76, 50);
+      c.moveTo(50, 40); c.arc(50, 40, 9, 0, Math.PI * 2);
+    } else if (key === "confetti") {
+      c.moveTo(50, 20); c.lineTo(50, 34); c.moveTo(50, 66); c.lineTo(50, 80);
+      c.moveTo(20, 50); c.lineTo(34, 50); c.moveTo(66, 50); c.lineTo(80, 50);
+      c.moveTo(29, 29); c.lineTo(38, 38); c.moveTo(62, 62); c.lineTo(71, 71);
+      c.moveTo(71, 29); c.lineTo(62, 38); c.moveTo(38, 62); c.lineTo(29, 71);
+    }
+    c.stroke();
+    c.restore();
   }
-  function saveCard(t) {
-    drawCard(t);
-    var a = document.createElement("a");
-    a.download = "덕질DNA-" + t.n + ".png";
-    a.href = cardCanvas.toDataURL("image/png");
-    document.body.appendChild(a); a.click(); a.remove();
-    toast("결과 카드를 저장했습니다. 스토리에 올려 보세요.");
-  }
-  render();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () {
-      if (!document.getElementById("dnaBox").children.length) render();
+
+  function drawCard(code, t) {
+    var W = 1080, H = 1350;
+    cv.width = W; cv.height = H;
+    var c = cv.getContext("2d");
+    var g = c.createLinearGradient(0, 0, W * 0.4, H);
+    g.addColorStop(0, t.c1); g.addColorStop(1, t.c2);
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // 상단 광원
+    var rg = c.createRadialGradient(W * 0.82, -H * 0.05, 40, W * 0.82, -H * 0.05, H * 0.55);
+    rg.addColorStop(0, t.ac + "55"); rg.addColorStop(1, t.ac + "00");
+    c.fillStyle = rg; c.fillRect(0, 0, W, H);
+
+    var F = "'Pretendard Variable', Pretendard, -apple-system, sans-serif";
+    // 브랜드
+    c.fillStyle = "#FFFFFF";
+    c.font = "900 40px " + F;
+    c.fillText("KIDULT DROP", 80, 108);
+    c.fillStyle = t.ac;
+    c.fillRect(80 + c.measureText("KIDULT DROP").width + 6, 84, 12, 12);
+    c.fillStyle = "rgba(255,255,255,.62)";
+    c.font = "700 26px " + F;
+    c.fillText("덕질 DNA", 80, 152);
+
+    // 심볼 배지
+    c.save();
+    rr(c, 80, 208, 168, 168, 48);
+    c.fillStyle = "rgba(255,255,255,.08)"; c.fill();
+    c.strokeStyle = "rgba(255,255,255,.22)"; c.lineWidth = 2; c.stroke();
+    c.restore();
+    c.strokeStyle = t.ac;
+    symbol(c, 164, 292, 124, t.sy);
+
+    // 코드 · 이름
+    c.fillStyle = t.ac;
+    c.font = "800 26px " + F;
+    c.fillText(code.split("").join("  "), 80, 456);
+    c.fillStyle = "#FFFFFF";
+    c.font = "900 92px " + F;
+    c.fillText(t.n, 80, 560);
+    c.fillStyle = "rgba(255,255,255,.72)";
+    c.font = "700 32px " + F;
+    c.fillText(t.e, 80, 610);
+
+    // 한 줄 요약
+    c.fillStyle = "#FFFFFF";
+    c.font = "800 38px " + F;
+    c.fillText("“" + t.o + "”", 80, 686);
+
+    // 스탯 3줄
+    var stats = [["최저가 집착도", t.st[0]], ["충동 지름력", t.st[1]], ["희귀템 감별력", t.st[2]]];
+    var sy0 = 768;
+    stats.forEach(function (s, i) {
+      var y = sy0 + i * 104;
+      c.fillStyle = "rgba(255,255,255,.78)";
+      c.font = "700 26px " + F;
+      c.fillText(s[0], 80, y);
+      c.fillStyle = "#FFFFFF";
+      c.font = "800 26px " + F;
+      var pv = s[1] + "%";
+      c.fillText(pv, W - 80 - c.measureText(pv).width, y);
+      rr(c, 80, y + 16, W - 160, 12, 6);
+      c.fillStyle = "rgba(255,255,255,.16)"; c.fill();
+      rr(c, 80, y + 16, Math.max(12, (W - 160) * s[1] / 100), 12, 6);
+      c.fillStyle = t.ac; c.fill();
     });
+
+    // 찰떡 / 상극
+    c.fillStyle = "rgba(255,255,255,.14)";
+    c.fillRect(80, 1112, W - 160, 1);
+    c.fillStyle = "rgba(255,255,255,.6)";
+    c.font = "700 24px " + F;
+    c.fillText("찰떡 유형", 80, 1166);
+    c.fillText("상극 유형", 560, 1166);
+    c.fillStyle = "#FFFFFF";
+    c.font = "800 32px " + F;
+    c.fillText(T[t.best].n + "  " + t.best, 80, 1214);
+    c.fillText(T[t.worst].n + "  " + t.worst, 560, 1214);
+
+    // 푸터
+    c.fillStyle = "rgba(255,255,255,.5)";
+    c.font = "600 24px " + F;
+    c.fillText("kidultdrop.com/tools/dna-test/", 80, 1290);
   }
+
+  function saveCard() {
+    if (!lastType) return;
+    drawCard(lastType.code, lastType.t);
+    var a = document.createElement("a");
+    a.download = "덕질DNA-" + lastType.code + "-" + lastType.t.n + ".png";
+    a.href = cv.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); a.remove();
+    toast("결과 카드를 저장했습니다. 스토리에 올리면 됩니다.");
+  }
+
+  function copyText() {
+    if (!lastType) return;
+    var t = lastType.t;
+    var txt = "덕질 DNA 테스트 — " + t.n + " (" + lastType.code + ")\\n" + t.o
+      + "\\n최저가 집착 " + t.st[0] + "% · 지름 충동 " + t.st[1] + "% · 감별력 " + t.st[2] + "%"
+      + "\\nkidultdrop.com/tools/dna-test/";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast("공유 문구를 복사했습니다."); }, function () { toast(txt); });
+    } else { toast(txt); }
+  }
+
+  function toast(msg) {
+    var el = document.getElementById("dnaToast");
+    el.textContent = msg; el.classList.add("show");
+    setTimeout(function () { el.classList.remove("show"); }, 2000);
+  }
+
+  document.getElementById("dnaSave").addEventListener("click", saveCard);
+  document.getElementById("dnaCopy").addEventListener("click", copyText);
+  document.getElementById("dnaAgain").addEventListener("click", function () {
+    ans = new Array(Q.length).fill(null); cur = 0;
+    document.getElementById("dnaCardWrap").hidden = true;
+    document.getElementById("dnaAfter").hidden = true;
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  render();
+  function start() { render(); if (document.fonts) document.fonts.ready.then(function () { render(); }); }
+  start();
 })();
 </script>"""
 
 
 def dna_page():
-    types_html = "".join(
-        f'<h3>{n} — {s}</h3><p>{d}</p>' for n, s, d in [
-            ("성배 수호자", "단종·한정판을 오래 들고 가는 유형", "값이 오르는 것보다 다시 안 나온다는 사실에 마음이 움직입니다. 박스와 설명서까지 모아 두고, 팔기보다 들여다보는 데 만족이 큽니다."),
-            ("도파민 가챠 헌터", "뽑는 순간이 목적인 유형", "매장 앞에서 한 번 더 돌릴지 고민하는 시간이 가장 즐겁습니다. 올클보다 오늘 뭐가 나올까가 목적이라 중복 처리도 빠릅니다."),
-            ("0.1초 최저가 스나이퍼", "총액 비교가 습관인 유형", "상품가 1위보다 배송비 포함 총액 1위를 먼저 봅니다. 3,000원 차이를 찾아내는 데서 쾌감을 얻고 쿠폰 조건도 메모합니다."),
-            ("올드 브릭 고고학자", "복원 과정이 재미인 유형", "단종 세트를 완성하려 부품표를 그리고 미피 각인을 확대합니다. 완성품보다 벌크 더미에서 부품을 찾는 과정이 즐겁습니다."),
-            ("진열 연출가", "배치와 조명에 진심인 유형", "새 물건을 사기 전에 둘 자리를 먼저 정합니다. 조명과 높이, 간격을 계산하고 사진으로 남기는 걸 좋아합니다."),
-            ("원본주의자", "정품 확인 없이는 못 사는 유형", "가품·호환품에 민감해 사진을 여러 장 요청합니다. 조금 비싸도 정품을 사고 판매 이력까지 확인합니다."),
-            ("카드 감정사", "상태와 보관에 민감한 유형", "카드 상태를 등급처럼 이야기하고 탑로더 두께를 구분합니다. 보관 용품에도 돈을 쓰는 편입니다."),
-            ("조용한 완성형", "도감을 한 칸씩 채우는 유형", "한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중합니다."),
-        ])
+    types_rows = "".join(
+        f'<li><span class="tc">{t[0]}</span><span class="tb"><b>{t[1]}</b><em>{t[2]}</em></span>'
+        f'<span class="to">{t[3]}</span></li>' for t in DNA_TYPES)
     body = f"""
 {G.crumb([("홈", "/"), ("도구", "/tools/"), ("덕질 DNA 테스트", None)])}
 <h1>덕질 DNA 테스트</h1>
-<p class="lead">8문항, 1분이면 내 수집 성향이 나옵니다. 결과는 8가지 수집가 유형 중 하나로, 유형에 맞는 검색과 성지 코스를 바로 연결해 드립니다.</p>
+<p class="lead">12문항, 2분. 수집 성향을 16유형으로 정리합니다. 결과 카드는 1080×1350 PNG로 저장해 스토리에 올릴 수 있습니다.</p>
 {toolbar("dna-test")}
-<div class="panel">
-<div class="ph">테스트 진행 <span id="dnaStep" style="color:var(--kd-red);font-size:12px">1 / 8</span></div>
+<div class="panel dnap">
+<div class="ph">테스트 진행 <span id="dnaStep" class="dna-step">1 / 12</span></div>
 <div class="prog"><i id="dnaBar"></i></div>
 <div id="dnaBox" class="dnabox"></div>
+<div id="dnaCardWrap" class="dna-cardwrap" hidden>
+  <canvas id="dnaCard" class="dna-card" width="1080" height="1350" aria-label="덕질 DNA 결과 카드"></canvas>
+</div>
+<div id="dnaAfter" class="dna-after" hidden>
+  <div class="dnaacts">
+    <button type="button" id="dnaSave" class="primary">이미지 저장 (PNG)</button>
+    <button type="button" id="dnaCopy">공유 문구 복사</button>
+  </div>
+  <div class="dnalinks">
+    <a href="/radar/">급매 레이더</a><a href="/tools/route-builder/">성지 코스 짜기</a><a href="/zone/">키덜트존 둘러보기</a>
+  </div>
+  <button type="button" class="retry" id="dnaAgain">다시 하기</button>
+</div>
 <div id="dnaToast" class="toast2"></div>
-<div id="dnaPreview"></div>
 </div>
 <div class="art">
-<h2>8가지 수집가 유형</h2>
-<p>테스트는 같은 상황에서 무엇을 먼저 보는지를 묻습니다. 정답은 없고, 점수가 가장 높은 유형이 결과로 나옵니다. 유형이 하나로 딱 떨어지지 않으면 두 번째 점수도 함께 참고하세요.</p>
-{types_html}
+<h2>16유형은 이렇게 갈립니다</h2>
+<p>네 가지 축으로 나눕니다. <b>무엇을 모으는지</b>(희귀 G / 시리즈 S), <b>어떻게 사는지</b>(최저가 사냥 H / 즉시 질주 R), <b>무엇으로 판단하는지</b>(정품 검증 P / 감각 F), <b>어떻게 간직하는지</b>(미개봉 보관 K / 진열 공유 D)입니다.</p>
+<p>문항마다 답 하나가 축 점수 1점이 됩니다. 축마다 3문항씩이라 최대 3점, 동점이면 앞 글자(희귀·사냥·검증·보관)가 됩니다. 점수는 결과 카드의 세 지표(최저가 집착도·충동 지름력·희귀템 감별력)로 환산해 보여 줍니다.</p>
+<ul class="typelist">{types_rows}</ul>
 <h2>이 테스트는 어떻게 쓰나요</h2>
-<p>결과 카드는 1080×1080 PNG로 저장해 스토리에 올릴 수 있습니다. 유형별로 키덜트드롭의 검색어와 성지 코스가 연결돼 있어, 결과를 본 뒤 바로 매장 동선을 짜거나 가격을 비교할 수 있습니다.</p>
+<p>결과 카드는 화면에 보이는 그대로 1080×1350 PNG로 저장됩니다. 유형마다 착한 궁합과 상극 유형을 표시하고, 아래 링크로 레이더·성지 코스·키덜트존에 바로 넘어갈 수 있습니다.</p>
 <p>응답은 브라우저 밖으로 나가지 않습니다. 서버에 저장하지 않으니 다시 하면 처음부터 시작합니다.</p>
-{G.links([("성지 코스 빌더", "/tools/route-builder/"), ("가챠·쿠지 계산", "/guide/gacha-kuji-odds/"), ("가품 감별기", "/tools/fake-check/"), ("중고 시세", "/used/")])}
+{G.links([("성지 코스 빌더", "/tools/route-builder/"), ("가챠·쿠지 계산", "/tools/calc/?tab=gacha"), ("가품 감별기", "/tools/fake-check/"), ("중고 시세", "/used/")])}
 </div>
 """
 
     css_extra = """
-.prog{height:6px;border-radius:999px;background:#fff;overflow:hidden;margin:0 0 14px}
-.prog i{display:block;height:100%;width:12%;background:var(--kd-ink);border-radius:999px;transition:width .25s ease}
-.dnabox .q{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);line-height:1.45;margin:4px 0 12px}
-.opts{display:grid;gap:7px}
-.opts .opt{text-align:left;border:1px solid #dfe3e8;background:#fff;border-radius:12px;padding:13px 14px;
-  font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--kd-mid);cursor:pointer;line-height:1.45}
-.opts .opt:hover,.opts .opt:active{border-color:var(--kd-ink);color:var(--kd-ink)}
-.dnares{text-align:center;padding:6px 0 2px}
-.dnatag{font-size:11px;font-weight:800;color:var(--kd-red);letter-spacing:.04em}
-.dnaname{margin-top:6px;font-size:26px;font-weight:900;letter-spacing:-.045em;color:var(--kd-ink);line-height:1.2}
-.dnaen{margin-top:2px;font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:.02em;text-transform:uppercase}
-.dnad{margin:12px 0 0;font-size:12.5px;font-weight:500;line-height:1.7;color:var(--kd-mid);text-align:left}
-.dnaacts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px}
-.dnaacts button,.dnaacts a{height:40px;display:flex;align-items:center;justify-content:center;border-radius:11px;
-  border:1px solid #dfe3e8;background:#fff;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:var(--kd-mid);cursor:pointer}
-.dnaacts button:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
-.retry{margin-top:10px;background:none;border:none;font-family:inherit;font-size:11.5px;font-weight:700;color:var(--kd-sub);text-decoration:underline;cursor:pointer}
-.dnaprev{display:block;width:100%;max-width:320px;margin:12px auto 0;border-radius:14px;border:1px solid var(--kd-line)}
+.prog{height:5px;border-radius:999px;background:#fff;overflow:hidden;margin:0 0 16px}
+.prog i{display:block;height:100%;width:8%;background:var(--kd-ink);border-radius:999px;transition:width .25s ease}
+.dna-step{color:var(--kd-red);font-size:12px;font-variant-numeric:tabular-nums}
+.dnabox .q{font-size:16px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink);line-height:1.42;margin:2px 0 14px}
+.opts{display:grid;gap:8px}
+.opts .opt{text-align:left;border:1px solid #e6e9ee;background:#fff;border-radius:13px;padding:14px 15px;
+  font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.025em;color:var(--kd-ink);cursor:pointer;line-height:1.4}
+.opts .opt:active{border-color:var(--kd-ink)}
+.dnaback{margin-top:14px;background:none;border:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--kd-sub);text-decoration:underline;cursor:pointer;padding:0}
+.dnares{text-align:center}
+.dnacode{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.16em;color:var(--kd-red)}
+.dnaname{margin-top:6px;font-size:27px;font-weight:900;letter-spacing:-.05em;color:var(--kd-ink);line-height:1.2}
+.dnaen{margin-top:3px;font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:.04em;text-transform:uppercase}
+.dnaone{margin:12px 0 0;font-size:14px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
+.dnad{margin:8px 0 0;font-size:12.5px;font-weight:500;line-height:1.7;color:var(--kd-mid);text-align:left}
+.dnapair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;text-align:left}
+.dnapair > div{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:10px 12px}
+.dnapair span{display:block;font-size:10.5px;font-weight:700;color:var(--kd-sub)}
+.dnapair b{display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--kd-ink);letter-spacing:-.03em}
+.dna-cardwrap{margin:16px auto 0;max-width:360px}
+.dna-card{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 24px rgba(17,24,39,.12)}
+.dnaacts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:14px}
+.dnaacts button{height:44px;border-radius:12px;border:1px solid #dfe3e8;background:#fff;font-family:inherit;
+  font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--kd-ink);cursor:pointer}
+.dnaacts button.primary{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
+.dnalinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+.dnalinks a{background:#fff;border:1px solid var(--kd-line);border-radius:999px;padding:7px 11px;font-size:11.5px;font-weight:700;color:var(--kd-mid)}
+.retry{margin:14px auto 0;display:block;background:none;border:none;font-family:inherit;font-size:12px;font-weight:700;color:var(--kd-sub);text-decoration:underline;cursor:pointer}
 .toast2{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);background:#111;color:#fff;border-radius:999px;
   padding:10px 16px;font-size:12px;font-weight:700;opacity:0;pointer-events:none;transition:.2s ease;z-index:60;max-width:80vw;text-align:center}
 .toast2.show{opacity:1;transform:translate(-50%,0)}
-.hsmini{list-style:none;margin:0;padding:0}
-.hsmini li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--kd-line);font-size:11.5px;font-weight:600;color:var(--kd-mid)}
-.hsmini li b{color:var(--kd-ink);font-weight:800;white-space:nowrap}
 .dnabox .chip{background:#fff;border:1px solid var(--kd-line)}
+.typelist{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:6px}
+.typelist li{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-areas:"c b" "c o";column-gap:11px;
+  align-items:center;background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:10px 12px;min-width:0}
+.typelist .tc{grid-area:c;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--kd-sub);
+  background:var(--kd-tile);border-radius:7px;padding:6px 0;text-align:center}
+.typelist .tb{grid-area:b;min-width:0}
+.typelist .tb b{display:block;font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
+.typelist .tb em{margin-left:5px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--kd-sub);letter-spacing:.01em}
+.typelist .to{grid-area:o;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--kd-mid);letter-spacing:-.01em;line-height:1.45}
 """
-    return page("덕질 DNA 테스트 — 나는 어떤 수집가일까", "8문항 1분 테스트로 8가지 수집가 유형 중 내 유형을 찾고, 결과 카드 저장과 유형별 성지 코스·검색까지 연결합니다.",
+    return page("덕질 DNA 테스트 — 12문항으로 찾는 16가지 수집가 유형",
+                "12문항 2분 테스트로 16가지 수집가 유형 중 내 유형을 찾고, 1080×1350 결과 카드를 저장해 공유할 수 있습니다.",
                 "/tools/dna-test/", body, js=DNA_JS, extra_css=css_extra)
+
 
 # ───────────────────────── 3. 성지 코스 빌더 ─────────────────────────
 ROUTE_JS = """<script>
@@ -1047,181 +1547,6 @@ def route_page():
                 "/tools/route-builder/", body, js=ROUTE_JS)
 
 
-# ───────────────────────── 5. 존버 vs 손절 판독기 ─────────────────────────
-HOLD_JS = """<script>
-(function () {
-  "use strict";
-  var PRE = {
-    lego: { q: "레고 10316", buy: 500000, fb: 465000, name: "레고 아이콘 10316 리븐델" },
-    popmart: { q: "팝마트 시크릿", buy: 60000, fb: 44500, name: "팝마트 시크릿 피규어" },
-    gunpla: { q: "MGEX", buy: 250000, fb: 250000, name: "한정판 건프라 (MGEX)" },
-    card: { q: "포켓몬 카드", buy: 50000, fb: 47500, name: "포켓몬 카드 (고레어도)" },
-    chiikawa: { q: "치이카와 인형", buy: 25000, fb: 25000, name: "치이카와 인형" }
-  };
-  var PLAT = { daangn: "당근", joongna: "중고나라", bunjang: "번개장터" };
-  function won(v) { return Math.round(v).toLocaleString("ko-KR") + "원"; }
-  function median(arr) {
-    if (!arr.length) return 0;
-    var a = arr.slice().sort(function (x, y) { return x - y; });
-    var m = Math.floor(a.length / 2);
-    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
-  }
-  function applyPreset() {
-    var k = document.getElementById("hsPreset").value;
-    if (!PRE[k]) return;
-    document.getElementById("hsName").value = PRE[k].name;
-    document.getElementById("hsQuery").value = PRE[k].q;
-    document.getElementById("hsBuy").value = PRE[k].buy;
-  }
-  function judge(rate, months, state, n, discontinued) {
-    if (n < 3) return { k: "hold", t: "판단 보류 — 표본 부족",
-      d: "매물이 3건 미만이라 시세를 믿기 어렵습니다. 같은 검색어로 3일 뒤 다시 조회하거나, 매물 3~4개를 직접 비교해 보세요." };
-    if (rate >= 0.5) return { k: "split", t: "분할익절 — 절반은 팔고 절반은 존버",
-      d: "수익률이 50%를 넘었습니다. 상태가 좋다면 절반만 팔아 원금을 회수하고, 남은 절반으로 단종 프리미엄을 기다리는 쪽이 안전합니다." };
-    if (rate >= 0.2) return { k: "hold", t: "존버 — 아직 팔기엔 이릅니다",
-      d: "수익률이 20~50% 구간입니다. " + (discontinued ? "단종 품목이라 물량이 줄어드는 구간이니, 급한 돈이 아니면 더 들고 가도 됩니다." : "재판·재입고가 잡히면 가격이 빠질 수 있으니, 재입고 공지를 확인하며 기다리세요.") };
-    if (rate >= -0.2) return { k: "hold", t: "존버 — 본전 구간",
-      d: "수익률이 -20~20% 사이입니다. 지금 팔면 수수료·배송비를 빼고 남는 게 거의 없으니, 보유 기간을 조금 더 두고 보는 편이 낫습니다." };
-    if (rate >= -0.4) return { k: "split", t: "정리 검토 — 절반은 정리",
-      d: "수익률이 -20~-40%입니다. 더 떨어지기 전에 상태가 좋은 것부터 절반 정리하고, 남은 것은 " + (months >= 12 ? "1년 넘게 보유했으니 추세를 보고 결정하세요." : "3개월만 더 지켜보세요.") };
-    return { k: "sell", t: "지금 손절 — 미련을 버리세요",
-      d: "수익률이 -40% 아래입니다. 이 구간은 인기·물량이 빠진 경우가 많습니다. 보관 공간만 차지하니, 가격이 회복될 기대값보다 다른 물건으로 옮기는 게 낫습니다." };
-  }
-  function render(res) {
-    var buy = parseFloat(document.getElementById("hsBuy").value || "0") || 0;
-    var months = parseFloat(document.getElementById("hsMonths").value || "0") || 0;
-    var state = document.getElementById("hsState").value;
-    var disc = document.getElementById("hsDisc").checked;
-    var prices = res.prices, n = prices.length;
-    var mid = res.fallback ? res.fb : median(prices);
-    var rate = buy > 0 ? (mid - buy) / buy : 0;
-    var v = judge(rate, months, state, n, disc);
-    var chicken = Math.floor(Math.max(mid, 0) / 23000);
-    var cls = { hold: "v-warn", split: "v-ok", sell: "v-bad" }[v.k] || "v-warn";
-    document.getElementById("hsMid").textContent = won(mid);
-    document.getElementById("hsSrc").textContent = res.fallback ? "참고 시세(스냅샷)" : "중고 3사 실시간 " + n + "건 중앙값";
-    document.getElementById("hsProfit").textContent = (mid - buy >= 0 ? "+" : "") + won(mid - buy);
-    document.getElementById("hsRate").textContent = (rate >= 0 ? "+" : "") + (rate * 100).toFixed(1) + "%";
-    document.getElementById("hsChicken").textContent = "치킨 " + chicken + "마리 (한 마리 23,000원 기준)";
-    var vd = document.getElementById("hsVerdict");
-    vd.className = "verdict " + cls; vd.textContent = v.t;
-    document.getElementById("hsVerdictD").textContent = v.d;
-    var lists = res.items.slice(0, 3).map(function (it) {
-      return '<li><span>' + (PLAT[it.platform] || it.platform) + " · " + (it.title || "").slice(0, 22) + "</span><b>" + won(it.price) + "</b></li>";
-    }).join("");
-    document.getElementById("hsItems").innerHTML = lists || "<li><span>표시할 매물이 없습니다</span><b>-</b></li>";
-    document.getElementById("hsRes").classList.remove("hide");
-  }
-  function run() {
-    var q = (document.getElementById("hsQuery").value || "").trim();
-    var box = document.getElementById("hsNote");
-    if (!q) { box.textContent = "제품명을 입력하면 중고 3사 매물을 조회합니다."; return; }
-    box.textContent = "중고 3사에서 '" + q + "' 매물을 찾는 중입니다…";
-    var ctrl = new AbortController();
-    var t = setTimeout(function () { ctrl.abort(); }, 12000);
-    fetch("/api/used?q=" + encodeURIComponent(q), { signal: ctrl.signal, headers: { accept: "application/json" } })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) {
-        clearTimeout(t);
-        var items = (d && d.items) || [];
-        var prices = items.map(function (i) { return +i.price || 0; }).filter(function (p) { return p >= 1000; });
-        if (!prices.length) throw new Error("empty");
-        box.textContent = "실시간 매물 " + prices.length + "건을 읽었습니다. 1원·미끼 가격은 제외했습니다.";
-        render({ prices: prices, items: items.filter(function (i) { return (+i.price || 0) >= 1000; }) });
-      })
-      .catch(function () {
-        clearTimeout(t);
-        var k = document.getElementById("hsPreset").value;
-        var fb = (PRE[k] && PRE[k].fb) || (parseFloat(document.getElementById("hsBuy").value || "0") || 0);
-        box.textContent = "실시간 조회가 지연되어 참고 시세(스냅샷)로 계산했습니다. 중고 탭에서 직접 확인해 보세요.";
-        render({ prices: [], fb: fb, items: [], fallback: true });
-      });
-  }
-  document.getElementById("hsPreset").addEventListener("change", function () { applyPreset(); });
-  document.getElementById("hsGo").addEventListener("click", run);
-  document.getElementById("hsState").addEventListener("change", function () {
-    if (!document.getElementById("hsRes").classList.contains("hide")) run();
-  });
-  applyPreset();
-})();
-</script>"""
-
-
-def hold_page():
-    body = f"""
-{G.crumb([("홈", "/"), ("도구", "/tools/"), ("존버 vs 손절", None)])}
-<h1>내 장식장 존버 vs 손절 판독기</h1>
-<p class="lead">구매가와 보유 기간을 넣으면 당근·중고나라·번개장터 매물로 지금 시세를 계산해, 존버·분할익절·손절을 가릅니다. 조회가 안 되면 참고 시세로 계산합니다.</p>
-{toolbar("hold-or-sell")}
-<div class="panel">
-<div class="ph">내 물건 정보</div>
-<div class="pd">프리셋을 고르면 검색어와 구매가 예시가 채워집니다. 제품명은 중고 검색어로 쓰입니다(모델 번호가 있으면 더 정확합니다).</div>
-<div class="f">
-<div class="full"><label class="lb">프리셋</label>
-<select class="inp" id="hsPreset">
-<option value="lego">단종 레고 (10316 리븐델)</option>
-<option value="popmart">팝마트 시크릿</option>
-<option value="gunpla">한정판 건프라 (MGEX)</option>
-<option value="card">포켓몬 카드</option>
-<option value="chiikawa">치이카와 인형</option>
-</select></div>
-<div class="full"><label class="lb">제품명</label><input class="inp" id="hsName" value="레고 아이콘 10316 리븐델"></div>
-<div class="full"><label class="lb">중고 검색어</label><input class="inp" id="hsQuery" value="레고 10316"></div>
-<div><label class="lb">구매가(원)</label><input class="inp" id="hsBuy" inputmode="numeric" value="500000"></div>
-<div><label class="lb">보유 기간(개월)</label><input class="inp" id="hsMonths" inputmode="numeric" value="6"></div>
-<div class="full"><label class="lb">상태</label><select class="inp" id="hsState">
-<option value="sealed">미개봉</option><option value="open">개봉 (구성 완비)</option><option value="used">사용감 있음</option>
-</select></div>
-</div>
-<ul class="chklist" style="margin-top:12px">
-<li><label><input type="checkbox" id="hsDisc" checked><span>단종·한정판 (재판 계획 없음)</span></label></li>
-</ul>
-<button class="calc-btn" id="hsGo" type="button">판정 받기</button>
-<p class="small" id="hsNote">제품명을 입력하면 중고 3사 매물을 조회합니다.</p>
-<div class="res hide" id="hsRes">
-<div class="rh"><span class="rt">지금 중고 시세</span><span class="rv" id="hsMid">0원</span></div>
-<p class="small" id="hsSrc" style="margin-top:2px"></p>
-<div class="verdict v-warn" id="hsVerdict"></div>
-<p class="small" id="hsVerdictD" style="margin-top:6px"></p>
-<ul>
-<li><span>구매가 대비</span><b id="hsProfit">0원</b></li>
-<li><span>수익률</span><b id="hsRate">0%</b></li>
-<li><span>먹거리 환산</span><b id="hsChicken">-</b></li>
-</ul>
-<div style="margin-top:8px"><div class="nt" style="font-size:11px;font-weight:800;color:var(--kd-sub)">지금 올라온 매물</div>
-<ul class="hsmini" id="hsItems"></ul></div>
-</div>
-</div>
-<div class="art">
-<h2>판정 기준</h2>
-<p>계산은 단순합니다. 중고 3사 매물에서 1원·미끼 가격을 빼고 중앙값을 구한 뒤, 구매가와 비교해 수익률을 냅니다. 평균이 아니라 중앙값을 쓰는 이유는 미개봉 프리미엄과 미끼 매물이 평균을 흔들기 때문입니다.</p>
-<table class="tbl" style="min-width:520px">
-<thead><tr><th>수익률</th><th>판정</th><th>이유</th></tr></thead>
-<tbody>
-<tr><td>+50% 이상</td><td><b>분할익절</b></td><td>원금을 회수하고 남은 물량으로 더 기다린다</td></tr>
-<tr><td>+20~50%</td><td>존버</td><td>단종이면 물량이 줄어드는 구간</td></tr>
-<tr><td>-20~+20%</td><td>존버</td><td>수수료·배송비를 빼면 남는 게 없다</td></tr>
-<tr><td>-20~-40%</td><td>정리 검토</td><td>상태 좋은 것부터 절반 정리</td></tr>
-<tr><td>-40% 아래</td><td><b>지금 손절</b></td><td>인기·물량이 빠진 구간</td></tr>
-</tbody></table>
-<p>매물이 3건 미만이면 판정을 보류합니다. 표본이 적으면 하루 사이에도 20%씩 움직여서, 그 숫자로 팔고 사는 결정을 하기 어렵습니다.</p>
-<h2>중고 시세는 왜 이렇게 움직이나</h2>
-<p>단종 프리미엄은 물량이 줄어드는 속도와 팬층 두께로 결정됩니다. 10316 리븐델처럼 단종된 대형 세트는 신품 재고가 없어 중고 중앙값이 46만 원대까지 올라왔고, 21065 사그라다 파밀리아는 표본 5건에 100만 원 선입니다. 반대로 재판·재입고가 잡힌 세트는 발매 후 2~4주 안에 웃돈이 빠집니다.</p>
-<p>팝마트 시크릿처럼 뽑기 확률이 낮은 물건은 초기에 프리미엄이 크지만, 시리즈가 바뀌면 관심이 빠르게 식습니다. 몰리 중고 중앙값은 4만 4,500원, 라부부는 2만 5,500원으로 같은 팝마트라도 차이가 큽니다.</p>
-<h2>존버 전에 확인할 것</h2>
-{G.checklist([
-    "재판·재입고 계획이 있는지 — 있으면 프리미엄이 빠진다.",
-    "박스·구성품이 온전한지 — 미개봉과 개봉은 15% 이상 차이가 난다.",
-    "보관 환경 — 직사광선·습기는 변색을 부른다.",
-    "매물 수 — 표본 10건 미만이면 판정을 미룬다.",
-])}
-{G.links([("중고 3사 시세", "/used/"), ("레고 10316 시세", "/used/lego-10316/"), ("라부부 시세", "/used/labubu/"), ("보관 가이드", "/guide/lego-old-brick-check/")])}
-<p class="small">이 도구는 판단을 돕는 참고용입니다. 실제 거래 가격은 매물 상태·지역·수수료에 따라 달라지며, 투자 권유가 아닙니다.</p>
-</div>
-"""
-    return page("존버 vs 손절 판독기 — 내 물건, 지금 팔까?", "구매가와 보유 기간을 넣으면 당근·중고나라·번개장터 실시간 매물로 시세와 수익률을 계산해 존버·분할익절·손절을 판정합니다.",
-                "/tools/hold-or-sell/", body, js=HOLD_JS)
-
 def main():
     G.GUIDE_LINKS = [(g["slug"], g["title"]) for g in G.GUIDES]
     w = G.write
@@ -1230,9 +1555,8 @@ def main():
     w("tools/fake-check/index.html", fake_page())
     w("tools/route-builder/index.html", route_page())
     w("tools/dna-test/index.html", dna_page())
-    w("tools/hold-or-sell/index.html", hold_page())
     G.update_sitemap([("/tools/", "0.7", "monthly"), ("/tools/calc/", "0.7", "monthly"),
-                      ("/tools/dna-test/", "0.7", "monthly"), ("/tools/hold-or-sell/", "0.7", "monthly"),
+                      ("/tools/dna-test/", "0.7", "monthly"),
                       ("/tools/fake-check/", "0.7", "monthly"), ("/tools/route-builder/", "0.7", "monthly")])
     print("도구 %d페이지 생성 완료" % (len(TOOLS) + 1))
 

@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>키덜트드롭 도구 — 계산기·감별기·DNA 테스트·코스 빌더 | 키덜트드롭</title>
-<meta name="description" content="직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고, 정품 감별·덕질 DNA 테스트·성지 코스 빌더·급매 레이더까지 무료로 쓰는 도구 모음.">
+<title>키덜트드롭 도구 — 계산기 3종·품목별 감별기·DNA 테스트·코스 빌더 | 키덜트드롭</title>
+<meta name="description" content="직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고 라부부·치이카와·산리오·레고·건프라 정품 감별, 덕질 DNA 테스트, 성지 코스 빌더까지 무료로 쓰는 도구 모음.">
 <link rel="canonical" href="https://kidultdrop.com/tools/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="키덜트드롭">
-<meta property="og:title" content="키덜트드롭 도구 — 계산기·감별기·DNA 테스트·코스 빌더 | 키덜트드롭">
-<meta property="og:description" content="직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고, 정품 감별·덕질 DNA 테스트·성지 코스 빌더·급매 레이더까지 무료로 쓰는 도구 모음.">
+<meta property="og:title" content="키덜트드롭 도구 — 계산기 3종·품목별 감별기·DNA 테스트·코스 빌더 | 키덜트드롭">
+<meta property="og:description" content="직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고 라부부·치이카와·산리오·레고·건프라 정품 감별, 덕질 DNA 테스트, 성지 코스 빌더까지 무료로 쓰는 도구 모음.">
 <meta property="og:url" content="https://kidultdrop.com/tools/">
 <meta property="og:image" content="https://kidultdrop.com/img/og-default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="키덜트드롭 도구 — 계산기·감별기·DNA 테스트·코스 빌더 | 키덜트드롭">
-<meta name="twitter:description" content="직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고, 정품 감별·덕질 DNA 테스트·성지 코스 빌더·급매 레이더까지 무료로 쓰는 도구 모음.">
+<meta name="twitter:title" content="키덜트드롭 도구 — 계산기 3종·품목별 감별기·DNA 테스트·코스 빌더 | 키덜트드롭">
+<meta name="twitter:description" content="직구 관부가세와 중고 적정가, 가챠 올클 비용을 계산하고 라부부·치이카와·산리오·레고·건프라 정품 감별, 덕질 DNA 테스트, 성지 코스 빌더까지 무료로 쓰는 도구 모음.">
 <meta name="twitter:image" content="https://kidultdrop.com/img/og-default.png">
 <meta name="theme-color" content="#ffffff">
 <link rel="shortcut icon" href="/favicon.ico?v=20261210-2">
@@ -338,7 +338,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -399,11 +400,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .v-warn{background:var(--amber-soft);color:var(--amber)}
 .v-bad{background:var(--sale-soft);color:var(--sale)}
 .chklist{list-style:none;margin:0;padding:0}
+/* 계산기 3종 탭 (2026-12-17): ?tab=customs|used|gacha 로 바로 열립니다. */
+/* ── 정품 감별기 고도화 (2026-12-17): 항목별 실전 포인트 · 위험 신호 · 사진 요청 복사 ── */
+.fc-hero{display:flex;align-items:center;gap:11px;background:var(--fc-bg,#fff0f2);border-radius:13px;padding:11px 12px;margin:6px 0 0}
+.fc-hero-ico{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--fc-fg,#e0325b);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.fc-hero-t{min-width:0}
+.fc-hero-t b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink)}
+.fc-hero-t em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--fc-fg,#e0325b);opacity:.9}
+.fc-items label{align-items:flex-start}
+.fc-items label span,.fc-risks label span{min-width:0}
+.fc-items label b,.fc-risks label b{display:block;font-weight:700;letter-spacing:-.02em}
+.fc-items label em,.fc-risks label em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;line-height:1.55;letter-spacing:-.01em;color:var(--kd-sub)}
+.fc-risk{margin:14px 0 0;border:1px solid rgba(240,68,82,.18);background:rgba(240,68,82,.045);border-radius:13px;padding:11px 11px 4px}
+.fc-risk-h{font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:#c92b38;margin:0 0 8px}
+.fc-risks li{margin:0 0 6px}
+.fc-risks label{background:#fff;border-color:rgba(240,68,82,.22)}
+.fc-risks input{accent-color:#f04452}
+.fc-risks input:checked + span b{color:#c92b38}
+.fc-copy{margin-top:12px}
+.res ul#fcMissing li b{color:var(--kd-red)}
+.ctabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:0 0 14px;padding:3px;border-radius:13px;background:var(--kd-tile)}
+.ctab{height:38px;border:0;border-radius:10px;background:transparent;color:var(--kd-sub);font-family:inherit;
+  font-size:12px;font-weight:700;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctab.on{background:#fff;color:var(--kd-ink);font-weight:800;box-shadow:0 1px 2px rgba(17,24,39,.08),0 2px 5px rgba(17,24,39,.05)}
+@media(min-width:560px){.ctab{font-size:13px}}
 .chklist li{margin:0 0 6px}
 .chklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);
   border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--kd-mid);cursor:pointer}
 .chklist input{margin:2px 0 0;width:16px;height:16px;accent-color:#111;flex:0 0 auto}
 .chklist input:checked + span{color:var(--kd-ink);font-weight:700}
+/* 미개봉을 고르면 상태 항목은 자동으로 채워지고 수정할 수 없습니다(2026-12-17). */
+.chklist li.dim label{background:var(--kd-tile);border-color:var(--kd-tile);color:var(--kd-sub)}
+.chklist li.dim input{opacity:.55}
+.chklist li.dim input:checked + span{color:var(--kd-sub);font-weight:600}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:11px 13px}
 .rlist .rn{font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
@@ -413,8 +443,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   border:1px solid #dfe3e8;background:#fff;font-size:11px;font-weight:800;color:var(--kd-mid);letter-spacing:-.02em}
 .rlist .ra a:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
 .small{font-size:11px;font-weight:500;line-height:1.6;color:var(--kd-sub);margin:8px 0 0}
+
+/* ── 도구 허브 (2026-12-17 리디자인): 인기 카드 + 그룹 리스트 ── */
+.pgrid3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 22px}
+.pgrid3 > .pcard:last-child{grid-column:1 / -1}
+.pcard{position:relative;display:flex;flex-direction:column;min-width:0;padding:13px 13px 12px;border-radius:15px;
+  background:var(--pc-bg);text-decoration:none;overflow:hidden}
+.pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
+.pcard-ico{width:34px;height:34px;border-radius:11px;background:#fff;color:var(--pc-fg);display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.pcard-badge{font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--pc-fg);background:#fff;
+  border-radius:999px;padding:3px 7px;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+.pcard-t{font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink);line-height:1.32}
+.pcard-d{margin-top:2px;font-size:11.5px;font-weight:600;letter-spacing:-.02em;color:var(--pc-fg);opacity:.82;line-height:1.4}
+.pcard-num{position:absolute;right:12px;bottom:8px;font-size:19px;font-weight:900;letter-spacing:-.05em;
+  color:var(--pc-fg);opacity:.14;font-variant-numeric:tabular-nums}
+@media(min-width:760px){.pgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid3 > .pcard:last-child{grid-column:auto}}
+.tsec{margin:0 0 20px}
+.tsec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 9px}
+.tsec-h h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.04em;color:var(--kd-ink)}
+.tsec-h span{font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:-.02em}
+.tlist{display:grid;gap:6px}
+.trow{display:flex;align-items:center;gap:11px;min-width:0;padding:10px 12px;border-radius:13px;background:#fff;
+  border:1px solid var(--kd-line);text-decoration:none}
+.trow:active{background:var(--kd-tile)}
+.tico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--ti-bg);color:var(--ti-fg);
+  display:inline-flex;align-items:center;justify-content:center}
+.tbody{flex:1 1 auto;min-width:0}
+.tbody b{display:block;font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbody em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.01em;
+  color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgo{flex:0 0 auto;color:#c2c8d0;display:inline-flex;align-items:center}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"키덜트드롭 도구 — 계산기·감별기·DNA 테스트·코스 빌더","url":"https://kidultdrop.com/tools/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"키덜트드롭 도구 — 계산기 3종·품목별 감별기·DNA 테스트·코스 빌더","url":"https://kidultdrop.com/tools/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 </head>
 <body>
 <header class="topbar"><div class="in">
@@ -427,25 +489,30 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><span>도구</span></div>
 <h1>키덜트드롭 도구</h1>
-<p class="lead">사기 전에 계산하고, 받기 전에 확인하는 도구 다섯 가지입니다. 응답과 입력값은 서버에 저장하지 않고, 계산은 브라우저 안에서만 합니다.</p>
-<div class="stats"><div class="s"><div class="k">도구</div><div class="v">5종</div></div><div class="s"><div class="k">로그인</div><div class="v">없음</div></div><div class="s"><div class="k">지도 매장</div><div class="v">1,030곳</div></div><div class="s"><div class="k">중고 표본</div><div class="v">1,516건</div></div></div>
-<div class="gcards"><a class="gcard" href="/tools/calc/"><div class="gt">키덜트 계산기</div><div class="gd">관부가세 · 중고 적정가 · 가챠 예산</div><div class="gm">무료 · 로그인 없음</div></a><a class="gcard" href="/tools/dna-test/"><div class="gt">덕질 DNA 테스트</div><div class="gd">8문항으로 수집가 유형 찾기</div><div class="gm">무료 · 로그인 없음</div></a><a class="gcard" href="/tools/hold-or-sell/"><div class="gt">존버 vs 손절 판독기</div><div class="gd">내 물건, 지금 팔까?</div><div class="gm">무료 · 로그인 없음</div></a><a class="gcard" href="/tools/fake-check/"><div class="gt">정품 vs 가품 감별기</div><div class="gd">라부부 · 치이카와 · 산리오 · 레고 · 건프라</div><div class="gm">무료 · 로그인 없음</div></a><a class="gcard" href="/tools/route-builder/"><div class="gt">성지 코스 빌더</div><div class="gd">지역·테마·시간으로 동선 만들기</div><div class="gm">무료 · 로그인 없음</div></a><a class="gcard" href="/radar/"><div class="gt">오늘의 급매 레이더</div><div class="gd">중고 3사에서 중앙값보다 15% 이상 싼 매물만 자동으로</div><div class="gm">레이더 · 매일 갱신</div></a></div>
-<div class="art" style="margin-top:20px">
-<h2>어떻게 쓰나</h2>
-<p><b>키덜트 계산기</b>는 직구 총액, 중고 적정가, 가챠 올클 예상 비용을 한 화면에서 계산합니다. 관부가세는 통화·환율·관세율을 직접 넣을 수 있어, 결제 직전 실제 금액으로 확인하기 좋습니다.</p>
-<p><b>정품 vs 가품 감별기</b>는 카테고리를 고르고 사진으로 확인한 항목을 체크하면 신뢰도와 남은 확인 항목을 알려 줍니다. 판정은 참고용이고, 최종 확인은 판매자에게 사진을 요청하는 게 정확합니다.</p>
-<p><b>덕질 DNA 테스트</b>는 8문항으로 수집 성향을 찾고, 결과 카드를 이미지로 저장해 스토리에 올릴 수 있게 합니다. 유형별로 검색어와 성지 코스가 연결됩니다.</p>
-<p><b>존버 vs 손절 판독기</b>는 구매가와 보유 기간을 넣으면 중고 3사 실시간 매물로 시세를 계산해 존버·분할익절·손절을 가릅니다. 매물이 적으면 참고 시세로 계산합니다.</p>
-<p><b>성지 코스 빌더</b>는 지도에 등록된 매장 데이터로 지역·테마·시간에 맞는 도보 동선을 만듭니다. 매장 카드에서 상세 페이지와 지도 탭으로 바로 넘어갈 수 있습니다.</p>
+<p class="lead">사기 전에 계산하고, 받기 전에 확인합니다. 응답과 입력값은 서버로 보내지 않고 브라우저 안에서만 처리합니다.</p>
+<div class="pgrid3"><a class="pcard" href="/tools/dna-test/" style="--pc-bg:#eef1ff;--pc-fg:#4b5ce0"><span class="pcard-top"><span class="pcard-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.2 6.2l2.6 2.6M15.2 15.2l2.6 2.6M17.8 6.2l-2.6 2.6M8.8 15.2l-2.6 2.6"/></svg></span><span class="pcard-badge">인기</span></span><span class="pcard-t">덕질 DNA 테스트</span><span class="pcard-d">12문항 · 16유형</span><span class="pcard-num">16</span></a><a class="pcard" href="/radar/" style="--pc-bg:#fff0f2;--pc-fg:#e0325b"><span class="pcard-top"><span class="pcard-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l5.2-5.2"/></svg></span><span class="pcard-badge">실시간</span></span><span class="pcard-t">오늘의 급매 레이더</span><span class="pcard-d">중앙값 −15% 매물</span><span class="pcard-num">3사</span></a><a class="pcard" href="/tools/route-builder/" style="--pc-bg:#e9f8f0;--pc-fg:#0d9a63"><span class="pcard-top"><span class="pcard-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/><path d="M9 6.5h5.2a3.3 3.3 0 0 1 0 6.6H9.8a3.3 3.3 0 0 0 0 6.6H15"/></svg></span><span class="pcard-badge">NEW</span></span><span class="pcard-t">성지 코스 빌더</span><span class="pcard-d">지역·테마·시간 동선</span><span class="pcard-num">1,030</span></a></div>
+<div class="tsec">
+  <div class="tsec-h"><h2>계산기</h2><span>3종</span></div>
+  <div class="tlist"><a class="trow" href="/tools/calc/?tab=customs"><span class="tico" style="--ti-bg:#eef1ff;--ti-fg:#4b5ce0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5 3.7 10.2l6.2 2.4 2.4 6.2 8.2-15.3Z"/><path d="M9.9 12.6l4.9-4.9"/></svg></span><span class="tbody"><b>직구 관부가세 계산기</b><em>관세·부가세·배대지까지 총액</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/calc/?tab=used"><span class="tico" style="--ti-bg:#fff4e8;--ti-fg:#c07b18"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 3.9H5.2a1.3 1.3 0 0 0-1.3 1.3v6.2l8.9 8.9 6.2-6.2-8.6-8.6a1.3 1.3 0 0 0-.9-.4Z"/><circle cx="8" cy="7.6" r="1.3"/></svg></span><span class="tbody"><b>중고 적정가 계산기</b><em>정가와 상태로 네고 범위</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/calc/?tab=gacha"><span class="tico" style="--ti-bg:#f2ecff;--ti-fg:#7048d8"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.15"/><circle cx="15.4" cy="15.4" r="1.15"/><circle cx="12" cy="12" r="1.15"/></svg></span><span class="tbody"><b>가챠·쿠지 예산 계산기</b><em>올클 기대값과 예산</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a></div>
+</div>
+<div class="tsec">
+  <div class="tsec-h"><h2>정품 vs 가품 감별기</h2><span>품목 5종</span></div>
+  <div class="tlist"><a class="trow" href="/tools/fake-check/?cat=labubu"><span class="tico" style="--ti-bg:#fff0f2;--ti-fg:#e0325b"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/></svg></span><span class="tbody"><b>라부부 · 팝마트</b><em>홀로그램·발바닥 각인</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=chiikawa"><span class="tico" style="--ti-bg:#fff4e8;--ti-fg:#c07b18"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/></svg></span><span class="tbody"><b>치이카와</b><em>행택 바코드·원단 결</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=sanrio"><span class="tico" style="--ti-bg:#fdeef6;--ti-fg:#c93b8a"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/></svg></span><span class="tbody"><b>산리오</b><em>© 표기·홀로그램 택</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=lego"><span class="tico" style="--ti-bg:#fff6e0;--ti-fg:#b8860b"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/></svg></span><span class="tbody"><b>레고 미니피규어</b><em>스터드 LEGO 음각</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=gunpla"><span class="tico" style="--ti-bg:#eef3ff;--ti-fg:#2f6bd8"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/></svg></span><span class="tbody"><b>건프라 · 반다이</b><em>반다이 로고·런너 각인</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a></div>
+</div>
+<div class="art" style="margin-top:24px">
+<h2>어떤 도구부터 쓰면 되나</h2>
+<p><b>직구 관부가세 계산기</b>는 통화·환율·관세율을 직접 넣어 결제 직전 총액을 확인합니다. <b>중고 적정가 계산기</b>는 정가와 상태로 네고 범위를 잡고, <b>가챠·쿠지 예산 계산기</b>는 올클까지 드는 기대값을 계산합니다.</p>
+<p><b>정품 감별기</b>는 품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 줍니다. 판정은 참고용이며 최종 확인은 판매자 사진이 가장 정확합니다.</p>
+<p><b>덕질 DNA 테스트</b>는 12문항으로 수집 성향을 16유형 중 하나로 정리하고, 결과 카드를 이미지로 저장할 수 있게 합니다. <b>성지 코스 빌더</b>는 지도에 등록된 매장 데이터로 도보 동선을 만듭니다.</p>
 <h2>같이 보면 좋은 글</h2>
 <div class="linkrow"><a href="/guide/shipping-total-price/">배송비 포함 총액</a><a href="/guide/seoul-gacha-route/">서울 성지 동선</a><a href="/guide/used-market-3-apps/">중고 3사 비교</a><a href="/theme/overseas/">관부가세 계산 기준</a></div>
 </div>
 
 <div class="foot">
 <h4>실전 가이드</h4>
-<div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
+<div class="links"><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

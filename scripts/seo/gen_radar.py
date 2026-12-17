@@ -118,7 +118,7 @@ RADAR_JS = r"""<script>
       var cut = Math.round((1 - m.p / med) * 100);
       if (cut < 15) return;
       out.push({ id: m.it.id, title: m.it.title, price: m.p, platform: m.it.platform, url: m.it.url,
-                 cut: cut, med: med, peers: peers.length });
+                 thumb: String(m.it.thumb || m.it.image || ""), cut: cut, med: med, peers: peers.length });
     });
     return out;
   }
@@ -163,16 +163,21 @@ RADAR_JS = r"""<script>
       '<div class="s"><div class="k">급매 후보</div><div class="v">' + all.length + "건</div></div>" +
       '<div class="s"><div class="k">기준</div><div class="v">중앙값 -15%</div></div>';
     if (!all.length) {
-      skeleton("지금은 중앙값보다 15% 이상 싼 매물이 없습니다. 몇 분 뒤 새로고침해 보세요.");
+      skeleton("지금은 중앙값보다 15% 이상 싼 매물이 없습니다. 몇 분 뒤 새로고침하세요.");
       return;
     }
     var html = all.slice(0, 18).map(function (d) {
+      var th = String(d.thumb || "");
+      if (th.indexOf("//") === 0) th = "https:" + th;
+      var img = th ? '<img src="' + esc(th) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : "";
       return '<a class="rdcard" href="' + esc(d.url) + '" target="_blank" rel="noopener nofollow">' +
+        '<span class="rdthumb">' + img + "</span>" +
+        '<div class="rdbody">' +
         '<div class="rdtop"><span class="rdcut">-' + d.cut + "%</span>" +
         '<span class="rdplat">' + esc(PLAT[d.platform] || d.platform || "") + "</span></div>" +
         '<div class="rdname">' + esc(d.title) + "</div>" +
-        '<div class="rdmeta">' + esc(d.kw) + " · 같은 물건 중앙값 " + won(d.med) + "</div>" +
-        '<div class="rdprice">' + won(d.price) + "</div></a>";
+        '<div class="rdmeta">' + esc(d.kw) + " · 중앙값 " + won(d.med) + "</div>" +
+        '<div class="rdprice">' + won(d.price) + "</div></div></a>";
     }).join("");
     document.getElementById("rdGrid").innerHTML = html;
   }
@@ -239,8 +244,8 @@ RADAR_CSS = """
 .rdfilter button{height:34px;padding:0 12px;border-radius:999px;border:1px solid #dfe3e8;background:#fff;
   color:var(--kd-mid);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:-.02em;cursor:pointer}
 .rdfilter button.on{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
-.rdsearch{display:flex;gap:6px;margin:0 0 4px}
-.rdsearch input{flex:1 1 auto;height:42px;padding:0 12px;border-radius:11px;border:1px solid #dfe3e8;background:#fff;
+.rdsearch{display:flex;flex-wrap:nowrap;gap:6px;margin:0 0 4px;min-width:0}
+.rdsearch input{flex:1 1 0;min-width:0;width:100%;height:42px;padding:0 12px;border-radius:11px;border:1px solid #dfe3e8;background:#fff;
   font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;outline:none;color:var(--kd-ink)}
 .rdsearch button{flex:0 0 auto;height:42px;padding:0 14px;white-space:nowrap;border-radius:11px;border:1px solid var(--kd-ink);
   background:var(--kd-ink);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
@@ -250,7 +255,12 @@ RADAR_CSS = """
 .rdstat .k{font-size:10px;font-weight:600;color:var(--kd-sub)}
 .rdstat .v{margin-top:2px;font-size:14px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);font-variant-numeric:tabular-nums}
 .rdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.rdcard{display:block;background:#fff;border:1px solid var(--kd-line);border-radius:13px;padding:11px 12px;min-width:0}
+.rdcard{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);border-radius:13px;padding:10px;min-width:0}
+.rdthumb{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:10px;background:#eef0f3 center/26px no-repeat;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b6bec8' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z'/%3E%3Cpath d='M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2'/%3E%3C/svg%3E");
+  overflow:hidden;display:block}
+.rdthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.rdbody{flex:1 1 auto;min-width:0}
 .rdcard:hover{border-color:#dfe3e8}
 .rdtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rdcut{font-size:11px;font-weight:900;color:var(--kd-red);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -293,7 +303,7 @@ def page():
 <p>키워드 하나의 중앙값과 비교하면 ‘레고’ 안에서 5만 원 세트와 1만 원 세트가 섞여, 다른 물건이 급매로 잡힙니다. 그래서 이 레이더는 <b>같은 물건끼리</b> 비교합니다. 제목에서 조사·수식어를 뺀 토큰이 2개 이상 겹치는 매물을 같은 물건으로 묶고, 그 묶음 안에서 중앙값을 냅니다. 비교 대상이 3건 이상일 때만 계산합니다.</p>
 <p>같은 물건 중앙값보다 15% 이상 싼 매물만 급매 후보로 올립니다. 여기에 1,000원 미만, 같은 물건 중앙값의 20% 미만(부품·미끼), 제목에 ‘삽니다·구합니다·매입·렌탈·프록시’가 들어간 글은 뺍니다. 사려는 글은 시세 계산에 넣을 수 없기 때문입니다.</p>
 <h2>급매 판별 기준</h2>
-<table class="tbl" style="min-width:520px">
+<table class="tbl">
 <thead><tr><th>신호</th><th>뜻</th><th>확인법</th></tr></thead>
 <tbody>
 <tr><td>중앙값 대비 -20% 이상</td><td>구성 누락·상태 하자 가능성</td><td>박스·미피·부품 사진 요청</td></tr>
@@ -315,7 +325,7 @@ def page():
 ])}
 <h2>레이더 사용 팁</h2>
 <p>키워드는 모델 번호까지 넣을수록 정확합니다. ‘레고’만 넣으면 벌크·부품이 섞이지만, ‘레고 76345’처럼 번호를 넣으면 그 세트만 걸립니다. 관심 키워드를 하나씩 넣어 보고, 급매가 뜨면 상태 사진부터 확인하세요.</p>
-{G.links([("중고 3사 시세", "/used/"), ("중고 거래 가이드", "/guide/used-market-3-apps/"), ("가품 감별기", "/tools/fake-check/"), ("존버 vs 손절 판독기", "/tools/hold-or-sell/")])}
+{G.links([("중고 3사 시세", "/used/"), ("중고 거래 가이드", "/guide/used-market-3-apps/"), ("가품 감별기", "/tools/fake-check/")])}
 <p class="small">매물 정보는 각 플랫폼이 공개한 값이며, 수시로 내려갑니다. 링크가 비어 있으면 중고 탭에서 검색어로 다시 찾아보세요.</p>
 </div>
 """

@@ -9,7 +9,7 @@ PATHS = ["/", "/guide/", "/guide/shipping-total-price/", "/guide/seoul-gacha-rou
          "/guide/lego-old-brick-check/", "/guide/gunpla-grade-guide/", "/guide/chiikawa-sanrio-fake-check/",
          "/guide/card-sleeve-toploader/", "/guide/preorder-calendar-tips/", "/guide/gacha-kuji-odds/",
          "/guide/price-data-method/", "/about/", "/privacy/", "/tools/", "/tools/calc/", "/tools/fake-check/",
-         "/tools/route-builder/", "/tools/dna-test/", "/tools/hold-or-sell/", "/radar/"]
+         "/tools/route-builder/", "/tools/dna-test/", "/radar/"]
 
 
 async def main():
@@ -37,7 +37,7 @@ async def main():
                  ("guide-route", "/guide/seoul-gacha-route/"), ("about", "/about/"), ("privacy", "/privacy/"),
                  ("tools-hub", "/tools/"), ("tools-calc", "/tools/calc/"), ("tools-fake", "/tools/fake-check/"),
                  ("tools-route", "/tools/route-builder/"), ("tools-dna", "/tools/dna-test/"),
-                 ("tools-hold", "/tools/hold-or-sell/")]
+                 ]
         for name, path in shots:
             await pg.goto(BASE + path, wait_until="networkidle")
             await pg.wait_for_timeout(400)
@@ -70,14 +70,6 @@ async def main():
             await pg.wait_for_timeout(120)
         await pg.wait_for_timeout(500)
         await pg.screenshot(path=f"{OUT}/dna-390-result.png", full_page=True)
-        # 존버 판독
-        await pg.goto(BASE + "/tools/hold-or-sell/", wait_until="networkidle")
-        await pg.click("#hsGo")
-        await pg.wait_for_timeout(9000)
-        await pg.screenshot(path=f"{OUT}/hold-390-result.png", full_page=False)
-        print("HOLD", await pg.evaluate("""() => ({mid:hsMid.textContent, src:hsSrc.textContent,
-            v:hsVerdict.textContent, rate:hsRate.textContent, ch:hsChicken.textContent})"""))
-        # 코스 빌더
         await pg.goto(BASE + "/tools/route-builder/?theme=gacha&time=t2", wait_until="networkidle")
         await pg.wait_for_timeout(2500)
         await pg.screenshot(path=f"{OUT}/route-390-result.png", full_page=True)

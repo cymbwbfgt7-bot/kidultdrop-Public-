@@ -110,9 +110,12 @@ export async function onRequest(context) {
   const host = String(url.hostname || "").toLowerCase();
   const hostHeader = String(request.headers.get("host") || "").toLowerCase();
   // 공식 도메인으로 들어온 요청은 어떤 경우에도 건드리지 않습니다(자기 자신으로의 리다이렉트 루프 방지).
-  const onPrimaryHost = hostHeader === "kidultdrop.com" || hostHeader === "www.kidultdrop.com";
+  const onPrimaryHost = hostHeader === "kidultdrop.com";
   const isLegacyHost = (host === LEGACY_PAGES_HOST || hostHeader === LEGACY_PAGES_HOST) && !onPrimaryHost;
-  if (isLegacyHost && !(url.pathname === "/api" || url.pathname.startsWith("/api/"))) {
+  // 2026-12-17: www 로 들어온 요청도 공식 도메인으로 301 (검색엔진 중복 색인 정리).
+  const isWwwHost = !onPrimaryHost &&
+    (host === "www.kidultdrop.com" || hostHeader === "www.kidultdrop.com" || host === "www.kidultdrop.pages.dev");
+  if ((isLegacyHost || isWwwHost) && !(url.pathname === "/api" || url.pathname.startsWith("/api/"))) {
     return new Response(null, {
       status: 301,
       headers: {

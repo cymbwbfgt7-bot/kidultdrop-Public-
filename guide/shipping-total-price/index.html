@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -383,7 +384,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <p>키덜트드롭이 최근 비교한 레고 10종 가운데 2종에서 순위가 갈렸습니다. 가장 큰 차이는 3,490원이었고, 두 세트 모두 3만~9만 원대였습니다. 10만 원이 넘어가면 무료배송 조건을 채우는 판매처가 늘어 차이가 줄어듭니다.</p>
 <div class="stats"><div class="s"><div class="k">비교한 레고</div><div class="v">10종</div></div><div class="s"><div class="k">순위 갈림</div><div class="v">2종</div></div><div class="s"><div class="k">최대 차이</div><div class="v">3,490원</div></div><div class="s"><div class="k">차이 구간</div><div class="v">3~9만 원</div></div></div>
 <h2>실제로 갈린 두 세트</h2>
-<div class="tblwrap"><table class="tbl" style="min-width:460px"><thead><tr><th>세트</th><th>상품가만 1위</th><th>배송비 포함 1위</th><th>차이</th></tr></thead><tbody><tr><td>75433 장고 펫의 스타쉽</td><td>11번가 83,410+3,500</td><td>옥션 83,420</td><td class="num">3,490원</td></tr><tr><td>77256 타임머신</td><td>G마켓 31,590+3,000</td><td>롯데ON 32,930</td><td class="num">1,660원</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>세트</th><th>상품가만 1위</th><th>배송비 포함 1위</th><th>차이</th></tr></thead><tbody><tr><td>75433 장고 펫의 스타쉽</td><td>11번가 83,410+3,500</td><td>옥션 83,420</td><td class="num">3,490원</td></tr><tr><td>77256 타임머신</td><td>G마켓 31,590+3,000</td><td>롯데ON 32,930</td><td class="num">1,660원</td></tr></tbody></table></div>
 <p>75433은 상품가만 보면 11번가가 10원 싸지만, 배송비 3,500원이 붙어 총액 86,910원이 됩니다. 옥션은 상품가가 10원 비싼 대신 배송비가 없어 총액 83,420원입니다. 3,490원 차이는 세트 가격의 4%가 넘습니다.</p>
 <p>77256도 같습니다. G마켓 31,590원에 배송비 3,000원을 더하면 34,590원이고, 롯데ON 32,930원보다 1,660원 비쌉니다. 상품가 차이 1,340원보다 배송비 차이 3,000원이 더 크기 때문에 순위가 뒤집힙니다.</p>
 <h2>결제 전에 총액을 다시 계산하는 순서</h2>
@@ -413,7 +414,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>

@@ -339,7 +339,8 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
 .art .linkrow a:hover{color:var(--kd-ink)}
 .tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
-.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl{min-width:0;table-layout:fixed;background:var(--surface)}
+.art .tbl th,.art .tbl td{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 .art .tbl th{background:var(--kd-tile);padding:8px 8px}
 .art .tbl td{padding:9px 8px}
 .art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -391,7 +392,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <li><b>부품 누락.</b> 판매자가 세트 번호와 부품표를 알고 있는지 물어보세요. 벌크에서 골라 담은 세트는 누락이 흔합니다.</li>
 </ol>
 <h2>지금 단종 세트 시세</h2>
-<div class="tblwrap"><table class="tbl" style="min-width:500px"><thead><tr><th>세트</th><th>중고 중앙값</th><th>표본</th></tr></thead><tbody><tr><td>아이콘 21065 사그라다 파밀리아</td><td class="num">1,000,000원</td><td>5건</td></tr><tr><td>아이콘 10316 리븐델</td><td class="num">465,000원</td><td>60건</td></tr><tr><td>테크닉 42172 맥라렌 P1</td><td class="num">437,500원</td><td>26건</td></tr><tr><td>원피스 75639 고잉 메리호</td><td class="num">138,500원</td><td>48건</td></tr><tr><td>스타워즈 75433 장고 펫의 스타쉽</td><td class="num">59,000원</td><td>13건</td></tr><tr><td>스피드챔피언 77256 타임머신</td><td class="num">37,000원</td><td>27건</td></tr></tbody></table></div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>세트</th><th>중고 중앙값</th><th>표본</th></tr></thead><tbody><tr><td>아이콘 21065 사그라다 파밀리아</td><td class="num">1,000,000원</td><td>5건</td></tr><tr><td>아이콘 10316 리븐델</td><td class="num">465,000원</td><td>60건</td></tr><tr><td>테크닉 42172 맥라렌 P1</td><td class="num">437,500원</td><td>26건</td></tr><tr><td>원피스 75639 고잉 메리호</td><td class="num">138,500원</td><td>48건</td></tr><tr><td>스타워즈 75433 장고 펫의 스타쉽</td><td class="num">59,000원</td><td>13건</td></tr><tr><td>스피드챔피언 77256 타임머신</td><td class="num">37,000원</td><td>27건</td></tr></tbody></table></div>
 <p>21065 사그라다 파밀리아는 5건뿐이지만 100만 원 선입니다. 표본이 적은 대형 단종 세트는 중앙값이 하루 만에 10만 원씩 움직이니, 매물 두세 개를 직접 비교해야 합니다. 반대로 10316 리븐델은 60건이 모여 46만 원대가 안정적입니다.</p>
 <h2>커스텀과 비정품의 경계</h2>
 <p>10123 클라우드 시티처럼 오래된 세트는 헬멧·부품 일부가 비정품으로 교체된 매물이 많습니다. 부품 교체 자체는 값이 크게 떨어지지 않지만, 미니피규어가 호환품이면 이야기가 달라집니다.</p>
@@ -411,7 +412,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <h4>실전 가이드</h4>
 <div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
 <h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <h4>실전 꿀팁</h4>
 <div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
 <h4>사이트 둘러보기</h4>
