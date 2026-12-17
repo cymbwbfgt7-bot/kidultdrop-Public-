@@ -234,7 +234,14 @@ function groupLabel(m, peers) {
   });
   const list = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x] || y.length - x.length);
   const dv = list.filter((x) => CATWORD.indexOf(x) < 0);
-  const pick = (dv.length ? dv : list).slice(0, 2);
+  const pool = dv.length ? dv : list;
+  /* '앉은누이'와 어간 '앉은누'처럼 한 단어의 조각이 같이 잡히면 긴 쪽만 남깁니다. */
+  const pick = [];
+  for (const t of pool) {
+    if (pick.some((p) => p.indexOf(t) === 0)) continue;
+    pick.push(t);
+    if (pick.length === 2) break;
+  }
   return pick.join(" ");
 }
 
