@@ -1075,7 +1075,14 @@ DNA_JS = """<script>
       c.moveTo(26, 30); c.lineTo(74, 30); c.lineTo(64, 58); c.lineTo(36, 58); c.closePath();
       c.moveTo(50, 58); c.lineTo(50, 74); c.moveTo(33, 80); c.lineTo(67, 80);
     } else if (key === "archive") {
-      rr(c, 26, 24, 48, 16, 5); rr(c, 22, 43, 56, 16, 5); rr(c, 26, 62, 48, 16, 5);
+      [[26, 24, 48, 16], [22, 43, 56, 16], [26, 62, 48, 16]].forEach(function (b) {
+        var x = b[0], y = b[1], w = b[2], h = b[3], r2 = 5;
+        c.moveTo(x + r2, y);
+        c.lineTo(x + w - r2, y); c.arcTo(x + w, y, x + w, y + r2, r2);
+        c.lineTo(x + w, y + h - r2); c.arcTo(x + w, y + h, x + w - r2, y + h, r2);
+        c.lineTo(x + r2, y + h); c.arcTo(x, y + h, x, y + h - r2, r2);
+        c.lineTo(x, y + r2); c.arcTo(x, y, x + r2, y, r2);
+      });
     } else if (key === "compass") {
       c.arc(50, 50, 26, 0, Math.PI * 2);
       c.moveTo(50, 34); c.lineTo(59, 50); c.lineTo(50, 66); c.lineTo(41, 50); c.closePath();
