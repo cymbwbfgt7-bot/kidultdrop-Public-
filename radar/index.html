@@ -585,6 +585,14 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   }
   /* 같은 물건끼리 비교합니다 — 키워드 전체 중앙값과 비교하면 다른 세트가 '급매'로 잡힙니다.
      제목 토큰이 2개 이상 겹치는 매물이 3건 이상일 때만 중앙값을 냅니다. */
+  /* 세트 번호가 2개 이상이면 여러 세트 묶음·부품 매물이라 단일 물건 시세와 비교할 수 없습니다. */
+  function bundle(title) {
+    var m = String(title || "").match(/\d{4,5}/g);
+    if (!m) return false;
+    var uniq = {};
+    m.forEach(function (x) { uniq[x] = 1; });
+    return Object.keys(uniq).length >= 2;
+  }
   function dealsOf(items) {
     var meta = items.map(function (i) {
       return { it: i, tk: tokens(i.title), p: +i.price || 0 };
@@ -597,6 +605,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
         if (overlap(m.tk, meta[j].tk) >= 2) peers.push(meta[j].p);
       }
       if (peers.length < 2) return;
+      if (bundle(m.it.title)) return;
       var med = median(peers.concat([m.p]));
       if (!med) return;
       if (m.p < 1000) return;
