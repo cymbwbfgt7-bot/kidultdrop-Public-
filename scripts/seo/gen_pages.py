@@ -370,9 +370,9 @@ def price_band_html(d):
                  f'가장 낮았던 값은 {won(best["low"])}({best["d"]})입니다.</p>')
     else:
         first = hist[0]["d"] if hist else TODAY.isoformat()
-        trend = (f'<p class="cap">가격 기록을 {first}부터 쌓고 있습니다. '
-                 f'아직 하루치라 추이 그래프는 다음 기록부터 표시됩니다. '
-                 f'오늘 확인된 최저가는 {won(low)}입니다.</p>')
+        trend = (f'<p class="cap">가격 기록을 {first}부터 모으고 있습니다. '
+                 f'며칠치가 쌓이면 추이 그래프도 함께 볼 수 있습니다. '
+                 f'지금 확인된 최저가는 {won(low)}입니다.</p>')
     return (f'<div class="sec"><div class="sh"><h2>가격대</h2><span class="aside">배송비 포함</span></div>'
             f'<div class="stats"><div class="s"><div class="k">최저</div><div class="v">{won(low)}</div></div>'
             f'<div class="s"><div class="k">중앙값</div><div class="v">{won(med)}</div></div>'
@@ -1124,7 +1124,7 @@ def deal_page(d, all_deals, zones):
          f"이 페이지의 순위와 최저가는 상품가에 배송비를 더한 총액 기준입니다. 판매처마다 배송비가 0원부터 {won(max(delivery_fee(m) for m in ms))}까지 달라서, "
          "상품가만 낮은 곳이 총액에서는 더 비쌀 수 있습니다. 목록의 각 줄에 상품가와 배송비를 나눠 적었습니다. 쿠폰·카드 할인은 반영하지 않았습니다."),
         ("표에 없는 판매처도 있나요?",
-         f"이 페이지는 확인 시점에 가격이 잡힌 {n}곳만 적었습니다. 가격비교 카탈로그에는 {p.get('offerCount') or n}곳이 등록돼 있어, 전체 목록과 실시간 가격은 키덜트드롭 검색에서 볼 수 있습니다."),
+         f"네, 있습니다. 이 페이지에는 확인 시점에 값이 잡힌 {n}곳만 담았고, 나머지 판매처는 실시간 검색에서 볼 수 있습니다."),
     ]
     faq_html = "".join(f'<details><summary>{e(q)}</summary><p class="a">{e(a)}</p></details>' for q, a in faq_items)
 
