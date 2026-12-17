@@ -42,7 +42,9 @@ TOOL_CSS = """
 .topbar .tbtn:active{background:var(--kd-tile)}
 /* 빵부스러기를 뻐자 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
 .wrap > h1:first-child{margin-top:16px}
-.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+/* 도구 이동 줄은 한 줄로 두고 옆으로 넘깁니다(390px에서 두 줄로 쌓이던 문제). */
+.toolbar{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 16px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.toolbar::-webkit-scrollbar{display:none}
 .toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
   font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .toolbar a.on{background:var(--kd-ink);color:#fff}

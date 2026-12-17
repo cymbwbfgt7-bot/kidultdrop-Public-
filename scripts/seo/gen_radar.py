@@ -18,10 +18,13 @@ import gen_tools as T  # noqa: E402
 RADAR_JS = r"""<script>
 (function () {
   "use strict";
+  /* 같은 품번(세트 번호) 매물이 여러 건 모여야 시세를 낼 수 있어, 레고·건프라는 하위 검색어까지 함께 모읍니다. */
   var GROUP = {
-    all: [["레고", "레고"], ["건담", "건프라"], ["치이카와", "치이카와"], ["산리오", "산리오"], ["팝마트", "팝마트"], ["포켓몬 카드", "포켓몬"]],
-    lego: [["레고", "레고"]],
-    gunpla: [["건담", "건프라"]],
+    all: [["레고", "레고"], ["레고 스타워즈", "레고"], ["레고 테크닉", "레고"], ["레고 아이디어", "레고"],
+          ["건담", "건프라"], ["건담 MG", "건프라"],
+          ["치이카와", "치이카와"], ["산리오", "산리오"], ["팝마트", "팝마트"], ["포켓몬 카드", "포켓몬"]],
+    lego: [["레고", "레고"], ["레고 스타워즈", "레고"], ["레고 테크닉", "레고"], ["레고 아이디어", "레고"]],
+    gunpla: [["건담", "건프라"], ["건담 MG", "건프라"]],
     chiikawa: [["치이카와", "치이카와"]],
     sanrio: [["산리오", "산리오"]],
     popmart: [["팝마트", "팝마트"]],
@@ -225,7 +228,7 @@ RADAR_JS = r"""<script>
         '<div class="rdtop"><span class="rdcut">-' + d.cut + "%</span>" +
         '<span class="rdplat">' + esc(PLAT[d.platform] || d.platform || "") + "</span></div>" +
         '<div class="rdname">' + esc(d.title) + "</div>" +
-        '<div class="rdmeta">' + esc(d.kw) + (d.group ? " · " + esc(d.group) : "") + " · 같은 " + (d.byNum ? "품번 " : "매물 ") + d.peers + "건 " + (d.peers > 1 ? "중앙값 " : "가격 ") + won(d.med) + "</div>" +
+        '<div class="rdmeta">' + esc(d.kw) + (d.group ? " · " + esc(d.group) : "") + " · 같은 " + (d.byNum ? "세트 " : "매물 ") + d.peers + "건" + (d.peers > 1 ? " 중앙값 " : " ") + won(d.med) + "</div>" +
         '<div class="rdprice">' + won(d.price) + "</div></div></a>";
     }).join("");
     document.getElementById("rdGrid").innerHTML = html;
