@@ -152,7 +152,7 @@ RADAR_JS = r"""<script>
     var base = GROUP[cur] || [];
     var targets = (cur === "all" ? GROUP.all.slice() : base.slice());
     if (cur !== "custom") custom.forEach(function (c) { targets.push([c, c]); });
-    else targets = custom.slice();
+    else targets = custom.map(function (c) { return [c, c]; });
     skeleton("중고 3사 매물을 불러오는 중입니다… (" + targets.length + "개 키워드)");
     var out = [];
     var i = 0, fails = 0;
