@@ -25,3 +25,8 @@
 /spot/pacific-hongdae/ /spot/hongdae/ 301
 # 2026-12-12 4차 QA: 같은 주소(대구 중구 교동2길 39 3층) 중복 매장 병합
 /spot/kd_0142d974be/ /spot/kd_8d33fd5f86/ 301
+
+# 2026-12-17: 내려간 도구(존버 vs 손절 판독기) → 도구 허브로 301
+/tools/hold-or-sell /tools/ 301
+/tools/hold-or-sell/ /tools/ 301
+/tools/hold-or-sell/* /tools/ 301
