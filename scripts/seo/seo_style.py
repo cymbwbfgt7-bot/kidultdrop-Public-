@@ -129,6 +129,15 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .tips li::before{content:"";position:absolute;left:1px;top:8px;width:3px;height:3px;border-radius:50%;background:#c9ced3}
 .tips li b{font-weight:700;color:var(--kd-ink)}
 
+/* ---- 2026-12-17 구글봇·얇은 페지지 대응 — 상품·매장 고유 해설 문단 ---- */
+.story{max-width:720px;margin:0 0 12px;padding:12px 13px;background:var(--kd-tile);border-radius:12px}
+.story p{margin:0 0 9px;font-size:13px;font-weight:500;line-height:1.72;color:var(--kd-mid)}
+.story p:last-child{margin-bottom:0}
+.chk{margin:0;padding:0;list-style:none;max-width:720px}
+.chk li{position:relative;padding:9px 12px 9px 30px;margin:0 0 6px;border:1px solid var(--kd-line);border-radius:10px;
+  font-size:12.5px;font-weight:600;line-height:1.55;color:var(--kd-ink);letter-spacing:-.02em;overflow-wrap:anywhere}
+.chk li::before{content:"✓";position:absolute;left:11px;top:9px;font-size:12px;font-weight:800;color:var(--kd-red)}
+
 /* ---- 제품 히어로 (index.html .dimg / .detail-title / .kidult-tag / .detail-sub) ---- */
 .phero{display:flex;gap:12px;align-items:center;background:var(--kd-tile);border-radius:14px;padding:12px;margin:0 0 10px}
 .phero img{flex:0 0 auto;width:88px;height:88px;border-radius:10px;object-fit:contain;background:#ffffff}

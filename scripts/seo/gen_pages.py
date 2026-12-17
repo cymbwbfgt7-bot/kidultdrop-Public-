@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import zone_content as ZC  # noqa: E402
 import zone_auto as ZA  # noqa: E402
 import seo_aff as AFF  # noqa: E402  (제휴 래핑·경쟁사 링크 차단)
+import story_1217 as ST  # noqa: E402  (구글봇 대응 — 실데이터 기반 고유 해설 문단)
 
 CAT = {
     "gacha": "가챠", "figure": "피규어", "lego": "레고", "card": "카드",
@@ -485,7 +486,7 @@ SCROLL_FIX = """<script>
 </script>"""
 
 
-def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가", extra_css=""):
+def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가", extra_css="", robots="index,follow,max-image-preview:large"):
     ld = ""
     if jsonld:
         blocks = jsonld if isinstance(jsonld, list) else [jsonld]
@@ -510,7 +511,7 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{e(canonical)}">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{e(robots)}">
 <meta property="og:type" content="{e(og_type)}">
 <meta property="og:site_name" content="키덜트드롭">
 <meta property="og:title" content="{e(title)}">
@@ -1192,6 +1193,8 @@ def deal_page(d, all_deals, zones):
 
 {price_band_html(d)}
 
+{ST.deal_story(d, ms, all_deals)}
+
 <div class="sec">
 <div class="sh"><h2>{e(d['label'])} 살 때 볼 것</h2></div>
 <ul class="tips">{''.join(f'<li><b>{e(k)}</b> — {e(v)}</li>' for k, v in buy_tips(d))}</ul>
@@ -1390,12 +1393,11 @@ def main():
     group_urls = B.group_hubs(bulk)
     n_store = B.render_stores(stores, zones, deals + bulk)
     B.all_stores_page(stores, zones)
-
     extra_urls, extra_counts = X.render(ctx, zones, deals, stores)
     extra_urls += [(u, 0.6, "weekly") for u in group_urls]
     n_zone = Z.render(zones, deals)
     extra_urls += [(u, 0.7 if u.count("/") <= 3 else 0.5, "daily") for u in zone_urls]
-    n = write_sitemap(zones, deals, extra_urls, bulk, stores)
+    n = write_sitemap(zones, deals, extra_urls, bulk, [s for s in stores if s["id"] not in B.THIN_IDS])
     manifest = {
         "generated_at": NOW_LABEL,
         "zones": [{"slug": z["slug"], "zone": z["zone"], "title": z["title"],
@@ -1409,6 +1411,7 @@ def main():
         "cal_series": [s["slug"] for s in ctx["series"]],
         "themes": [t["slug"] for t in X.THEMES],
         "zone_pages": n_zone,
+        "thin_stores": sorted(B.THIN_IDS),
         "merged": MERGED,
         "sitemap_urls": n,
     }

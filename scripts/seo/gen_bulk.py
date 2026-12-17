@@ -15,6 +15,7 @@ import re
 import urllib.parse
 
 import gen_pages as G
+import story_1217 as ST
 
 ROOT = G.ROOT
 OUT = G.OUT
@@ -118,6 +119,7 @@ def store_page(s, zone, same_zone, zones, deals):
     url = f"/spot/{sid}/"
     cats = G.cats_of(s)
     ctext = "·".join(G.CAT.get(c, c) for c in cats)
+    thin = ST.is_thin_store(s)
     kind, rating = G.split_note(s.get("note"))
     hours = G.fmt_hours(s.get("hours"))
     tel = str(s.get("tel") or "").strip()
@@ -191,6 +193,12 @@ def store_page(s, zone, same_zone, zones, deals):
     ]
     faq_html = "".join(f'<details><summary>{e(q)}</summary><p class="a">{e(a)}</p></details>' for q, a in faq)
 
+    story_html, near_html = ST.store_story(s, same_zone, ALL_STORES, zone_title=zone_title)
+    if near_html:
+        story_html += (f'<div class="sec"><div class="sh"><h2>가까운 매장</h2>'
+                       f'<span class="aside">좌표 직선거리 순</span></div><div class="grid">{near_html}</div>'
+                       f'<p class="cap">매장 위치 좌표로 계산한 직선거리입니다. 실제 도보·차량 경로와 다를 수 있습니다.</p></div>')
+
     zone_cnt = {}
     for x in same_zone:
         for c in G.cats_of(x):
@@ -235,6 +243,8 @@ def store_page(s, zone, same_zone, zones, deals):
 <p class="cap">영업시간·휴무·재고는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요.</p>
 </div>
 
+{story_html}
+
 <div class="sec">
 <div class="sh"><h2>{e(zone_title)}의 다른 매장</h2><span class="aside"><a href="{e(zone_href)}">전체 {len(same_zone)}곳</a></span></div>
 <div class="grid">{same_html}</div>
@@ -259,24 +269,35 @@ def store_page(s, zone, same_zone, zones, deals):
     short = G.zone_short(s.get("zone") or "")
     return G.page_shell(title, desc, SITE + url, body, jsonld=[ld_crumb, ld_biz, ld_faq], tab="spot",
                         og_img=G.OG_DEFAULT,
-                        cta_href=map_href, cta_label=f"{short} 지도")
+                        cta_href=map_href, cta_label=f"{short} 지도",
+                        robots=("noindex,follow" if thin else "index,follow,max-image-preview:large"))
 
 
 def render_stores(stores, zones, deals):
+    global ALL_STORES, THIN_IDS
+    ALL_STORES = list(stores)
     zone_by_name = {z["zone"]: z for z in zones}
     by_zone = {}
     for s in stores:
         by_zone.setdefault(s["zone"], []).append(s)
     made = 0
+    THIN_IDS = set()
     for s in stores:
         z = zone_by_name.get(s["zone"])
         same_zone = sorted(by_zone.get(s["zone"], []), key=lambda x: x["name"])
+        if ST.is_thin_store(s):
+            THIN_IDS.add(s["id"])
         outdir = os.path.join(OUT, "spot", store_slug(s["id"]))
         os.makedirs(outdir, exist_ok=True)
         open(os.path.join(outdir, "index.html"), "w", encoding="utf-8").write(
             store_page(s, z, same_zone, zones, deals))
         made += 1
+    print(f"  빈 매장(noindex·사이트맵 제외) {len(THIN_IDS)}곳")
     return made
+
+
+ALL_STORES = []
+THIN_IDS = set()
 
 
 def all_stores_page(stores, zones):

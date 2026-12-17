@@ -82,7 +82,14 @@ def check_static():
                 problems.append(f"[판매처 없음] {url}")
         if url.startswith("/spot/") and url.strip("/").split("/")[-1] in store_ids and "LocalBusiness" not in h:
             problems.append(f"[LocalBusiness 없음] {url}")
-    missing = [u for u in have if u not in locs]
+    # 2026-12-17: 정보가 거의 없는 매장 페이지는 의도적으로 noindex + 사이트맵 제외입니다.
+    # (가격·영업시간·전화·평점·도로명 주소가 모두 없는 곳만) 그 페이지만 누락 검사에서 뺍니다.
+    noindex = set()
+    for url, path in files:
+        h = open(path, encoding="utf-8").read()
+        if re.search(r'<meta name="robots" content="noindex', h):
+            noindex.add("https://kidultdrop.com" + url)
+    missing = [u for u in have if u not in locs and u not in noindex]
     for u in missing[:10]:
         problems.append(f"[사이트맵 누락] {u}")
     return problems, files, locs

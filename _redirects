@@ -4,7 +4,6 @@
 /spot/asan/ /spot/ 301
 /spot/cheonho-gangdong/ /spot/ 301
 /spot/daegu-bukgu/ /spot/ 301
-/spot/dunsan-seogu/ /spot/ 301
 /spot/gangneung/ /spot/ 301
 /spot/gangseo-magok/ /spot/ 301
 /spot/gasan-geumcheon/ /spot/ 301
@@ -14,7 +13,6 @@
 /spot/iksan/ /spot/ 301
 /spot/juan-michuhol/ /spot/ 301
 /spot/pohang/ /spot/ 301
-/spot/samsan-namgu/ /spot/ 301
 /spot/sangmu-seogu/ /spot/ 301
 /spot/sasang/ /spot/ 301
 /spot/seogwipo/ /spot/ 301
@@ -25,6 +23,11 @@
 /spot/pacific-hongdae/ /spot/hongdae/ 301
 # 2026-12-12 4차 QA: 같은 주소(대구 중구 교동2길 39 3층) 중복 매장 병합
 /spot/kd_0142d974be/ /spot/kd_8d33fd5f86/ 301
+
+# 2026-12-17: 매장 데이터 정리로 빠진 매장 3곳 → 같은 동네 페이지로 301
+/spot/kd_02f0cc608c/ /spot/ 301
+/spot/kd_4d59054e8e/ /spot/gangnam/ 301
+/spot/kd_aa869f6ea2/ /spot/hanam/ 301
 
 # 2026-12-17: 내려간 도구(존버 vs 손절 판독기) → 도구 허브로 301
 /tools/hold-or-sell /tools/ 301
