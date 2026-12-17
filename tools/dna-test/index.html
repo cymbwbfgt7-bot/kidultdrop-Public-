@@ -1172,7 +1172,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     var panel = document.querySelector(".panel.dnap");
     if (panel) panel.classList.add("done");
     var box2 = document.getElementById("dnaResult");
-    var y = box2.getBoundingClientRect().top + window.scrollY - 58;
+    var y = box2.getBoundingClientRect().top + window.scrollY - 76;
     window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
   }
 
@@ -1233,11 +1233,17 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     if (file && typeof file.type === "undefined") {
       try { file = new File([shareFile], fileName(), { type: "image/png" }); } catch (e) { file = null; }
     }
+    if (!file) {
+      try {
+        var bin = atob(cv.toDataURL("image/png").split(",")[1]);
+        var arr = new Uint8Array(bin.length);
+        for (var bi = 0; bi < bin.length; bi++) arr[bi] = bin.charCodeAt(bi);
+        file = new File([arr], fileName(), { type: "image/png" });
+      } catch (e2) { file = null; }
+    }
     if (file && nav.canShare && nav.canShare({ files: [file] }) && nav.share) {
       payload.files = [file];
-      nav.share(payload).then(function () {
-        toast("공유 창을 열었습니다.");
-      }).catch(function (err) {
+      nav.share(payload).catch(function (err) {
         if (err && err.name === "AbortError") return;
         download(); copyText();
         toast("이미지를 저장하고 문구를 복사했어요.");
