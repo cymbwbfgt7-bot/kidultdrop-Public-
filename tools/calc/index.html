@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>키덜트 계산기 — 관부가세·중고 적정가·가챠 올클 | 키덜트드롭</title>
+<meta name="description" content="직구 관부가세와 배대지 총액, 중고 적정 시세, 가챠 올클 예상 비용을 브라우저에서 바로 계산합니다.">
+<link rel="canonical" href="https://kidultdrop.com/tools/calc/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="키덜트드롭">
+<meta property="og:title" content="키덜트 계산기 — 관부가세·중고 적정가·가챠 올클 | 키덜트드롭">
+<meta property="og:description" content="직구 관부가세와 배대지 총액, 중고 적정 시세, 가챠 올클 예상 비용을 브라우저에서 바로 계산합니다.">
+<meta property="og:url" content="https://kidultdrop.com/tools/calc/">
+<meta property="og:image" content="https://kidultdrop.com/img/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="키덜트 계산기 — 관부가세·중고 적정가·가챠 올클 | 키덜트드롭">
+<meta name="twitter:description" content="직구 관부가세와 배대지 총액, 중고 적정 시세, 가챠 올클 예상 비용을 브라우저에서 바로 계산합니다.">
+<meta name="twitter:image" content="https://kidultdrop.com/img/og-default.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="shortcut icon" href="/favicon.ico?v=20261210-2">
+<link rel="icon" href="/favicon-32x32.png?v=20261210-2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261210-2">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#ffffff;--surface:#ffffff;--surface-2:#f5f6f8;
+  --text:#111111;--muted:#71717a;--line:#eceef2;
+  --sale:#ef4444;--sale-soft:rgba(239,68,68,.07);
+  --green:#15803d;--green-soft:rgba(21,128,61,.07);
+  --amber:#b45309;--amber-soft:rgba(180,83,9,.1);
+  --accent:#111111;--accent-soft:rgba(17,17,17,.05);
+  --cta:#111111;--cta-text:#ffffff;
+  --kd-bg:#ffffff;--kd-tile:#f5f6f8;--kd-chip:#f2f4f6;--kd-line:#f0f1f3;
+  --kd-ink:#191f28;--kd-mid:#3f4a57;--kd-sub:#64707d;--kd-red:#f04452;
+  --soft-text:#64707d;
+  --radius-card:14px;
+  --shadow:0 1px 2px rgba(17,24,39,.04),0 10px 24px rgba(17,24,39,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--kd-bg);color:var(--kd-ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;
+  font-feature-settings:"tnum" 1;letter-spacing:-.02em;-webkit-font-smoothing:antialiased;
+  max-width:100%;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 64px}
+
+/* ---- 상단바 (index.html .topbar / .brand h1 / .theme-btn) ---- */
+.topbar{position:sticky;top:0;z-index:40;background:#ffffff;border-bottom:1px solid var(--kd-line)}
+.topbar .in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px}
+.brand{display:inline-flex;align-items:baseline;font-size:20px;line-height:1.12;font-weight:900;letter-spacing:-.04em;color:var(--kd-ink);white-space:nowrap}
+.brand span{color:#f04452;margin-left:-.3em;letter-spacing:0}
+.nav{display:flex;gap:18px;margin-left:auto;font-size:13px;font-weight:600;color:var(--kd-sub);white-space:nowrap}
+.nav a:hover{color:var(--kd-ink)}
+.nav .on{color:var(--kd-ink);font-weight:800}
+.cta{height:32px;display:inline-flex;align-items:center;padding:0 11px;border-radius:9px;
+  background:var(--kd-ink);color:#ffffff;font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.tabrow{display:none}
+
+/* ---- 브레드크럼 · 제목 (index.html .auth-title / .auth-desc) ---- */
+.crumb{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:18px 0 8px;
+  font-size:11px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
+.crumb a{color:var(--kd-sub)}
+.crumb .sep{color:#d9dde3}
+h1{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.04em;line-height:1.35;color:var(--kd-ink)}
+.lead{margin:0 0 16px;font-size:13px;font-weight:500;line-height:1.6;color:var(--muted);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---- 핵심 숫자 (index.html .adp-metrics) ---- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  background:var(--kd-line);border:1px solid var(--kd-line);border-radius:14px;overflow:hidden;margin:0 0 14px}
+.stats .s{background:var(--surface);padding:11px 12px 10px;min-width:0}
+.stats .k{font-size:10px;font-weight:600;color:var(--kd-sub);letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats .v{margin-top:3px;font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats .v small{font-size:10.5px;font-weight:700;color:var(--kd-sub);margin-left:1px}
+
+/* ---- 칩 (index.html .subchip) ---- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 4px}
+.chip{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:6px 12px;
+  font-size:12.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.chip b{font-weight:700;color:var(--kd-ink)}
+
+/* ---- 섹션 (index.html .sec-title / .sec-sub) ---- */
+.sec{margin:28px 0 0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.sh h2{margin:0}
+h2{margin:0 0 8px;font-size:16px;font-weight:800;letter-spacing:-.04em;color:var(--kd-ink)}
+h2 i{font-style:normal;font-variant-numeric:tabular-nums}
+h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+.aside{flex:0 0 auto;font-size:12px;font-weight:700;color:var(--soft-text);letter-spacing:-.02em;white-space:nowrap}
+.cap{margin:10px 0 0;font-size:11px;font-weight:500;line-height:1.6;color:var(--kd-sub)}
+
+/* ---- 매장 카드 (index.html .mall-row / .kdc-title / .card-act) ---- */
+.shops{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:1fr}
+.shop{background:var(--kd-tile);border-radius:14px;padding:14px 15px;min-width:0}
+.shop-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.shop-name{font-size:14px;font-weight:700;line-height:1.38;letter-spacing:-.035em;color:var(--kd-ink);min-width:0;overflow-wrap:anywhere}
+.badge{display:inline-block;margin-left:6px;vertical-align:1px;font-size:10px;font-weight:700;
+  padding:2px 6px;border-radius:5px;background:var(--kd-bg);color:var(--kd-sub);letter-spacing:-.01em;white-space:nowrap}
+.rate{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--amber);letter-spacing:-.01em;padding-top:2px}
+.shop-meta{margin-top:5px;font-size:11.5px;font-weight:500;line-height:1.5;color:var(--kd-mid);overflow-wrap:anywhere}
+.shop-meta .kind{color:var(--kd-sub)}
+.shop-addr{margin-top:2px;font-size:11.5px;font-weight:500;line-height:1.5;color:var(--kd-sub);overflow-wrap:anywhere}
+/* 매장 카드 액션 — 1단: 같은 장르 '온라인 최저가'(풀폭) / 2단: 지도·전화·매장정보 2열 그리드.
+   버튼이 3개든 4개든 좌우 끝선과 높이가 같은 자리에 떨어지게 그리드로 고정했습니다(2026-12-16). */
+.shop-act{display:grid;gap:6px;margin-top:12px}
+.shop-act .low{height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:0 13px;border-radius:10px;border:1px solid #dfe3e8;background:var(--surface);
+  color:var(--kd-ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.shop-act .low .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shop-act .low .ar{flex:0 0 auto;font-size:14px;font-weight:700;line-height:1;opacity:.5}
+.shop-act .low:hover{border-color:var(--kd-ink)}
+.shop-act-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shop-act-g a{height:34px;min-width:0;display:flex;align-items:center;justify-content:center;
+  padding:0 8px;border-radius:10px;border:1px solid var(--kd-line);background:var(--surface);
+  color:var(--kd-mid);font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-act-g a:last-child:nth-child(odd){grid-column:1 / -1}
+.shop-act-g a:hover{color:var(--kd-ink);border-color:#dfe3e8}
+
+/* ---- CTA 카드 ---- */
+.ctacard{display:flex;align-items:center;gap:12px;background:var(--kd-tile);border-radius:14px;padding:16px;margin:20px 0 0}
+.ctacard .t{font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
+.ctacard .d{margin-top:2px;font-size:11.5px;font-weight:500;color:var(--kd-sub);line-height:1.45}
+.ctacard .b{margin-left:auto;flex:0 0 auto;height:40px;display:inline-flex;align-items:center;
+  padding:0 14px;border-radius:12px;background:var(--kd-ink);color:#ffffff;font-size:12.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+
+/* ---- 본문 글 ---- */
+.prose{max-width:720px}
+.prose p{margin:0 0 12px;font-size:13.5px;font-weight:500;line-height:1.78;color:var(--kd-mid)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:st;max-width:720px}
+.steps li{counter-increment:st;position:relative;padding:0 0 0 29px;margin:0 0 10px;
+  font-size:13px;font-weight:500;line-height:1.65;color:var(--kd-mid)}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:7px;
+  background:var(--kd-tile);color:var(--kd-ink);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tips{margin:0;padding:0;list-style:none;max-width:720px}
+.tips li{position:relative;padding:0 0 0 11px;margin:0 0 8px;font-size:13px;font-weight:500;line-height:1.65;color:var(--kd-mid)}
+.tips li::before{content:"";position:absolute;left:1px;top:8px;width:3px;height:3px;border-radius:50%;background:#c9ced3}
+.tips li b{font-weight:700;color:var(--kd-ink)}
+
+/* ---- 제품 히어로 (index.html .dimg / .detail-title / .kidult-tag / .detail-sub) ---- */
+.phero{display:flex;gap:12px;align-items:center;background:var(--kd-tile);border-radius:14px;padding:12px;margin:0 0 10px}
+.phero img{flex:0 0 auto;width:88px;height:88px;border-radius:10px;object-fit:contain;background:#ffffff}
+.phero .t{margin-top:4px;font-size:15px;font-weight:700;line-height:1.4;letter-spacing:-.03em;color:var(--kd-ink);overflow-wrap:anywhere}
+.phero .g{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px;
+  background:var(--kd-bg);color:var(--kd-sub);letter-spacing:-.01em}
+.phero .sp{margin-top:5px;font-size:11.5px;font-weight:500;line-height:1.5;color:var(--kd-sub);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---- 최저가 박스 (index.html .detail-price) ---- */
+.pricebox{background:var(--kd-tile);border-radius:14px;padding:14px;margin:0 0 8px}
+.pb-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pb-k{font-size:11.5px;font-weight:700;color:var(--kd-sub);letter-spacing:-.02em}
+.pb-v{margin-top:2px;font-size:23px;font-weight:800;letter-spacing:-.035em;line-height:1.15;
+  color:var(--kd-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb-v small{font-size:15px;font-weight:800;margin-left:1px}
+.pb-sub{margin-top:4px;font-size:11.5px;font-weight:500;color:var(--kd-sub)}
+.pb-side{flex:0 0 auto;text-align:right;font-size:11px;font-weight:500;line-height:1.65;color:var(--kd-sub);padding-bottom:2px}
+.pb-side b{font-weight:800;color:var(--kd-ink);font-variant-numeric:tabular-nums}
+.pb-side .diff{font-weight:800;color:var(--kd-red);font-variant-numeric:tabular-nums}
+.btn{margin-top:12px;height:52px;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;background:var(--cta);color:var(--cta-text);
+  font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.btn:active{opacity:.86}
+/* ---- 지도 딥링크 CTA (index.html .btn 크기·검정 반전은 그대로) ---- */
+.btn.map{margin:14px 0 0;height:50px;justify-content:space-between;padding:0 18px;gap:10px}
+.btn.map span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn.map .ar{flex:0 0 auto;font-size:16px;font-weight:700;line-height:1;opacity:.92}
+/* ---- 매장 페이지 CTA 위계 — 위: 같은 장르 '온라인 최저가'(검정 메인) / 아래: 지도 위치(연한 보조).
+    매출 출구인 최저가 비교를 메인으로 올리고 지도는 보조로 내렸습니다(2026-12-16 사용자 확정). ---- */
+.cta-stack{display:grid;gap:6px;margin:14px 0 0}
+.cta-stack .btn{margin:0;height:50px;justify-content:space-between;padding:0 18px;gap:10px}
+.cta-stack .btn>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cta-stack .btn .ar{flex:0 0 auto;font-weight:700;line-height:1}
+.cta-stack .btn.low{background:var(--cta);color:var(--cta-text);font-size:15.5px}
+.cta-stack .btn.low .ar{font-size:16px;opacity:.92}
+.cta-stack .btn.map{background:var(--kd-tile);color:var(--kd-ink);border:1px solid var(--kd-line);font-size:14px}
+.cta-stack .btn.map .ar{font-size:15px;opacity:.6}
+
+/* ---- 판매처 리스트 (index.html .mall-row · .best) ---- */
+.malls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mall{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:var(--kd-tile);color:var(--text)}
+.rk{flex:0 0 13px;font-size:11px;font-weight:800;color:var(--kd-sub);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.mm{min-width:0;flex:1 1 auto}
+.mn{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;letter-spacing:-.02em;color:var(--kd-ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn .best-tag{flex:0 0 auto;font-size:9.5px;font-weight:700;padding:2px 5px;border-radius:4px;
+  background:var(--sale-soft);color:var(--kd-red);letter-spacing:-.01em}
+.ds{margin-top:1px;font-size:10.5px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
+.ds .free{color:var(--green);font-weight:700}
+.mp{flex:0 0 auto;font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--kd-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.go{flex:0 0 auto;height:26px;display:inline-flex;align-items:center;padding:0 9px;border-radius:6px;
+  background:#ffffff;color:var(--kd-mid);font-size:10.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.mall.best{background:var(--text);color:#ffffff}
+.mall.best .rk{color:rgba(255,255,255,.6)}
+.mall.best .mn{color:#ffffff}
+.mall.best .mn .best-tag{background:transparent;color:var(--sale);padding-left:0}
+.mall.best .ds{color:rgba(255,255,255,.65)}
+.mall.best .ds .free{color:rgba(255,255,255,.9)}
+.mall.best .mp{color:#ffffff}
+.mall.best .go{background:rgba(255,255,255,.14);color:#ffffff}
+
+/* ---- 상품 스펙 (index.html .whybuy) ---- */
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:0;
+  border:1px solid var(--kd-line);border-radius:10px;padding:12px 14px;background:var(--surface)}
+.dl dt{font-size:11.5px;font-weight:500;color:var(--kd-sub);white-space:nowrap}
+.dl dd{margin:0;font-size:12.5px;font-weight:500;color:var(--kd-ink);overflow-wrap:anywhere}
+
+/* ---- FAQ (index.html .whybuy-row) ---- */
+.faq{border:1px solid var(--kd-line);border-radius:10px;background:var(--surface);overflow:hidden}
+.faq details{border-top:1px solid var(--kd-line)}
+.faq details:first-child{border-top:0}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 14px;font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--kd-ink)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:0 0 auto;font-size:15px;font-weight:500;color:var(--kd-sub)}
+.faq details[open] summary::after{content:"−"}
+.faq .a{margin:0;padding:0 14px 14px;font-size:12.5px;font-weight:500;line-height:1.7;color:var(--kd-mid)}
+
+/* ---- 링크 그리드 ---- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0}
+.grid a{background:var(--kd-tile);border-radius:12px;padding:11px 12px;min-width:0;
+  font-size:13px;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--kd-ink)}
+.grid a span{display:block;margin-top:2px;font-size:11px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
+.pgrid{display:grid;grid-template-columns:1fr;gap:9px;margin:0;max-width:720px}
+.pgrid a{display:flex;gap:10px;align-items:center;background:var(--kd-tile);border-radius:12px;padding:9px;min-width:0}
+.pgrid a>span{min-width:0;flex:1 1 auto;overflow:hidden}
+.pgrid img{flex:0 0 auto;width:52px;height:52px;border-radius:10px;object-fit:contain;background:#ffffff}
+.pgrid .ph,.phero .ph{flex:0 0 auto;width:52px;height:52px;border-radius:10px;background:var(--kd-chip)}
+.phero .ph.big{width:86px;height:86px;border-radius:10px;background:var(--kd-chip)}
+.pgrid .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12px;font-weight:600;line-height:1.36;letter-spacing:-.02em;color:var(--kd-ink)}
+.pgrid .p{display:block;margin-top:2px;font-size:12.5px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);font-variant-numeric:tabular-nums}
+.pgrid .c{display:block;margin-top:1px;font-size:10.5px;font-weight:500;color:var(--kd-sub)}
+
+/* ---- 푸터 ---- */
+.foot{margin-top:44px;border-top:1px solid var(--kd-line);padding-top:16px;font-size:11px;color:var(--kd-sub)}
+.foot h4{margin:16px 0 5px;font-size:11px;font-weight:800;letter-spacing:-.01em;color:var(--kd-ink)}
+.foot h4:first-child{margin-top:0}
+.foot .links{line-height:1.95}
+.foot a{font-size:11px;font-weight:500;color:var(--kd-sub);white-space:nowrap}
+.foot a:hover{color:var(--kd-ink)}
+.foot .dot{margin:0 5px;color:#d9dde3}
+.foot .legal{max-width:720px;margin-top:18px;font-size:10.5px;line-height:1.7;color:#9aa4b2}
+
+/* ---- 발매 일정 리스트 · 신제품 타일 (used/cal/theme 공통) ---- */
+.callist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cal{display:flex;gap:10px;padding:11px 13px;border-radius:12px;background:var(--kd-tile);align-items:flex-start;min-width:0}
+.cal .cd{flex:0 0 40px;font-size:11px;font-weight:800;color:var(--kd-sub);font-variant-numeric:tabular-nums;padding-top:2px;letter-spacing:-.02em}
+.cal .cb{min-width:0;flex:1 1 auto}
+.cal .ct{font-size:12.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
+.cal .cm{margin-top:2px;font-size:10.5px;font-weight:500;line-height:1.5;color:var(--kd-sub);overflow-wrap:anywhere}
+.cal .cg{flex:0 0 auto;height:26px;display:inline-flex;align-items:center;padding:0 8px;border-radius:6px;
+  background:#ffffff;color:var(--kd-mid);font-size:10.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tgrid a{background:var(--kd-tile);border-radius:12px;padding:9px;min-width:0}
+.tgrid img,.tgrid .ph{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;background:#ffffff;border-radius:9px}
+.tgrid .ph{background:var(--kd-chip)}
+.tgrid .n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;
+  font-size:11px;font-weight:600;line-height:1.36;letter-spacing:-.02em;color:var(--kd-ink)}
+.tgrid .d{margin-top:2px;font-size:10px;font-weight:600;color:var(--kd-sub);letter-spacing:-.01em}
+.lt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12.5px;font-weight:700;line-height:1.42;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
+.pf{display:inline-block;margin-left:5px;vertical-align:1px;font-size:9.5px;font-weight:700;padding:2px 5px;
+  border-radius:4px;background:#ffffff;color:var(--kd-sub);letter-spacing:-.01em;white-space:nowrap}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-size:10.5px;font-weight:700;color:var(--kd-sub);padding:6px 6px;border-bottom:1px solid var(--kd-line);white-space:nowrap}
+.tbl td{padding:8px 6px;border-bottom:1px solid var(--kd-line);font-weight:600;color:var(--kd-mid);vertical-align:top}
+.tbl td b{color:var(--kd-ink);font-weight:800}
+.tbl a{color:var(--kd-ink);font-weight:700}
+@media(min-width:760px){
+  .tgrid{grid-template-columns:repeat(4,1fr)}
+}
+
+@media(min-width:760px){
+  .stats{max-width:680px}
+  .shops{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .pgrid{grid-template-columns:1fr 1fr;max-width:100%}
+}
+@media(min-width:1080px){
+  .pgrid{grid-template-columns:1fr 1fr 1fr}
+}
+@media(max-width:640px){
+  .wrap{padding:0 16px 56px}
+  .nav{display:none}
+  .topbar .in{gap:8px}
+  .cta{margin-left:auto}
+  .tabrow{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .tabrow::-webkit-scrollbar{display:none}
+  .tabrow a{flex:0 0 auto;background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+  .tabrow a.on{background:var(--kd-ink);color:#ffffff;font-weight:700}
+  h1{font-size:19px}
+  .pb-v{font-size:22px}
+  .pb-side{font-size:10.5px}
+  .mall{padding:12px 13px;gap:8px}
+  .go{padding:0 7px}
+  .cap{font-size:10.5px}
+  .ctacard{flex-wrap:wrap;gap:10px}
+  .ctacard .b{margin-left:0;width:100%;justify-content:center}
+  /* 2열 그리드에 홍수 개가 들어가면 마지막 줄 오른쪽이 빈 칸으로 남습니다 — 마지막 카드를 한 줄로 펼칩니다. */
+  .grid a:last-child:nth-child(odd){grid-column:1/-1}
+}
+
+/* ---- 가격대 분포·추이 (상품 페이지) ---- */
+.band{display:grid;gap:7px;margin-top:10px}
+.bandrow{display:grid;grid-template-columns:82px minmax(0,1fr) 76px;align-items:center;gap:9px;min-width:0}
+.bandrow .bn{font-size:11px;font-weight:600;color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bandrow .bt{display:block;height:7px;border-radius:999px;background:var(--kd-chip);overflow:hidden}
+.bandrow .bt i{display:block;height:100%;border-radius:999px;background:#c8ced6}
+.bandrow.best .bt i{background:var(--kd-red)}
+.bandrow.best .bn{color:var(--kd-ink);font-weight:800}
+.bandrow .bv{font-size:11.5px;font-weight:800;color:var(--kd-ink);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spark{display:block;margin:8px 0 0;background:var(--kd-tile);border-radius:10px}
+@media(max-width:380px){.bandrow{grid-template-columns:64px minmax(0,1fr) 68px}}
+
+/* 가이드 본문 — 위 CSS 토큰만 씁니다. */
+.art{max-width:720px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 18px;font-size:11px;font-weight:600;color:var(--kd-sub)}
+.meta .t{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:3px 9px;letter-spacing:-.01em}
+.art p{margin:0 0 14px;font-size:14px;font-weight:500;line-height:1.85;color:var(--kd-mid);letter-spacing:-.02em}
+.art h2{margin:30px 0 10px;font-size:16.5px;font-weight:800;letter-spacing:-.04em;color:var(--kd-ink)}
+.art h3{margin:20px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em;color:var(--kd-ink)}
+.art b{font-weight:700;color:var(--kd-ink)}
+.art ul,.art ol{margin:0 0 14px;padding-left:18px}
+.art li{margin:0 0 7px;font-size:13.5px;font-weight:500;line-height:1.75;color:var(--kd-mid);letter-spacing:-.02em}
+.art li b{font-weight:700;color:var(--kd-ink)}
+.art .lead{font-size:15px;line-height:1.8;color:var(--kd-ink);font-weight:600}
+.art .linkrow{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.art .linkrow a{background:var(--kd-tile);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--kd-mid);letter-spacing:-.02em}
+.art .linkrow a:hover{color:var(--kd-ink)}
+.tblwrap{overflow-x:auto;margin:0 0 16px;-webkit-overflow-scrolling:touch}
+.art .tbl{min-width:520px;background:var(--surface)}
+.art .tbl th{background:var(--kd-tile);padding:8px 8px}
+.art .tbl td{padding:9px 8px}
+.art .tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.art .tbl tr:last-child td{border-bottom:0}
+.note{background:var(--kd-tile);border-radius:12px;padding:13px 14px;margin:0 0 16px}
+.note .nt{font-size:11px;font-weight:800;color:var(--kd-ink);letter-spacing:-.01em}
+.note p{margin:5px 0 0;font-size:12.5px;line-height:1.7;color:var(--kd-mid)}
+.chk{list-style:none;margin:0 0 16px;padding:0}
+.chk li{position:relative;padding:0 0 0 22px;margin:0 0 8px;font-size:13.5px;font-weight:500;line-height:1.7;color:var(--kd-mid)}
+.chk li::before{content:"✓";position:absolute;left:0;top:0;color:var(--kd-red);font-size:12px;font-weight:800}
+.gcards{display:grid;grid-template-columns:1fr;gap:9px;margin:0 0 8px}
+.gcard{display:block;background:var(--kd-tile);border-radius:14px;padding:14px 15px;min-width:0}
+.gcard .gt{font-size:14px;font-weight:800;line-height:1.42;letter-spacing:-.035em;color:var(--kd-ink);overflow-wrap:anywhere}
+.gcard .gd{margin-top:5px;font-size:11.5px;font-weight:500;line-height:1.6;color:var(--kd-sub)}
+.gcard .gm{margin-top:8px;font-size:10.5px;font-weight:700;color:var(--kd-sub);letter-spacing:-.01em}
+.gcard:hover .gt{color:var(--kd-red)}
+@media(min-width:760px){.gcards{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.art p{font-size:13.5px;line-height:1.8}.art h2{margin-top:26px;font-size:16px}}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
+  font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.toolbar a.on{background:var(--kd-ink);color:#fff}
+.panel{background:var(--kd-tile);border-radius:14px;padding:14px;margin:0 0 14px}
+.panel .ph{font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);margin:0 0 2px}
+.panel .pd{font-size:11.5px;font-weight:500;line-height:1.55;color:var(--kd-sub);margin:0 0 12px}
+.f{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.f .full{grid-column:1 / -1}
+@media(max-width:520px){.f{grid-template-columns:1fr}}
+label.lb{display:block;font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:-.01em;margin:0 0 5px}
+.inp,select.inp{width:100%;height:42px;padding:0 12px;border-radius:11px;border:1px solid #dfe3e8;
+  background:#fff;color:var(--kd-ink);font-family:inherit;font-size:13.5px;font-weight:700;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums;outline:none;appearance:none}
+.inp:focus{border-color:var(--kd-ink)}
+select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),linear-gradient(135deg,#8b95a1 50%,transparent 50%);
+  background-position:calc(100% - 16px) 19px,calc(100% - 11px) 19px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{height:34px;padding:0 11px;border-radius:999px;border:1px solid #dfe3e8;background:#fff;
+  color:var(--kd-mid);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:-.02em;cursor:pointer}
+.seg button.on{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
+.calc-btn{width:100%;height:50px;margin-top:12px;border:none;border-radius:12px;background:var(--cta);
+  color:var(--cta-text);font-family:inherit;font-size:15px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+.calc-btn:active{opacity:.88}
+.res{margin-top:14px;background:#fff;border:1px solid var(--kd-line);border-radius:14px;padding:14px}
+.res.hide{display:none}
+.res .rh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px}
+.res .rt{font-size:11.5px;font-weight:700;color:var(--kd-sub)}
+.res .rv{font-size:26px;font-weight:800;letter-spacing:-.04em;color:var(--kd-ink);font-variant-numeric:tabular-nums;line-height:1.1}
+.res .rv small{font-size:14px;font-weight:800;margin-left:1px}
+.res .rv.long{font-size:19px;white-space:normal}
+.res ul{list-style:none;margin:12px 0 0;padding:0}
+.res li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--kd-line);
+  font-size:12.5px;font-weight:600;color:var(--kd-mid)}
+.res li:first-child{border-top:0;padding-top:2px}
+.res li b{font-weight:800;color:var(--kd-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.res .verdict{margin:10px 0 0;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:700;line-height:1.55}
+.v-ok{background:var(--green-soft);color:var(--green)}
+.v-warn{background:var(--amber-soft);color:var(--amber)}
+.v-bad{background:var(--sale-soft);color:var(--sale)}
+.chklist{list-style:none;margin:0;padding:0}
+.chklist li{margin:0 0 6px}
+.chklist label{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--kd-line);
+  border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;color:var(--kd-mid);cursor:pointer}
+.chklist input{margin:2px 0 0;width:16px;height:16px;accent-color:#111;flex:0 0 auto}
+.chklist input:checked + span{color:var(--kd-ink);font-weight:700}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rlist li{background:#fff;border:1px solid var(--kd-line);border-radius:12px;padding:11px 13px}
+.rlist .rn{font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink)}
+.rlist .rm{margin-top:3px;font-size:11px;font-weight:500;color:var(--kd-sub);line-height:1.5}
+.rlist .ra{display:flex;gap:6px;margin-top:8px}
+.rlist .ra a{flex:1 1 0;height:32px;display:flex;align-items:center;justify-content:center;border-radius:9px;
+  border:1px solid #dfe3e8;background:#fff;font-size:11px;font-weight:800;color:var(--kd-mid);letter-spacing:-.02em}
+.rlist .ra a:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
+.small{font-size:11px;font-weight:500;line-height:1.6;color:var(--kd-sub);margin:8px 0 0}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"키덜트 계산기 — 관부가세·중고 적정가·가챠 올클","url":"https://kidultdrop.com/tools/calc/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
+</head>
+<body>
+<header class="topbar"><div class="in">
+<a class="brand" href="/">KIDULT DROP<span>.</span></a>
+<nav class="nav"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a></nav>
+<a class="cta" href="/">실시간 최저가</a>
+</div></header>
+<div class="tabrow"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a><a href="/guide/">가이드</a><a href="/tools/" class="on">도구</a><a href="/">최저가 검색</a></div>
+<main class="wrap">
+
+<div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>키덜트 계산기</span></div>
+<h1>키덜트 계산기</h1>
+<p class="lead">직구 총액, 중고 적정가, 가챠 올클 비용을 브라우저에서 바로 계산합니다. 입력한 값은 어디에도 저장되지 않습니다.</p>
+<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/" class="on">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<div class="panel" id="calcImport">
+<div class="ph">① 직구 관부가세 + 배대지 총액</div>
+<div class="pd">물품가격이 미국발 200달러, 그 외 150달러를 넘으면 전체 금액에 관세·부가세가 붙습니다. 국제배송비와 배대지 수수료까지 더해 국내 최저가와 비교하세요.</div>
+<div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-cur="jpy">일본 엔</button><button type="button" data-cur="usd">미국 달러</button><button type="button" data-cur="cny">중국 위안</button></div>
+<div class="f">
+<div><label class="lb">상품가(현지 통화)</label><input class="inp" id="impPrice" inputmode="decimal" value="12000"></div>
+<div><label class="lb">현지 배송비(현지 통화)</label><input class="inp" id="impLocalShip" inputmode="decimal" value="800"></div>
+<div><label class="lb">환율(1단위 = 원)</label><input class="inp" id="fxRate" inputmode="decimal" value="9.5"></div>
+<div><label class="lb">1달러 환율(원)</label><input class="inp" id="impUsd" inputmode="decimal" value="1450"></div>
+<div><label class="lb">국제배송비(원)</label><input class="inp" id="impIntlShip" inputmode="decimal" value="18000"></div>
+<div><label class="lb">배대지 수수료(원)</label><input class="inp" id="impProxy" inputmode="decimal" value="3000"></div>
+<div><label class="lb">관세율(%)</label><input class="inp" id="impDuty" inputmode="decimal" value="8"></div>
+<div><label class="lb">발송 국가</label><select class="inp" id="impOrigin"><option value="jp">일본 (한도 150달러)</option><option value="us">미국 (한도 200달러)</option><option value="cn">중국 (한도 150달러)</option></select></div>
+<div class="full"><label class="lb">국내 최저가(원, 비교용)</label><input class="inp" id="impLocal" inputmode="decimal" value="0"></div>
+</div>
+<button class="calc-btn" id="impGo" type="button">총액 계산하기</button>
+<p class="small" id="fxNote">환율은 예시 기본값입니다. 결제일 환율로 바꾸세요.</p>
+<div class="res hide" id="impRes">
+<div class="rh"><span class="rt">관부가세 포함 총액</span><span class="rv" id="impTotal">0원</span></div>
+<div class="verdict v-ok" id="impVerdict"></div>
+<ul>
+<li><span>물품가격(배송비 포함)</span><b id="impGoods">0원</b></li>
+<li><span>달러 환산</span><b id="impUsdEq">0달러</b></li>
+<li><span>통관 구분</span><b id="impLimit">-</b></li>
+<li><span>과세가격(운송비 포함)</span><b id="impTaxBase">0원</b></li>
+<li><span>관세</span><b id="impDuty">0원</b></li>
+<li><span>부가세</span><b id="impVat">0원</b></li>
+<li><span>배대지 수수료</span><b id="impProxyRow">0원</b></li>
+<li><span>카드 해외이용 수수료</span><b id="impCard">0원</b></li>
+</ul>
+<p class="small" id="impCompare"></p>
+</div>
+</div>
+
+<div class="panel">
+<div class="ph">② 중고 적정가 · 네고 판독</div>
+<div class="pd">정가와 상태를 넣으면 정가 대비 적정 시세 범위를 계산합니다. 실제 거래가는 중고 3사 중앙값이 더 정확합니다.</div>
+<div class="f">
+<div><label class="lb">정가(원)</label><input class="inp" id="usRetail" inputmode="decimal" value="120000"></div>
+<div><label class="lb">품목</label><select class="inp" id="usCat"><option value="lego">레고</option><option value="figure">피규어</option><option value="gunpla">건프라</option><option value="character">캐릭터 인형</option><option value="card">트레이딩 카드</option></select></div>
+</div>
+<ul class="chklist" style="margin-top:12px">
+<li><label><input type="checkbox" id="usSealed"><span>미개봉 (봉인 상태)</span></label></li>
+<li><label><input type="checkbox" id="usBox"><span>박스 있음</span></label></li>
+<li><label><input type="checkbox" id="usManual"><span>설명서 있음</span></label></li>
+<li><label><input type="checkbox" id="usComplete"><span>구성 완비 (미피·부품 포함)</span></label></li>
+<li><label><input type="checkbox" id="usClean" checked><span>변색·파손 없음</span></label></li>
+</ul>
+<button class="calc-btn" id="usGo" type="button">적정가 계산하기</button>
+<div class="res hide" id="usRes">
+<div class="rh"><span class="rt">적정 시세 범위</span><span class="rv long" id="usRange">0원</span></div>
+<div class="verdict v-warn" id="usVerdict"></div>
+<ul>
+<li><span>정가</span><b id="usRetailRow">0원</b></li>
+<li><span>적용 비율</span><b id="usRate">0%</b></li>
+<li><span>기준값</span><b id="usPoint">0원</b></li>
+<li><span>깎이는 요인</span><b id="usMinus">없음</b></li>
+</ul>
+<p class="small"><a href="/used/" style="font-weight:800;color:var(--kd-ink)">중고 3사 중앙값 보기 →</a></p>
+</div>
+</div>
+
+<div class="panel">
+<div class="ph">③ 가챠 올클 기대값 · 예산</div>
+<div class="pd">종류 수와 1회 금액을 넣으면 올클까지 평균 몇 번 뽑아야 하는지 계산합니다. 모든 종류가 같은 확률로 나온다고 가정한 값입니다.</div>
+<div class="f">
+<div><label class="lb">종류 수(가지)</label><input class="inp" id="gcKinds" inputmode="numeric" value="6"></div>
+<div><label class="lb">1회 금액(원)</label><input class="inp" id="gcPrice" inputmode="numeric" value="500"></div>
+<div class="full"><label class="lb">예산(원, 선택)</label><input class="inp" id="gcBudget" inputmode="numeric" value="10000"></div>
+</div>
+<button class="calc-btn" id="gcGo" type="button">기대값 계산하기</button>
+<div class="res hide" id="gcRes">
+<div class="rh"><span class="rt">올클 기대 뽑기</span><span class="rv" id="gcExp">0회</span></div>
+<div class="verdict v-warn" id="gcVerdict"></div>
+<ul>
+<li><span>예상 비용</span><b id="gcCost">0원</b></li>
+<li><span>캐릭터 1종당 평균</span><b id="gcPer">0회</b></li>
+<li><span>1개씩 모을 때 최소</span><b id="gcOne">0원</b></li>
+<li><span>예산 기준</span><b id="gcBudgetRow">-</b></li>
+</ul>
+</div>
+</div>
+
+<div class="art">
+<h2>계산 기준과 주의사항</h2>
+<h3>관부가세</h3>
+<p>물품가격이 면세 한도를 넘으면 초과분이 아니라 전체 금액에 과세됩니다. 과세가격에는 국제운송료와 보험료가 포함되고, 관세는 품목별 세율을 곱한 뒤 부가세 10%가 다시 붙습니다. 이 계산기는 목록통관 기준(미국 200달러, 그 외 150달러)을 쓰며, 같은 날 같은 판매처에서 나눠 사면 합산과세될 수 있습니다.</p>
+<h3>중고 적정가</h3>
+<p>정가 대비 비율은 품목별 경험값(레고 55%, 피규어 60%, 건프라 50%, 캐릭터 55%, 카드 70%)에서 시작해 상태를 가감합니다. 실제 시세는 품목·단종 여부·표본 수에 따라 크게 달라지므로, 중고 3사 중앙값과 함께 보세요. 표본이 10건 미만인 품목은 하루 사이에도 20%씩 움직입니다.</p>
+<h3>가챠 올클</h3>
+<p>모든 종류가 같은 확률일 때 올클까지 필요한 뽑기 횟수의 기대값은 n×(1+1/2+…+1/n)입니다. 6종이면 약 14.7회, 10종이면 29.3회입니다. 실제 가샤폰은 캐릭터별 배분이 달라 인기 캐릭터가 늦게 나오는 경우가 많고, 쿠지는 세트 구매가 가능하면 그쪽이 쌀 수 있습니다.</p>
+<div class="linkrow"><a href="/theme/overseas/">관부가세 자세히</a><a href="/guide/gacha-kuji-odds/">가챠·쿠지 계산</a><a href="/guide/used-market-3-apps/">중고 3사 비교</a><a href="/theme/kuji/">이치방쿠지 매장</a></div>
+</div>
+
+<div class="foot">
+<h4>실전 가이드</h4>
+<div class="links"><a href="/guide/shipping-total-price/">배송비 포함 총액으로 비교해야 하는 이유</a><i class="dot">·</i><a href="/guide/seoul-gacha-route/">서울 가챠·피규어 성지 동선 — 홍대·국전·용산·강남</a><i class="dot">·</i><a href="/guide/used-market-3-apps/">당근·중고나라·번개장터, 같은 물건도 가격이 다르다</a><i class="dot">·</i><a href="/guide/lego-old-brick-check/">단종 레고 중고로 살 때 확인할 12가지</a><i class="dot">·</i><a href="/guide/gunpla-grade-guide/">건프라 HG·RG·MG·PG, 처음엔 뭘 사야 할까</a><i class="dot">·</i><a href="/guide/chiikawa-sanrio-fake-check/">치이카와·산리오·라부부 가품 구별, 사진으로 확인하는 6가지</a><i class="dot">·</i><a href="/guide/card-sleeve-toploader/">카드 슬리브·탑로더 규격 고르는 법</a><i class="dot">·</i><a href="/guide/preorder-calendar-tips/">2027년 1월 1일, 135개가 한꺼번에 나온다</a><i class="dot">·</i><a href="/guide/gacha-kuji-odds/">가챠·이치방쿠지, 뽑기 전에 계산해 보기</a><i class="dot">·</i><a href="/guide/price-data-method/">키덜트드롭 가격은 어떻게 만들어지나</a><i class="dot">·</i><a href="/guide/">가이드 전체</a></div>
+<h4>계산기 · 감별 도구</h4>
+<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/hold-or-sell/">존버 vs 손절 판독기</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
+<h4>실전 꿀팁</h4>
+<div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
+<h4>사이트 둘러보기</h4>
+<div class="links"><a href="/radar/">급매 레이더</a><i class="dot">·</i><a href="/stores/">지역별 성지 매장</a><i class="dot">·</i><a href="/spot/">동네별 성지</a><i class="dot">·</i><a href="/deal/">최저가</a><i class="dot">·</i><a href="/used/">중고 3사 시세</a><i class="dot">·</i><a href="/cal/">발매 캘린더</a><i class="dot">·</i><a href="/zone/">키덜트존</a><i class="dot">·</i><a href="/?tab=map">가챠·피규어 지도</a></div>
+<h4>서비스</h4>
+<div class="links"><a href="/about/">서비스 소개</a><i class="dot">·</i><a href="/terms/">이용약관</a><i class="dot">·</i><a href="/privacy/">개인정보처리방침</a><i class="dot">·</i><a href="/faq/">자주 묻는 질문</a><i class="dot">·</i><a href="/guide/">가이드 전체</a><i class="dot">·</i><a href="/tools/">도구 모음</a><i class="dot">·</i><a href="mailto:kidultdrop.kr@gmail.com">문의 kidultdrop.kr@gmail.com</a></div>
+<div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 정보 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요. 문의: kidultdrop.kr@gmail.com</div>
+</div>
+</main>
+<script>
+(function () {
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  if (location.hash) return;
+  var t0 = Date.now(), userMoved = false;
+  ["touchstart", "pointerdown", "wheel", "keydown"].forEach(function (n) {
+    window.addEventListener(n, function () { userMoved = true; }, { passive: true, once: true });
+  });
+  function snap() {
+    if (userMoved || Date.now() - t0 > 1200) return;
+    if (window.scrollY > 0 && window.scrollY < 160) window.scrollTo(0, 0);
+  }
+  snap();
+  window.addEventListener("load", snap);
+  var iv = setInterval(function () { if (userMoved || Date.now() - t0 > 1200) { clearInterval(iv); return; } snap(); }, 150);
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  function n(id) {
+    var el = document.getElementById(id);
+    var v = el ? parseFloat(String(el.value).replace(/[^0-9.]/g, "")) : 0;
+    return isFinite(v) ? v : 0;
+  }
+  function won(v) { return Math.round(v).toLocaleString("ko-KR") + "원"; }
+  function pct(v) { return (Math.round(v * 10) / 10).toFixed(1) + "%"; }
+  function show(id) { document.getElementById(id).classList.remove("hide"); }
+
+  /* ── ① 직구 관부가세 ── */
+  var CUR = { jpy: { krw: 9.5, label: "엔", unit: "JPY" }, usd: { krw: 1450, label: "달러", unit: "USD" }, cny: { krw: 200, label: "위안", unit: "CNY" } };
+  var cur = "jpy";
+  document.querySelectorAll("[data-cur]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      cur = b.getAttribute("data-cur");
+      document.querySelectorAll("[data-cur]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      var r = document.getElementById("fxRate");
+      r.value = CUR[cur].krw;
+      document.getElementById("fxNote").textContent = "1" + CUR[cur].label + " 기준 기본값입니다. 결제일 환율로 바꾸세요.";
+      calcImport();
+    });
+  });
+  function calcImport() {
+    var price = n("impPrice"), localShip = n("impLocalShip"), intlShipKRW = n("impIntlShip");
+    var proxy = n("impProxy"), dutyRate = n("impDuty"), usdRate = n("impUsd") || 1450;
+    var fx = n("fxRate") || CUR[cur].krw;
+    var cardRate = 0.015;
+    var goodsKRW = (price + localShip) * fx;
+    var goodsUSD = usdRate > 0 ? goodsKRW / usdRate : 0;
+    var origin = document.getElementById("impOrigin").value;
+    var limit = origin === "us" ? 200 : 150;
+    var dutiable = goodsUSD > limit;
+    var taxBase = goodsKRW + intlShipKRW;
+    var duty = dutiable ? taxBase * (dutyRate / 100) : 0;
+    var vat = dutiable ? (taxBase + duty) * 0.10 : 0;
+    var card = (taxBase + duty + vat) * cardRate;
+    var total = taxBase + duty + vat + proxy + card;
+    var local = n("impLocal");
+    document.getElementById("impGoods").textContent = won(goodsKRW);
+    document.getElementById("impUsdEq").textContent = goodsUSD.toFixed(0) + "달러";
+    document.getElementById("impLimit").textContent = "면세 한도 " + limit + "달러 · " + (dutiable ? "과세" : "면세");
+    document.getElementById("impTaxBase").textContent = won(taxBase);
+    document.getElementById("impDuty").textContent = won(duty) + " (" + dutyRate + "%)";
+    document.getElementById("impVat").textContent = won(vat) + " (10%)";
+    document.getElementById("impProxyRow").textContent = won(proxy);
+    document.getElementById("impCard").textContent = won(card) + " (1.5%)";
+    document.getElementById("impTotal").textContent = won(total);
+    var v = document.getElementById("impVerdict");
+    if (!dutiable) {
+      v.className = "verdict v-ok";
+      v.textContent = "물품가격 " + goodsUSD.toFixed(0) + "달러로 면세 한도(" + limit + "달러) 안입니다. 관세·부가세 없이 배송비와 배대지 비용만 붙습니다.";
+    } else {
+      v.className = "verdict v-warn";
+      v.textContent = "물품가격 " + goodsUSD.toFixed(0) + "달러로 면세 한도를 넘었습니다. 1달러라도 넘으면 전체 금액에 과세되니, 나눠 사는 것보다 총액을 보고 판단하세요.";
+    }
+    if (local > 0) {
+      var diff = local - total;
+      document.getElementById("impCompare").textContent = diff >= 0
+        ? "국내 최저가보다 " + won(diff) + " 저렴합니다."
+        : "국내 최저가가 " + won(-diff) + " 더 쌉니다.";
+    } else {
+      document.getElementById("impCompare").textContent = "";
+    }
+    show("impRes");
+  }
+  document.getElementById("impGo").addEventListener("click", calcImport);
+
+  /* ── ② 중고 적정가 ── */
+  var CAT_BASE = { lego: 0.55, figure: 0.60, gunpla: 0.50, character: 0.55, card: 0.70 };
+  function calcUsed() {
+    var retail = n("usRetail");
+    var cat = document.getElementById("usCat").value;
+    var base = CAT_BASE[cat] || 0.55;
+    var checks = {
+      sealed: document.getElementById("usSealed").checked,
+      box: document.getElementById("usBox").checked,
+      manual: document.getElementById("usManual").checked,
+      complete: document.getElementById("usComplete").checked,
+      clean: document.getElementById("usClean").checked
+    };
+    var rate = base;
+    if (checks.sealed) rate += 0.20;
+    if (checks.box) rate += 0.05;
+    if (checks.manual) rate += 0.03;
+    if (checks.complete) rate += 0.07;
+    if (checks.clean) rate += 0.03; else rate -= 0.10;
+    if (rate < 0.15) rate = 0.15;
+    if (rate > 1.05) rate = 1.05;
+    var point = retail * rate;
+    var lo = point * 0.92, hi = point * 1.08;
+    document.getElementById("usRate").textContent = pct(rate * 100);
+    document.getElementById("usRange").textContent = won(lo) + " ~ " + won(hi);
+    document.getElementById("usPoint").textContent = won(point);
+    document.getElementById("usRetailRow").textContent = won(retail) + " · 정가 대비 " + pct(rate * 100);
+    var minus = [];
+    if (!checks.clean) minus.push("변색·파손");
+    if (!checks.complete) minus.push("구성 누락");
+    if (!checks.box) minus.push("박스 없음");
+    document.getElementById("usMinus").textContent = minus.length ? minus.join(" · ") : "없음";
+    var v = document.getElementById("usVerdict");
+    if (rate >= 0.8) { v.className = "verdict v-ok"; v.textContent = "미개봉·구성 완비에 가까운 상태입니다. 이 경우 정가의 80% 안팎까지 부르는 매물이 있습니다."; }
+    else if (rate >= 0.5) { v.className = "verdict v-warn"; v.textContent = "개봉·사용감이 반영된 일반적인 중고 구간입니다. 같은 상태 매물 3개 이상과 비교해 보세요."; }
+    else { v.className = "verdict v-bad"; v.textContent = "구성 누락·변색이 겹친 상태입니다. 정가의 절반 아래로 부르는 게 맞고, 사진으로 하자를 확인해야 합니다."; }
+    show("usRes");
+  }
+  document.getElementById("usGo").addEventListener("click", calcUsed);
+
+  /* ── ③ 가챠 올클 기대값 ── */
+  function harmonic(k) {
+    var h = 0;
+    for (var i = 1; i <= k; i++) h += 1 / i;
+    return h;
+  }
+  function calcGacha() {
+    var kinds = Math.round(n("gcKinds"));
+    var price = n("gcPrice");
+    var budget = n("gcBudget");
+    if (kinds < 1) kinds = 1;
+    if (kinds > 60) kinds = 60;
+    var exp = kinds * harmonic(kinds);
+    var cost = exp * price;
+    var perUnique = harmonic(kinds);
+    document.getElementById("gcExp").textContent = exp.toFixed(1) + "회";
+    document.getElementById("gcCost").textContent = won(cost);
+    document.getElementById("gcPer").textContent = perUnique.toFixed(2) + "회";
+    document.getElementById("gcOne").textContent = won(price * kinds) + " (종류 수만큼 1개씩)";
+    if (budget > 0) {
+      var pulls = Math.floor(budget / price);
+      var p = 0;
+      if (pulls >= kinds) {
+        p = 1 - Math.exp(-pulls / (kinds * harmonic(kinds)) * kinds * 0.5);
+      }
+      document.getElementById("gcBudgetRow").textContent = pulls + "회 가능 · 올클 확률 약 " + Math.round(Math.min(Math.max(p, 0), 1) * 100) + "%";
+    } else {
+      document.getElementById("gcBudgetRow").textContent = "예산을 넣으면 가능한 뽑기 횟수를 계산합니다.";
+    }
+    var v = document.getElementById("gcVerdict");
+    if (cost > 0) {
+      v.className = "verdict v-warn";
+      v.textContent = "올클을 노리면 " + kinds + "종 기준 평균 " + exp.toFixed(1) + "회, " + won(cost) + "이 듭니다. 세트·전권 구매가 가능한지 먼저 확인하세요.";
+    }
+    show("gcRes");
+  }
+  document.getElementById("gcGo").addEventListener("click", calcGacha);
+
+  calcImport(); calcUsed(); calcGacha();
+})();
+</script>
+</body>
+</html>

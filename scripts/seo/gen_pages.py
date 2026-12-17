@@ -1286,6 +1286,35 @@ def deal_hub(deals):
     return page_shell(title, desc, SITE + url, body, jsonld=ld, tab="deal")
 
 
+# 가이드·도구 정적 문서 — scripts/seo/gen_guide.py · gen_tools.py 가 만듭니다.
+# 사이트맵을 다시 만들 때도 빠지지 않게 여기서 함께 넣습니다(2026-12-17).
+GUIDE_TOOL_URLS = [
+    ("/guide/", "0.9", "weekly"),
+    ("/guide/shipping-total-price/", "0.8", "monthly"),
+    ("/guide/seoul-gacha-route/", "0.8", "monthly"),
+    ("/guide/used-market-3-apps/", "0.8", "monthly"),
+    ("/guide/lego-old-brick-check/", "0.8", "monthly"),
+    ("/guide/gunpla-grade-guide/", "0.8", "monthly"),
+    ("/guide/chiikawa-sanrio-fake-check/", "0.8", "monthly"),
+    ("/guide/card-sleeve-toploader/", "0.8", "monthly"),
+    ("/guide/preorder-calendar-tips/", "0.8", "monthly"),
+    ("/guide/gacha-kuji-odds/", "0.8", "monthly"),
+    ("/guide/price-data-method/", "0.7", "monthly"),
+    ("/radar/", "0.8", "daily"),
+    ("/tools/", "0.7", "monthly"),
+    ("/tools/calc/", "0.7", "monthly"),
+    ("/tools/dna-test/", "0.7", "monthly"),
+    ("/tools/hold-or-sell/", "0.7", "monthly"),
+    ("/tools/fake-check/", "0.7", "monthly"),
+    ("/tools/route-builder/", "0.7", "monthly"),
+    ("/about/", "0.5", "yearly"),
+    ("/terms/", "0.4", "yearly"),
+    ("/faq/", "0.6", "monthly"),
+    ("/stores/", "0.8", "weekly"),
+    ("/privacy/", "0.4", "yearly"),
+]
+
+
 def write_sitemap(zones, deals, extra=None, bulk=None, stores=None):
     urls = [(f"{SITE}/", 1.0, "daily"), (f"{SITE}/spot/", 0.9, "weekly"), (f"{SITE}/deal/", 0.9, "daily")]
     for z in zones:
@@ -1299,6 +1328,8 @@ def write_sitemap(zones, deals, extra=None, bulk=None, stores=None):
     if stores:
         urls.append((f"{SITE}/spot/all/", 0.6, "weekly"))
     for rel, pri, freq in (extra or []):
+        urls.append((SITE + rel, pri, freq))
+    for rel, pri, freq in GUIDE_TOOL_URLS:
         urls.append((SITE + rel, pri, freq))
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

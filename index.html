@@ -4841,6 +4841,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-sheet-acts { display: flex; gap: 8px; margin-top: 14px; }
   .kdcal-sheet-acts a, .kdcal-sheet-acts button { flex: 1 1 0; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; cursor: pointer; }
   .kdcal-sheet-acts .primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
+
+  /* 가이드·FAQ 정적 섹션 (2026-12-17) — 기본 ▶ 마커 대신 사이트 FAQ와 같은 +/− */
+  .kdfaq summary { list-style: none; }
+  .kdfaq summary::-webkit-details-marker { display: none; }
+  .kdfaq summary::after { content: "+"; float: right; font-weight: 500; color: var(--muted); }
+  .kdfaq details[open] summary::after { content: "\2212"; }
 </style>
 <style>
   /* ==========================================================================
@@ -5125,6 +5131,69 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
   <div id="cmpDock" class="cmp-dock" hidden></div>
 
+  <!-- 가이드·도구 요약 + 자주 묻는 질문 (2026-12-17) — JS 없이 그대로 읽히는 정적 콘텐츠입니다. -->
+  <section class="kdfaq" aria-labelledby="kdGuideTitle" style="margin:30px 0 6px;padding:18px 16px 6px;border:1px solid var(--line,#eceef2);border-radius:16px;background:var(--surface,#fff);">
+    <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-0.01em;">키덜트드롭 가이드</div>
+    <h2 id="kdGuideTitle" style="margin:4px 0 6px;font-size:16px;font-weight:800;letter-spacing:-0.035em;color:var(--text);">사기 전에 확인할 것들</h2>
+    <p style="margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.65;color:var(--muted);letter-spacing:-0.02em;">배송비 포함 총액, 중고 3사 시세, 가품 구별, 보관 규격까지 — 레고·피규어·카드·건프라를 사고팔 때 필요한 기준을 10편으로 정리했습니다. 매장 1,030곳과 중고 표본 1,516건을 기준으로 씁니다.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+      <a href="/guide/shipping-total-price/" style="display:block;background:var(--surface-2,#f5f6f8);border-radius:12px;padding:11px 12px;text-decoration:none;color:var(--text);">
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:-0.03em;">배송비 포함 총액</span>
+        <span style="display:block;margin-top:3px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.5;">상품가 1위가 총액 1위가 아닌 이유</span>
+      </a>
+      <a href="/guide/seoul-gacha-route/" style="display:block;background:var(--surface-2,#f5f6f8);border-radius:12px;padding:11px 12px;text-decoration:none;color:var(--text);">
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:-0.03em;">서울 성지 동선</span>
+        <span style="display:block;margin-top:3px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.5;">홍대 94 · 용산 37 · 국전 34곳</span>
+      </a>
+      <a href="/guide/used-market-3-apps/" style="display:block;background:var(--surface-2,#f5f6f8);border-radius:12px;padding:11px 12px;text-decoration:none;color:var(--text);">
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:-0.03em;">중고 3사 비교</span>
+        <span style="display:block;margin-top:3px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.5;">당근·중고나라·번개장터</span>
+      </a>
+      <a href="/tools/calc/" style="display:block;background:var(--surface-2,#f5f6f8);border-radius:12px;padding:11px 12px;text-decoration:none;color:var(--text);">
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:-0.03em;">관부가세 계산기</span>
+        <span style="display:block;margin-top:3px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.5;">직구 총액 vs 국내 최저가</span>
+      </a>
+      <a href="/radar/" style="display:block;background:var(--surface-2,#f5f6f8);border-radius:12px;padding:11px 12px;text-decoration:none;color:var(--text);">
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:-0.03em;">급매 레이더</span>
+        <span style="display:block;margin-top:3px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.5;">같은 물건 중앙값 -15%</span>
+      </a>
+      <a href="/stores/" style="display:block;background:var(--surface-2,#f5f6f8);border-radius:12px;padding:11px 12px;text-decoration:none;color:var(--text);">
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:-0.03em;">지역별 성지 매장</span>
+        <span style="display:block;margin-top:3px;font-size:10.5px;font-weight:500;color:var(--muted);line-height:1.5;">전국 1,030곳 정리</span>
+      </a>
+    </div>
+    <h3 style="margin:16px 0 8px;font-size:13px;font-weight:800;letter-spacing:-0.03em;color:var(--text);">자주 묻는 질문</h3>
+    <div style="border:1px solid var(--line,#eceef2);border-radius:12px;overflow:hidden;">
+      <details style="border-top:1px solid var(--line,#eceef2);">
+        <summary style="cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;color:var(--text);">가격은 실시간인가요?</summary>
+        <p style="margin:0;padding:0 14px 13px;font-size:12px;font-weight:500;line-height:1.7;color:var(--muted);">검색 결과는 30분 단위로 갱신하고, 상품 상세는 판매처에서 다시 조회합니다. 판매처 가격이 바뀌면 차이가 날 수 있어 결제 전 한 번 더 확인하는 게 정확합니다.</p>
+      </details>
+      <details style="border-top:1px solid var(--line,#eceef2);">
+        <summary style="cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;color:var(--text);">배송비 포함 총액은 어떻게 계산하나요?</summary>
+        <p style="margin:0;padding:0 14px 13px;font-size:12px;font-weight:500;line-height:1.7;color:var(--muted);">상품가에 판매처 기본 배송비를 더한 값입니다. 쿠폰·카드 즉시할인과 묶음배송 할인은 반영하지 않으므로 결제 화면 금액과 다를 수 있습니다.</p>
+      </details>
+      <details style="border-top:1px solid var(--line,#eceef2);">
+        <summary style="cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;color:var(--text);">중고 시세는 어떻게 계산하나요?</summary>
+        <p style="margin:0;padding:0 14px 13px;font-size:12px;font-weight:500;line-height:1.7;color:var(--muted);">당근마켓·중고나라·번개장터 매물의 중앙값입니다. 1원 미끼와 미개봉 프리미엄이 평균을 흔들기 때문에 평균 대신 중앙값을 씁니다. 표본이 20건 미만인 품목은 따로 표시합니다.</p>
+      </details>
+      <details style="border-top:1px solid var(--line,#eceef2);">
+        <summary style="cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;color:var(--text);">상품을 직접 판매하나요?</summary>
+        <p style="margin:0;padding:0 14px 13px;font-size:12px;font-weight:500;line-height:1.7;color:var(--muted);">아닙니다. 가격과 매물 정보를 비교해 보여 주는 정보 서비스이며, 주문·배송·환불의 의무는 각 판매처에 있습니다. 중고 거래 당사자는 각 플랫폼의 판매자·구매자입니다.</p>
+      </details>
+      <details style="border-top:1px solid var(--line,#eceef2);">
+        <summary style="cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;color:var(--text);">제휴 링크로 수익을 받나요?</summary>
+        <p style="margin:0;padding:0 14px 13px;font-size:12px;font-weight:500;line-height:1.7;color:var(--muted);">일부 링크는 쿠팡 파트너스·링크프라이스·애드픽·네이버 쇼핑 커넥트 등 제휴 링크입니다. 구매 가격은 달라지지 않고, 제휴 여부와 관계없이 총액이 낮은 순서로 보여 드립니다.</p>
+      </details>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;font-size:11px;font-weight:700;">
+      <a href="/guide/" style="color:var(--muted);text-decoration:underline;">가이드 10편</a>
+      <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 5종</a>
+      <a href="/stores/" style="color:var(--muted);text-decoration:underline;">지역별 매장</a>
+      <a href="/faq/" style="color:var(--muted);text-decoration:underline;">자주 묻는 질문</a>
+      <a href="/terms/" style="color:var(--muted);text-decoration:underline;">이용약관</a>
+      <a href="/about/" style="color:var(--muted);text-decoration:underline;">서비스 소개</a>
+    </div>
+  </section>
   <div class="footer-bar">
     <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해 주세요"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
     <button type="button" class="foot-req" onclick="openReqModal()"><span data-icon="bulb" data-size="15"></span>카테고리·몰·개선 요청하기</button>
@@ -5138,10 +5207,36 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
         <span style="font-weight:500;">키덜트드롭은 레고·피규어·트레이딩 카드 등 취미 용품의 판매처별 가격과 배송비, 전국 취미 매장 정보를 정리해 보여 주는 가격 비교 정보 서비스입니다. 상품을 직접 판매·결제하지 않습니다.</span>
         <span style="display:inline-block;margin-top:3px;font-size:10px;font-weight:500;line-height:1.5;letter-spacing:-0.01em;opacity:.6;">각 중고 플랫폼과 제휴 관계가 없는 가격 비교 링크이며, 권리자 요청 시 즉시 조치합니다 <span style="white-space:nowrap;">(문의: kidultdrop.kr@gmail.com)</span></span>
       </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#eef0f3);">
+        <div style="font-size:11px;font-weight:800;color:var(--text);margin-bottom:6px;">가이드 · 도구</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:11px;font-weight:600;line-height:1.6;">
+          <a href="/guide/" style="color:var(--muted);text-decoration:none;">가이드 전체</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/guide/shipping-total-price/" style="color:var(--muted);text-decoration:none;">배송비 포함 총액</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/guide/seoul-gacha-route/" style="color:var(--muted);text-decoration:none;">서울 성지 동선</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/guide/used-market-3-apps/" style="color:var(--muted);text-decoration:none;">중고 3사 비교</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/tools/calc/" style="color:var(--muted);text-decoration:none;">관부가세 계산기</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/tools/fake-check/" style="color:var(--muted);text-decoration:none;">정품 감별기</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/tools/route-builder/" style="color:var(--muted);text-decoration:none;">성지 코스 빌더</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/tools/dna-test/" style="color:var(--muted);text-decoration:none;">덕질 DNA 테스트</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/tools/hold-or-sell/" style="color:var(--muted);text-decoration:none;">존버 vs 손절</a>
+          <i aria-hidden="true" style="color:#d9dde3;font-style:normal;">·</i>
+          <a href="/radar/" style="color:var(--muted);text-decoration:none;">급매 레이더</a>
+        </div>
+      </div>
       <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-        <button type="button" onclick="openLegalModal('about')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">서비스 소개</button>
-        <button type="button" onclick="openLegalModal('terms')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">이용약관</button>
-        <button type="button" onclick="openLegalModal('privacy')" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">개인정보처리방침</button>
+        <a href="/about/" style="color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;">서비스 소개</a>
+        <a href="/terms/" style="color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;">이용약관</a>
+        <a href="/faq/" style="color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;">자주 묻는 질문</a>
+        <a href="/stores/" style="color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;">지역별 매장</a>
+        <a href="/privacy/" style="color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;">개인정보처리방침</a>
         <button type="button" onclick="openAdModal()" style="background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">광고 · 입점 문의</button>
       </div>
     </div>

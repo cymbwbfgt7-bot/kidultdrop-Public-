@@ -10,8 +10,9 @@ import { resolveShareMeta, rewriteHead, hasShareParams } from "./_og.js";
 // Cloudflare Pages 프로젝트가 SPA 모드라 없는 경로에도 index.html 을 200 으로 돌려줍니다.
 // 그래서 존재하지 않는 주소는 상태 404 + 안내 화면으로 직접 응답합니다.
 // 실제 페이지(정적 SEO 폴더·확장자 있는 자산)는 그대로 통과시킵니다.
+//   (2026-12-17 가이드·도구 추가: /guide/ · /about/ · /privacy/ · /tools/ 정적 문서)
 const KNOWN_PAGE_DIRS =
-  /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
+  /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|guide|about|privacy|tools|radar|terms|faq|stores|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
 function isRealPage(pathname) {
   const p = String(pathname || "");
   if (p === "/" || p === "/index.html") return true;
