@@ -118,6 +118,11 @@ def _alt_name(d):
     return _short(re.sub(r"\s{2,}", " ", base).strip(), 22)
 
 
+def _with_price(name, price):
+    """'여권케이스…(9,330원)' 대신 '여권케이스… (9,330원)' — 말줄임표 뒤에 바로 괄호가 붙지 않게."""
+    return f"{name} ({won(price)})" if str(name).endswith("…") else f"{name}({won(price)})"
+
+
 def _fee_txt(ms):
     free = [m for m in ms if fee_of(m) == 0]
     if len(free) == len(ms):
@@ -209,22 +214,22 @@ def deal_story(d, ms, all_deals):
         if gap <= limit:
             if a_low < low and not near_same:
                 alt = pick(slug + "d", [
-                    f"{won(gap)} 아끼려면 {name}({won(a_low)})도 괜찮습니다.",
-                    f"예산을 {won(gap)} 줄이면 {name}({won(a_low)})에서 잡힙니다.",
-                    f"{won(gap)} 싼 {name}({won(a_low)})도 대안입니다.",
+                    f"{won(gap)} 아끼려면 {_with_price(name, a_low)}도 괜찮습니다.",
+                    f"예산을 {won(gap)} 줄이면 {_with_price(name, a_low)}에서 잡힙니다.",
+                    f"{won(gap)} 싼 {_with_price(name, a_low)}도 대안입니다.",
                 ])
             elif near_same:
                 alt = pick(slug + "d", [
-                    f"비슷한 예산이면 {name}({won(a_low)})도 함께 비교해 보기 좋습니다.",
-                    f"비슷한 값이면 {name}({won(a_low)})도 함께 비교해 보기 좋습니다.",
-                    f"{name}({won(a_low)})이 거의 같은 값이라 같이 견줘 볼 만합니다.",
-                    f"같은 예산으로 {name}({won(a_low)})도 고를 수 있습니다.",
+                    f"비슷한 예산이면 {_with_price(name, a_low)}도 함께 비교해 보기 좋습니다.",
+                    f"비슷한 값이면 {_with_price(name, a_low)}도 함께 비교해 보기 좋습니다.",
+                    f"{_with_price(name, a_low)}이 거의 같은 값이라 같이 견줘 볼 만합니다.",
+                    f"같은 예산으로 {_with_price(name, a_low)}도 고를 수 있습니다.",
                 ])
             else:
                 alt = pick(slug + "d", [
-                    f"{won(gap)} 더 보태면 {name}({won(a_low)})까지 올라갑니다.",
-                    f"{won(gap)} 차이로 {name}({won(a_low)})과 갈립니다.",
-                    f"조금 더 쓰면 {name}({won(a_low)})도 있습니다.",
+                    f"{won(gap)} 더 보태면 {_with_price(name, a_low)}까지 올라갑니다.",
+                    f"{won(gap)} 차이로 {_with_price(name, a_low)}과 갈립니다.",
+                    f"조금 더 쓰면 {_with_price(name, a_low)}도 있습니다.",
                 ])
 
     if tie:
@@ -376,6 +381,8 @@ def _near_sentence(near, sid):
         parts.append(f"바로 옆 {joined}" if lab == "바로 옆" else f"{lab} 거리 {joined}")
     who = ", ".join(parts)
     last = groups[-1][1][-1]
+    if "(" in last:  # 괄호로 끝나면 조사를 붙이지 않는 문형만 씁니다.
+        return f"{who}까지 한 번에 둘러볼 수 있습니다."
     return pick(sid + "n", [
         f"{who}{josa(last, '과', '와')} 함께 둘러보기 좋습니다.",
         f"{who}까지 한 번에 둘러볼 수 있습니다.",
