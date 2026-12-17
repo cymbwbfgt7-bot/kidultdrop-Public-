@@ -178,6 +178,9 @@ HEAD = """<!DOCTYPE html>
 SCROLL_JS = """<script>
 (function () {
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+  /* 도구 이동 줄이 390px에서 옆으로 넘칠 때, 지금 보고 있는 도구가 보이게 맞춥니다. */
+  var tbar = document.querySelector(".toolbar"), ton = tbar && tbar.querySelector("a.on");
+  if (tbar && ton && tbar.scrollWidth > tbar.clientWidth) tbar.scrollLeft = Math.max(0, ton.offsetLeft - 12);
   if (location.hash) return;
   var t0 = Date.now(), userMoved = false;
   ["touchstart", "pointerdown", "wheel", "keydown"].forEach(function (n) {
