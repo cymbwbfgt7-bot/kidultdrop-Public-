@@ -92,6 +92,15 @@ RADAR_JS = r"""<script>
     });
     return out;
   }
+  function relevant(title, q) {
+    var t = String(title || "").toLowerCase().replace(/\s+/g, "");
+    var qq = String(q || "").toLowerCase().replace(/\s+/g, "");
+    if (!qq) return true;
+    if (t.indexOf(qq) >= 0) return true;
+    var toks = String(q).toLowerCase().split(/\s+/).filter(function (x) { return x.length >= 2; });
+    if (!toks.length) return true;
+    return toks.every(function (k) { return t.indexOf(k) >= 0; });
+  }
   function radarFor(kw, label) {
     var key = kw;
     if (cache[key]) return Promise.resolve(cache[key]);
@@ -99,6 +108,7 @@ RADAR_JS = r"""<script>
       var items = ((d && d.items) || []).filter(function (i) {
         var t = (i.title || "");
         if (BAD.some(function (b) { return t.indexOf(b) >= 0; })) return false;
+        if (!relevant(t, kw)) return false;
         return (+i.price || 0) >= 1000;
       });
       var deals = dealsOf(items).map(function (d2) { d2.kw = label; return d2; })
