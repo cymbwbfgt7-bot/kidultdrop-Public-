@@ -30,6 +30,16 @@ def won(n):
         return "-"
 
 
+def polish(t):
+    """'71,920원는'·'3,000원가'처럼 숫자 뒤 조사가 틀어지는 것을 바로잡습니다."""
+    t = re.sub(r"(\d[\d,]*원)가", r"\1이", t)
+    t = re.sub(r"(\d[\d,]*원)는", r"\1은", t)
+    t = re.sub(r"(\d[\d,]*원)를", r"\1을", t)
+    t = re.sub(r"(\d[\d,]*원)와", r"\1과", t)
+    t = re.sub(r"(\d[\d,]*원)로", r"\1으로", t)
+    return t
+
+
 def _h(key):
     return int(hashlib.md5(str(key).encode("utf-8")).hexdigest()[:8], 16)
 
@@ -156,7 +166,7 @@ def _identity(d, sp, group, all_deals, low):
     out = []
     if group == "레고":
         series = sp.get("시리즈")
-        out.append(f"{lab}는 레고 {series} 라인 세트입니다." if series else f"{lab}는 레고 블록 세트입니다.")
+        out.append(f"{lab} — 레고 {series} 라인 세트입니다." if series else f"{lab} — 레고 블록 세트입니다.")
         pr = _parts_rank(group, all_deals, d)
         myp = _int(sp.get("조각수"))
         if pr and myp:
@@ -180,13 +190,13 @@ def _identity(d, sp, group, all_deals, low):
             seg.append(f"{grade.group(1)} 등급")
         if sc:
             seg.append(f"{sc.group(0)} 스케일")
-        out.append(f"{lab}는 " + ("·".join(seg) if seg else "프라모델 키트") + "입니다.")
+        out.append(f"{lab} — " + ("·".join(seg) if seg else "프라모델 키트") + "입니다.")
         out.append(pick(lab, ["조립 전 런너 상태와 데칼 시트 포함 여부가 값을 가릅니다.",
                               "같은 등급이라도 재판·초판에 따라 가격이 붙기도 합니다.",
                               "미조립 키트인지 도색·조립 완성품인지에 따라 값이 크게 갈립니다."]))
     elif group == "피규어":
         sc = re.search(r"1/\d+", lab)
-        out.append(f"{lab}는 " + (f"{sc.group(0)} 스케일 피규어입니다." if sc else "피규어 상품입니다."))
+        out.append(f"{lab} — " + (f"{sc.group(0)} 스케일 피규어입니다." if sc else "피규어 상품입니다."))
         hgt = re.search(r"(\d{2,3})\s*(cm|mm)", lab + " " + str((d.get("product") or {}).get("description") or ""))
         if hgt:
             out.append(f"크기 표기는 {hgt.group(0).replace(' ', '')}입니다.")
@@ -195,9 +205,9 @@ def _identity(d, sp, group, all_deals, low):
                               "사진만으로는 크기를 가늠하기 어려워 높이(cm) 표기를 함께 보는 게 좋습니다."]))
     elif group == "카드":
         packs = re.search(r"(\d+)\s*(팩|박스|매|입)", lab)
-        out.append(pick(lab + "c1", [f"{lab}는 트레이딩카드 상품입니다.",
+        out.append(pick(lab + "c1", [f"{lab} — 트레이딩카드 상품입니다.",
                                       f"{lab} — 카드·TCG 카테고리에 묶여 있는 상품입니다.",
-                                      f"{lab}는 카드류로 분류된 상품입니다."]))
+                                      f"{lab} — 카드류로 분류된 상품입니다."]))
         if packs:
             out.append(f"수량 표기는 '{packs.group(0)}'입니다. 낱장 1장 가격과 헷갈리면 안 됩니다.")
         out.append(pick(lab + "c2", ["한글판·일본판·영어판은 카드 풀과 시세가 다릅니다.",
@@ -205,29 +215,29 @@ def _identity(d, sp, group, all_deals, low):
                                       "같은 카드라도 한글판·일본판·영어판의 값이 다릅니다."]))
     elif group == "게임":
         plat = re.search(r"스위치|닌텐도|PS5|PS4|플레이스테이션|PC|XBOX", lab, re.I)
-        out.append(pick(lab + "g1", [f"{lab}는 " + (f"{plat.group(0)} 기종 타이틀입니다." if plat else "게임 소프트웨어 상품입니다."),
+        out.append(pick(lab + "g1", [f"{lab} — " + (f"{plat.group(0)} 기종 타이틀입니다." if plat else "게임 소프트웨어 상품입니다."),
                                       f"{lab} — " + (f"{plat.group(0)}용 타이틀입니다." if plat else "게임 카테고리 상품입니다."),
-                                      f"{lab}는 " + (f"{plat.group(0)}에서 도는 타이틀입니다." if plat else "게임 소프트웨어로 분류됩니다.")])
+                                      f"{lab} — " + (f"{plat.group(0)}에서 도는 타이틀입니다." if plat else "게임 소프트웨어로 분류됩니다.")])
                    + " 같은 이름이라도 기종이 다르면 호환되지 않습니다.")
         out.append(pick(lab, ["다운로드 코드 상품은 계정 지역을 타므로 패키지인지 코드인지 확인하세요.",
                               "한글 지원 여부가 판매처마다 다르게 적혀 있는 경우가 있습니다.",
                               "지역코드(북미·일판)에 따라 dlc 적용이 갈립니다."]))
     elif group == "가챠":
-        out.append(pick(lab + "k1", [f"{lab}는 가챠·캡슐 계열 상품입니다.",
+        out.append(pick(lab + "k1", [f"{lab} — 가챠·캡슐 계열 상품입니다.",
                                       f"{lab} — 캡슐·가챠 라인으로 분류된 상품입니다.",
-                                      f"{lab}는 뽑기·캡슐 카테고리에 속하는 상품입니다."]))
+                                      f"{lab} — 뽑기·캡슐 카테고리에 속하는 상품입니다."]))
         out.append(pick(lab, ["랜덤 1개와 전 종 세트는 가격 차이가 커서 수량 표기를 먼저 봅니다.",
                               "원하는 등급이 정해져 있다면 낱개로 사는 편이 결과적으로 쌉니다.",
                               "캡슐 크기(32mm·50mm 등)에 따라 호환되는 기계가 다릅니다."]))
     elif group == "PC 기어":
-        out.append(pick(lab + "p1", [f"{lab}는 PC 주변기기 상품입니다.",
+        out.append(pick(lab + "p1", [f"{lab} — PC 주변기기 상품입니다.",
                                       f"{lab} — PC 기어 카테고리 상품입니다.",
-                                      f"{lab}는 PC 주변기기로 묶여 있는 상품입니다."]))
+                                      f"{lab} — PC 주변기기로 묶여 있는 상품입니다."]))
         out.append(pick(lab, ["정식 수입품과 병행수입품은 AS 기간이 다릅니다.",
                               "축·배열·연결 방식(유선/무선)이 상품명에 다 적혀 있는지 확인하세요.",
                               "리퍼·벌크 상품이 섞여 있어 구성품 목록을 봐야 합니다."]))
     else:
-        out.append(f"{lab}는 {group or '취미'} 상품입니다.")
+        out.append(f"{lab} — {group or '취미'} 상품입니다.")
         sl = " · ".join(f"{k} {v}" if k else v for k, v in list(sp.items())[:3])
         if sl:
             out.append(f"확인된 스펙은 {sl}입니다.")
@@ -276,7 +286,7 @@ def deal_story(d, ms, all_deals):
                                   f"전 판매처가 무료배송 조건이라 배송비 역전은 없습니다."])
     elif not freem:
         s_fee = pick(slug + "c", [f"{n}곳 모두 배송비가 붙습니다(최대 {won(max(fees))}). 상품가만 낮은 곳이 총액에서 밀릴 수 있습니다.",
-                                  f"무료배송 판매처가 없어 배송비 {won(min(fees))}~{won(max(fees))}가 총액에 더해집니다.",
+                                  f"무료배송 판매처가 없어 " + (f"배송비 {won(min(fees))}이" if min(fees) == max(fees) else f"배송비 {won(min(fees))}~{won(max(fees))}가") + " 총액에 더해집니다.",
                                   f"배송비가 전부 붙는 상품이라 상품가 순서와 총액 순서가 달라질 수 있습니다."])
     else:
         s_fee = pick(slug + "c", [
@@ -288,7 +298,7 @@ def deal_story(d, ms, all_deals):
     if len(low_names) > 1:
         names = ", ".join(low_names[:3])
         s_tie = pick(slug + "d", [f"최저가 {won(low)}는 {names} {len(low_names)}곳이 같은 금액입니다.",
-                                  f"{names} 등 {len(low_names)}곳이 {won(low)}로 공동 최저입니다.",
+                                  f"{names} 등 {len(low_names)}곳이 {won(low)}으로 공동 최저입니다.",
                                   f"가장 싼 금액 {won(low)}이 {len(low_names)}곳에서 겹칩니다({names})."])
     p2 = " ".join(x for x in (s_open, s_diff, s_fee, s_tie) if x)
 
@@ -396,11 +406,11 @@ def deal_story(d, ms, all_deals):
     if oc and oc > n:
         checks.append(f"미확인 — 카탈로그 {oc}곳 중 {oc - n}곳은 이 페이지에 없습니다.")
 
+    paras = [polish(x) for x in [p1, p2, p3, p4] if x]
+    checks = [polish(c) for c in checks]
     return (f'<div class="sec"><div class="sh"><h2>{e(lab)} 구매 해설</h2>'
             f'<span class="aside">{e(G_price_date(d))} 가격 기준</span></div>'
-            f'<div class="story"><p>{e(p1)}</p><p>{e(p2)}</p>'
-            + (f"<p>{e(p3)}</p>" if p3 else "")
-            + f'<p>{e(p4)}</p></div>'
+            f'<div class="story">' + "".join(f"<p>{e(x)}</p>" for x in paras) + "</div>"
             f'<ul class="chk">{"".join(f"<li>{e(c)}</li>" for c in checks)}</ul></div>')
 
 
@@ -600,10 +610,11 @@ def store_story(s, same_zone, all_stores, zone_title=""):
         f'<a href="/spot/{e(x["id"])}/">{e(x["name"])}<span>{e(dist_txt(dm))} · {e(_cat_label(x))}</span></a>'
         for dm, x in near)
 
+    paras = [polish(x) for x in (p1, p2, p3, p4, p5) if x]
+    checks = [polish(c) for c in checks]
     return (f'<div class="sec"><div class="sh"><h2>{e(name)} 방문 해설</h2>'
             f'<span class="aside">좌표·지도 데이터 기준</span></div>'
-            f'<div class="story"><p>{e(p1)}</p><p>{e(p2)}</p><p>{e(p3)}</p>'
-            f'<p>{e(p4)}</p><p>{e(p5)}</p></div>'
+            f'<div class="story">' + "".join(f"<p>{e(x)}</p>" for x in paras) + "</div>"
             f'<ul class="chk">{"".join(f"<li>{e(c)}</li>" for c in checks)}</ul></div>',
             near_html)
 
