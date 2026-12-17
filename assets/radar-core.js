@@ -10,7 +10,7 @@
  *   2) 품번이 없는 굿즈·인형·피규어는 ① 상태(미개봉 / 개봉·일반)가 같고 ② 종류(인형·피규어·카드…)가 다르지 않고
  *      ③ 상품 고유 단어(캐릭터·기종명)가 최소 1개, 핵심 단어가 2개 이상 겹칠 때 같은 물건으로 봅니다.
  *   3) 잡탕 그룹(최고가 ≥ 최저가×3)은 빼고, 중앙값의 0.5~2배를 벗어난 값은 이상치로 빼고 다시 냅니다.
- *      중앙값의 20% 미만 가격은 부품·미끼로 보고 뺍니다.
+ *      중앙값의 25% 미만 가격은 부품·미끼로 보고 뺍니다.
  * ───────────────────────────────────────────────────────────────────────────── */
 
 /* 탭 목록 — id, 화면 이름, 검색 키워드(대표 + 세부 키워드).
@@ -84,8 +84,9 @@ const TYPE = [
   ["card", ["카드", "슬리브", "탑로더", "포토카드"]],
   ["brick", ["레고", "브릭", "미피"]],
   ["plamo", ["건프라", "건담"]],
-  /* 본체(콘솔)와 게임 칩은 값이 10배 넘게 벌어져 같은 묶음에 두면 가짜 급매가 생깁니다. */
-  ["console", ["본체", "콘솔", "oled", "스위치 라이트", "조이콘", "닌텐도 독", "패키지 본체"]],
+  /* 본체(콘솔)·주변기기·게임 칩은 값이 10배 넘게 벌어져 같은 묶음에 두면 가짜 급매가 생깁니다. */
+  ["accessory", ["조이콘", "그립", "충전독", "충전기", "거치대", "파우치", "케이스", "필름", "메모리"]],
+  ["console", ["본체", "콘솔", "oled", "스위치 라이트", "패키지 본체", "에디션 본체"]],
   ["game", ["스위치", "게임칩", "타이틀", "소프트", "카트리지", "칩"]]
 ];
 
@@ -95,6 +96,10 @@ const SEALED_RE = /미개봉|미개\b|미사용|새상품|새제품|신품|MISB|
 const OPENED_RE = /개봉|사용감|중고|헌\b|상태\s*[ABＣ]|개봉품/i;
 
 const JOSA = ["를", "을", "이", "가", "의", "에", "도", "만", "과", "와", "로", "은", "는", "들", "랑"];
+
+/* 이름 자체가 조사처럼 끝나는 고유명사 — 어간을 만들면 다른 말이 됩니다. */
+const COINED = ["치이카와", "하치와레", "모몽가", "우사기", "시나모롤", "쿠로미", "마이멜로디", "라부부",
+  "실바니아", "포켓몬", "산리오", "팝마트", "넨도로이드", "라프라스", "이브이"];
 
 export function soldOutStatus(status) {
   return /판매완료|거래완료|예약중|sold/i.test(String(status || ""));
@@ -132,11 +137,13 @@ export function tokens(title) {
     if (STOP.indexOf(t) >= 0) continue;
     if (/^[0-9]/.test(t) || /원$/.test(t)) continue; // 품번·가격 표기는 핵심 단어가 아닙니다.
     out[t] = 1;
-    if (t.length >= 3) {
+    /* 조사(를·이·와…)가 붙은 말은 어간도 함께 넣습니다. 단 '치이카와'처럼 이름 자체가 ~와로
+       끝나는 고유명사를 잘라 내지 않도록, 브랜드·캐릭터 사전 단어는 그대로 둡니다. */
+    if (t.length >= 4 && CATWORD.indexOf(t) < 0 && COINED.indexOf(t) < 0) {
       const last = t.charAt(t.length - 1);
       if (JOSA.indexOf(last) >= 0) {
         const stem = t.slice(0, -1);
-        if (stem.length >= 2 && STOP.indexOf(stem) < 0) out[stem] = 1;
+        if (stem.length >= 3 && STOP.indexOf(stem) < 0) out[stem] = 1;
       }
     }
   }
@@ -280,7 +287,7 @@ export function dealsOf(items, opts) {
     if (kept.length < minPeers) continue;
     const med = median(kept);
     if (!med) continue;
-    if (m.p < med * 0.2) continue; // 부품·미끼
+    if (m.p < med * 0.25) continue; // 부품·미끼
     const cut = Math.round((1 - m.p / med) * 100);
     if (cut < CUT_MIN) continue;
     out.push({

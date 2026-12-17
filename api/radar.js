@@ -27,8 +27,11 @@ function catById(id) {
   return REAL_CATS.find((c) => c.id === id) || null;
 }
 
+/* 판정 규칙·키워드가 바뀌면 이 값을 올립니다. 이전 규격 스냅샷은 자동으로 무시됩니다. */
+const RADAR_SNAP_VERSION = 2;
+
 function cacheKeyUrl(cat) {
-  return "https://kidultdrop.com/__kd_radar?cat=" + encodeURIComponent(cat);
+  return "https://kidultdrop.com/__kd_radar?v=" + RADAR_SNAP_VERSION + "&cat=" + encodeURIComponent(cat);
 }
 
 async function readSnap(cat) {
