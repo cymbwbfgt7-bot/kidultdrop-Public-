@@ -578,6 +578,25 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     });
     return out;
   }
+  var TYPE = [
+    ["doll", ["인형", "누이", "봉제", "마스코트", "쿠션", "담요"]],
+    ["figure", ["피규어", "피규", "프라모델", "피겨"]],
+    ["sticker", ["스티커", "와펜", "씰"]],
+    ["acrylic", ["아크릴", "클립", "키링", "키홀더", "스트랩", "뱃지", "배지"]],
+    ["gacha", ["가챠", "캡슐", "가샤폰"]],
+    ["card", ["카드", "슬리브", "탑로더", "포토카드"]],
+    ["brick", ["레고", "브릭", "미피"]],
+    ["plamo", ["건프라", "건담", "프라모델"]]
+  ];
+  function itemType(title) {
+    var t = String(title || "").toLowerCase();
+    for (var i = 0; i < TYPE.length; i++) {
+      for (var j = 0; j < TYPE[i][1].length; j++) {
+        if (t.indexOf(TYPE[i][1][j]) >= 0) return TYPE[i][0];
+      }
+    }
+    return "";
+  }
   function overlap(a, b) {
     var n = 0;
     for (var k in a) { if (b[k]) n++; }
@@ -595,13 +614,14 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   }
   function dealsOf(items) {
     var meta = items.map(function (i) {
-      return { it: i, tk: tokens(i.title), p: +i.price || 0 };
+      return { it: i, tk: tokens(i.title), ty: itemType(i.title), p: +i.price || 0 };
     });
     var out = [];
     meta.forEach(function (m, idx) {
       var peers = [];
       for (var j = 0; j < meta.length; j++) {
         if (j === idx) continue;
+        if (m.ty && meta[j].ty && m.ty !== meta[j].ty) continue;  /* 인형 vs 스티커처럼 종류가 다르면 비교 제외 */
         if (overlap(m.tk, meta[j].tk) >= 2) peers.push(meta[j].p);
       }
       if (peers.length < 2) return;
