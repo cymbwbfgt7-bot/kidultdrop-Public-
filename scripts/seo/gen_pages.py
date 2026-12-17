@@ -1308,6 +1308,9 @@ GUIDE_TOOL_URLS = [
     ("/tools/fake-check/", "0.7", "monthly"),
     ("/tools/route-builder/", "0.7", "monthly"),
     ("/about/", "0.5", "yearly"),
+    ("/terms/", "0.4", "yearly"),
+    ("/faq/", "0.6", "monthly"),
+    ("/stores/", "0.8", "weekly"),
     ("/privacy/", "0.4", "yearly"),
 ]
 

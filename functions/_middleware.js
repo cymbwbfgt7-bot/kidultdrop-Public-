@@ -12,7 +12,7 @@ import { resolveShareMeta, rewriteHead, hasShareParams } from "./_og.js";
 // 실제 페이지(정적 SEO 폴더·확장자 있는 자산)는 그대로 통과시킵니다.
 //   (2026-12-17 가이드·도구 추가: /guide/ · /about/ · /privacy/ · /tools/ 정적 문서)
 const KNOWN_PAGE_DIRS =
-  /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|guide|about|privacy|tools|radar|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
+  /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|guide|about|privacy|tools|radar|terms|faq|stores|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
 function isRealPage(pathname) {
   const p = String(pathname || "");
   if (p === "/" || p === "/index.html") return true;
