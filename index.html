@@ -4841,6 +4841,12 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-sheet-acts { display: flex; gap: 8px; margin-top: 14px; }
   .kdcal-sheet-acts a, .kdcal-sheet-acts button { flex: 1 1 0; height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; cursor: pointer; }
   .kdcal-sheet-acts .primary { background: var(--cta); border-color: var(--cta); color: var(--cta-text); }
+
+  /* 가이드·FAQ 정적 섹션 (2026-12-17) — 기본 ▶ 마커 대신 사이트 FAQ와 같은 +/− */
+  .kdfaq summary { list-style: none; }
+  .kdfaq summary::-webkit-details-marker { display: none; }
+  .kdfaq summary::after { content: "+"; float: right; font-weight: 500; color: var(--muted); }
+  .kdfaq details[open] summary::after { content: "\2212"; }
 </style>
 <style>
   /* ==========================================================================
@@ -5126,7 +5132,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div id="cmpDock" class="cmp-dock" hidden></div>
 
   <!-- 가이드·도구 요약 + 자주 묻는 질문 (2026-12-17) — JS 없이 그대로 읽히는 정적 콘텐츠입니다. -->
-  <section aria-labelledby="kdGuideTitle" style="margin:30px 0 6px;padding:18px 16px 6px;border:1px solid var(--line,#eceef2);border-radius:16px;background:var(--surface,#fff);">
+  <section class="kdfaq" aria-labelledby="kdGuideTitle" style="margin:30px 0 6px;padding:18px 16px 6px;border:1px solid var(--line,#eceef2);border-radius:16px;background:var(--surface,#fff);">
     <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-0.01em;">키덜트드롭 가이드</div>
     <h2 id="kdGuideTitle" style="margin:4px 0 6px;font-size:16px;font-weight:800;letter-spacing:-0.035em;color:var(--text);">사기 전에 확인할 것들</h2>
     <p style="margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.65;color:var(--muted);letter-spacing:-0.02em;">배송비 포함 총액, 중고 3사 시세, 가품 구별, 보관 규격까지 — 레고·피규어·카드·건프라를 사고팔 때 필요한 기준을 10편으로 정리했습니다. 매장 1,030곳과 중고 표본 1,516건을 기준으로 씁니다.</p>
