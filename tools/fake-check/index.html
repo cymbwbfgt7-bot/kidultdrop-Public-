@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라 | 키덜트드롭</title>
+<title>정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라·포켓몬카드 | 키덜트드롭</title>
 <meta name="description" content="품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 주는 무료 감별 도구.">
 <link rel="canonical" href="https://kidultdrop.com/tools/fake-check/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="키덜트드롭">
-<meta property="og:title" content="정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라 | 키덜트드롭">
+<meta property="og:title" content="정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라·포켓몬카드 | 키덜트드롭">
 <meta property="og:description" content="품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 주는 무료 감별 도구.">
 <meta property="og:url" content="https://kidultdrop.com/tools/fake-check/">
 <meta property="og:image" content="https://kidultdrop.com/img/og-default.png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라 | 키덜트드롭">
+<meta name="twitter:title" content="정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라·포켓몬카드 | 키덜트드롭">
 <meta name="twitter:description" content="품목별 체크리스트와 위험 신호로 정품 신뢰도를 계산하고, 판매자에게 보낼 사진 요청 문구까지 만들어 주는 무료 감별 도구.">
 <meta name="twitter:image" content="https://kidultdrop.com/img/og-default.png">
 <meta name="theme-color" content="#ffffff">
@@ -461,7 +461,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .rlist .ra a:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
 .small{font-size:11px;font-weight:500;line-height:1.6;color:var(--kd-sub);margin:8px 0 0}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라","url":"https://kidultdrop.com/tools/fake-check/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라·포켓몬카드","url":"https://kidultdrop.com/tools/fake-check/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 </head>
 <body>
 <!-- 2026-12-17 사용자 지시: 도구 화면 안에는 도구만. 사이트 이동용 칩 바·빵부스러기는 넣지 않습니다. -->
@@ -477,11 +477,12 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <div class="panel">
 <div class="ph">어떤 물건인가요</div>
 <div class="pd">품목을 고르면 확인 항목이 바뀝니다. 항목은 사진으로 판정할 수 있는 것만 넣었습니다.</div>
-<div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-fc="labubu">라부부·팝마트</button><button type="button" data-fc="chiikawa">치이카와</button><button type="button" data-fc="sanrio">산리오</button><button type="button" data-fc="lego">레고 미피</button><button type="button" data-fc="gunpla">건프라</button></div>
+<div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-fc="labubu">라부부·팝마트</button><button type="button" data-fc="chiikawa">치이카와</button><button type="button" data-fc="sanrio">산리오</button><button type="button" data-fc="lego">레고 미피</button><button type="button" data-fc="gunpla">건프라</button><button type="button" data-fc="pokemon">포켓몬카드</button></div>
 <div class="fc-hero" id="fcHero">
   <span class="fc-hero-ico" id="fcHeroIco"></span>
   <span class="fc-hero-t"><b id="fcName">라부부 · 팝마트</b><em>정품 확인 <span id="fcCount">6</span>항목 · 사진으로 판정</em></span>
 </div>
+<div class="seg fc-sub" id="fcSub" style="margin:10px 0 0;display:none"></div>
 <ul class="chklist fc-items" id="fcItems" style="margin-top:10px"></ul>
 <div class="fc-risk">
 <div class="fc-risk-h">위험 신호 — 하나라도 해당되면 거래를 멈추세요</div>
@@ -653,19 +654,125 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
          "정가와 구매 시기"]
       ],
       tip: "다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다. 가격이 절반 이하면 이 차이를 감안하세요."
+    },
+    /* 포켓몬카드 (2026-12-18): 단품과 미개봉 팩·박스는 확인 항목이 달라서 안에서 한 번 더 나꿥니다. */
+    pokemon: {
+      name: "포켓몬카드",
+      subs: [
+        {
+          key: "single",
+          label: "단품 카드",
+          tip: "고가 카드는 사진으로 다 통과해도 그레이딩(PSA·BRG 등)이나 카드 전문 매장 검수를 한 번 거치는 편이 안전합니다. 다만 슬랩도 진짜 케이스에 가짜 카드를 넣은 사례가 있으니 라벨만 보지 말고 카드 자체를 보세요.",
+          risks: [
+            ["그 세트에 없는 번호·레어도 조합이다", "존재할 수 없는 카드입니다. 공식 카드 목록에서 같은 번호를 찾아 대조하세요.", 30],
+            ["슬랩(PSA 등) 라벨만 내세운다", "진짜 케이스에 가짜 카드를 넣는 사례가 있습니다. 라벨과 카드 자체를 따로 확인하세요.", 30],
+            ["사진이 다른 매물에서 그대로 보인다", "사진 도용이면 실물이 없거나 상태가 다른 카드입니다. 오늘 날짜와 아이디가 함께 찍힌 사진을 요청하세요.", 25]
+          ],
+          items: [
+            ["등급에 맞는 표면 결(엠보싱)이 손끝에 잡힌다", 2, "표면 결",
+             "SR·SAR·UR과 풀아트는 표면에 지문처럼 잔결이 있어 손톱을 살짝 대면 걸립니다. 매끈하고 비닐처럼 번들거리거나 무지갯빛이 카드 전체에 평평하게 깔리면 가품입니다. 일반 홀로·옛 카드는 원래 매끈하니 같은 등급 정품과 비교하세요.",
+             "카드를 비스듬히 세워 표면 결이 드러나는 반사 사진(플래시 끄고)"],
+            ["뒷면 파란색이 짙고 소용돌이 음영이 살아 있다", 2, "뒷면 색",
+             "정품 뒷면은 진한 파랑에 소용돌이 그라데이션이 살아 있고 몬스터볼 빨강이 선명합니다. 테두리가 하늘색이나 연보라로 바래고 무늬가 뭉개졌으면 가품이니, 같은 시기 커먼 카드 뒷면과 나란히 놓고 보세요.",
+             "뒷면 전체 사진과, 판매자가 가진 같은 세트 커먼 카드 뒷면을 나란히 놓은 사진"],
+            ["Pokémon é 악센트와 하단 저작권 4사 표기가 맞다", 2, "폰트·악센트",
+             "로고뿐 아니라 기술 설명과 하단 저작권 줄까지 é가 붙어야 하고, 하단에는 Pokémon·Nintendo·Creatures·GAME FREAK가 모두 들어갑니다. 한글 받침이 깨지거나 자간이 들쭉날쭉한 것도 위조 신호입니다.",
+             "카드 이름·기술 설명·하단 저작권 줄이 확대되는 접사 사진"],
+            ["카드 옆면에 어두운 심이 보인다", 2, "단면 심",
+             "정품은 종이 사이에 불투명한 심이 있어 옆면에 가는 어두운 선이 잡힙니다. 다만 한판·일판은 영문판보다 얇고 심이 파랗게 보이는 게 정상이라 반드시 같은 언어판 정품과 비교하세요. 확인한다고 카드를 찢거나 휘면 값이 날아갑니다.",
+             "카드를 눈높이로 세워 옆면을 찍은 접사 사진"],
+            ["종이 두께와 탄성이 정품과 같다", 1, "재질",
+             "너무 얇고 흐물거리거나 반대로 코팅이 두꺼운 플라스틱 느낌이면 위조입니다. 같은 세트 커먼 카드와 겹쳐 놓고 모서리 두께가 같은지 보세요.",
+             "같은 세트 정품 커먼 카드와 겹쳐 놓은 모서리 사진"],
+            ["카드 번호·세트 기호·레어도가 실제 발매와 맞는다", 2, "번호·세트",
+             "217/187처럼 분모를 넘는 시크릿 번호는 정상이지만, 그 세트에 없는 조합(예: 150/088)은 나올 수 없습니다. 좌하단 번호·세트 코드·레어도 아이콘을 공식 카드 목록과 대조하세요.",
+             "카드 좌하단 번호·세트 기호·레어도 표시 접사 사진"],
+            ["에너지 심볼과 HP·기술 수치가 정품과 같다", 2, "에너지·수치",
+             "에너지 심볼이 원 밖으로 나가거나 한쪽으로 쏠리고, HP 자릿수나 진화 단계가 틀리면 가품입니다. 같은 카드의 공식 이미지를 옆에 두고 숫자와 심볼 위치를 하나씩 대조하세요.",
+             "카드 상단 HP와 기술 설명 전체가 나온 사진"],
+            ["같은 카드 최근 체결가의 절반 이하가 아니다", 2, "시세",
+             "리자몽·피카츄·이브이 계열은 등급이 같아도 상태에 따라 값이 갈리니 최근 체결 3건과 비교하세요. 절반 이하 묶음 판매는 가품이거나 상태 하자, 사진 도용인 경우가 많습니다.",
+             "판매 글에 적은 시세 근거(최근 체결 링크나 화면 캡처)"]
+          ]
+        },
+        {
+          key: "sealed",
+          label: "팩 · 박스",
+          tip: "슈링크가 없다고 가짜는 아닙니다 — 일본 포켓몬센터는 전매 방지로 슈링크를 벗겨 출고하기도 하고, 제품에 따라 봉인 씰만 쓰기도 합니다. 슈링크 유무보다 이음매와 그 밑의 박스 상태를 보세요.",
+          risks: [
+            ["이음매가 두 줄이거나 접착제 자국이 보인다", "재슈링크 흔적입니다. 뜯기 전에 거래를 접으세요.", 35],
+            ["권장가 대비 절반 이하 미개봉", "고가 팩을 빼낸 서치 박스이거나 위조 봉인입니다.", 35],
+            ["SR 고확률 봉입 같은 문구를 내건다", "매장이 직접 채운 오리파는 공식 팩이 아닙니다. 봉입 확률은 보장되지 않습니다.", 30],
+            ["뜯은 낱팩만 골라 파는 판매자", "박스를 뜯어 좋은 팩을 빼고 남은 팩일 수 있습니다.", 25]
+          ],
+          items: [
+            ["박스 팩 수·팩당 장수가 공식 구성과 같다", 2, "구성",
+             "한국 정식판은 세트마다 구성이 정해져 있습니다 — 스톰에메랄다는 1팩 5장·1박스 30팩, 30th CELEBRATION은 1팩 6장·1박스 20팩입니다. 공식 제품 정보와 팩 수가 다르면 복제품을 먼저 의심하세요.",
+             "박스 옆면 구성 표기와 낱팩 수가 함께 보이는 사진"],
+            ["겉비닐 이음매가 한 줄이고 열압착이 고르다", 2, "슈링크 솔기",
+             "공장 비닐은 같은 제품이면 접히는 자리와 압착선이 늘 같습니다. 이음매가 두 줄이거나 가운데를 벗어나고, 접착제 자국·모서리 들뜸·불에 그을린 듯한 마감이 보이면 재슈링크입니다.",
+             "박스 네 모서리와 비닐 이음매를 찍은 접사 4장"],
+            ["박스 인쇄와 제조사·KC 표기가 선명하다", 2, "박스 인쇄",
+             "포켓몬코리아 안내 기준으로 정식품에는 제조사·고객센터·KC마크가 표기되고, 복제품에는 KC마크가 없거나 로고·글자가 번집니다. 박스 앞면 로고와 측면 표기를 공식 제품 이미지와 맞춰 보세요.",
+             "박스 앞·뒷면 전체와 측면 제조사·KC마크 표기 사진"],
+            ["낱팩이 종이 상자가 아니라 비닐팩이다", 2, "낱팩 포장",
+             "국내 정식 확장팩은 비닐팩 포장입니다. 종이 상자 형태로 된 팩은 2021년 포켓몬코리아가 복제품 특징으로 꼽은 형태이니 그 자리에서 거래를 접으세요.",
+             "낱팩 실물 사진(포장 형태가 보이게 여러 각도)"],
+            ["낱팩 압착선과 제조번호가 균일하다", 1, "낱팩 봉인",
+             "낱팩은 위아래 압착선이 고르고, 일판은 같은 박스 안에서 제조번호 인쇄가 일정합니다. 칼집·눌림·재밀봉 흔적이 있거나 번호가 섞인 팩은 서치팩이거나 재포장입니다.",
+             "낱팩 위·아래 압착선 접사, 일판이면 제조번호가 보이는 사진"],
+            ["구매처가 정식 유통이고 영수증이 있다", 2, "유통 이력",
+             "포켓몬 카드샵·공식몰·정식 수입처 구매 내역이 가장 확실합니다. 리셀이라면 원구매처 증빙을 요구하고, 판매 이력과 최근 후기도 함께 보세요.",
+             "구매처와 구매 시기(주문 내역이나 영수증 캡처)"],
+            ["권장 소비자가 대비 과도한 덤핑이 아니다", 2, "가격",
+             "포켓몬 공식 고객지원도 권장가보다 크게 싼 팩은 위조라는 거의 확실한 신호라고 안내합니다. 리자몽·피카츄·이브이 고가 세트가 절반 이하 묶음으로 올라오면 서치·재슈링크를 먼저 의심하세요.",
+             "판매 가격과 같은 박스 최근 체결가 3건"]
+          ]
+        }
+      ]
     }
   };
   var cur = "labubu";
+  var sub = 0;
   var root = document.getElementById("fcItems");
   var riskRoot = document.getElementById("fcRisks");
+  var subBox = document.getElementById("fcSub");
+  function curSub() {
+    var d = DATA[cur];
+    if (!d.subs) return d;
+    return d.subs[Math.min(sub, d.subs.length - 1)];
+  }
+  function curItems() { return curSub().items; }
+  function riskList() { return RISKS.concat(curSub().risks || []); }
+  function renderSubs() {
+    var d = DATA[cur];
+    if (!d.subs) { subBox.innerHTML = ""; subBox.style.display = "none"; return; }
+    subBox.innerHTML = d.subs.map(function (s, i) {
+      return '<button type="button" data-fcsub="' + i + '"' + (i === sub ? ' class="on"' : '') + '>' + s.label + '</button>';
+    }).join("");
+    subBox.style.display = "";
+    subBox.querySelectorAll("[data-fcsub]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        sub = +b.getAttribute("data-fcsub");
+        render();
+        try {
+          var u = new URL(location.href);
+          if (sub) u.searchParams.set("kind", curSub().key); else u.searchParams.delete("kind");
+          history.replaceState(null, "", u.pathname + u.search + u.hash);
+        } catch (e) {}
+      });
+    });
+  }
   function render() {
     var d = DATA[cur];
+    var items = curItems();
     document.getElementById("fcName").textContent = d.name;
-    document.getElementById("fcCount").textContent = d.items.length;
-    root.innerHTML = d.items.map(function (it, i) {
+    document.getElementById("fcCount").textContent = items.length;
+    renderSubs();
+    root.innerHTML = items.map(function (it, i) {
       return '<li><label><input type="checkbox" data-i="' + i + '"><span><b>' + it[0] + '</b><em>' + it[3] + '</em></span></label></li>';
     }).join("");
-    riskRoot.innerHTML = RISKS.map(function (r, i) {
+    riskRoot.innerHTML = riskList().map(function (r, i) {
       return '<li><label class="risk"><input type="checkbox" data-r="' + i + '"><span><b>' + r[0] + '</b><em>' + r[1] + '</em></span></label></li>';
     }).join("");
     root.querySelectorAll("input").forEach(function (inp) { inp.addEventListener("change", judge); });
@@ -673,10 +780,10 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     document.getElementById("fcRes").classList.add("hide");
   }
   function judge() {
-    var d = DATA[cur];
+    var items = curItems(), risks = riskList();
     var got = 0, max = 0, miss = [], checkedIdx = {};
     root.querySelectorAll("input").forEach(function (inp) {
-      var i = +inp.getAttribute("data-i"), it = d.items[i];
+      var i = +inp.getAttribute("data-i"), it = items[i];
       max += it[1];
       if (inp.checked) { got += it[1]; checkedIdx[i] = 1; } else miss.push(it);
     });
@@ -685,7 +792,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     riskRoot.querySelectorAll("input").forEach(function (inp) {
       if (!inp.checked) return;
       riskN += 1;
-      riskPenalty += RISKS[+inp.getAttribute("data-r")][2];
+      riskPenalty += risks[+inp.getAttribute("data-r")][2];
     });
     var score = Math.max(0, pctv - riskPenalty);
     document.getElementById("fcPct").textContent = score + "%";
@@ -707,9 +814,10 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     document.getElementById("fcMissing").innerHTML = miss.length
       ? miss.map(function (m) { return '<li><span>' + m[2] + '</span><b>확인 필요</b></li>'; }).join("")
       : '<li><span>모든 항목 확인 완료</span><b>통과</b></li>';
-    document.getElementById("fcTip").textContent = d.tip + (riskN ? " 위험 신호는 점수와 별개로 거래 보류 사유입니다." : "");
+    document.getElementById("fcTip").textContent = curSub().tip + (riskN ? " 위험 신호는 점수와 별개로 거래 보류 사유입니다." : "");
     window.__fcAsk = miss.map(function (m) { return m[4]; });
-    window.__fcName = d.name;
+    var nm = DATA[cur].name;
+    window.__fcName = DATA[cur].subs ? nm + " " + curSub().label : nm;
     var cb = document.getElementById("fcCopy");
     cb.textContent = miss.length ? "판매자에게 보낼 사진 요청 문구 복사 (" + miss.length + "개)" : "확인 완료 — 문구 복사";
     document.getElementById("fcRes").classList.remove("hide");
@@ -736,11 +844,13 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     chiikawa: ["#fff4e8", "#c07b18", '<path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/>'],
     sanrio: ["#fdeef6", "#c93b8a", '<path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/>'],
     lego: ["#fff6e0", "#b8860b", '<rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/>'],
-    gunpla: ["#eef3ff", "#2f6bd8", '<path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/>']
+    gunpla: ["#eef3ff", "#2f6bd8", '<path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/>'],
+    pokemon: ["#fff5e5", "#b06a00", '<rect x="6.2" y="3.4" width="11.6" height="17.2" rx="1.8"/><path d="M6.2 8.2h11.6"/><circle cx="12" cy="14.4" r="2.3"/>']
   };
   function selectCat(name) {
     if (!DATA[name]) name = "labubu";
     cur = name;
+    sub = 0;
     document.querySelectorAll("[data-fc]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-fc") === name); });
     var st = CAT_STYLE[name] || CAT_STYLE.labubu;
     var hero = document.getElementById("fcHero");
@@ -757,12 +867,22 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       try {
         var u = new URL(location.href);
         if (name === "labubu") u.searchParams.delete("cat"); else u.searchParams.set("cat", name);
+        u.searchParams.delete("kind");
         history.replaceState(null, "", u.pathname + u.search + u.hash);
       } catch (e) {}
     });
   });
-  // /tools/fake-check/?cat=chiikawa 처럼 품목을 지정해 들어오면 그 품목으로 바로 엽니다(2026-12-17).
-  try { selectCat(new URLSearchParams(location.search).get("cat") || "labubu"); }
+  // /tools/fake-check/?cat=pokemon&kind=sealed 처럼 들어오면 그 품목·구분으로 바로 엽니다(2026-12-18).
+  // 예전 링크 호환을 위해 cat 대신 tab 으로 들어와도 같은 품목으로 엽니다.
+  try {
+    var q = new URLSearchParams(location.search);
+    selectCat(q.get("cat") || q.get("tab") || "labubu");
+    var kd = q.get("kind") || q.get("tab2") || "";
+    if (DATA[cur].subs && kd) {
+      DATA[cur].subs.forEach(function (s, i) { if (s.key === kd) sub = i; });
+      render();
+    }
+  }
   catch (e) { selectCat("labubu"); }
 })();
 </script>
