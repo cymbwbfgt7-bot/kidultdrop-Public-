@@ -832,7 +832,7 @@ def hub():
 <h1>키덜트드롭 가이드</h1>
 <p class="lead">레고·피규어·카드·건프라를 사고팔 때 실제로 확인해야 하는 것들을 정리했습니다. 모든 글은 키덜트드롭이 모은 매장 {N_STORES:,}곳, 중고 표본 1,516건, 발매 일정 데이터를 기준으로 씁니다.</p>
 {stat_row([("가이드", f"{len(GUIDES)}편"), ("계산 도구", f"{len(TOOL_LINKS)}종"), ("지도 매장", f"{N_STORES:,}곳"), ("중고 표본", "1,516건")])}
-<div class="sec"><div class="sh"><h2>먼저 읽으면 좋은 글</h2><span class="aside">3편</span></div>
+<div class="sec"><div class="sh"><h2>먼저 읽으면 좋은 글</h2><span class="aside">4편</span></div>
 <div class="gcards">
 <a class="gcard" href="/guide/shipping-total-price/"><div class="gt">배송비 포함 총액으로 비교해야 하는 이유</div><div class="gd">상품가 1위가 총액 1위가 아닌 실제 사례 2건.</div><div class="gm">5분 · 레고</div></a>
 <a class="gcard" href="/guide/seoul-gacha-route/"><div class="gt">서울 가챠·피규어 성지 동선</div><div class="gd">홍대 94곳·용산 37곳·국전 34곳·강남 18곳 비교.</div><div class="gm">7분 · 동선</div></a>
@@ -840,7 +840,7 @@ def hub():
 <a class="gcard" href="/guide/chiikawa-sanrio-fake-check/"><div class="gt">치이카와·산리오·라부부 가품 구별</div><div class="gd">사진으로 확인하는 6가지와 정품 중앙값.</div><div class="gm">6분 · 가품</div></a>
 </div></div>
 {''.join(blocks)}
-<div class="sec"><div class="sh"><h2>직접 계산해 보기</h2><span class="aside">{len(TOOL_LINKS)}종</span></div><div class="gcards">{tool_cards}<a class="gcard" href="/radar/"><div class="gt">오늘의 급매 레이더</div><div class="gd">중고 3사에서 중앙값 -15% 매물만 추립니다.</div><div class="gm">레이더 · 매일 갱신</div></a></div></div>
+<div class="sec"><div class="sh"><h2>직접 계산해 보기</h2><span class="aside">{len(TOOL_LINKS) + 1}종</span></div><div class="gcards">{tool_cards}<a class="gcard" href="/radar/"><div class="gt">오늘의 급매 레이더</div><div class="gd">중고 3사에서 중앙값 -15% 매물만 추립니다.</div><div class="gm">레이더 · 매일 갱신</div></a></div></div>
 <div class="ctacard"><div><div class="t">가이드에서 본 상품, 지금 가격은?</div><div class="d">전문몰 가격과 중고 3사 시세를 한 화면에서 비교합니다.</div></div><a class="b" href="/">최저가 보기</a></div>
 """
     ld = [
