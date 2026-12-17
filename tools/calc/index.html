@@ -358,6 +358,14 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 @media(min-width:760px){.gcards{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.art p{font-size:13.5px;line-height:1.8}.art h2{margin-top:26px;font-size:16px}}
 
+/* ── 도구 화면 전용 상단바 (2026-12-17): 로고 + 홈으로·실시간 최저가만 — 사이트 이동 칩 바 없음 ── */
+.topbar .tbtns{margin-left:auto;display:flex;align-items:center;gap:6px}
+.topbar .tbtn{height:32px;display:inline-flex;align-items:center;padding:0 11px;border-radius:9px;
+  border:1px solid var(--kd-line);background:#fff;color:var(--kd-mid);
+  font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.topbar .tbtn:active{background:var(--kd-tile)}
+/* 빵부스러기를 뻐자 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
+.wrap > h1:first-child{margin-top:16px}
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
 .toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
   font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
@@ -446,15 +454,13 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"키덜트 계산기 — 관부가세·중고 적정가·가챠 올클","url":"https://kidultdrop.com/tools/calc/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 </head>
 <body>
+<!-- 2026-12-17 사용자 지시: 도구 화면 안에는 도구만. 사이트 이동용 칩 바·빵부스러기는 넣지 않습니다. -->
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
-<nav class="nav"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a></nav>
-<a class="cta" href="/">실시간 최저가</a>
+<div class="tbtns"><a class="tbtn" href="/">홈으로</a><a class="cta" href="/">실시간 최저가</a></div>
 </div></header>
-<div class="tabrow"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a><a href="/guide/">가이드</a><a href="/tools/" class="on">도구</a><a href="/">최저가 검색</a></div>
 <main class="wrap">
 
-<div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>키덜트 계산기</span></div>
 <h1>키덜트 계산기</h1>
 <p class="lead">직구 총액, 중고 적정가, 가챠 올클 비용을 브라우저에서 바로 계산합니다. 입력한 값은 어디에도 저장되지 않습니다.</p>
 <div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/" class="on">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
@@ -546,16 +552,6 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 </div>
 </div>
 
-<div class="art">
-<h2>계산 기준과 주의사항</h2>
-<h3>관부가세</h3>
-<p>물품가격이 면세 한도를 넘으면 초과분이 아니라 전체 금액에 과세됩니다. 과세가격에는 국제운송료와 보험료가 포함되고, 관세는 품목별 세율을 곱한 뒤 부가세 10%가 다시 붙습니다. 이 계산기는 목록통관 기준(미국 200달러, 그 외 150달러)을 쓰며, 같은 날 같은 판매처에서 나눠 사면 합산과세될 수 있습니다.</p>
-<h3>중고 적정가</h3>
-<p>개봉품은 품목별 경험값(레고 55%, 피규어 60%, 건프라 50%, 캐릭터 55%, 카드 70%)에서 시작해 상태를 가감합니다. 미개봉·봉인 상태는 이 감가를 적용하지 않고 정가의 85~100%(트레이딩 카드는 88~105%) 구간으로 계산합니다. 실제 시세는 품목·단종 여부·표본 수에 따라 크게 달라지므로, 중고 3사 중앙값과 함께 보세요. 표본이 10건 미만인 품목은 하루 사이에도 20%씩 움직입니다.</p>
-<h3>가챠 올클</h3>
-<p>모든 종류가 같은 확률일 때 올클까지 필요한 뽑기 횟수의 기대값은 n×(1+1/2+…+1/n)입니다. 6종이면 약 14.7회, 10종이면 29.3회입니다. 실제 가샤폰은 캐릭터별 배분이 달라 인기 캐릭터가 늦게 나오는 경우가 많고, 쿠지는 세트 구매가 가능하면 그쪽이 쌀 수 있습니다.</p>
-<div class="linkrow"><a href="/theme/overseas/">관부가세 자세히</a><a href="/guide/gacha-kuji-odds/">가챠·쿠지 계산</a><a href="/guide/used-market-3-apps/">중고 3사 비교</a><a href="/theme/kuji/">이치방쿠지 매장</a></div>
-</div>
 
 <div class="foot">
 <h4>실전 가이드</h4>

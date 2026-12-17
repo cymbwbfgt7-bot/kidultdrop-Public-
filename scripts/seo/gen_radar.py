@@ -28,7 +28,11 @@ RADAR_JS = r"""<script>
     pokemon: [["포켓몬 카드", "포켓몬"]]
   };
   var PLAT = { daangn: "당근", joongna: "중고나라", bunjang: "번개장터" };
-  var BAD = ["삽니다", "구합니다", "구매합니다", "매입", "대여", "렌탈", "프록시", "리페인트"];
+  /* 제목에 이 말이 들어가면 같은 물건 시세 비교 대상이 아닙니다(부품·미끼·다른 상품·구하는 글).
+     2026-12-17 사용자 지적: 치이카와 해피밀 카니 4,000원이 인형 중앙값과 비교돼 -78%로 떴습니다. */
+  var BAD = ["삽니다", "구합니다", "구매합니다", "구해요", "매입", "대여", "렌탈", "프록시", "리페인트",
+             "스티커", "해피밀", "공박스", "빈박스", "설명서만", "설명서 없", "인스만", "부품만", "미피만",
+             "단품", "교환", "일괄", "문의", "톡주세요", "카톡주세요"];
   var cache = {};
   var gen = 0;
   var cur = "all";
@@ -53,12 +57,17 @@ RADAR_JS = r"""<script>
       .then(function (d) { clearTimeout(t); return d; })
       .catch(function (e) { clearTimeout(t); throw e; });
   }
+  /* 브랜드·종류·상태를 뜻하는 흔한 말은 핵심 단어로 세지 않습니다 — 이것만 겹치면 다른 물건입니다. */
   var STOP = ["레고", "건담", "건프라", "치이카와", "산리오", "팝마트", "포켓몬", "카드", "미개봉", "정품",
-              "새상품", "판매", "팝니다", "일괄", "세트", "피규어", "인형", "굿즈", "한정", "국내", "정식", "박스"];
+              "새상품", "새제품", "개봉", "중고", "판매", "팝니다", "일괄", "세트", "피규어", "인형", "굿즈",
+              "한정", "국내", "정식", "박스", "급처", "택포", "직거래", "배송", "무료배송", "네고", "가격", "양도",
+              "반다이", "남코", "mg", "hg", "rg", "pg", "sd", "bb", "ver", "시리즈", "미니피규어", "미피", "벌크",
+              "올드", "포켓몬카드", "프로모", "promo", "ar", "sr", "ur", "sar", "ex", "holo", "홀로"];
   function tokens(title) {
     var out = {};
     String(title || "").toLowerCase().split(/[^0-9a-z가-힣]+/).forEach(function (t) {
       if (t.length < 2 || STOP.indexOf(t) >= 0) return;
+      if (/^\d/.test(t) || /원$/.test(t)) return;   /* 품번·가격 표기는 핵심 단어로 세지 않습니다 */
       out[t] = 1;
     });
     return out;
@@ -87,38 +96,68 @@ RADAR_JS = r"""<script>
     for (var k in a) { if (b[k]) n++; }
     return n;
   }
-  /* 같은 물건끼리 비교합니다 — 키워드 전체 중앙값과 비교하면 다른 세트가 '급매'로 잡힙니다.
-     제목 토큰이 2개 이상 겹치는 매물이 3건 이상일 때만 중앙값을 냅니다. */
-  /* 세트 번호가 2개 이상이면 여러 세트 묶음·부품 매물이라 단일 물건 시세와 비교할 수 없습니다. */
-  function bundle(title) {
-    var m = String(title || "").match(/\d{4,5}/g);
-    if (!m) return false;
-    var uniq = {};
-    m.forEach(function (x) { uniq[x] = 1; });
-    return Object.keys(uniq).length >= 2;
+  /* ── 같은 물건끼리만 비교 (2026-12-17 사용자 지적: 넓은 키워드 중앙값과 비교해 엉뚱한 급매가 떴습니다) ──
+     · 품번(4~5자리 숫자)이 있으면 같은 품번끼리만 비교합니다 — 같은 세트가 2건만 있어도 그 안에서 최저가를 냅니다.
+     · 품번이 없으면 같은 종류(인형·피규어·카드…)이면서 핵심 단어가 3개 이상 겹칠 때만 같은 물건으로 보고, 4건 이상 모였을 때만 중앙값을 냅니다.
+     · 최고가가 최저가의 3배 이상인 잡탕 그룹은 뺍니다. 중앙값의 0.5~2배를 벗어난 값은 이상치로 빼고 다시 냅니다.
+     · 넓은 카테고리(치이카와·포켓몬·레고…) 전체 중앙값은 쓰지 않습니다. */
+  function extractNums(title) {
+    var out = {}, re = /(^|[^0-9])(\d{4,5})(?![0-9])/g, m, s = String(title || "");
+    while ((m = re.exec(s))) {
+      var n = m[2], after = s.slice(m.index + m[0].length, m.index + m[0].length + 2), v = +n;
+      if (/^\s*(원|₩|won)/i.test(after)) continue;      /* 가격 표기는 품번이 아닙니다 */
+      if (v >= 1990 && v <= 2035) continue;             /* 연도(2024·2025…) 표기 제외 */
+      out[n] = 1;
+    }
+    return Object.keys(out);
+  }
+  function sameGroup(a, b) {
+    if (a.nums.length && b.nums.length) {
+      if (a.nums.length > 1 || b.nums.length > 1) return false;   /* 여러 세트 묶음·부품 매물 */
+      return a.nums[0] === b.nums[0];
+    }
+    if (a.nums.length || b.nums.length) return false;            /* 한쪽만 품번이 있으면 비교 불가 */
+    if (!a.ty || !b.ty || a.ty !== b.ty) return false;           /* 인형 vs 스티커처럼 종류가 다르면 비교 불가 */
+    return overlap(a.tk, b.tk) >= 3;                             /* 핵심 단어 3개 이상 겹쳐야 같은 물건 */
+  }
+  function groupLabel(m, peers) {
+    if (m.nums.length === 1) return "#" + m.nums[0];
+    var cnt = {};
+    peers.forEach(function (p) {
+      for (var k in p.tk) { if (m.tk[k]) cnt[k] = (cnt[k] || 0) + 1; }
+    });
+    var list = Object.keys(cnt).sort(function (x, y) { return cnt[y] - cnt[x] || y.length - x.length; });
+    return list.slice(0, 2).join(" ");
   }
   function dealsOf(items) {
     var meta = items.map(function (i) {
-      return { it: i, tk: tokens(i.title), ty: itemType(i.title), p: +i.price || 0 };
+      return { it: i, tk: tokens(i.title), nums: extractNums(i.title), ty: itemType(i.title), p: +i.price || 0 };
     });
     var out = [];
-    meta.forEach(function (m, idx) {
+    meta.forEach(function (m) {
+      if (m.p < 1000) return;
       var peers = [];
       for (var j = 0; j < meta.length; j++) {
-        if (j === idx) continue;
-        if (m.ty && meta[j].ty && m.ty !== meta[j].ty) continue;  /* 인형 vs 스티커처럼 종류가 다르면 비교 제외 */
-        if (overlap(m.tk, meta[j].tk) >= 2) peers.push(meta[j].p);
+        if (meta[j] === m) continue;
+        if (meta[j].p < 1000) continue;
+        if (sameGroup(m, meta[j])) peers.push(meta[j]);
       }
-      if (peers.length < 2) return;
-      if (bundle(m.it.title)) return;
-      var med = median(peers.concat([m.p]));
+      var need = m.nums.length === 1 ? 1 : 3;           /* 품번은 2건부터, 이름은 4건부터 */
+      if (peers.length < need) return;
+      var ps = peers.map(function (p) { return p.p; });
+      var lo = Math.min.apply(null, ps), hi = Math.max.apply(null, ps);
+      if (hi >= lo * 3) return;                         /* 최고가가 최저가의 3배면 잡탕 그룹 — 판정 제외 */
+      var med0 = median(ps);
+      var kept = ps.filter(function (v) { return v >= med0 * 0.5 && v <= med0 * 2; });
+      if (kept.length < need) return;
+      var med = median(kept);
       if (!med) return;
-      if (m.p < 1000) return;
-      if (m.p < med * 0.2) return;            /* 부품·미끼로 봅니다 */
+      if (m.p < med * 0.2) return;                      /* 부품·미끼로 봅니다 */
       var cut = Math.round((1 - m.p / med) * 100);
       if (cut < 15) return;
       out.push({ id: m.it.id, title: m.it.title, price: m.p, platform: m.it.platform, url: m.it.url,
-                 thumb: String(m.it.thumb || m.it.image || ""), cut: cut, med: med, peers: peers.length });
+                 thumb: String(m.it.thumb || m.it.image || ""), cut: cut, med: med, peers: kept.length,
+                 group: groupLabel(m, peers), byNum: m.nums.length === 1 });
     });
     return out;
   }
@@ -153,17 +192,27 @@ RADAR_JS = r"""<script>
     document.getElementById("rdGrid").innerHTML = '<div class="rdempty">' + esc(msg) + "</div>";
   }
   function paint(results) {
-    var all = [];
-    results.forEach(function (r) { if (r && r.deals) all = all.concat(r.deals); });
-    all.sort(function (a, b) { return b.cut - a.cut; });
+    var all = [], seen = {};
+    results.forEach(function (r) {
+      if (!r || !r.deals) return;
+      r.deals.forEach(function (d) {
+        var key = (d.platform || "") + "|" + (d.id || d.url || d.title);
+        if (seen[key]) return;                          /* 키워드가 겹쳐 같은 매물이 두 번 오는 것 방지 */
+        seen[key] = 1; all.push(d);
+      });
+    });
+    all.sort(function (a, b) {
+      if (!!a.byNum !== !!b.byNum) return a.byNum ? 1 : -1;
+      return b.cut - a.cut;
+    });
     var stats = results.filter(Boolean);
     var total = stats.reduce(function (a, r) { return a + (r.n || 0); }, 0);
     document.getElementById("rdStat").innerHTML =
       '<div class="s"><div class="k">확인한 매물</div><div class="v">' + total.toLocaleString("ko-KR") + "건</div></div>" +
       '<div class="s"><div class="k">급매 후보</div><div class="v">' + all.length + "건</div></div>" +
-      '<div class="s"><div class="k">기준</div><div class="v">중앙값 -15%</div></div>';
+      '<div class="s"><div class="k">기준</div><div class="v">같은 물건 -15%</div></div>';
     if (!all.length) {
-      skeleton("지금은 중앙값보다 15% 이상 싼 매물이 없습니다. 몇 분 뒤 새로고침하세요.");
+      skeleton("지금은 같은 물건 중앙값보다 15% 이상 싼 매물이 없습니다. 몇 분 뒤 새로고침하세요.");
       return;
     }
     var html = all.slice(0, 18).map(function (d) {
@@ -176,7 +225,7 @@ RADAR_JS = r"""<script>
         '<div class="rdtop"><span class="rdcut">-' + d.cut + "%</span>" +
         '<span class="rdplat">' + esc(PLAT[d.platform] || d.platform || "") + "</span></div>" +
         '<div class="rdname">' + esc(d.title) + "</div>" +
-        '<div class="rdmeta">' + esc(d.kw) + " · 중앙값 " + won(d.med) + "</div>" +
+        '<div class="rdmeta">' + esc(d.kw) + (d.group ? " · " + esc(d.group) : "") + " · 같은 " + (d.byNum ? "품번 " : "매물 ") + d.peers + "건 " + (d.peers > 1 ? "중앙값 " : "가격 ") + won(d.med) + "</div>" +
         '<div class="rdprice">' + won(d.price) + "</div></div></a>";
     }).join("");
     document.getElementById("rdGrid").innerHTML = html;
@@ -198,7 +247,7 @@ RADAR_JS = r"""<script>
           document.getElementById("rdStat").innerHTML =
             '<div class="s"><div class="k">조회 상태</div><div class="v">일시 지연</div></div>' +
             '<div class="s"><div class="k">급매 후보</div><div class="v">-</div></div>' +
-            '<div class="s"><div class="k">기준</div><div class="v">중앙값 -15%</div></div>';
+            '<div class="s"><div class="k">기준</div><div class="v">같은 물건 -15%</div></div>';
           document.getElementById("rdGrid").innerHTML =
             '<div class="rdempty">매물을 불러오지 못했습니다. 중고 탭에서 직접 검색하거나, 잠시 뒤 새로고침해 주세요.<br><a href="/used/" style="font-weight:800;color:var(--kd-ink)">중고 3사 시세 보기 →</a></div>';
           return;
@@ -279,9 +328,8 @@ RADAR_CSS = """
 
 def page():
     body = f"""
-{G.crumb([("홈", "/"), ("급매 레이더", None)])}
 <h1>오늘의 급매 · 가격 하락 레이더</h1>
-<p class="lead">당근·중고나라·번개장터 매물을 키워드별로 모아, <b>같은 물건 중앙값보다 15% 이상 싼</b> 매물만 추립니다. 1원 미끼·부품 매물·삽니다 글은 걸러냅니다.</p>
+<p class="lead">당근·중고나라·번개장터 매물을 키워드별로 모아, <b>같은 물건(동일 품번·같은 모델명) 중앙값보다 15% 이상 싼</b> 매물만 추립니다. 넓은 키워드 전체 중앙값과는 비교하지 않고, 부품·미끼·삽니다·구해요 글은 걸러냅니다.</p>
 <div class="panel" style="background:var(--kd-tile);border-radius:14px;padding:14px;margin:0 0 12px">
 <div class="rdfilter">
 <button type="button" class="on" data-rd="all">전체</button>
@@ -295,39 +343,9 @@ def page():
 <div class="rdsearch"><input id="rdInput" type="search" placeholder="관심 키워드 (예: 레고 76345)" aria-label="관심 키워드"><button type="button" id="rdGo">레이더 켜기</button></div>
 <div style="display:flex;justify-content:flex-end;margin:6px 0 0"><button type="button" id="rdFresh" style="background:none;border:none;font-family:inherit;font-size:11px;font-weight:700;color:var(--kd-sub);text-decoration:underline;cursor:pointer;padding:0">새로고침</button></div>
 <p class="rdnote" id="rdNote"></p>
-<div class="rdstat" id="rdStat"><div class="s"><div class="k">확인한 매물</div><div class="v">-</div></div><div class="s"><div class="k">급매 후보</div><div class="v">-</div></div><div class="s"><div class="k">기준</div><div class="v">중앙값 -15%</div></div></div>
+<div class="rdstat" id="rdStat"><div class="s"><div class="k">확인한 매물</div><div class="v">-</div></div><div class="s"><div class="k">급매 후보</div><div class="v">-</div></div><div class="s"><div class="k">기준</div><div class="v">같은 물건 -15%</div></div></div>
 <div class="rdgrid" id="rdGrid"><div class="rdempty">매물을 불러오는 중입니다…</div></div>
-<p class="rdnote">표시된 매물은 각 플랫폼에 실제로 올라온 글입니다. 거래 당사자는 판매자·구매자이며, 키덜트드롭은 중개하지 않습니다. 가격·상태는 결제 전에 다시 확인하세요.</p>
-</div>
-<div class="art">
-<h2>급매는 이렇게 걸러냅니다</h2>
-<p>키워드 하나의 중앙값과 비교하면 ‘레고’ 안에서 5만 원 세트와 1만 원 세트가 섞여, 다른 물건이 급매로 잡힙니다. 그래서 이 레이더는 <b>같은 물건끼리</b> 비교합니다. 제목에서 조사·수식어를 뺀 토큰이 2개 이상 겹치는 매물을 같은 물건으로 묶고, 그 묶음 안에서 중앙값을 냅니다. 비교 대상이 3건 이상일 때만 계산합니다.</p>
-<p>같은 물건 중앙값보다 15% 이상 싼 매물만 급매 후보로 올립니다. 여기에 1,000원 미만, 같은 물건 중앙값의 20% 미만(부품·미끼), 제목에 ‘삽니다·구합니다·매입·렌탈·프록시’가 들어간 글은 뺍니다. 사려는 글은 시세 계산에 넣을 수 없기 때문입니다.</p>
-<h2>급매 판별 기준</h2>
-<table class="tbl">
-<thead><tr><th>신호</th><th>뜻</th><th>확인법</th></tr></thead>
-<tbody>
-<tr><td>중앙값 대비 -20% 이상</td><td>구성 누락·상태 하자 가능성</td><td>박스·미피·부품 사진 요청</td></tr>
-<tr><td>사진 1장</td><td>다른 매물 사진 재사용 가능성</td><td>하자 부위 추가 사진 요청</td></tr>
-<tr><td>같은 판매자 다량 등록</td><td>재고형 가품·업자 매물</td><td>판매 이력·후기 확인</td></tr>
-<tr><td>계좌 선입금 요구</td><td>플랫폼 보호 회피</td><td>안전결제만 사용</td></tr>
-<tr><td>‘오늘만’ ‘급처’</td><td>판단 시간 단축 유도</td><td>하루 묵혀 시세 재확인</td></tr>
-</tbody></table>
-<h2>가격이 역전된 매물 확인법</h2>
-<p>중고가 신품 최저가보다 비싼 경우가 있습니다. 단종 세트는 신품 재고가 없어 중고가 더 비싸기도 하지만, 반대로 신품이 할인 중인데 중고가 더 비싼 매물도 흔합니다. 결제 전에 키덜트드롭 최저가 탭에서 같은 모델의 배송비 포함 총액을 확인하세요.</p>
-<p>예를 들어 76345 둠 흉상은 중고 중앙값이 3만 원 선인데, 신품이 6만 원 안팎에 팔립니다. 반대로 10316 리븐델은 단종 뒤 중고 중앙값이 46만 원대로 올라 신품보다 비쌉니다. 품목마다 방향이 다르니 숫자로 확인해야 합니다.</p>
-<h2>사기 예방 체크포인트</h2>
-{G.checklist([
-    "플랫폼 안전결제로만 결제한다. 계좌이체·외부 메신저 유도는 거절한다.",
-    "박스·구성품·하자 부위 사진을 각각 요청한다.",
-    "판매 이력과 후기를 보고, 가입 직후 계정은 피한다.",
-    "시세보다 40% 이상 싼 매물은 가품·부품·파손을 먼저 의심한다.",
-    "직거래는 낮 시간대 공공장소에서, 현장에서 구성을 세어 본 뒤 송금한다.",
-])}
-<h2>레이더 사용 팁</h2>
-<p>키워드는 모델 번호까지 넣을수록 정확합니다. ‘레고’만 넣으면 벌크·부품이 섞이지만, ‘레고 76345’처럼 번호를 넣으면 그 세트만 걸립니다. 관심 키워드를 하나씩 넣어 보고, 급매가 뜨면 상태 사진부터 확인하세요.</p>
-{G.links([("중고 3사 시세", "/used/"), ("중고 거래 가이드", "/guide/used-market-3-apps/"), ("가품 감별기", "/tools/fake-check/")])}
-<p class="small">매물 정보는 각 플랫폼이 공개한 값이며, 수시로 내려갑니다. 링크가 비어 있으면 중고 탭에서 검색어로 다시 찾아보세요.</p>
+<p class="rdnote">같은 품번·같은 모델 매물이 모인 것만 비교합니다(품번 2건부터, 이름 4건부터). 넓은 키워드 전체 중앙값과는 비교하지 않습니다.</p>\n<p class="rdnote">표시된 매물은 각 플랫폼에 실제로 올라온 글입니다. 거래 당사자는 판매자·구매자이며, 키덜트드롭은 중개하지 않습니다. 가격·상태는 결제 전에 다시 확인하세요.</p>
 </div>
 """
     return T.page("오늘의 급매 · 가격 하락 레이더", "당근·중고나라·번개장터 매물에서 같은 물건 중앙값보다 15% 이상 싼 급매 후보를 자동으로 추려 줍니다. 1원 미끼·부품·삽니다 글 필터 적용.",

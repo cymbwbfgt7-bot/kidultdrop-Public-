@@ -358,6 +358,14 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 @media(min-width:760px){.gcards{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.art p{font-size:13.5px;line-height:1.8}.art h2{margin-top:26px;font-size:16px}}
 
+/* ── 도구 화면 전용 상단바 (2026-12-17): 로고 + 홈으로·실시간 최저가만 — 사이트 이동 칩 바 없음 ── */
+.topbar .tbtns{margin-left:auto;display:flex;align-items:center;gap:6px}
+.topbar .tbtn{height:32px;display:inline-flex;align-items:center;padding:0 11px;border-radius:9px;
+  border:1px solid var(--kd-line);background:#fff;color:var(--kd-mid);
+  font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.topbar .tbtn:active{background:var(--kd-tile)}
+/* 빵부스러기를 뻐자 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
+.wrap > h1:first-child{margin-top:16px}
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
 .toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
   font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
@@ -446,15 +454,13 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"정품 vs 가품 감별기 — 라부부·치이카와·산리오·레고·건프라","url":"https://kidultdrop.com/tools/fake-check/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 </head>
 <body>
+<!-- 2026-12-17 사용자 지시: 도구 화면 안에는 도구만. 사이트 이동용 칩 바·빵부스러기는 넣지 않습니다. -->
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
-<nav class="nav"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a></nav>
-<a class="cta" href="/">실시간 최저가</a>
+<div class="tbtns"><a class="tbtn" href="/">홈으로</a><a class="cta" href="/">실시간 최저가</a></div>
 </div></header>
-<div class="tabrow"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a><a href="/guide/">가이드</a><a href="/tools/" class="on">도구</a><a href="/">최저가 검색</a></div>
 <main class="wrap">
 
-<div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>정품 감별기</span></div>
 <h1>정품 vs 가품 감별기</h1>
 <p class="lead">품목을 고르고 사진으로 확인한 항목만 체크하세요. 항목마다 어디를 어떻게 봐야 하는지 적어 두었고, 위험 신호가 하나라도 걸리면 거래 보류로 넘깁니다.</p>
 <div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/fake-check/" class="on">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
@@ -479,23 +485,6 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <button class="calc-btn fc-copy" id="fcCopy" type="button">판매자에게 보낼 사진 요청 문구 복사</button>
 </div>
 <div class="toast2" id="fcToast"></div>
-</div>
-<div class="art">
-<h2>감별 기준은 이렇게 잡았습니다</h2>
-<p>가품은 대부분 세 곳에서 걸립니다. <b>표시</b>(행택·홀로그램·각인), <b>인쇄와 마감</b>(얼굴·박음질·사출), <b>가격과 판매 이력</b>입니다. 이 세 가지 중 두 가지가 어긋나면 거래를 미루는 게 안전합니다.</p>
-<p>각 항목의 배점은 가품 판별에 얼마나 결정적인지를 반영했습니다. 행택·각인처럼 위조가 어려운 항목은 2점, 인쇄 품질·판매 이력처럼 참고용인 항목은 1점입니다. 위험 신호는 점수와 별개로 깎입니다. 초저가·홀로그램 누락·각인 거부는 30~35점이 빠지고, 하나라도 있으면 신뢰도와 상관없이 <b>거래 보류</b>로 표시됩니다.</p>
-<h2>품목별 실전 포인트</h2>
-<h3>라부부 · 팝마트</h3>
-<p>발바닥 각인의 <b>깊이</b>를 봅니다. POP MART·Kasing Lung 각인이 얕거나 테두리가 뭉개졌으면 카피입니다. 박스 홀로그램 스티커, 눈·치아 인쇄의 좌우 대칭도 함께 확인하세요. 정품 중고 중앙값은 2만 5,500원입니다.</p>
-<h3>치이카와 · 산리오</h3>
-<p>종이택의 <b>바코드와 © 표기</b>가 1순위입니다. 나카노(중野) 정식 원단의 결, 얼굴 자수 밀도, 박음질 간격(1cm에 4~5땀)을 봅니다. 치이카와 인형 중고 중앙값은 2만 5,000원, 산리오 인형은 1만 6,750원, 쿠로미는 1만 5,250원입니다.</p>
-<h3>레고 미니피규어</h3>
-<p>미피를 뒤집어 <b>스터드 위 LEGO 음각</b>을 확인합니다. 목 아래 LEGO 각인과 다리 안쪽 각인까지 봐야 합니다. 제목에 ‘호환·자체제작·커스텀’이 있으면 정품 시세와 비교하면 안 되고, 호환 미피면 세트 값에서 10~30%를 빼야 합니다.</p>
-<h3>건프라</h3>
-<p>박스 <b>우측 하단의 반다이 남코 로고</b>(파란·빨간)와 국내 정품 스티커, 런너의 BANDAI 각인을 봅니다. 정가 절반 이하라면 카피나 파손·부품 누락을 먼저 의심하세요. 다반 같은 비반다이 키트는 가품과 별개로 무단 복제 키트로 보는 시각이 많습니다.</p>
-<h2>가품을 받았을 때</h2>
-<p>플랫폼 안전결제를 썼다면 수령 후 7일 안에 분쟁 신청이 가능합니다. 계좌이체 거래는 환불이 어려우니, 고가 캐릭터는 반드시 플랫폼 결제를 쓰세요. 판매자에게 행택·각인 사진을 요구하고, 답이 없으면 플랫폼 신고로 넘어가는 게 빠릅니다.</p>
-<div class="linkrow"><a href="/guide/chiikawa-sanrio-fake-check/">가품 구별 가이드</a><a href="/theme/fake/">가짜·호환품 구별법</a><a href="/used/">중고 3사 시세</a><a href="/used/labubu/">라부부 시세</a></div>
 </div>
 
 <div class="foot">

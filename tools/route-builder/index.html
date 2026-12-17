@@ -358,6 +358,14 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 @media(min-width:760px){.gcards{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.art p{font-size:13.5px;line-height:1.8}.art h2{margin-top:26px;font-size:16px}}
 
+/* ── 도구 화면 전용 상단바 (2026-12-17): 로고 + 홈으로·실시간 최저가만 — 사이트 이동 칩 바 없음 ── */
+.topbar .tbtns{margin-left:auto;display:flex;align-items:center;gap:6px}
+.topbar .tbtn{height:32px;display:inline-flex;align-items:center;padding:0 11px;border-radius:9px;
+  border:1px solid var(--kd-line);background:#fff;color:var(--kd-mid);
+  font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.topbar .tbtn:active{background:var(--kd-tile)}
+/* 빵부스러기를 뻐자 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
+.wrap > h1:first-child{margin-top:16px}
 .toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
 .toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
   font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
@@ -446,15 +454,13 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"성지 코스 빌더 — 지역·테마·시간으로 동선 만들기","url":"https://kidultdrop.com/tools/route-builder/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 </head>
 <body>
+<!-- 2026-12-17 사용자 지시: 도구 화면 안에는 도구만. 사이트 이동용 칩 바·빵부스러기는 넣지 않습니다. -->
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
-<nav class="nav"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a></nav>
-<a class="cta" href="/">실시간 최저가</a>
+<div class="tbtns"><a class="tbtn" href="/">홈으로</a><a class="cta" href="/">실시간 최저가</a></div>
 </div></header>
-<div class="tabrow"><a href="/zone/">키덜트존</a><a href="/spot/">동네별 성지</a><a href="/deal/">최저가</a><a href="/used/">중고 시세</a><a href="/cal/">발매 캘린더</a><a href="/theme/">꿀팁</a><a href="/guide/">가이드</a><a href="/tools/" class="on">도구</a><a href="/">최저가 검색</a></div>
 <main class="wrap">
 
-<div class="crumb"><a href="/">홈</a><span class="sep">›</span><a href="/tools/">도구</a><span class="sep">›</span><span>성지 코스 빌더</span></div>
 <h1>성지 코스 빌더</h1>
 <p class="lead">지역과 테마, 가용 시간을 고르면 지도에 등록된 매장 좌표로 도보 동선을 만들어 줍니다. 매장 카드에서 상세 페이지와 지도 탭으로 바로 넘어갈 수 있습니다.</p>
 <div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/" class="on">성지 코스 빌더</a></div>
@@ -485,22 +491,6 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <button class="calc-btn" id="rbGo" type="button">코스 만들기</button>
 <p class="small" id="rbNote">매장 데이터를 불러오는 중입니다…</p>
 <div id="rbRes" style="margin-top:12px"></div>
-</div>
-<div class="art">
-<h2>코스는 이렇게 만듭니다</h2>
-<p>지도에 등록된 매장 좌표를 읽어, 선택한 지역·테마에 맞는 매장만 남깁니다. 그다음 이름순 첫 매장에서 출발해 가장 가까운 매장을 이어 붙이는 방식으로 순서를 정합니다. 가용 시간에 따라 4곳·7곳·10곳으로 코스 길이를 제한합니다.</p>
-<p>이동 시간은 직선거리에 도보 속도(1km당 15분)를 곱하고, 매장마다 12분을 머무는 것으로 계산합니다. 실제 도로와 횡단보도에 따라 더 걸릴 수 있고, 계단·골목이 많은 동네는 20% 정도 여유를 두는 게 좋습니다.</p>
-<h2>테마별로 이렇게 다릅니다</h2>
-<h3>가챠·쿠지 집중</h3>
-<p>가챠 매장과 이치방쿠지 취급 매장만 모읍니다. 1회 500~1,500원이라 매장마다 한 번씩만 뽑아도 만 원 안팎이 나옵니다.</p>
-<h3>피규어·건프라</h3>
-<p>피규어·레고·게임 매장을 묶습니다. 국전·용산처럼 건물 안에 매장이 모인 동네가 동선이 짧습니다.</p>
-<h3>비 오는 날 실내</h3>
-<p>영업시간이 확인된 매장만 골라, 문 닫을 시간에 헛걸음하는 일을 줄입니다. 실내 몰에 입점한 매장이 많은 동네가 유리합니다.</p>
-<h3>데이트 코스</h3>
-<p>피규어·카드·가챠 매장을 섞어 4~7곳으로 짧게 돕니다. 한 곳에 오래 머무는 것보다 여러 곳을 가볍게 보는 구성입니다.</p>
-<div class="linkrow"><a href="/guide/seoul-gacha-route/">서울 성지 동선 가이드</a><a href="/spot/">동네별 성지 전체</a><a href="/theme/walking/">도보 동선 코스</a><a href="/cal/">발매 캘린더</a></div>
-<p class="small">매장 정보는 공개 정보를 정리한 것으로, 영업시간·휴무는 바뀔 수 있습니다. 방문 전 매장에 확인하세요.</p>
 </div>
 
 <div class="foot">

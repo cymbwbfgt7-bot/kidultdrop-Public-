@@ -153,8 +153,9 @@ def _dotlinks(items):
     return "".join(out)
 
 
-def footer():
-    guide_items = [(t, f"/guide/{s}/") for s, t in GUIDE_LINKS] + [("가이드 전체", "/guide/")]
+def footer(compact=False):
+    # compact: 도구 화면처럼 사이트 푸터를 최소로 두는 페이지에서는 가이드 링크를 '가이드 전체' 하나만 남깁니다.
+    guide_items = ([] if compact else [(t, f"/guide/{s}/") for s, t in GUIDE_LINKS]) + [("가이드 전체", "/guide/")]
     tool_items = [(t, f"/tools/{s}/") for s, t, _ in TOOL_LINKS]
     theme_items = [(t, f"/theme/{s}/") for s, t in THEME_LINKS]
     browse = [("급매 레이더", "/radar/"), ("지역별 성지 매장", "/stores/"), ("동네별 성지", "/spot/"), ("최저가", "/deal/"),
