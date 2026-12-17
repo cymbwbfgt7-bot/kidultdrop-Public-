@@ -196,8 +196,8 @@ def store_page(s, zone, same_zone, zones, deals):
     story_html, near_html = ST.store_story(s, same_zone, ALL_STORES, zone_title=zone_title)
     if near_html:
         story_html += (f'<div class="sec"><div class="sh"><h2>가까운 매장</h2>'
-                       f'<span class="aside">좌표 직선거리 순</span></div><div class="grid">{near_html}</div>'
-                       f'<p class="cap">매장 위치 좌표로 계산한 직선거리입니다. 실제 도보·차량 경로와 다를 수 있습니다.</p></div>')
+                       f'<span class="aside">가까운 순</span></div><div class="grid">{near_html}</div>'
+                       f'<p class="cap">가까운 곳부터 골랐습니다. 적어 둔 시간은 매장 좌표로 잰 대략적인 거리라 실제 이동과는 조금 다를 수 있습니다.</p></div>')
 
     zone_cnt = {}
     for x in same_zone:
@@ -233,7 +233,7 @@ def store_page(s, zone, same_zone, zones, deals):
 
     body = f"""{G.crumb([("홈", "/"), ("동네별 성지", "/spot/"), (zone_title, zone_href), (s["name"], None)])}
 <h1>{e(s['name'])} — {e(ctext)} 매장</h1>
-<p class="lead">{e(f'{zone_title}의 {ctext} 취급 매장입니다. 주소는 {addr or "확인 필요"}입니다.')}</p>
+<p class="lead">{e(' · '.join(x for x in (addr or zone_title, hours if hours != '영업시간 미확인' else '') if x))}</p>
 <div class="stats">{stats_html}</div>
 <div class="cta-stack">{''.join(acts)}</div>
 <div class="sec">
