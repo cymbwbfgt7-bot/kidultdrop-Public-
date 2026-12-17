@@ -475,6 +475,16 @@ async function fromJoongna(q) {
     if (price < 3000 && /판매합니다|삽니다|교환|나눔/.test(title)) continue;
     seen.add(pid);
     const regionM = chunk.match(/(서울|경기|인천|부산|대구|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주)\s?[가-힣]{1,6}(시|구|군|동)(?![가-힣-])/);
+    // 등록 시각 — 중고나라 카드에 붙는 '16분 전 / 3일 전' 표기를 epoch(ms)로 바꿉니다.
+    // (레이더 카드의 '2시간 전' 신선도 배지가 이 값을 씁니다. 없으면 0으로 두고 화면에서 표기하지 않습니다.)
+    const relM = chunk.match(/>\s*(\d+)\s*(분|시간|일|주|개월)\s*전\s*</);
+    let at = 0;
+    if (relM) {
+      const n = Number(relM[1]) || 0;
+      const unit = relM[2];
+      const mul = unit === "분" ? 60000 : unit === "시간" ? 3600000 : unit === "일" ? 86400000 : unit === "주" ? 604800000 : 2592000000;
+      at = Date.now() - n * mul;
+    }
     items.push({
       id: "jn-" + pid,
       platform: "joongna",
@@ -483,6 +493,7 @@ async function fromJoongna(q) {
       thumb: imgM ? clean(imgM[1]).replace(/&amp;/g, "&") : "",
       region: regionM ? clean(regionM[0]) : "",
       status: "중고",
+      at,
       url: `https://web.joongna.com/product/${pid}`
     });
   }
@@ -510,6 +521,9 @@ async function fromBunjang(q) {
     const title = clean(r.name);
     const price = Number(r.price) || 0;
     if (!title || !price || price < 1000 || !r.pid) continue;
+    // 번개장터는 목록 JSON 에 올린 시각(sort_date·update_time 등 초 단위)을 줍니다. 있으면 ms 로 맞춰 둡니다.
+    const bt = Number(r.sort_date || r.update_time || r.updateTime || r.created_at || r.createdAt || 0) || 0;
+    const at = bt > 0 ? (bt < 1e12 ? bt * 1000 : bt) : 0;
     items.push({
       id: "bj-" + r.pid,
       platform: "bunjang",
@@ -518,6 +532,7 @@ async function fromBunjang(q) {
       thumb: String(r.productImage || "").replace("{res}", "500"),
       region: "",
       status: r.status === "SELLING" ? "판매중" : r.status === "SOLD_OUT" ? "판매완료" : "중고",
+      at,
       url: `https://m.bunjang.co.kr/products/${r.pid}`
     });
   }

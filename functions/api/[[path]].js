@@ -27,6 +27,7 @@ import refsHandler from "../../api/refs.js";
 import detailHandler from "../../api/detail.js";
 import overseasHandler from "../../api/overseas.js";
 import ebayHandler from "../../api/ebay.js";
+import radarHandler from "../../api/radar.js";
 
 const ROUTES = {
   "/api/search": searchHandler,
@@ -35,7 +36,8 @@ const ROUTES = {
   "/api/refs": refsHandler,
   "/api/detail": detailHandler,
   "/api/overseas": overseasHandler,
-  "/api/ebay": ebayHandler
+  "/api/ebay": ebayHandler,
+  "/api/radar": radarHandler
 };
 
 const RATE_LIMIT = 300; // 분당 IP당 요청 수
