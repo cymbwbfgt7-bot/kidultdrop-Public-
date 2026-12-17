@@ -69,7 +69,7 @@ img{max-width:100%}
 .crumb .sep{color:#d9dde3}
 h1{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.04em;line-height:1.35;color:var(--kd-ink)}
 .lead{margin:0 0 16px;font-size:13px;font-weight:500;line-height:1.6;color:var(--muted);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---- 핵심 숫자 (index.html .adp-metrics) ---- */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
@@ -800,6 +800,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     if (riskN > 0) {
       v.className = "verdict v-bad";
       v.textContent = "거래 보류 · 정품 인증 요청 필수 — 위험 신호 " + riskN + "건이 확인됐습니다. 홀로그램·각인 사진과 구매 이력을 받기 전에는 결제하지 마세요.";
+    } else if (!miss.length) {
+      v.className = "verdict v-ok";
+      v.textContent = "확인 항목을 모두 사진으로 확인했습니다. 정품일 가능성이 높으니 안전결제로 진행하세요.";
     } else if (score >= 85) {
       v.className = "verdict v-ok";
       v.textContent = "정품 가능성이 높습니다. 남은 항목까지 사진으로 확인하면 더 안전합니다.";
