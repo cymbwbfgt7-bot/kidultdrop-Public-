@@ -659,7 +659,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       c.moveTo(26, 30); c.lineTo(74, 30); c.lineTo(64, 58); c.lineTo(36, 58); c.closePath();
       c.moveTo(50, 58); c.lineTo(50, 74); c.moveTo(33, 80); c.lineTo(67, 80);
     } else if (key === "archive") {
-      c.moveTo(24, 32); c.lineTo(76, 32); c.moveTo(24, 50); c.lineTo(76, 50); c.moveTo(24, 68); c.lineTo(76, 68);
+      rr(c, 26, 24, 48, 16, 5); rr(c, 22, 43, 56, 16, 5); rr(c, 26, 62, 48, 16, 5);
     } else if (key === "compass") {
       c.arc(50, 50, 26, 0, Math.PI * 2);
       c.moveTo(50, 34); c.lineTo(59, 50); c.lineTo(50, 66); c.lineTo(41, 50); c.closePath();
@@ -669,8 +669,10 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       c.moveTo(30, 48); c.lineTo(30, 78); c.lineTo(70, 78); c.lineTo(70, 48);
       c.moveTo(37, 48); c.lineTo(37, 37); c.arc(50, 37, 13, Math.PI, 0); c.lineTo(63, 48);
     } else if (key === "spotlight") {
-      c.moveTo(50, 24); c.lineTo(26, 76); c.lineTo(74, 76); c.closePath();
-      c.moveTo(40, 66); c.lineTo(60, 66);
+      c.moveTo(50, 34); c.lineTo(30, 74); c.lineTo(70, 74); c.closePath();
+      c.moveTo(50, 20); c.lineTo(50, 27);
+      c.moveTo(24, 30); c.lineTo(30, 35); c.moveTo(76, 30); c.lineTo(70, 35);
+      c.moveTo(36, 66); c.lineTo(64, 66);
     } else if (key === "heart") {
       c.moveTo(50, 76); c.bezierCurveTo(26, 60, 24, 44, 34, 36); c.bezierCurveTo(42, 30, 50, 38, 50, 44);
       c.bezierCurveTo(50, 38, 58, 30, 66, 36); c.bezierCurveTo(76, 44, 74, 60, 50, 76);
@@ -724,7 +726,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     c.font = "900 40px " + F;
     c.fillText("KIDULT DROP", 80, 108);
     c.fillStyle = t.ac;
-    c.fillRect(80 + c.measureText("KIDULT DROP").width + 6, 84, 12, 12);
+    c.beginPath();
+    c.arc(80 + c.measureText("KIDULT DROP").width + 12, 94, 7, 0, Math.PI * 2);
+    c.fill();
     c.fillStyle = "rgba(255,255,255,.62)";
     c.font = "700 26px " + F;
     c.fillText("덕질 DNA", 80, 152);
