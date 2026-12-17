@@ -1245,18 +1245,20 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       payload.files = [file];
       nav.share(payload).catch(function (err) {
         if (err && err.name === "AbortError") return;
-        download(); copyText();
-        toast("이미지를 저장하고 문구를 복사했어요.");
+        download();
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt); } catch (e) {}
+        toast("결과 카드를 저장했어요. 카톡·인스타에 올려 주세요.");
       });
       return;
     }
     if (nav.share && !file) {
       nav.share({ title: payload.title, text: txt, url: "https://kidultdrop.com/tools/dna-test/" })
-        .catch(function () { download(); copyText(); });
+        .catch(function () { download(); toast("결과 카드를 저장했어요. 카톡·인스타에 올려 주세요."); });
       return;
     }
-    download(); copyText();
-    toast("이미지를 저장하고 문구를 복사했어요. 카톡·인스타에 올려 주세요.");
+    download();
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt); } catch (e) {}
+    toast("결과 카드를 저장했어요. 카톡·인스타에 올려 주세요.");
   }
 
   function toast(msg) {
