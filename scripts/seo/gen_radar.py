@@ -30,6 +30,7 @@ RADAR_JS = r"""<script>
   var PLAT = { daangn: "당근", joongna: "중고나라", bunjang: "번개장터" };
   var BAD = ["삽니다", "구합니다", "구매합니다", "매입", "대여", "렌탈", "프록시", "리페인트"];
   var cache = {};
+  var gen = 0;
   var cur = "all";
   var custom = [];
 
@@ -147,6 +148,7 @@ RADAR_JS = r"""<script>
     document.getElementById("rdGrid").innerHTML = html;
   }
   function load() {
+    var my = ++gen;   /* 필터를 바꾸면 이전 조회 결과는 버립니다(늦게 도착한 응답이 덮어쓰지 않게). */
     var base = GROUP[cur] || [];
     var targets = (cur === "all" ? GROUP.all.slice() : base.slice());
     if (cur !== "custom") custom.forEach(function (c) { targets.push([c, c]); });
@@ -155,6 +157,7 @@ RADAR_JS = r"""<script>
     var out = [];
     var i = 0, fails = 0;
     function next() {
+      if (my !== gen) return;
       if (i >= targets.length) {
         if (fails && fails === targets.length) {
           document.getElementById("rdNote").textContent = "중고 3사 조회가 잠시 지연되고 있습니다. 아래 새로고침을 눌러 다시 시도하세요.";
