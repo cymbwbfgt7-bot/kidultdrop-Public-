@@ -929,38 +929,30 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       c.fillStyle = hexA(col, .75); star(c, 82, 26, 8, 2.3, 4); c.fill();
       c.fillStyle = hexA(col, .45); star(c, 20, 26, 6, 1.8, 4); c.fill();
     } else if (key === "confetti") {
-      /* 폭죽(파티 포퍼): 아래에서 위로 터지는 색종이 */
-      c.save();
-      c.strokeStyle = hexA(col, .45); c.lineWidth = 3;
-      c.beginPath(); c.moveTo(50, 50); c.bezierCurveTo(62, 36, 66, 26, 64, 14); c.stroke();
-      c.beginPath(); c.moveTo(52, 52); c.bezierCurveTo(70, 44, 80, 34, 82, 20); c.stroke();
-      c.restore();
-      /* 포퍼 본체 */
-      c.fillStyle = col;
-      c.beginPath();
-      c.moveTo(3, 78.5); c.lineTo(21, 94); c.lineTo(47.5, 55.5); c.lineTo(41, 49); c.closePath();
-      c.fill();
-      c.save();
-      c.beginPath(); c.moveTo(3, 78.5); c.lineTo(21, 94); c.lineTo(47.5, 55.5); c.lineTo(41, 49); c.closePath();
-      c.clip();
-      c.strokeStyle = hexA(base, .28); c.lineWidth = 2.6;
-      c.beginPath(); c.moveTo(2, 66); c.lineTo(40, 88); c.stroke();
-      c.beginPath(); c.moveTo(14, 58); c.lineTo(52, 80); c.stroke();
-      c.restore();
-      /* 입구 */
-      c.fillStyle = hexA("#ffffff", .55);
-      c.beginPath(); c.arc(44.5, 52, 5.4, 0, Math.PI * 2); c.fill();
-      /* 색종이 */
-      var cf = [[58, 40, 13, 5, .6], [70, 30, 12, 4.6, -.5], [80, 42, 11, 4.4, .35],
-                [64, 18, 11, 4.2, -.95], [86, 14, 10, 4, .8], [90, 32, 9, 3.8, -.25],
-                [56, 60, 10, 4.2, 1.15], [76, 56, 9, 3.8, -.7]];
-      for (var cfx = 0; cfx < cf.length; cfx++) {
-        var e = cf[cfx];
-        c.save(); c.translate(e[0], e[1]); c.rotate(e[4]);
-        c.fillStyle = hexA(cfx % 3 === 0 ? "#ffffff" : col, cfx % 3 === 0 ? .38 : .82);
-        c.fillRect(-e[2] / 2, -e[3] / 2, e[2], e[3]);
+      /* 오픈런 가랜드: 줄에 매달린 깃발 */
+      var P0 = [5, 38], P1 = [50, 68], P2 = [95, 34];
+      function bez(t) {
+        var u = 1 - t;
+        return [u * u * P0[0] + 2 * u * t * P1[0] + t * t * P2[0],
+                u * u * P0[1] + 2 * u * t * P1[1] + t * t * P2[1]];
+      }
+      function bezd(t) {
+        var u = 1 - t;
+        return [2 * u * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]),
+                2 * u * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1])];
+      }
+      c.strokeStyle = hexA(col, .8); c.lineWidth = 2.4; c.lineCap = "round";
+      c.beginPath(); c.moveTo(P0[0], P0[1]); c.quadraticCurveTo(P1[0], P1[1], P2[0], P2[1]); c.stroke();
+      var ts = [0.07, 0.225, 0.38, 0.535, 0.69, 0.845];
+      for (var fi = 0; fi < ts.length; fi++) {
+        var pt = bez(ts[fi]), dv = bezd(ts[fi]);
+        var ang = Math.atan2(dv[1], dv[0]);
+        c.save(); c.translate(pt[0], pt[1]); c.rotate(ang);
+        c.fillStyle = fi % 2 ? hexA("#ffffff", .5) : col;
+        c.beginPath(); c.moveTo(-9, 0); c.lineTo(9, 0); c.lineTo(0, 22); c.closePath(); c.fill();
         c.restore();
       }
+
     }
     c.restore();
   }
@@ -1065,7 +1057,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     fl.slice(0, 2).forEach(function (l, i) { c.fillText(l, M, 866 + i * 55); });
 
     /* 해시태그 */
-    var tagSize = 23, padX = 22, gap = 12;
+    var tagSize = 25, padX = 21, gap = 12;
     function tagWidths(size, pad) {
       c.font = "700 " + size + "px " + FONT;
       var ws = t.tg.map(function (s) { return c.measureText(s).width + pad * 2; });
@@ -1074,7 +1066,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     var tw = tagWidths(tagSize, padX);
     if (tw.sum > CW) { tagSize = 21; padX = 18; tw = tagWidths(tagSize, padX); }
     if (tw.sum > CW) { tagSize = 19; padX = 15; tw = tagWidths(tagSize, padX); }
-    var tx = M, ty = 962;
+    var tx = M, ty = 936;
     c.font = "700 " + tagSize + "px " + FONT;
     c.textAlign = "left";
     for (var i2 = 0; i2 < t.tg.length; i2++) {
@@ -1089,7 +1081,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
     /* 스탯 */
     c.fillStyle = "rgba(255,255,255,.14)";
-    c.fillRect(M, 1050, CW, 1.2);
+    c.fillRect(M, 1044, CW, 1.2);
     var stLabels = ["최저가 집착", "지름 충동", "감별력"];
     var colX = [M, M + CW / 3 + 8, M + CW * 2 / 3 + 8];
     for (var s3 = 0; s3 < 3; s3++) {
@@ -1099,24 +1091,24 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       c.font = "800 23px " + FONT;
       var pw = c.measureText("%").width;
       c.font = "900 50px " + FONT;
-      c.fillText(v, colX[s3], 1122);
+      c.fillText(v, colX[s3], 1114);
       c.font = "800 23px " + FONT; c.fillStyle = hexA(t.ac, .92);
-      c.fillText("%", colX[s3] + vw + 3, 1122);
+      c.fillText("%", colX[s3] + vw + 3, 1114);
       c.fillStyle = "rgba(255,255,255,.5)"; c.font = "600 20px " + FONT;
-      tracked(c, stLabels[s3], colX[s3], 1156, .6, "left");
+      tracked(c, stLabels[s3], colX[s3], 1150, .6, "left");
     }
     c.fillStyle = "rgba(255,255,255,.11)";
-    c.fillRect(M + CW / 3 - 6, 1090, 1.2, 78);
-    c.fillRect(M + CW * 2 / 3 - 6, 1090, 1.2, 78);
+    c.fillRect(M + CW / 3 - 6, 1082, 1.2, 80);
+    c.fillRect(M + CW * 2 / 3 - 6, 1082, 1.2, 80);
 
     /* 찰떡 / 상극 */
     c.fillStyle = "rgba(255,255,255,.14)";
-    c.fillRect(M, 1200, CW, 1.2);
+    c.fillRect(M, 1198, CW, 1.2);
     c.textAlign = "left";
     c.fillStyle = hexA(t.ac, .9); c.font = "800 17px " + FONT;
     tracked(c, "찰떡 유형", M, 1238, 2, "left");
     tracked(c, "상극 유형", M + CW / 2 + 8, 1238, 2, "left");
-    c.fillStyle = "#ffffff"; c.font = "800 32px " + FONT;
+    c.fillStyle = "#ffffff"; c.font = "800 33px " + FONT;
     c.fillText(T[t.best].n, M, 1280);
     c.fillStyle = "rgba(255,255,255,.72)";
     c.fillText(T[t.worst].n, M + CW / 2 + 8, 1280);
