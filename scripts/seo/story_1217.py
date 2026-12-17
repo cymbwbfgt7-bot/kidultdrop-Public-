@@ -279,7 +279,8 @@ def deal_story(d, ms, all_deals):
             f"최저가와 최고가 차액은 {won(diff)}로, 최저가의 {pct}% 수준입니다.",
         ])
     else:
-        s_diff = f"{n}곳이 모두 같은 금액이라 어느 판매처를 골라도 총액은 같습니다."
+        s_open = ""
+        s_diff = f"{n}곳 모두 배송비 포함 {won(low)}으로 같습니다. 어느 판매처를 골라도 총액은 같습니다."
     if not paid:
         s_fee = pick(slug + "c", [f"{n}곳 모두 무료배송이라 상품가만 비교하면 됩니다.",
                                   f"배송비가 붙는 곳이 없어 표의 금액이 그대로 결제 금액입니다.",
@@ -400,7 +401,7 @@ def deal_story(d, ms, all_deals):
     checks = [
         f"예산 — 배송비 포함 {won(low)} 이하면 이 상품이 들어옵니다.",
         f"판매처 — {n}곳 중 무료배송 {len(freem)}곳" + (f", 배송비 최대 {won(max(fees))}" if paid else ""),
-        f"가격차 — 최고가 대비 {won(diff)}({pct}%) 차이",
+        (f"가격차 — 최고가 대비 {won(diff)}({pct}%) 차이" if diff else f"가격차 — {n}곳 모두 같은 금액"),
         f"시점 — {G_price_date(d)} 스냅샷. 결제 직전 실시간 가격을 다시 확인하세요.",
     ]
     if oc and oc > n:
@@ -560,7 +561,7 @@ def store_story(s, same_zone, all_stores, zone_title=""):
               f"{zone or region} 매장 {len(same_zone)}곳 중 영업시간이 확인된 곳은 {len(loc)}곳이라, "
               "이 매장은 방문 전에 전화나 지도 최신 정보로 여는 시간을 확인하는 편이 안전합니다.")
         if tel:
-            p3 += f" 전화번호 {tel}로 바로 확인할 수 있습니다."
+            p3 += f" 전화번호 {tel}번으로 바로 확인할 수 있습니다."
 
     # 4) 취급 품목·권역 통계
     zone_same_cat = [x for x in same_zone if s.get("cat") and s.get("cat") in (x.get("cat"),)]
@@ -597,7 +598,7 @@ def store_story(s, same_zone, all_stores, zone_title=""):
     if rating:
         p5 += f" 구글 지도 평점은 {rating}입니다(지도 등록 기준)."
     if tel:
-        p5 += f" 방문 전 {tel}로 영업 여부·재고를 확인할 수 있습니다."
+        p5 += f" 방문 전 {tel}번으로 영업 여부·재고를 확인할 수 있습니다."
 
     checks = [
         "영업시간 — " + (hours if hours else "지도 미등록. 전화 확인 필요"),
