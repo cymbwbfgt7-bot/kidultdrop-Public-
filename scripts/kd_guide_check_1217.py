@@ -2,7 +2,7 @@ import asyncio, json, sys, os
 from playwright.async_api import async_playwright
 
 BASE = os.environ.get("KD_BASE", "http://127.0.0.1:8811")
-OUT = "/workspace/work/kd-guide-beta/shots/local"
+OUT = os.environ.get("KD_OUT", "/workspace/work/kd-guide-beta/shots/local")
 os.makedirs(OUT, exist_ok=True)
 
 PAGES = [
