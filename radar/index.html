@@ -67,7 +67,7 @@ img{max-width:100%}
   font-size:11px;font-weight:500;color:var(--kd-sub);letter-spacing:-.01em}
 .crumb a{color:var(--kd-sub)}
 .crumb .sep{color:#d9dde3}
-h1{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.04em;line-height:1.35;color:var(--kd-ink)}
+h1{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.025em;line-height:1.35;color:var(--kd-ink)}
 .lead{margin:0 0 16px;font-size:13px;font-weight:500;line-height:1.6;color:var(--muted);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
@@ -485,10 +485,19 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .rdcard:hover{border-color:#dfe3e8}
 .rdtop{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rdcut{font-size:11px;font-weight:900;color:var(--kd-red);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.rdplat{white-space:nowrap;font-size:9.5px;font-weight:700;color:var(--kd-sub);background:var(--kd-tile);border-radius:5px;padding:2px 6px}
+.rdplat{white-space:nowrap;font-size:10px;font-weight:700;color:var(--kd-sub);background:var(--kd-tile);border-radius:5px;padding:2px 6px;letter-spacing:0}
 .rdname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;
   font-size:11.5px;font-weight:700;line-height:1.4;letter-spacing:-.02em;color:var(--kd-ink);overflow-wrap:anywhere}
-.rdmeta{margin-top:4px;font-size:9.5px;font-weight:500;color:var(--kd-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 비교 기준 줄 — 9.5px에 자간 -.02em·tnum이 겹쳐 숫자 사이가 벌어지고 글자가 뭉개지던 문제(2026-12-18) 수정.
+   11px로 올리고 자간은 0, 숫자는 비례폭(pnum)으로, 두 줄까지 자연스럽게 접히게 했습니다. */
+.rdmeta{margin-top:5px;font-size:11px;font-weight:500;line-height:1.45;color:var(--kd-sub);
+  letter-spacing:0;word-spacing:.01em;text-align:left;
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;
+  font-variant-numeric:proportional-nums;font-feature-settings:"pnum" 1;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* '중앙값 1,200,000원'은 한 덩어리로 남겨 두 줄로 접혀도 라벨과 금액이 갈라지지 않게 합니다. */
+.rdmeta .mv{white-space:nowrap}
 .rdprice{margin-top:4px;font-size:13px;font-weight:900;color:var(--kd-ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .rdempty{grid-column:1 / -1;background:var(--kd-tile);border-radius:13px;padding:18px 16px;
   font-size:12.5px;font-weight:500;line-height:1.6;color:var(--kd-sub)}
@@ -518,11 +527,11 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   text-decoration:underline;cursor:pointer;padding:0;white-space:nowrap}
 .rdstat{margin:8px 0 12px}
 .rdfigs{display:flex;align-items:center;gap:4px;margin-top:5px;flex-wrap:wrap}
-.rdcond{font-size:9px;font-weight:800;letter-spacing:-.01em;border-radius:5px;padding:2px 5px;white-space:nowrap}
+.rdcond{font-size:10px;font-weight:800;letter-spacing:0;border-radius:5px;padding:2px 5px;white-space:nowrap}
 .rdcond.s{background:rgba(21,128,61,.09);color:var(--green)}
 .rdcond.o{background:var(--kd-tile);color:var(--kd-sub)}
-.rdcat{font-size:9px;font-weight:700;color:var(--kd-sub);background:var(--kd-tile);border-radius:5px;padding:2px 5px;white-space:nowrap}
-.rdago{font-size:9.5px;font-weight:600;color:#9aa4b2;white-space:nowrap}
+.rdcat{font-size:10px;font-weight:700;letter-spacing:0;color:var(--kd-sub);background:var(--kd-tile);border-radius:5px;padding:2px 5px;white-space:nowrap}
+.rdago{font-size:10px;font-weight:600;color:#9aa4b2;letter-spacing:0;white-space:nowrap}
 .rdprice{margin-left:auto;font-size:13px;font-weight:900;color:var(--kd-ink);letter-spacing:-.03em;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .rdmore{grid-column:1 / -1;text-align:center;font-size:11px;font-weight:600;color:var(--kd-sub);padding:8px 0 0}
@@ -678,7 +687,7 @@ function card(d) {
     '<div class="rdtop"><span class="rdcut">-' + d.c + "%</span>" +
     '<span class="rdplat">' + esc(PLAT[d.pl] || d.pl || "") + "</span></div>" +
     '<div class="rdname">' + esc(d.t) + "</div>" +
-    '<div class="rdmeta">' + (d.g ? esc(d.g) + " · " : "") + group + " 중앙값 " + won(d.m) + "</div>" +
+    '<div class="rdmeta">' + (d.g ? esc(d.g) + " · " : "") + group + ' <span class="mv">중앙값 ' + won(d.m) + "</span></div>" +
     '<div class="rdfigs">' + badges + '<span class="rdprice">' + won(d.p) + "</span></div>" +
     "</div></a>";
 }
