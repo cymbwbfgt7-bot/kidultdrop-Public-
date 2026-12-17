@@ -137,8 +137,10 @@ RADAR_JS = r"""<script>
     document.getElementById("rdGrid").innerHTML = html;
   }
   function load() {
-    var targets = cur === "all" ? GROUP.all.slice() : GROUP[cur].slice();
-    custom.forEach(function (c) { targets.push([c, c]); });
+    var base = GROUP[cur] || [];
+    var targets = (cur === "all" ? GROUP.all.slice() : base.slice());
+    if (cur !== "custom") custom.forEach(function (c) { targets.push([c, c]); });
+    else targets = custom.slice();
     skeleton("중고 3사 매물을 불러오는 중입니다… (" + targets.length + "개 키워드)");
     var out = [];
     var i = 0, fails = 0;
@@ -154,7 +156,7 @@ RADAR_JS = r"""<script>
             '<div class="rdempty">매물을 불러오지 못했습니다. 중고 탭에서 직접 검색하거나, 잠시 뒤 새로고침해 주세요.<br><a href="/used/" style="font-weight:800;color:var(--kd-ink)">중고 3사 시세 보기 →</a></div>';
           return;
         }
-        document.getElementById("rdNote").textContent = "마지막 확인 " + new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("rdNote").textContent = "마지막 확인 " + new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) + (out.reduce(function (a, r) { return a + (r.deals || []).length; }, 0) > 18 ? " · 상위 18건만 표시" : "");
         paint(out);
         return;
       }
@@ -179,6 +181,8 @@ RADAR_JS = r"""<script>
     var v = (document.getElementById("rdInput").value || "").trim();
     if (!v) return;
     custom = [v];
+    cur = "custom";
+    document.querySelectorAll("[data-rd]").forEach(function (x) { x.classList.remove("on"); });
     load();
   });
   document.getElementById("rdInput").addEventListener("keydown", function (e) {
