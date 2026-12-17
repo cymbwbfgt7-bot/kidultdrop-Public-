@@ -92,9 +92,36 @@ async function jsonWithTimeout(origin, path, ms) {
   }
 }
 
+// ── 구 주소 → 공식 도메인 301 (2026-12-17) ────────────────────────────────
+// Cloudflare Pages 기본 주소(kidultdrop.pages.dev)로 들어온 요청은 전부
+// https://kidultdrop.com 으로 301 영구 이동합니다. 경로·쿼리스트링은 그대로 넘깁니다.
+//  · host 를 정확히 비교하므로 beta.kidultdrop.pages.dev · <hash>.kidultdrop.pages.dev
+//    같은 서브도메인(베타·프리뷰)은 그대로 통과합니다.
+//  · /api/* 는 제외합니다. 앱·자동화·외부 크론이 pages.dev API 를 계속 호출하고,
+//    POST 를 301 로 넘기면 본문이 사라질 수 있습니다. JSON API 는 검색 색인 대상도 아닙니다.
+const PRIMARY_ORIGIN = "https://kidultdrop.com";
+const LEGACY_PAGES_HOST = "kidultdrop.pages.dev";
+
 export async function onRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
+
+  const host = String(url.hostname || "").toLowerCase();
+  const hostHeader = String(request.headers.get("host") || "").toLowerCase();
+  // 공식 도메인으로 들어온 요청은 어떤 경우에도 건드리지 않습니다(자기 자신으로의 리다이렉트 루프 방지).
+  const onPrimaryHost = hostHeader === "kidultdrop.com" || hostHeader === "www.kidultdrop.com";
+  const isLegacyHost = (host === LEGACY_PAGES_HOST || hostHeader === LEGACY_PAGES_HOST) && !onPrimaryHost;
+  if (isLegacyHost && !(url.pathname === "/api" || url.pathname.startsWith("/api/"))) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: PRIMARY_ORIGIN + url.pathname + url.search,
+        "cache-control": "public, max-age=86400",
+        "x-robots-tag": "noindex"
+      }
+    });
+  }
+
   if ((request.method === "GET" || request.method === "HEAD") && isNavigation(request) && !isRealPage(url.pathname)) {
     return new Response(request.method === "HEAD" ? null : notFoundHtml(url.origin), {
       status: 404,
