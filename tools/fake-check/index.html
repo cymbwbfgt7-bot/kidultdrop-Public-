@@ -477,10 +477,10 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <div class="panel">
 <div class="ph">어떤 물건인가요</div>
 <div class="pd">품목을 고르면 확인 항목이 바뀝니다. 항목은 사진으로 판정할 수 있는 것만 넣었습니다.</div>
-<div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-fc="labubu">라부부·팝마트</button><button type="button" data-fc="chiikawa">치이카와</button><button type="button" data-fc="sanrio">산리오</button><button type="button" data-fc="lego">레고 미피</button><button type="button" data-fc="gunpla">건프라</button><button type="button" data-fc="pokemon">포켓몬카드</button></div>
+<div class="seg" style="margin:0 0 12px"><button type="button" class="on" data-fc="lego">레고 미피</button><button type="button" data-fc="pokemon">포켓몬카드</button><button type="button" data-fc="chiikawa">치이카와</button><button type="button" data-fc="sanrio">산리오</button><button type="button" data-fc="gunpla">건프라</button><button type="button" data-fc="labubu">라부부·팝마트</button></div>
 <div class="fc-hero" id="fcHero">
   <span class="fc-hero-ico" id="fcHeroIco"></span>
-  <span class="fc-hero-t"><b id="fcName">라부부 · 팝마트</b><em>정품 확인 <span id="fcCount">6</span>항목 · 사진으로 판정</em></span>
+  <span class="fc-hero-t"><b id="fcName">레고 미니피규어</b><em>정품 확인 <span id="fcCount">6</span>항목 · 사진으로 판정</em></span>
 </div>
 <div class="seg fc-sub" id="fcSub" style="margin:10px 0 0;display:none"></div>
 <ul class="chklist fc-items" id="fcItems" style="margin-top:10px"></ul>
@@ -732,7 +732,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       ]
     }
   };
-  var cur = "labubu";
+  var cur = "lego";
   var sub = 0;
   var root = document.getElementById("fcItems");
   var riskRoot = document.getElementById("fcRisks");
@@ -848,11 +848,11 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     pokemon: ["#fff5e5", "#b06a00", '<rect x="6.2" y="3.4" width="11.6" height="17.2" rx="1.8"/><path d="M6.2 8.2h11.6"/><circle cx="12" cy="14.4" r="2.3"/>']
   };
   function selectCat(name) {
-    if (!DATA[name]) name = "labubu";
+    if (!DATA[name]) name = "lego";
     cur = name;
     sub = 0;
     document.querySelectorAll("[data-fc]").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-fc") === name); });
-    var st = CAT_STYLE[name] || CAT_STYLE.labubu;
+    var st = CAT_STYLE[name] || CAT_STYLE.lego;
     var hero = document.getElementById("fcHero");
     hero.style.setProperty("--fc-bg", st[0]);
     hero.style.setProperty("--fc-fg", st[1]);
@@ -866,7 +866,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
       selectCat(name);
       try {
         var u = new URL(location.href);
-        if (name === "labubu") u.searchParams.delete("cat"); else u.searchParams.set("cat", name);
+        if (name === "lego") u.searchParams.delete("cat"); else u.searchParams.set("cat", name);
         u.searchParams.delete("kind");
         history.replaceState(null, "", u.pathname + u.search + u.hash);
       } catch (e) {}
@@ -876,14 +876,14 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   // 예전 링크 호환을 위해 cat 대신 tab 으로 들어와도 같은 품목으로 엽니다.
   try {
     var q = new URLSearchParams(location.search);
-    selectCat(q.get("cat") || q.get("tab") || "labubu");
+    selectCat(q.get("cat") || q.get("tab") || "lego");
     var kd = q.get("kind") || q.get("tab2") || "";
     if (DATA[cur].subs && kd) {
       DATA[cur].subs.forEach(function (s, i) { if (s.key === kd) sub = i; });
       render();
     }
   }
-  catch (e) { selectCat("labubu"); }
+  catch (e) { selectCat("lego"); }
 })();
 </script>
 </body>
