@@ -8984,6 +8984,21 @@ const FEM_HOT_AFFILIATE = [
     id: "aff-skullpanda-mlp-plush", cat: "gacha", title: "[팝마트] 스컬판다 x 마이 리틀 포니 시리즈 인형 키링",
     now: 35000, orig: 35000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/GLhegcUa", reviews: 2497,
     thumb: "https://shop-phinf.pstatic.net/20260204_52/1770194626082vx2we_JPEG/104327594184424968_1001464633.jpg?type=f500_500"
+  },
+  // ── 2026-12-18 추가: 여성 홈 '최저가 · 인기순' 1·2위 치이카와 자리용 ──────────────
+  // 위 5종은 '오늘의 핫딜' TOP5라 그대로 두고, 여기 두 종은 그리드 풀(1·2위 치이카와 슬롯)에서 씁니다.
+  // 둘 다 2026-12-09 네이버 브랜드커넥트에서 평점·리뷰를 직접 확인해 발급한 naver.me 링크입니다.
+  //  · 먼작귀 2027 데스크 캘린더 4.98·1,031(덕질메이트) 9,000원 · 수수료 5%
+  //  · 먼작귀 치이카와 타월 4.97·384(덕질메이트) 15,800 → 13,800원(13%) · 수수료 5%
+  {
+    id: "aff-chiikawa-2027-desk-calendar", cat: "figure", title: "먼작귀 치이카와 데스크 캘린더 2027년 달력 탁상용 캐릭터 나가노 굿즈",
+    now: 9000, orig: 9000, mall: "덕질메이트", link: "https://naver.me/xnO7OOt7", reviews: 1031,
+    thumb: "https://shop-phinf.pstatic.net/20261014_288/1791915631835zuIDK_JPEG/11909189857799534_1399244357.jpg?type=f500_500"
+  },
+  {
+    id: "aff-chiikawa-face-towel", cat: "figure", title: "먼작귀 치이카와 타월 수건 단품 1P 세면 자카드 페이스 타올 굿즈 핑크",
+    now: 13800, orig: 15800, mall: "덕질메이트", link: "https://naver.me/GUT4T0Mj", reviews: 384,
+    thumb: "https://shop-phinf.pstatic.net/20241012_91/1728731020786QBAnS_PNG/76395938760561036_1455184711.png?type=f500_500"
   }
 ];
 // ── 제휴 링크 자동 매칭 (2026-12-07 발급: 네이버 쇼핑 커넥트 8 + 쿠팡 파트너스 25, 2026-12-09 점검) ──
@@ -9286,9 +9301,12 @@ function kdApplyAffiliateSlots(list) {
 //    나가는 폴백) 상품을 두지 않습니다. (예전에는 2위가 '시세 / 검색 →' 폴백으로 남았습니다.)
 // ② 남성 홈: 1위는 레고 또는 건담(figure), 2위는 1위와 다른 카테고리.
 // ③ 여성 홈: 1·2위는 치이카와·산리오 우선, 둘 다 실제 제휴/판매처 상품.
+//   2026-12-18 사용자 지시(IMG_5574): 그중 최소 한 칸은 반드시 치이카와/먼작귀 상품으로.
 // ④ 제휴망 슬롯 규칙(1~2위 네이버 / 3~4위 쿠팡 / 5~6위 링크프라이스 최소 1개씩)은 그대로 유지합니다.
 var KD_MALE_HEAD_FIG_RE = /건담|건프라|프라모델|gunpla|gundam/i;
 var KD_FEM_HEAD_RE = /치이카와|ちいかわ|먼작귀|하치와레|우사기|모몬가|쿠리만쥬|산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린|한교동|키티/i;
+// 치이카와/먼작귀 계열만 잡습니다(위 KD_FEM_HEAD_RE는 산리오·키티까지 포함해 1·2위가 키티·라부부로만 채워졌습니다).
+var KD_CHIIKAWA_RE = /치이카와|ちいかわ|먼작귀|하치와레|모몬가|모몽가|쿠리만쥬|chiikawa/i;
 function kdMaleHeadItem(it) {
   var c = String((it && it.cat) || "");
   if (c === "lego") return true;
@@ -9462,6 +9480,53 @@ function kdShapeHomeTop(list, isHome) {
       return takeNet(nets, pred, NEAR, false) || takeNet(nets, pred, SCAN, false) || takeNet(nets, pred, SCAN, true);
     }
     function takeAny() { return takeInTop(null, NEAR) || takeInTop(null, SCAN); }
+    // ── 치이카와/먼작귀 1칸 (2026-12-18 사용자 지시 · IMG_5574) ─────────────────
+    // 여성 홈 1·2위 중 최소 한 칸은 치이카와 상품으로 채웁니다. 지금 치이카와 상품 120건 중 119건이
+    // 쿠팡 '검색 →' 폴백(실제 판매처 페이지 없음)이라 1~6위에 올릴 수 없어서, 실사진 + 실판매처 제휴
+    // 링크가 붙은 상품만 씁니다. 치이카와 굿즈는 키링·만원 미만 상품도 그 자체가 상품이라 여기서만 허용합니다.
+    var railTopIds = Object.create(null);
+    try {
+      if (fem && typeof FEM_HOT_AFFILIATE !== "undefined" && Array.isArray(FEM_HOT_AFFILIATE)) {
+        var railN = Math.max(5, Number(typeof TODAY_DROPS_LIMIT === "number" ? TODAY_DROPS_LIMIT : 5) || 5);
+        for (var ri = 0; ri < Math.min(railN, FEM_HOT_AFFILIATE.length); ri++) {
+          var rd = FEM_HOT_AFFILIATE[ri];
+          // '오늘의 핫딜' 줄에 이미 보이는 상품은 그리드 1·2위에 한 번 더 올리지 않습니다(같은 카드가 두 번 보임).
+          if (rd && rd.id) railTopIds[String(rd.id)] = 1;
+        }
+      }
+    } catch (eRail) {}
+    function isChiikawa(it) { return !!it && KD_CHIIKAWA_RE.test(titleOf(it)); }
+    function chiikawaSane(it) {
+      if (!ok(it) || !hasRealImage(it)) return false;
+      var n = Number(it.now) || 0;
+      return n >= 1000 && n <= 300000;
+    }
+    function takeChiikawa() {
+      // ① 여성 제휴 상품(FEM_HOT_AFFILIATE) 중 치이카와 — 링크·가격·리뷰를 확인해 넣은 상품이라 먼저 봅니다.
+      //    ('오늘의 핫딜' TOP5에 이미 보이는 상품은 빼고, 리뷰가 가장 많은 것을 골라요.)
+      var best = null, bestRev = -1;
+      try {
+        var pool = (fem && typeof FEM_HOT_AFFILIATE !== "undefined" && Array.isArray(FEM_HOT_AFFILIATE)) ? FEM_HOT_AFFILIATE : [];
+        for (var pi = 0; pi < pool.length; pi++) {
+          var d = pool[pi];
+          if (!d || !d.id || railTopIds[String(d.id)] || !isChiikawa(d)) continue;
+          var rev = Number(d.reviews) || 0;
+          if (best && rev <= bestRev) continue;
+          for (var li2 = 0; li2 < list.length; li2++) {
+            var cand = list[li2];
+            if (!cand || String(cand.id) !== String(d.id)) continue;
+            if (chiikawaSane(cand)) { best = cand; bestRev = rev; }
+            break;
+          }
+        }
+      } catch (eP) {}
+      if (best) return best;
+      // ② 제휴 목록 밖이라도 실판매처 링크 + 실사진이 붙은 치이카와가 있으면 씁니다(검색 폴백은 제외).
+      try {
+        var okChi = function (it) { return isChiikawa(it) && chiikawaSane(it) && !!netOf(it); };
+        return takeIn(okChi, NEAR, true) || takeIn(okChi, SCAN, true);
+      } catch (eChi) { return null; }
+    }
     // 제휴 슬롯(1~2 네이버 / 3~4 쿠팡 / 5~6 링크프라이스·애드픽)에는 수수료가 붙는 상품만 넣습니다.
     var ALL_AFF = ["naver", "coupang", "lp"];
     function takeAnyAff() { return takeNetTop(ALL_AFF) || takeAny(); }
@@ -9511,10 +9576,14 @@ function kdShapeHomeTop(list, isHome) {
     var p2 = null;
     if (p1) {
       if (isHome && fem) {
-        p2 = takeNetTop(["naver"], function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); })
-          || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
-          || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN);
-        if (!p2 && netOf(p1) !== "naver") p2 = takeNetTop(ALL_AFF);
+        // 1위가 치이카와가 아니면 2위를 치이카와/먼작귀로 채웁니다(1·2위 중 한 칸은 치이카와).
+        if (!isChiikawa(p1)) p2 = takeChiikawa();
+        if (!p2) {
+          p2 = takeNetTop(["naver"], function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); })
+            || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
+            || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN);
+          if (!p2 && netOf(p1) !== "naver") p2 = takeNetTop(ALL_AFF);
+        }
       } else if (isHome) {
         var p2Pred = function (it) { return freshCat(it) && (!hasLegoBox || catOf(it) !== "lego"); };
         if (netOf(p1) === "naver") p2 = takeNetTop(ALL_AFF, p2Pred) || takeInTop(p2Pred, NEAR) || takeInTop(p2Pred, SCAN);
