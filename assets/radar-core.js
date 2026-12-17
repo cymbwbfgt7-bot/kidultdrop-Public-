@@ -205,19 +205,18 @@ export function sameGroup(a, b, mode, ctx) {
   const ov = overlap(a.tk, b.tk);
   const shared = [];
   for (const k in a.dt) if (b.dt[k]) shared.push(k);
-  if (!shared.length) return false;                   // 캐릭터·기종명 같은 고유 단어가 하나는 겹쳐야 합니다.
   const spec = (ctx && ctx.specific) || null;
-  const needOv = bothKnown ? 2 : 3;                   // 한쪽 종류를 모르면 근거를 더 요구합니다.
-  if (ov >= needOv) {
-    if (custom) return true;
-    if (!spec || shared.some(spec)) return true;      // 흔한 말만 겹치는 묶음은 제외
-    return ov >= needOv + 1;
-  }
   if (custom) {
-    /* 직접 입력한 검색어는 이미 특정 상품을 지정한 것이라, 고유 단어 1개만 겹쳐도 같은 물건군으로 봅니다. */
-    return !!spec && shared.some(spec);
+    /* 사용자가 이미 그 상품·캐릭터를 지정해 검색했으므로, 같은 종류면 핵심 단어 1개만 겹쳐도
+       같은 물건군으로 보고 중앙값을 냅니다(값이 크게 벌어진 상대는 아래 가드에서 걸러집니다). */
+    if (bothKnown) return ov >= 1;
+    return shared.length > 0 || ov >= 3;
   }
-  return false;
+  if (!shared.length) return false;                   // 캐릭터·기종명 같은 고유 단어가 하나는 겹쳐야 합니다.
+  const needOv = bothKnown ? 2 : 3;                   // 한쪽 종류를 모르면 근거를 더 요구합니다.
+  if (ov < needOv) return false;
+  if (!spec || shared.some(spec)) return true;        // 흔한 말만 겹치는 묶음은 제외
+  return ov >= needOv + 1;
 }
 
 function groupLabel(m, peers) {
@@ -239,6 +238,7 @@ export const MIN_PEERS = 2;  // 비교 상대 최소 2건 (자기 포함 3건)
 export function dealsOf(items, opts) {
   const o = opts || {};
   const mode = o.mode === "custom" ? "custom" : "cat";
+  const custom = mode === "custom";
   const minPeers = Math.max(MIN_PEERS, o.minPeers || MIN_PEERS);
   const pool = (items || []).filter((x) => x && x.price >= 3000);
   const meta = pool.map(metaOf);
@@ -272,7 +272,9 @@ export function dealsOf(items, opts) {
     const ps = peerSet.map((x) => x.p);
     const lo = Math.min.apply(null, ps);
     const hi = Math.max.apply(null, ps);
-    if (hi >= lo * 3) continue; // 최고가가 최저가의 3배면 잡탕 그룹
+    /* 직접 검색은 사용자가 그 상품·캐릭터를 지정한 좁은 모집단이라, 값이 벌어졌다는 이유로
+       전부 버리지 않습니다(중앙값 근처 상대만 이미 남겨 두었습니다). 카테고리 탭은 그대로 잡탕을 뺍니다. */
+    if (!custom && hi >= lo * 3) continue;
     const med0 = median(ps);
     const kept = ps.filter((v) => v >= med0 * 0.5 && v <= med0 * 2);
     if (kept.length < minPeers) continue;
