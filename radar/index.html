@@ -686,7 +686,9 @@ function renderDeals(list, info) {
   const items = (list || []).filter(Boolean);
   setStat(info && info.total != null ? info.total : null, items.length, info && info.when ? info.when : "-");
   if (!items.length) {
-    skeleton("지금은 같은 물건 중앙값보다 15% 이상 싼 매물이 없습니다. 잠시 뒤 새로고침해 주세요.");
+    skeleton(state.cur === "custom"
+      ? "입력한 키워드의 같은 물건이 3건 이상 모여야 시세를 낼 수 있습니다. 다른 키워드(예: 76352, 하치와레)로 시도해 보세요."
+      : "지금은 같은 물건 중앙값보다 15% 이상 싼 매물이 없습니다. 잠시 뒤 새로고침해 주세요.");
     return;
   }
   $("rdGrid").innerHTML = items.slice(0, SHOW_MAX).map(card).join("");
