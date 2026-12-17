@@ -10,6 +10,14 @@
 // - https + GET/HEAD 만 허용하고, 응답 본문만 그대로 돌려줍니다(쿠키·요청 헤더 전달 없음).
 // - Cloudflare Pages는 /api/relay를 라우팅하지 않아(404) 자기 호출 고리가 생기지 않습니다.
 //   (Cloudflare는 서브리퀘스트에 cf-ray를 붙여 보내므로, 헤더로 막으면 정상 호출까지 거부됩니다.)
+//
+// 2026-12-15 전송량 다이어트: Vercel 무료 팀의 Fast Origin Transfer(10GB)가 75%에 닿아, 함수가
+// 돌려주는 HTML에서 파서가 읽지 않는 구역을 걷어냅니다. api/malls.js 의 아임웹 파서(parseImweb)는
+// HTML 카드 요소(href="…?idx=", .sw2-card-name, .sw2-card-pay, <img>)만 읽으므로 <script>·<style>·
+// <svg>·주석은 결과에 영향을 주지 않습니다(실제 아임웹 18쪽 실측: 9.06MB → 2.24MB, 75.3% 절감,
+// parseImweb 결과 100% 동일).
+// 주의: 연속 공백/줄바꿈까지 접으면 파서의 고정 길이 카드 창(2200자) 경계가 밀려 루나랩(21→19건)·
+// KLC(31→32건)에서 결과가 달라졌습니다. 그래서 공백은 그대로 두고 태그 구역만 제거합니다.
 import { MALLS } from "./malls.js";
 
 const UA =
@@ -30,6 +38,46 @@ for (const mall of MALLS) {
 }
 
 const MAX_BYTES = 3 * 1024 * 1024; // 상품 목록 HTML은 1MB 미만이지만 여유를 둡니다.
+
+// ── 경량화 ────────────────────────────────────────────────
+// 파서가 읽지 않는 구역을 문자열에서 제거합니다(아래 정규식 순서를 지켜야 합니다).
+// 1) HTML 주석  2) <script>…</script>  3) 닫히지 않은 <script>(끝까지)
+// 4) <style>…</style>  5) <svg>…</svg>
+const RE_COMMENT = /<!--[\s\S]*?-->/g;
+const RE_SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
+const RE_SCRIPT_OPEN = /<script\b[^>]*>[\s\S]*$/i;
+const RE_STYLE = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+const RE_SVG = /<svg\b[\s\S]*?<\/svg\s*>/gi;
+
+function slimHtml(html) {
+  let s = String(html == null ? "" : html);
+  if (s.indexOf("<!--") >= 0) s = s.replace(RE_COMMENT, "");
+  const lower = s.toLowerCase();
+  if (lower.indexOf("<script") >= 0) {
+    s = s.replace(RE_SCRIPT, "").replace(RE_SCRIPT_OPEN, "");
+  }
+  if (lower.indexOf("<style") >= 0) s = s.replace(RE_STYLE, "");
+  if (lower.indexOf("<svg") >= 0) s = s.replace(RE_SVG, "");
+  return s;
+}
+
+// 중계 대상이 UTF-8 이 아니면(euc-kr 등) 손대지 않고 그대로 흘려보냅니다.
+// (직접 디코드/재인코딩하면 Workers 쪽 decodeText(enc)와 어긋나 글자가 깨집니다.)
+const UTF8 = new TextDecoder("utf-8", { fatal: true });
+
+function slimBody(buf, contentType) {
+  if (!/html/i.test(contentType || "")) return buf; // HTML 이 아니면 원본 유지
+  let text;
+  try {
+    text = UTF8.decode(buf); // 잘못된 UTF-8 이면 여기서 throw → 원본 유지
+  } catch (_) {
+    return buf;
+  }
+  if (text.indexOf("<script") < 0 && text.indexOf("<style") < 0 && text.indexOf("<svg") < 0 && text.indexOf("<!--") < 0) {
+    return buf;
+  }
+  return Buffer.from(slimHtml(text), "utf8");
+}
 
 export default async function handler(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") {
@@ -66,11 +114,15 @@ export default async function handler(req, res) {
       res.status(502).json({ ok: false, error: "too_large" });
       return;
     }
+    const body = slimBody(buf, upstream.headers.get("content-type"));
     res.setHeader("content-type", "text/html; charset=utf-8");
-    // 같은 검색 URL은 90초 캐시(몰 가격은 분 단위로만 바뀝니다). Workers 쪽 캐시와 별개로 동작합니다.
-    res.setHeader("cache-control", "public, s-maxage=90, stale-while-revalidate=300");
+    // 같은 검색 URL은 10분 캐시(몰 가격은 분 단위로만 바뀝니다). 엣지 캐시 히트율을 높여
+    // 함수 실행·전송량을 줄입니다. Workers 쪽 캐시(120초)와 별개로 동작합니다.
+    res.setHeader("cache-control", "public, s-maxage=600, stale-while-revalidate=1800");
     res.setHeader("x-kd-relay", "1");
-    res.status(200).send(buf);
+    // 원본/경량 바이트를 남겨, 배포 후 라이브에서 절감이 실제로 걸렸는지 확인할 수 있게 합니다.
+    if (body !== buf) res.setHeader("x-kd-slim", `${buf.length}-${body.length}`);
+    res.status(200).send(body);
   } catch (err) {
     res.status(504).json({ ok: false, error: "upstream_timeout" });
   } finally {

@@ -37,5 +37,11 @@
       "destination": "https://kidultdrop.com/:path",
       "statusCode": 301
     }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
   ]
 }

@@ -48,6 +48,17 @@ CAT = {
     "game": "게임", "kuji": "쿠지", "tech": "전자기기",
 }
 CAT_ORDER = ["gacha", "figure", "lego", "card", "kuji", "game", "tech"]
+# 매장 카드·매장 페이지에서 같은 장르 '온라인 최저가' 목록으로 보내는 본섭 링크.
+# (매장 재고가 아니라 온라인 몰 가격 비교 — 문구에도 그대로 드러나게 적습니다.)
+ONLINE_LOW_HREF = {
+    "gacha": "/?cat=gacha&sort=low",
+    "kuji": "/?cat=gacha&sort=low",
+    "figure": "/?cat=figure&sort=low",
+    "lego": "/?cat=lego&sort=low",
+    "card": "/?cat=card&sort=low",
+    "game": "/?cat=game&sort=low",
+    "tech": "/?cat=pc&sort=low",
+}
 DAYS = "월화수목금토일"
 NEAR = {
     "서울": ["경기", "인천"],
@@ -691,6 +702,16 @@ def shop_card(s):
         meta.append(f'<span class="kind">{e(kind)}</span>')
     meta.append(e(fmt_hours(s.get("hours"))))
     rate = f'<span class="rate">★ {e(rating)}</span>' if rating else ""
+    cats = cats_of(s)
+    first = cats[0] if cats else "gacha"
+    # 매장 카드에서 바로 같은 장르 '온라인 최저가'로 나가는 출구 (2026-12-16).
+    # 이 매장이 직접 파는 상품이 아니라, 같은 장르 상품의 온라인 몰 가격 비교임을 이름으로 밝힙니다.
+    # 윗단은 풀폭 '○○ 온라인 최저가 →', 아랫단은 지도·전화·매장정보 2열 그리드라
+    # 버튼이 3개든 4개든 좌우 끝선과 높이가 카드마다 같은 자리에 떨어집니다.
+    low = (f'<a class="low" href="{e(ONLINE_LOW_HREF.get(first, "/?cat=gacha&sort=low"))}" '
+           f'title="{(CAT.get(first, "같은 장르"))} 상품을 온라인 몰 가격으로 비교 — 매장 재고 아님">'
+           f'<span class="t">{(CAT.get(first, "같은 장르"))} 온라인 최저가</span>'
+           f'<span class="ar" aria-hidden="true">→</span></a>')
     acts = [f'<a href="{e(kakao_url(s))}" target="_blank" rel="nofollow noopener">카카오맵</a>',
             f'<a href="{e(naver_url(s))}" target="_blank" rel="nofollow noopener">네이버지도</a>']
     if tel:
@@ -700,7 +721,7 @@ def shop_card(s):
 <div class="shop-h"><a class="shop-name" href="/?beta=map&amp;store={e(s['id'])}">{e(s['name'])}{''.join(f'<span class="badge {e(c)}">{CAT.get(c, '기타')}</span>' for c in cats_of(s))}</a>{rate}</div>
 <div class="shop-meta">{' · '.join(meta)}</div>
 <div class="shop-addr">{e(s.get('addr') or s.get('place') or '주소 확인 필요')}</div>
-<div class="shop-act">{''.join(acts)}</div>
+<div class="shop-act">{low}<div class="shop-act-g">{''.join(acts)}</div></div>
 </li>"""
 
 
@@ -817,7 +838,7 @@ def spot_page(z, all_zones):
 <div class="sec">
 <div class="sh"><h2>매장 <i>{total}</i>곳</h2><span class="aside">{STORE_DATA_DATE} 지도 기준</span></div>
 <ul class="shops">{''.join(cards)}</ul>
-<p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다.</p>
+<p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다. '○○ 온라인 최저가'는 이 매장의 재고가 아니라, 같은 장르 상품을 온라인 몰 가격으로 비교한 곳입니다.</p>
 </div>
 <div class="ctacard"><div><div class="t">{e(z['zone'])} 매장 {total}곳을 지도에서</div><div class="d">키덜트드롭 지도에서 이 동네만 골라 거리순으로 봅니다.</div></div><a class="b" href="{e(zone_map_href)}">지도로 보기</a></div>
 
