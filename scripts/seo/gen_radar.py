@@ -242,7 +242,7 @@ RADAR_CSS = """
 .rdsearch{display:flex;gap:6px;margin:0 0 4px}
 .rdsearch input{flex:1 1 auto;height:42px;padding:0 12px;border-radius:11px;border:1px solid #dfe3e8;background:#fff;
   font-family:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;outline:none;color:var(--kd-ink)}
-.rdsearch button{flex:0 0 auto;height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--kd-ink);
+.rdsearch button{flex:0 0 auto;height:42px;padding:0 14px;white-space:nowrap;border-radius:11px;border:1px solid var(--kd-ink);
   background:var(--kd-ink);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .rdstat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--kd-line);
   border:1px solid var(--kd-line);border-radius:14px;overflow:hidden;margin:12px 0}
