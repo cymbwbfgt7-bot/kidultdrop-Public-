@@ -124,7 +124,7 @@ GICON_CSS = """
 GUIDE_LINKS = []   # (slug, title) — 렌더 전에 채웁니다.
 TOOL_LINKS = [
     ("calc", "키덜트 계산기", "관부가세 · 중고 적정가 · 가챠 예산"),
-    ("dna-test", "덕질 DNA 테스트", "8문항으로 수집가 유형 찾기"),
+    ("dna-test", "덕질 DNA 테스트", "12문항으로 수집가 유형 찾기"),
     ("fake-check", "정품 vs 가품 감별기", "라부부 · 치이카와 · 산리오 · 레고 · 건프라"),
     ("route-builder", "성지 코스 빌더", "지역·테마·시간으로 동선 만들기"),
 ]
@@ -177,6 +177,17 @@ def footer(compact=False):
 <div class="links">{_dotlinks(svc)}</div>
 <div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 정보 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요. 문의: kidultdrop.kr@gmail.com</div>
 </div>"""
+
+
+def footer_min():
+    """도구·레이더 화면용 초미니 1줄 푸터 (2026-12-17 사용자 지시).
+
+    도구 화면에는 키워드용 링크 뭉치(실전 가이드·계산기·감별 도구·실전 꿀팁·사이트 둘러보기)를
+    넣지 않고 'KIDULT DROP · 홈으로 돌아가기' 한 줄만 둡니다.
+    가이드·매장·소개·약관·개인정보 화면은 footer() 그대로 씁니다.
+    """
+    return ('<div class="foot foot-min"><span class="fmb">KIDULT DROP</span>'
+            '<i class="fsep">·</i><a href="/">홈으로 돌아가기</a></div>')
 
 
 NAV = [("키덜트존", "/zone/"), ("동네별 성지", "/spot/"), ("최저가", "/deal/"),

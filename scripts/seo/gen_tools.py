@@ -40,14 +40,22 @@ TOOL_CSS = """
   border:1px solid var(--kd-line);background:#fff;color:var(--kd-mid);
   font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .topbar .tbtn:active{background:var(--kd-tile)}
-/* 빵부스러기를 뻐자 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
+/* 빵부스러기를 빼서 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
 .wrap > h1:first-child{margin-top:16px}
-/* 도구 이동 줄은 한 줄로 두고 옆으로 넘깁니다(390px에서 두 줄로 쌓이던 문제). */
-.toolbar{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 16px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
-.toolbar::-webkit-scrollbar{display:none}
-.toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
-  font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.toolbar a.on{background:var(--kd-ink);color:#fff}
+/* 도구 화면 상단 한 줄 (2026-12-17 사용자 지시): 옆으로 넘기는 칩 줄을 없애고
+   '‹ 도구 전체' 뒤로가기만 둡니다 — 390px에서 글자가 반토막 나지 않습니다. */
+.toolbar{display:flex;align-items:center;margin:14px 0 10px}
+.toolbar .tback{height:30px;display:inline-flex;align-items:center;gap:3px;padding:0 11px 0 7px;
+  border:1px solid var(--kd-line);border-radius:999px;background:#fff;color:var(--kd-mid);
+  font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.toolbar .tback:active{background:var(--kd-tile)}
+.toolbar .tback .chev{font-style:normal;font-size:15px;font-weight:700;line-height:1;color:var(--kd-sub)}
+/* 도구 화면 하단은 한 줄만 — 키워드 링크 뭉치 없음 (2026-12-17 사용자 지시). */
+.foot-min{display:flex;align-items:center;justify-content:center;gap:8px;margin:28px 0 6px;
+  border-top:1px solid var(--kd-line);padding:14px 0 0;font-size:11px;color:var(--kd-sub)}
+.foot-min .fmb{font-weight:800;letter-spacing:-.01em;color:var(--kd-sub)}
+.foot-min .fsep{margin:0;font-style:normal;color:#d9dde3}
+.foot-min a{font-size:11px;font-weight:700;letter-spacing:-.01em;color:var(--kd-ink)}
 .panel{background:var(--kd-tile);border-radius:14px;padding:14px;margin:0 0 14px}
 .panel .ph{font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);margin:0 0 2px}
 .panel .pd{font-size:11.5px;font-weight:500;line-height:1.55;color:var(--kd-sub);margin:0 0 12px}
@@ -178,9 +186,6 @@ HEAD = """<!DOCTYPE html>
 SCROLL_JS = """<script>
 (function () {
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
-  /* 도구 이동 줄이 390px에서 옆으로 넘칠 때, 지금 보고 있는 도구가 보이게 맞춥니다. */
-  var tbar = document.querySelector(".toolbar"), ton = tbar && tbar.querySelector("a.on");
-  if (tbar && ton && tbar.scrollWidth > tbar.clientWidth) tbar.scrollLeft = Math.max(0, ton.offsetLeft - 12);
   if (location.hash) return;
   var t0 = Date.now(), userMoved = false;
   ["touchstart", "pointerdown", "wheel", "keydown"].forEach(function (n) {
@@ -197,13 +202,14 @@ SCROLL_JS = """<script>
 </script>"""
 
 
-def toolbar(cur):
-    out = ['<div class="toolbar">']
-    out.append(f'<a href="/tools/"{" class=\"on\"" if cur == "" else ""}>도구 전체</a>')
-    for s, t, _ in TOOLS:
-        out.append(f'<a href="/tools/{s}/"{" class=\"on\"" if cur == s else ""}>{html.escape(t)}</a>')
-    out.append('</div>')
-    return "".join(out)
+def toolbar():
+    """도구 화면 상단 한 줄: '‹ 도구 전체' 뒤로가기만 둡니다.
+
+    2026-12-17 사용자 지시: 390px에서 옆으로 넘치던 칩 줄(자동 scrollLeft 이동)을 없애
+    글자가 반토막 나지 않게 하고, 지금 보는 도구 이름은 바로 아래 h1이 보여 줍니다.
+    """
+    return ('<div class="toolbar"><a class="tback" href="/tools/">'
+            '<i class="chev" aria-hidden="true">‹</i>도구 전체</a></div>')
 
 
 def page(title, desc, rel, body, js="", extra_ld=None, extra_css=""):
@@ -218,7 +224,7 @@ def page(title, desc, rel, body, js="", extra_ld=None, extra_css=""):
     ld_html = "".join('<script type="application/ld+json">' + __import__("json").dumps(b, ensure_ascii=False, separators=(",", ":")) + "</script>\n" for b in blocks)
     out = HEAD.replace("{{TITLE}}", html.escape(full_title)).replace("{{DESC}}", html.escape(desc)).replace("{{CANON}}", canon)
     out = out.replace("{{CSS}}", CSS).replace("{{TOOLCSS}}", G.GUIDE_CSS + TOOL_CSS + extra_css).replace("{{LD}}", ld_html)
-    out = out.replace("{{BODY}}", body).replace("{{FOOT}}", G.footer(compact=True))
+    out = out.replace("{{BODY}}", body).replace("{{FOOT}}", G.footer_min())
     out = out.replace("{{JS}}", SCROLL_JS + ("\n" + js if js else ""))
     return out
 
@@ -557,9 +563,9 @@ CALC_JS = """<script>
 
 def calc_page():
     body = f"""
+{toolbar()}
 <h1>키덜트 계산기</h1>
 <p class="lead">직구 총액, 중고 적정가, 가챠 올클 비용을 브라우저에서 바로 계산합니다. 입력한 값은 어디에도 저장되지 않습니다.</p>
-{toolbar("calc")}
 <div class="ctabs" role="tablist" aria-label="계산기 선택">
 <button type="button" class="ctab on" data-ctab="customs" role="tab" aria-selected="true">직구 관부가세</button>
 <button type="button" class="ctab" data-ctab="used" role="tab" aria-selected="false">중고 적정가</button>
@@ -914,9 +920,9 @@ def fake_page():
                 '<button type="button" data-fc="lego">레고 미피</button>'
                 '<button type="button" data-fc="gunpla">건프라</button></div>')
     body = f"""
+{toolbar()}
 <h1>정품 vs 가품 감별기</h1>
 <p class="lead">품목을 고르고 사진으로 확인한 항목만 체크하세요. 항목마다 어디를 어떻게 봐야 하는지 적어 두었고, 위험 신호가 하나라도 걸리면 거래 보류로 넘깁니다.</p>
-{toolbar("fake-check")}
 <div class="panel">
 <div class="ph">어떤 물건인가요</div>
 <div class="pd">품목을 고르면 확인 항목이 바뀝니다. 항목은 사진으로 판정할 수 있는 것만 넣었습니다.</div>
@@ -949,30 +955,30 @@ def fake_page():
 DNA_TYPES = [["GHPK", "성배 수호자", "Grail Keeper", "단종은 다시 오지 않는다", "값이 오르는 것보다 ‘다시 안 나온다’는 사실에 마음이 움직입니다. 최저가를 오래 지켜보다가, 결국 미개봉으로 남겨 둡니다.", [92, 38, 88], "GHPD", "SRFD", "#0E1B33", "#263D63", "#E7B65A", "grail"], ["GHPD", "아카이브 큐레이터", "Archive Curator", "모으고, 벌려 놓고, 기록한다", "희귀한 것을 싸게 사서 제자리에 두는 데 만족이 큽니다. 박스와 설명서까지 함께 진열하는 몇 안 되는 유형입니다.", [88, 40, 90], "GHPK", "SRFK", "#15171E", "#2C323E", "#D8B463", "archive"], ["GHFK", "숨은 보물 사냥꾼", "Treasure Hunter", "벌크 더미에서 건진다", "각인은 잘 안 보지만, 어디에 뭐가 있는지는 압니다. 벌크 더미와 오래된 매물 글에서 값을 찾아냅니다.", [90, 52, 58], "GHPK", "SHPK", "#152A22", "#2E4B3D", "#8FD6A9", "compass"], ["GHFD", "빈티지 스타일리스트", "Vintage Stylist", "놓였을 때가 중요하다", "세트 구성보다 화면에 놓였을 때의 느낌을 먼저 봅니다. 오래된 프린트와 색 바램도 취향으로 받아들입니다.", [84, 60, 62], "GRPK", "SHPK", "#2A1E2E", "#4A3050", "#D6A6E0", "record"], ["GRPK", "봉인 수집가", "Sealed Collector", "실링은 뜯지 않는다", "상태 확인에 엄격하고, 사면 그대로 봉인해 둡니다. 몇 년 뒤에도 개봉하지 않는 것이 이 유형의 자랑입니다.", [48, 86, 92], "GRPD", "SHFD", "#111424", "#26204A", "#9AA8FF", "seal"], ["GRPD", "한정판 쇼맨", "Limited Showman", "한정판은 보여 줘야 한다", "공개런에 나가서 사고, 오자마자 조명 아래 세웁니다. 구매도 진열도 남들보다 빠릅니다.", [44, 90, 88], "GRPK", "SHFK", "#2A1030", "#5A2050", "#FF9BD2", "spotlight"], ["GRFK", "감성 소장가", "Mood Keeper", "그날의 마음이 기준", "비싸게 사도 좋고, 싸게 사도 좋습니다. 기준은 그날의 마음이고, 산 물건은 조용히 오래 곁에 둡니다.", [52, 84, 55], "GRFD", "SHPK", "#1E1B16", "#3A3226", "#E4C07A", "heart"], ["GRFD", "디오라마 연출가", "Diorama Director", "배치가 완성이다", "물건 하나보다 장면을 삽니다. 새로 들인 피규어 때문에 장식장 전체를 다시 짜는 일이 잦습니다.", [46, 88, 60], "GRFK", "SHPK", "#101E2A", "#1F4257", "#7FD1E0", "frame"], ["SHPK", "도감 완성자", "Codex Completer", "빈칸이 있으면 못 견딘다", "한 시리즈를 정하면 끝까지 모읍니다. 화려한 한정판보다 빠진 칸을 채우는 데 집중하고, 목록을 정리해 둡니다.", [94, 42, 78], "SHPD", "GRFD", "#122A2A", "#1E4A47", "#6FE0C8", "grid"], ["SHPD", "도감 큐레이터", "Codex Curator", "모은 것을 체계로 만든다", "시리즈를 순서대로 채우고, 도감과 시세를 함께 관리합니다. 컬렉션이 곧 데이터베이스입니다.", [90, 46, 82], "SHPK", "GRFK", "#1A2233", "#2E3F5C", "#A9C4FF", "gridstar"], ["SHFK", "조용한 완성형", "Quiet Completer", "말없이 한 세트를 끝낸다", "자랑하지 않지만 어느새 전권이 모여 있습니다. 상태만 좋으면 가격은 크게 따지지 않습니다.", [92, 50, 52], "SHFD", "GRPD", "#1C1C22", "#33333D", "#C9CDD6", "target"], ["SHFD", "컬렉션 디자이너", "Collection Designer", "한 세트를 한 장면으로", "시리즈를 다 모은 다음, 그 시리즈로 공간을 꾸밉니다. 사진으로 남겨 두는 것도 이 유형의 일부입니다.", [86, 56, 56], "SHFK", "GRPK", "#231A2E", "#3E2C55", "#C0A2FF", "venn"], ["SRPK", "정품 올콜렉터", "Authentic All-Collector", "정품으로만 채운다", "빠르게 사 모으되, 정품 각인과 행택은 반드시 확인합니다. 호환품이 섞이는 걸 가장 싫어합니다.", [50, 82, 86], "SRPD", "GHFD", "#221018", "#4A1D2C", "#FF8FA3", "shield"], ["SRPD", "시리즈 아카이비스트", "Series Archivist", "다 모으고, 순서대로 남긴다", "세트를 통째로 사서 연도별로 정리합니다. 팔 때도 구성과 이력을 함께 넘깁니다.", [46, 86, 84], "SRPK", "GHFK", "#2A1408", "#55280F", "#FFB27A", "layers"], ["SRFK", "도파민 가챠 헌터", "Dopamine Gacha Hunter", "뽑는 순간이 목적이다", "올클보다 오늘 뭐가 나올지가 궁금합니다. 중복은 금방 정리하고, 다음 신작을 기다립니다.", [54, 96, 48], "SRFD", "GHPK", "#171A2E", "#2C2F66", "#7C8CFF", "capsule"], ["SRFD", "오픈런 축제가", "Open-Run Festival", "오픈런 아침이 제일 신난다", "발매일 아침 매장 앞이 가장 즐겁습니다. 사고 나면 바로 사진을 올리고, 다음 행사를 찾습니다.", [48, 98, 52], "SRFK", "GHPK", "#241026", "#4B1B4E", "#FF7AC8", "confetti"]]
 
 DNA_Q = [
-    ["새 시리즈 공지가 떴다. 제일 먼저 보는 건?",
-     [["단종·한정 표기", "G"], ["몇 번째 시리즈인지", "S"], ["리셀 프리미엄", "G"], ["도감 빈칸", "S"]]],
-    ["장식장에 한 자리만 남았다. 뭘 넣나?",
-     [["아무도 안 찾는 단종", "G"], ["시리즈 마지막 하나", "S"], ["한정 수량 각인", "G"], ["세트 완성본", "S"]]],
-    ["중고 목록에서 눈에 먼저 들어오는 건?",
-     [["절판", "G"], ["전권·풀세트", "S"], ["초판", "G"], ["구성 완비", "S"]]],
-    ["같은 물건이 국내 중고와 직구에 있다.",
-     [["관부가세까지 계산", "H"], ["빨리 오는 쪽", "R"], ["쿠폰·카드 할인 비교", "H"], ["재고 있으면 바로", "R"]]],
-    ["급매 알림이 떴다.",
-     [["총액부터 계산", "H"], ["일단 찜하고 연락", "R"], ["다른 매물이랑 비교", "H"], ["거리 보고 출발", "R"]]],
-    ["가챠 3트째. 원하는 게 안 나왔다.",
-     [["여기서 멈추고 중고", "H"], ["한 번만 더", "R"], ["확률 계산해서 결정", "H"], ["다른 매장까지 감", "R"]]],
-    ["사진만 있는 중고 매물.",
-     [["각인 사진 없으면 패스", "P"], ["설명 믿고 산다", "F"], ["판매 이력부터 확인", "P"], ["직접 보면 산다", "F"]]],
-    ["친구가 ‘이거 짝퉁 아냐?’ 물었다.",
-     [["각인 확대해서 보여 줌", "P"], ["그냥 믿으라고 함", "F"], ["영수증 꺼냄", "P"], ["촉이 그렇다고 함", "F"]]],
-    ["싸게 나온 매물. 제일 먼저 보는 건?",
-     [["홀로그램·정품 로고", "P"], ["전체 실루엣·색", "F"], ["제조사 각인", "P"], ["사진 질감", "F"]]],
-    ["택배 도착. 박스는 어떻게?",
-     [["박스째 보관", "K"], ["뜨자마자 정리", "D"], ["실링 상태부터 확인", "K"], ["조명 켜고 사진", "D"]]],
-    ["장식장이 꽉 찼다.",
-     [["박스·설명서 정리", "K"], ["배치 다시 짬", "D"], ["직사광선·습도 차단", "K"], ["손님에게 먼저 보여 줌", "D"]]],
-    ["산 물건, 어디까지 남기나?",
-     [["사진은 안 남긴다", "K"], ["새로 들이면 올린다", "D"], ["팔 때만 찍는다", "K"], ["배치 바뀔 때마다 올린다", "D"]]],
+    ["새 시리즈 예약 공지가 떴다. 일단 뭐부터 봄?",
+     [["또 단종될까 봐 일단 예약", "G"], ["이번에 총 몇 종인지", "S"], ["한정 수량 몇 개인지", "G"], ["내가 빠뜨린 게 있나", "S"]]],
+    ["장식장에 딱 한 칸 남았다. 뭐 넣지?",
+     [["아무도 안 찾는 그거", "G"], ["시리즈 마지막 한 칸", "S"], ["넘버 찍힌 한정판", "G"], ["풀세트 통째로 진열", "S"]]],
+    ["중고 글 훑다가 손이 멈추는 건?",
+     [["절판된 그 물건", "G"], ["전권 한 번에 파는 글", "S"], ["초판·첫 생산분", "G"], ["구성 안 빠진 풀세트", "S"]]],
+    ["같은 물건이 국내 중고랑 직구에 다 올라왔다. 어느 쪽?",
+     [["관부가세까지 계산기 두드림", "H"], ["그냥 빨리 오는 쪽", "R"], ["쿠폰 먹이면 얼마인지 봄", "H"], ["재고 있으면 바로 결제", "R"]]],
+    ["찜해둔 거, 시세보다 3만 원 싸게 떴다.",
+     [["총액부터 계산", "H"], ["찜 박고 바로 톡", "R"], ["다른 매물이랑 값 비교", "H"], ["거리 보고 바로 출발", "R"]]],
+    ["가챠 두 트째 꽝. 지갑엔 만 원 남았다.",
+     [["여기서 끊고 중고로", "H"], ["한 번만 더 돌린다", "R"], ["확률 따져보고 결정", "H"], ["다른 매장까지 가본다", "R"]]],
+    ["사진 두 장뿐인 중고 매물, 살래?",
+     [["각인 사진 없으면 패스", "P"], ["설명 괜찮으면 산다", "F"], ["판매 이력부터 뒤져봄", "P"], ["직접 보면 알겠지", "F"]]],
+    ["친구가 ‘이거 짝퉁 아냐?’ 하고 물었다.",
+     [["각인 확대해서 보여 줌", "P"], ["그냥 믿으라고 함", "F"], ["영수증 꺼내서 보여 줌", "P"], ["촉이 그렇다고 함", "F"]]],
+    ["반값에 나온 매물. 사진에서 먼저 보는 건?",
+     [["홀로그램·정품 로고", "P"], ["전체 실루엣이랑 색", "F"], ["제조사 각인", "P"], ["사진 질감·조명", "F"]]],
+    ["기다리던 택배 왔다. 박스 들고 제일 먼저?",
+     [["실링부터 확인", "K"], ["뜯자마자 장식장에", "D"], ["박스째 창고로", "K"], ["조명 켜고 사진부터", "D"]]],
+    ["장식장이 꽉 찼다. 한 칸 비워야 한다면?",
+     [["박스·설명서 정리부터", "K"], ["배치 전체 다시 짬", "D"], ["직사광선 피해 자리 옮김", "K"], ["손님 오면 보여줄 자리로", "D"]]],
+    ["새로 들인 거, 사진은 어디까지 남기지?",
+     [["사진은 잘 안 남긴다", "K"], ["새로 들이면 무조건 올림", "D"], ["팔 때만 찍어 둔다", "K"], ["배치 바뀔 때마다 올림", "D"]]],
 ]
 
 DNA_AXES = [["G", "S"], ["H", "R"], ["P", "F"], ["K", "D"]]
@@ -1274,9 +1280,9 @@ def dna_js():
 
 def dna_page():
     body = f"""
+{toolbar()}
 <h1>덕질 DNA 테스트</h1>
 <p class="lead">12문항, 2분. 수집 성향을 16유형으로 정리합니다. 결과 카드는 1080×1350 PNG로 저장해 스토리에 올릴 수 있습니다.</p>
-{toolbar("dna-test")}
 <div class="panel dnap">
 <div class="ph">테스트 진행 <span id="dnaStep" class="dna-step">1 / 12</span></div>
 <div class="prog"><i id="dnaBar"></i></div>
@@ -1503,9 +1509,9 @@ ROUTE_JS = """<script>
 
 def route_page():
     body = f"""
+{toolbar()}
 <h1>성지 코스 빌더</h1>
 <p class="lead">지역과 테마, 가용 시간을 고르면 지도에 등록된 매장 좌표로 도보 동선을 만들어 줍니다. 매장 카드에서 상세 페이지와 지도 탭으로 바로 넘어갈 수 있습니다.</p>
-{toolbar("route-builder")}
 <div class="panel">
 <div class="ph">어디를, 무엇을 보러, 얼마나</div>
 <div class="pd">지역을 고르고 테마와 시간을 정하면 가까운 순서로 코스를 짭니다.</div>

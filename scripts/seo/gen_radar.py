@@ -331,6 +331,7 @@ RADAR_CSS = """
 
 def page():
     body = f"""
+{T.toolbar()}
 <h1>오늘의 급매 · 가격 하락 레이더</h1>
 <p class="lead">당근·중고나라·번개장터 매물을 키워드별로 모아, <b>같은 물건(동일 품번·같은 모델명) 중앙값보다 15% 이상 싼</b> 매물만 추립니다. 넓은 키워드 전체 중앙값과는 비교하지 않고, 부품·미끼·삽니다·구해요 글은 걸러냅니다.</p>
 <div class="panel" style="background:var(--kd-tile);border-radius:14px;padding:14px;margin:0 0 12px">

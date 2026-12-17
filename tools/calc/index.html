@@ -364,14 +364,22 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   border:1px solid var(--kd-line);background:#fff;color:var(--kd-mid);
   font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .topbar .tbtn:active{background:var(--kd-tile)}
-/* 빵부스러기를 뻐자 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
+/* 빵부스러기를 빼서 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
 .wrap > h1:first-child{margin-top:16px}
-/* 도구 이동 줄은 한 줄로 두고 옆으로 넘깁니다(390px에서 두 줄로 쌓이던 문제). */
-.toolbar{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 16px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
-.toolbar::-webkit-scrollbar{display:none}
-.toolbar a{background:var(--kd-tile);color:var(--kd-mid);border-radius:999px;padding:7px 12px;
-  font-size:12.5px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-.toolbar a.on{background:var(--kd-ink);color:#fff}
+/* 도구 화면 상단 한 줄 (2026-12-17 사용자 지시): 옆으로 넘기는 칩 줄을 없애고
+   '‹ 도구 전체' 뒤로가기만 둡니다 — 390px에서 글자가 반토막 나지 않습니다. */
+.toolbar{display:flex;align-items:center;margin:14px 0 10px}
+.toolbar .tback{height:30px;display:inline-flex;align-items:center;gap:3px;padding:0 11px 0 7px;
+  border:1px solid var(--kd-line);border-radius:999px;background:#fff;color:var(--kd-mid);
+  font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.toolbar .tback:active{background:var(--kd-tile)}
+.toolbar .tback .chev{font-style:normal;font-size:15px;font-weight:700;line-height:1;color:var(--kd-sub)}
+/* 도구 화면 하단은 한 줄만 — 키워드 링크 뭉치 없음 (2026-12-17 사용자 지시). */
+.foot-min{display:flex;align-items:center;justify-content:center;gap:8px;margin:28px 0 6px;
+  border-top:1px solid var(--kd-line);padding:14px 0 0;font-size:11px;color:var(--kd-sub)}
+.foot-min .fmb{font-weight:800;letter-spacing:-.01em;color:var(--kd-sub)}
+.foot-min .fsep{margin:0;font-style:normal;color:#d9dde3}
+.foot-min a{font-size:11px;font-weight:700;letter-spacing:-.01em;color:var(--kd-ink)}
 .panel{background:var(--kd-tile);border-radius:14px;padding:14px;margin:0 0 14px}
 .panel .ph{font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);margin:0 0 2px}
 .panel .pd{font-size:11.5px;font-weight:500;line-height:1.55;color:var(--kd-sub);margin:0 0 12px}
@@ -463,9 +471,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 </div></header>
 <main class="wrap">
 
+<div class="toolbar"><a class="tback" href="/tools/"><i class="chev" aria-hidden="true">‹</i>도구 전체</a></div>
 <h1>키덜트 계산기</h1>
 <p class="lead">직구 총액, 중고 적정가, 가챠 올클 비용을 브라우저에서 바로 계산합니다. 입력한 값은 어디에도 저장되지 않습니다.</p>
-<div class="toolbar"><a href="/tools/">도구 전체</a><a href="/tools/calc/" class="on">키덜트 계산기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/fake-check/">정품 vs 가품 감별기</a><a href="/tools/route-builder/">성지 코스 빌더</a></div>
 <div class="ctabs" role="tablist" aria-label="계산기 선택">
 <button type="button" class="ctab on" data-ctab="customs" role="tab" aria-selected="true">직구 관부가세</button>
 <button type="button" class="ctab" data-ctab="used" role="tab" aria-selected="false">중고 적정가</button>
@@ -555,26 +563,11 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 </div>
 
 
-<div class="foot">
-<h4>실전 가이드</h4>
-<div class="links"><a href="/guide/">가이드 전체</a></div>
-<h4>계산기 · 감별 도구</h4>
-<div class="links"><a href="/tools/calc/">키덜트 계산기</a><i class="dot">·</i><a href="/tools/dna-test/">덕질 DNA 테스트</a><i class="dot">·</i><a href="/tools/fake-check/">정품 vs 가품 감별기</a><i class="dot">·</i><a href="/tools/route-builder/">성지 코스 빌더</a></div>
-<h4>실전 꿀팁</h4>
-<div class="links"><a href="/theme/kuji/">이치방쿠지 매장</a><i class="dot">·</i><a href="/theme/card-shops/">포켓몬·원피스 카드 매장</a><i class="dot">·</i><a href="/theme/walking/">홍대·강남·서면 도보 동선</a><i class="dot">·</i><a href="/theme/lego-shipping/">배송비 포함 레고 최저가</a><i class="dot">·</i><a href="/theme/new-release/">놓치면 플미 붙는 신제품</a><i class="dot">·</i><a href="/theme/gift/">3만·5만 원 이하 선물</a><i class="dot">·</i><a href="/theme/fake/">가짜·호환품 구별법</a><i class="dot">·</i><a href="/theme/overseas/">관부가세 포함 직구 비교</a></div>
-<h4>사이트 둘러보기</h4>
-<div class="links"><a href="/radar/">급매 레이더</a><i class="dot">·</i><a href="/stores/">지역별 성지 매장</a><i class="dot">·</i><a href="/spot/">동네별 성지</a><i class="dot">·</i><a href="/deal/">최저가</a><i class="dot">·</i><a href="/used/">중고 3사 시세</a><i class="dot">·</i><a href="/cal/">발매 캘린더</a><i class="dot">·</i><a href="/zone/">키덜트존</a><i class="dot">·</i><a href="/?tab=map">가챠·피규어 지도</a></div>
-<h4>서비스</h4>
-<div class="links"><a href="/about/">서비스 소개</a><i class="dot">·</i><a href="/terms/">이용약관</a><i class="dot">·</i><a href="/privacy/">개인정보처리방침</a><i class="dot">·</i><a href="/faq/">자주 묻는 질문</a><i class="dot">·</i><a href="/guide/">가이드 전체</a><i class="dot">·</i><a href="/tools/">도구 모음</a><i class="dot">·</i><a href="mailto:kidultdrop.kr@gmail.com">문의 kidultdrop.kr@gmail.com</a></div>
-<div class="legal">키덜트드롭은 통신판매 중개자가 아닌 가격 비교 정보 서비스입니다. 표시 가격은 확인 시점 판매처 공개 가격에 배송비를 더한 값이며, 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다. 링크 일부는 제휴 마케팅 링크로, 이를 통해 구매하면 일정 수수료를 받을 수 있습니다. 매장 정보는 공개 정보를 정리한 것으로 영업시간·휴무는 바뀔 수 있으니 방문 전 확인하세요. 문의: kidultdrop.kr@gmail.com</div>
-</div>
+<div class="foot foot-min"><span class="fmb">KIDULT DROP</span><i class="fsep">·</i><a href="/">홈으로 돌아가기</a></div>
 </main>
 <script>
 (function () {
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
-  /* 도구 이동 줄이 390px에서 옆으로 넘칠 때, 지금 보고 있는 도구가 보이게 맞춥니다. */
-  var tbar = document.querySelector(".toolbar"), ton = tbar && tbar.querySelector("a.on");
-  if (tbar && ton && tbar.scrollWidth > tbar.clientWidth) tbar.scrollLeft = Math.max(0, ton.offsetLeft - 12);
   if (location.hash) return;
   var t0 = Date.now(), userMoved = false;
   ["touchstart", "pointerdown", "wheel", "keydown"].forEach(function (n) {
