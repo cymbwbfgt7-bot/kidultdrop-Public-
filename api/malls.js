@@ -129,7 +129,7 @@ export const MALLS = [
   // ── 커스텀 키보드 ──────────────────────────────────────────
   { key: "swagkey", slow: 1, label: "스웨그키", base: "https://swagkey.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
   { key: "txkeyboard", label: "TX키보드", base: "https://txkeyboard.com", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
-  { key: "klcplayground", label: "KLC 플레이그라운드", base: "https://klc-playground.co.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
+  { key: "klcplayground", label: "KLC 플레이그라운드", base: "https://klc-playground.co.kr", plat: "imweb", direct: 1, group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
 
   // ── 데스크테리어·모니터암 ──────────────────────────────────
   { key: "camelmountmall", label: "카멜마운트", base: "https://camelmountmall.com", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
@@ -155,7 +155,7 @@ export const MALLS = [
   // ── 트레이딩 카드(TCG) ─────────────────────────────────────
   { key: "cardmania2021", label: "카드매니아", base: "https://cardmania2021.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "hobbygamemall", label: "하비게임몰", base: "https://hobbygamemall.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
-  { key: "pokehit", slow: 1, timeout: 3200, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
+  { key: "pokehit", slow: 1, timeout: 3200, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", direct: 1, group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
   { key: "raredroptcg", label: "레어드랍", base: "https://raredroptcg.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["원피스", "포켓몬"] },
   { key: "adorenaline", label: "아드레날린코리아", base: "https://adorenaline.me", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "mirtcg", slow: 1, label: "미르TCG", base: "https://mirtcg.com", plat: "next", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
@@ -1330,37 +1330,61 @@ async function fetchRelay(url, timeoutMs, enc) {
 // 릴레이를 쓸 수 없는 상태(400·404·429 반복)면 10분 동안 건너뜁니다. 그 사이에는 직접 호출로 갑니다.
 const RELAY_OFF_UNTIL = { t: 0 };
 
-async function fetchMallHtml(mall, url, timeoutMs) {
-  if (mall.plat === "imweb" && IS_CLOUDFLARE && Date.now() > RELAY_OFF_UNTIL.t) {
-    const started = Date.now();
-    const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
-    const relayMs = Math.min(2600, timeoutMs);
-    try {
-      return await fetchRelay(relayUrl, relayMs, mall.enc);
-    } catch (err) {
-      const msg = String((err && err.message) || err);
-      // 릴레이 자체가 꺼져 있는 경우(배포 전·보호 설정)는 잠시 건너뛰고 바로 직접 호출합니다.
-      if (/^relay_(400|401|403|404|405)/.test(msg)) RELAY_OFF_UNTIL.t = Date.now() + 10 * 60 * 1000;
-      const left = timeoutMs - (Date.now() - started);
-      // 429·5xx는 일시적일 수 있어 한 번만 다시 시도합니다.
-      if (/(_429|_5\d\d|upstream_429)/.test(msg) && left > 1400) {
-        await new Promise((r) => setTimeout(r, 120));
-        try {
-          return await fetchRelay(relayUrl, Math.min(left - 200, relayMs), mall.enc);
-        } catch (err2) {
-          /* 두 번째 실패는 아래 직접 호출 폴백으로 넘깁니다. */
-        }
-      }
-      const left2 = timeoutMs - (Date.now() - started);
-      if (left2 < 800) throw err;
+async function fetchMallHtml(mall, url, timeoutMs, warm) {
+  if (mall.plat === "imweb" && IS_CLOUDFLARE) {
+    // 2026-12-18: Cloudflare 런타임에서 아임웹 15몰을 Vercel 릴레이 없이 직접 fetch 실측 —
+    // pokehit·klcplayground 2곳만 200(카드 21개)으로 정상 응답했습니다(나머지 13곳 429).
+    // → 이 2곳(direct: 1)은 Cloudflare에서 직접 가져오고, 13곳만 Vercel 릴레이(6시간 엣지 캐시)를 씁니다.
+    if (mall.direct) {
+      const directStarted = Date.now();
       try {
-        return await fetchText(url, left2, mall.enc);
+        return await fetchText(url, Math.min(timeoutMs, 2200), mall.enc);
       } catch (dirErr) {
-        throw new Error(`${msg}|direct_${String((dirErr && dirErr.message) || dirErr)}`);
+        // 워머는 릴레이를 타지 않습니다(실패하면 기존 스냅샷의 같은 몰 상품을 합쳐 유지).
+        if (warm) throw dirErr;
+        const left = timeoutMs - (Date.now() - directStarted);
+        if (left < 600 || Date.now() <= RELAY_OFF_UNTIL.t) throw dirErr;
+        return fetchViaRelay(mall, url, left);
       }
     }
+    // 워머(warm=1)는 Vercel /api/relay를 절대 호출하지 않습니다(스냅샷은 기존 상품을 합쳐 보존).
+    if (warm) throw new Error("warm_skip_relay");
+    if (Date.now() > RELAY_OFF_UNTIL.t) return fetchViaRelay(mall, url, timeoutMs);
   }
   return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
+}
+
+// 아임웹 몰은 Workers에서 Vercel 릴레이를 먼저 시도합니다. 릴레이는 콜드 스타트가 붙으면 2~3초가 걸리므로
+// 3.1초까지 기다리고(전체 응답 상한 3.2초 안), 릴레이가 빨리 실패했을 때만 남은 시간으로 직접 붙습니다.
+// 릴레이 응답은 상태 코드와 본문을 함께 받아, 실패 원인(릴레이 자체 제한/업스트림 429)을 sources에 남깁니다.
+async function fetchViaRelay(mall, url, timeoutMs) {
+  const started = Date.now();
+  const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
+  const relayMs = Math.min(2600, timeoutMs);
+  try {
+    return await fetchRelay(relayUrl, relayMs, mall.enc);
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    // 릴레이 자체가 꺼져 있는 경우(배포 전·보호 설정)는 잠시 건너뛰고 바로 직접 호출합니다.
+    if (/^relay_(400|401|403|404|405)/.test(msg)) RELAY_OFF_UNTIL.t = Date.now() + 10 * 60 * 1000;
+    const left = timeoutMs - (Date.now() - started);
+    // 429·5xx는 일시적일 수 있어 한 번만 다시 시도합니다.
+    if (/(_429|_5\d\d|upstream_429)/.test(msg) && left > 1400) {
+      await new Promise((r) => setTimeout(r, 120));
+      try {
+        return await fetchRelay(relayUrl, Math.min(left - 200, relayMs), mall.enc);
+      } catch (err2) {
+        /* 두 번째 실패는 아래 직접 호출 폴백으로 넘깁니다. */
+      }
+    }
+    const left2 = timeoutMs - (Date.now() - started);
+    if (left2 < 800) throw err;
+    try {
+      return await fetchText(url, left2, mall.enc);
+    } catch (dirErr) {
+      throw new Error(`${msg}|direct_${String((dirErr && dirErr.message) || dirErr)}`);
+    }
+  }
 }
 
 // ── 검색어 근거 있을 때만 몰 결과를 믿기 (2026-12-12 2차 QA) ──────────────
@@ -1402,7 +1426,7 @@ function keywordEvidenceRe(q) {
   try { return new RegExp(parts.join("|"), "i"); } catch (e) { return null; }
 }
 
-async function fetchMall(mall, keyword, page) {
+async function fetchMall(mall, keyword, page, warm) {
   const pg = Number(page) > 1 ? Number(page) : 1;
   const ck = `${mall.key}|${keyword}|${pg}`;
   const cached = cacheGet(ck);
@@ -1411,7 +1435,7 @@ async function fetchMall(mall, keyword, page) {
     const timeoutMs =
       mall.timeout ||
       (mall.plat === "imweb" ? IMWEB_TIMEOUT_MS : mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
-    const html = await fetchMallHtml(mall, searchUrl(mall, keyword, pg), timeoutMs);
+    const html = await fetchMallHtml(mall, searchUrl(mall, keyword, pg), timeoutMs, warm);
     const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
     // 검색어를 무시하는 몰(쿠지사 등)은 제목에 검색어가 들어간 상품만 남깁니다.
     // '쿠지·가챠·캡슐토이' 같은 분류어만 들어온 경우에는 카탈로그 전체가 답이라 거르지 않습니다.
@@ -1666,7 +1690,7 @@ function mallKeyword(mall, q) {
 // 한 몰에 여러 키워드(작품명 + 캐릭터명·넨도로이드)를 동시에 던져 결과를 합칩니다.
 // jobCap: 이 몰에 허용된 최대 요청 수. Cloudflare Workers 서브리퀘스트 한도(무료 50)를 넘지 않도록
 // searchMalls가 전체 예산을 몰 수로 나눠 넘깁니다.
-async function collectMallKeywords(mall, keywords, jobCap) {
+async function collectMallKeywords(mall, keywords, jobCap, warm) {
   const list = Array.from(new Set((keywords || []).map((k) => String(k || "").trim()).filter(Boolean)));
   // 결과가 많은 몰(치이카와 전문몰·가챠몰·서점)은 여러 페이지까지 받되, 키워드를 먼저 다 돌고
   // (별칭 커버리지 우선) 그 다음 페이지로 넓힙니다.
@@ -1678,7 +1702,7 @@ async function collectMallKeywords(mall, keywords, jobCap) {
   for (let p = 1; p <= pages && jobs.length < MAX_JOBS; p++) {
     for (const kw of list) {
       if (jobs.length >= MAX_JOBS) break;
-      jobs.push(fetchMall(mall, kw, p));
+      jobs.push(fetchMall(mall, kw, p, warm));
     }
   }
   const settled = await Promise.allSettled(jobs);
@@ -1738,13 +1762,23 @@ function aliasKeywords(mall, q) {
 }
 
 // q: 사용자 검색어, cat: 앱의 활성 카테고리, page: 1일 때만 전문몰을 호출합니다.
-export async function searchMalls({ q, cat, page }) {
-  const picked = selectMalls(q, cat);
+// warm: 캐시 워머(kidultdrop-cache-warmer)의 ?warm=1 요청이면 true — Vercel 릴레이를 타는 아임웹 몰은
+//       건너뛰고(스냅샷은 functions/api/[[path]].js 가 직전 스냅샷의 같은 몰 상품을 합쳐 보존),
+//       Cloudflare에서 직접 되는 몰(direct: 1)만 새로 가져옵니다.
+export async function searchMalls({ q, cat, page, warm }) {
+  const isWarm = warm === true || /^(1|true|yes)$/i.test(String(warm || ""));
+  const pickedAll = selectMalls(q, cat);
   const sources = {};
   const results = {};
-  if (!picked.length) return { items: [], sources };
+  if (!pickedAll.length) return { items: [], sources };
   // 1페이지에서만 전문몰을 호출합니다(2페이지부터는 같은 목록이라 중복 호출을 막습니다).
   if (page !== 1) return { items: [], sources };
+  const picked = isWarm ? pickedAll.filter((m) => !(m.plat === "imweb" && !m.direct)) : pickedAll;
+  if (isWarm) {
+    for (const m of pickedAll) {
+      if (m.plat === "imweb" && !m.direct) sources[m.key] = { ok: true, skipped: "warm", count: 0, mall: m.label };
+    }
+  }
 
   const perMall = new Map(
     picked.map((m) => {
@@ -1758,11 +1792,11 @@ export async function searchMalls({ q, cat, page }) {
   );
   // 몰 요청 예산: 전체 38건을 몰 수로 나눕니다. 13곳이면 2건씩, 9곳이면 4건씩.
   // (에누리·기타 수집기 몫까지 더해 무료 Workers 서브리퀘스트 한도 50 안에 들어옵니다.)
-  const mallBudget = Math.max(2, Math.min(8, Math.floor(38 / picked.length)));
+  const mallBudget = picked.length ? Math.max(2, Math.min(8, Math.floor(38 / picked.length))) : 2;
   await Promise.allSettled(
     picked.map(async (mall) => {
       try {
-        const items = await collectMallKeywords(mall, perMall.get(mall.key) || [q], mallBudget);
+        const items = await collectMallKeywords(mall, perMall.get(mall.key) || [q], mallBudget, isWarm);
         results[mall.key] = items;
         sources[mall.key] = { ok: true, count: items.length, mall: mall.label };
       } catch (err) {
