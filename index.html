@@ -5188,11 +5188,8 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <div class="footer-bar">
     <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해 주세요"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
     <button type="button" class="foot-req" onclick="openReqModal()"><span data-icon="bulb" data-size="15"></span>카테고리·몰·개선 요청하기</button>
-    <div class="foot-note">
-      * 레고 · 컴퓨터 · 피규어 최저가를 몰별로 비교하고, 배송비를 포함한 총액순으로 보여 드립니다. 가격·판매처는 실시간 가격비교 정보 기준이며 카드·쿠폰에 따라 실제 결제액은 달라질 수 있습니다.<br />
-      * 상품명을 누르면 상세 스펙과 몰별 최저가가 열리며, 링크를 누르면 해당 판매처의 실제 상품 페이지로 이동합니다.<br />
-      * 본 서비스(KIDULT DROP)는 쿠팡 파트너스 및 링크프라이스 등 제휴 마케팅 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.<br />
-      * 이 포스팅은 쿠팡 파트너스·네이버 쇼핑 커넥트 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+    <div class="foot-note" style="text-align:left;">
+      본 서비스(KIDULT DROP)는 쿠팡 파트너스·네이버 쇼핑 커넥트·링크프라이스 등 제휴 마케팅의 일환으로 일정액의 수수료를 받을 수 있습니다. 가격·판매처는 실시간 가격비교 정보 기준이고, 쿠폰·카드 할인에 따라 실제 결제액은 달라질 수 있습니다.
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#eef0f3);font-size:11px;font-weight:600;line-height:1.65;color:var(--muted);">
         운영: 키덜트드롭 · 문의: kidultdrop.kr@gmail.com<br />
         <span style="font-weight:500;">키덜트드롭은 레고·피규어·트레이딩 카드 등 취미 용품의 판매처별 가격과 배송비, 전국 취미 매장 정보를 정리해 보여 주는 가격 비교 정보 서비스입니다. 상품을 직접 판매·결제하지 않습니다.</span>
@@ -29003,8 +29000,15 @@ window.openLegalModal = function(kind) {
 
   /* ---- ③ 상품 카드: 네이버식 3단 정보 ---- */
   #list .prod-card .card-img,
-  :root[data-theme="light"] #list .prod-card .card-img { border-radius: 12px; }
-  #list .prod-card .card-img > img { border-radius: 12px; }
+  :root[data-theme="light"] #list .prod-card .card-img { border-radius: 12px; aspect-ratio: 1 / 1; }
+  /* 네이버·쿠팡처럼 사진은 항상 정사각으로 고정 — 박스 사진과 실사진이 섞여도 줄이 맞습니다. */
+  #list .prod-card .card-img > img {
+    border-radius: 12px;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+  }
+  #list .prod-card { contain-intrinsic-size: auto 258px; }
   #list .prod-card .card-body { padding: 9px 2px 2px !important; }
   #list .prod-card .card-title {
     margin: 0 !important;
@@ -29048,6 +29052,7 @@ window.openLegalModal = function(kind) {
     letter-spacing: -0.01em;
   }
   :root[data-theme="dark"] #list .prod-card .card-mini { color: #b0b8c1; }
+  :root[data-theme="dark"] #list .prod-card .card-meta { color: #8b95a1; }
   #list .prod-card .card-mini:active { opacity: 0.6; }
   /* 사진 위에 남기는 것은 찜 하나뿐 — 옛 배지·비교 칩·'최저가 →' 버튼은 카드에서 쓰지 않습니다. */
   #list .prod-card .disc-badge,
