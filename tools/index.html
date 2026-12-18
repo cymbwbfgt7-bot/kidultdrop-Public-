@@ -365,7 +365,7 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 .topbar .tbtn:active{background:var(--kd-tile)}
 /* 빵부스러기를 빼서 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
-.wrap > h1:first-child{margin-top:16px}
+.wrap > h1:first-child{margin:14px 0 14px}
 /* 도구 화면 상단 한 줄 (2026-12-17 사용자 지시): 옆으로 넘기는 칩 줄을 없애고
    '‹ 도구 전체' 뒤로가기만 둡니다 — 390px에서 글자가 반토막 나지 않습니다. */
 .toolbar{display:flex;align-items:center;margin:14px 0 10px}
@@ -461,50 +461,67 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .rlist .ra a:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
 .small{font-size:11px;font-weight:500;line-height:1.6;color:var(--kd-sub);margin:8px 0 0}
 
-/* ── 도구 허브 (2026-12-17 리디자인): 인기 카드 + 그룹 리스트 ── */
-.pgrid3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 22px}
-.pgrid3 > .pcard:last-child{grid-column:1 / -1}
-.pcard{position:relative;display:flex;flex-direction:column;min-width:0;padding:13px 13px 12px;border-radius:15px;
-  background:var(--pc-bg);text-decoration:none;overflow:hidden}
-.pcard-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
-.pcard-ico{width:34px;height:34px;border-radius:11px;background:#fff;color:var(--pc-fg);display:inline-flex;align-items:center;justify-content:center;
-  box-shadow:0 1px 2px rgba(17,24,39,.06)}
-.pcard-badge{font-size:10px;font-weight:800;letter-spacing:-.01em;color:var(--pc-fg);background:#fff;
-  border-radius:999px;padding:3px 7px;box-shadow:0 1px 2px rgba(17,24,39,.05)}
-.pcard-t{font-size:14px;font-weight:800;letter-spacing:-.035em;color:var(--kd-ink);line-height:1.32}
-.pcard-d{margin-top:2px;font-size:11.5px;font-weight:600;letter-spacing:-.02em;color:var(--pc-fg);opacity:.82;line-height:1.4}
-.pcard-num{position:absolute;right:12px;bottom:8px;font-size:19px;font-weight:900;letter-spacing:-.05em;
-  color:var(--pc-fg);opacity:.14;font-variant-numeric:tabular-nums}
-@media(min-width:760px){.pgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}.pgrid3 > .pcard:last-child{grid-column:auto}}
-.tsec{margin:0 0 20px}
-.tsec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 9px}
-.tsec-h h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.04em;color:var(--kd-ink)}
-.tsec-h span{font-size:11px;font-weight:700;color:var(--kd-sub);letter-spacing:-.02em}
-.tlist{display:grid;gap:6px}
-.trow{display:flex;align-items:center;gap:11px;min-width:0;padding:10px 12px;border-radius:13px;background:#fff;
-  border:1px solid var(--kd-line);text-decoration:none}
-.trow:active{background:var(--kd-tile)}
-.tico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--ti-bg);color:var(--ti-fg);
+/* ── 도구 허브 (2026-12-18 v3): 회색 상자·흑백 아이콘·'인기' 알약을 걷어내고
+   항목 성격에 맞는 차분한 파스텔 바탕 + 컬러 아이콘으로 구분합니다.
+   주요 도구 = 대표 카드 1장 + 2열 타일 / 계산기 = 묶음 시트 / 감별기 = 2열 그리드 ── */
+.c-indigo{--bg:#f0f3ff;--fg:#4a5bdb;--ink:#3a49bd}
+.c-rose{--bg:#fff1f4;--fg:#dd3558;--ink:#c22a4b}
+.c-green{--bg:#ecf9f3;--fg:#0f9465;--ink:#0b7c54}
+.c-blue{--bg:#edf4ff;--fg:#2f6bd8;--ink:#2459bd}
+.c-amber{--bg:#fff5e8;--fg:#bd7414;--ink:#9b5d0d}
+.c-violet{--bg:#f4efff;--fg:#6f48d6;--ink:#5a35b8}
+.c-gold{--bg:#fff8dd;--fg:#a37d08;--ink:#7f6102}
+.c-red{--bg:#fff0ec;--fg:#cb4a35;--ink:#a93a28}
+.c-peach{--bg:#fff2e4;--fg:#bc6b22;--ink:#9b5414}
+.c-pink{--bg:#fdeff6;--fg:#c13c8a;--ink:#9e2b6d}
+.hub-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 26px}
+.hcard{position:relative;display:flex;flex-direction:column;min-width:0;padding:14px 14px 13px;border-radius:16px;
+  background:var(--bg);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.hcard:active{filter:brightness(.97)}
+.hcard.hero{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+.hcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:11px}
+.hico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--fg);color:#fff;
   display:inline-flex;align-items:center;justify-content:center}
-.tbody{flex:1 1 auto;min-width:0}
-.tbody b{display:block;font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--kd-ink);
+.hcard.hero .hico{width:48px;height:48px;border-radius:14px}
+.hgo{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
+.hcard.hero .hgo{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.htx{min-width:0;flex:1 1 auto}
+.htx b{display:block;font-size:14px;font-weight:800;letter-spacing:-.035em;line-height:1.32;color:var(--kd-ink);overflow-wrap:anywhere}
+.hcard.hero .htx b{font-size:17px;letter-spacing:-.04em}
+.htx em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:-.02em;
+  line-height:1.42;color:var(--ink);overflow-wrap:anywhere}
+.hcard.hero .htx em{font-size:12.5px}
+.tsec{margin:0 0 22px}
+.tsec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 9px}
+.tsec-h h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.04em;color:var(--kd-ink)}
+.tsec-h span{font-size:11px;font-weight:600;color:#6b7684;letter-spacing:-.02em}
+.csheet{background:#fff;border:1px solid var(--kd-line);border-radius:16px;overflow:hidden}
+.crow{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.crow + .crow{border-top:1px solid #f0f2f5}
+.crow:active{background:#fafbfc}
+.cico{flex:0 0 auto;width:42px;height:42px;border-radius:13px;background:var(--bg);color:var(--fg);
+  display:inline-flex;align-items:center;justify-content:center}
+.ctxt{flex:1 1 auto;min-width:0}
+.ctxt b{display:block;font-size:14px;font-weight:700;letter-spacing:-.03em;line-height:1.35;color:var(--kd-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbody em{display:block;margin-top:2px;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.01em;
-  color:var(--kd-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tgo{flex:0 0 auto;color:#c2c8d0;display:inline-flex;align-items:center}
+.ctxt em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:500;letter-spacing:-.01em;color:#5b6470;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cgo{flex:0 0 auto;color:#c0c6cf;display:inline-flex;align-items:center}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fcard{display:flex;flex-direction:column;min-width:0;padding:13px 13px 12px;border-radius:16px;background:var(--bg);
+  text-decoration:none;-webkit-tap-highlight-color:transparent}
+.fcard:active{filter:brightness(.97)}
+.fico{flex:0 0 auto;width:36px;height:36px;border-radius:11px;background:#fff;color:var(--fg);
+  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+.fcard b{display:block;margin-top:11px;font-size:13.5px;font-weight:800;letter-spacing:-.035em;line-height:1.32;color:var(--kd-ink)}
+.fcard em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.015em;line-height:1.42;color:#5b6470}
+@media(min-width:760px){
+  .hub-top{grid-template-columns:1.5fr 1fr 1fr}
+  .hcard.hero{grid-column:auto}
+  .fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"키덜트드롭 도구 — 계산기 3종·품목별 감별기·DNA 테스트·코스 빌더","url":"https://kidultdrop.com/tools/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
-<style>
-/* 2026-12-18 UI v2 — 도구 허브: 파스텔 6색 타일·'인기/NEW' 알약·유령 숫자를 걷어내고
-   네이버식 단색 굵은 아이콘 + 흰 카드로 통일합니다. */
-.pcard{background:#fff !important;border:1px solid var(--kd-line);border-radius:14px}
-.pcard-ico{background:var(--kd-tile) !important;color:var(--kd-ink) !important;box-shadow:none !important;border-radius:10px}
-.pcard-badge,.pcard-num{display:none !important}
-.pcard-t{font-size:14px;font-weight:700}
-.pcard-d{color:var(--kd-sub) !important;opacity:1 !important;font-weight:500}
-.tico{background:var(--kd-tile) !important;color:var(--kd-ink) !important;border-radius:10px}
-.tgo{color:#b6bcc6}
-</style>
 </head>
 <body>
 <!-- 2026-12-17 사용자 지시: 도구 화면 안에는 도구만. 사이트 이동용 칩 바·빵부스러기는 넣지 않습니다. -->
@@ -515,15 +532,18 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <main class="wrap">
 
 <h1>키덜트드롭 도구</h1>
-<p class="lead">사기 전에 계산하고, 받기 전에 확인합니다. 응답과 입력값은 서버로 보내지 않고 브라우저 안에서만 처리합니다.</p>
-<div class="pgrid3"><a class="pcard" href="/tools/dna-test/" style="--pc-bg:#eef1ff;--pc-fg:#4b5ce0"><span class="pcard-top"><span class="pcard-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.2 6.2l2.6 2.6M15.2 15.2l2.6 2.6M17.8 6.2l-2.6 2.6M8.8 15.2l-2.6 2.6"/></svg></span><span class="pcard-badge">인기</span></span><span class="pcard-t">덕질 DNA 테스트</span><span class="pcard-d">12문항 · 16유형</span><span class="pcard-num">16</span></a><a class="pcard" href="/radar/" style="--pc-bg:#fff0f2;--pc-fg:#e0325b"><span class="pcard-top"><span class="pcard-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l5.2-5.2"/></svg></span><span class="pcard-badge">실시간</span></span><span class="pcard-t">오늘의 중고 3사 급매</span><span class="pcard-d">가격 하락 레이더 · 11개 카테고리</span><span class="pcard-num">3사</span></a><a class="pcard" href="/tools/route-builder/" style="--pc-bg:#e9f8f0;--pc-fg:#0d9a63"><span class="pcard-top"><span class="pcard-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/><path d="M9 6.5h5.2a3.3 3.3 0 0 1 0 6.6H9.8a3.3 3.3 0 0 0 0 6.6H15"/></svg></span><span class="pcard-badge">NEW</span></span><span class="pcard-t">성지 코스 빌더</span><span class="pcard-d">지역·테마·시간 동선</span><span class="pcard-num">1,030</span></a></div>
+<div class="hub-top">
+<a class="hcard hero c-indigo" href="/tools/dna-test/"><span class="hico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.2 6.2l2.6 2.6M15.2 15.2l2.6 2.6M17.8 6.2l-2.6 2.6M8.8 15.2l-2.6 2.6"/></svg></span><span class="htx"><b>덕질 DNA 테스트</b><em>12문항 · 16유형</em></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a>
+<a class="hcard c-rose" href="/radar/"><span class="hcard-top"><span class="hico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l5.2-5.2"/></svg></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></span><span class="htx"><b>오늘의 중고 3사 급매</b><em>급매 레이더 · 11개 카테고리</em></span></a>
+<a class="hcard c-green" href="/tools/route-builder/"><span class="hcard-top"><span class="hico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/><path d="M9 6.5h5.2a3.3 3.3 0 0 1 0 6.6H9.8a3.3 3.3 0 0 0 0 6.6H15"/></svg></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></span><span class="htx"><b>성지 코스 빌더</b><em>지역·테마·시간 동선</em></span></a>
+</div>
 <div class="tsec">
   <div class="tsec-h"><h2>계산기</h2><span>3종</span></div>
-  <div class="tlist"><a class="trow" href="/tools/calc/?tab=customs"><span class="tico" style="--ti-bg:#eef1ff;--ti-fg:#4b5ce0"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5 3.7 10.2l6.2 2.4 2.4 6.2 8.2-15.3Z"/><path d="M9.9 12.6l4.9-4.9"/></svg></span><span class="tbody"><b>직구 관부가세 계산기</b><em>관세·부가세·배대지까지 총액</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/calc/?tab=used"><span class="tico" style="--ti-bg:#fff4e8;--ti-fg:#c07b18"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 3.9H5.2a1.3 1.3 0 0 0-1.3 1.3v6.2l8.9 8.9 6.2-6.2-8.6-8.6a1.3 1.3 0 0 0-.9-.4Z"/><circle cx="8" cy="7.6" r="1.3"/></svg></span><span class="tbody"><b>중고 적정가 계산기</b><em>정가와 상태로 네고 범위</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/calc/?tab=gacha"><span class="tico" style="--ti-bg:#f2ecff;--ti-fg:#7048d8"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.15"/><circle cx="15.4" cy="15.4" r="1.15"/><circle cx="12" cy="12" r="1.15"/></svg></span><span class="tbody"><b>가챠·쿠지 예산 계산기</b><em>올클 기대값과 예산</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a></div>
+  <div class="csheet"><a class="crow c-blue" href="/tools/calc/?tab=customs"><span class="cico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5 3.7 10.2l6.2 2.4 2.4 6.2 8.2-15.3Z"/><path d="M9.9 12.6l4.9-4.9"/></svg></span><span class="ctxt"><b>직구 관부가세 계산기</b><em>관세·부가세·배대지까지 총액</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="crow c-amber" href="/tools/calc/?tab=used"><span class="cico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 3.9H5.2a1.3 1.3 0 0 0-1.3 1.3v6.2l8.9 8.9 6.2-6.2-8.6-8.6a1.3 1.3 0 0 0-.9-.4Z"/><circle cx="8" cy="7.6" r="1.3"/></svg></span><span class="ctxt"><b>중고 적정가 계산기</b><em>정가와 상태로 네고 범위</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="crow c-violet" href="/tools/calc/?tab=gacha"><span class="cico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.15"/><circle cx="15.4" cy="15.4" r="1.15"/><circle cx="12" cy="12" r="1.15"/></svg></span><span class="ctxt"><b>가챠·쿠지 예산 계산기</b><em>올클 기대값과 예산</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a></div>
 </div>
 <div class="tsec">
   <div class="tsec-h"><h2>정품 vs 가품 감별기</h2><span>품목 6종</span></div>
-  <div class="tlist"><a class="trow" href="/tools/fake-check/?cat=lego"><span class="tico" style="--ti-bg:#fff6e0;--ti-fg:#b8860b"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/></svg></span><span class="tbody"><b>레고 미니피규어</b><em>스터드 LEGO 음각</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=pokemon"><span class="tico" style="--ti-bg:#fff5e5;--ti-fg:#b06a00"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="3.4" width="11.6" height="17.2" rx="1.8"/><path d="M6.2 8.2h11.6"/><circle cx="12" cy="14.4" r="2.3"/></svg></span><span class="tbody"><b>포켓몬카드</b><em>표면 결·뒷면 색·재슈링크</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=chiikawa"><span class="tico" style="--ti-bg:#fff4e8;--ti-fg:#c07b18"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/></svg></span><span class="tbody"><b>치이카와</b><em>행택 바코드·원단 결</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=sanrio"><span class="tico" style="--ti-bg:#fdeef6;--ti-fg:#c93b8a"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/></svg></span><span class="tbody"><b>산리오</b><em>© 표기·홀로그램 택</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=gunpla"><span class="tico" style="--ti-bg:#eef3ff;--ti-fg:#2f6bd8"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/></svg></span><span class="tbody"><b>건프라 · 반다이</b><em>반다이 로고·런너 각인</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="trow" href="/tools/fake-check/?cat=labubu"><span class="tico" style="--ti-bg:#fff0f2;--ti-fg:#e0325b"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/></svg></span><span class="tbody"><b>라부부 · 팝마트</b><em>홀로그램·발바닥 각인</em></span><span class="tgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a></div>
+  <div class="fgrid"><a class="fcard c-gold" href="/tools/fake-check/?cat=lego"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/></svg></span><b>레고 미니피규어</b><em>스터드 LEGO 음각</em></a><a class="fcard c-red" href="/tools/fake-check/?cat=pokemon"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="3.4" width="11.6" height="17.2" rx="1.8"/><path d="M6.2 8.2h11.6"/><circle cx="12" cy="14.4" r="2.3"/></svg></span><b>포켓몬카드</b><em>표면 결·뒷면 색·재슈링크</em></a><a class="fcard c-peach" href="/tools/fake-check/?cat=chiikawa"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/></svg></span><b>치이카와</b><em>행택 바코드·원단 결</em></a><a class="fcard c-pink" href="/tools/fake-check/?cat=sanrio"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/></svg></span><b>산리오</b><em>© 표기·홀로그램 택</em></a><a class="fcard c-blue" href="/tools/fake-check/?cat=gunpla"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/></svg></span><b>건프라 · 반다이</b><em>반다이 로고·런너 각인</em></a><a class="fcard c-violet" href="/tools/fake-check/?cat=labubu"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/></svg></span><b>라부부 · 팝마트</b><em>홀로그램·발바닥 각인</em></a></div>
 </div>
 
 <div class="foot foot-min"><span class="fmb">KIDULT DROP</span><i class="fsep">·</i><a href="/">홈으로 돌아가기</a></div>
