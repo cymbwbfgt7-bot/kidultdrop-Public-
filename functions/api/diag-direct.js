@@ -62,7 +62,7 @@ export async function onRequest(context) {
             label: m.label,
             q,
             status: r.status,
-            bytes: buf.length,
+            bytes: buf.byteLength,
             ms: Date.now() - started,
             cards,
             ct: String(r.headers.get("content-type") || "").slice(0, 40),
@@ -95,12 +95,34 @@ export async function onRequest(context) {
       const buf = await r.arrayBuffer();
       const text = new TextDecoder("utf-8").decode(buf);
       const ld = (text.match(/application\/ld\+json/g) || []).length;
-      let items = 0;
-      try {
-        const m = text.match(/itemListElement/g);
-        items = m ? m.length : 0;
-      } catch (_e) {
-        items = 0;
+      // used.js parseDaangnHtml 과 같은 규칙으로 실제 상품 수를 셉니다.
+      let parsed = 0;
+      let sample = "";
+      let at = text.indexOf("application/ld+json");
+      while (at >= 0) {
+        const open = text.lastIndexOf("<script", at);
+        const tagEnd = open >= 0 && open > text.lastIndexOf(">", at) ? text.indexOf(">", at) : -1;
+        const close = tagEnd > 0 ? text.indexOf("</script", tagEnd) : -1;
+        if (tagEnd > 0 && close > tagEnd) {
+          try {
+            const data = JSON.parse(text.slice(tagEnd + 1, close));
+            const list = Array.isArray(data && data.itemListElement) ? data.itemListElement : [];
+            for (const e of list) {
+              const it = (e && e.item) || {};
+              const price = Number((it.offers && it.offers.price) || 0);
+              const link = String(it.url || "");
+              if (it.name && price >= 1000 && link.includes("daangn.com")) {
+                parsed += 1;
+                if (!sample) sample = String(it.name).slice(0, 50) + " / " + price;
+              }
+            }
+          } catch (_e) {
+            /* skip */
+          }
+          at = text.indexOf("application/ld+json", close);
+          continue;
+        }
+        at = text.indexOf("application/ld+json", at + 1);
       }
       return json({
         ok: true,
@@ -109,11 +131,12 @@ export async function onRequest(context) {
         ranAt: new Date().toISOString(),
         colo: (context.request.cf || {}).colo || "",
         status: r.status,
-        bytes: buf.length,
+        bytes: buf.byteLength,
         ms: Date.now() - started,
         ldjson: ld,
-        itemListMentions: items,
-        snippet: ld ? "" : text.replace(/\s+/g, " ").slice(0, 200)
+        parsed,
+        sample,
+        snippet: parsed ? "" : text.replace(/\s+/g, " ").slice(0, 200)
       });
     } catch (e) {
       return json({ ok: false, what, q, error: String((e && e.message) || e).slice(0, 120), ms: Date.now() - started });
