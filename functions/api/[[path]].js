@@ -21,6 +21,7 @@
 // - IP당 분당 요청 수 제한, 내부 오류 원문은 내보내지 않음
 
 import searchHandler from "../../api/search.js";
+import { MALLS } from "../../api/malls.js";
 import usedHandler from "../../api/used.js";
 import aliHandler from "../../api/ali.js";
 import refsHandler from "../../api/refs.js";
@@ -147,10 +148,10 @@ function snapshotKeyFor(path, url) {
   return { kind, q, cat, page: Number(page) || 1, id: `search@${SNAP_VERSION}|${cat}|${q}|${page}` };
 }
 
-async function snapshotGet(env, key) {
+async function snapshotGet(env, key, maxAgeMs) {
   const db = env && env.SNAPSHOTS;
   if (!db || !key) return null;
-  const fresh = Date.now() - SNAP_MAX_AGE_MS;
+  const fresh = Date.now() - (Number(maxAgeMs) > 0 ? Number(maxAgeMs) : SNAP_MAX_AGE_MS);
   try {
     const row = await db
       .prepare("SELECT payload, count, updated_at FROM site_snapshots WHERE id = ?1 AND updated_at >= ?2")
@@ -327,6 +328,86 @@ function deliverFromCache(hit, rule, state, age) {
   out.headers.set("x-kd-age", String(age));
   out.headers.set("cache-control", rule.cc);
   return out;
+}
+
+const WARM_MERGE_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 워머 합성용으로 읽을 직전 스냅샷 최대 나이
+const IMWEB_MALL_KEYS = new Set(MALLS.filter((m) => m.plat === "imweb").map((m) => m.key));
+
+// 2026-12-18: 워머(warm=1)는 Vercel 릴레이·only=daangn 을 타지 않으므로 그대로 저장하면 아임웹 상품·당근
+// 매물이 빠진 스냅샷이 만들어집니다. 새로 크롤링한 나머지(에누리·전문몰·중고나라·번개장터)에 직전 스냅샷의
+// 아임웹 상품·당근 매물만 합쳐, 유저가 보는 목록은 기존과 같게 유지합니다.
+async function mergeWarmResponse(env, path, url, response) {
+  if (path !== "/api/search" && path !== "/api/used") return response;
+  const key = snapshotKeyFor(path, url);
+  if (!key) return response;
+  const old = await snapshotGet(env, key, WARM_MERGE_MAX_AGE_MS);
+  if (!old) return response;
+  let oldData;
+  let newData;
+  let text;
+  try {
+    oldData = JSON.parse(old.payload);
+    text = await response.clone().text();
+    newData = JSON.parse(text);
+  } catch (e) {
+    return response;
+  }
+  if (!newData || newData.ok === false || !Array.isArray(newData.items)) return response;
+  const headers = new Headers(response.headers);
+  let changed = false;
+
+  if (path === "/api/search") {
+    const oldImweb = (Array.isArray(oldData.items) ? oldData.items : []).filter((it) => it && IMWEB_MALL_KEYS.has(it.source));
+    if (oldImweb.length) {
+      const seenId = new Set(newData.items.map((it) => it && it.id).filter(Boolean));
+      const seenTitle = new Set(
+        newData.items.map((it) => String((it && it.title) || "").replace(/\s+/g, "").toLowerCase().slice(0, 70)).filter(Boolean)
+      );
+      for (const it of oldImweb) {
+        const id = it && it.id;
+        const tk = String((it && it.title) || "").replace(/\s+/g, "").toLowerCase().slice(0, 70);
+        if (!id || seenId.has(id) || (tk && seenTitle.has(tk))) continue;
+        seenId.add(id);
+        if (tk) seenTitle.add(tk);
+        newData.items.push(it);
+      }
+      // sources 도 직전 아임웹 몰의 건수·상태를 그대로 남겨 응답 표기를 일관되게 둡니다.
+      newData.sources = newData.sources || {};
+      const oldSources = oldData.sources || {};
+      for (const [k, v] of Object.entries(oldSources)) {
+        if (IMWEB_MALL_KEYS.has(k)) newData.sources[k] = v;
+      }
+      newData.count = newData.items.length;
+      changed = true;
+    }
+  } else if (path === "/api/used") {
+    const curDg = Number((newData.platforms && newData.platforms.daangn && newData.platforms.daangn.count) || 0);
+    const oldDg = (Array.isArray(oldData.items) ? oldData.items : []).filter((it) => it && it.platform === "daangn");
+    if (!(curDg > 0) && oldDg.length) {
+      const seen = new Set(newData.items.map((it) => it && it.id));
+      for (const it of oldDg) {
+        if (!it || !it.id || seen.has(it.id)) continue;
+        seen.add(it.id);
+        newData.items.push(it);
+      }
+      const order = { daangn: 0, joongna: 1, bunjang: 2 };
+      newData.items.sort((a, b) => (order[a.platform] - order[b.platform]) || ((Number(a.price) || 0) - (Number(b.price) || 0)));
+      newData.count = newData.items.length;
+      newData.platforms = newData.platforms || {};
+      const prevDg = (oldData.platforms && oldData.platforms.daangn) || {};
+      newData.platforms.daangn = Object.assign({}, prevDg, { ok: true, count: oldDg.length, via: prevDg.via || "last-good" });
+      headers.set("x-kd-daangn", String(oldDg.length));
+      headers.delete("x-kd-degraded");
+      changed = true;
+    }
+  }
+
+  if (!changed) return response;
+  headers.set("x-kd-count", String(newData.count));
+  headers.set("x-kd-warm-merge", "1");
+  headers.delete("content-length");
+  headers.set("content-type", "application/json; charset=utf-8");
+  return new Response(JSON.stringify(newData), { status: 200, headers });
 }
 
 async function cacheMatch(key) {
@@ -558,7 +639,10 @@ export async function onRequest(context) {
   }
 
   const startedAt = Date.now();
-  const response = await runHandler(handler, request, query, context.waitUntil.bind(context));
+  let response = await runHandler(handler, request, query, context.waitUntil.bind(context));
+  if (warm && response.status === 200) {
+    response = await mergeWarmResponse(context.env, path, url, response);
+  }
   const elapsed = Date.now() - startedAt;
 
   if (cacheable && cacheKey && response.status === 200) {

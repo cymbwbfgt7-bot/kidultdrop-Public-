@@ -326,15 +326,18 @@ function dgMissClear(q) {
 
 // 동시에 여러 요청이 와도 당근은 한 번만 부릅니다. (응답을 기다리지 않는 요청이 만든
 // 이 promise 를, 뒤이은 waitUntil 갱신 요청이 이어받아 끝까지 완료합니다.)
-function dgRefresh(q, mode) {
+function dgRefresh(q, mode, warm) {
   const running = DG_INFLIGHT.get(q);
   if (running) return running;
   const task = (async () => {
     const attempts = [];
     if (mode === "cf") {
       // Workers 는 당근 IP 차단 가능성이 있어 Vercel 을 주 경로로 두고, 직접 조회는 병행 시도만 합니다.
+      // 2026-12-18: 워머(warm=1)는 Vercel only=daangn 폴백을 부르지 않습니다(오리진 전송 차단).
       attempts.push(fromDaangn(q, DAANGN_FETCH_MS).catch((e) => ({ platform: "daangn", items: [], via: "direct", error: publicError(e) })));
-      attempts.push(fromDaangnViaVercel(q, DAANGN_FALLBACK_MS).catch((e) => ({ platform: "daangn", items: [], via: "vercel", error: publicError(e) })));
+      if (!warm) {
+        attempts.push(fromDaangnViaVercel(q, DAANGN_FALLBACK_MS).catch((e) => ({ platform: "daangn", items: [], via: "vercel", error: publicError(e) })));
+      }
     } else {
       attempts.push(fromDaangn(q, DAANGN_FETCH_MS).catch((e) => ({ platform: "daangn", items: [], via: "direct", error: publicError(e) })));
     }
@@ -604,6 +607,9 @@ export default async function handler(req, res) {
   const useFallback = isCloudflareRuntime(req);
   const mode = useFallback ? "cf" : "direct";
   const only = String((req.query && req.query.only) || "").toLowerCase();
+  // warm=1(캐시 워머)이면 Vercel 당근 폴백(only=daangn)을 부르지 않습니다.
+  // 당근이 비면 래퍼(functions/api/[[path]].js)가 직전 스냅샷의 당근 매물을 합쳐 기존 목록을 유지합니다.
+  const warmReq = ["1", "true", "yes", "on"].includes(String((req.query && req.query.warm) || "").toLowerCase());
   // fast=1: 당근을 기다리지 않고 0.3초 안에 먼저 보여 줍니다(0.3초 선노출).
   const wantFast = ["1", "true", "yes", "on"].includes(
     String((req.query && req.query.fast) || "").toLowerCase()
@@ -676,7 +682,7 @@ export default async function handler(req, res) {
     let daangnQueued = false;
     // 갱신은 응답을 막지 않고 뒤에서 시작합니다(waitUntil). 1분 안에 받아 둔 당근이면 건너뜁니다.
     if (dgAge >= FAST_DAANGN_FRESH_MS && !dgBackOff) {
-      keepRunning(dgRefresh(q, mode));
+      keepRunning(dgRefresh(q, mode, warmReq));
       daangnQueued = true;
     }
 
@@ -744,7 +750,7 @@ export default async function handler(req, res) {
   let daangnWaitMs = 0;
 
   if (!dgFresh && !dgBackOff) {
-    const task = dgRefresh(q, mode);
+    const task = dgRefresh(q, mode, warmReq);
     if (daangnItems.length) {
       // 보여 줄 결과가 이미 있으므로 기다리지 않습니다. 갱신은 응답을 보낸 뒤에도 이어서 진행합니다.
       keepRunning(task);

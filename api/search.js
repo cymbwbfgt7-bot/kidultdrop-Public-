@@ -1036,7 +1036,8 @@ export default async function handler(req, res) {
   });
   // 신규 전문몰 67곳(레고·피규어·다이캐스트·케이스·키보드·데스크·게임·보드게임·카드·가챠·쿠지·인형·만화) — 의도에 맞는 최대 12곳만 병렬 호출
   add("malls", () =>
-    searchMalls({ q, cat, page }).then((r) => {
+    // warm=1(캐시 워머)이면 malls.js 가 Vercel 릴레이를 타는 아임웹 몰을 건너뜁니다(스냅샷은 래퍼가 기존 상품을 합쳐 보존).
+    searchMalls({ q, cat, page, warm: req.query?.warm }).then((r) => {
       for (const [k, v] of Object.entries(r.sources || {})) sources[k] = v;
       return r.items;
     })
