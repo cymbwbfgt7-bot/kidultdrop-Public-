@@ -6340,6 +6340,11 @@ function optImgUrl(u) {
     }
     if (!/^https?:$/.test(url.protocol) || url.origin === location.origin) return s;
     if (/^\/api\/img/.test(url.pathname)) return s;
+    // 에누리 'data/images/service/big' 구경로 사진은 원본이 404인 상품이 섞여 있습니다(2026-12-18 실측).
+    // /api/img 프록시가 카탈로그 대표사진으로 되살려 주므로 이 경로만 프록시로 보냅니다(콘솔 404 방지).
+    if (/(?:^|\.)enuri\.info$/i.test(url.hostname) && /\/data\/images\/service\//i.test(url.pathname)) {
+      return "/api/img?url=" + encodeURIComponent(url.toString());
+    }
     // 빠른 대형 CDN은 https면 원본 그대로 직접 로드(가장 빠른 경로).
     if (url.protocol === "https:" && isDirectImgHost(url.hostname)) return s;
     // 그 밖의 개인 전문몰·http 원본만 /api/img 경량 프록시로 받습니다.
