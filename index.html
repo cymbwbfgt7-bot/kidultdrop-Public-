@@ -17046,7 +17046,7 @@ document.getElementById("chips").addEventListener("click", e => {
   try { if (btn.dataset.cat === "hot") kdResetHomePin(); } catch (eHP) {}
   kdBeginViewLoad();
   try { history.replaceState(null, "", usedMode ? "#used" : location.pathname + location.search); } catch (e) {}
-  setNavActive(usedMode ? "used" : (activeCat === "hot" ? "home" : ""));
+  setNavActive(usedMode ? "used" : "home"); // 2026-12-18 UI v2: 카테고리를 골라도 '최저가' 탭은 계속 활성(솔리드 아이콘)으로 둡니다.
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: "전체", sub3: "전체", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
@@ -28977,7 +28977,7 @@ window.openLegalModal = function(kind) {
   .bottom-nav .nav-btn[data-nav="gal"] { padding-top: 6px !important; }
   .bottom-nav .nav-btn[data-nav="gal"] .nav-ico-wrap {
     width: 34px !important;
-    height: 23px !important;
+    height: 22px !important;
     border-radius: 9px !important;
     background: var(--kd-ink, #191f28) !important;
     box-shadow: none !important;
@@ -29045,8 +29045,7 @@ window.openLegalModal = function(kind) {
     font-weight: 700;
     color: var(--kd-mid, #3f4a57);
     text-decoration: none;
-    border-bottom: 1px solid currentColor;
-    padding-bottom: 1px;
+    letter-spacing: -0.01em;
   }
   :root[data-theme="dark"] #list .prod-card .card-mini { color: #b0b8c1; }
   #list .prod-card .card-mini:active { opacity: 0.6; }
@@ -29077,10 +29076,12 @@ window.openLegalModal = function(kind) {
   .top3-sec .sec-title { gap: 6px; }
   .top3-sec .sec-ico { color: var(--kd-sub, #64707d); }
   .top3-sec .sec-ico .ic { width: 15px; height: 15px; }
-  .top3-card { border-radius: 12px !important; }
+  .top3-card { border-radius: 12px !important; padding: 10px !important; }
+  .top3-card .thumb { width: 58px !important; height: 58px !important; }
   .top3-card .top3-name { font-weight: 500; }
   .top3-card .top3-mall { font-weight: 500; color: var(--soft-text, #64707d); }
   .top3-foot { min-height: 0 !important; }
+  .top3-sec .top3-rail { gap: 8px; }
   .kd-hotband .hb-lab { gap: 0; }
 
   /* ---- 하단 요약/가이드 블록: 표·질문만 남기고 조용하게 ---- */
