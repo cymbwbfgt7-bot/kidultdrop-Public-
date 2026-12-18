@@ -11738,7 +11738,7 @@ function openUsedCmp() {
   const cheaper = items[0].price <= items[1].price ? items[0] : items[1];
   const usedDiff = Math.abs(Number(items[0].price) - Number(items[1].price));
   const usedBanner = usedDiff > 0
-    ? `🏆 <b>${esc(cheaper.title)}</b>이(가) <b>${fmt(usedDiff)}</b> 더 저렴해요!`
+    ? `<b>${esc(cheaper.title)}</b>이(가) <b>${fmt(usedDiff)}</b> 더 저렴해요`
     : "두 매물의 가격이 같아요.";
   const row = (label, fn) => `<tr><th>${label}</th>${items.map(x => `<td>${fn(x)}</td>`).join("")}</tr>`;
   body.innerHTML = `
@@ -11940,7 +11940,7 @@ function kdBundleHtml(items) {
   const plans = kdBundlePlans(list);
   if (!plans.length) {
     return `<div class="kd-bundle">
-      <div class="kd-bundle-head"><span class="kd-bundle-ico">🚚</span><div class="kd-bundle-head-txt"><strong>묶음배송 최저가</strong><span>같은 몰에서 함께 담으면 배송비가 1회만 나가요</span></div></div>
+      <div class="kd-bundle-head"><span class="kd-bundle-ico">${icon("box", 16)}</span><div class="kd-bundle-head-txt"><strong>묶음배송 최저가</strong><span>같은 몰에서 함께 담으면 배송비가 1회만 나가요</span></div></div>
       <div class="kd-bundle-note">담은 ${list.length}개 상품의 판매처 정보가 아직 모자라 절감액은 계산하지 못했어요. 상품 상세에서 판매처를 한 번 열면 같은 몰 묶음 계산이 여기에 표시됩니다.</div>
     </div>`;
   }
@@ -11986,7 +11986,7 @@ function kdBundleHtml(items) {
       : `다른 몰: ${others.slice(0, 4).map(p => `${esc(p.key)}(${p.net < 0 ? "-" + fmt(-p.net) : "+" + fmt(p.net)})`).join(" · ")}`)
     : "";
   return `<div class="kd-bundle">
-    <div class="kd-bundle-head"><span class="kd-bundle-ico">🚚</span><div class="kd-bundle-head-txt"><strong>묶음배송 최저가</strong><span>${headNote}</span></div></div>
+    <div class="kd-bundle-head"><span class="kd-bundle-ico">${icon("box", 16)}</span><div class="kd-bundle-head-txt"><strong>묶음배송 최저가</strong><span>${headNote}</span></div></div>
     ${optHtml}
     ${otherTxt ? `<div class="kd-bundle-sub">${otherTxt}</div>` : ""}
     <div class="kd-bundle-note">${footNote}</div>
@@ -12031,7 +12031,7 @@ function kdCardTipHtml(it) {
     return `<a class="kd-cardtip-chip" href="${esc(safeUrl(toAffiliateUrl(m.name, m.url)))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(m.name)}" data-cta="cardtip_mall" target="_blank" rel="noopener sponsored" title="${esc(key + " · " + (KD_CARD_TIP_HINTS[key] || "카드 혜택 확인"))}">${esc(key)} ${fmt(m.price)} ${icon("arrowRight", 11)}</a>`;
   }).join("");
   return `<div class="kd-cardtip">
-    <div class="kd-cardtip-head"><span>💳</span><span>카드·간편결제 추가 할인 팁</span><span class="kd-cardtip-tag">30만 원 이상</span></div>
+    <div class="kd-cardtip-head"><span>${icon("card", 15)}</span><span>카드·간편결제 추가 할인 팁</span><span class="kd-cardtip-tag">30만 원 이상</span></div>
     <ul class="kd-cardtip-list">
       <li><b>카드사 즉시·청구할인</b> <em>결제창에서 자동 적용되는 경우가 많아요. 할인 전·후 금액을 꼭 비교하세요.</em></li>
       <li><b>간편결제 적립</b> <em>쿠페이머니·네이버페이·토스페이 등 결제수단별 적립률이 달라요. 실적·한도 조건도 함께 확인하세요.</em></li>
@@ -13522,7 +13522,7 @@ window.openCompareModal = function() {
   const pricier = a.now <= b.now ? b : a;
   const diff = Math.abs(Number(a.now) - Number(b.now));
   const banner = diff > 0
-    ? `🏆 <b>${esc(cheaper.title)}</b>이(가) <b>${fmt(diff)}</b> 더 저렴해요!`
+    ? `<b>${esc(cheaper.title)}</b>이(가) <b>${fmt(diff)}</b> 더 저렴해요`
     : "두 상품의 현재 가격이 같아요.";
   const hero = (x, label) => `
     <div class="cmp-hero-card">
@@ -22479,7 +22479,7 @@ window.openLegalModal = function(kind) {
             <button type="button" id="sbSubmitBtn" class="auth-submit">${isSignup ? '가입하기' : '로그인'}</button>
             <div class="auth-mini">
               <button type="button" id="sbMagicBtn">비번 없이 메일로 로그인</button>
-              <button type="button" id="sbResetBtn">🔑 비밀번호 찾기</button>
+              <button type="button" id="sbResetBtn">비밀번호 찾기</button>
             </div>
           </div>
           <p class="auth-terms">로그인하면 찜·목표가 알림이 계정에 저장되고 다른 기기에서도 이어집니다.</p>
@@ -22657,10 +22657,10 @@ window.openLegalModal = function(kind) {
   var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
   var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
   var CATS = [
-    ["카테고리 추가", "🗂"],
-    ["쇼핑몰 추가", "🏬"],
-    ["오류·개선 제보", "🛠"],
-    ["기타", "💬"]
+    ["카테고리 추가", "tag"],
+    ["쇼핑몰 추가", "store"],
+    ["오류·개선 제보", "bulb"],
+    ["기타", "mail"]
   ];
   var STATUSES = ["접수", "검토중", "반영완료"];
   var WEB_URL = "https://kidultdrop.com/";
@@ -22738,7 +22738,7 @@ window.openLegalModal = function(kind) {
         '<div class="rq-label">유형</div>' +
         '<div class="rq-cats" id="rqCats">' +
           CATS.map(function (c) {
-            return '<button type="button" class="rq-cat" data-cat="' + esc2(c[0]) + '"><span class="rq-cat-emo">' + c[1] + '</span>' + esc2(c[0]) + '</button>';
+            return '<button type="button" class="rq-cat" data-cat="' + esc2(c[0]) + '"><span class="rq-cat-emo">' + icon(c[1], 15) + '</span>' + esc2(c[0]) + '</button>';
           }).join("") +
         '</div>') +
       '<div class="rq-label">내용 <span class="rq-opt">3자 이상</span></div>' +
@@ -23471,7 +23471,7 @@ window.openLegalModal = function(kind) {
         location.reload();
       }
     } catch (e2) {}
-    try { if (typeof showToast === "function") showToast(fem ? "🎀 여성 모드로 바꿨어요" : "🎮 남성 모드로 바꿨어요"); } catch (e3) {}
+    try { if (typeof showToast === "function") showToast(fem ? "여성 모드로 바꿨어요" : "남성 모드로 바꿨어요"); } catch (e3) {}
   }
   el.addEventListener("click", function (ev) {
     var t = ev.target;
