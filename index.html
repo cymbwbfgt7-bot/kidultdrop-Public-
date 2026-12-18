@@ -13402,7 +13402,7 @@ window.openDetail = function (id) {
 
     <div class="detail-cta">
       <div class="aff-note">제휴링크로 구매 시 수수료를 받습니다.</div>
-      <a id="detailBuyBtn" class="btn-cta" href="${esc(safeUrl(buyT.url || toAffiliateUrl("", it.sourceUrl || it.url || "")))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(buyT.mall || buyTLabel)}" data-cta="${buyTSearch ? "detail_search" : "detail_buy"}" target="_blank" rel="noopener sponsored"><span>${buyTLabel}</span>${icon("arrowRight", 18)}</a>
+      <a id="detailBuyBtn" class="btn-cta" href="${esc(safeUrl(buyT.url || toAffiliateUrl("", it.sourceUrl || it.url || "")))}" data-track-product="${esc(it.title)}" data-track-mall="${esc(buyT.mall || buyTLabel)}" data-cta="${buyTSearch ? "detail_search" : "detail_buy"}" target="_blank" rel="noopener sponsored"><span>${buyTLabel}</span></a>
       ${buyTSearch ? `<div class="detail-search-note">확인된 판매처 상품 페이지가 없어 쿠팡 검색 결과로 이동합니다. 검색 결과의 상품·가격은 다를 수 있어요.</div>` : ""}
       <div class="detail-actions">
         <button id="dCmpBtn" class="btn ${inCmp ? "on-cmp" : ""}" type="button" onclick="toggleCompare('${jsq(it.id)}')">${inCmp ? icon("check", 14) + "<span>비교함 담김</span>" : icon("scale", 14) + "<span>비교함 담기</span>"}</button>
