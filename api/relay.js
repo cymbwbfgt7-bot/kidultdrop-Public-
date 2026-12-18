@@ -116,9 +116,15 @@ export default async function handler(req, res) {
     }
     const body = slimBody(buf, upstream.headers.get("content-type"));
     res.setHeader("content-type", "text/html; charset=utf-8");
-    // 같은 검색 URL은 10분 캐시(몰 가격은 분 단위로만 바뀝니다). 엣지 캐시 히트율을 높여
+    // 같은 검색 URL은 6시간 캐시(몰 가격은 분 단위로만 바뀝니다). 엣지 캐시 히트율을 높여
     // 함수 실행·전송량을 줄입니다. Workers 쪽 캐시(120초)와 별개로 동작합니다.
-    res.setHeader("cache-control", "public, s-maxage=600, stale-while-revalidate=1800");
+    //
+    // 2026-12-18 Fast Origin Transfer 90% 경고: 캐시 워머(kidultdrop-cache-warmer, 크론 */5)가
+    // 6조각을 돌며 같은 검색 URL을 30분마다 "warm=1"로 다시 부릅니다. 종전 s-maxage=600(10분)은
+    // 30분 주기보다 짧아 매 호출이 MISS 로 오리진(함수 실행+전송)을 탔습니다. s-maxage 를
+    // 6시간으로 늘리면 같은 URL 의 워머 재호출이 엣지 캐시(HIT, 오리진 전송 0)로 처리됩니다.
+    // (캐시 키는 ?u= 대상 URL 뿐이라 warm/일반 호출이 같은 캐시를 공유합니다.)
+    res.setHeader("cache-control", "public, s-maxage=21600, stale-while-revalidate=86400");
     res.setHeader("x-kd-relay", "1");
     // 원본/경량 바이트를 남겨, 배포 후 라이브에서 절감이 실제로 걸렸는지 확인할 수 있게 합니다.
     if (body !== buf) res.setHeader("x-kd-slim", `${buf.length}-${body.length}`);

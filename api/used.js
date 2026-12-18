@@ -633,7 +633,11 @@ export default async function handler(req, res) {
     const items = Array.isArray(out.items) ? out.items : [];
     // 당근만 담은 응답입니다. 이걸 /api/used?q= 캐시·스냅샷에 저장하면 다음 방문자에게
     // 중고나라·번개장터가 빠진 목록을 보여 주게 되므로, 래퍼가 저장하지 않도록 표시합니다.
-    res.setHeader("Cache-Control", "no-store");
+    // 2026-12-18: 종전 no-store 라 워머의 30분 주기 호출마다 오리진(Fast Origin Transfer)을
+    // 탔습니다. Vercel CDN 에서만 45분 캐시(그 뒤 1시간은 stale-while-revalidate)해 같은 검색어의
+    // 반복 호출을 엣지에서 처리합니다. Cloudflare 래퍼의 캐시·스냅샷 저장 여부는 아래
+    // x-kd-nocache 헤더로 그대로 막습니다.
+    res.setHeader("Cache-Control", "public, s-maxage=2700, stale-while-revalidate=3600");
     res.setHeader("x-kd-nocache", "1");
     return res.status(200).json({
       ok: true,
