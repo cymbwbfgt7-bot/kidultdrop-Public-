@@ -28975,14 +28975,15 @@ window.openLegalModal = function(kind) {
     background: rgba(255, 255, 255, 0.10) !important;
     box-shadow: none !important;
   }
-  /* 정중앙 키덜트존: 3색 그라데이션 스쿼클 → 단색 잉크 스쿼클(가운데 강조는 유지) */
+  /* 정중앙 키덜트존: 기존 3색 그라데이션 스쿼클 유지(2026-12-18 사용자 지시로 단색 잉크 → 그라데이션 복원) */
   .bottom-nav .nav-btn[data-nav="gal"] { padding-top: 6px !important; }
   .bottom-nav .nav-btn[data-nav="gal"] .nav-ico-wrap {
     width: 34px !important;
     height: 22px !important;
     border-radius: 9px !important;
-    background: var(--kd-ink, #191f28) !important;
-    box-shadow: none !important;
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 52%, #ec4899 100%) !important;
+    background-clip: padding-box;
+    box-shadow: 0 3px 9px rgba(59, 91, 219, 0.28) !important;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .bottom-nav .nav-btn[data-nav="gal"] .nav-ico {
@@ -28996,12 +28997,12 @@ window.openLegalModal = function(kind) {
     color: #ffffff;
   }
   .bottom-nav .nav-btn[data-nav="gal"].active .nav-ico-wrap {
-    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08) !important;
+    box-shadow: 0 4px 12px rgba(59, 91, 219, 0.38), 0 0 0 2px rgba(255, 255, 255, 0.9) !important;
   }
-  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] .nav-ico-wrap {
-    background: #ffffff !important;
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"].active .nav-ico-wrap {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(20, 20, 23, 0.9) !important;
   }
-  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] .nav-ico svg { color: #111114; }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] .nav-ico svg { color: #ffffff; }
 
   /* ---- ③ 상품 카드: 네이버식 3단 정보 ---- */
   #list .prod-card .card-img,
