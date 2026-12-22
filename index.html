@@ -17272,7 +17272,14 @@ document.getElementById("alertCloseBtn").addEventListener("click", () => alertMo
 alertModal.addEventListener("click", e => { if (e.target === alertModal) alertModal.classList.remove("open"); });
 
 const meModal = document.getElementById("meModal");
-document.getElementById("meCloseBtn").addEventListener("click", () => meModal.classList.remove("open"));
+document.getElementById("meCloseBtn").addEventListener("click", () => {
+  meModal.classList.remove("open");
+  // 2026-12-22 QA: 내 정보 창을 닫은 뒤 홈이 스켈레톤에 멈춘 채 남지 않도록, 스켈레톤만 보이면 다시 그립니다.
+  try {
+    var _ls = document.getElementById("list");
+    if (_ls && !_ls.querySelector(".prod-card") && _ls.querySelector(".skel-card") && typeof scheduleRender === "function") { window.__kdPaint = null; scheduleRender(); }
+  } catch (eMc) {}
+});
 meModal.addEventListener("click", e => { if (e.target === meModal) meModal.classList.remove("open"); });
 
 const cmpModal = document.getElementById("cmpModal");
@@ -22001,7 +22008,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     try { params = new URLSearchParams(location.search); } catch (e) { return; }
     var raw = String(params.get("beta") || "").trim().toLowerCase();
     var tabQ = String(params.get("tab") || "").trim().toLowerCase();
-    var wantMap = raw.indexOf("map") >= 0 || params.get("map") === "1" || tabQ === "map" || !!String(params.get("route") || "").trim();
+    var hashQ = String(location.hash || "").trim().toLowerCase();
+    // 2026-12-22 QA: ?tab=calendar·#calendar·#stores 딥링크도 해당 화면을 바로 엽니다.
+    var wantMap = raw.indexOf("map") >= 0 || params.get("map") === "1" || tabQ === "map" || hashQ === "#stores" || hashQ === "#map" || !!String(params.get("route") || "").trim();
+    var wantCal = tabQ === "calendar" || tabQ === "cal" || hashQ === "#calendar" || hashQ === "#cal";
     document.documentElement.setAttribute("data-beta", "1");
 
     // 상단 모드 전환: 하트 버튼 대신 [남성 | 여성] 슬라이드 토글 — 탭과 좌우 드래그 모두 지원
@@ -22126,6 +22136,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
 
     // ?beta=map 으로 들어오면 지도를 바로 연다. (탭을 눌러 닫았다 다시 열 수도 있음)
     if (wantMap) setTimeout(openMap, 60);
+    else if (wantCal) setTimeout(function () { try { if (window.kdCalOpen) window.kdCalOpen(); } catch (eWC) {} }, 60);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
