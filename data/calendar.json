@@ -5753,7 +5753,9 @@
    "t": "30MP 아리스 (메이드) — 블루 아카이브",
    "m": "G마켓",
    "p": 100500,
-   "u": "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4870926270"
+   "u": "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4870926270",
+   "soldout": true,
+   "note": "G마켓 품절(2026-12-22 확인) — 사전예약 버튼 숨김. 발매일 2026-12-26은 반다이 공식 발표 기준"
   },
   {
    "t": "HG 1/144 건담 헬릭스",

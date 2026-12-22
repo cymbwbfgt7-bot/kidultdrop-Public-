@@ -118,7 +118,18 @@ const BLOCK_PATTERNS = [
   /マウスパッド/, /パッド/, /フィート/, /スケート/, /シート/, /アクセサリー/, /付属品/, /オプション/, /サブスク/,
   // 중고·개봉
   /중고/, /\bused\b/i, /pre-owned/i, /中古/, /開封/, /ジャンク/, /\bjunk\b/i,
-  /박스만/, /empty\s*box/i, /미니피규어만/, /figure\s*only/i
+  /박스만/, /empty\s*box/i, /미니피규어만/, /figure\s*only/i,
+  // 2026-12-22 QA: 부분품·박스 없는 매물·상태 메모(READ)·미니피규어 단품 제외(이베이 자바 헛 사례)
+  /\bno\s+(?:original\s+)?(?:box|minifigures?|minifigs?|figures?|figure)\b/i,
+  /\bwithout\s+(?:the\s+)?(?:box|minifigures?|minifigs?|figures?|figure)\b/i,
+  /\b(?:box|minifigures?|minifigs?|figures?)\s+(?:not\s+included|missing|absent)\b/i,
+  /\b(?:box|minifigures?|minifigs?|figures?)\s+only\b/i,
+  /\bminifig(?:ure)?s?\s+only\b/i,
+  /\bfor\s+parts\b/i, /\bparts\s+only\b/i, /\bmissing\s+(?:parts?|pieces?|minifig\w*)\b/i,
+  /\bloose\s+(?:pieces?|parts?|figures?|minifigs?)\b/i,
+  /(?:\bREAD\b|read\s+(?:the\s+)?(?:full\s+)?description|READ\s*DESC)/,
+  /박스\s*(?:없|미포함|불포함)/, /미니피규어\s*(?:없|미포함|불포함|만|단품)/, /(?:박스|구성품)\s*누락/,
+  /\box\s*-?\s*no\s+box\b/i
 ];
 
 // 정품 표기(브랜드를 못 잡는 일반 상품에서 이 표기가 있어야 통과)
@@ -396,6 +407,15 @@ function blockReason(title) {
   const t = preClean(title);
   for (const re of BLOCK_PATTERNS) if (re.test(t)) return "blacklist";
   return "";
+}
+
+// 2026-12-22 QA: 이베이 Browse API 의 condition 이 Used·For parts·Damaged 등이면
+// 제목에 'used'가 없어도 신품 국내가와 비교하지 않습니다.
+function conditionOk(item) {
+  const c = String((item && item.condition) || "").toLowerCase();
+  if (!c) return true;   // 스크래핑 폴백은 상태 필드가 없어 제목 필터(NEGATIVE_RE)로 걸립니다.
+  if (/used|pre-?owned|refurb|for\s*parts|not\s*working|damaged|open\s*box|new\s*other|new\s*with\s*defects|parts\s*only|중고|ジャンク/.test(c)) return false;
+  return true;
 }
 
 // 제목에 등장한 브랜드들(브랜드를 지정하지 않은 질의에서 '아무 브랜드 명시' 확인용)
@@ -1044,6 +1064,10 @@ export default async function handler(req, res) {
         rejects.push({ source: b.source, title: item.title, reason: "kr_local_stock" });
         continue;
       }
+      if (!conditionOk(item)) {
+        rejects.push({ source: b.source, title: item.title, reason: "condition:" + String(item.condition || "").slice(0, 20) });
+        continue;
+      }
       const verdict = verifyTitle(item.title, parsed);
       if (!verdict.ok) {
         rejects.push({ source: b.source, title: item.title, reason: verdict.reason });
@@ -1091,6 +1115,7 @@ export default async function handler(req, res) {
     shippingKrw: a.calc.shippingKrw,
     taxKrw: a.calc.taxKrw,
     taxFree: a.calc.taxFree,
+    shipEstimated: !!a.ship.estimated,
     savedKrw: domPrice - a.calc.finalKrw,
     savedPct: Math.round(((domPrice - a.calc.finalKrw) / domPrice) * 100),
     directShip: true,
@@ -1144,6 +1169,6 @@ export default async function handler(req, res) {
 }
 
 /* 테스트용 내부 노출(서버리스 라우팅에는 영향 없음) */
-export { parseQuery, verifyTitle, finalize, parseAmazonHtml, parseEbayHtml, keywordFor, blockReason, normalizeAliItem };
+export { parseQuery, verifyTitle, finalize, parseAmazonHtml, parseEbayHtml, keywordFor, blockReason, normalizeAliItem, conditionOk };
 // 도감 검색(api/ebay.js)이 같은 이베이 조회·환율·검증 로직을 다시 쓰도록 열어 둡니다.
 export { refreshEnv, fetchEbay, getFx, toKrw };

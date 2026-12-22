@@ -838,7 +838,7 @@ def theme_lego_shipping(deals):
 <div class="sec">
 <div class="sh"><h2>상품가 1위와 총액 1위가 갈린 세트</h2><span class="aside">차이 큰 순</span></div>
 <ul class="callist">{split_rows}</ul>
-<p class="cap">가격은 <a href="/deal/">최저가 페이지</a> 스냅샷 기준입니다. 쿠폰·카드 할인은 반영하지 않았습니다.</p>
+<p class="cap">가격은 <a href="/deal/">최저가 페이지</a> 스냅샷 기준입니다. 일부 판매처 가격은 카드혜택가·쿠폰가·적립 차감가일 수 있고 품절은 실시간 반영되지 않습니다.</p>
 </div>
 <div class="sec">
 <div class="sh"><h2>배송비 때문에 총액 순위가 밀린 판매처</h2><span class="aside">{len(pushed)}건</span></div>
@@ -1120,7 +1120,7 @@ def theme_hub():
 <div class="sec">
 <div class="sh"><h2>숫자를 읽는 기준</h2></div>
 <ul class="tips">
-<li><b>배송비 포함</b> — 상품가가 아니라 상품가+배송비로 순위를 냅니다. 쿠폰·카드 할인은 빠져 있습니다.</li>
+<li><b>배송비 포함</b> — 상품가가 아니라 상품가+배송비로 순위를 냅니다. 카드혜택가·쿠폰가처럼 조건이 붙은 가격과 품절 여부는 빠져 있을 수 있습니다.</li>
 <li><b>중앙값</b> — 중고는 평균 대신 중앙값을 씁니다. 1원대 미끼 가격과 미개봉 프리미엄이 평균을 흔들기 때문입니다.</li>
 <li><b>매물 수</b> — 표본이 5건 미만인 품목은 페이지를 만들지 않았습니다.</li>
 <li><b>영업시간</b> — 지도 등록 값입니다. 임시휴무·단축영업은 반영되지 않습니다.</li>

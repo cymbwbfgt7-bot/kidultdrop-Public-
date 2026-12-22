@@ -3026,15 +3026,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     scrollbar-width: none; -ms-overflow-style: none;
     -webkit-overflow-scrolling: touch;
     margin: 0 -16px;
-    scroll-padding-inline: 16px 20px;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent 100%) }
-  /* 스크롤해서 앞 알약이 왼쪽 끝에 걸릴 때는 왼쪽도 부드럽게 페이드 */
-  #chips.left-fade { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px); mask-image: linear-gradient(90deg, transparent 0, #000 26px); }
-  #subchips.left-fade, #subsubchips.left-fade {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 40px), transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 40px), transparent 100%);
-  }
+    scroll-padding-inline: 16px 20px }
+  /* 2026-12-22: 가로 스크롤 필터 줄(chips·지도·캘린더·키덜트존)에 쓰던 mask-image를 없앴다.
+     iOS Safari에서 mask가 검은 띠로 덮여 버튼 글자가 판독되지 않는 제보(QA 12-22 항목 1) 때문.
+     페이드 대신 끝에서 잘린 칩으로 가로 스크롤을 알린다(홈 대분류는 .chips-fade 그라데이션만 유지). */
+  #chips.left-fade, #subchips.left-fade, #subsubchips.left-fade { -webkit-mask-image: none; mask-image: none; }
   #subchips.show { gap: 6px; padding-top: 11px; padding-bottom: 0; }
   #subsubchips.show { gap: 6px; padding-top: 9px; padding-bottom: 1px; }
   #subchips::-webkit-scrollbar, #subsubchips::-webkit-scrollbar { display: none; }
@@ -3661,9 +3657,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmap-sub b { color: var(--text); }
   .kdmap-report { flex: 0 0 auto; height: 34px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
   .kdmap-report:active { transform: scale(0.97); }
-  .kdmap-filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%); }
+  .kdmap-filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .kdmap-filters[hidden] { display: none; }
   .kdmap-filters::-webkit-scrollbar { display: none; }
   /* 세 줄(장르·시·도·세부 동네) 모두 같은 높이·글꼴·라운드의 알약으로 통일 */
@@ -3730,9 +3724,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdroute-theme:active { transform: scale(.97); }
 
   /* 지역 코스 칩 */
-  .kdroute-chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%); }
+  .kdroute-chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .kdroute-chips::-webkit-scrollbar { display: none; }
   .kdroute-chip { flex: 0 0 auto; height: 33px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: -0.025em; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
   .kdroute-chip small { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
@@ -3934,8 +3926,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     margin-left: -16px; margin-right: -16px;
     padding-left: 16px; padding-right: 16px;
     scroll-padding-left: 16px; scroll-padding-right: 16px;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), rgba(0, 0, 0, 0) 100%);
   }
   .kdmap-filters { padding-top: 0; padding-bottom: 7px; }
   .kdroute-themes { padding-top: 0; padding-bottom: 7px; }
@@ -4188,9 +4178,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdcal-beta { font-size: 9px; font-weight: 800; letter-spacing: 0.09em; padding: 2.5px 6px; border-radius: 6px; background: var(--cta); color: var(--cta-text); }
   .kdcal-sub { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); font-weight: 600; }
   .kdcal-sub b { color: var(--text); }
-  .kdcal-filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%); }
+  .kdcal-filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .kdcal-filters::-webkit-scrollbar { display: none; }
   .kdcal-f { flex: 0 0 auto; height: 32px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; letter-spacing: -0.01em; }
   .kdcal-f.on { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 800; }
@@ -5054,7 +5042,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdmap-head">
       <div>
         <div class="kdmap-title">오프라인 성지<span class="kdmap-beta">BETA</span></div>
-        <p class="kdmap-sub"><span id="kdMapScope">전국</span> 키덜트 오프라인 매장 <b id="kdMapCount">1,029</b>곳 · 지도에서 골라 보세요</p>
+        <p class="kdmap-sub"><span id="kdMapScope">전국</span> 키덜트 오프라인 매장 <b id="kdMapCount">1,030</b>곳 · 지도에서 골라 보세요</p>
       </div>
       <button class="kdmap-report" id="kdMapReport" type="button">매장 제보</button>
     </div>
@@ -5108,7 +5096,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="kdcal-head">
       <div>
         <div class="kdcal-title">신제품 캘린더<span class="kdcal-beta">BETA</span></div>
-        <p class="kdcal-sub"><span id="kdCalRange">2026년 12월 ~ 2027년 5월</span> 주요 발매 <b id="kdCalCount">0</b>건 · 오픈런 준비</p>
+        <p class="kdcal-sub"><span id="kdCalRange">2026년 12월 ~ 2027년 5월</span> 주요 발매 <b id="kdCalCount">0</b>건(전체 <b id="kdCalTotal">485</b>건) · 오픈런 준비</p>
       </div>
       <button class="kdcal-shareall" id="kdCalShareAll" type="button">1초 공유</button>
     </div>
@@ -5149,7 +5137,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       </details>
       <details style="border-top:1px solid var(--line,#eceef2);">
         <summary style="cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;color:var(--text);">배송비 포함 총액은 어떻게 계산하나요?</summary>
-        <p style="margin:0;padding:0 14px 13px;font-size:12px;font-weight:500;line-height:1.7;color:var(--muted);">상품가에 판매처 기본 배송비를 더한 값입니다. 쿠폰·카드 즉시할인과 묶음배송 할인은 반영하지 않으므로 결제 화면 금액과 다를 수 있습니다.</p>
+        <p style="margin:0;padding:0 14px 13px;font-size:12px;font-weight:500;line-height:1.7;color:var(--muted);">상품가에 판매처 기본 배송비를 더한 값입니다. 일부 판매처 가격은 카드혜택가·쿠폰가·적립 차감가처럼 조건이 붙은 가격일 수 있고 품절 여부는 실시간 반영되지 않으므로, 실제 결제 금액·재고는 판매처에서 확인하세요.</p>
       </details>
       <details style="border-top:1px solid var(--line,#eceef2);">
         <summary style="cursor:pointer;padding:12px 14px;font-size:12.5px;font-weight:700;letter-spacing:-0.02em;color:var(--text);">중고 시세는 어떻게 계산하나요?</summary>
@@ -5166,7 +5154,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;font-size:11px;font-weight:700;">
       <a href="/guide/" style="color:var(--muted);text-decoration:underline;">가이드 10편</a>
-      <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 5종</a>
+      <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 12종</a>
       <a href="/stores/" style="color:var(--muted);text-decoration:underline;">지역별 매장</a>
       <a href="/faq/" style="color:var(--muted);text-decoration:underline;">자주 묻는 질문</a>
       <a href="/terms/" style="color:var(--muted);text-decoration:underline;">이용약관</a>
@@ -5187,7 +5175,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <tbody><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">레고</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">283종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">8,560원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">건프라</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">84종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">5,270원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">피규어</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">74종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">5,220원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">가챠</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">41종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">5,760원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">카드</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">98종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">5,220원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">캐릭터</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">170종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">5,030원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">게임</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">53종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">5,470원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">PC 기어</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">63종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">3,900원</td></tr><tr><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:700;color:var(--text);">취미</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:600;color:var(--muted);text-align:right;">75종</td><td style="padding:7px 0;border-top:1px solid var(--line,#eceef2);font-size:12px;font-weight:800;color:var(--text);text-align:right;">5,630원</td></tr></tbody>
     </table>
     <p style="margin:10px 0 0;font-size:10.5px;font-weight:500;line-height:1.6;color:var(--muted);">
-      배송비 포함 금액 기준이고 쿠폰·카드 할인은 반영하지 않았습니다. 전국 취미 매장 정보는 <a href="/stores/" style="color:var(--muted);text-decoration:underline;">지역별 매장</a>에서 봅니다.
+      표의 상품 수는 가격 비교 대상으로 수집된 수(2026-12-08 스냅샷)라 지금 화면의 실시간 목록 수와 다를 수 있습니다. 배송비 포함 금액 기준이고 일부 판매처 가격은 카드혜택가·쿠폰가·적립 차감가일 수 있고 품절은 실시간 반영되지 않습니다. 전국 취미 매장 정보는 <a href="/stores/" style="color:var(--muted);text-decoration:underline;">지역별 매장</a>에서 봅니다.
     </p>
   </section>
   <!-- KD-HOME-SUMMARY:END -->
@@ -5195,7 +5183,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해 주세요"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
     <button type="button" class="foot-req" onclick="openReqModal()"><span data-icon="bulb" data-size="15"></span>카테고리·몰·개선 요청하기</button>
     <div class="foot-note" style="text-align:left;">
-      본 서비스(KIDULT DROP)는 쿠팡 파트너스·네이버 쇼핑 커넥트·링크프라이스 등 제휴 마케팅의 일환으로 일정액의 수수료를 받을 수 있습니다. 가격·판매처는 실시간 가격비교 정보 기준이고, 쿠폰·카드 할인에 따라 실제 결제액은 달라질 수 있습니다.
+      본 서비스(KIDULT DROP)는 쿠팡 파트너스·네이버 쇼핑 커넥트·링크프라이스 등 제휴 마케팅의 일환으로 일정액의 수수료를 받을 수 있습니다. 가격·판매처는 실시간 가격비교 정보 기준이고, 일부 판매처 가격은 카드혜택가·쿠폰가·적립 차감가일 수 있고 품절은 실시간 반영되지 않으니 실제 결제액·재고는 쇼핑몰에서 확인하세요.
       <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#eef0f3);font-size:11px;font-weight:600;line-height:1.65;color:var(--muted);">
         운영: 키덜트드롭 · 문의: kidultdrop.kr@gmail.com<br />
         <span style="font-weight:500;">키덜트드롭은 레고·피규어·트레이딩 카드 등 취미 용품의 판매처별 가격과 배송비, 전국 취미 매장 정보를 정리해 보여 주는 가격 비교 정보 서비스입니다. 상품을 직접 판매·결제하지 않습니다.</span>
@@ -9727,21 +9715,23 @@ function dropBuyTarget(it) {
   }
   const naver = connectLinkOf(item.id);
   if (naver) return { url: naver, mall: "네이버", naver: true, total: Number(item.now) || 0 };
-  // 33종 제휴 상품(work_aff_extra.json)과 상품명이 엄격히 맞고 가격도 경쟁력이 있으면 그 제휴 링크를 먼저 씁니다.
-  const affx = affExtraBuyTarget(item);
-  if (affx) return affx;
-  const t = cardBuyTarget(item);
-  const malls = Array.isArray(item.malls) ? item.malls.filter(m => m && m.url && Number(m.price) > 0) : [];
+  const malls = Array.isArray(item.malls) ? item.malls.filter(m => m && m.url && Number(m.price) > 0 && !kdIsSearchUrl(m.url) && !/enuri\.com|enuri\.info|danawa\.com/i.test(String(m.url))) : [];
   const rawBest = malls.length ? mallSortByTotal(malls)[0] : null;
   // 판매처 URL도 제휴 래퍼를 거쳐 내보냅니다(제휴가 붙는 몰이면 lpweb 링크로).
   const best = rawBest ? Object.assign({}, rawBest, { url: toAffiliateUrl(rawBest.name, rawBest.url) }) : null;
+  const bestTotal = best ? (Number(best.price) || 0) + mallFee(best.delivery, best.name) : 0;
+  // 33종 제휴 상품(work_aff_extra.json): 몰별 최저가가 확인됐는데 제휴 카드가 더 비싸면
+  // '최저가 바로 사러가기'가 다른 몰(쿠팡 등)로 가로채지 않게 실제 최저가 몰로 보냅니다(2026-12-22 QA).
+  const affx = affExtraBuyTarget(item);
+  if (affx && (!best || (Number(affx.total) || 0) <= bestTotal)) return affx;
+  const t = cardBuyTarget(item);
   return {
     url: t && t.url ? t.url : ((best && best.url) || toAffiliateUrl("", item.url || "")),
     mall: (t && t.name) || (best && best.name) || "",
     naver: false,
     // 판매처 상품 페이지 없이 쿠팡 검색으로만 나가는 경우 — 화면 문구를 '검색'으로 바꿉니다.
     search: !!(t && t.search),
-    total: best ? (Number(best.price) || 0) + mallFee(best.delivery, best.name) : (Number(item.now) || 0)
+    total: best ? bestTotal : (Number(item.now) || 0)
   };
 }
 
@@ -9865,6 +9855,13 @@ function renderTop3() {
     if (d.cat && d.cat !== activeCat) return false;
     try { return matchesSub({ title: d.title, cat: d.cat, catLabel: d.catLabel, sub: d.sub }, activeCat, activeSub, activeSub3); } catch (eR) { return false; }
   };
+  const inBudget = (it) => {
+    const p = Number(it && it.now) || 0;
+    if (!p) return true;
+    if (activeMinBudget > 0 && p < activeMinBudget) return false;
+    if (activeMaxBudget > 0 && p > activeMaxBudget) return false;
+    return true;
+  };
   const showRail = (on) => {
     const sec = rail.closest ? rail.closest(".top3-sec") : null;
     if (!sec) return;
@@ -9885,7 +9882,7 @@ function renderTop3() {
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
   // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
   if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
-    const drops = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d) && !isTestNoiseTitle(d.title)).filter(railInView).slice(0, TODAY_DROPS_LIMIT);
+    const drops = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d) && !isTestNoiseTitle(d.title)).filter(railInView).filter(inBudget).slice(0, TODAY_DROPS_LIMIT);
     if (!drops.length) { rail.innerHTML = ""; showRail(false); if (note) note.hidden = true; return; }
     showRail(true);
     rail.innerHTML = drops.map(ncDropCardHtml).join("");
@@ -9898,7 +9895,7 @@ function renderTop3() {
   // 2026-12-12: 홈 오늘의 핫딜은 모드와 상관없이 TOP5 한도(TODAY_DROPS_LIMIT)를 지키고,
   // 나머지 여성 제휴 상품은 인형·가챠 탭과 전체 풀에서만 쓰입니다.
   if (FEMALE_MODE && FEM_HOT_AFFILIATE.length) {
-    const femDrops = FEM_HOT_AFFILIATE.filter(railInView).slice(0, TODAY_DROPS_LIMIT);
+    const femDrops = FEM_HOT_AFFILIATE.filter(railInView).filter(inBudget).slice(0, TODAY_DROPS_LIMIT);
     if (!femDrops.length) { rail.innerHTML = ""; showRail(false); return; }
     showRail(true);
     rail.innerHTML = femDrops.map(ncDropCardHtml).join("");
@@ -9907,10 +9904,12 @@ function renderTop3() {
     return;
   }
   const hotBase = allItems().filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")) && !isTestNoiseTitle(it.title));
-  const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null).filter(railInView);
+  const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null).filter(railInView).filter(inBudget);
   if (!top.length) { rail.innerHTML = ""; showRail(false); return; }
   showRail(true);
   rail.innerHTML = top.map((it, idx) => {
+    // 2026-12-22 QA: 핫딜 가격이 상세 몰별 목록과 다른 값(집계 시점 가격)으로 보이지 않게 같은 기준으로 맞춥니다.
+    try { syncItemNow(it); } catch (eSNT) {}
     const pct = discountInfo(it).pct;
     const buy = dropBuyTarget(it);
     const mall = buy.naver ? "네이버" : (buy.mall || "최저가");
@@ -12473,9 +12472,14 @@ function renderDetailMalls(malls, it) {
   listEl.innerHTML = list.map((m, i) => mallRowHtml(m, i, it)).join("");
   const buyBtn = document.getElementById("detailBuyBtn");
   if (buyBtn) {
-    // 상세의 '최저가 바로 사러가기'도 목록 카드와 같은 제휴 매칭을 씁니다(실시간 몰 목록이 늦게 와도 덮어쓰지 않게).
+    // 상세의 '최저가 바로 사러가기'도 목록 카드와 같은 규칙 — 실제 몰 목록의 배송비 포함 최저가 몰로 보내고,
+    // 33종 제휴 매칭은 그 가격 이하일 때만 씁니다(2026-12-22 QA: SSG 최저가인데 쿠팡으로 가던 문제).
     const affx = affExtraBuyTarget(it);
-    buyBtn.href = affx ? affx.url : toAffiliateUrl(list[0].name, list[0].url);
+    const bestM = list[0];
+    const bestMTotal = (Number(bestM.price) || 0) + mallFee(bestM.delivery, bestM.name);
+    const useAffx = !!affx && (!bestMTotal || (Number(affx.total) || 0) <= bestMTotal);
+    buyBtn.href = useAffx ? affx.url : toAffiliateUrl(bestM.name, bestM.url);
+    buyBtn.setAttribute("data-track-mall", useAffx ? (affx.mall || "") : (bestM.name || ""));
     // 실제 판매처 목록이 도착했으면 '쿠팡 검색' 표기를 '최저가 바로 사러가기'로 되돌립니다.
     const lbl = buyBtn.querySelector("span");
     if (lbl) lbl.textContent = "최저가 바로 사러가기";
@@ -12582,27 +12586,32 @@ function kdGaugeRange(it) {
   return { low: low, med: med, high: high, lowTotal: 0, count: 0, basis: "item" };
 }
 
-function kdGaugeNoteText(g, now) {
+function kdGaugeNoteText(g, now, it) {
   const base = Number(g && (g.lowTotal || g.low)) || 0;
   const n = Number(now) || 0;
   const gapLow = base > 0 && n > 0 ? Math.round(((n - base) / base) * 100) : 0;
-  return gapLow <= 2
-    ? "지금이 <b>가장 싼 가격</b>이에요."
-    : gapLow <= 10
-    ? `최저가보다 <b>${gapLow}%</b> 높아요. 조금 더 기다려 볼까요?`
-    : `최저가보다 <b>${gapLow}%</b> 비싸요. 목표가를 걸어 두면 알려 드릴게요.`;
+  // 2026-12-22 QA: '전체 28곳 중 4곳 확인'일 때 '지금이 가장 싼 가격'이라고 단정하지 않습니다.
+  // 확인한 판매처 범위를 문장에 밝히고, 확인하지 못한 몰이 있으면 표현을 낮춥니다.
+  const total = it ? detailSellerTotal(it) : 0;
+  const cnt = Number(g && g.count) || 0;
+  const partial = !!(g && g.basis === "malls" && total > cnt && cnt > 0);
+  const scope = partial ? `확인된 ${cnt}곳 중 ` : (g && g.basis === "malls" && cnt > 0 ? `판매처 ${cnt}곳 중 ` : "");
+  const tail = partial ? ` 전체 ${total}곳 중 ${cnt}곳만 확인한 가격이에요.` : "";
+  if (gapLow <= 2) return partial ? `${scope}<b>가장 싼 가격</b>이에요.${tail}` : `지금이 <b>가장 싼 가격</b>이에요.`;
+  if (gapLow <= 10) return `${scope}최저가보다 <b>${gapLow}%</b> 높아요. 조금 더 기다려 볼까요?${tail}`;
+  return `${scope}최저가보다 <b>${gapLow}%</b> 비싸요. 목표가를 걸어 두면 알려 드릴게요.${tail}`;
 }
 
 // 게이지 마크업은 처음 그릴 때(상세)와 판매처 목록이 늦게 도착했을 때(refreshDetailGauge)가
 // 같은 모양이 되도록 한 곳에서 만듭니다.
-function kdGaugeHtml(now, g, noteOverride, midLabel) {
+function kdGaugeHtml(now, g, noteOverride, midLabel, it) {
   if (!g) return "";
   const low = Number(g.low) || 0;
   const high = Number(g.high) || 0;
   const n = Number(now) || 0;
   const pos = high > low ? Math.max(2, Math.min(98, ((n - low) / (high - low)) * 100)) : 50;
   const label = midLabel || (g.basis === "malls" ? "중앙값" : "평균가");
-  const note = noteOverride || kdGaugeNoteText(g, now);
+  const note = noteOverride || kdGaugeNoteText(g, now, it);
   return `<div class="gauge-box">
       <div class="gauge-lab"><span>최저점</span><span>${label}</span><span>고점</span></div>
       <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
@@ -12647,7 +12656,7 @@ function refreshDetailGauge(it) {
   }
   if (!box) {
     const anchor = body.querySelector(".whybuy");
-    if (anchor) anchor.insertAdjacentHTML("afterend", kdGaugeHtml(now, g));
+    if (anchor) anchor.insertAdjacentHTML("afterend", kdGaugeHtml(now, g, "", "", it));
     box = body.querySelector(".gauge-box");
   }
   if (!box) return;
@@ -12663,7 +12672,7 @@ function refreshDetailGauge(it) {
   const lab = box.querySelectorAll(".gauge-lab span");
   if (lab.length >= 2 && g.basis === "malls") lab[1].textContent = "중앙값";
   const note = box.querySelector(".gauge-note");
-  if (note) note.innerHTML = kdGaugeNoteText(g, now);
+  if (note) note.innerHTML = kdGaugeNoteText(g, now, it);
   kdGaugeCardBadges(it);
 }
 
@@ -13259,8 +13268,10 @@ function kdOverseasBox(it, domPrice) {
     var x = data.item;
     var alt = (Array.isArray(data.alternatives) && data.alternatives[0]) || null;
     var chips = ["배대지 없음", x.taxFree ? "관부가세 0원" : "관부가세 포함", x.etaText || "직배송"];
+    if (x.shipEstimated) chips.push("배송비 추정");
     // 박스 손상·부품용 매물은 상태를 같이 적습니다(가격만 보고 오해하지 않게 — 2026-12-12 QA 버그 18).
     if (x.damaged) chips.unshift("박스 손상·상태 확인");
+    else if (x.condition && !/^new\b/i.test(String(x.condition).trim())) chips.unshift("상태: " + x.condition);
     host.innerHTML =
       `<div class="ovs">` +
         `<div class="ovs-head"><span class="ovs-title">해외 직구하면 <b>${esc(fmt(x.savedKrw))}</b> 더 싸요</span>` +
@@ -13383,7 +13394,7 @@ window.openDetail = function (id) {
       <div class="whybuy-row"><span>배송비 포함 실구매가</span><span style="display:inline-flex;align-items:center;gap:6px;"><strong id="detailBestTotal">${fmt(bestTotal)}</strong><span id="detailShipNote">${shipNoteHtml(shipInfo)}</span></span></div>
     </div>
 
-    ${singleSeller || !gauge ? "" : kdGaugeHtml(it.now, gauge, gaugeNoteFinal, useRefAvg ? "중앙값" : "평균가")}
+    ${singleSeller || !gauge ? "" : kdGaugeHtml(it.now, gauge, gaugeNoteFinal, useRefAvg ? "중앙값" : "평균가", it)}
 
     ${makePriceBandBox(it, deal)}
 
@@ -13644,11 +13655,17 @@ const AD_CAT_RELATED = {
 };
 
 function adUrlFor(item) {
-  const malls = Array.isArray(item.malls) ? item.malls.filter(m => m && m.url) : [];
-  const cg = malls.find(m => /쿠팡/.test(m.name || "")) || malls[0] || null;
-  const raw = (cg && cg.url) || item.url || item.link || "";
-  if (!/^https?:/i.test(raw)) return "";
-  return toAffiliateUrl(cg ? cg.name : "", raw);
+  // 2026-12-22 QA: AD '최저가 보기'가 쿠팡 검색 URL로 가던 문제.
+  // 검색 URL은 후보에서 빼고, 실제 판매처 상품 페이지 중 배송비 포함 최저가 몰로 보냅니다.
+  const bad = u => !u || kdIsSearchUrl(u) || /enuri\.(com|info)|danawa\.com/i.test(String(u));
+  const malls = Array.isArray(item.malls) ? item.malls.filter(m => m && m.url && Number(m.price) > 0 && !bad(m.url)) : [];
+  if (malls.length) {
+    const best = mallSortByTotal(malls)[0];
+    if (best && best.url) return toAffiliateUrl(best.name, best.url);
+  }
+  const raw = String(item.url || item.link || "");
+  if (/^https?:/i.test(raw) && !bad(raw)) return toAffiliateUrl("", raw);
+  return "";
 }
 
 // AD 후보를 우선순위 버킷으로 모읍니다.
@@ -14978,7 +14995,8 @@ function render() {
     cardParts = [skeletonCards(8, kdLoadingNote())];
     adCount = 0;
     splitAt = -1;
-  } else if (activeCat !== "fav" && visibleItems.length >= 8) {
+  // 정렬(낮은가격·높은가격·할인율) 중에는 인피드 광고를 끼워 넣지 않습니다 — 광고가 가격·할인율 순서를 깨뜨렸습니다(2026-12-22 QA).
+  } else if (activeCat !== "fav" && visibleItems.length >= 8 && sortMode !== "low" && sortMode !== "high" && sortMode !== "hot") {
     const adEvery = 7;
     const plan = new Set();
     for (let pos = adEvery; pos <= visibleItems.length; pos += adEvery) plan.add(pos);
@@ -16268,7 +16286,10 @@ function kdCalPre(it) {
   var i = KD_CAL_PRE_MAP[it.title];
   if (i === undefined && it.search) i = KD_CAL_PRE_MAP[it.search];
   if (i === undefined) return null;
-  return KD_CAL_PRE[i] || null;
+  var pre = KD_CAL_PRE[i] || null;
+  // 품절·판매 종료된 사전예약 링크는 버튼을 띄우지 않습니다(2026-12-22: G마켓 텐도 아리스 품절).
+  if (pre && pre.soldout) return null;
+  return pre;
 }
 
 // 캘린더의 '오늘'은 항상 한국 시간(KST) 기준입니다.
@@ -16280,6 +16301,7 @@ function kdCalToday() {
 function kdCalUpcoming(it, today) {
   var p = kdCalParse(it && it.d);
   if (!p) return false;
+  // 월중 일정(YYYY-MM)은 그 달이 지나기 전까지는 이번 달까지 포함합니다(예전에는 이번 달 월중 일정이 빠졌습니다).
   if (!p.d) return p.y > today.getFullYear() || (p.y === today.getFullYear() && p.m >= today.getMonth() + 1);
   return new Date(p.y, p.m - 1, p.d) >= today;
 }
@@ -16308,8 +16330,14 @@ function kdCalDday(iso) {
 function kdCalStatus(iso) {
   var n = kdCalDayDiff(iso);
   var p = kdCalParse(iso);
-  if (p && !p.d) return { text: "예정", cls: "up" };
-  if (n !== null && n <= 0) return { text: n === 0 ? "오늘 발매" : "발매", cls: "done" };
+  var td = kdCalToday();
+  if (p && !p.d) {
+    if (p.y < td.getFullYear() || (p.y === td.getFullYear() && p.m < td.getMonth() + 1)) return { text: "발매됨", cls: "done" };
+    if (p.y === td.getFullYear() && p.m === td.getMonth() + 1) return { text: "이번 달 발매", cls: "soon" };
+    return { text: "예정", cls: "up" };
+  }
+  if (n !== null && n < 0) return { text: "발매됨", cls: "done" };
+  if (n === 0) return { text: "오늘 발매", cls: "done" };
   return { text: "예정", cls: "up" };
 }
 function kdCalPrice(it) {
@@ -16543,6 +16571,8 @@ function kdCalRender() {
   var rows = upcoming.filter(function (it) { return cat === "all" || it.cat === cat; });
   var countEl = document.getElementById("kdCalCount");
   if (countEl) countEl.textContent = String(upcoming.length);
+  var totalEl = document.getElementById("kdCalTotal");
+  if (totalEl) totalEl.textContent = String((KD_CAL_DATA || []).length);
   var rangeEl = document.getElementById("kdCalRange");
   if (rangeEl) {
     var months = upcoming.map(function (x) { return String(x.d || "").slice(0, 7); }).filter(Boolean).sort();
@@ -17195,11 +17225,14 @@ document.getElementById("budgetResetBtn").addEventListener("click", () => {
 document.getElementById("budgetApplyBtn").addEventListener("click", () => {
   activeMinBudget = Math.max(0, Number(minBInput.value) || 0);
   activeMaxBudget = Math.max(0, Number(maxBInput.value) || 0);
+  let swappedBudget = false;
   if (activeMinBudget && activeMaxBudget && activeMinBudget > activeMaxBudget) {
     const tmp = activeMinBudget;
     activeMinBudget = activeMaxBudget;
     activeMaxBudget = tmp;
+    swappedBudget = true;
   }
+  if (swappedBudget) { try { showToast("최소 금액이 최대 금액보다 커서 서로 바꿨습니다"); } catch (eSb) {} }
   try { if (window.kdTrack) window.kdTrack("sort_click", { sort: "budget", min: activeMinBudget, max: activeMaxBudget, mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
   budgetModal.classList.remove("open");
   render();
@@ -20525,7 +20558,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     // 네이버지도는 '매장명 + 도로명주소'를 한 검색어로 넣으면 '조건에 맞는 업체가 없습니다'로 끝납니다.
     // 도로명주소만 넣으면 주소 핀이 정확히 찍히고(주소의 장소 목록까지 보임), 주소가 없을 때만 매장명+지역으로 찾습니다.
     // (카카오맵은 주소를 자동 재분석하므로 기존처럼 '매장명 + 주소'를 씁니다.)
-    var qn = kind === "n" ? (addr || (name + (area ? " " + area : ""))) : (name + " " + addr);
+    // 2026-12-22 QA: 네이버지도도 '매장명 + 주소'로 검색해 매장을 특정할 수 있게 합니다(주소만 넣으면 동·도로명 중심점으로만 이동).
+    var qn = kind === "n" ? ((name + " " + (addr || area)).trim()) : (name + " " + addr);
     var q = encodeURIComponent(qn.trim());
     return kind === "n" ? "https://map.naver.com/p/search/" + q : "https://map.kakao.com/link/search/" + q;
   }
@@ -24683,10 +24717,12 @@ window.openLegalModal = function(kind) {
   .bottom-nav .nav-btn[data-nav="gal"] .nav-ico .kdx-navsvg,
   .bottom-nav .nav-btn[data-nav="gal"] .nav-ico svg{ width: 19px; height: 19px; stroke-width: 2.1; }
   .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{
-    font-size: 8.6px !important; font-weight: 800; letter-spacing: -0.045em;
-    color: var(--kd-ink);
+    font-size: 8.6px !important; font-weight: 600; letter-spacing: -0.045em;
+    color: var(--kd-sub);
   }
-  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{ color: #fff; }
+  .bottom-nav .nav-btn[data-nav="gal"].active > span:last-child{ color: var(--kd-ink); font-weight: 800; }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] > span:last-child{ color: var(--kd-sub); }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"].active > span:last-child{ color: #fff; }
   .bottom-nav .nav-btn[data-nav="gal"].active .nav-ico-wrap{
     box-shadow: 0 4px 12px rgba(59, 91, 219, 0.38), 0 0 0 2px rgba(255, 255, 255, 0.9);
   }
@@ -28578,8 +28614,6 @@ window.openLegalModal = function(kind) {
     scroll-snap-type: x proximity;
     /* 스냅이 첫 칩을 패딩 밖(0px)으로 당겨 붙이지 않도록 스크롤 패딩을 같이 둡니다. */
     scroll-padding-left: 16px; scroll-padding-right: 16px;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), rgba(0, 0, 0, 0));
-    mask-image: linear-gradient(90deg, #000 calc(100% - 26px), rgba(0, 0, 0, 0));
   }
   .kdgal-chips::-webkit-scrollbar { display: none; }
   .kdgal-chips button {
@@ -28890,6 +28924,7 @@ window.openLegalModal = function(kind) {
   }
 
   /* 글쓰기에서 뒤로 갈 때 입력 유실 확인 바 */
+  .kgw-leave[hidden] { display: none !important; }
   .kgw-leave {
     display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 12px;
     border-radius: 12px; background: var(--surface-2, #f5f6f8);
@@ -28963,12 +28998,22 @@ window.openLegalModal = function(kind) {
     text-overflow: clip !important;
   }
   .bottom-nav .nav-btn.active > span:last-child { font-weight: 800; }
-  .bottom-nav .nav-btn[data-nav="gal"] > span:last-child,
+  /* 2026-12-22 QA: 키덜트존 아이콘(그라데이션 스쿼클)은 시그니처라 항상 컬러 유지.
+     대신 라벨은 다른 탭과 같은 회색·보통 굵기로 두고, 키덜트존 탭이 열렸을 때만 진한 잉크·굵게 = 활성 표시. */
+  .bottom-nav .nav-btn[data-nav="gal"] > span:last-child {
+    font-size: 9.5px !important;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    color: var(--kd-sub);
+  }
   .bottom-nav .nav-btn[data-nav="gal"].active > span:last-child {
     font-size: 9.5px !important;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.05em;
+    color: var(--kd-ink);
   }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] > span:last-child { color: var(--kd-sub); }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"].active > span:last-child { color: #ffffff; }
   .bottom-nav .nav-btn .nav-ico .ic { width: 22px !important; height: 22px !important; }
   /* HOT 알약 완전 제거 */
   .bottom-nav .nav-hot,
@@ -29114,6 +29159,12 @@ window.openLegalModal = function(kind) {
   .top3-foot { min-height: 0 !important; }
   .top3-sec .top3-rail { gap: 8px; }
   .kd-hotband .hb-lab { gap: 0; }
+
+  /* ---- 2026-12-22 QA: 데스크톱에서 '오늘의 핫딜' 5장을 한 줄에 모두 보이게 (가로 스크롤 숨김 제거) ---- */
+  @media (min-width: 860px) {
+    .top3-sec .top3-rail { overflow-x: visible; flex-wrap: nowrap; }
+    .top3-sec .top3-card { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; }
+  }
 
   /* ---- 하단 요약/가이드 블록: 표·질문만 남기고 조용하게 ---- */
   .kdsum h2, .kdfaq h2 { color: var(--text); }
