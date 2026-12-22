@@ -418,6 +418,15 @@ function conditionOk(item) {
   return true;
 }
 
+// 2026-12-22 QA: 부분품·미니피규어 단품·박스 손상 매물은 신품 세트와 같은 조건이 아닙니다.
+function partsOnlyReason(title) {
+  const t = preClean(title);
+  // 미니피규어 단품(‘Minifig’·‘Minifigure’) — 낱개 부품/피규어일 수 있어 제외(단, pcs·pieces 수량이 있는 세트 설명은 통과).
+  if (/\bminifig(?:ure)?s?\b/i.test(t) && !/\b\d+\s*(?:pcs|pieces|pc)\b/i.test(t) && !/\b(?:complete|building\s+set|full\s+set|sealed)\b/i.test(t)) return "minifig_only";
+  if (/\b(?:damaged|defective|cracked)\s+box\b/i.test(t)) return "damaged_box";
+  return "";
+}
+
 // 제목에 등장한 브랜드들(브랜드를 지정하지 않은 질의에서 '아무 브랜드 명시' 확인용)
 function titleBrands(title) {
   return BRANDS.filter((b) =>
@@ -1068,6 +1077,11 @@ export default async function handler(req, res) {
         rejects.push({ source: b.source, title: item.title, reason: "condition:" + String(item.condition || "").slice(0, 20) });
         continue;
       }
+      const prej = partsOnlyReason(item.title);
+      if (prej) {
+        rejects.push({ source: b.source, title: item.title, reason: prej });
+        continue;
+      }
       const verdict = verifyTitle(item.title, parsed);
       if (!verdict.ok) {
         rejects.push({ source: b.source, title: item.title, reason: verdict.reason });
@@ -1169,6 +1183,6 @@ export default async function handler(req, res) {
 }
 
 /* 테스트용 내부 노출(서버리스 라우팅에는 영향 없음) */
-export { parseQuery, verifyTitle, finalize, parseAmazonHtml, parseEbayHtml, keywordFor, blockReason, normalizeAliItem, conditionOk };
+export { parseQuery, verifyTitle, finalize, parseAmazonHtml, parseEbayHtml, keywordFor, blockReason, normalizeAliItem, conditionOk, partsOnlyReason };
 // 도감 검색(api/ebay.js)이 같은 이베이 조회·환율·검증 로직을 다시 쓰도록 열어 둡니다.
 export { refreshEnv, fetchEbay, getFx, toKrw };

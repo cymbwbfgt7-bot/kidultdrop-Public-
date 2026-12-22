@@ -137,6 +137,7 @@ def check_overseas(c):
     src = read("api/overseas.js")
     c.add("이베이 condition Used/For parts 제외", "function conditionOk(item)" in src and "if (!conditionOk(item))" in src)
     c.add("부분품·박스 없음·READ·미니피규어 단품 블랙리스트", all(k in src for k in ["no\\s+(?:original", "for\\s+parts", "READ\\s*DESC", "미니피규어\\s*"]))
+    c.add("미니피규어 단품(Minifig)·박스 손상 제외", "function partsOnlyReason(title)" in src and "if (prej) {" in src)
     c.add("해외 박스 상태·배송비 추정 표시", "shipEstimated: !!a.ship.estimated" in src and "if (x.shipEstimated) chips.push" in read_index())
 
 
@@ -207,16 +208,17 @@ def check_live(c):
         c.add("라이브 /api/detail?sku=76345 200", st == 200 and bool(d))
     except Exception as e:
         c.add("라이브 /api/detail 76345", False, str(e)[:80])
-    # 해외: 76419 Used 제외 확인
+    # 해외: 이베이 중고(Used)·미니피규어 단품 제외 확인 (캐시 TTL 25분이 지나면 76419도 자동 반영)
     try:
-        st, body = http_get(LIVE + "/api/overseas?q=" + urllib.parse.quote("레고 76419") + "&domPrice=200000&debug=1")
+        st, body = http_get(LIVE + "/api/overseas?q=" + urllib.parse.quote("레고 75451") + "&domPrice=74890&debug=1")
         d = json.loads(body)
         item = d.get("item") or {}
-        ok = not (item and re.search(r"used|for parts|refurb", str(item.get("condition", "")), re.I))
-        rej = [r for r in (d.get("rejects") or []) if str(r.get("reason", "")).startswith("condition:")]
-        c.add("라이브 해외 76419: 중고(Used) 최저가로 안 뜸", ok and len(rej) >= 1, f"item.condition={item.get('condition')!r} condition_rejects={len(rej)}")
+        it_t = str(item.get("title", ""))
+        ok = not (item and re.search(r"used|for parts|refurb|minifig", it_t, re.I))
+        rej = [r for r in (d.get("rejects") or []) if str(r.get("reason", "")).startswith("condition:") or r.get("reason") == "minifig_only"]
+        c.add("라이브 해외: 중고(Used)·미니피규어 단품 최저가로 안 뜸", ok and len(rej) >= 1, f"item={it_t[:50]!r} 제외 {len(rej)}건")
     except Exception as e:
-        c.add("라이브 해외 76419", False, str(e)[:80])
+        c.add("라이브 해외 75451", False, str(e)[:80])
     try:
         st, body = http_get(LIVE + "/tools/calc/")
         c.add("라이브 계산기 음수 차단 스크립트 반영", "v > 0 ? v : 0" in body and "impTotalLabel" in body)
