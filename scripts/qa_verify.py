@@ -210,7 +210,7 @@ def check_live(c):
         c.add("라이브 /api/detail 76345", False, str(e)[:80])
     # 해외: 이베이 중고(Used)·미니피규어 단품 제외 확인 (캐시 TTL 25분이 지나면 76419도 자동 반영)
     try:
-        st, body = http_get(LIVE + "/api/overseas?q=" + urllib.parse.quote("레고 75451") + "&domPrice=74890&debug=1")
+        st, body = http_get(LIVE + "/api/overseas?q=" + urllib.parse.quote("레고 75451 자바 헛") + "&domPrice=74890&debug=1")
         d = json.loads(body)
         item = d.get("item") or {}
         it_t = str(item.get("title", ""))
