@@ -485,6 +485,30 @@ SCROLL_FIX = """<script>
 })();
 </script>"""
 
+# Google AdSense 계측 스크립트 — index.html 과 같은 계정. 승인 전에는 광고 유닛을 띄우지 않고
+# <head> 계측만 실어 둡니다(승인되면 바로 동작).
+ADSENSE_CLIENT = "ca-pub-6596478826945070"
+ADSENSE_HEAD = (
+    f'<meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n'
+    f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
+)
+
+# 모바일에서 링크프라이스 게이트가 403을 돌려주는 몰(하프클럽)은 게이트를 벗겨 상품 주소로 엽니다.
+# PC에서는 그대로 lpweb.kr 제휴 링크로 나갑니다(2026-12-22, api/_affiliate.js LP_MOBILE_UNSAFE 와 같은 기준).
+MOBILE_LP_FIX = """<script>
+(function () {
+  try {
+    if (!/iPhone|iPad|iPod|Android|Mobile|Windows Phone|IEMobile/i.test(navigator.userAgent || "")) return;
+    var as = document.querySelectorAll('a[href^="https://lpweb.kr/click.php?"]');
+    for (var i = 0; i < as.length; i++) {
+      var h = as[i].getAttribute("href") || "";
+      if (!/[?&]m=halfclub1(?:&|$)/.test(h)) continue;
+      try { var tu = new URL(h).searchParams.get("tu"); if (tu) as[i].setAttribute("href", tu); } catch (e) {}
+    }
+  } catch (e) {}
+})();
+</script>"""
+
 
 def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가", extra_css="", robots="index,follow,max-image-preview:large"):
     ld = ""
@@ -534,7 +558,7 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>{CSS}</style>
 {extra_style}
-{ld}</head>
+{ld}{ADSENSE_HEAD}</head>
 <body>
 <header class="topbar"><div class="in">
 <a class="brand" href="/">KIDULT DROP<span>.</span></a>
@@ -559,6 +583,7 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
 </div>
 </main>
 {SCROLL_FIX}
+{MOBILE_LP_FIX}
 </body>
 </html>
 """

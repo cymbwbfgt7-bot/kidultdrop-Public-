@@ -295,6 +295,8 @@ def shell(title, desc, canonical, body, jsonld=None, og_type="article"):
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{SITE}{OG_DEFAULT}">
 <meta name="theme-color" content="#ffffff">
+<meta name="google-adsense-account" content="ca-pub-6596478826945070">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6596478826945070" crossorigin="anonymous"></script>
 <link rel="shortcut icon" href="/favicon.ico?v=20261210-2">
 <link rel="icon" href="/favicon-32x32.png?v=20261210-2" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261210-2">

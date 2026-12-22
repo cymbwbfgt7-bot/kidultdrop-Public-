@@ -1,4 +1,4 @@
-import { toAffiliateUrl, merchantSlugForName, toCoupangUrl, toAliExpressUrl } from "./_affiliate.js";
+import { toAffiliateUrl, toCoupangUrl, toAliExpressUrl } from "./_affiliate.js";
 import { harden, methodAllowed, publicError } from "./_security.js";
 
 // 상품 상세(몰별 최저가) — 2026-12-08 재작성
@@ -412,7 +412,6 @@ async function buildMalls(sortedAll) {
   const rawMalls = (sane.length ? sane : sortedAll.slice(0, 1)).slice(0, 15);
   return Promise.all(
     rawMalls.map(async (mall) => {
-      const slug = merchantSlugForName(mall.name);
       const isCoupang = /쿠팡|coupang/i.test(String(mall.name || ""));
       const isAliExpress = /알리|aliexpress/i.test(String(mall.name || ""));
       // ⚠ 제휴 수익 누수 차단(2026-12-08): 승인 여부와 상관없이 브리지를 실제 상품 URL로 풀어 직결합니다.
@@ -429,7 +428,8 @@ async function buildMalls(sortedAll) {
         if (!coupangUrl || coupangUrl === productUrl) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
         return { ...mall, url: coupangUrl, productUrl, affiliate: "coupang" };
       }
-      if (!slug) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
+      // 2026-12-22: 쇼핑몰 이름이 별칭 목록에 없어도(SSG.COM·신세계몰·GS샵·롯데백화점 등) 호스트로 한 번 더
+      // 확인합니다. toAffiliateUrl 은 호스트(승인 몰·애드픽몰) 기준이라 모르는 몰이면 상품 URL 그대로 돌려줍니다.
       const affiliateUrl = toAffiliateUrl(mall.name, productUrl);
       if (!affiliateUrl || affiliateUrl === productUrl) return { ...mall, url: productUrl, productUrl, affiliate: "direct" };
       // 애드픽 대상 몰은 /go 리다이렉트를 거칩니다(클릭 시점에 커미션 링크 생성).

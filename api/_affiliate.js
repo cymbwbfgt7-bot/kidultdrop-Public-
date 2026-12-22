@@ -328,21 +328,31 @@ export function himartMobileUrl(rawUrl) {
   return "https://m.e-himart.co.kr" + u.pathname + (u.search || "");
 }
 
-// 모바일(eh: iPhone/Android)에서 링크프라이스 게이트 자체가 앱 실행 화면 또는 오류를 돌려주는 머천트.
-// 상품이 열리는 것을 우선해 게이트를 거치지 않고 상품 URL로 직접 보냅니다(이 몰들은 추적 없음).
+// 모바일(UA: iPhone/Android)에서 링크프라이스 게이트 자체가 앱 실행 화면 또는 오류를 돌려주는 머천트.
+// 상품이 열리는 것을 우선해 모바일에서는 게이트를 거치지 않고 상품 URL로 직접 보냅니다(이 몰들은 추적 없음).
 //   - himart: ipfront.jsp 앱 강제 딥링크(흰 화면)
 //   - emart: appLinkOpenUrl.ssg "앱 로딩 중" 화면
 //   - cappstory: lpfront.php alert('연결할 수 없습니다')
 //   - halfclub1·boribori: gate 403
 //   - eyoumall: 게이트 타임아웃
+// 2026-12-22: 예전에는 기기 구분 없이 이 목록을 막아, 하프클럽(halfclub1)이 PC에서도 직링크(수수료 0원)로
+// 나갔습니다. 이제 isMobile 일 때만 적용합니다. API 응답은 엣지 캐시를 기기 간 공유하므로 기본값은
+// 비모바일(PC)이고, 모바일 클라이언트(index.html toAffiliateUrl)가 lpweb 링크를 tu 상품 주소로 풉니다.
 const LP_MOBILE_UNSAFE = new Set(["himart", "emart", "cappstory", "halfclub1", "boribori", "eyoumall"]);
+const MOBILE_UA_RE = /iPhone|iPad|iPod|Android|Mobile|Windows Phone|IEMobile/i;
+
+/** 요청 UA가 모바일인지 (함수 인자로 받은 UA 기준) */
+export function isMobileUserAgent(ua) {
+  return MOBILE_UA_RE.test(String(ua || ""));
+}
 
 /**
  * Wrap a merchant URL with the LinkPrice tracking deep link.
  * Accepts (mallName, rawUrl) or a single url string as the first argument.
+ * isMobile(기본 false)가 true일 때만 모바일에서 게이트가 막히는 몰(halfclub1 등)을 직링크로 둡니다.
  * Returns the original URL when the merchant is not approved or the value is not a URL.
  */
-export function toAffiliateUrl(mallName, rawUrl) {
+export function toAffiliateUrl(mallName, rawUrl, isMobile = false) {
   const name = typeof mallName === "string" ? mallName : "";
   let url = typeof rawUrl === "string" ? rawUrl.trim() : "";
   if (!url && /^https?:\/\//i.test(name)) url = name.trim();
@@ -352,6 +362,23 @@ export function toAffiliateUrl(mallName, rawUrl) {
   if (coupang !== url) return coupang;
   const aliexpress = toAliExpressUrl(url);
   if (aliexpress !== url) return aliexpress;
+  // 다른 사이트 코드가 붙은 링크프라이스 게이트 링크(예: 에누리 피드의 a=A100035949)는 우리 수수료가 아닙니다.
+  // 게이트를 벗겨 원래 상품 주소로 되돌린 뒤 우리 코드로 다시 감쌉니다(2026-12-22).
+  if (isAlreadyAffiliate(url)) {
+    const lpHost = parseHost(url);
+    const lpGate = LINKPRICE_HOSTS.some((h) => hostMatches(lpHost, h));
+    if (lpGate && !url.includes(`a=${LINKPRICE_SITE_CODE}`)) {
+      try {
+        const tu = new URL(url).searchParams.get("tu");
+        const tuHost = tu ? parseHost(tu) : "";
+        if (tu && tu !== url && tuHost && !LINKPRICE_HOSTS.some((h) => hostMatches(tuHost, h))) {
+          return toAffiliateUrl(mallName, tu, isMobile);
+        }
+      } catch {
+        /* 아래에서 원본 유지 */
+      }
+    }
+  }
   if (url.includes(`a=${LINKPRICE_SITE_CODE}`) || isAlreadyAffiliate(url)) {
     // 이미 하이마트 딥링크면 모바일 웹 상품 페이지로 바로 엽니다.
     if (/[?&]m=himart(?:&|$)/.test(url)) {
@@ -360,6 +387,18 @@ export function toAffiliateUrl(mallName, rawUrl) {
         if (tu) return himartMobileUrl(tu);
       } catch {
         /* 아래에서 원본 유지 */
+      }
+    }
+    // 모바일에서 게이트가 막히는 몰의 lpweb 링크는 게이트를 벗겨 상품 주소로 직접 엽니다(하프클럽 등).
+    if (isMobile) {
+      const mm = /[?&]m=([a-z0-9_]+)/i.exec(url);
+      if (mm && LP_MOBILE_UNSAFE.has(mm[1])) {
+        try {
+          const tu = new URL(url).searchParams.get("tu");
+          if (tu) return tu;
+        } catch {
+          /* 아래에서 원본 유지 */
+        }
       }
     }
     return url;
@@ -377,8 +416,8 @@ export function toAffiliateUrl(mallName, rawUrl) {
   if (!slug) return url;
   // 하이마트는 모바일 앱 강제 게이트를 피해 모바일 웹 상품 페이지로 직접 엽니다.
   if (slug === "himart") return himartMobileUrl(url);
-  // 게이트 자체가 모바일에서 막히는 몰은 상품 URL로 직접 보냅니다.
-  if (LP_MOBILE_UNSAFE.has(slug)) return url;
+  // 게이트 자체가 모바일에서 막히는 몰은 모바일에서만 상품 URL로 직접 보냅니다(PC는 lpweb 제휴 링크).
+  if (isMobile && LP_MOBILE_UNSAFE.has(slug)) return url;
   return (
     "https://lpweb.kr/click.php?m=" +
     slug +
