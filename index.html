@@ -16570,7 +16570,8 @@ function kdCalRender() {
   var upcoming = KD_CAL_DATA.filter(function (it) { return kdCalUpcoming(it, todayKST); });
   var rows = upcoming.filter(function (it) { return cat === "all" || it.cat === cat; });
   var countEl = document.getElementById("kdCalCount");
-  if (countEl) countEl.textContent = String(upcoming.length);
+  // 2026-12-22 QA: 분류 필터를 고르면 상단 건수도 그 분류의 건수로 바꿉니다(전체 건수와 헷갈리지 않게).
+  if (countEl) countEl.textContent = String(cat === "all" ? upcoming.length : rows.length);
   var totalEl = document.getElementById("kdCalTotal");
   if (totalEl) totalEl.textContent = String((KD_CAL_DATA || []).length);
   var rangeEl = document.getElementById("kdCalRange");
@@ -29170,6 +29171,12 @@ window.openLegalModal = function(kind) {
   .top3-foot { min-height: 0 !important; }
   .top3-sec .top3-rail { gap: 8px; }
   .kd-hotband .hb-lab { gap: 0; }
+
+  /* ---- 2026-12-22 QA: 데스크톱 캘린더 카드가 전체 너비로 늘어나지 않게 2열 그리드 ---- */
+  @media (min-width: 900px) {
+    .kdcal { max-width: 1040px; margin-left: auto; margin-right: auto; }
+    .kdcal-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  }
 
   /* ---- 2026-12-22 QA: 데스크톱에서 '오늘의 핫딜' 5장을 한 줄에 모두 보이게 (가로 스크롤 숨김 제거) ---- */
   @media (min-width: 860px) {
