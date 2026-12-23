@@ -2,6 +2,24 @@
 
 `https://kidultdrop.com` 본섬에 올라가 있습니다(2026-12-09부터 main).
 
+## 2026-12-23 애드센스 보강 2차 — /guide/ 30편 · 실물 사진 · /changelog/ · 자동 생성 페이지 noindex 확대
+
+`가치가 별로 없는 콘텐츠` 반려 대응 3차: 가이드를 25편 → **30편**으로 늘리고, 운영자 실물 사진(E-E-A-T)과 변경 이력 페이지를 붙이고, 사이트맵에 남은 자동 생성형 페이지(`zone`·`deal`·`used`·`cal`·`theme`·동네 허브)를 추가로 색인에서 덜어냈습니다. **feat/adsense-hardening-1223 브랜치 검수용 — main 반영은 현서 님 확인 후.**
+
+| 항목 | 내용 |
+|---|---|
+| `/guide/` 30편 | `scripts/seo/gen_guides_30_1223.py` — 신규 5편(`avengers-doomsday-lego`·`lego-genuine-vs-compatible`·`used-direct-trade-safety`·`japan-figure-packing-duty`·`year-end-gift-openrun`) + 허브 30편·카테고리(6/4/10/3/3/4)·about/faq/terms/홈 문구·sitemap |
+| 실물 사진·E-E-A-T | `scripts/seo/apply_eeat_photos_1223.py` — `img/guide/real-{starwars-case,marvel-shelf,figure-shelf,gacha-display}.jpg`(EXIF 제거, 750~1000px)을 /about/ 과 가이드 7편에 캡션·운영자 실전 메모와 함께 삽입, 전 30편 끝에 `최종 검수일: 2026-12-23` 블록 |
+| `/changelog/` | `scripts/seo/gen_changelog_1223.py` — 2026-12-06~12-23 운영 이력(외부 공개 가능한 내용만). terms 껍데기(CSS·헤더·푸터·AdSense) 재사용, about/faq/terms/privacy/가이드 푸터·본문 연결, sitemap 추가 |
+| 색인 정책 확대 | `scripts/seo/thin_noindex.py` + `index_policy.json` — /p/·/spot/(동네 허브 14곳+all+매장 2) 외에 /zone/ 카테고리 6·대표 /deal/ 6·/used/ 5·/cal/ 2·/theme/ 3만 index 유지, 나머지 194장 추가 noindex,follow |
+| 사이트맵 | 288 → **100 URL**. 오리지널(가이드 30+허브 1·도구 5·소개/정책/changelog/레이더 7) **43장 = 43.0%** |
+| 검증 | `verify_adsense_hardening.py`(10,335검사·0문제), `thin_noindex.py --check`, `qa_verify.py`(31/31), 390px 캡처 `scripts/seo/shoot_adsense_1223.py`(가로 넘침 0·깨진 이미지 0) |
+
+- 다시 돌릴 순서: `gen_guides_30_1223.py` → `apply_eeat_photos_1223.py` → `gen_changelog_1223.py` → `thin_noindex.py` → `verify_adsense_hardening.py` → `scripts/qa_verify.py`.
+- `gen_guides_1223.py`(25편 빌더)는 30편 빌더의 선행 단계입니다. `gen_guide.py`(12-17)를 돌리면 12-18 UI 패치와 가이드 편집이 되돌아갑니다.
+- 사진 원본: `attachments/2026-12-09/IMG_5209·5217·5213·5214`(승인된 홍보용 4장만). 실명·주소가 보이는 사진은 쓰지 않았습니다.
+- 페이지 파일은 `<meta name="robots">` 한 줄만 바뀌고, 접근·내부 검색·링크·제휴 `/go` 기능은 그대로입니다.
+
 ## 2026-12-23 애드센스 보강 — /guide/ 25편 · /p/·/spot/ noindex 정책
 
 `가치가 별로 없는 콘텐츠` 반려 대응 2차: 가이드를 10편 → **25편**으로 늘리고, 얇은 자동 생성 상품·매장 페이지는 색인에서 덜어냈습니다. **beta 워크트리 검수용 — main 반영은 현서 님 확인 후.**
