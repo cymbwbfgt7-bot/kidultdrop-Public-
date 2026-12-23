@@ -137,6 +137,22 @@ function cleanText(v, limit) {
     .slice(0, limit);
 }
 
+// 2026-12-23: 인기순(sort=popular) — 하트(likes) 많은 순 내림차순이 최우선.
+// 동률일 때만 실유저 글(is_seed=0)을 시드 글보다 앞에, 그다음 최신순.
+function isPopularSort(sort) {
+  const s = String(sort || "").toLowerCase();
+  return s === "popular" || s === "hot" || s === "likes";
+}
+function orderPosts(posts, sort) {
+  const list = Array.isArray(posts) ? posts.slice() : [];
+  if (!isPopularSort(sort)) return list;
+  return list.sort((a, b) =>
+    (Number(b && b.likes) || 0) - (Number(a && a.likes) || 0) ||
+    ((a && a.seed ? 1 : 0) - (b && b.seed ? 1 : 0)) ||
+    ((Date.parse((b && b.created_at) || 0) || 0) - (Date.parse((a && a.created_at) || 0) || 0))
+  );
+}
+
 // 글쓸 때 유저가 붙여넣은 상품 링크 — 저장은 http(s)만.
 // 2026-12-12: 쿠팡(lptag)만 붙이던 예전 규칙에서는 11번가·SSG·이마트몰·GS샵·예스24·보리보리·
 // 이유몰·하이마트·앱스토리 링크가 수수료 0원 생링크로 나갔습니다. 이제 애드픽/링크프라이스 대상
@@ -222,10 +238,11 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const db = env && env.SNAPSHOTS;
+  const sort = cleanText(url.searchParams.get("sort"), 12).toLowerCase();
 
   if (!db) {
     // D1 바인딩이 없어도 화면이 비지 않게 예시 글만 그대로 내려줍니다(읽기 전용).
-    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
+    return json({ ok: true, posts: orderPosts(SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), sort), read_only: true });
   }
 
   const photoId = url.searchParams.get("photo");
@@ -258,14 +275,18 @@ export async function onRequestGet(context) {
     const cat = cleanText(url.searchParams.get("cat"), 12);
     const limit = Math.max(1, Math.min(LIST_LIMIT, Number(url.searchParams.get("limit")) || LIST_LIMIT));
     const sel = "SELECT id,nick,comment,cat,tags,photo,photo_kind,likes,is_seed,insta,created_at FROM gallery_posts";
+    // sort=popular: 하트 많은 순(내림차순) → 동률이면 실유저 글 먼저 → 최신순.
+    const order = isPopularSort(sort)
+      ? " ORDER BY likes DESC, is_seed ASC, created_at DESC"
+      : " ORDER BY created_at DESC";
     const rows =
       cat && cat !== "all"
-        ? await db.prepare(sel + " WHERE cat = ?1 ORDER BY created_at DESC LIMIT ?2").bind(cat, limit).all()
-        : await db.prepare(sel + " ORDER BY created_at DESC LIMIT ?1").bind(limit).all();
+        ? await db.prepare(sel + " WHERE cat = ?1" + order + " LIMIT ?2").bind(cat, limit).all()
+        : await db.prepare(sel + order + " LIMIT ?1").bind(limit).all();
     const origin = url.origin;
     return json({ ok: true, posts: (rows.results || []).map(r => rowToPost(r, origin)) });
   } catch (e) {
-    return json({ ok: true, posts: SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), read_only: true });
+    return json({ ok: true, posts: orderPosts(SEED_POSTS.map(p => Object.assign({ seed: true, created_at: new Date().toISOString() }, p)), sort), read_only: true });
   }
 }
 
