@@ -24161,11 +24161,10 @@ window.openLegalModal = function(kind) {
   }
   /* 하단 탭이 떠 있어 마지막 줄이 가려지지 않도록 본문 끝에 여백을 둡니다. */
   .kdgal-body { padding-bottom: 96px; }
-  /* 상세(B안, 2026-12-09): 하단 탭을 숨기고 상세 전용 '최저가 보기' 바를 띄웁니다.
-     바에 마지막 제품 카드가 가리지 않도록 스크롤 본문 끝에 바 높이만큼 여백을 둡니다. */
+  /* 상세(B안, 2026-12-09): 하단 탭을 숨기고 상세 화면만 씁니다.
+     2026-12-24: 하단 고정 '최저가 보기' 바를 없애 본문 아래 여백도 바 높이만큼 두지 않습니다. */
   html.gal-detail .bottom-nav { display: none; }
   html.gal-detail .kdgal { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
-  html.gal-detail.gal-cta .kdgal { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   html.gal-detail .kdgal-body { padding-bottom: 8px; }
   .kg-card {
     display: block; width: 100%; padding: 0; border: 0; background: transparent;
@@ -24315,25 +24314,6 @@ window.openLegalModal = function(kind) {
   .kgd-tag .t-price .mall { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
   .kgd-tag .t-go { flex: 0 0 auto; color: #c8ccd2; font-size: 17px; font-weight: 700; }
   .kgd-tag-text .t-price { font-size: 11px; font-weight: 600; color: var(--muted); }
-  /* 상세 전용 하단 바 — 연결된 최저가 상품이 있을 때만 뜹니다. */
-  .kdgal-cta {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 68;
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--kd-bg, #fff); border-top: 1px solid var(--line, #eef0f3);
-    box-shadow: 0 -4px 16px rgba(17, 19, 24, .06);
-  }
-  .kdgal-cta[hidden] { display: none; }
-  .kdgal-cta .cta-l { flex: 1 1 auto; min-width: 0; }
-  .kdgal-cta .cta-l span { display: block; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
-  .kdgal-cta .cta-l b { display: block; margin-top: 1px; font-size: 18px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .kdgal-cta .cta-l em { display: block; margin-top: 1px; font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kdgal-cta > button {
-    flex: 0 0 auto; min-width: 124px; height: 46px; padding: 0 18px;
-    border: 0; border-radius: 12px; background: #ff3f57; color: #fff;
-    font-family: inherit; font-size: 14.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
-  }
-
   /* 글쓰기 */
   .kgw { padding: 16px 0 calc(30px + env(safe-area-inset-bottom) + 64px); }  /* 바텀 탭에 가리지 않게 아래 여백 */
   .kgw-lab { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 8px; }
@@ -24801,7 +24781,6 @@ window.openLegalModal = function(kind) {
   <div class="kdgal-body" id="kdGalBody"></div>
 </div>
 <!-- 상세(B안) 전용 하단 CTA — 상세 화면에서 연결된 최저가 상품이 있을 때만 보입니다. -->
-<div id="kdGalCta" class="kdgal-cta" hidden aria-hidden="true"></div>
 <!-- 우하단 '＋ 자랑하기' — 글쓰기 진입점(2026-12-10 사용자 확정: 동그라미 대신 알약) -->
 <button id="kdGalFab" class="kdgal-fab" type="button" aria-label="자랑하기 글쓰기">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg>
@@ -26009,49 +25988,6 @@ window.openLegalModal = function(kind) {
       })
       .catch(function () {});
   }
-  // 대표 최저가 상품 — 연결된 상품 중 가장 싼 것(가격을 아는 상품만). 없으면 바를 숨깁니다.
-  function galRepProduct(tagList) {
-    var best = null;
-    (tagList || []).forEach(function (t) {
-      if (!t || t.text || !t.id) return;
-      var pr = galTagPrice(t);
-      if (!(pr.price > 0)) return;
-      if (!best || pr.price < best.price) best = { tag: t, price: pr.price, item: pr.item };
-    });
-    return best;
-  }
-  function renderCta(tagList) {
-    var bar = $("kdGalCta");
-    if (!bar) return;
-    var rep = galRepProduct(tagList);
-    if (!rep) {
-      KDG.ctaItem = null;
-      bar.hidden = true;
-      bar.setAttribute("aria-hidden", "true");
-      bar.innerHTML = "";
-      document.documentElement.classList.remove("gal-cta");
-      return;
-    }
-    KDG.ctaItem = rep;
-    // 2026-12-12 3차 QA: 연결 상품 중 가장 싼 것(1팩·브로마이드 등)만 '최저가'로 크게 띄우면
-    // 사진 속 박스·티셔츠 본체 가격으로 오해됩니다. 라벨을 '최저 태그 상품'으로 두고,
-    // 더 비싼 태그가 있으면 '2,500원~ (최고 90,000원)'처럼 범위임을 같이 보여 줍니다.
-    var prices = [];
-    (tagList || []).forEach(function (t) {
-      if (!t || t.text) return;
-      var p = 0;
-      try { p = galTagPrice(t).price; } catch (e) { p = Number(t.price) || 0; }
-      if (p > 0) prices.push(p);
-    });
-    var maxP = prices.length ? Math.max.apply(null, prices) : 0;
-    var more = maxP > rep.price;
-    bar.innerHTML = '<div class="cta-l"><span>최저 태그 상품</span><b>' + fmt(rep.price) + (more ? "~" : "") + "</b>" +
-      (more ? '<em>연결 상품 최고 ' + fmt(maxP) + "</em>" : "") + "</div>" +
-      '<button type="button" id="kdGalCtaBtn">최저가 보기</button>';
-    bar.hidden = false;
-    bar.setAttribute("aria-hidden", "false");
-    document.documentElement.classList.add("gal-cta");
-  }
   function resetCta() {
     var bar = $("kdGalCta");
     if (bar) { bar.hidden = true; bar.setAttribute("aria-hidden", "true"); bar.innerHTML = ""; }
@@ -26094,7 +26030,6 @@ window.openLegalModal = function(kind) {
       '<span class="kgd-img-fb" aria-hidden="true">' + kdCatSvg((galCats(p) || [])[0]) + "</span></div>" +
       '<p class="kgd-comment">' + esc(p.comment) + "</p>" +
       (p.credit ? '<p class="kgd-credit">사진: ' + esc(p.credit) + "</p>" : "") +
-      galStripHtml(tagList) +
       // 본문 아래 한 줄: 카테고리 칩(좌) + ♡ N · 공유(우). 흰 박스 두 개는 없앴습니다(2026-12-09 B안).
       '<div class="kgd-meta">' +
       (catTexts.length ? '<div class="kgd-cats">' + catTexts.map(function (c) { return "<span>" + esc(c) + "</span>"; }).join("") + "</div>" : "<span></span>") +
@@ -26109,7 +26044,6 @@ window.openLegalModal = function(kind) {
       galMoreHtml(p);
     var wrap = $("kdGal");
     if (wrap) wrap.scrollTop = 0;
-    renderCta(tagList);
     // 2026-12-12: 예전에 올라온 글(다른 유저 글 포함)이 제품 1개만 달고 있으면,
     // 그 자리에서 같은 라인의 실물 상품을 찾아 '사진 속 물건과 비슷한 제품'을 2개로 채웁니다.
     kdGalFillStrip(p, tagList);
@@ -26224,181 +26158,375 @@ window.openLegalModal = function(kind) {
       if (!Array.isArray(p.tags)) p.tags = [];
       if (p.tags.some(function (t) { return t && (String(t.id || "") === String(tag.id) || (t.title && normKey(t.title) === normKey(tag.title))); })) return;
       p.tags.push(tag);
+      // 2026-12-24: 상세의 '사진 속 제품' 박스는 숨기고, 태그 데이터만 채웁니다.
+      // 새 태그가 붙으면 '사진 속 물건과 비슷한 제품'의 씨앗도 다시 계산합니다.
       if (!KDG.cur || KDG.cur.id !== p.id || KDG.view !== "detail") return;
-      var list = galTagListOf(p);
-      var body = $("kdGalBody");
-      var strip = body && body.querySelector(".kgd-strip");
-      if (strip) strip.outerHTML = galStripHtml(list);
-      renderCta(list);
+      kdGalLoadSim(p, galTagListOf(p));
     } catch (e) {}
   }
 
-  /* ── 2026-12-23: 공유·하트 바로 밑 '사진 속 물건과 비슷한 제품' ───────────
-     글에 붙은 제품 태그(핀)·카테고리를 씨앗으로 지금 키덜트드롭에 실제로 있는 상품
-     (/api/search · ITEMS · LIVE_ITEMS) 중 같은 라인·캐릭터·시리즈를 찾아 3~6개를 보여 줍니다.
-     태그에 걸린 상품 자체(같은 id · 같은 모델번호 · 사실상 같은 이름)는 빼고, 결과가
-     모자라면 같은 카테고리 상품으로 채웁니다. 하나도 없으면 섹션을 숨깁니다. */
-  var KD_SIM_CACHE = {};   // 시그니처 → { items: [...], q: "검색어" }
-  var KD_SIM_RAW = {};     // 상품 id → /api/search 원본(클릭하면 상세 모달로 바로 열기 위해)
-  var KD_SIM_GENERIC = (function () {
-    var g = {};
-    ["레고", "lego", "피규어", "figure", "인형", "가챠", "캡슐", "캡슐토이", "토이", "봉제", "마스코트", "키링", "키체인",
-      "굿즈", "미니", "대형", "중형", "소형", "랜덤", "세트", "정품", "해외", "오늘출발", "예약", "입고", "상반기", "하반기",
-      "박스", "단품", "컬렉션", "장식", "소품", "캐릭터", "만화", "만화책", "전권", "책", "피스", "블록", "조립", "완구",
-      "장난감", "모형", "프라모델", "카드", "케이스", "시리즈"].forEach(function (w) { g[normKey(w)] = 1; });
-    return g;
-  })();
-  function kdSimCleanTitle(s) {
-    return String(s == null ? "" : s).replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
-  }
-  function kdSimTitleKey(s) {
-    return normKey(kdSimCleanTitle(s)).slice(0, 18);
-  }
-  function kdSimModelNums(s) {
-    return modelNumbers(s).filter(function (n) { return n.length >= 4; });   // 레고 세트번호 같은 4자리+ 숫자만
-  }
-  function kdSimOverseas(it) {
-    var t = String((it && it.title) || "");
-    return /\[해외\]/i.test(t) || /^overseas/i.test(String((it && it.id) || ""));
-  }
-  function kdSimCtx(p, tagList) {
-    var seeds = [];
-    (tagList || []).forEach(function (t) {
-      if (!t) return;
-      if (t.text) { var tx = String(t.text).trim(); if (tx) seeds.push({ title: tx, cat: "" }); return; }
-      if (t.title && t.title !== "직접 연결 상품") seeds.push({ title: String(t.title), cat: t.cat || "" });
-    });
-    var cats = [];
-    try { cats = galCats(p) || []; } catch (e) {}
-    var postCats = cats.slice();
-    seeds.forEach(function (s) {
-      var c = kdNormCat(s.cat, s.title);
-      if (c && postCats.indexOf(c) < 0) postCats.push(c);
-    });
-    var weights = {}, takenId = {}, takenKey = {}, takenNums = {};
-    seeds.forEach(function (s) {
-      var parts = kdRelParts(s.title);
-      var seenHere = {};
-      parts.words.forEach(function (w, i) {
-        var k = normKey(w);
-        if (!k) return;
-        if (!weights[k]) weights[k] = { n: 0, first: 0, gen: !!KD_SIM_GENERIC[k] };
-        if (!seenHere[k]) { weights[k].n++; seenHere[k] = 1; }
-        if (i === 0) weights[k].first++;
-      });
-    });
-    (tagList || []).forEach(function (t) {
-      if (!t) return;
-      if (t.id) takenId[String(t.id)] = 1;
-      if (t.title) {
-        takenKey[kdSimTitleKey(t.title)] = 1;
-        takenKey[normKey(t.title)] = 1;
-        kdSimModelNums(t.title).forEach(function (n) { takenNums[n] = 1; });
-      }
-    });
-    return {
-      seeds: seeds, cats: cats, postCats: postCats, weights: weights, takenId: takenId, takenKey: takenKey, takenNums: takenNums,
-      seedText: seeds.map(function (s) { return s.title; }).join(" ")
-    };
-  }
-  function kdSimWordWeight(info) {
-    return (info.gen ? 0.5 : 2) * info.n + (info.gen ? 0 : info.first);
-  }
-  function kdSimScoreTitle(it, ctx) {
-    var nt = normKey(String((it && it.title) || ""));
-    if (!nt) return { score: 0, strong: 0, cat: 0 };
-    var ws = 0, strong = 0;
-    for (var k in ctx.weights) {
-      if (nt.indexOf(k) >= 0) {
-        var info = ctx.weights[k];
-        ws += kdSimWordWeight(info);
-        if (!info.gen) strong++;
-      }
+  /* ── 2026-12-24: 공유·하트 바로 밑 '사진 속 물건과 비슷한 제품' (v2) ─────────
+     · 씨앗: 글에 붙은 '사진 속 제품' 태그(제목)에서 뽑은 키워드. (태그 데이터는 그대로 두고
+       상세 화면에서는 '사진 속 제품' 박스·하단 최저가 바를 숨깁니다.)
+     · 세분화 매칭: IP/캐릭터/브랜드/시리즈 같은 '핵심 단어'가 후보 제목에 실제로 들어 있고,
+       품목 유형(키링·인형·피규어…)과 카테고리가 맞는 상품만 남깁니다. 대분류 한 단어만
+       겹치는 상품·다른 카테고리는 과감히 제외합니다.
+     · 중복 제거: 같은 id · 같은 이미지 URL(프로토콜/쿼리/해시 제거) · 비슷한 제목(핵심 토큰
+       Jaccard ≥ 0.6, 브랜드만 다른 경우 포함)은 같은 상품으로 보고 최저가 1건만 남깁니다.
+     · 노출 제목: '에이치플러스몰 하프클럽/' 같은 앞머리 몰 접두사·[...] 꼬리표·키워드 도배 꼬리를 정리.
+     · 최대 6개. 진짜 비슷한 상품이 없으면 억지로 채우지 않고 0개면 섹션을 숨깁니다. */
+var KD_SIM_CACHE = {}, KD_SIM_RAW = {};
+var KD_SIM_MALL_ARR = ["에이치플러스몰","하프클럽","지마켓","g마켓","옥션","11번가","ssg","ssg닷컴","롯데온","롯데on","롯데아이몰","롯데마트","롯데하이마트","네이버","스마트스토어","쿠팡","위메프","티몬","인터파크","이마트","신세계","신세계몰","cj온스타일","gs샵","gs홈쇼핑","현대h몰","현대홈쇼핑","hmall","홈앤쇼핑","공영쇼핑","농협쇼핑","하나로마트","올리브영","무신사","다이소","gmarket","auction","11st","emart","lotteon","coupang","ssgcom"];
+var KD_SIM_NOISE_ARR = ["오늘출발","당일출발","당일배송","오늘","출발","출고","빠른출고","빠른도착","도착","해외","중고","신품","신상","신상품","신제품","신작","최신","최신상","인기","정품","정식","정식판","정규","정규품","새제품","새상품","미개봉","개봉","한정","한정판","재판","리뉴얼","입고","입고완료","출시","예약","예약판매","판매","판매중","할인","특가","세일","행사","기획","증정","사은","사은품","포함","구성","박스","패키지","포장","배송","무료","무료배송","택배","국내","국내배송","국내정품","선물","선물용","선물하기","생일","생일선물","어린이날","가정의달","오월","조카","조카선물","크리스마스","크리스마스선물","남자아이","여자아이","남아","여아","아이","어린이","유아","초등생","초등학생","유치원","어린이선물","남자","여자","여성","남성","커플","귀여운","귀여워","특이한","예쁜","좋은","작은","큰","멋진","핫한","인싸","감성","고퀄","퀄리티","최고","베스트","추천","강추","택1","택일","택","선택","옵션","단품","단품선택","랜덤","컬러","색상","색깔","사이즈","크기","종류","타입","버전","ver","모델","형","빠른배송","사은품증정","인기상품","베스트셀러","가성비","초특가","역대급","완전","진짜","매우","아주","정말","위한","있는","없는","같은","다른","위해","때문","그리고","또는","수집용","수집가","미소","카와이","어린이장난감","남자아이선물","여자아이선물","선물용품","플래너","앨범","애착","사무용품","문구용품","용품","역할놀이","역할놀","놀이","한국판","초미니","수집","소장","선물세트","단체","대량"];
+var KD_SIM_BROAD_ARR = ["피규어","figure","인형","봉제","봉제인형","봉제완구","봉제키링","플러시","플러시인형","가챠","캡슐","캡슐토이","토이","토이즈","장난감","완구","굿즈","미니","대형","중형","소형","랜덤박스","세트","풀세트","컬렉션","장식","소품","캐릭터","만화","만화책","전권","책","도서","피스","블록","블럭","조립","모형","프라모델","프라","카드","케이스","시리즈","키트","재배키트","키링","키체인","키홀더","키링홀더","가방고리","가방걸이","열쇠고리","마스코트","누이구루미","포스터","액자","그림","스티커","패드","매트","키보드","마우스","스탠드","조명","램프","수납","트레이","데스크","쿠션","베개","침구","의류","티셔츠","잡화","파우치","가방","고리","촉감","입체","프린트","문구","노트","필통","펜","열쇠","게임","피그","미니피규어","피규어세트","키체인","펜던트","장식장","인테리어","재배","가방참","백참","가방참","참","키링참"];
+var KD_SIM_BRAND_ARR = ["레고","lego","반다이","bandai","타카라토미","takaratomy","takara","tomy","토미","굿스마일","goodsmile","세가","sega","후류","furyu","타이토","taito","반프레스토","banpresto","메가하우스","megahouse","아카데미과학","아카데미","대원미디어","대원","반다이남코","디즈니","disney","산리오","sanrio","hello","good","smile","넨도로이드","포켓몬","포켓몬스터","pokemon","tbz","농담곰","푸마","나이키","아디다스"];
+var KD_SIM_COMPAT = {
+  doll: ["goods","figure","gacha"],
+  goods: ["doll","figure","gacha"],
+  figure: ["plamo","gacha","doll"],
+  gacha: ["figure","doll","goods"],
+  plamo: ["figure"],
+  chiikawa: ["sanrio","doll","goods"],
+  sanrio: ["chiikawa","doll","goods"],
+  lego: [],
+  card: ["goods"],
+  decor: ["goods"],
+  game: ["figure"],
+  book: ["figure"],
+  pc: [], tablet: [], tv: []
+};
+var KD_SIM_MALL_KEY = {}, KD_SIM_NOISE = {}, KD_SIM_BROAD = {}, KD_SIM_BRAND = {}, KD_SIM_STUFF = [];
+var KD_SIM_DUP_TH = 0.6;
+var KD_SIM_WEAK = { "프렌즈": 1, "시리즈": 1, "에디션": 1, "스타일": 1, "타입": 1 };
+var KD_SIM_UNIT1 = { "권":1, "반":1, "종":1, "개":1, "매":1, "장":1, "호":1, "차":1, "회":1, "번":1, "초":1, "분":1, "형":1, "대":1, "편":1, "화":1, "층":1, "세":1, "탄":1, "기":1, "색":1, "입":1, "팩":1, "벌":1, "켤":1, "짝":1 };
+(function () {
+  KD_SIM_MALL_ARR.forEach(function (w) { KD_SIM_MALL_KEY[normKey(w)] = 1; });
+  KD_SIM_NOISE_ARR.forEach(function (w) { KD_SIM_NOISE[normKey(w)] = 1; });
+  KD_SIM_BROAD_ARR.forEach(function (w) { var k = normKey(w); KD_SIM_BROAD[k] = 1; KD_SIM_STUFF.push(k); });
+  KD_SIM_NOISE_ARR.forEach(function (w) { var k = normKey(w); if (k.length >= 2) KD_SIM_STUFF.push(k); });
+  KD_SIM_BRAND_ARR.forEach(function (w) { KD_SIM_BRAND[normKey(w)] = 1; });
+  KD_SIM_STUFF.sort(function (a, b) { return b.length - a.length; });
+})();
+function kdSimNormTitle(s) {
+  var t = String(s == null ? "" : s);
+  t = t.replace(/도널드/g, "도날드");
+  t = t.replace(/\[[^\]]*\]/g, " ");
+  for (var k = 0; k < 5; k++) {
+    var before = t;
+    t = t.replace(/^\s+/, "");
+    var m = /^([^\s\/]{1,14})\s*\/\s*/.exec(t);
+    if (m) {
+      var mk = normKey(m[1]);
+      if (KD_SIM_MALL_KEY[mk] || /몰$/.test(m[1])) t = t.slice(m[0].length);
     }
-    var cat = kdNormCat(it.cat, it.title);
-    var catHit = ctx.postCats.indexOf(cat) >= 0 ? 1 : 0;
-    return { score: ws + catHit, strong: strong, cat: catHit };
-  }
-  // 후보 고르기 — 같은 라인 단어(비일반어)가 겹쳐야 '비슷한 제품'. fallback 이면 같은 카테고리만.
-  function kdSimPick(items, ctx, opts) {
-    opts = opts || {};
-    var limit = Number(opts.limit) || 6;
-    var out = [];
-    (items || []).forEach(function (it, idx) {
-      if (!it || !it.id || !it.title) return;
-      var id = String(it.id);
-      var key = kdSimTitleKey(it.title);
-      if (!key) return;
-      if (ctx.takenId[id] || ctx.takenKey[key] || ctx.takenKey[normKey(it.title)]) return;
-      var price = Number(it.now != null ? it.now : it.price) || 0;
-      if (price < 3000 || price > 50000000) return;   // 1원 미끼·가격 미상 제외
-      var thumb = String(it.thumbUrl || it.thumb || "");
-      if (!thumb || !/^(https:\/\/|\/|img\/)/i.test(thumb)) return;   // https·로컬 이미지만(혼합 콘텐츠 방지)
-      var nums = kdSimModelNums(it.title);
-      for (var i = 0; i < nums.length; i++) if (ctx.takenNums[nums[i]]) return;   // 같은 모델번호 = 이미 태그한 상품
-      try { if (tagNoisy(it.title, ctx.seedText)) return; } catch (eN) {}
-      try { if (typeof isJunkAccessory === "function" && isJunkAccessory(it, { free: true })) return; } catch (eJ) {}
-      var sc = kdSimScoreTitle(it, ctx);
-      if (opts.fallback) { if (!sc.cat) return; }
-      else if (!sc.strong) return;
-      out.push({ it: it, key: key, sc: sc, over: kdSimOverseas(it), price: price, idx: idx });
-    });
-    out.sort(function (a, b) {
-      if (b.sc.score !== a.sc.score) return b.sc.score - a.sc.score;
-      if (a.over !== b.over) return a.over ? 1 : -1;
-      if (opts.fallback) return a.idx - b.idx;   // 카테고리 폴백은 검색 결과 순서(인기) 그대로
-      return a.price - b.price;
-    });
-    var picks = [], usedKey = {}, usedNum = {};
-    for (var j = 0; j < out.length && picks.length < limit; j++) {
-      var o = out[j];
-      if (usedKey[o.key]) continue;
-      var ns = kdSimModelNums(o.it.title), dupN = false;
-      for (var m = 0; m < ns.length; m++) if (usedNum[ns[m]]) dupN = true;
-      if (dupN) continue;
-      usedKey[o.key] = 1;
-      for (var m2 = 0; m2 < ns.length; m2++) usedNum[ns[m2]] = 1;
-      picks.push(o);
+    var parts = t.split(/\s+/);
+    while (parts.length > 1) {
+      var w0 = parts[0];
+      var k0 = normKey(w0);
+      if (KD_SIM_MALL_KEY[k0]) { parts.shift(); continue; }
+      break;
     }
-    return picks;
+    t = parts.join(" ");
+    if (t === before) break;
   }
-  function kdSimSearchRaw(q) {
+  // '상품명/키워드/키워드…' 꼬리 키워드 도배 — 슬래시가 2개 이상이면 첫 슬래시 앞까지만
+  var s1 = t.indexOf("/");
+  if (s1 > 0 && t.indexOf("/", s1 + 1) >= 0) t = t.slice(0, s1);
+  return t.replace(/\s+/g, " ").trim();
+}
+function kdSimTokens(clean) {
+  var pre = String(clean || "").toLowerCase()
+    .replace(/(\d+(?:\.\d+)?(?:cm|mm|kg|ml|비트|피스|인치|종|개|입|팩|매|장|호|p))(?=[가-힣a-z])/g, "$1 ")
+    .replace(/(\d+)(?=(?!종|개|입|팩|매|장|호|분|초|비트|피스|인치|형|탄|단계|기|차|회|번|조각)[가-힣])/g, "$1 ");
+  var raw = pre.split(/[^0-9a-z가-힣]+/);
+  var out = [];
+  for (var i = 0; i < raw.length; i++) {
+    var w = raw[i];
+    if (!w) continue;
+    if (w.length >= 2 || /^[가-힣]$/.test(w)) out.push(w);
+  }
+  return out;
+}
+function kdSimIsOption(t) { return /^\d+(종|개|입|팩|매|장|호|색|p|구)$/.test(t); }
+function kdSimIsModel(t) { return /[0-9]/.test(t) && /[a-z가-힣]/.test(t) && !kdSimIsOption(t) && !/^\d+(cm|mm)$/.test(t); }
+function kdSimIsSize(t) { return /^\d+(cm|mm)$/.test(t); }
+function kdSimStuffed(t) {
+  for (var i = 0; i < KD_SIM_STUFF.length; i++) {
+    var w = KD_SIM_STUFF[i];
+    if (w.length < t.length && t.indexOf(w) >= 0) return true;
+  }
+  return false;
+}
+function kdSimStripWord(tok) {
+  // 토큰 안에 붙어 있는 품목/수식어(인형·키링·피규어·선물…)를 떼어 내고 남은 핵심 단어만 돌려줍니다.
+  var t = tok;
+  for (var i = 0; i < KD_SIM_STUFF.length; i++) {
+    var w = KD_SIM_STUFF[i];
+    if (t === w) return [];
+    if (t.indexOf(w) >= 0) t = t.split(w).join(" ");
+  }
+  var parts = t.split(" "), out = [];
+  for (var j = 0; j < parts.length; j++) {
+    var x = parts[j];
+    if (!x) continue;
+    if (x.length < 3) continue;
+    if (KD_SIM_NOISE[x] || KD_SIM_BROAD[x] || kdSimIsOption(x)) continue;
+    if (kdSimIsSize(x) || kdSimIsModel(x)) continue;
+    if (/^\d+$/.test(x)) continue;
+    out.push(x);
+  }
+  return out;
+}
+function kdSimDupSet(clean) {
+  var toks = kdSimTokens(clean);
+  var out = {}, list = [];
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (t.length < 2) continue;
+    if (KD_SIM_NOISE[t] || KD_SIM_BROAD[t] || kdSimIsSize(t) || kdSimIsOption(t)) continue;
+    if (/^\d+$/.test(t)) continue;
+    if (kdSimIsModel(t)) continue;
+    if (kdSimStuffed(t)) {
+      var rem = kdSimStripWord(t);
+      for (var r = 0; r < rem.length; r++) {
+        if (!out[rem[r]]) { out[rem[r]] = 1; list.push(rem[r]); }
+      }
+      continue;
+    }
+    if (/^\d+$/.test(t) && t.length < 3) continue;
+    if (!out[t]) { out[t] = 1; list.push(t); }
+  }
+  return { set: out, list: list };
+}
+function kdSimTokMatch(a, b) {
+  if (a === b) return true;
+  if (a.length < 2 || b.length < 2) return false;
+  return a.indexOf(b) >= 0 || b.indexOf(a) >= 0;
+}
+function kdSimJaccard(a, b) {
+  var al = a.list || [], bl = b.list || [];
+  if (!al.length || !bl.length) return 0;
+  var small = al.length <= bl.length ? al : bl, big = al.length <= bl.length ? bl : al;
+  var used = {}, inter = 0;
+  for (var i = 0; i < small.length; i++) {
+    for (var j = 0; j < big.length; j++) {
+      if (used[j]) continue;
+      if (kdSimTokMatch(small[i], big[j])) { used[j] = 1; inter++; break; }
+    }
+  }
+  var union = al.length + bl.length - inter;
+  return union ? inter / union : 0;
+}
+function kdSimSameProduct(da, db) {
+  if (kdSimJaccard(da, db) >= KD_SIM_DUP_TH) return true;
+  // 브랜드(레고·디즈니·포켓몬…)만 다른 경우도 같은 상품으로 봅니다.
+  function noBrand(d) {
+    var list = [], set = {};
+    d.list.forEach(function (t) { if (!KD_SIM_BRAND[t]) { set[t] = 1; list.push(t); } });
+    return { set: set, list: list };
+  }
+  var a = noBrand(da), b = noBrand(db);
+  if (a.list.length && b.list.length && kdSimJaccard(a, b) >= KD_SIM_DUP_TH) return true;
+  return false;
+}
+function kdSimImgKey(u) {
+  var s = String(u || "").trim();
+  if (!s) return "";
+  s = s.replace(/^\/\//, "https://");
+  s = s.replace(/^https?:\/\//i, "");
+  s = s.split("#")[0].split("?")[0].toLowerCase();
+  return s.replace(/\/+$/, "");
+}
+function kdSimSeedInfo(s) {
+  var clean = kdSimNormTitle(s.title);
+  var toks = kdSimTokens(clean);
+  var anchors = {}, types = {}, reqShort = [];
+  for (var i = 0; i < toks.length; i++) {
+    var t = toks[i];
+    if (KD_SIM_NOISE[t] || KD_SIM_UNIT1[t]) continue;
+    if (/^\d+$/.test(t) && t.length < 3) continue;
+    if (KD_SIM_BROAD[t] || (t.length >= 2 && kdSimStuffed(t))) { types[t] = 1; continue; }
+    var w = 3;
+    if (KD_SIM_BRAND[t] || KD_SIM_WEAK[t]) w = 1.5;
+    else if (t.length === 1) { w = 1.5; reqShort.push({ k: normKey(t) }); }
+    else if (kdSimIsOption(t) || kdSimIsModel(t) || kdSimIsSize(t)) w = 1;
+    if (!anchors[t]) anchors[t] = { k: normKey(t), w: w };
+    else if (w > anchors[t].w) anchors[t].w = w;
+  }
+  var totalW = 0;
+  for (var ak in anchors) if (Object.prototype.hasOwnProperty.call(anchors, ak)) totalW += anchors[ak].w;
+  return { clean: clean, anchors: anchors, types: Object.keys(types), reqShort: reqShort, totalW: totalW };
+}
+function kdSimCtx(p, tagList) {
+  var seeds = [];
+  (tagList || []).forEach(function (t) {
+    if (!t) return;
+    if (t.text) { var tx = String(t.text).trim(); if (tx) seeds.push({ title: tx, cat: "", text: 1 }); return; }
+    if (t.title && t.title !== "직접 연결 상품") seeds.push({ title: String(t.title), cat: t.cat || "", id: t.id || "", thumb: t.thumb || "" });
+  });
+  var postCats = [];
+  try { postCats = galCats(p) || []; } catch (e) {}
+  var allowed = {};
+  function allow(c) {
+    if (!c) return;
+    if (allowed[c]) return;
+    allowed[c] = 1;
+    var ex = KD_SIM_COMPAT[c] || [];
+    for (var i = 0; i < ex.length; i++) if (!allowed[ex[i]]) allow(ex[i]);
+  }
+  postCats.forEach(allow);
+  var takenId = {}, takenKey = {}, takenImg = {}, takenDups = [];
+  seeds.forEach(function (s) {
+    var info = kdSimSeedInfo(s);
+    s.info = info;
+    s.clean = info.clean;
+    if (!s.text) {
+      if (s.id) takenId[String(s.id)] = 1;
+      takenKey[normKey(info.clean)] = 1;
+      if (s.thumb) { var ik = kdSimImgKey(s.thumb); if (ik) takenImg[ik] = 1; }
+      takenDups.push(kdSimDupSet(info.clean));
+      var c1 = "";
+      try { c1 = kdNormCat(s.cat, info.clean); } catch (e1) {}
+      try { var c2 = kdGuessCat(info.clean); if (c2) allow(c2); } catch (e2) {}
+      allow(c1);
+    }
+  });
+  var seedText = seeds.map(function (s) { return s.clean || String(s.title || ""); }).join(" ");
+  return { seeds: seeds, postCats: postCats, allowed: allowed, takenId: takenId, takenKey: takenKey, takenImg: takenImg, takenDups: takenDups, seedText: seedText };
+}
+function kdSimQueries(ctx) {
+  var qs = [];
+  function add(q) {
     q = String(q || "").trim();
-    if (!q) return Promise.resolve([]);
-    return fetch("/api/search?q=" + encodeURIComponent(q.slice(0, 60)), { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { return (d && Array.isArray(d.items) ? d.items : []).filter(function (x) { return x && x.id && x.title; }); })
-      .catch(function () { return []; });
+    if (!q) return;
+    var k = normKey(q);
+    if (!k) return;
+    for (var i = 0; i < qs.length; i++) if (normKey(qs[i]) === k) return;
+    qs.push(q);
   }
-  function kdSimQueries(ctx) {
-    var qs = [];
-    function add(q) {
-      q = String(q || "").trim();
-      if (!q) return;
-      var k = normKey(q);
-      if (!k) return;
-      for (var i = 0; i < qs.length; i++) if (normKey(qs[i]) === k) return;
-      qs.push(q);
+  ctx.seeds.forEach(function (s) {
+    if (qs.length >= 3) return;
+    var clean = s.clean || kdSimNormTitle(s.title);
+    var toks = kdSimTokens(clean).filter(function (t) {
+      return t.length >= 2 && !KD_SIM_NOISE[t] && !kdSimIsSize(t) && !kdSimIsOption(t) && !/^\d+$/.test(t) && (KD_SIM_BROAD[t] || !kdSimStuffed(t));
+    });
+    if (!toks.length) return;
+    add(toks.slice(0, 3).join(" "));
+  });
+  return qs;
+}
+function kdSimSearchRaw(q) {
+  q = String(q || "").trim();
+  if (!q) return Promise.resolve([]);
+  return fetch("/api/search?q=" + encodeURIComponent(q.slice(0, 60)), { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { return (d && Array.isArray(d.items) ? d.items : []).filter(function (x) { return x && x.id && x.title; }); })
+    .catch(function () { return []; });
+}
+function kdSimEval(it, ctx) {
+  var clean = kdSimNormTitle(it.title);
+  var norm = normKey(clean);
+  if (!norm) return null;
+  var id = String(it.id || "");
+  if (!id) return null;
+  if (ctx.takenId[id]) return null;
+  if (ctx.takenKey[norm]) return null;
+  var thumb = String(it.thumbUrl || it.thumb || "");
+  if (!thumb || !/^(https:\/\/|\/|img\/)/i.test(thumb)) return null;
+  var imgk = kdSimImgKey(thumb);
+  if (imgk && ctx.takenImg[imgk]) return null;
+  var price = Number(it.now != null ? it.now : it.price) || 0;
+  if (price < 3000 || price > 50000000) return null;
+  try { if (tagNoisy(it.title, ctx.seedText)) return null; } catch (eN) {}
+  try { if (typeof isJunkAccessory === "function" && isJunkAccessory(it, { free: true })) return null; } catch (eJ) {}
+  var dupself = kdSimDupSet(clean);
+  for (var ti = 0; ti < ctx.takenDups.length; ti++) {
+    if (kdSimSameProduct(dupself, ctx.takenDups[ti])) return null;
+  }
+  var candCat = "";
+  try { candCat = kdNormCat(it.cat, clean) || ""; } catch (eC) {}
+  var postMatch = !!(candCat && ctx.postCats.indexOf(candCat) >= 0);
+  var catOk = !candCat || !Object.keys(ctx.allowed).length || !!ctx.allowed[candCat];
+  if (!catOk) return null;
+  var best = null;
+  for (var si = 0; si < ctx.seeds.length; si++) {
+    var seed = ctx.seeds[si];
+    if (seed.text || !seed.info) continue;
+    var info = seed.info;
+    if (info.reqShort.length) {
+      var hitShort = false;
+      for (var r = 0; r < info.reqShort.length; r++) if (norm.indexOf(info.reqShort[r].k) >= 0) hitShort = true;
+      if (!hitShort) continue;
     }
-    ctx.seeds.forEach(function (s) {
-      if (qs.length >= 2) return;
-      var parts = kdRelParts(s.title);
-      if (parts.words.length) add(parts.words.slice(0, 3).join(" "));
-      else if (parts.nums.length) add(parts.nums[0]);
-    });
-    return qs;
+    var matched = [], mtypes = [], asum = 0, strong = 0;
+    var ctoks = kdSimTokens(clean), ctokSet = {};
+    for (var ci = 0; ci < ctoks.length; ci++) ctokSet[ctoks[ci]] = 1;
+    for (var a in info.anchors) {
+      if (!Object.prototype.hasOwnProperty.call(info.anchors, a)) continue;
+      var an = info.anchors[a];
+      var hitA = /^\d+$/.test(a) ? !!ctokSet[a] : (norm.indexOf(an.k) >= 0);
+      if (hitA) { matched.push(a); asum += an.w; if (an.w >= 3) strong++; }
+    }
+    for (var j = 0; j < info.types.length; j++) {
+      var tk = info.types[j];
+      if (tk.length >= 2 && norm.indexOf(normKey(tk)) >= 0) mtypes.push(tk);
+    }
+    if (strong < 1) continue;   // 핵심 단어(브랜드·수식어가 아닌 IP/캐릭터/시리즈/품번)가 최소 하나는 맞아야
+    if (!mtypes.length && !postMatch) continue;
+    var ratio = info.totalW > 0 ? asum / info.totalW : 0;
+    var sc = ratio * 10 + mtypes.length * 0.6 + (postMatch ? 0.4 : 0);
+    if (!best || sc > best.score) best = { matched: matched, mtypes: mtypes, asum: asum, score: sc };
   }
-  function kdSimCatQueries(ctx) {
-    var qs = [];
-    (ctx.cats || []).forEach(function (c) {
-      if (qs.length >= 2) return;
-      var lab = GAL_CAT_LABEL[c] || "";
-      if (!lab) return;
-      if (c === "pc") lab = "PC";
-      if (qs.indexOf(lab) < 0) qs.push(lab);
-    });
-    return qs;
-  }
+  if (!best) return null;
+  var over = /\[해외\]/i.test(String(it.title || "")) || /^overseas/i.test(id);
+  return { it: it, id: id, clean: clean, price: price, imgk: imgk, dup: dupself, score: best.score, over: over, matched: best.matched, mtypes: best.mtypes, cat: candCat };
+}
+function kdSimPick(items, ctx, opts) {
+  opts = opts || {};
+  var limit = Number(opts.limit) || 6;
+  var seen = {}, cands = [];
+  (items || []).forEach(function (it) {
+    if (!it || !it.title) return;
+    var id = String(it.id || "");
+    if (!id || seen[id]) return;
+    seen[id] = 1;
+    try {
+      var r = kdSimEval(it, ctx);
+      if (r) cands.push(r);
+    } catch (e) {}
+  });
+  cands.sort(function (a, b) {
+    if (a.price !== b.price) return a.price - b.price;
+    if (b.score !== a.score) return b.score - a.score;
+    return a.over === b.over ? 0 : (a.over ? 1 : -1);
+  });
+  var clusters = [];
+  cands.forEach(function (c) {
+    var hit = null;
+    for (var i = 0; i < clusters.length; i++) {
+      var cl = clusters[i];
+      if (cl.rep.imgk && c.imgk && cl.rep.imgk === c.imgk) { hit = cl; break; }
+      for (var m = 0; m < cl.dups.length; m++) {
+        if (kdSimSameProduct(cl.dups[m], c.dup)) { hit = cl; break; }
+      }
+      if (hit) break;
+    }
+    if (hit) {
+      if (c.score > hit.score) { hit.score = c.score; hit.matched = c.matched; hit.mtypes = c.mtypes; }
+      hit.dups.push(c.dup);
+      hit.members++;
+      // 클러스터 대표는 가장 싼 상품(정렬상 처음) 유지하되, 제목이 더 깔끔한 쪽이 있으면 교체하지 않음.
+    } else {
+      clusters.push({ rep: c, score: c.score, matched: c.matched, mtypes: c.mtypes, dups: [c.dup], members: 1 });
+    }
+  });
+  clusters.sort(function (a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    if (a.rep.over !== b.rep.over) return a.rep.over ? 1 : -1;
+    return a.rep.price - b.rep.price;
+  });
+  return clusters.slice(0, limit).map(function (cl) { return cl.rep; });
+}
   function kdSimHtml(data, p) {
     var list = (data && data.items) || [];
     if (!list.length) return "";
@@ -26407,7 +26535,7 @@ window.openLegalModal = function(kind) {
     var cards = list.map(function (it) {
       var cat = "";
       try { cat = kdNormCat(it.cat, it.title) || kdGuessCat(it.title) || fbCat; } catch (eC) { cat = fbCat; }
-      var name = kdSimCleanTitle(it.title);
+      var name = kdSimNormTitle(it.title);
       var price = Number(it.now) || 0;
       return '<button class="kgd-sim-card" type="button" data-simid="' + esc(it.id) + '">' +
         '<span class="kgd-sim-thumb"><img src="' + esc(galPhotoUrl(it.thumbUrl)) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdGalImgErr(this)">' +
@@ -26415,8 +26543,7 @@ window.openLegalModal = function(kind) {
         '<span class="kgd-sim-name">' + esc(name) + "</span>" +
         '<span class="kgd-sim-price">' + (price > 0 ? "<em>최저</em>" + fmt(price) : "<em>가격</em>확인 중") + "</span></button>";
     }).join("");
-    return '<div class="kgd-sim-h"><b>사진 속 물건과 비슷한 제품</b>' +
-      (data.q ? '<button class="sim-more" type="button" data-simq="' + esc(data.q) + '">더보기 ›</button>' : "") + "</div>" +
+    return '<div class="kgd-sim-h"><b>사진 속 물건과 비슷한 제품</b></div>' +
       '<div class="kgd-sim-row">' + cards + "</div>";
   }
   function kdGalPaintSim(box, data) {
@@ -26431,34 +26558,18 @@ window.openLegalModal = function(kind) {
     var box = $("kdGalSim");
     if (!box || !p) return;
     var ctx = kdSimCtx(p, tagList);
-    if (!ctx.seeds.length && !ctx.cats.length) { box.hidden = true; return; }
-    var sig = String(p.id) + "|" + ctx.seeds.map(function (s) { return s.title; }).join("~") + "|" + ctx.cats.join(",");
+    if (!ctx.seeds.length && !ctx.postCats.length) { box.hidden = true; return; }
+    var sig = String(p.id) + "|" + ctx.seeds.map(function (s) { return s.clean || s.title; }).join("~") + "|" + ctx.postCats.join(",");
     box.setAttribute("data-sig", sig);
     if (KD_SIM_CACHE[sig]) { kdGalPaintSim(box, KD_SIM_CACHE[sig]); return; }
     var qs = kdSimQueries(ctx);
-    var dataQ = qs[0] || "";
     var local = [];
     try { local = (typeof ITEMS !== "undefined" ? ITEMS : []).concat(LIVE_ITEMS || []); } catch (eL) { local = []; }
     Promise.all(qs.map(kdSimSearchRaw)).then(function (lists) {
       var pool = [];
       (lists || []).forEach(function (l) { (l || []).forEach(function (x) { pool.push(x); }); });
       local.forEach(function (x) { pool.push(x); });
-      var picks = kdSimPick(pool, ctx, { limit: 6 });
-      if (picks.length >= 4) return picks;
-      var cqs = kdSimCatQueries(ctx);
-      if (!cqs.length) return picks;
-      if (!dataQ && cqs[0]) dataQ = cqs[0];
-      return Promise.all(cqs.map(kdSimSearchRaw)).then(function (clists) {
-        var cpool = [];
-        (clists || []).forEach(function (l) { (l || []).forEach(function (x) { cpool.push(x); }); });
-        local.forEach(function (x) { cpool.push(x); });
-        var have = {};
-        picks.forEach(function (o) { have[String(o.it.id)] = 1; have["k:" + o.key] = 1; });
-        var more = kdSimPick(cpool, ctx, { fallback: true, limit: 6 - picks.length }).filter(function (o) {
-          return !have[String(o.it.id)] && !have["k:" + o.key];
-        });
-        return picks.concat(more).slice(0, 6);
-      });
+      return kdSimPick(pool, ctx, { limit: 6 });
     }).then(function (picks) {
       var cur = $("kdGalSim");
       if (!cur || cur !== box) return;
@@ -26466,9 +26577,8 @@ window.openLegalModal = function(kind) {
       var data = {
         items: picks.map(function (o) {
           KD_SIM_RAW[String(o.it.id)] = o.it;
-          return { id: o.it.id, title: o.it.title, now: Number(o.it.now) || 0, thumbUrl: o.it.thumbUrl || o.it.thumb || "", cat: o.it.cat || "" };
-        }),
-        q: dataQ
+          return { id: o.it.id, title: o.clean, now: Number(o.it.now) || o.price || 0, thumbUrl: o.it.thumbUrl || o.it.thumb || "", cat: o.it.cat || "" };
+        })
       };
       KD_SIM_CACHE[sig] = data;
       kdGalPaintSim(box, data);
@@ -27810,19 +27920,6 @@ window.openLegalModal = function(kind) {
   // 글쓰기 진입점을 밖에서도 부를 수 있게 열어 둡니다(우하단 FAB가 안 먹는 경우의 안전망).
   window.kdGalWrite = renderWrite;
 
-  /* 상세 하단 CTA 바(B안) — 대표 최저가 상품의 상세 모달로 이어집니다. */
-  (function wireCta() {
-    var bar = $("kdGalCta");
-    if (!bar) return;
-    bar.addEventListener("click", function (e) {
-      var t = e.target;
-      var btn = t && t.closest ? t.closest("#kdGalCtaBtn") : null;
-      if (!btn) return;
-      var rep = KDG.ctaItem;
-      if (rep && rep.tag) openProduct(rep.tag);
-    });
-  })();
-
   /* 우하단 ＋ FAB — #kdGal 밖에 있어 따로 연결합니다. */
   (function wireFab() {
     var fab = $("kdGalFab");
@@ -27955,8 +28052,6 @@ window.openLegalModal = function(kind) {
     // 공유·하트 밑 '사진 속 물건과 비슷한 제품' 카드 → 상품 상세 모달 / 더보기 → 키워드 검색
     var simCard = t.closest("[data-simid]");
     if (simCard) { kdSimOpen(simCard.getAttribute("data-simid")); return; }
-    var simMore = t.closest("[data-simq]");
-    if (simMore) { pinKeywordSearch(simMore.getAttribute("data-simq")); return; }
     // 상세 스트립 카드 — 사진 속 제품 모달 / 직접 입력은 키워드 검색
     var spb = t.closest("[data-spid]");
     if (spb) {
@@ -29076,12 +29171,6 @@ window.openLegalModal = function(kind) {
   .kgd-sim[hidden] { display: none; }
   .kgd-sim-h { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 0 0 9px; }
   .kgd-sim-h b { min-width: 0; font-size: 13px; font-weight: 800; letter-spacing: -.03em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .kgd-sim-h .sim-more {
-    flex: 0 0 auto; margin-left: auto; padding: 0; border: 0; background: transparent; cursor: pointer;
-    font-family: inherit; font-size: 10.5px; font-weight: 650; letter-spacing: -.02em; color: var(--muted);
-    white-space: nowrap;
-  }
-  .kgd-sim-h .sim-more:active { opacity: .55; }
   .kgd-sim-row {
     display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px 2px;
     overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
