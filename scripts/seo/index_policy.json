@@ -1,0 +1,21 @@
+{
+  "note": "2026-12-23 AdSense '가치가 별로 없는 콘텐츠' 재심사 대응 — /p/·/spot/ 얇은 자동 생성 페이지 색인 정책. 실제 유입·클릭이 확인된 페이지만 index,follow 유지.",
+  "keep_p_hubs": true,
+  "keep_spot_zones": true,
+  "keep_p_slugs": [
+    "lego-137327560",
+    "lego-11913840"
+  ],
+  "keep_spot_slugs": [
+    "kd_8376137f40",
+    "kd_5cd8c2111c"
+  ],
+  "always_keep_spot_dirs": [
+    "all"
+  ],
+  "evidence": {
+    "site_events": "Supabase site_events 2026-12-06~12-23 pageview: /p/·/spot/ 직접 유입은 /p/lego-136863585(2회, 현재 404)·/spot/kd_4b63d03e65·kd_88a3083ad7·kd_7ce2c6a5fa(각 1회, 현재 미존재)뿐. 실사용 트래픽·제휴 클릭은 전부 홈(/)에서 발생.",
+    "daily_notes": "scheduled-actions/📊-키덜트드롭-일일-유입-전환-분석/notes.md: ChatGPT 착지 /p/lego-137327560(12-18 쿠팡 클릭)·/p/lego-11913840(12-19 롯데ON 클릭), /spot/kd_8376137f40(12-15)·/spot/kd_5cd8c2111c(12-16). 구글 유입은 /spot/ 지역 허브·지도에 착지.",
+    "keep_reason": "p 카테고리 허브 9종(상품 목록 대량)과 spot 동네 허브 58곳+/spot/all/(지역 매장 묶음)은 안내 허브로 유지, 나머지 개별 상품·매장 템플릿 반복 페이지 1,868장은 noindex,follow + 사이트맵 제외(접근·링크·검색·/go 제휴 기능은 그대로)."
+  }
+}

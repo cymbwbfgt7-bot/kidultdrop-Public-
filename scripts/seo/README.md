@@ -2,6 +2,22 @@
 
 `https://kidultdrop.com` 본섬에 올라가 있습니다(2026-12-09부터 main).
 
+## 2026-12-23 애드센스 보강 — /guide/ 25편 · /p/·/spot/ noindex 정책
+
+`가치가 별로 없는 콘텐츠` 반려 대응 2차: 가이드를 10편 → **25편**으로 늘리고, 얇은 자동 생성 상품·매장 페이지는 색인에서 덜어냈습니다. **beta 워크트리 검수용 — main 반영은 현서 님 확인 후.**
+
+| 항목 | 내용 |
+|---|---|
+| `/guide/` 신규 15편 | `scripts/seo/gen_guides_1223.py` — 기존 10편의 12-18 UI 패치된 HTML 껍데기(CSS·헤더·푸터·AdSense·JSON-LD)를 그대로 복제해 생성. 허브 6개 카테고리(사기 전에·매장·동선·중고·가품·보관·해외·직구·팁·예산) |
+| /p/ 색인 정책 | 853장 = index 11(카테고리 허브 9 + 실제 유입 상품 2) · **noindex,follow 842** |
+| /spot/ 색인 정책 | 1,087장 = index 61(동네 허브 58 + all + 실제 유입 매장 2) · **noindex,follow 1,026** |
+| sitemap | 2,138 → **288 URL** (noindex 1,850건 제거, 신규 가이드 15편 반영) |
+| 스크립트 | `scripts/seo/thin_noindex.py`(robots meta 1줄 + sitemap 정리, `--check`/`--dry-run`), `scripts/seo/index_policy.json`(유지 목록·근거), `scripts/seo/verify_adsense_hardening.py`(가이드 25편·robots·sitemap·AdSense·내부 링크 전수 검증) |
+
+- 유지 기준: 실제 유입·클릭이 확인된 `/p/lego-137327560/`·`/p/lego-11913840/`·`/spot/kd_8376137f40/`·`/spot/kd_5cd8c2111c/`(일일 분석 노트 12-15~12-19)와 카테고리·동네 허브. 나머지 개별 상품·매장 페이지는 `noindex,follow`(접근·링크·검색·제휴 `/go` 기능은 그대로).
+- 페이지 파일은 `<meta name="robots">` 한 줄만 바뀝니다. 다시 돌릴 순서: `gen_guides_1223.py` → `thin_noindex.py` → `verify_adsense_hardening.py` → `scripts/qa_verify.py`.
+- `scripts/seo/gen_guide.py`(12-17 생성기)를 그대로 실행하면 12-18 UI 패치와 25편 편집이 되돌아갑니다. 가이드는 `gen_guides_1223.py`로만 증분 수정하세요.
+
 ## 2026-12-17 구글봇·애드센스 대응 — /p/·/spot/ 고유 콘텐츠 보강(`story_1217.py`)
 
 서치콘솔에서 매장·상품 페이지가 '크롤링됨-색인 생성 안 됨'으로 대량 남고, 애드센스 심사에서
