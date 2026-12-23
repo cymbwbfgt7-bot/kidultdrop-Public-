@@ -1,0 +1,85 @@
+{
+  "note": "2026-12-23 AdSense '가치가 별로 없는 콘텐츠' 재심사 대응 — 얇은 자동 생성 페이지 색인 정책. 실제 유입·클릭이 확인된 페이지와 핵심 허브만 index,follow 유지하고, 나머지는 noindex,follow + 사이트맵 제외합니다(접근·링크·검색·제휴 /go 기능은 그대로).",
+  "keep_p_hubs": true,
+  "keep_p_slugs": [
+    "lego-137327560",
+    "lego-11913840"
+  ],
+  "keep_spot_zones": false,
+  "keep_spot_zone_slugs": [
+    "hongdae",
+    "seomyeon",
+    "suwon",
+    "daegu-dongseongro",
+    "yongsan",
+    "seocho",
+    "jamsil",
+    "daejeon-eunhaeng",
+    "gangnam",
+    "seongsu",
+    "kondae",
+    "haeundae",
+    "myeongdong",
+    "gwangju-chungjangro",
+    "all"
+  ],
+  "keep_spot_slugs": [
+    "kd_8376137f40",
+    "kd_5cd8c2111c"
+  ],
+  "always_keep_spot_dirs": [
+    "all"
+  ],
+  "keep_zone_slugs": [
+    "figure",
+    "gacha",
+    "lego",
+    "card",
+    "chiikawa",
+    "sylvanian"
+  ],
+  "keep_deal_slugs": [
+    "lego-76345",
+    "lego-75433",
+    "lego-77256",
+    "gundam-hg-aerial",
+    "acrylic-figure-case",
+    "labubu"
+  ],
+  "keep_used_slugs": [
+    "lego-10316",
+    "lego-75433",
+    "figure-scale",
+    "pokemon-card",
+    "gundam-hg"
+  ],
+  "keep_cal_slugs": [
+    "2027-01",
+    "lego"
+  ],
+  "keep_theme_slugs": [
+    "gift",
+    "new-release",
+    "kuji"
+  ],
+  "original_sections": [
+    "guide",
+    "tools"
+  ],
+  "original_core_paths": [
+    "/",
+    "/about/",
+    "/terms/",
+    "/privacy/",
+    "/faq/",
+    "/changelog/",
+    "/radar/"
+  ],
+  "min_original_share_pct": 40.0,
+  "evidence": {
+    "site_events": "Supabase site_events 2026-12-06~12-23 pageview: /p/·/spot/ 직접 유입은 /p/lego-136863585(2회, 현재 404)·/spot/kd_4b63d03e65·kd_88a3083ad7·kd_7ce2c6a5fa(각 1회, 현재 미존재)뿐. 실사용 트래픽·제휴 클릭은 전부 홈(/)에서 발생.",
+    "daily_notes": "scheduled-actions/📊-키덜트드롭-일일-유입-전환-분석/notes.md: ChatGPT 착지 /p/lego-137327560(12-18 쿠팡 클릭)·/p/lego-11913840(12-19 롯데ON 클릭), /spot/kd_8376137f40(12-15)·/spot/kd_5cd8c2111c(12-16). 구글 유입은 /spot/ 지역 허브·지도에 착지.",
+    "keep_reason": "p 카테고리 허브 9종과 /zone/ 카테고리 6종·/deal/·/used/·/cal/·/theme/ 대표 페이지·동네 허브 14곳은 대표 허브로 유지합니다. 개별 /p/·/spot/ 상품·매장, 키덜트존 자랑 글(gal-*), 개별 deal·used·cal·theme 항목, 나머지 동네 허브는 템플릿 반복 페이지로 보아 noindex,follow + 사이트맵 제외합니다(1,900장 이상).",
+    "ratio": "2026-12-23 정리 후 사이트맵: 오리지널 가이드 30편+허브(31)·도구(5)·소개/정책/changelog/레이더(7)=43장 / 전체 100장 = 43.0%(40~50% 목표). 정리 전 288장에서는 오리지널 37장 = 12.8%였습니다."
+  }
+}
