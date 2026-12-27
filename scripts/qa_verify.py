@@ -489,7 +489,7 @@ def check_live_p0(c):
     try:
         st, body = http_get(LIVE + "/api/search?q=71866")
         d = json.loads(body)
-        hit = [it for it in (d.get("items") or []) if "71866" in str(it.get("title", ""))]
+        hit = [it for it in (d.get("items") or []) if "71866" in str(it.get("title", "")) and "[해외]" not in str(it.get("title", ""))]
         mainit = min(hit, key=lambda it: float(it.get("now") or 0)) if hit else None
         ok = bool(mainit) and float(mainit.get("orig") or 0) > float(mainit.get("now") or 0) * 1.02
         pct = round((1 - float(mainit["now"]) / float(mainit["orig"])) * 100) if ok else 0
