@@ -226,6 +226,36 @@ def check_ui(c):
     c.add("네이버지도 '매장명 + 주소' 검색(정적 매장 페이지)", "{s['name']} {s.get('addr','')}" in read("scripts/seo/gen_pages.py"))
 
 
+# ── 6b) 하단 앱 바 시안 B+ (5칸 + 10px 라벨) + '전체' 바텀시트 + 캘린더 주차 표시 (2026-12-27) ──
+def check_bnav_bplus(c):
+    idx = read_index()
+    nav_start = idx.find('<nav class="bottom-nav" id="bottomNav"')
+    nav_end = idx.find("</nav>", nav_start) if nav_start >= 0 else -1
+    nav = idx[nav_start:nav_end] if nav_start >= 0 and nav_end > nav_start else ""
+    tabs = re.findall(r'data-nav="(home|used|map|gal|all)"', nav)
+    c.add("하단 앱 바 B+ 5칸(최저가·중고·지도·키덜트존·전체)", tabs == ["home", "used", "map", "gal", "all"], f"tabs={tabs}")
+    c.add("하단 앱 바 B+ 5열 그리드·높이 66·라벨 10px",
+          "grid-template-columns: repeat(5, minmax(0, 1fr)) !important" in idx
+          and "height: 66px !important" in idx and "font-size: 10px !important" in idx)
+    c.add("'전체' 바텀시트: 캘린더·도구·내 정보(+가이드·IP) 링크",
+          'id="kdAllSheet"' in idx and 'data-allnav="cal"' in idx and 'data-allnav="tools"' in idx and 'data-allnav="me"' in idx
+          and 'href="/guide/"' in idx and 'href="/ip/"' in idx and 'id="kdAllSheetClose"' in idx)
+    c.add("'전체' 시트 닫기(배경·×·ESC) + 캘린더·내 정보는 전체 탭 활성",
+          "window.kdAllSheetOpen" in idx and 'e.key === "Escape"' in idx and 'nav === "cal" || nav === "me"' in idx)
+    bad = []
+    for rel in ("tools/index.html", "tools/calc/index.html", "tools/dna-test/index.html", "tools/fake-check/index.html", "tools/route-builder/index.html"):
+        s = read(rel)
+        ok = ('class="bottom-nav" id="bottomNav"' in s and 'id="kdAllBtn"' in s and 'id="kdAllSheet"' in s
+              and 'grid-template-columns:repeat(5,minmax(0,1fr))' in s and 'data-allnav="cal"' in s and 'data-allnav="me"' in s
+              and 'data-nav="cal"' not in s and "/?me=1" in s)
+        if not ok:
+            bad.append(rel)
+    c.add("도구 5페이지 하단 바 B+ 일치 + 전체 활성 + 시트", len(bad) == 0, ("누락:" + ",".join(bad)) if bad else "5/5")
+    c.add("캘린더 월중 일정 주차 표시(4주차·예정, '일정 미정' 도배 제거)",
+          "function kdCalApproxWhen(it)" in idx and "if (approx) ddText = approx.badge;" in idx
+          and 'approx ? approx.text : "일정 미정"' in idx and 'kdCalMonthLabel(ds + "-01") + (ap ? " " + ap.text : "")' in idx)
+
+
 # ── 7) AdSense 계측 스크립트 전 정적 페이지 포함 ────────────────────────────
 def check_adsense(c):
     dirs = ["p", "spot", "deal", "zone", "used", "guide", "tools", "cal", "theme"]
@@ -247,6 +277,9 @@ def check_live(c):
         st, body = http_get(LIVE + "/?nocache=" + str(int(datetime.datetime.now().timestamp())))
         c.add("라이브 홈 200", st == 200 and "kidultdrop" in body.lower())
         c.add("라이브 홈 새 버전 반영(핫딜 860px)", "@media (min-width: 860px)" in body and "kgw-leave[hidden]" in body)
+        c.add("라이브 홈 새 버전 반영(하단 B+ 5칸 + 전체 시트 + 캘린더 주차)",
+              'id="kdAllSheet"' in body and "grid-template-columns: repeat(5, minmax(0, 1fr)) !important" in body
+              and "function kdCalApproxWhen(it)" in body)
     except Exception as e:
         c.add("라이브 홈 200", False, str(e)[:80])
         return
@@ -531,6 +564,7 @@ def main():
     check_overseas(c)
     check_calc(c)
     check_ui(c)
+    check_bnav_bplus(c)
     check_adsense(c)
     check_indexing(c)
     check_male_hotdeal(c)
