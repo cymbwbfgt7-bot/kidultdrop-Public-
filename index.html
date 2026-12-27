@@ -9001,44 +9001,57 @@ const NAVER_CONNECT_LINKS = {
 //  · 1~2위 중 2위가 건담(VAKIT)이고, 키보드(1위)·건담(2위)·카드(3위)·마우스(4위)·헤드셋(5위)로 마우스·키보드가 연달아 오지 않게 했습니다.
 const KST_DAY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const NAVER_CONNECT_DROPS = [
+  // ── 2026-12-27(일) 사용자 지시: 남자 '오늘의 핫딜' 1~5위 전면 교체 ──
+  //  · 1위 레고 고정 · 2~5위 남자 키덜트 인기 최상위(건프라 → 스위치2 → 피규어 → 게이밍 기어)
+  //  · 실측 할인 10%↑ · 실구매 리뷰 확인 · 여성 전용 IP 0건 · 2~5위는 네이버 쇼핑 커넥트 naver.me
+  //  · 브랜드커넥트에 정품 레고 세트 0건(레고 공식스토어는 '진행 중인 상품 0개')이라, 1위 레고 76352만
+  //    사용자 선택대로 다른 제휴(링크프라이스·G마켓) 링크로 넣었고 실판매가 161,360원(무료배송)을 직접 열어 확인했습니다.
+  //  · 1위 레고 어벤져스: 둠스데이 뉴 어벤져스 타워(76352) · G마켓 161,360원(정가 210,350원 대비 23%↓) · 무료배송 · 리뷰 16(에누리 집계)
+  //  · 2위 RG 에일 스트라이크 건담 반다이(프로젝트G) · 50,000 → 29,900원(40%) · 4.89·27 · 배송비 3,000원
+  //  · 3위 닌텐도 스위치2 스포츠+스포츠 그립 올인원 키트 18세트(업마켓) · 100,000 → 79,900원(20%) · 4.84·2,428 · 배송비 3,000원
+  //  · 4위 [입고완료]반프레스토 원피스 월드콜렉터블 미래의섬 에그헤드편 4탄[5종세트](미키하비) · 49,000 → 41,650원(15%) · 4.91·70 · 배송비 3,000원
+  //  · 5위 제닉스 TITAN WH6 가상 7.1채널 무선 게이밍 헤드셋(제닉스본사) · 79,000 → 34,000원(57%) · 4.81·5,810
   {
-    // 2026-12-27(일) 신규: 쿠팡 · 레고 테크닉 BMW M4 GT3 EVO 레이스카(42226) · 89,900원 → 76,900원(오늘 실시간 최저가) · 쿠팡 파트너스 링크.
-    id: "nc-lego-bmw-m4-gt3-evo-42226", cat: "lego", rank: 1, brand: "레고",
-    title: "레고 BMW M4 GT3 EVO 레이스카 (42226)",
-    now: 76900, orig: 89900, mall: "쿠팡", reviews: 0,
-    link: "https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=9393872359",
-    thumb: "https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/retail/images/2026/02/23/15/4/a3811577-9989-4b3a-aebd-55fbacbb1afc.png"
-  },
-
-  {
-    // 2026-12-24(목) 유지: 챠밍포 · 4.77·92 · 수수료 10% · 최신 확장팩 1팩.
-    id: "nc-charmingpo-terastal-festa-pack", cat: "card", rank: 3, brand: "챠밍포",
-    title: "포켓몬카드 테라스탈 페스타 ex 1팩",
-    now: 7000, orig: 7000, mall: "챠밍포", reviews: 92,
-    link: "https://naver.me/G3vNOyGo",
-    thumb: "https://shop-phinf.pstatic.net/20250119_132/1737274167775vt1YF_PNG/4573449890171945_2121288138.png?type=f500_500"
-  },
-  // ── 2026-12-12: 레고 탭 상단은 '정품 레고 박스 세트'로 채웁니다 ──
-  // 예전에 임시로 넣었던 뮤고랑 블록놀이 테이블·THEDIY 원목 레고테이블은 레고 탭 1·2위에
-  // 어색해서 걷어냈습니다(2026-12-12 4차 QA). 레고 탭 핫딜 줄은 실시간 레고 세트 중에서
-  // 쿠팡·링크프라이스·애드픽 상품 페이지로 바로 갈 수 있는 상품으로 채웁니다(catDrops 의 레고 규칙).
-  {
-    id: "nc-jowtron-duocon-switch2", cat: "game", rank: 4, brand: "조이트론",
-    title: "조이트론 닌텐도 스위치2 듀오콘 무선 프로 컨트롤러 프로콘",
-    now: 29800, orig: 29800, mall: "조이트론스토어", reviews: 4743,
-    link: "https://naver.me/GQGb2qJ5",
-    thumb: "https://shop-phinf.pstatic.net/20220615_46/1655276305972Djkl6_JPEG/56412140806980242_1688187305.jpg?type=f500_500"
+    id: "nc-lego-76352-doomsday-tower", cat: "lego", rank: 1, brand: "레고",
+    title: "레고 어벤져스: 둠스데이 뉴 어벤져스 타워 (76352)",
+    now: 161360, orig: 210350, mall: "G마켓", reviews: 16,
+    link: "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4878925166",
+    thumb: "https://photo3.enuri.info/data/images/service/big/148695000/148695602.jpg"
   },
   {
-    // 2026-12-26(토) 가격 정정: 12-24 신규 당시 98,300원(29% 할인) → 할인 종료로 139,000원(할인 없음) · 4.9·91 · 수수료 23%.
-    id: "nc-glorious-model-o2-wireless-white", cat: "pc", rank: 5, brand: "글로리어스",
-    title: "글로리어스 MODEL O 2 무선 게이밍 마우스 화이트",
-    now: 139000, orig: 139000, mall: "글로리어스 코리아", reviews: 91,
-    link: "https://naver.me/GmpiEeKZ",
-    thumb: "https://shop-phinf.pstatic.net/20230403_113/1680503239248XhQb1_JPEG/81639073043325088_2052452334.jpg?type=f500_500"
+    // 2026-12-27(일) 신규 발급: 프로젝트G · 반다이 정품 · 수수료 5% · 4.89·27 · 40% 할인.
+    id: "nc-bandai-rg-aile-strike-gundam", cat: "figure", rank: 2, brand: "반다이",
+    title: "RG 에일 스트라이크 건담 반다이",
+    now: 29900, orig: 50000, mall: "프로젝트G", reviews: 27,
+    link: "https://naver.me/FlBKSG81",
+    thumb: "https://shop-phinf.pstatic.net/20261028_30/1793181482950B65Xb_JPEG/76796857950200681_2078293423.jpg?type=f500_500"
   },
   {
-    // 2026-12-24(목) 유지: 메가하우스 공식 스토어 · 5.0·17 · 수수료 5% · 건담(VAKIT 기라도가 지휘관기).
+    // 2026-12-27(일) 가격·리뷰 재확인: 업마켓 · 4.84·2,428 · 수수료 5% · 20% 할인.
+    id: "nc-upmarket-switch2-sports-kit", cat: "game", rank: 3, brand: "업마켓",
+    title: "닌텐도 스위치2 스포츠+스포츠 그립 올인원 키트 18세트 (스위치1&2 호환)",
+    now: 79900, orig: 100000, mall: "업마켓", reviews: 2428,
+    link: "https://naver.me/56XSu1Kf",
+    thumb: "https://shop-phinf.pstatic.net/20261014_223/1791959269805sW2HO_JPEG/15036213858774484_1697992198.jpg?type=f500_500"
+  },
+  {
+    // 2026-12-27(일) 신규 발급: 미키하비 · 반프레스토 정품 · 수수료 5% · 4.91·70 · 15% 할인.
+    id: "nc-banpresto-onepiece-wcf-egghead4-5set", cat: "figure", rank: 4, brand: "반프레스토",
+    title: "[입고완료]반프레스토 원피스 월드콜렉터블 미래의섬 에그헤드편 4탄[5종세트]",
+    now: 41650, orig: 49000, mall: "미키하비", reviews: 70,
+    link: "https://naver.me/GgUb26P5",
+    thumb: "https://shop-phinf.pstatic.net/20240417_235/1713322006324Cc1j9_JPEG/40624690201850083_1437082565.jpg?type=f500_500"
+  },
+  {
+    // 2026-12-27(일) 가격·리뷰 재확인: 제닉스본사 · 4.81·5,810 · 수수료 6% · 79,000 → 34,000원.
+    id: "nc-genex-titan-wh6", cat: "pc", rank: 5, brand: "제닉스",
+    title: "제닉스 TITAN WH6 가상 7.1채널 무선 게이밍 헤드셋",
+    now: 34000, orig: 79000, mall: "제닉스본사", reviews: 5810,
+    link: "https://naver.me/x7eVVPDl",
+    thumb: "https://shop-phinf.pstatic.net/20220608_268/1654648206433OlhIO_JPEG/100922_1.jpg?type=f500_500"
+  },
+  {
+    // 예비: 메가하우스 공식 스토어 · 5.0·17 · 수수료 5% · 건담(VAKIT 기라도가 지휘관기). 할인 0%라 1~5위에서는 내림.
     id: "nc-megahouse-vakit-giraroga-commander", cat: "figure", rank: 6, brand: "메가하우스",
     title: "VAKIT 기라도가 지휘관기 사양 l 기동전사 건담 신 MS 전기",
     now: 64000, orig: 64000, mall: "메가하우스 공식 스토어", reviews: 17,
@@ -9051,20 +9064,6 @@ const NAVER_CONNECT_DROPS = [
     now: 44000, orig: 44000, mall: "메가하우스 공식 스토어",
     link: "https://naver.me/F3EqqCiY",
     thumb: "https://shop-phinf.pstatic.net/20251105_274/1762336639636xNNPI_JPEG/96469510772220216_198425376.jpg?type=f500_500"
-  },
-  {
-    id: "nc-genex-titan-wh6", cat: "pc", rank: 8, brand: "제닉스",
-    title: "제닉스 TITAN WH6 가상 7.1채널 무선 게이밍 헤드셋",
-    now: 34000, orig: 79000, mall: "제닉스 브랜드 스토어", reviews: 5740,
-    link: "https://naver.me/x7eVVPDl",
-    thumb: "https://shop-phinf.pstatic.net/20220608_268/1654648206433OlhIO_JPEG/100922_1.jpg?type=f500_500"
-  },
-  {
-    id: "nc-upmarket-switch2-sports-kit", cat: "game", rank: 9, brand: "업마켓",
-    title: "닌텐도 스위치2 스포츠+스포츠 그립 올인원 키트 18세트 (스위치1·2 호환)",
-    now: 79900, orig: 100000, mall: "업마켓", reviews: 2427,
-    link: "https://naver.me/56XSu1Kf",
-    thumb: "https://shop-phinf.pstatic.net/20261014_223/1791959269805sW2HO_JPEG/15036213858774484_1697992198.jpg?type=f500_500"
   },
   // 2026-12-17(목): 리뷰 8건이던 배틀파트너즈 1박스·리뷰 0건이던 아디모 30주년 박스를
   // 리뷰 30건↑·평점 4.5↑을 채운 챠밍포 포켓몬카드 1팩으로 교체(수수료 10%).
