@@ -239,6 +239,90 @@ function relevanceScore(title, q) {
   return score;
 }
 
+// ── 2026-12-27: 정가(orig) 복구 ─────────────────────────────────────────────
+// 에누리 시세는 low=high(단일가)로 오면 orig==now 가 되어 카드의 '%' 배지가 사라집니다
+// (예: 레고 닌자고 71866 — now 44,840, 정가 54,900). 같은 응답 안의 같은 품번 그룹에서
+// ① 공식몰·백화점 가격 ② 같은 상품의 더 높은 판매가 순으로 정가를 찾고,
+// 최저가의 ORIG_MAX_MULT 배(약 41% 할인)를 넘는 값은 뻥튀기로 보고 쓰지 않습니다.
+const ORIG_MAX_MULT = 1.7;
+const ORIG_MIN_MULT = 1.02;
+const ORIG_OVERSEAS_RE = /\[해외\]|해외\s*(직구|구매|배송|병행|수입)|직구|병행\s*수입|해외배송/i;
+const ORIG_OFFICIAL_RE = /백화점|공식몰|공식\s*판매|공식판매|레고코리아|정식\s*발매|면세점|공식\s*스토어/i;
+function origSkuCodes(text) {
+  const out = [];
+  const t = String(text || "");
+  let m;
+  const paren = /[\(\[]\s*([0-9]{4,6})\s*[\)\]]/g;
+  while ((m = paren.exec(t))) out.push(m[1]);
+  if (!out.length) {
+    const re = /(^|[^0-9a-z])([0-9]{4,6})([^0-9a-z]|$)/gi;
+    while ((m = re.exec(t))) out.push(m[2]);
+  }
+  return Array.from(new Set(out));
+}
+function origCore(text) {
+  return String(text || "").toLowerCase()
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/[0-9]+/g, " ")
+    .replace(/[^0-9a-z가-힣]+/g, "");
+}
+function origBigrams(s) {
+  const set = new Set();
+  for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2));
+  return set;
+}
+function origSameTitle(a, b) {
+  const ca = origCore(a), cb = origCore(b);
+  if (!ca || !cb) return false;
+  if (ca.includes(cb) || cb.includes(ca)) return true;
+  const ba = origBigrams(ca), bb = origBigrams(cb);
+  if (!ba.size || !bb.size) return false;
+  let inter = 0;
+  for (const g of ba) if (bb.has(g)) inter++;
+  const union = ba.size + bb.size - inter;
+  return union > 0 && inter / union >= 0.45;
+}
+function origMedian(nums) {
+  const a = nums.filter((n) => Number.isFinite(n) && n > 0).sort((x, y) => x - y);
+  if (!a.length) return 0;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : Math.round((a[m - 1] + a[m]) / 2);
+}
+function repairOrigFromGroup(items) {
+  const list = Array.isArray(items) ? items : [];
+  if (list.length < 2) return;
+  // 해외(병행·직구) 매물과 공식몰·백화점 매물은 자체 가격이 기준이므로 건드리지 않습니다.
+  const wanted = list.filter((it) => it && Number(it.now) > 0 && !(Number(it.orig) > Number(it.now) * ORIG_MIN_MULT)
+    && !ORIG_OVERSEAS_RE.test(String(it.title || "")) && !ORIG_OFFICIAL_RE.test(String(it.title || "")));
+  if (!wanted.length) return;
+  for (const it of wanted) {
+    const now = Number(it.now) || 0;
+    const codes = origSkuCodes(it.title);
+    if (!codes.length) continue;
+    const cap = now * ORIG_MAX_MULT;
+    const official = [];
+    const others = [];
+    for (const o of list) {
+      if (!o || o === it) continue;
+      const p = Number(o.now) || 0;
+      if (!(p > now * ORIG_MIN_MULT) || p > cap) continue;
+      const t = String(o.title || "");
+      if (ORIG_OVERSEAS_RE.test(t)) continue;
+      if (!codes.some((c) => t.includes(c))) continue;
+      if (!origSameTitle(it.title, t)) continue;
+      if (ORIG_OFFICIAL_RE.test(t)) official.push(p);
+      else others.push(p);
+    }
+    let cand = origMedian(official);
+    if (!cand) cand = origMedian(others);
+    if (!cand) continue;
+    it.orig = cand;
+    it.high = Math.max(Number(it.high) || 0, cand);
+    it.avg = Math.round((Math.min(Number(it.low) || now, now) + it.high) / 2);
+  }
+}
+
 // 2026-12-12 QA(항목 26): '3900'처럼 숫자만 넣은 검색은 모델번호 부분 일치로
 // 연료필터(31922D3900)·스팀해빙기(JT-3900)·AV 리시버(AVC-X3900H) 같은 생활/자동차 부품까지 끌어옵니다.
 // 숫자만 검색할 때는 제목에 키덜트 신호(취미 상품명·브랜드)가 있는 상품만 남깁니다.
@@ -1199,6 +1283,9 @@ export default async function handler(req, res) {
     // 카드 대표 URL도 같은 규칙으로 감쌉니다(전문몰 직결 URL 이 승인 몰이면 제휴 링크로).
     if (it.url) it.url = toAffiliateUrl("", String(it.url));
   }
+
+  // 정가 복구(2026-12-27): orig==now 인 상품에 같은 품번 그룹의 정가를 연결합니다.
+  repairOrigFromGroup(items);
 
   // 2026-12-09 무료 워커 경량화: 몰 가격은 분 단위로만 바뀌므로 검색 엣지 캐시를 150초 → 600초로 늘렸습니다
   // (functions/api/[[path]].js 의 /api/search fresh 값과 맞춰야 합니다).

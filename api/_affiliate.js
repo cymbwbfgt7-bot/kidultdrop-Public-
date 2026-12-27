@@ -225,6 +225,16 @@ export function merchantSlugForName(name) {
   return NAME_INDEX.get(n) || "";
 }
 
+/** 호스트로 승인된 링크프라이스 머천트 slug 찾기 (없으면 "") — 2026-12-27 /go 리다이렉트가 사용 */
+export function linkpriceMallForHost(hostname) {
+  const host = String(hostname || "")
+    .toLowerCase()
+    .replace(/^www\./, "");
+  if (!host) return "";
+  const found = MERCHANTS.find((m) => m.hosts.some((h) => hostMatches(host, h)));
+  return found ? found.slug : "";
+}
+
 function isAlreadyAffiliate(url) {
   const host = parseHost(url);
   if (!host) return false;

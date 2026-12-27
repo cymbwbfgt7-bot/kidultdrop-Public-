@@ -1,18 +1,193 @@
+# kidultdrop.com robots.txt — 2026-12-27 GEO + 제휴 봇 클릭 차단
+# · 전체 허용 / 내부 작업 페이지·스크립트·제휴 리다이렉트(/go) 차단 / 네이버 Yeti 규칙 유지
+# · 4대 AI 검색·크롤러 명시 허용 그룹 (RFC 9309상 이름이 지정된 그룹은 * 그룹을 덮어쓰므로 차단 경로를 그룹마다 반복)
+# · `Disallow: /go`(프리픽스)는 금지 — 소유확인 파일 /google8a42e15264579a26.html 까지 막힙니다. `/go$` 와 `/go?` 만 막습니다.
+# · /data/ 는 SPA가 /data/calendar.json·stores.json·ali.json 을 직접 읽으므로 차단하지 않습니다.
+
 User-agent: *
 Allow: /
 Disallow: /seo_preview/
 Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
 Disallow: /go$
 Disallow: /go?
-Disallow: /scripts/
 
-# 네이버 서치어드바이저 / 구글 서치콘솔
+# ── ChatGPT / OpenAI ──────────────────────────────────────────────
+# OAI-SearchBot = 검색 색인, ChatGPT-User = 사용자 요청 시 페이지 열람, GPTBot = 모델 학습
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: GPTBot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+# ── Google / Gemini ───────────────────────────────────────────────
+# Googlebot = 검색 색인, Google-Extended = Gemini의 학습·그라운딩 사용 여부 제어 토큰
+User-agent: Googlebot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+# ── Claude / Anthropic ────────────────────────────────────────────
+# 2026년 현재 Anthropic 공식 로봇 3종: ClaudeBot(학습) · Claude-SearchBot(검색 색인) · Claude-User(사용자 요청 열람)
+# Claude-Web·anthropic-ai 는 옛 표기라 함께 허용해 둡니다.
+User-agent: ClaudeBot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: Claude-User
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+# ── Perplexity ────────────────────────────────────────────────────
+User-agent: PerplexityBot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+# ── xAI / Grok ────────────────────────────────────────────────────
+# xAI는 공식 크롤러 UA를 공개하지 않습니다(2026년 말 기준). 현장에서 관측된 GrokBot·xAI-SearchBot 표기를 함께 허용합니다.
+User-agent: GrokBot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: xAI-SearchBot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: Grok
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+User-agent: xAI
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+# ── X(Twitter) 링크 미리보기 크롤러 ───────────────────────────────
+User-agent: Twitterbot
+Allow: /
+Disallow: /seo_preview/
+Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
+Disallow: /go$
+Disallow: /go?
+
+# ── 네이버 (Yeti) ─────────────────────────────────────────────────
 User-agent: Yeti
 Allow: /
 Disallow: /seo_preview/
 Disallow: /preview/
+Disallow: /qa/
+Disallow: /scripts/
 Disallow: /go$
 Disallow: /go?
-Disallow: /scripts/
+
+# AI 검색·학습 허용 신호 (Cloudflare / IETF aipref 초안)
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: https://kidultdrop.com/sitemap.xml

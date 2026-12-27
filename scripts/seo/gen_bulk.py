@@ -38,6 +38,11 @@ SKIP = re.compile(
 )
 
 
+# 2026-12-27: 품번의 'TCG' 글자(92TCG 8563·26TCGA…)로 카드 그룹에 잘못 묶인 명품 가방(구찌)·아동복(쇼콜라)·
+# 닌텐도 게임/콘솔을 카드 허브·/deal/ 카드 목록에서 뺍니다(현서 님 제보: /p/card/ 첫 상품 구찌 미니백).
+CARD_HUB_MISMATCH = re.compile(r"구찌|GUCCI|쇼콜라|Nintendo|닌텐도|마리오\s*카트|제로의\s*비보", re.I)
+
+
 def _deal_ok(v):
     if not v.get("ok"):
         return False
@@ -355,6 +360,8 @@ def group_hubs(bulk):
         en = group_en.get(g) or "etc"
         url = f"/p/{en}/"
         urls.append(url)
+        if g == "카드":
+            items = [d for d in items if not CARD_HUB_MISMATCH.search(d.get("label") or "")]
         items = sorted(items, key=lambda d: -len(d["malls"]))
         rows = "".join(
             f'<a href="/p/{e(d["slug"])}/">'
@@ -401,7 +408,10 @@ def deal_hub_all(curated, bulk, zones):
     for g in order + [x for x in by_group if x not in order]:
         if g not in by_group:
             continue
-        items = sorted(by_group[g], key=lambda d: -len(d["malls"]))
+        items = by_group[g]
+        if g == "카드":
+            items = [d for d in items if not CARD_HUB_MISMATCH.search(d.get("label") or "")]
+        items = sorted(items, key=lambda d: -len(d["malls"]))
         rows = "".join(
             f'<a href="/{"p" if d.get("bulk") else "deal"}/{e(d["slug"])}/">'
             + G.thumb_html(d["product"].get("thumb"), d["label"], 52)

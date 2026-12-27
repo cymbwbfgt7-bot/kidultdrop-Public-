@@ -119,7 +119,9 @@ const SNAP_KIND_BY_PATH = { "/api/search": "search", "/api/used": "used" };
 //  이전 v6 스냅샷이 남아 있으면 필터가 빠진 목록이 계속 서빙되므로 버전을 올립니다.)
 // (2026-12-13 v8: 숫자만 검색은 제목에 '독립된 숫자'가 있어야 통과('5315'가 '531577'의 일부로 걸려
 //  여성 파자마가 나오던 오탐 제거). 이전 v7 스냅샷(최대 3시간)을 건너뛰도록 버전을 올립니다.)
-const SNAP_VERSION = "v8";
+// (2026-12-27 v9: 정가(orig) 복구 — 에누리 단일가(orig==now) 상품에 같은 품번 그룹의 공식몰·백화점 정가를
+//  연결해 카드 '%' 배지를 되살렸습니다. 이전 v8 스냅샷(최대 3시간)을 건너뛰도록 버전을 올립니다.)
+const SNAP_VERSION = "v9";
 const SNAP_MAX_AGE_MS = 180 * 60 * 1000; // 3시간 — 2026-12-09 무료 티어 경량화로 45분→3시간(워머 주기 + 여유)
 const SNAP_MAX_CHARS = 900 * 1024; // D1 행 한도(1MB) 아래. 넘는 응답은 저장하지 않고 매번 실시간
 const SNAP_CC = "public, s-maxage=60, stale-while-revalidate=240";

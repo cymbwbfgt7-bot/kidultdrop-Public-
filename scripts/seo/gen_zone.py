@@ -155,6 +155,9 @@ def tag_rows(post):
     for t in post.get("tags") or []:
         mall = t.get("mall") or {}
         link = mall.get("link") or ""
+        if link.startswith("http"):
+            # seo-zone.json 캐시에 남은 lpweb 직접 링크도 같은 도메인 /go 경유로 바꿉니다(2026-12-27).
+            link = seo_aff.wrap(mall.get("name") or "", link) or link
         title = str(t.get("title") or "")
         thumb = str(t.get("thumb") or "")
         if link and mall.get("total"):
@@ -168,7 +171,7 @@ def tag_rows(post):
             link = "/?" + urllib.parse.urlencode({"q": title, "sort": "low"})
         img = (f'<img src="{e(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
                if thumb.startswith("http") and t.get("thumb_ok") else '<span class="ph"></span>')
-        ext = ' target="_blank" rel="nofollow sponsored noopener"' if link.startswith("http") else ""
+        ext = ' target="_blank" rel="nofollow sponsored noopener"' if link.startswith(("http", "/go?")) else ""
         out.append(f'<a href="{e(link)}"{ext}>{img}<span class="b"><span class="n">{e(title)}</span>'
                    f'{price_html}</span></a>')
     return '<div class="pgrid">' + "".join(out) + "</div>" if out else ""

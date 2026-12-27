@@ -22,6 +22,7 @@ import urllib.parse
 from collections import Counter, defaultdict
 
 import gen_pages as G
+import seo_aff
 
 ROOT = G.ROOT
 OUT = G.OUT
@@ -554,7 +555,7 @@ def cal_hub(months, series, pre):
         f'<a href="/cal/{x}/">{int(x[:4])}년 {int(x[5:7])}월<span>{len(months[x])}건 발매</span></a>' for x in sorted(months))
     s_cards = "".join(f'<a href="/cal/{s["slug"]}/">{e(s["label"])}<span>{len(s["items"])}건</span></a>' for s in series)
     pre_rows = "".join(
-        f'<li><a class="mall" href="{e(p.get("u"))}" target="_blank" rel="nofollow sponsored noopener">'
+        f'<li><a class="mall" href="{e(seo_aff.wrap(p.get("m") or "", p.get("u") or ""))}" target="_blank" rel="nofollow sponsored noopener">'
         f'<span class="rk"></span><span class="mm"><span class="lt">{e(p.get("t"))}</span>'
         f'<span class="ds">{e(p.get("m") or "")} · 사전예약·구매처</span></span>'
         f'<span class="mp">{won(p.get("p"))}</span><span class="go">보기</span></a></li>'
@@ -869,7 +870,7 @@ def theme_new_release(cal, pre, months):
     up.sort(key=lambda x: (str(x.get("d")), x.get("cat") or ""))
     rows = _cal_rows(up, 24)
     pre_rows = "".join(
-        f'<li><a class="mall" href="{e(p.get("u"))}" target="_blank" rel="nofollow sponsored noopener">'
+        f'<li><a class="mall" href="{e(seo_aff.wrap(p.get("m") or "", p.get("u") or ""))}" target="_blank" rel="nofollow sponsored noopener">'
         f'<span class="rk"></span><span class="mm"><span class="lt">{e(p.get("t"))}</span>'
         f'<span class="ds">{e(p.get("m") or "")} · 사전예약·구매처</span></span>'
         f'<span class="mp">{won(p.get("p"))}</span><span class="go">보기</span></a></li>'

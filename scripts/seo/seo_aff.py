@@ -248,6 +248,20 @@ def _himart_mobile_url(raw):
     return "https://m.e-himart.co.kr" + (u.path or "") + (("?" + u.query) if u.query else "")
 
 
+def go_href(target, force_lp=False):
+    """제휴 목적지 → 같은 도메인 /go?u= 리다이렉트 주소.
+
+    2026-12-27: lpweb.kr/click.php 같은 링크프라이스 게이트 URL 을 HTML href 에 직접 두면
+    검색·AI 봇이 그 링크를 따라가 링크프라이스 '클릭'(하루 700~900건)으로 잡혔습니다.
+    HTML 에는 목적지 주소만 두고, 사람에게만 functions/go.js 가 lpweb 게이트로 302 합니다.
+    force_lp=True → 호스트가 애드픽 대상 몰이어도 오늘 쓰던 링크프라이스 게이트를 그대로 씁니다.
+    """
+    out = "/go?u=" + urllib.parse.quote(str(target or "").strip(), safe="")
+    if force_lp:
+        out += "&aff=lp"
+    return out
+
+
 def wrap(mall_name, url, is_mobile=False):
     """판매처 줄 링크를 제휴 링크로 바꿉니다. 감쌀 수 없으면 원래 주소 그대로.
 
@@ -270,23 +284,32 @@ def wrap(mall_name, url, is_mobile=False):
     if ali != target:
         return ali
     if is_affiliate(raw):
-        # 다른 사이트 코드가 붙은 링크프라이스 게이트 링크(예: 에누리 피드의 a=A100035949)는
-        # 우리 수수료가 아닙니다. 게이트를 벗겨 원래 상품 주소를 우리 코드로 다시 감쌉니다(2026-12-22).
-        if any(_host_is(h, x) for x in LINKPRICE_HOSTS) and ("a=" + LINKPRICE_SITE_CODE) not in raw:
+        # 링크프라이스 게이트(lpweb.kr/click.php 등)는 HTML 에 직접 두지 않습니다(2026-12-27).
+        # tu 목적지만 꺼내 같은 도메인 /go?u=…&aff=lp 로 보내면, functions/go.js 가
+        # 봇(검색·AI 크롤러)은 204 로 끊고 사람에게만 오늘과 같은 lpweb 게이트로 302 합니다.
+        # 다른 사이트 코드가 붙은 게이트(예: 에누리 피드 a=A100035949)도 같은 길로 우리 코드가 붙습니다(2026-12-22).
+        if any(_host_is(h, x) for x in LINKPRICE_HOSTS):
             tu = (urllib.parse.parse_qs(urllib.parse.urlsplit(raw).query).get("tu") or [""])[0]
-            if tu and tu != raw:
+            if tu and tu != raw and re.match(r"^https?://", tu, re.I):
+                if blocked(tu):
+                    return ""
                 tu_host = _host(tu)
                 if tu_host and not any(_host_is(tu_host, x) for x in LINKPRICE_HOSTS):
-                    return wrap(mall_name, tu, is_mobile)
+                    rebuilt = wrap(mall_name, tu, is_mobile)
+                    if rebuilt.startswith("/go?u="):
+                        # 오늘 사람에게 보여 주던 제휴사(링크프라이스)를 그대로 유지합니다.
+                        return rebuilt if "&aff=lp" in rebuilt else rebuilt + "&aff=lp"
+                    if rebuilt != tu:
+                        return rebuilt      # 쿠팡·알리 등 다른 제휴 형식
+                    return tu           # 승인 몰 목록에 없는 호스트 → 직결(기존과 동일)
         return raw
     # 11번가 '검색' 주소는 애드픽이 아니라 링크프라이스 게이트로 (검색어 유지, 수수료 동일).
     if re.match(r"^https?://[^/]*11st\.co\.kr/", target, re.I) and re.search(r"/Search\.tmall|/search/", target, re.I):
-        return (f"{LINKPRICE_HOST}?m=11st&a={LINKPRICE_SITE_CODE}"
-                f"&l=9999&l_cd1=3&l_cd2=0&tu={urllib.parse.quote(target, safe='')}")
+        return go_href(target, force_lp=True)
     # 애드픽 대상 몰은 /go?u= (클릭 시점에 functions/go.js 가 커미션 링크 생성)
     ad = adpick_mall_for_host(h)
     if ad:
-        return "/go?u=" + urllib.parse.quote(target, safe="")
+        return go_href(target)
     slug = _slug_for(h, mall_name)
     if not slug:
         return raw
@@ -294,5 +317,4 @@ def wrap(mall_name, url, is_mobile=False):
         return _himart_mobile_url(target)
     if is_mobile and slug in LP_MOBILE_UNSAFE:
         return raw
-    return (f"{LINKPRICE_HOST}?m={slug}&a={LINKPRICE_SITE_CODE}"
-            f"&l=9999&l_cd1=3&l_cd2=0&tu={urllib.parse.quote(target, safe='')}")
+    return go_href(target)

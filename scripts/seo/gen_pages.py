@@ -493,21 +493,10 @@ ADSENSE_HEAD = (
     f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n'
 )
 
-# 모바일에서 링크프라이스 게이트가 403을 돌려주는 몰(하프클럽)은 게이트를 벗겨 상품 주소로 엽니다.
-# PC에서는 그대로 lpweb.kr 제휴 링크로 나갑니다(2026-12-22, api/_affiliate.js LP_MOBILE_UNSAFE 와 같은 기준).
-MOBILE_LP_FIX = """<script>
-(function () {
-  try {
-    if (!/iPhone|iPad|iPod|Android|Mobile|Windows Phone|IEMobile/i.test(navigator.userAgent || "")) return;
-    var as = document.querySelectorAll('a[href^="https://lpweb.kr/click.php?"]');
-    for (var i = 0; i < as.length; i++) {
-      var h = as[i].getAttribute("href") || "";
-      if (!/[?&]m=halfclub1(?:&|$)/.test(h)) continue;
-      try { var tu = new URL(h).searchParams.get("tu"); if (tu) as[i].setAttribute("href", tu); } catch (e) {}
-    }
-  } catch (e) {}
-})();
-</script>"""
+# 2026-12-27: 정적 페이지 링크가 모두 /go?u=… 를 거치게 바뀌어(seo_aff.wrap) lpweb.kr 직접 링크가
+# 없습니다. 모바일에서 게이트가 403 인 하프클럽(halfclub1) 예외는 functions/go.js 가 그대로 처리하므로
+# 이 스크립트(MOBILE_LP_FIX)는 뺐습니다. (상수 이름은 page_shell 호환을 위해 남겨 둡니다)
+MOBILE_LP_FIX = ""
 
 
 def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_type="website", tab="", cta_href="/", cta_label="실시간 최저가", extra_css="", robots="index,follow,max-image-preview:large"):

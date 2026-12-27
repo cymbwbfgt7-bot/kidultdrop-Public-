@@ -129,7 +129,7 @@ def main():
         chk('<span class="sep">›</span><a href="/guide/">가이드</a>' in s, f"{pre}: 빵부스러기")
         chk('class="topbar"' in s and '‹ 도구 전체' not in s, f"{pre}: 헤더")
         lds = re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
-        chk(len(lds) == 2, f"{pre}: JSON-LD {len(lds)}개")
+        chk(len(lds) == 3, f"{pre}: JSON-LD {len(lds)}개")
         for i, b in enumerate(lds):
             try:
                 d = json.loads(b)
@@ -137,6 +137,10 @@ def main():
                     chk(d.get("@type") == "Article" and d.get("headline") != "" and slug in d.get("url", ""), f"{pre}: Article LD")
                 if i == 1:
                     chk(d.get("@type") == "BreadcrumbList" and slug in json.dumps(d), f"{pre}: Breadcrumb LD")
+                if i == 2:
+                    qs = (d.get("mainEntity") or []) if isinstance(d, dict) else []
+                    chk(d.get("@type") == "FAQPage" and len(qs) >= 3 and all(q.get("name") and q.get("acceptedAnswer", {}).get("text") for q in qs),
+                        f"{pre}: FAQPage LD 문항 {len(qs)}개")
             except Exception as ex:  # noqa: BLE001
                 problems.append(f"{pre}: JSON-LD 파싱 {ex}")
         body = s.split('<div class="art">', 1)[-1].split("이어서 읽기")[0]
