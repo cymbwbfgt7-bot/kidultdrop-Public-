@@ -7098,7 +7098,7 @@ function subOfCat(cat, t) {
     if (/마인크래프트|minecraft/.test(t)) return "마인크래프트";
     if (/해리\s*포터|호그와트|harry/.test(t)) return "해리포터";
     if (/스피드\s*챔피언|speed\s*champions/.test(t)) return "스피드 챔피언";
-    if (/아키텍처|architecture/.test(t)) return "아키텍처";
+    if (/아키텍[처쳐]|architecture|\b210(?:28|34|42|44|51|54|56|58|60|61|62|63)\b/.test(t)) return "아키텍처";
     if (/아이디어스|ideas/.test(t)) return "아이디어스";
     if (/아이콘|icons|크리에이터\s*익스퍼트/.test(t)) return "아이콘";
     if (/마블|어벤져스|아이언맨|캡틴\s*아메리카|스파이더/.test(t)) return "마블";
@@ -7228,7 +7228,7 @@ const SUB_MATCH = {
   "lego|마인크래프트": /마인크래프트|minecraft/i,
   "lego|아이콘": /아이콘|icons/i,
   "lego|아이디어스": /아이디어스|ideas/i,
-  "lego|아키텍처": /아키텍처|architecture/i,
+  "lego|아키텍처": /아키텍[처쳐]|architecture|\b210(?:28|34|42|44|51|54|56|58|60|61|62|63)\b/i,
   "lego|스피드 챔피언": /스피드\s*챔피언|speed\s*champions/i,
   "lego|해리포터": /해리\s*포터|호그와트|harry/i,
   "lego|마블": /마블|어벤져스|아이언맨|캡틴|스파이더/i,
@@ -17919,7 +17919,7 @@ const SUB_QUERY = {
   lego: {
     아이콘: ["레고 아이콘", "LEGO Icons"],
     아이디어스: ["레고 아이디어스", "LEGO Ideas"],
-    아키텍처: ["레고 아키텍처", "LEGO Architecture"],
+    아키텍처: ["레고 아키텍처", "레고 아키텍쳐", "LEGO Architecture", "레고 21061 노트르담", "레고 21060 히메지"],
     "DC/배트맨": ["레고 배트맨", "레고 DC"],
     미니피규어: ["레고 미니피규어", "레고 피규어"],
     "반지의 제왕": ["레고 반지의 제왕", "레고 리븐델", "레고 10316", "레고 바라두르"],
