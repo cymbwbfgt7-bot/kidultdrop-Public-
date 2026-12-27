@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""애드센스 보강 2차(가이드 30편 + 실물 사진 + /changelog/ + 자동 생성 페이지 noindex 정책) 자동 검증.
+"""애드센스 보강 2차(가이드 50편 + 실물 사진 + /changelog/ + 자동 생성 페이지 noindex 정책 + /ip/ 9장) 자동 검증.
 
   python3 scripts/seo/verify_adsense_hardening.py
 
 검사 항목
-  1. /guide/ 30편 존재·슬러그·title·description·canonical·robots·OG·AdSense·JSON-LD·표·체크리스트·FAQ·내부링크
-     · 전 30편 끝에 '최종 검수일: 2026-12-23' 블록, 관련 7편에 실물 사진·캡션·운영자 실전 메모
-  2. /guide/index.html 허브: 30편 카드·카테고리 6개(6/4/10/3/3/4)·통계 30편·ItemList 30개
+  1. /guide/ 50편 존재·슬러그·title·description·canonical·robots·OG·AdSense·JSON-LD·표·체크리스트·FAQ·내부링크
+     · 전 50편 끝에 '최종 검수일: 2026-12-23/2026-12-27' 블록, 관련 7편에 실물 사진·캡션·운영자 실전 메모
+  2. /guide/index.html 허브: 50편 카드·카테고리 6개(15/11/11/4/3/6)·통계 50편·ItemList 50개
   3. /p/·/spot/·/zone/·/deal/·/used/·/cal/·/theme/ robots 정책: index·noindex 수와 대상이 index_policy.json 과 일치
   4. sitemap: noindex URL 0건, index 대상 전부 포함, 죽은 URL 없음, 오리지널 비중 40% 이상
   5. 실물 사진 4장: img/guide/ 존재·크기·EXIF 제거, /about/ 에 4장 모두·캡션·메모·최종 검수일
   6. /changelog/: canonical·robots·OG·AdSense·구조화 데이터·about/faq 링크·sitemap·내부 링크
   7. 전 정적 페이지 AdSense 태그, noindex 페이지에도 AdSense 유지
+  8. /ip/ 9장(허브+8종): canonical·robots index·OG·AdSense·h1·sitemap 포함
 """
 import glob
 import html
@@ -27,7 +28,7 @@ SITE = "https://kidultdrop.com"
 ADS = "adsbygoogle.js?client=ca-pub-6596478826945070"
 TODAY = "2026-12-23"
 REVIEW = "최종 검수일: <b>2026-12-23</b>"
-REVIEW_DATES = ("최종 검수일: <b>2026-12-23</b>", "최종 검수일: <b>2026-12-27</b>")  # 12-27 1차 10편 추가
+REVIEW_DATES = ("최종 검수일: <b>2026-12-23</b>", "최종 검수일: <b>2026-12-27</b>")  # 12-27 1·2차 추가 20편
 
 NEW_SLUGS = [
     "lego-retirement-investing", "bricklink-import-duty", "pokemon-card-box-check",
@@ -46,14 +47,21 @@ NEW_SLUGS_3 = [
     "switch2-games-2027", "sylvanian-starter-sets", "gundam-base-store-map",
     "photocard-album-storage",
 ]
+NEW_SLUGS_4 = [
+    "chiikawa-goods-price-2027", "gacha-duplicate-resale", "lego-star-wars-2027",
+    "lego-botanical-gift-2027", "nendoroid-figure-preorder-2027", "ichiban-kuji-2027",
+    "bupyeong-gacha-route", "jamsil-gacha-route", "pokemon-card-box-price",
+    "switch2-accessories-2027",
+]
 OLD_SLUGS = [
     "card-sleeve-toploader", "chiikawa-sanrio-fake-check", "gacha-kuji-odds", "gunpla-grade-guide",
     "lego-old-brick-check", "preorder-calendar-tips", "price-data-method", "seoul-gacha-route",
     "shipping-total-price", "used-market-3-apps",
 ]
-ALL_SLUGS = OLD_SLUGS + NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3
-STRICT_SLUGS = NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3
-CAT_COUNTS = [("사기 전에", 10), ("매장·동선", 8), ("중고·가품", 10), ("보관", 4), ("해외·직구", 3), ("팁·예산", 5)]
+ALL_SLUGS = OLD_SLUGS + NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4
+STRICT_SLUGS = NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4
+CAT_COUNTS = [("사기 전에", 15), ("매장·동선", 11), ("중고·가품", 11), ("보관", 4), ("해외·직구", 3), ("팁·예산", 6)]
+IP_SLUGS = ["lego", "chiikawa", "sanrio", "gunpla", "pokemon-card", "sylvanian", "one-piece", "switch2"]
 
 PHOTOS = {
     "real-starwars-case.jpg": (750, 1000),
@@ -157,7 +165,7 @@ def main():
             chk(body.count("<details>") >= 2, f"{pre}: FAQ {body.count('<details>')}개")
             chk('class="note"' in body, f"{pre}: note 없음")
         chk('class="linkrow"' in body, f"{pre}: 관련 링크 없음")
-        chk("이어서 읽기" in s and "전체 40편" in s, f"{pre}: 이어서 읽기/전체 40편")
+        chk("이어서 읽기" in s and "전체 50편" in s, f"{pre}: 이어서 읽기/전체 50편")
         chk(s.count('/guide/') >= 25 and "guide/" in s, f"{pre}: 푸터 가이드 링크")
         chk(any(r in s for r in REVIEW_DATES), f"{pre}: 최종 검수일 블록 없음")
         # 실물 사진이 들어간 편
@@ -185,8 +193,8 @@ def main():
 
     # ── 2) 허브 ─────────────────────────────────────────────────
     hub = open(os.path.join(ROOT, "guide", "index.html"), encoding="utf-8").read()
-    chk('<div class="s"><div class="k">가이드</div><div class="v">40편</div></div>' in hub, "허브 통계 40편")
-    chk("실전 가이드 40편" in hub, "허브 description 40편")
+    chk('<div class="s"><div class="k">가이드</div><div class="v">50편</div></div>' in hub, "허브 통계 50편")
+    chk("실전 가이드 50편" in hub, "허브 description 50편")
     for slug in ALL_SLUGS:
         chk(f'href="/guide/{slug}/"' in hub, f"허브에 {slug} 카드 없음")
     for cat, n in CAT_COUNTS:
@@ -196,7 +204,7 @@ def main():
     chk(len(lds) == 3, f"허브 JSON-LD {len(lds)}개")
     try:
         il = json.loads(lds[2])
-        chk(il.get("@type") == "ItemList" and len(il.get("itemListElement", [])) == 40, "허브 ItemList 40개")
+        chk(il.get("@type") == "ItemList" and len(il.get("itemListElement", [])) == 50, "허브 ItemList 50개")
     except Exception as ex:  # noqa: BLE001
         problems.append(f"허브 JSON-LD 파싱 {ex}")
     for href in re.findall(r'href="(/[^"]*)"', hub):
@@ -205,13 +213,13 @@ def main():
         checks += 1
 
     # 가이드 편수 문구
-    chk("가이드 40편" in open(os.path.join(ROOT, "about", "index.html"), encoding="utf-8").read(), "about 가이드 40편 문구")
+    chk("가이드 50편" in open(os.path.join(ROOT, "about", "index.html"), encoding="utf-8").read(), "about 가이드 50편 문구")
     faq = open(os.path.join(ROOT, "faq", "index.html"), encoding="utf-8").read()
-    chk('<div class="k">가이드</div><div class="v">40편</div>' in faq, "faq 가이드 40편 통계")
-    chk("가이드 40편" in open(os.path.join(ROOT, "terms", "index.html"), encoding="utf-8").read(), "terms 가이드 40편 문구")
+    chk('<div class="k">가이드</div><div class="v">50편</div>' in faq, "faq 가이드 50편 통계")
+    chk("가이드 50편" in open(os.path.join(ROOT, "terms", "index.html"), encoding="utf-8").read(), "terms 가이드 50편 문구")
     home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    # 홈(index.html)은 형제 핸드오프가 작업 중이라 메인이 30→40편 동기화 전까지 30/40 모두 허용(2026-12-27)
-    chk(any(x in home for x in ("가이드 40편", "40편으로 정리", "가이드 30편", "30편으로 정리")), "홈 가이드 30/40편 문구")
+    chk("가이드 50편" in home and "50편으로 정리" in home, "홈 가이드 50편 문구 2곳")
+    chk("가이드 40편" not in home and "40편으로 정리" not in home, "홈에 40편 문구 잔존")
 
     # ── 3) robots 정책 ──────────────────────────────────────────
     sys.path.insert(0, HERE)
@@ -223,13 +231,19 @@ def main():
         keep = plan["keep"][sec]
         noidx = plan["noindex"][sec]
         for slug in sorted(keep):
-            s = open(os.path.join(ROOT, sec, slug, "index.html"), encoding="utf-8").read()
+            fp = os.path.join(ROOT, sec, slug, "index.html")
+            if not os.path.exists(fp):
+                continue  # 페이지가 아닌 자산 디렉터리(예: cal/feed/ .ics)는 건너뜁니다
+            s = open(fp, encoding="utf-8").read()
             m = re.search(r'<meta name="robots" content="([^"]*)">', s)
             chk(m and m.group(1) == T.ROBOTS_INDEX, f"{sec}/{slug}: index 여야 함 ({m.group(1) if m else None})")
             chk(ADS in s, f"{sec}/{slug}: AdSense 없음")
             n_index += 1
         for slug in sorted(noidx):
-            s = open(os.path.join(ROOT, sec, slug, "index.html"), encoding="utf-8").read()
+            fp = os.path.join(ROOT, sec, slug, "index.html")
+            if not os.path.exists(fp):
+                continue  # cal/feed/ 처럼 index.html 없는 디렉터리 FileNotFoundError 방지
+            s = open(fp, encoding="utf-8").read()
             m = re.search(r'<meta name="robots" content="([^"]*)">', s)
             chk(m and m.group(1) == T.ROBOTS_NOINDEX, f"{sec}/{slug}: noindex 여야 함 ({m.group(1) if m else None})")
             chk(ADS in s, f"{sec}/{slug}: noindex인데 AdSense 없음")
@@ -266,6 +280,35 @@ def main():
         if not os.path.exists(fp):
             dead.append(rel)
     chk(len(dead) == 0, f"sitemap 죽은 URL {len(dead)}건: {dead[:5]}")
+
+    # ── 4b) /ip/ 9장 (통합 허브 + IP 8종) ────────────────────────
+    ip_locs = [f"{SITE}/ip/"] + [f"{SITE}/ip/{slug}/" for slug in IP_SLUGS]
+    for u in ip_locs:
+        chk(u in locset, f"sitemap에 {u} 누락")
+    for slug in [""] + IP_SLUGS:
+        rel = f"ip/{slug}/index.html" if slug else "ip/index.html"
+        fp = os.path.join(ROOT, rel)
+        pre = f"ip/{slug}" if slug else "ip"
+        url = f"{SITE}/ip/{slug}/" if slug else f"{SITE}/ip/"
+        chk(os.path.exists(fp), f"{pre}: 파일 없음")
+        if not os.path.exists(fp):
+            continue
+        s = open(fp, encoding="utf-8").read()
+        m = re.search(r"<title>(.*?)</title>", s)
+        chk(bool(m) and m.group(1).endswith("| 키덜트드롭"), f"{pre}: title")
+        chk(f'<link rel="canonical" href="{url}">' in s, f"{pre}: canonical")
+        chk('<meta name="robots" content="index,follow,max-image-preview:large">' in s, f"{pre}: robots index 아님")
+        chk(f'<meta property="og:url" content="{url}">' in s, f"{pre}: og:url")
+        chk('property="og:image"' in s, f"{pre}: og:image")
+        chk(f'<meta name="google-adsense-account" content="ca-pub-6596478826945070">' in s, f"{pre}: adsense account")
+        chk(ADS in s, f"{pre}: adsense script")
+        chk(s.count("<h1") == 1, f"{pre}: h1 {s.count('<h1')}")
+        for href in re.findall(r'href="(/[^"]*)"', s):
+            if href.startswith("//"):
+                continue
+            if resolve(href) is None:
+                problems.append(f"{pre}: 죽은 내부 링크 {href}")
+            checks += 1
 
     # ── 5) 실물 사진·about ──────────────────────────────────────
     try:
@@ -325,7 +368,7 @@ def main():
     chk('href="/changelog/"' in open(os.path.join(ROOT, "terms", "index.html"), encoding="utf-8").read(), "terms changelog 링크")
 
     # ── 7) 전 정적 HTML AdSense (qa_verify와 동일 범위 + guide + changelog) ──
-    dirs = ["p", "spot", "deal", "zone", "used", "guide", "tools", "cal", "theme", "changelog"]
+    dirs = ["p", "spot", "deal", "zone", "used", "guide", "tools", "cal", "theme", "changelog", "ip"]
     total = miss = 0
     for d in dirs:
         for f in glob.glob(os.path.join(ROOT, d, "**", "*.html"), recursive=True):

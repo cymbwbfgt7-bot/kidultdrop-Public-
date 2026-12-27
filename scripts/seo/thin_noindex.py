@@ -40,8 +40,10 @@ def load_policy():
 
 
 def _dirs(sec):
+    # 페이지 디렉터리만 취급: /cal/feed/ 처럼 index.html 없는 자산 디렉터리(.ics 등)는 제외
     base = os.path.join(ROOT, sec)
-    return sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d)))
+    return sorted(d for d in os.listdir(base)
+                  if os.path.isdir(os.path.join(base, d)) and os.path.exists(os.path.join(base, d, "index.html")))
 
 
 def build_plan(policy):

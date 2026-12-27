@@ -26,7 +26,13 @@
     "haeundae",
     "myeongdong",
     "gwangju-chungjangro",
-    "all"
+    "all",
+    "seongnam",
+    "guwol",
+    "jeonju",
+    "bucheon",
+    "changwon",
+    "jeju"
   ],
   "keep_spot_slugs": [
     "kd_8376137f40",
@@ -85,6 +91,6 @@
     "site_events": "Supabase site_events 2026-12-06~12-23 pageview: /p/·/spot/ 직접 유입은 /p/lego-136863585(2회, 현재 404)·/spot/kd_4b63d03e65·kd_88a3083ad7·kd_7ce2c6a5fa(각 1회, 현재 미존재)뿐. 실사용 트래픽·제휴 클릭은 전부 홈(/)에서 발생.",
     "daily_notes": "scheduled-actions/📊-키덜트드롭-일일-유입-전환-분석/notes.md: ChatGPT 착지 /p/lego-137327560(12-18 쿠팡 클릭)·/p/lego-11913840(12-19 롯데ON 클릭), /spot/kd_8376137f40(12-15)·/spot/kd_5cd8c2111c(12-16). 구글 유입은 /spot/ 지역 허브·지도에 착지.",
     "keep_reason": "p 카테고리 허브 9종과 /zone/ 카테고리 6종·/deal/·/used/·/cal/·/theme/ 대표 페이지·동네 허브 14곳은 대표 허브로 유지합니다. 개별 /p/·/spot/ 상품·매장, 키덜트존 자랑 글(gal-*), 개별 deal·used·cal·theme 항목, 나머지 동네 허브는 템플릿 반복 페이지로 보아 noindex,follow + 사이트맵 제외합니다(1,900장 이상).",
-    "ratio": "2026-12-23 정리 후 사이트맵: 오리지널 가이드 30편+허브(31)·도구(5)·소개/정책/changelog/레이더(7)=43장 / 전체 100장 = 43.0%(40~50% 목표). 정리 전 288장에서는 오리지널 37장 = 12.8%였습니다."
+    "ratio": "2026-12-27 최종 통합 후 사이트맵: 오리지널 가이드 50편+허브(51)·도구(5)·소개/정책/changelog/레이더(7)=63장 / 전체 140장 = 45.0%(40~50% 목표). 2026-12-23 정리 직후에는 43장 / 100장 = 43.0%였습니다."
   }
 }
