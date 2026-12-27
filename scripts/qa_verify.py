@@ -461,6 +461,12 @@ def check_p0_geo(c):
           bool(card) and not re.search(r"구찌|Nintendo|닌텐도|쇼콜라", card), f"카드 {card.count('class=\"p\"')}종")
     c.add("매장 수 표기 1,030 통일(spot 허브 1,028 없음)",
           "1,030곳" in read("spot/index.html") and "1,028" not in read("spot/index.html") and "1,028" not in read("spot/all/index.html"))
+    # 2026-12-27 P0: 새로고침 시 지도로 튕기는 stale ?tab=map 제거
+    c.add("뷰 전용 쿼리 정리(kdCleanTabSearch·kdCleanViewUrl) — goHomeTab·goUsedTab·goFavTab·closeMap·kdCalClose",
+          "function kdCleanTabSearch" in idx and "function kdCleanViewUrl" in idx
+          and idx.count("kdCleanViewUrl(") >= 8
+          and "location.pathname + location.search)" not in idx.split("window.goHomeTab = function")[1][:4000]
+          and "try { if (window.kdCleanViewUrl) window.kdCleanViewUrl(); }" in idx)
 
 
 def check_live_p0(c):
@@ -484,9 +490,9 @@ def check_live_p0(c):
         st, body = http_get(LIVE + "/api/search?q=71866")
         d = json.loads(body)
         hit = [it for it in (d.get("items") or []) if "71866" in str(it.get("title", ""))]
-        mainit = min(hit, key=lambda it: Number(it.get("now") or 0)) if hit else None
-        ok = bool(mainit) and Number(mainit.get("orig") or 0) > Number(mainit.get("now") or 0) * 1.02
-        pct = round((1 - Number(mainit["now"]) / Number(mainit["orig"])) * 100) if ok else 0
+        mainit = min(hit, key=lambda it: float(it.get("now") or 0)) if hit else None
+        ok = bool(mainit) and float(mainit.get("orig") or 0) > float(mainit.get("now") or 0) * 1.02
+        pct = round((1 - float(mainit["now"]) / float(mainit["orig"])) * 100) if ok else 0
         c.add("라이브 /api/search?q=71866 정가(orig) 복구 → % 배지", ok and 3 <= pct <= 60,
               f"now={mainit.get('now')} orig={mainit.get('orig')} {pct}%" if mainit else "71866 없음")
     except Exception as e:

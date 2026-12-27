@@ -16469,6 +16469,40 @@ window.kdSetFemaleMode = function (on, opts) {
 };
 window.kdFemaleMode = function () { return FEMALE_MODE; };
 
+// ── 2026-12-27 P0: 뷰 전용 쿼리 정리 — 새로고침해도 지도·캘린더·키덜트존으로 안 튕기게 ──
+// `?tab=map`(또는 ?beta=map·?gal=1·?store=·?zone=·?area=·?route=·?cal=·?used=·?kw=)로 들어온 뒤
+// 하단 탭(최저가·중고·찜)이나 카테고리 칩으로 다른 화면으로 이동할 때, 주소에 남은 뷰 쿼리를 지웁니다.
+// 검색어(q)·카테고리(cat)·모드(mode)·정렬(sort) 등 화면 내용에 필요한 값은 그대로 남깁니다.
+const KD_VIEW_PARAM_KEYS = ["tab", "map", "zone", "area", "region", "store", "route", "cal", "gal", "used", "kw"];
+function kdCleanTabSearch() {
+  try {
+    var sp = new URLSearchParams(location.search || "");
+    for (var i = 0; i < KD_VIEW_PARAM_KEYS.length; i++) sp.delete(KD_VIEW_PARAM_KEYS[i]);
+    // 예전 지도 딥링크의 ?beta=map — beta 값 안에 map 이 남으면 새로고침 때 다시 지도가 열립니다.
+    var beta = sp.get("beta");
+    if (beta != null) {
+      var kept = String(beta).toLowerCase().split(/[,\+|\s]+/).filter(function (t) { return t && t.indexOf("map") < 0; });
+      if (kept.length) sp.set("beta", kept.join(","));
+      else sp.delete("beta");
+    }
+    var qs = sp.toString();
+    return qs ? "?" + qs : "";
+  } catch (e) { return ""; }
+}
+function kdCleanViewUrl(hash) {
+  try {
+    var h = "";
+    if (typeof hash === "string") h = hash;
+    else {
+      h = location.hash || "";
+      if (/^#(map|stores|calendar|cal|gallery|gal)$/i.test(h)) h = "";
+    }
+    history.replaceState(null, "", location.pathname + kdCleanTabSearch() + h);
+  } catch (e) {}
+}
+window.kdCleanTabSearch = kdCleanTabSearch;
+window.kdCleanViewUrl = kdCleanViewUrl;
+
 window.goFavTab = function(tab) {
   // 탭을 지정하면 그 세그먼트로, 지정이 없으면 "찜한 상품"으로 엽니다.
   // 이미 통합 뷰 안에 있을 때 헤더 ♡를 누르면 보던 탭을 그대로 두고 위로만 올립니다.
@@ -16478,7 +16512,7 @@ window.goFavTab = function(tab) {
   if (window.kdCalClose) window.kdCalClose();
   usedMode = false;
   usedToken++;
-  try { history.replaceState(null, "", window.__kdFavCartTab === "cart" ? "#cart" : "#fav"); } catch (e) {}
+  kdCleanViewUrl(window.__kdFavCartTab === "cart" ? "#cart" : "#fav");
   activeCat = "fav";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -16511,7 +16545,7 @@ window.kdExitFavViewForSearch = function () {
   activeSub = "전체";
   activeSub3 = "전체";
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
-  try { history.replaceState(null, "", location.pathname + location.search); } catch (eHE) {}
+  kdCleanViewUrl("");
   try { applyCatUI(); renderSubchips(); } catch (eAC) {}
   try { if (window.kdApplyFavCartPane) window.kdApplyFavCartPane(); } catch (eFP2) {}
   try { setNavActive("home"); } catch (eNA) {}
@@ -16550,7 +16584,7 @@ window.kdApplyFavCartPane = function () {
 window.kdFavCartSet = function (tab) {
   window.__kdFavCartTab = tab === "cart" ? "cart" : "fav";
   if (!kdInFavView()) { window.goFavTab(window.__kdFavCartTab); return; }
-  try { history.replaceState(null, "", window.__kdFavCartTab === "cart" ? "#cart" : "#fav"); } catch (e) {}
+  kdCleanViewUrl(window.__kdFavCartTab === "cart" ? "#cart" : "#fav");
   window.kdApplyFavCartPane();
   window.scrollTo({ top: 0, behavior: "auto" });
 };
@@ -16591,7 +16625,7 @@ window.goUsedTab = function(opts) {
   displayLimit = 20;
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
   setNavActive("used");
-  try { history.replaceState(null, "", "#used"); } catch (e) {}
+  kdCleanViewUrl("#used");
   applyCatUI();
   renderSubchips();
   // 카테고리 줄이 오른쪽으로 밀려 있어 '전체'가 안 보이는 일이 없게 맨 앞으로 되돌립니다.
@@ -16647,7 +16681,7 @@ window.goHomeTab = function(opts) {
   // 중고 탭이 #list를 덮어쓴 뒤 돌아오면, '이전 최저가 목록과 id가 같다'는 이유로 재페인트를 건너뛰어
   // 중고 카드가 그대로 남았습니다(2026-12-12 QA). 탭을 실제로 옮길 때는 페인트 캐시를 비웁니다.
   window.__kdPaint = null;
-  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  kdCleanViewUrl("");
   activeCat = "hot";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -17324,6 +17358,8 @@ window.kdCalOpen = function () {
 window.kdCalClose = function () {
   if (!window.__kdCalMode) return;
   window.__kdCalMode = false;
+  // 2026-12-27 P0: 캘린더를 닫을 때 ?tab=calendar·#calendar 를 주소에서 지웁니다(새로고침 튕김 방지).
+  try { if (window.kdCleanViewUrl) window.kdCleanViewUrl(); } catch (eCC) {}
   try { document.documentElement.classList.remove("cal-mode"); } catch (e) {}
   var sec = document.getElementById("kdCal"); if (sec) sec.classList.remove("open");
   var list = document.getElementById("list"); if (list) list.style.display = "";
@@ -17615,7 +17651,7 @@ document.getElementById("chips").addEventListener("click", e => {
   displayLimit = 20;
   try { if (btn.dataset.cat === "hot") kdResetHomePin(); } catch (eHP) {}
   kdBeginViewLoad();
-  try { history.replaceState(null, "", usedMode ? "#used" : location.pathname + location.search); } catch (e) {}
+  kdCleanViewUrl(usedMode ? "#used" : "");
   setNavActive(usedMode ? "used" : "home"); // 2026-12-18 UI v2: 카테고리를 골라도 '최저가' 탭은 계속 활성(솔리드 아이콘)으로 둡니다.
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
@@ -22421,6 +22457,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (!window.__kdMapMode) return;
     closeDetail(false);
     window.__kdMapMode = false;
+    // 2026-12-27 P0: 지도를 닫을 때 주소에 남은 ?tab=map·?zone=·?store=·?route=·?beta=map 을 지웁니다(새로고침 튕김 방지).
+    try { if (window.kdCleanViewUrl) window.kdCleanViewUrl(); } catch (eCM) {}
     // 상품 탭으로 돌아오면 검색창 문구도 원래대로.
     var qIn = $("q");
     if (qIn) {
@@ -28485,6 +28523,8 @@ function kdSimPick(items, ctx, opts) {
     try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (eHB6) {}
     resetCta();
     KDG.view = "feed";
+    // 2026-12-27 P0: 키덜트존을 닫을 때 ?gal=·#gal 을 주소에서 지웁니다(새로고침 튕김 방지).
+    try { if (window.kdCleanViewUrl) window.kdCleanViewUrl(); } catch (eCG) {}
     // 상단 [🎮|🎀] 토글을 원래 자리(헤더 ♡ 옆)로 되돌립니다.
     try { if (window.kdFemToggleHome) window.kdFemToggleHome(); } catch (eFTH) {}
     // 뒤에 깔려 있던 화면(최저가/중고)의 빠른 탭 전환 상태를 되살립니다.
