@@ -226,7 +226,7 @@ def check_live(c):
         c.add("라이브 계산기", False, str(e)[:80])
     try:
         st, body = http_get(LIVE + "/guide/")
-        c.add("라이브 가이드 도구 12종·매장 1,030·캘린더 485", ">12종<" in body and "1,030곳" in body and "485건" in body)
+        c.add("라이브 가이드 도구 12종·매장 1,030·캘린더 497", ">12종<" in body and "1,030곳" in body and "497건" in body)
     except Exception as e:
         c.add("라이브 가이드", False, str(e)[:80])
 

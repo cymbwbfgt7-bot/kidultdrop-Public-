@@ -1,9 +1,9 @@
 {
  "v": 1,
- "updated": "2026-12-08",
+ "updated": "2026-12-27",
  "note": "index.html 인라인 KD_CAL_DATA(발매 캘린더)·KD_CAL_PRE(사전예약 제휴) 추출본. 불러온 뒤 var KD_CAL_DATA = CAL.cal, KD_CAL_PRE = CAL.pre; 한 줄로 쓸 수 있습니다.",
  "counts": {
-  "cal": 485,
+  "cal": 497,
   "pre": 50
  },
  "cal": [
@@ -5620,6 +5620,150 @@
    "img": "https://images.brickset.com/sets/large/43332-1.jpg",
    "search": "레고 43332",
    "src": "https://www.lego.com/ko-kr/product/43332"
+  },
+  {
+   "d": "2027-01-01",
+   "cat": "lego",
+   "title": "레고 Vincent van Gogh – 꽃피는 아몬드 나무",
+   "priceKrw": 299900,
+   "note": "Van Gogh Almond Blossom · 2,903피스",
+   "where": "레고 공식 발표 · 1/1 출시 예정",
+   "tag": "18+",
+   "img": "https://images.brickset.com/sets/large/31222-1.jpg",
+   "search": "레고 31222",
+   "src": "https://www.lego.com/ko-kr/product/vincent-van-gogh-almond-blossom-31222"
+  },
+  {
+   "d": "2027-01",
+   "cat": "figure",
+   "title": "초합금 CHOGOKIN LABUBU",
+   "yen": 24200,
+   "note": "일본 정가 · ¥24,200",
+   "where": "일본 타마시이네이션즈 · 1월 발송 예정",
+   "tag": "라부부",
+   "img": "https://tamashiiweb.com/storage/images/products/thumbnail/b3f67270-03f2-418d-8dec-59843713633b.webp",
+   "search": "초합금 CHOGOKIN 라부부",
+   "src": "https://tamashiiweb.com/item/15944/"
+  },
+  {
+   "d": "2027-01-23",
+   "cat": "gacha",
+   "title": "이치방쿠지 시구레 우이 ~Sweet Moments~",
+   "yen": 790,
+   "note": "일본 정가 · 1회 ¥790",
+   "where": "일본 편의점·서점 · 1/23 발매",
+   "tag": "일본",
+   "img": "https://assets.1kuji.com/uploads/product/image/10755/2527c59f-d383-43e5-a979-4acc8f5c8190.webp",
+   "search": "시구레 우이 ~Sweet Moments~",
+   "src": "https://1kuji.com/products/shigureui2"
+  },
+  {
+   "d": "2027-01-27",
+   "cat": "gacha",
+   "title": "이치방쿠지 쵸콧토 사랑해라 마야카시 천사들",
+   "yen": 550,
+   "note": "일본 정가 · 1회 ¥550",
+   "where": "일본 편의점·서점 · 1/27 발매",
+   "tag": "일본",
+   "img": "https://assets.1kuji.com/uploads/product/image/10866/c72e987a-e815-4b72-b589-a292efa78d49.webp",
+   "search": "쵸콧토 사랑해라 마야카시 천사들",
+   "src": "https://1kuji.com/products/koidomo"
+  },
+  {
+   "d": "2027-02-13",
+   "cat": "figure",
+   "title": "실바니안 패밀리 모카네코 패밀리 (FS-66)",
+   "yen": 4301,
+   "note": "일본 정가 · ¥4,301",
+   "where": "일본 에포크 · 2/13 발매",
+   "tag": "실바니안",
+   "img": "https://store.sylvanianfamilies.com/on/demandware.static/-/Sites-masterCatalog_EPOCH_JP/default/dw898dadb9/hi-res/4905040164919_l_00.jpg",
+   "search": "실바니안 모카네코 패밀리",
+   "src": "https://www.sylvanianfamilies.com/ja-jp/catalog/item_detail.php?product_id=2776"
+  },
+  {
+   "d": "2027-02-13",
+   "cat": "figure",
+   "title": "실바니안 패밀리 모카네코 남매 -사이좋게 나들이 세트- (FS-67)",
+   "yen": 4070,
+   "note": "일본 정가 · ¥4,070",
+   "where": "일본 에포크 · 2/13 발매",
+   "tag": "실바니안",
+   "img": "https://store.sylvanianfamilies.com/on/demandware.static/-/Sites-masterCatalog_EPOCH_JP/default/dwf414c9e1/%E6%96%B0%E8%A6%8F%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%83%BC/16492_ec_00.jpg",
+   "search": "실바니안 모카네코 남매 나들이 세트",
+   "src": "https://www.sylvanianfamilies.com/ja-jp/catalog/item_detail.php?product_id=2777"
+  },
+  {
+   "d": "2027-02",
+   "cat": "figure",
+   "title": "S.H.Figuarts ONE PIECE×NBA 몽키 D. 루피 -보스턴 셀틱스 ver.-",
+   "yen": 9900,
+   "note": "일본 정가 · ¥9,900",
+   "where": "일본 타마시이네이션즈 · 2월 발송 예정",
+   "tag": "원피스",
+   "img": "https://tamashiiweb.com/storage/images/products/thumbnail/33e5d434-b57b-46c8-96e5-aa7d48350321.webp",
+   "search": "S.H.Figuarts ONE PIECE NBA 루피 보스턴 셀틱스",
+   "src": "https://tamashiiweb.com/item/15802/"
+  },
+  {
+   "d": "2027-03-12",
+   "cat": "gacha",
+   "title": "이치방쿠지 mojojojo ~Get Ready With Me~",
+   "yen": 750,
+   "note": "일본 정가 · 1회 ¥750",
+   "where": "일본 편의점·서점 · 3/12 발매",
+   "tag": "일본",
+   "img": "https://assets.1kuji.com/uploads/product/image/10873/08c5cc9c-5230-4812-a4c6-890355b2896a.png",
+   "search": "이치방쿠지 mojojojo Get Ready With Me",
+   "src": "https://1kuji.com/products/mojojojo2"
+  },
+  {
+   "d": "2027-03-18",
+   "cat": "game",
+   "title": "The Duskbloods",
+   "priceKrw": 88000,
+   "note": "한국닌텐도 발매 확정 · FromSoftware · 한국 정가 88,000원",
+   "where": "한국닌텐도 · 3/18 발매",
+   "tag": "Switch 2",
+   "img": "https://images.ctfassets.net/sjvy5j5nlcjk/70010000098073169a9337f9ec11f1b385f5dcb1a6fd31/8fc120ba963d23a11fe08e1367035325/b4a509ca6251b0991669964b342635ec231e7f8a9cd0119f29c4ecbaeca5a916.jpg?w=400&fm=webp",
+   "search": "The Duskbloods 더스크블러드 스위치2",
+   "src": "https://www.nintendo.com/kr/news/article/6L6BVZoGnNnkLh4X6gOX0K"
+  },
+  {
+   "d": "2027-04-02",
+   "cat": "gacha",
+   "title": "이치방쿠지 THE ONE PIECE -ROMANCE DAWN-",
+   "yen": 850,
+   "note": "일본 정가 · 1회 ¥850",
+   "where": "일본 편의점·서점 · 4/2 발매",
+   "tag": "일본",
+   "img": "https://assets.1kuji.com/uploads/product/image/10869/fc5748d6-ecee-4a65-88c7-3298b93f61cf.webp",
+   "search": "이치방쿠지 THE ONE PIECE ROMANCE DAWN",
+   "src": "https://1kuji.com/products/onep_o13"
+  },
+  {
+   "d": "2027-05-22",
+   "cat": "gacha",
+   "title": "이치방쿠지 BORUTO -볼트- NARUTO NEXT GENERATIONS",
+   "yen": 850,
+   "note": "일본 정가 · 1회 ¥850",
+   "where": "일본 편의점·서점 · 5/22 발매",
+   "tag": "일본",
+   "img": "https://assets.1kuji.com/uploads/product/image/10856/59498c6e-9b06-4326-a516-5d184370c3e5.webp",
+   "search": "이치방쿠지 BORUTO 볼트 나루토",
+   "src": "https://1kuji.com/products/boruto4"
+  },
+  {
+   "d": "2027-05",
+   "cat": "gacha",
+   "title": "이치방쿠지 나의 히어로 아카데미아 -빌런과의 조우-",
+   "yen": 800,
+   "note": "일본 정가 · 1회 ¥800",
+   "where": "일본 편의점·서점 · 5월 발매(일자 미정)",
+   "tag": "일본",
+   "img": "https://assets.1kuji.com/uploads/product/image/10862/59fa5824-fb8a-4cad-bace-28819c7b47e2.webp",
+   "search": "이치방쿠지 나의 히어로 아카데미아 빌런",
+   "src": "https://1kuji.com/products/myhero50"
   }
  ],
  "pre": [
