@@ -231,6 +231,77 @@ def check_live(c):
         c.add("라이브 가이드", False, str(e)[:80])
 
 
+# ── 9) 색인 회귀 방지 (네이버 80자 초과 · robots Yeti · 사이트맵 noindex) ──────
+def _robots_groups(txt):
+    """robots.txt → {user-agent(소문자): [Disallow 값들]}."""
+    groups = {}
+    agents = []
+    for raw in txt.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or ":" not in line:
+            continue
+        k, v = [x.strip() for x in line.split(":", 1)]
+        kl = k.lower()
+        if kl == "user-agent":
+            agents = [v.lower()]
+            groups.setdefault(v.lower(), [])
+        elif kl == "disallow" and agents:
+            for a in agents:
+                groups.setdefault(a, []).append(v)
+    return groups
+
+
+def _meta_robots_noindex(page):
+    for tag in re.findall(r'<meta[^>]+name=["\']robots["\'][^>]*>', page or "", re.I):
+        if "noindex" in tag.lower():
+            return True
+    return False
+
+
+def check_indexing(c):
+    idx = read_index()
+
+    def meta_desc(attr, name):
+        m = re.search(r'<meta[^>]*' + attr + r'=["\']' + re.escape(name) + r'["\'][^>]*content=["\']([^"\']*)["\']', idx)
+        if not m:
+            m = re.search(r'<meta[^>]*content=["\']([^"\']*)["\'][^>]*' + attr + r'=["\']' + re.escape(name) + r'["\']', idx)
+        return html.unescape(m.group(1)) if m else ""
+
+    desc = meta_desc("name", "description")
+    og = meta_desc("property", "og:description")
+    c.add("홈 meta description 80자 이하(네이버 '설명이 너무 깁니다' 방지)", 0 < len(desc) <= 80, f"{len(desc)}자")
+    c.add("홈 og:description 80자 이하", 0 < len(og) <= 80, f"{len(og)}자")
+
+    rob = read("robots.txt")
+    groups = _robots_groups(rob)
+    need = ["/seo_preview/", "/preview/", "/go$", "/go?"]
+    for agent in ("yeti", "*"):
+        dis = groups.get(agent, [])
+        miss = [d for d in need if d not in dis]
+        c.add(f"robots.txt User-agent: {agent} 색인 차단(/seo_preview/·/preview/·/go$·/go?·/scripts/)", len(miss) == 0 and "/scripts/" in dis,
+              f"누락 {miss + ([] if '/scripts/' in dis else ['/scripts/'])}" if (miss or "/scripts/" not in dis) else f"Disallow {len(dis)}개")
+    bare = [a for a, ds in groups.items() if "/go" in ds]
+    c.add("robots.txt bare 'Disallow: /go' 부재(구글 소유확인 파일 보호)", len(bare) == 0,
+          f"발견 그룹 {bare}" if bare else "")
+
+    sm = read("sitemap.xml")
+    locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", sm)
+    live_locs = [u for u in locs if u.startswith(LIVE)]
+    paths = [urllib.parse.urlparse(u).path or "/" for u in live_locs]
+    noindex_urls = []
+    for i, u in enumerate(live_locs):
+        p = paths[i]
+        rel = "index.html" if p == "/" else p.strip("/") + "/index.html"
+        if _meta_robots_noindex(read(rel)):
+            noindex_urls.append(p)
+    c.add("sitemap.xml noindex URL 0건", len(live_locs) > 0 and len(noindex_urls) == 0,
+          f"URL {len(live_locs)}건" + (f" noindex {noindex_urls[:5]}" if noindex_urls else ""))
+    core = ["/", "/zone/", "/cal/", "/guide/", "/tools/", "/changelog/"]
+    miss_core = [p for p in core if p not in paths]
+    c.add("sitemap.xml 핵심 경로 포함(/, /zone/, /cal/, /guide/, /tools/, /changelog/)", len(miss_core) == 0,
+          f"누락 {miss_core}" if miss_core else f"핵심 {len(core)}/{len(core)}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="라이브 실측 포함")
@@ -243,6 +314,7 @@ def main():
     check_calc(c)
     check_ui(c)
     check_adsense(c)
+    check_indexing(c)
     if args.live:
         check_live(c)
     fails = c.report()
