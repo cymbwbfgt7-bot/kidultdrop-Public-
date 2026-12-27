@@ -1,0 +1,1471 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//KIDULT DROP//Release Calendar (KO) v1.0//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+NAME:키덜트드롭 · TCG·게임
+X-WR-CALNAME:키덜트드롭 · TCG·게임
+X-WR-CALDESC:포켓몬·원피스 TCG와 콘솔·스위치2 게임 발매 
+ 일정 | 날짜가 확정된 일정만 담습니다. 전체 일정은 kidu
+ ltdrop.com/cal/ 에서.
+X-WR-TIMEZONE:Asia/Seoul
+COLOR:#10b981
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+SOURCE;VALUE=URI:https://kidultdrop.com/cal/feed/tcg-game.ics
+BEGIN:VEVENT
+UID:card-ff891d5ed200@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261209
+DTEND;VALUE=DATE:20261210
+SUMMARY:포켓몬 카드 30th CELEBRATION 프리미엄 덱 세트 에브이
+ ·블래키
+CATEGORIES:카드
+DESCRIPTION:포켓몬 카드 30th CELEBRATION 프리미엄 덱 세트 에
+ 브이·블래키\n장르: 카드\n발매일: 2026년 12월 9일 (수)\n
+ 가격: 62\,000원 (한국 정가)\n유통: 포켓몬코리아 · 전국 
+ 카드샵\n태그: 한국\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EC%B9%B4%EB%93%9C%2030th%20CELEB
+ RATION%20%EC%97%90%EB%B8%8C%EC%9D%B4%20%EB%B8%94%EB%9E%98%ED%82%A4\n발매
+  캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EC%B9%B4%EB%
+ 93%9C%2030th%20CELEBRATION%20%EC%97%90%EB%B8%8C%EC%9D%B4%20%EB%B8%94%EB%9E
+ %98%ED%82%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 포켓몬 카드 30th CELEBRATION 프리미엄
+  덱 세트 에브이·블래키
+TRIGGER;VALUE=DATE-TIME:20261209T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-c33e46a1e6a9@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:닌자 베이스볼 리그맨 – 베이시스 로디드 (Ninja Bas
+ eball League Man - Bases Loaded)
+CATEGORIES:게임
+DESCRIPTION:닌자 베이스볼 리그맨 – 베이시스 로디드 (Ninja
+  Baseball League Man - Bases Loaded)\n장르: 게임\n발매일: 2026년 1
+ 2월 10일 (목)\n출시 정보: 한국닌텐도 발매 확정 · H2 INTER
+ ACTIVE\n유통: 한국닌텐도\n태그: Switch 2\n출처: https://www.nin
+ tendo.com/kr/games/switch2/lineup\n키덜트드롭에서 보기: https://k
+ idultdrop.com/?cal=%EB%8B%8C%EC%9E%90%20%EB%B2%A0%EC%9D%B4%EC%8A%A4%EB%B3%
+ BC%20%EB%A6%AC%EA%B7%B8%EB%A7%A8%20%E2%80%93%20%EB%B2%A0%EC%9D%B4%EC%8B%9C
+ %EC%8A%A4%20%EB%A1%9C%EB%94%94%EB%93%9C%20%28Ninja%20Baseball%20League%20M
+ an%20-%20Bases%20Loaded%29\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%EB%8B%8C%EC%9E%90%20%EB%B2%A0%EC%9D%B4%EC%
+ 8A%A4%EB%B3%BC%20%EB%A6%AC%EA%B7%B8%EB%A7%A8%20%E2%80%93%20%EB%B2%A0%EC%9D
+ %B4%EC%8B%9C%EC%8A%A4%20%EB%A1%9C%EB%94%94%EB%93%9C%20%28Ninja%20Baseball%
+ 20League%20Man%20-%20Bases%20Loaded%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 닌자 베이스볼 리그맨 – 베이시스
+  로디드 (Ninja Baseball League Man - Bases Loaded)
+TRIGGER;VALUE=DATE-TIME:20261210T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-d2d71ad8eaa8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:레이튼 교수와 증기의 신세계
+CATEGORIES:게임
+DESCRIPTION:레이튼 교수와 증기의 신세계\n장르: 게임\n발매
+ 일: 2026년 12월 10일 (목)\n출시 정보: 한국닌텐도 발매 확
+ 정 · LEVEL5\n유통: 한국닌텐도\n태그: Switch 2\n출처: https://
+ www.nintendo.com/kr/games/switch2/lineup\n키덜트드롭에서 보기: ht
+ tps://kidultdrop.com/?cal=%EB%A0%88%EC%9D%B4%ED%8A%BC%20%EA%B5%90%EC%88%98
+ %EC%99%80%20%EC%A6%9D%EA%B8%B0%EC%9D%98%20%EC%8B%A0%EC%84%B8%EA%B3%84\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EC%9D%B4%ED%8A%BC%20%EA%B5%90%EC%
+ 88%98%EC%99%80%20%EC%A6%9D%EA%B8%B0%EC%9D%98%20%EC%8B%A0%EC%84%B8%EA%B3%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레이튼 교수와 증기의 신세계
+TRIGGER;VALUE=DATE-TIME:20261210T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-1065279e03d0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:진격의거인３
+CATEGORIES:게임
+DESCRIPTION:진격의거인３\n장르: 게임\n발매일: 2026년 12월 10
+ 일 (목)\n출시 정보: 한국닌텐도 발매 확정 · KOEI TECMO GAME
+ S\n유통: 한국닌텐도\n태그: Switch 2\n출처: https://www.nintendo
+ .com/kr/games/switch2/lineup\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%EC%A7%84%EA%B2%A9%EC%9D%98%EA%B1%B0%EC%9D%B8%EF%BC%93\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A7%84%EA%B2%A9%EC%9D%98%EA%B1%B0%EC%9D%
+ B8%EF%BC%93
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 진격의거인３
+TRIGGER;VALUE=DATE-TIME:20261210T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:card-07e26576bc9d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261211
+DTEND;VALUE=DATE:20261212
+SUMMARY:포켓몬 카드 스페셜 덱 세트 MEGA 메가장크로다일·
+ 메가망나뇽·메가팬텀
+CATEGORIES:카드
+DESCRIPTION:포켓몬 카드 스페셜 덱 세트 MEGA 메가장크로다
+ 일·메가망나뇽·메가팬텀\n장르: 카드\n발매일: 2026년 12
+ 월 11일 (금)\n가격: 55\,000원 (한국 정가)\n유통: 포켓몬코
+ 리아 · 전국 카드샵\n태그: 한국\n키덜트드롭에서 보기: 
+ https://kidultdrop.com/?cal=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EC%B9%B4%EB%93%
+ 9C%20%EB%A9%94%EA%B0%80%EC%9E%A5%ED%81%AC%EB%A1%9C%EB%8B%A4%EC%9D%BC%20%EB
+ %A9%94%EA%B0%80%EB%A7%9D%EB%82%98%EB%87%BD%20%EB%A9%94%EA%B0%80%ED%8C%AC%E
+ D%85%80\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EC%B9%B4%EB%
+ 93%9C%20%EB%A9%94%EA%B0%80%EC%9E%A5%ED%81%AC%EB%A1%9C%EB%8B%A4%EC%9D%BC%20
+ %EB%A9%94%EA%B0%80%EB%A7%9D%EB%82%98%EB%87%BD%20%EB%A9%94%EA%B0%80%ED%8C%A
+ C%ED%85%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 포켓몬 카드 스페셜 덱 세트 MEGA 메
+ 가장크로다일·메가망나뇽·메가팬텀
+TRIGGER;VALUE=DATE-TIME:20261211T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:card-2ef9f4167849@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:원피스 카드 스타트 덱 바로크 웍스【ST-38】
+CATEGORIES:카드
+DESCRIPTION:원피스 카드 스타트 덱 바로크 웍스【ST-38】\n장
+ 르: 카드\n발매일: 2026년 12월 19일 (토)\n가격: ¥1\,430 (일
+ 본 정가 · 1덱)\n유통: 일본 발매 · 한국판 일정 미발표\n
+ 태그: 일본\n출처: https://www.onepiece-cardgame.com/products/st38.ht
+ ml\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%8A%A4%ED
+ %83%80%ED%8A%B8%20%EB%8D%B1%20%EB%B0%94%EB%A1%9C%ED%81%AC%20%EC%9B%8D%EC%8
+ A%A4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8A%A4%ED%83%80%ED%8A%B8%20%EB%8D%B1%20%
+ EB%B0%94%EB%A1%9C%ED%81%AC%20%EC%9B%8D%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 원피스 카드 스타트 덱 바로크 웍
+ 스【ST-38】
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:card-e055bc4601b2@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:원피스 카드 스타트 덱 사막의 왕녀와 해적들【ST-3
+ 7】
+CATEGORIES:카드
+DESCRIPTION:원피스 카드 스타트 덱 사막의 왕녀와 해적들【
+ ST-37】\n장르: 카드\n발매일: 2026년 12월 19일 (토)\n가격: ¥
+ 1\,430 (일본 정가 · 1덱)\n유통: 일본 발매 · 한국판 일정 
+ 미발표\n태그: 일본\n출처: https://www.onepiece-cardgame.com/produ
+ cts/st37.html\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%
+ EC%8A%A4%ED%83%80%ED%8A%B8%20%EB%8D%B1%20%EC%82%AC%EB%A7%89%EC%9D%98%20%EC
+ %99%95%EB%85%80%EC%99%80%20%ED%95%B4%EC%A0%81%EB%93%A4\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8A%A4%ED%83%80%ED%8A%B8%20%EB%8D%B1%20%
+ EC%82%AC%EB%A7%89%EC%9D%98%20%EC%99%95%EB%85%80%EC%99%80%20%ED%95%B4%EC%A0
+ %81%EB%93%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 원피스 카드 스타트 덱 사막의 왕
+ 녀와 해적들【ST-37】
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:card-36a3ac7b4883@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261223
+DTEND;VALUE=DATE:20261224
+SUMMARY:포켓몬 카드 MEGA 확장팩 「파동시커」 정식 발매
+CATEGORIES:카드
+DESCRIPTION:포켓몬 카드 MEGA 확장팩 「파동시커」 정식 발
+ 매\n장르: 카드\n발매일: 2026년 12월 23일 (수)\n가격: 45\,000
+ 원 (1상자 · 1팩 1\,500원)\n유통: 포켓몬코리아 · 전국 판
+ 매점\n태그: 한국\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EC%B9%B4%EB%93%9C%20%ED%8C%8C%EB%8F
+ %99%EC%8B%9C%EC%BB%A4\n발매 캘린더 전체: https://kidultdrop.com/cal
+ /
+URL:https://kidultdrop.com/?cal=%ED%8F%AC%EC%BC%93%EB%AA%AC%20%EC%B9%B4%EB%
+ 93%9C%20%ED%8C%8C%EB%8F%99%EC%8B%9C%EC%BB%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 포켓몬 카드 MEGA 확장팩 「파동시
+ 커」 정식 발매
+TRIGGER;VALUE=DATE-TIME:20261223T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-016b2a7b11df@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:13Z: 더 조디악 트라이얼즈
+CATEGORIES:게임
+DESCRIPTION:13Z: 더 조디악 트라이얼즈\n장르: 게임\n발매일: 
+ 2027년 1월 14일 (목)\n유통: 스팀\n태그: Switch 2 · PS5 · PC\n
+ 출처: https://store.steampowered.com/app/2348250\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=13Z%3A%20%EB%8D%94%20%EC%A1%B0%EB%94%9
+ 4%EC%95%85%20%ED%8A%B8%EB%9D%BC%EC%9D%B4%EC%96%BC%EC%A6%88\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=13Z%3A%20%EB%8D%94%20%EC%A1%B0%EB%94%94%EC%
+ 95%85%20%ED%8A%B8%EB%9D%BC%EC%9D%B4%EC%96%BC%EC%A6%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 13Z: 더 조디악 트라이얼즈
+TRIGGER;VALUE=DATE-TIME:20270114T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-e5c57ae651d4@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270114
+DTEND;VALUE=DATE:20270115
+SUMMARY:단간론파 2×2
+CATEGORIES:게임
+DESCRIPTION:단간론파 2×2\n장르: 게임\n발매일: 2027년 1월 14
+ 일 (목)\n유통: 스팀\n태그: Switch 2 · PS5 · Xbox · PC\n출처: 
+ https://store.steampowered.com/app/3751230\n키덜트드롭에서 보기: 
+ https://kidultdrop.com/?cal=%EB%8B%A8%EA%B0%84%EB%A1%A0%ED%8C%8C%202%C3%97
+ 2\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%8B%A8%EA%B0%84%EB%A1%A0%ED%8C%8C%202%C3
+ %972
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 단간론파 2×2
+TRIGGER;VALUE=DATE-TIME:20270114T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-972d79efca04@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:무한대 (Ananta)
+CATEGORIES:게임
+DESCRIPTION:무한대 (Ananta)\n장르: 게임\n발매일: 2027년 1월 15
+ 일 (금)\n유통: 스팀\n태그: PS5 · PC\n출처: https://store.steamp
+ owered.com/app/4814120\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%AC%B4%ED%95%9C%EB%8C%80%20%28Ananta%29\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%AC%B4%ED%95%9C%EB%8C%80%20%28Ananta%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 무한대 (Ananta)
+TRIGGER;VALUE=DATE-TIME:20270115T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-ad8ef794463a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:스트레인저 댄 헤븐
+CATEGORIES:게임
+DESCRIPTION:스트레인저 댄 헤븐\n장르: 게임\n발매일: 2027년 
+ 1월 15일 (금)\n가격: 79\,800원 (한국 스팀 정가)\n유통: 스
+ 팀\n태그: PS5 · Xbox · PC\n출처: https://store.steampowered.com/app
+ /4260840\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%8A
+ %A4%ED%8A%B8%EB%A0%88%EC%9D%B8%EC%A0%80%20%EB%8C%84%20%ED%97%A4%EB%B8%90\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B8%EC%A0%
+ 80%20%EB%8C%84%20%ED%97%A4%EB%B8%90
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 스트레인저 댄 헤븐
+TRIGGER;VALUE=DATE-TIME:20270115T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-a8a0eff5f6c6@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270121
+DTEND;VALUE=DATE:20270122
+SUMMARY:팬저 드라군 II 쯔바이 리메이크
+CATEGORIES:게임
+DESCRIPTION:팬저 드라군 II 쯔바이 리메이크\n장르: 게임\n발
+ 매일: 2027년 1월 21일 (목)\n유통: 공식 발표\n태그: Switch 2 
+ · PS5 · Xbox · PC\n키덜트드롭에서 보기: https://kidultdrop.com
+ /?cal=%ED%8C%AC%EC%A0%80%20%EB%93%9C%EB%9D%BC%EA%B5%B0%20II%20%EC%AF%94%EB
+ %B0%94%EC%9D%B4%20%EB%A6%AC%EB%A9%94%EC%9D%B4%ED%81%AC\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8C%AC%EC%A0%80%20%EB%93%9C%EB%9D%BC%EA%
+ B5%B0%20II%20%EC%AF%94%EB%B0%94%EC%9D%B4%20%EB%A6%AC%EB%A9%94%EC%9D%B4%ED%
+ 81%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 팬저 드라군 II 쯔바이 리메이크
+TRIGGER;VALUE=DATE-TIME:20270121T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-fad3e4cafb74@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270126
+DTEND;VALUE=DATE:20270127
+SUMMARY:포르자 호라이즌 6
+CATEGORIES:게임
+DESCRIPTION:포르자 호라이즌 6\n장르: 게임\n발매일: 2027년 1
+ 월 26일 (화)\n가격: 79\,800원 (한국 스팀 정가)\n유통: 스팀
+ \n태그: PS5\n출처: https://store.steampowered.com/app/2483190\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%ED%8F%AC%EB%A5%B4%EC%
+ 9E%90%20%ED%98%B8%EB%9D%BC%EC%9D%B4%EC%A6%8C%206\n발매 캘린더 전체:
+  https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8F%AC%EB%A5%B4%EC%9E%90%20%ED%98%B8%EB%
+ 9D%BC%EC%9D%B4%EC%A6%8C%206
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 포르자 호라이즌 6
+TRIGGER;VALUE=DATE-TIME:20270126T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-2c1314463c4d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Fate/EXTRA Record
+CATEGORIES:게임
+DESCRIPTION:Fate/EXTRA Record\n장르: 게임\n발매일: 2027년 1월 28
+ 일 (목)\n가격: 79\,800원 (한국 스팀 정가)\n유통: 스팀\n태
+ 그: Switch 2 · PS5 · PS4\n출처: https://store.steampowered.com/app/21
+ 55070\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=Fate%2FEX
+ TRA%20Record\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Fate%2FEXTRA%20Record
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · Fate/EXTRA Record
+TRIGGER;VALUE=DATE-TIME:20270128T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-a61cffbf61bc@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:메트로이드 래버너스
+CATEGORIES:게임
+DESCRIPTION:메트로이드 래버너스\n장르: 게임\n발매일: 2027
+ 년 1월 28일 (목)\n가격: 88\,000원 (패키지 · 다운로드 79\,80
+ 0원)\n유통: 한국닌텐도 · e숍 예약 판매 중\n태그: Switch 2
+ \n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A9%94%ED%8
+ A%B8%EB%A1%9C%EC%9D%B4%EB%93%9C%20%EB%9E%98%EB%B2%84%EB%84%88%EC%8A%A4\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A9%94%ED%8A%B8%EB%A1%9C%EC%9D%B4%EB%93%
+ 9C%20%EB%9E%98%EB%B2%84%EB%84%88%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 메트로이드 래버너스
+TRIGGER;VALUE=DATE-TIME:20270128T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-8a013a9565ce@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:언틸 던 2
+CATEGORIES:게임
+DESCRIPTION:언틸 던 2\n장르: 게임\n발매일: 2027년 1월 28일 (
+ 목)\n유통: 공식 발표\n태그: PS5\n키덜트드롭에서 보기: ht
+ tps://kidultdrop.com/?cal=%EC%96%B8%ED%8B%B8%20%EB%8D%98%202\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%96%B8%ED%8B%B8%20%EB%8D%98%202
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 언틸 던 2
+TRIGGER;VALUE=DATE-TIME:20270128T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-9a640e0e4f05@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:워해머 40\,000: 다크 헤러시
+CATEGORIES:게임
+DESCRIPTION:워해머 40\,000: 다크 헤러시\n장르: 게임\n발매일:
+  2027년 1월 28일 (목)\n유통: 스팀\n태그: PS5 · Xbox · PC\n출
+ 처: https://store.steampowered.com/app/3710600\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EC%9B%8C%ED%95%B4%EB%A8%B8%2040%2C000%3A
+ %20%EB%8B%A4%ED%81%AC%20%ED%97%A4%EB%9F%AC%EC%8B%9C\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9B%8C%ED%95%B4%EB%A8%B8%2040%2C000%3A%2
+ 0%EB%8B%A4%ED%81%AC%20%ED%97%A4%EB%9F%AC%EC%8B%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 워해머 40\,000: 다크 헤러시
+TRIGGER;VALUE=DATE-TIME:20270128T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-9c03108e8721@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:위치브룩
+CATEGORIES:게임
+DESCRIPTION:위치브룩\n장르: 게임\n발매일: 2027년 1월 28일 (
+ 목)\n유통: 스팀\n태그: Switch 2 · Switch · PS5 · Xbox · PC\n출
+ 처: https://store.steampowered.com/app/1846700\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EC%9C%84%EC%B9%98%EB%B8%8C%EB%A3%A9\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9C%84%EC%B9%98%EB%B8%8C%EB%A3%A9
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 위치브룩
+TRIGGER;VALUE=DATE-TIME:20270128T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-92b3b797c3d7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:지구방위군 6
+CATEGORIES:게임
+DESCRIPTION:지구방위군 6\n장르: 게임\n발매일: 2027년 1월 28
+ 일 (목)\n유통: 공식 발표\n태그: Switch 2\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%EC%A7%80%EA%B5%AC%EB%B0%A9%EC%9C%84%E
+ A%B5%B0%206\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A7%80%EA%B5%AC%EB%B0%A9%EC%9C%84%EA%B5%
+ B0%206
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 지구방위군 6
+TRIGGER;VALUE=DATE-TIME:20270128T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-2d5dd0f50fb0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:트로피코 7
+CATEGORIES:게임
+DESCRIPTION:트로피코 7\n장르: 게임\n발매일: 2027년 1월 28일 (
+ 목)\n가격: 58\,410원 (한국 스팀 정가)\n유통: 스팀\n태그: S
+ witch 2 · PS5 · Xbox · PC\n출처: https://store.steampowered.com/app/1
+ 853440\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%ED%8A%B
+ 8%EB%A1%9C%ED%94%BC%EC%BD%94%207\n발매 캘린더 전체: https://kidultd
+ rop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8A%B8%EB%A1%9C%ED%94%BC%EC%BD%94%207
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 트로피코 7
+TRIGGER;VALUE=DATE-TIME:20270128T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:card-b83fe8f8a000@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:원피스 카드 EB-06 EAST BLUE
+CATEGORIES:카드
+DESCRIPTION:원피스 카드 EB-06 EAST BLUE\n장르: 카드\n발매일: 20
+ 27년 1월 30일 (토)\n가격: ¥240 (일본 정가 · 1팩)\n유통: 일
+ 본 발매 · 한국판 일정 미발표\n키덜트드롭에서 보기: ht
+ tps://kidultdrop.com/?cal=%EC%9B%90%ED%94%BC%EC%8A%A4%20%EC%B9%B4%EB%93%9C
+ %20EAST%20BLUE%20EB-06\n발매 캘린더 전체: https://kidultdrop.com/ca
+ l/
+URL:https://kidultdrop.com/?cal=%EC%9B%90%ED%94%BC%EC%8A%A4%20%EC%B9%B4%EB%
+ 93%9C%20EAST%20BLUE%20EB-06
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 원피스 카드 EB-06 EAST BLUE
+TRIGGER;VALUE=DATE-TIME:20270130T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-4a6270725af8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270204
+DTEND;VALUE=DATE:20270205
+SUMMARY:메트로 2039
+CATEGORIES:게임
+DESCRIPTION:메트로 2039\n장르: 게임\n발매일: 2027년 2월 4일 (
+ 목)\n가격: 79\,000원 (한국 스팀 정가)\n유통: 스팀\n태그: P
+ S5 · Xbox · PC\n출처: https://store.steampowered.com/app/2590240\n키
+ 덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A9%94%ED%8A%B8%
+ EB%A1%9C%202039\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A9%94%ED%8A%B8%EB%A1%9C%202039
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 메트로 2039
+TRIGGER;VALUE=DATE-TIME:20270204T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-ce98a3f2c794@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270204
+DTEND;VALUE=DATE:20270205
+SUMMARY:오보로 무라마사 괴기담
+CATEGORIES:게임
+DESCRIPTION:오보로 무라마사 괴기담\n장르: 게임\n발매일: 20
+ 27년 2월 4일 (목)\n가격: ¥6\,578 (일본 정가 · 패키지(키카
+ 드))\n유통: 일본 마벨러스\n태그: Switch 2 · Switch · PS5 · P
+ C\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%98%A4%EB%
+ B3%B4%EB%A1%9C%20%EB%AC%B4%EB%9D%BC%EB%A7%88%EC%82%AC%20%EA%B4%B4%EA%B8%B0
+ %EB%8B%B4%20%EC%8A%A4%EC%9C%84%EC%B9%982\n발매 캘린더 전체: https:/
+ /kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%98%A4%EB%B3%B4%EB%A1%9C%20%EB%AC%B4%EB%
+ 9D%BC%EB%A7%88%EC%82%AC%20%EA%B4%B4%EA%B8%B0%EB%8B%B4%20%EC%8A%A4%EC%9C%84
+ %EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 오보로 무라마사 괴기담
+TRIGGER;VALUE=DATE-TIME:20270204T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-f22768929d2b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270204
+DTEND;VALUE=DATE:20270205
+SUMMARY:히맨: 드래곤 펄 오브 디스트럭션
+CATEGORIES:게임
+DESCRIPTION:히맨: 드래곤 펄 오브 디스트럭션\n장르: 게임\n
+ 발매일: 2027년 2월 4일 (목)\n유통: 스팀\n태그: Switch 2 · Sw
+ itch · PS5 · Xbox · PC\n출처: https://store.steampowered.com/app/3749
+ 580\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%ED%9E%88%E
+ B%A7%A8%3A%20%EB%93%9C%EB%9E%98%EA%B3%A4%20%ED%8E%84%20%EC%98%A4%EB%B8%8C%
+ 20%EB%94%94%EC%8A%A4%ED%8A%B8%EB%9F%AD%EC%85%98\n발매 캘린더 전체: 
+ https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%9E%88%EB%A7%A8%3A%20%EB%93%9C%EB%9E%98%
+ EA%B3%A4%20%ED%8E%84%20%EC%98%A4%EB%B8%8C%20%EB%94%94%EC%8A%A4%ED%8A%B8%EB
+ %9F%AD%EC%85%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 히맨: 드래곤 펄 오브 디스트럭션
+TRIGGER;VALUE=DATE-TIME:20270204T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-fea170fa4c34@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+SUMMARY:스파이더: 에이전트 8
+CATEGORIES:게임
+DESCRIPTION:스파이더: 에이전트 8\n장르: 게임\n발매일: 2027
+ 년 2월 11일 (목)\n유통: 스팀\n태그: Switch 2 · Switch · PS5 ·
+  Xbox · PC\n출처: https://store.steampowered.com/app/4265830\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EC%8A%A4%ED%8C%8C%EC%9D%
+ B4%EB%8D%94%3A%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%208\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8A%A4%ED%8C%8C%EC%9D%B4%EB%8D%94%3A%20%
+ EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%208
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 스파이더: 에이전트 8
+TRIGGER;VALUE=DATE-TIME:20270211T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-3663af1a9025@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270211
+DTEND;VALUE=DATE:20270212
+SUMMARY:어스토니시아 스토리
+CATEGORIES:게임
+DESCRIPTION:어스토니시아 스토리\n장르: 게임\n발매일: 2027
+ 년 2월 11일 (목)\n유통: 스팀\n태그: Switch 2 · Switch · PS5 ·
+  PC\n출처: https://store.steampowered.com/app/5097820\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=%EC%96%B4%EC%8A%A4%ED%86%A0%EB%
+ 8B%88%EC%8B%9C%EC%95%84%20%EC%8A%A4%ED%86%A0%EB%A6%AC\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%96%B4%EC%8A%A4%ED%86%A0%EB%8B%88%EC%8B%
+ 9C%EC%95%84%20%EC%8A%A4%ED%86%A0%EB%A6%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 어스토니시아 스토리
+TRIGGER;VALUE=DATE-TIME:20270211T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-cc3107ee290b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270212
+DTEND;VALUE=DATE:20270213
+SUMMARY:툼 레이더: 레거시 오브 아틀란티스
+CATEGORIES:게임
+DESCRIPTION:툼 레이더: 레거시 오브 아틀란티스\n장르: 게임
+ \n발매일: 2027년 2월 12일 (금)\n가격: ¥7\,500 (일본 정가 · 
+ 패키지(키카드))\n유통: 일본 아마존게임즈\n태그: Switch 2
+  · PS5 · Xbox · PC\n키덜트드롭에서 보기: https://kidultdrop.co
+ m/?cal=%ED%88%BC%20%EB%A0%88%EC%9D%B4%EB%8D%94%20%EB%A0%88%EA%B1%B0%EC%8B%
+ 9C%20%EC%98%A4%EB%B8%8C%20%EC%95%84%ED%8B%80%EB%9E%80%ED%8B%B0%EC%8A%A4%20
+ %EC%8A%A4%EC%9C%84%EC%B9%982\n발매 캘린더 전체: https://kidultdrop.
+ com/cal/
+URL:https://kidultdrop.com/?cal=%ED%88%BC%20%EB%A0%88%EC%9D%B4%EB%8D%94%20%
+ EB%A0%88%EA%B1%B0%EC%8B%9C%20%EC%98%A4%EB%B8%8C%20%EC%95%84%ED%8B%80%EB%9E
+ %80%ED%8B%B0%EC%8A%A4%20%EC%8A%A4%EC%9C%84%EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 툼 레이더: 레거시 오브 아틀란티
+ 스
+TRIGGER;VALUE=DATE-TIME:20270212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-5ed3db441530@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:로맨싱 사가 3 데스티니스 유나이티드
+CATEGORIES:게임
+DESCRIPTION:로맨싱 사가 3 데스티니스 유나이티드\n장르: 게
+ 임\n발매일: 2027년 2월 16일 (화)\n출시 정보: 한국닌텐도 
+ 발매 확정 · Square Enix\n유통: 한국닌텐도\n태그: Switch 2 ·
+  Switch · PS5 · Xbox · PC\n출처: https://www.nintendo.com/kr/games/sw
+ itch2/lineup\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%E
+ B%A1%9C%EB%A7%A8%EC%8B%B1%20%EC%82%AC%EA%B0%80%203%20%EB%8D%B0%EC%8A%A4%ED
+ %8B%B0%EB%8B%88%EC%8A%A4%20%EC%9C%A0%EB%82%98%EC%9D%B4%ED%8B%B0%EB%93%9C\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A1%9C%EB%A7%A8%EC%8B%B1%20%EC%82%AC%EA%
+ B0%80%203%20%EB%8D%B0%EC%8A%A4%ED%8B%B0%EB%8B%88%EC%8A%A4%20%EC%9C%A0%EB%8
+ 2%98%EC%9D%B4%ED%8B%B0%EB%93%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 로맨싱 사가 3 데스티니스 유나이
+ 티드
+TRIGGER;VALUE=DATE-TIME:20270216T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-1d2970e54e57@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:유희왕 TAG FORCE GX
+CATEGORIES:게임
+DESCRIPTION:유희왕 TAG FORCE GX\n장르: 게임\n발매일: 2027년 2월
+  16일 (화)\n가격: ¥4\,950 (일본 정가 · 패키지(키카드))\n
+ 유통: 일본 코나미\n태그: Switch 2 · Switch · PC\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%EC%9C%A0%ED%9D%AC%EC%99%95%
+ 20TAG%20FORCE%20GX%20%EC%8A%A4%EC%9C%84%EC%B9%982\n발매 캘린더 전체
+ : https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9C%A0%ED%9D%AC%EC%99%95%20TAG%20FORCE%2
+ 0GX%20%EC%8A%A4%EC%9C%84%EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 유희왕 TAG FORCE GX
+TRIGGER;VALUE=DATE-TIME:20270216T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-deaa8a3b5b62@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:Fable (페이블)
+CATEGORIES:게임
+DESCRIPTION:Fable (페이블)\n장르: 게임\n발매일: 2027년 2월 23
+ 일 (화)\n가격: 79\,800원 (한국 스팀 정가)\n유통: 스팀\n태
+ 그: Xbox · PS5 · PC\n출처: https://store.steampowered.com/app/2769570
+ \n키덜트드롭에서 보기: https://kidultdrop.com/?cal=Fable%20%28%ED
+ %8E%98%EC%9D%B4%EB%B8%94%29\n발매 캘린더 전체: https://kidultdrop.c
+ om/cal/
+URL:https://kidultdrop.com/?cal=Fable%20%28%ED%8E%98%EC%9D%B4%EB%B8%94%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · Fable (페이블)
+TRIGGER;VALUE=DATE-TIME:20270223T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-319317fb6a02@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270223
+DTEND;VALUE=DATE:20270224
+SUMMARY:파이널 판타지 XIV: 에버콜드
+CATEGORIES:게임
+DESCRIPTION:파이널 판타지 XIV: 에버콜드\n장르: 게임\n발매
+ 일: 2027년 2월 23일 (화)\n유통: 공식 발표\n태그: Switch 2 · 
+ PS5 · PS4 · Xbox · PC\n키덜트드롭에서 보기: https://kidultdrop
+ .com/?cal=%ED%8C%8C%EC%9D%B4%EB%84%90%20%ED%8C%90%ED%83%80%EC%A7%80%20XIV%
+ 3A%20%EC%97%90%EB%B2%84%EC%BD%9C%EB%93%9C\n발매 캘린더 전체: https:
+ //kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8C%8C%EC%9D%B4%EB%84%90%20%ED%8C%90%ED%
+ 83%80%EC%A7%80%20XIV%3A%20%EC%97%90%EB%B2%84%EC%BD%9C%EB%93%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 파이널 판타지 XIV: 에버콜드
+TRIGGER;VALUE=DATE-TIME:20270223T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-a36066af2711@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:이스 VIII
+CATEGORIES:게임
+DESCRIPTION:이스 VIII\n장르: 게임\n발매일: 2027년 2월 25일 (목
+ )\n유통: 공식 발표\n태그: Switch 2\n키덜트드롭에서 보기: 
+ https://kidultdrop.com/?cal=%EC%9D%B4%EC%8A%A4%20VIII\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%8A%A4%20VIII
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이스 VIII
+TRIGGER;VALUE=DATE-TIME:20270225T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-e3dfe1470bd6@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:젤다 무쌍 재앙의 묵시록 DX
+CATEGORIES:게임
+DESCRIPTION:젤다 무쌍 재앙의 묵시록 DX\n장르: 게임\n발매일
+ : 2027년 2월 25일 (목)\n가격: ¥8\,164 (일본 정가 · 패키지(
+ 키카드))\n유통: 일본 코에이테크모\n태그: Switch 2\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EC%A0%A4%EB%8B%A4%20%
+ EB%AC%B4%EC%8C%8D%20%EC%9E%AC%EC%95%99%EC%9D%98%20%EB%AC%B5%EC%8B%9C%EB%A1
+ %9D%20DX%20%EC%8A%A4%EC%9C%84%EC%B9%982\n발매 캘린더 전체: https://
+ kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A0%A4%EB%8B%A4%20%EB%AC%B4%EC%8C%8D%20%
+ EC%9E%AC%EC%95%99%EC%9D%98%20%EB%AC%B5%EC%8B%9C%EB%A1%9D%20DX%20%EC%8A%A4%
+ EC%9C%84%EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 젤다 무쌍 재앙의 묵시록 DX
+TRIGGER;VALUE=DATE-TIME:20270225T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-818a7db8acc2@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:카리아의 아틀리에 ~밤의 왕국과 추억의 이정표~
+CATEGORIES:게임
+DESCRIPTION:카리아의 아틀리에 ~밤의 왕국과 추억의 이정표
+ ~\n장르: 게임\n발매일: 2027년 2월 25일 (목)\n가격: ¥8\,800 (
+ 일본 정가 · 패키지(키카드))\n유통: 일본 코에이테크모
+ \n태그: Switch 2 · PS5 · Xbox · PC\n키덜트드롭에서 보기: htt
+ ps://kidultdrop.com/?cal=%EC%B9%B4%EB%A6%AC%EC%95%84%EC%9D%98%20%EC%95%84%
+ ED%8B%80%EB%A6%AC%EC%97%90%20%EB%B0%A4%EC%9D%98%20%EC%99%95%EA%B5%AD\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B9%B4%EB%A6%AC%EC%95%84%EC%9D%98%20%EC%
+ 95%84%ED%8B%80%EB%A6%AC%EC%97%90%20%EB%B0%A4%EC%9D%98%20%EC%99%95%EA%B5%AD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 카리아의 아틀리에 ~밤의 왕국과 
+ 추억의 이정표~
+TRIGGER;VALUE=DATE-TIME:20270225T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:card-7161e782e645@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:원피스 카드 부스터팩 「응답하라\, 세계」【OP-19
+ 】
+CATEGORIES:카드
+DESCRIPTION:원피스 카드 부스터팩 「응답하라\, 세계」【OP-
+ 19】\n장르: 카드\n발매일: 2027년 2월 27일 (토)\n가격: ¥240 
+ (일본 정가 · 1팩)\n유통: 일본 발매 · 한국판 일정 미발
+ 표\n태그: 일본\n출처: https://www.onepiece-cardgame.com/products/op
+ 19.html\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%B6%
+ 80%EC%8A%A4%ED%84%B0%ED%8C%A9%20%E3%80%8C%EC%9D%91%EB%8B%B5%ED%95%98%EB%9D
+ %BC%2C%20%EC%84%B8%EA%B3%84%E3%80%8D\n발매 캘린더 전체: https://kid
+ ultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%B6%80%EC%8A%A4%ED%84%B0%ED%8C%A9%20%E3%
+ 80%8C%EC%9D%91%EB%8B%B5%ED%95%98%EB%9D%BC%2C%20%EC%84%B8%EA%B3%84%E3%80%8D
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 원피스 카드 부스터팩 「응답하라
+ \, 세계」【OP-19】
+TRIGGER;VALUE=DATE-TIME:20270227T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-94968ffd28ff@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:Wo Long 2: Wings of Ember
+CATEGORIES:게임
+DESCRIPTION:Wo Long 2: Wings of Ember\n장르: 게임\n발매일: 2027년 3
+ 월 4일 (목)\n가격: ¥9\,680 (일본 정가 · 패키지(키카드))\n
+ 유통: 일본 코에이테크모\n태그: Switch 2 · PS5 · Xbox · PC\n
+ 키덜트드롭에서 보기: https://kidultdrop.com/?cal=Wo%20Long%202%20
+ %EC%8A%A4%EC%9C%84%EC%B9%982\n발매 캘린더 전체: https://kidultdrop.
+ com/cal/
+URL:https://kidultdrop.com/?cal=Wo%20Long%202%20%EC%8A%A4%EC%9C%84%EC%B9%98
+ 2
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · Wo Long 2: Wings of Ember
+TRIGGER;VALUE=DATE-TIME:20270304T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-039e504f6e88@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:별의 커비 월드 비욘드
+CATEGORIES:게임
+DESCRIPTION:별의 커비 월드 비욘드\n장르: 게임\n발매일: 2027
+ 년 3월 4일 (목)\n가격: 89\,800원 (한국 정가)\n유통: 한국닌
+ 텐도\n태그: Switch 2\n키덜트드롭에서 보기: https://kidultdrop
+ .com/?cal=%EB%B3%84%EC%9D%98%20%EC%BB%A4%EB%B9%84%20%EC%9B%94%EB%93%9C%20%
+ EB%B9%84%EC%9A%98%EB%93%9C\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%EB%B3%84%EC%9D%98%20%EC%BB%A4%EB%B9%84%20%
+ EC%9B%94%EB%93%9C%20%EB%B9%84%EC%9A%98%EB%93%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 별의 커비 월드 비욘드
+TRIGGER;VALUE=DATE-TIME:20270304T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-97c7330894d8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:이터널 아니마
+CATEGORIES:게임
+DESCRIPTION:이터널 아니마\n장르: 게임\n발매일: 2027년 3월 4
+ 일 (목)\n출시 정보: 한국닌텐도 발매 확정 · Marvelous Inc.
+ \n유통: 한국닌텐도\n태그: Switch 2 · PS5 · Xbox · PC\n출처: 
+ https://www.nintendo.com/kr/games/switch2/lineup\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%EC%9D%B4%ED%84%B0%EB%84%90%20%EC%95%8
+ 4%EB%8B%88%EB%A7%88\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%ED%84%B0%EB%84%90%20%EC%95%84%EB%
+ 8B%88%EB%A7%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이터널 아니마
+TRIGGER;VALUE=DATE-TIME:20270304T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-379533a9926c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:짱구는 못말려 나와 박사의 여름방학
+CATEGORIES:게임
+DESCRIPTION:짱구는 못말려 나와 박사의 여름방학\n장르: 게
+ 임\n발매일: 2027년 3월 4일 (목)\n유통: 공식 발표\n태그: Sw
+ itch 2\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%A7%B
+ 1%EA%B5%AC%EB%8A%94%20%EB%AA%BB%EB%A7%90%EB%A0%A4%20%EB%82%98%EC%99%80%20%
+ EB%B0%95%EC%82%AC%EC%9D%98%20%EC%97%AC%EB%A6%84%EB%B0%A9%ED%95%99\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A7%B1%EA%B5%AC%EB%8A%94%20%EB%AA%BB%EB%
+ A7%90%EB%A0%A4%20%EB%82%98%EC%99%80%20%EB%B0%95%EC%82%AC%EC%9D%98%20%EC%97
+ %AC%EB%A6%84%EB%B0%A9%ED%95%99
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 짱구는 못말려 나와 박사의 여름방
+ 학
+TRIGGER;VALUE=DATE-TIME:20270304T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-b5f79f1e8c91@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270304
+DTEND;VALUE=DATE:20270305
+SUMMARY:트라인 6: 투게더 인 타임
+CATEGORIES:게임
+DESCRIPTION:트라인 6: 투게더 인 타임\n장르: 게임\n발매일: 2
+ 027년 3월 4일 (목)\n유통: 스팀\n태그: Switch 2 · Switch · PS5 
+ · Xbox · PC\n출처: https://store.steampowered.com/app/2932260\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%ED%8A%B8%EB%9D%BC%EC%
+ 9D%B8%206%3A%20%ED%88%AC%EA%B2%8C%EB%8D%94%20%EC%9D%B8%20%ED%83%80%EC%9E%8
+ 4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8A%B8%EB%9D%BC%EC%9D%B8%206%3A%20%ED%88
+ %AC%EA%B2%8C%EB%8D%94%20%EC%9D%B8%20%ED%83%80%EC%9E%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 트라인 6: 투게더 인 타임
+TRIGGER;VALUE=DATE-TIME:20270304T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-2c4c683f4593@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:건담 로그 오비트
+CATEGORIES:게임
+DESCRIPTION:건담 로그 오비트\n장르: 게임\n발매일: 2027년 3
+ 월 5일 (금)\n가격: 69\,800원 (한국 스팀 정가)\n유통: 스팀
+ \n태그: PS5 · Xbox · PC\n출처: https://store.steampowered.com/app/19
+ 63680\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EA%B1%B4
+ %EB%8B%B4%20%EB%A1%9C%EA%B7%B8%20%EC%98%A4%EB%B9%84%ED%8A%B8\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B1%B4%EB%8B%B4%20%EB%A1%9C%EA%B7%B8%20%
+ EC%98%A4%EB%B9%84%ED%8A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 건담 로그 오비트
+TRIGGER;VALUE=DATE-TIME:20270305T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-e183f673bb94@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270311
+DTEND;VALUE=DATE:20270312
+SUMMARY:탈로스 원칙 3
+CATEGORIES:게임
+DESCRIPTION:탈로스 원칙 3\n장르: 게임\n발매일: 2027년 3월 11
+ 일 (목)\n유통: 스팀\n태그: PS5 · Xbox · PC\n출처: https://stor
+ e.steampowered.com/app/3703630\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%ED%83%88%EB%A1%9C%EC%8A%A4%20%EC%9B%90%EC%B9%99%203\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%83%88%EB%A1%9C%EC%8A%A4%20%EC%9B%90%EC%
+ B9%99%203
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 탈로스 원칙 3
+TRIGGER;VALUE=DATE-TIME:20270311T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-07e380e27cec@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:신장의 야망 비상
+CATEGORIES:게임
+DESCRIPTION:신장의 야망 비상\n장르: 게임\n발매일: 2027년 3
+ 월 12일 (금)\n가격: ¥11\,880 (일본 정가 · 패키지(키카드))
+ \n유통: 일본 코에이테크모\n태그: Switch 2 · PS5 · PC\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EC%8B%A0%EC%9E%A5%EC%
+ 9D%98%20%EC%95%BC%EB%A7%9D%20%EB%B9%84%EC%83%81%20%EC%8A%A4%EC%9C%84%EC%B9
+ %982\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8B%A0%EC%9E%A5%EC%9D%98%20%EC%95%BC%EB%
+ A7%9D%20%EB%B9%84%EC%83%81%20%EC%8A%A4%EC%9C%84%EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 신장의 야망 비상
+TRIGGER;VALUE=DATE-TIME:20270312T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-10ff2ce133e1@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:The Duskbloods
+CATEGORIES:게임
+DESCRIPTION:The Duskbloods\n장르: 게임\n발매일: 2027년 3월 18일 (
+ 목)\n가격: 88\,000원 (한국닌텐도 발매 확정 · FromSoftware ·
+  한국 정가)\n유통: 한국닌텐도\n태그: Switch 2\n출처: https:
+ //www.nintendo.com/kr/news/article/6L6BVZoGnNnkLh4X6gOX0K\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=The%20Duskbloods%20%EB%8D%94%EC
+ %8A%A4%ED%81%AC%EB%B8%94%EB%9F%AC%EB%93%9C%20%EC%8A%A4%EC%9C%84%EC%B9%982
+ \n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=The%20Duskbloods%20%EB%8D%94%EC%8A%A4%ED%81
+ %AC%EB%B8%94%EB%9F%AC%EB%93%9C%20%EC%8A%A4%EC%9C%84%EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · The Duskbloods
+TRIGGER;VALUE=DATE-TIME:20270318T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-78e105ab9335@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:약사의 혼잣말: 거짓 황형
+CATEGORIES:게임
+DESCRIPTION:약사의 혼잣말: 거짓 황형\n장르: 게임\n발매일: 
+ 2027년 3월 18일 (목)\n가격: 69\,800원 (한국 스팀 정가)\n유
+ 통: 스팀\n태그: Switch 2 · Switch · PS5 · PC\n출처: https://stor
+ e.steampowered.com/app/4905780\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EC%95%BD%EC%82%AC%EC%9D%98%20%ED%98%BC%EC%9E%A3%EB%A7%90%
+ 3A%20%EA%B1%B0%EC%A7%93%20%ED%99%A9%ED%98%95\n발매 캘린더 전체: htt
+ ps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%95%BD%EC%82%AC%EC%9D%98%20%ED%98%BC%EC%
+ 9E%A3%EB%A7%90%3A%20%EA%B1%B0%EC%A7%93%20%ED%99%A9%ED%98%95
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 약사의 혼잣말: 거짓 황형
+TRIGGER;VALUE=DATE-TIME:20270318T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-36e3d019a011@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:Super Battle Golf
+CATEGORIES:게임
+DESCRIPTION:Super Battle Golf\n장르: 게임\n발매일: 2027년 3월 25
+ 일 (목)\n출시 정보: 한국닌텐도 발매 확정 · Oro Interactive
+ \n유통: 한국닌텐도\n태그: Switch 2 · PS5 · Xbox\n출처: https:
+ //www.nintendo.com/kr/games/switch2/lineup\n키덜트드롭에서 보기: 
+ https://kidultdrop.com/?cal=Super%20Battle%20Golf\n발매 캘린더 전체
+ : https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Super%20Battle%20Golf
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · Super Battle Golf
+TRIGGER;VALUE=DATE-TIME:20270325T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-e80acbfc2603@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270325
+DTEND;VALUE=DATE:20270326
+SUMMARY:걸즈 앤 판처: 올스타 탱크 카니발
+CATEGORIES:게임
+DESCRIPTION:걸즈 앤 판처: 올스타 탱크 카니발\n장르: 게임\n
+ 발매일: 2027년 3월 25일 (목)\n유통: 공식 발표\n태그: Switch
+  2 · PS5 · PC\n키덜트드롭에서 보기: https://kidultdrop.com/?cal
+ =%EA%B1%B8%EC%A6%88%20%EC%95%A4%20%ED%8C%90%EC%B2%98%3A%20%EC%98%AC%EC%8A%
+ A4%ED%83%80%20%ED%83%B1%ED%81%AC%20%EC%B9%B4%EB%8B%88%EB%B0%9C\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B1%B8%EC%A6%88%20%EC%95%A4%20%ED%8C%90%
+ EC%B2%98%3A%20%EC%98%AC%EC%8A%A4%ED%83%80%20%ED%83%B1%ED%81%AC%20%EC%B9%B4
+ %EB%8B%88%EB%B0%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 걸즈 앤 판처: 올스타 탱크 카니발
+TRIGGER;VALUE=DATE-TIME:20270325T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-c5c4c59a19b3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:이로전 (Erosion)
+CATEGORIES:게임
+DESCRIPTION:이로전 (Erosion)\n장르: 게임\n발매일: 2027년 4월 2
+ 일 (금)\n유통: 스팀\n태그: PS5 · Xbox · PC\n출처: https://stor
+ e.steampowered.com/app/3211720\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EC%9D%B4%EB%A1%9C%EC%A0%84%20%28Erosion%29\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EB%A1%9C%EC%A0%84%20%28Erosion%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이로전 (Erosion)
+TRIGGER;VALUE=DATE-TIME:20270402T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-9052453e2d60@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270407
+DTEND;VALUE=DATE:20270408
+SUMMARY:엑소더스
+CATEGORIES:게임
+DESCRIPTION:엑소더스\n장르: 게임\n발매일: 2027년 4월 7일 (수
+ )\n유통: 공식 발표\n태그: PS5 · Xbox · PC\n키덜트드롭에서
+  보기: https://kidultdrop.com/?cal=%EC%97%91%EC%86%8C%EB%8D%94%EC%8A%A4
+ \n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%97%91%EC%86%8C%EB%8D%94%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 엑소더스
+TRIGGER;VALUE=DATE-TIME:20270407T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-b675ae4e4b06@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270408
+DTEND;VALUE=DATE:20270409
+SUMMARY:FINAL FANTASY VII REVELATION
+CATEGORIES:게임
+DESCRIPTION:FINAL FANTASY VII REVELATION\n장르: 게임\n발매일: 2027
+ 년 4월 8일 (목)\n출시 정보: 일본 4/8 발매 · 가격 미정\n
+ 유통: 일본 스퀘어에닉스\n태그: Switch 2 · PS5 · Xbox · PC\n
+ 키덜트드롭에서 보기: https://kidultdrop.com/?cal=%ED%8C%8C%EC%9D%
+ B4%EB%84%90%20%ED%8C%90%ED%83%80%EC%A7%80%207%20%EB%A6%AC%EB%B2%A8%EB%A0%8
+ 8%EC%9D%B4%EC%85%98%20%EC%8A%A4%EC%9C%84%EC%B9%982\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8C%8C%EC%9D%B4%EB%84%90%20%ED%8C%90%ED%
+ 83%80%EC%A7%80%207%20%EB%A6%AC%EB%B2%A8%EB%A0%88%EC%9D%B4%EC%85%98%20%EC%8
+ A%A4%EC%9C%84%EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · FINAL FANTASY VII REVELATION
+TRIGGER;VALUE=DATE-TIME:20270408T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-ac1abcd4f25f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+SUMMARY:루피아 I&II: 더 시니스트럴 사가
+CATEGORIES:게임
+DESCRIPTION:루피아 I&II: 더 시니스트럴 사가\n장르: 게임\n발
+ 매일: 2027년 4월 22일 (목)\n유통: 공식 발표\n태그: Switch 2 
+ · Switch · PS5 · PC\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A3%A8%ED%94%BC%EC%95%84%20I%26II%3A%20%EB%8D%94%20%EC%8B%9C%EB
+ %8B%88%EC%8A%A4%ED%8A%B8%EB%9F%B4%20%EC%82%AC%EA%B0%80\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A3%A8%ED%94%BC%EC%95%84%20I%26II%3A%20%
+ EB%8D%94%20%EC%8B%9C%EB%8B%88%EC%8A%A4%ED%8A%B8%EB%9F%B4%20%EC%82%AC%EA%B0
+ %80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 루피아 I&II: 더 시니스트럴 사가
+TRIGGER;VALUE=DATE-TIME:20270422T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-530b7b15f486@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270423
+SUMMARY:멜티 블러드: 트와이루미나
+CATEGORIES:게임
+DESCRIPTION:멜티 블러드: 트와이루미나\n장르: 게임\n발매일
+ : 2027년 4월 22일 (목)\n유통: 스팀\n태그: Switch 2 · Switch · 
+ PS5 · PC\n출처: https://store.steampowered.com/app/4113000\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EB%A9%9C%ED%8B%B0%20%EB%
+ B8%94%EB%9F%AC%EB%93%9C%3A%20%ED%8A%B8%EC%99%80%EC%9D%B4%EB%A3%A8%EB%AF%B8
+ %EB%82%98\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A9%9C%ED%8B%B0%20%EB%B8%94%EB%9F%AC%EB%
+ 93%9C%3A%20%ED%8A%B8%EC%99%80%EC%9D%B4%EB%A3%A8%EB%AF%B8%EB%82%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 멜티 블러드: 트와이루미나
+TRIGGER;VALUE=DATE-TIME:20270422T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:card-049ecbfdca4c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+SUMMARY:원피스 카드 프리미엄 엑스트라 부스터 「꿈의 한 
+ 장」【PEB-01】
+CATEGORIES:카드
+DESCRIPTION:원피스 카드 프리미엄 엑스트라 부스터 「꿈의 
+ 한 장」【PEB-01】\n장르: 카드\n발매일: 2027년 4월 24일 (토
+ )\n가격: ¥440 (일본 정가 · 1팩)\n유통: 일본 발매 · 한국
+ 판 일정 미발표\n태그: 일본\n출처: https://www.onepiece-cardgam
+ e.com/products/peb01.html\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84%20%EC%97%91%EC%8A%A4%ED%8A
+ %B8%EB%9D%BC%20%EB%B6%80%EC%8A%A4%ED%84%B0%20%E3%80%8C%EA%BF%88%EC%9D%98%2
+ 0%ED%95%9C%20%EC%9E%A5%E3%80%8D\n발매 캘린더 전체: https://kidultdr
+ op.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84%20%EC%
+ 97%91%EC%8A%A4%ED%8A%B8%EB%9D%BC%20%EB%B6%80%EC%8A%A4%ED%84%B0%20%E3%80%8C
+ %EA%BF%88%EC%9D%98%20%ED%95%9C%20%EC%9E%A5%E3%80%8D
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 원피스 카드 프리미엄 엑스트라 부
+ 스터 「꿈의 한 장」【PEB-01】
+TRIGGER;VALUE=DATE-TIME:20270424T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-db002c8ff9f7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270427
+DTEND;VALUE=DATE:20270428
+SUMMARY:마리아치 레전즈
+CATEGORIES:게임
+DESCRIPTION:마리아치 레전즈\n장르: 게임\n발매일: 2027년 4월
+  27일 (화)\n유통: 스팀\n태그: Switch · PS5 · Xbox · PC\n출처:
+  https://store.steampowered.com/app/2376260\n키덜트드롭에서 보기:
+  https://kidultdrop.com/?cal=%EB%A7%88%EB%A6%AC%EC%95%84%EC%B9%98%20%EB%A0
+ %88%EC%A0%84%EC%A6%88\n발매 캘린더 전체: https://kidultdrop.com/cal
+ /
+URL:https://kidultdrop.com/?cal=%EB%A7%88%EB%A6%AC%EC%95%84%EC%B9%98%20%EB%
+ A0%88%EC%A0%84%EC%A6%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 마리아치 레전즈
+TRIGGER;VALUE=DATE-TIME:20270427T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-7152c56afd20@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270513
+DTEND;VALUE=DATE:20270514
+SUMMARY:사신 공주와 이서관의 괴물
+CATEGORIES:게임
+DESCRIPTION:사신 공주와 이서관의 괴물\n장르: 게임\n발매일
+ : 2027년 5월 13일 (목)\n유통: 스팀\n태그: Switch 2 · Switch · 
+ PS5 · PC\n출처: https://store.steampowered.com/app/5135170\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EC%82%AC%EC%8B%A0%20%EA%
+ B3%B5%EC%A3%BC%EC%99%80%20%EC%9D%B4%EC%84%9C%EA%B4%80%EC%9D%98%20%EA%B4%B4
+ %EB%AC%BC\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%82%AC%EC%8B%A0%20%EA%B3%B5%EC%A3%BC%EC%
+ 99%80%20%EC%9D%B4%EC%84%9C%EA%B4%80%EC%9D%98%20%EA%B4%B4%EB%AC%BC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 사신 공주와 이서관의 괴물
+TRIGGER;VALUE=DATE-TIME:20270513T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-ab9ee5ea1fa3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270513
+DTEND;VALUE=DATE:20270514
+SUMMARY:어둠의 실력자가 되고 싶어서! 팬텀 에코즈
+CATEGORIES:게임
+DESCRIPTION:어둠의 실력자가 되고 싶어서! 팬텀 에코즈\n장
+ 르: 게임\n발매일: 2027년 5월 13일 (목)\n유통: 스팀\n태그: 
+ Switch 2 · PS5 · PC\n출처: https://store.steampowered.com/app/4900380
+ \n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%96%B4%EB%9
+ 1%A0%EC%9D%98%20%EC%8B%A4%EB%A0%A5%EC%9E%90%EA%B0%80%20%EB%90%98%EA%B3%A0%
+ 20%EC%8B%B6%EC%96%B4%EC%84%9C%21%20%ED%8C%AC%ED%85%80%20%EC%97%90%EC%BD%94
+ %EC%A6%88\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%96%B4%EB%91%A0%EC%9D%98%20%EC%8B%A4%EB%
+ A0%A5%EC%9E%90%EA%B0%80%20%EB%90%98%EA%B3%A0%20%EC%8B%B6%EC%96%B4%EC%84%9C
+ %21%20%ED%8C%AC%ED%85%80%20%EC%97%90%EC%BD%94%EC%A6%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 어둠의 실력자가 되고 싶어서! 팬
+ 텀 에코즈
+TRIGGER;VALUE=DATE-TIME:20270513T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-8686de408e15@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:갓 오브 워: 라우페이
+CATEGORIES:게임
+DESCRIPTION:갓 오브 워: 라우페이\n장르: 게임\n발매일: 2027
+ 년 5월 20일 (목)\n유통: 공식 발표\n태그: PS5\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=%EA%B0%93%20%EC%98%A4%EB%B8%8C%
+ 20%EC%9B%8C%3A%20%EB%9D%BC%EC%9A%B0%ED%8E%98%EC%9D%B4\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B0%93%20%EC%98%A4%EB%B8%8C%20%EC%9B%8C%
+ 3A%20%EB%9D%BC%EC%9A%B0%ED%8E%98%EC%9D%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 갓 오브 워: 라우페이
+TRIGGER;VALUE=DATE-TIME:20270520T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:game-126098a3e2b8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270521
+SUMMARY:페르소나 4 리바이벌
+CATEGORIES:게임
+DESCRIPTION:페르소나 4 리바이벌\n장르: 게임\n발매일: 2027년
+  5월 20일 (목)\n출시 정보: 일본 5/20 발매(Switch 2) · PS5 · X
+ box · PC는 2/18\n유통: 일본 세가\n태그: Switch 2\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%ED%8E%98%EB%A5%B4%EC%86%8C%
+ EB%82%98%204%20%EB%A6%AC%EB%B0%94%EC%9D%B4%EB%B2%8C%20%EC%8A%A4%EC%9C%84%E
+ C%B9%982\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8E%98%EB%A5%B4%EC%86%8C%EB%82%98%204%20
+ %EB%A6%AC%EB%B0%94%EC%9D%B4%EB%B2%8C%20%EC%8A%A4%EC%9C%84%EC%B9%982
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 페르소나 4 리바이벌
+TRIGGER;VALUE=DATE-TIME:20270520T000000Z
+END:VALARM
+END:VEVENT
+END:VCALENDAR

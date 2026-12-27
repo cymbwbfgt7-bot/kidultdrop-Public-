@@ -1,0 +1,1793 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//KIDULT DROP//Release Calendar (KO) v1.0//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+NAME:키덜트드롭 · 가챠·쿠지
+X-WR-CALNAME:키덜트드롭 · 가챠·쿠지
+X-WR-CALDESC:치이카와·산리오·실바니안·팝마트 등 캐릭터
+  굿즈와 가챠·쿠지 발매 일정 | 날짜가 확정된 일정만 
+ 담습니다. 전체 일정은 kidultdrop.com/cal/ 에서.
+X-WR-TIMEZONE:Asia/Seoul
+COLOR:#f59e0b
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+SOURCE;VALUE=URI:https://kidultdrop.com/cal/feed/female-goods.ics
+BEGIN:VEVENT
+UID:gacha-89dc1ac44be6@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:이치방쿠지 쵸콧토 아이카츠! 앙코르 ~최고의 스테
+ 이지를 향해!~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 쵸콧토 아이카츠! 앙코르 ~최고의 
+ 스테이지를 향해!~\n장르: 가챠·쿠지\n발매일: 2026년 12월
+  10일 (목)\n가격: ¥550 (일본 정가 · 1회)\n유통: 일본 편의
+ 점 · 서점\n태그: 일본\n출처: https://1kuji.com/products/aikatsu8
+ \n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%B5%B8%EC%B
+ D%A7%ED%86%A0%20%EC%95%84%EC%9D%B4%EC%B9%B4%EC%B8%A0%21%20%EC%95%99%EC%BD%
+ 94%EB%A5%B4%20~%EC%B5%9C%EA%B3%A0%EC%9D%98%20%EC%8A%A4%ED%85%8C%EC%9D%B4%E
+ C%A7%80%EB%A5%BC%20%ED%96%A5%ED%95%B4%21~\n발매 캘린더 전체: https:
+ //kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B5%B8%EC%BD%A7%ED%86%A0%20%EC%95%84%EC%
+ 9D%B4%EC%B9%B4%EC%B8%A0%21%20%EC%95%99%EC%BD%94%EB%A5%B4%20~%EC%B5%9C%EA%B
+ 3%A0%EC%9D%98%20%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%A7%80%EB%A5%BC%20%ED%96%A5%
+ ED%95%B4%21~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 쵸콧토 아이카츠! 앙코
+ 르 ~최고의 스테이지를 향해!~
+TRIGGER;VALUE=DATE-TIME:20261210T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-4dc016662eda@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:에니마이쿠지 치이카와
+CATEGORIES:가챠·쿠지
+DESCRIPTION:에니마이쿠지 치이카와\n장르: 가챠·쿠지\n발매
+ 일: 2026년 12월 12일 (토)\n가격: ¥950 (일본 정가 · 1회)\n유
+ 통: 일본 세븐일레븐 · 이토요카도\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EC%B9%98%EC%9D%B4%EC%B9%B4%EC%99%80%20%E
+ C%BF%A0%EC%A7%80\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B9%98%EC%9D%B4%EC%B9%B4%EC%99%80%20%EC%
+ BF%A0%EC%A7%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 에니마이쿠지 치이카와
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-0af4a9902e8a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:이치방쿠지 학원 아이돌마스터 Part7
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 학원 아이돌마스터 Part7\n장르: 가챠
+ ·쿠지\n발매일: 2026년 12월 12일 (토)\n가격: ¥850 (일본 정
+ 가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: 
+ https://1kuji.com/products/gkmas07\n키덜트드롭에서 보기: https://
+ kidultdrop.com/?cal=%ED%95%99%EC%9B%90%20%EC%95%84%EC%9D%B4%EB%8F%8C%EB%A7
+ %88%EC%8A%A4%ED%84%B0%20Part7\n발매 캘린더 전체: https://kidultdrop
+ .com/cal/
+URL:https://kidultdrop.com/?cal=%ED%95%99%EC%9B%90%20%EC%95%84%EC%9D%B4%EB%
+ 8F%8C%EB%A7%88%EC%8A%A4%ED%84%B0%20Part7
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 학원 아이돌마스터 Part
+ 7
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-a23f3193a084@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:이치방쿠지 황금의 가슈!!
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 황금의 가슈!!\n장르: 가챠·쿠지\n발
+ 매일: 2026년 12월 12일 (토)\n가격: ¥900 (일본 정가 · 1회)\n
+ 유통: 일본 편의점 · 서점\n태그: 일본\n출처: https://1kuji.
+ com/products/konjiki-no-gash\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%ED%99%A9%EA%B8%88%EC%9D%98%20%EA%B0%80%EC%8A%88%21%21\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%99%A9%EA%B8%88%EC%9D%98%20%EA%B0%80%EC%
+ 8A%88%21%21
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 황금의 가슈!!
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-717499f3ba0b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261215
+SUMMARY:이치방쿠지 학생회에도 구멍은 있다!
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 학생회에도 구멍은 있다!\n장르: 가
+ 챠·쿠지\n발매일: 2026년 12월 14일 (월)\n가격: ¥700 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/seitokainoana\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%ED%95%99%EC%83%9D%ED%9A%8C%EC%97%90%EB%8
+ F%84%20%EA%B5%AC%EB%A9%8D%EC%9D%80%20%EC%9E%88%EB%8B%A4%21\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%95%99%EC%83%9D%ED%9A%8C%EC%97%90%EB%8F%
+ 84%20%EA%B5%AC%EB%A9%8D%EC%9D%80%20%EC%9E%88%EB%8B%A4%21
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 학생회에도 구멍은 있
+ 다!
+TRIGGER;VALUE=DATE-TIME:20261214T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-e6b071f3f3a3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:이치방쿠지 5등분의 신부＊ ~beachside memories~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 5등분의 신부＊ ~beachside memories~\n장
+ 르: 가챠·쿠지\n발매일: 2026년 12월 16일 (수)\n가격: ¥3\,00
+ 0 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일
+ 본\n출처: https://1kuji.com/products/5Hanayome22\n키덜트드롭에서
+  보기: https://kidultdrop.com/?cal=5%EB%93%B1%EB%B6%84%EC%9D%98%20%EC%8B
+ %A0%EB%B6%80%EF%BC%8A%20~beachside%20memories~\n발매 캘린더 전체: h
+ ttps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=5%EB%93%B1%EB%B6%84%EC%9D%98%20%EC%8B%A0%EB
+ %B6%80%EF%BC%8A%20~beachside%20memories~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 5등분의 신부＊ ~beachsid
+ e memories~
+TRIGGER;VALUE=DATE-TIME:20261216T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-77dd5c6cef7c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:이치방쿠지 TV애니 「란마 1/2」 ~중화 컬렉션~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 TV애니 「란마 1/2」 ~중화 컬렉션~\n
+ 장르: 가챠·쿠지\n발매일: 2026년 12월 18일 (금)\n가격: ¥79
+ 0 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일
+ 본\n출처: https://1kuji.com/products/ranma3\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=TV%EC%95%A0%EB%8B%88%20%E3%80%8C%EB%9E%80
+ %EB%A7%88%201%2F2%E3%80%8D%20~%EC%A4%91%ED%99%94%20%EC%BB%AC%EB%A0%89%EC%8
+ 5%98~\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=TV%EC%95%A0%EB%8B%88%20%E3%80%8C%EB%9E%80%E
+ B%A7%88%201%2F2%E3%80%8D%20~%EC%A4%91%ED%99%94%20%EC%BB%AC%EB%A0%89%EC%85%
+ 98~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 TV애니 「란마 1/2」 ~중
+ 화 컬렉션~
+TRIGGER;VALUE=DATE-TIME:20261218T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-d97e15007653@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261218
+DTEND;VALUE=DATE:20261219
+SUMMARY:이치방쿠지 서러브레드 제1R
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 서러브레드 제1R\n장르: 가챠·쿠지\n
+ 발매일: 2026년 12월 18일 (금)\n가격: ¥850 (일본 정가 · 1회
+ )\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: https://1ku
+ ji.com/products/jra\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EC%84%9C%EB%9F%AC%EB%B8%8C%EB%A0%88%EB%93%9C%20%EC%A0%9C1R\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%84%9C%EB%9F%AC%EB%B8%8C%EB%A0%88%EB%93%
+ 9C%20%EC%A0%9C1R
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 서러브레드 제1R
+TRIGGER;VALUE=DATE-TIME:20261218T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-3d9472eb79aa@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:이치방쿠지 Mrs. GREEN APPLE ~SCENT OF WINTER~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 Mrs. GREEN APPLE ~SCENT OF WINTER~\n장르: 가
+ 챠·쿠지\n발매일: 2026년 12월 19일 (토)\n가격: ¥750 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/mrsgreenapple4\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=Mrs.%20GREEN%20APPLE%20~SCENT%20OF%20WINT
+ ER~\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Mrs.%20GREEN%20APPLE%20~SCENT%20OF%20WINTER
+ ~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 Mrs. GREEN APPLE ~SCENT OF WIN
+ TER~
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-076d8ddbd081@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:이치방쿠지 〈토이 스토리〉 Toys' Glorious Memories
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 〈토이 스토리〉 Toys' Glorious Memories
+ \n장르: 가챠·쿠지\n발매일: 2026년 12월 19일 (토)\n가격: ¥
+ 781 (일본 정가 · 1회)\n유통: 일본 이치방쿠지 취급점\n키
+ 덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%
+ EB%B0%A9%EC%BF%A0%EC%A7%80%20%ED%86%A0%EC%9D%B4%20%EC%8A%A4%ED%86%A0%EB%A6
+ %AC\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%ED%86%A0%EC%9D%B4%20%EC%8A%A4%ED%86%A0%EB%A6%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 〈토이 스토리〉 Toys' G
+ lorious Memories
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-f55868b3a174@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:이치방쿠지 귀멸의 칼날 ~남매의 귀~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 귀멸의 칼날 ~남매의 귀~\n장르: 가
+ 챠·쿠지\n발매일: 2026년 12월 21일 (월)\n가격: ¥850 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/kimetsu31\n키덜트드롭에서 보기: h
+ ttps://kidultdrop.com/?cal=%EA%B7%80%EB%A9%B8%EC%9D%98%20%EC%B9%BC%EB%82%A
+ 0%20~%EB%82%A8%EB%A7%A4%EC%9D%98%20%EA%B7%80~\n발매 캘린더 전체: ht
+ tps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B7%80%EB%A9%B8%EC%9D%98%20%EC%B9%BC%EB%
+ 82%A0%20~%EB%82%A8%EB%A7%A4%EC%9D%98%20%EA%B7%80~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 귀멸의 칼날 ~남매의 
+ 귀~
+TRIGGER;VALUE=DATE-TIME:20261221T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-a587b2505685@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261224
+DTEND;VALUE=DATE:20261225
+SUMMARY:이치방쿠지 신 테니스의 왕자 -나는 위로 갈 거야-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 신 테니스의 왕자 -나는 위로 갈 거
+ 야-\n장르: 가챠·쿠지\n발매일: 2026년 12월 24일 (목)\n가격
+ : ¥800 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태
+ 그: 일본\n출처: https://1kuji.com/products/tenipuri4\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=%EC%8B%A0%20%ED%85%8C%EB%8B%88%
+ EC%8A%A4%EC%9D%98%20%EC%99%95%EC%9E%90%20-%EB%82%98%EB%8A%94%20%EC%9C%84%E
+ B%A1%9C%20%EA%B0%88%20%EA%B1%B0%EC%95%BC-\n발매 캘린더 전체: https:
+ //kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8B%A0%20%ED%85%8C%EB%8B%88%EC%8A%A4%EC%
+ 9D%98%20%EC%99%95%EC%9E%90%20-%EB%82%98%EB%8A%94%20%EC%9C%84%EB%A1%9C%20%E
+ A%B0%88%20%EA%B1%B0%EC%95%BC-
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 신 테니스의 왕자 -나
+ 는 위로 갈 거야-
+TRIGGER;VALUE=DATE-TIME:20261224T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-bac6dba2482b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:이치방쿠지 블루 아카이브 vol.4
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 블루 아카이브 vol.4\n장르: 가챠·쿠
+ 지\n발매일: 2026년 12월 26일 (토)\n가격: ¥850 (일본 정가 ·
+  1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: https:
+ //1kuji.com/products/bluearchive4\n키덜트드롭에서 보기: https://k
+ idultdrop.com/?cal=%EB%B8%94%EB%A3%A8%20%EC%95%84%EC%B9%B4%EC%9D%B4%EB%B8%
+ 8C%20vol.4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%B8%94%EB%A3%A8%20%EC%95%84%EC%B9%B4%EC%
+ 9D%B4%EB%B8%8C%20vol.4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 블루 아카이브 vol.4
+TRIGGER;VALUE=DATE-TIME:20261226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-dd1e84840af5@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:이치방쿠지 해리 포터 ~Welcome to Hogwarts~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 해리 포터 ~Welcome to Hogwarts~\n장르: 
+ 가챠·쿠지\n발매일: 2026년 12월 26일 (토)\n가격: ¥790 (일
+ 본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n
+ 출처: https://1kuji.com/products/harrypotter6\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%ED%95%B4%EB%A6%AC%20%ED%8F%AC%ED%84%B0%2
+ 0~Welcome%20to%20Hogwarts~\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%ED%95%B4%EB%A6%AC%20%ED%8F%AC%ED%84%B0%20~
+ Welcome%20to%20Hogwarts~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 해리 포터 ~Welcome to Hogw
+ arts~
+TRIGGER;VALUE=DATE-TIME:20261226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-f6e7c52a6a54@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:이치방쿠지 애니 「봇치 더 록!」 VOLUME 5
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 애니 「봇치 더 록!」 VOLUME 5\n장르: 
+ 가챠·쿠지\n발매일: 2027년 1월 8일 (금)\n가격: ¥890 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/bocchitherock5\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EC%95%A0%EB%8B%88%20%E3%80%8C%EB%B4%87%E
+ C%B9%98%20%EB%8D%94%20%EB%A1%9D%21%E3%80%8D%20VOLUME%205\n발매 캘린더
+  전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%95%A0%EB%8B%88%20%E3%80%8C%EB%B4%87%EC%
+ B9%98%20%EB%8D%94%20%EB%A1%9D%21%E3%80%8D%20VOLUME%205
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 애니 「봇치 더 록!」 V
+ OLUME 5
+TRIGGER;VALUE=DATE-TIME:20270108T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-f4bc43d9eefb@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270108
+DTEND;VALUE=DATE:20270109
+SUMMARY:이치방쿠지 쵸콧토 미니모니 ~즐거운 쿠지를 뽑는 
+ 거야!~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 쵸콧토 미니모니 ~즐거운 쿠지를 뽑
+ 는 거야!~\n장르: 가챠·쿠지\n발매일: 2027년 1월 8일 (금)\n
+ 가격: ¥550 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점
+ \n태그: 일본\n출처: https://1kuji.com/products/minimoni\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EC%B5%B8%EC%BD%A7%ED%86%
+ A0%20%EB%AF%B8%EB%8B%88%EB%AA%A8%EB%8B%88%20~%EC%A6%90%EA%B1%B0%EC%9A%B4%2
+ 0%EC%BF%A0%EC%A7%80%EB%A5%BC%20%EB%BD%91%EB%8A%94%20%EA%B1%B0%EC%95%BC%21~
+ \n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B5%B8%EC%BD%A7%ED%86%A0%20%EB%AF%B8%EB%
+ 8B%88%EB%AA%A8%EB%8B%88%20~%EC%A6%90%EA%B1%B0%EC%9A%B4%20%EC%BF%A0%EC%A7%8
+ 0%EB%A5%BC%20%EB%BD%91%EB%8A%94%20%EA%B1%B0%EC%95%BC%21~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 쵸콧토 미니모니 ~즐거
+ 운 쿠지를 뽑는 거야!~
+TRIGGER;VALUE=DATE-TIME:20270108T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-f76b3a03db97@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:이치방쿠지 나츠메 우인장 ~따끈따끈 겨울 한때~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 나츠메 우인장 ~따끈따끈 겨울 한때
+ ~\n장르: 가챠·쿠지\n발매일: 2027년 1월 9일 (토)\n가격: ¥7
+ 60 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 
+ 일본\n출처: https://1kuji.com/products/natsume49\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EB%82%98%EC%B8%A0%EB%A9%94%20%EC%
+ 9A%B0%EC%9D%B8%EC%9E%A5%20~%EB%94%B0%EB%81%88%EB%94%B0%EB%81%88%20%EA%B2%A
+ 8%EC%9A%B8%20%ED%95%9C%EB%95%8C~\n발매 캘린더 전체: https://kidultd
+ rop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%82%98%EC%B8%A0%EB%A9%94%20%EC%9A%B0%EC%
+ 9D%B8%EC%9E%A5%20~%EB%94%B0%EB%81%88%EB%94%B0%EB%81%88%20%EA%B2%A8%EC%9A%B
+ 8%20%ED%95%9C%EB%95%8C~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 나츠메 우인장 ~따끈따
+ 끈 겨울 한때~
+TRIGGER;VALUE=DATE-TIME:20270109T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-20daae599463@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:이치방쿠지 원피스 IMPACT LOG
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 원피스 IMPACT LOG\n장르: 가챠·쿠지\n
+ 발매일: 2027년 1월 9일 (토)\n가격: ¥790 (일본 정가 · 1회)
+ \n유통: 일본 이치방쿠지 취급점\n키덜트드롭에서 보기: 
+ https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%
+ 20%EC%9B%90%ED%94%BC%EC%8A%A4%20IMPACT%20LOG\n발매 캘린더 전체: htt
+ ps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EC%9B%90%ED%94%BC%EC%8A%A4%20IMPACT%20LOG
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 원피스 IMPACT LOG
+TRIGGER;VALUE=DATE-TIME:20270109T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-096d9534a7ac@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:이치방쿠지 홀로라이브 ~Fairy tale Style~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 홀로라이브 ~Fairy tale Style~\n장르: 가
+ 챠·쿠지\n발매일: 2027년 1월 9일 (토)\n가격: ¥890 (일본 정
+ 가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: 
+ https://1kuji.com/products/hololive-fs\n키덜트드롭에서 보기: http
+ s://kidultdrop.com/?cal=%ED%99%80%EB%A1%9C%EB%9D%BC%EC%9D%B4%EB%B8%8C%20~F
+ airy%20tale%20Style~\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%99%80%EB%A1%9C%EB%9D%BC%EC%9D%B4%EB%B8%
+ 8C%20~Fairy%20tale%20Style~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 홀로라이브 ~Fairy tale St
+ yle~
+TRIGGER;VALUE=DATE-TIME:20270109T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-ab1f4cb30ff7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:이치방쿠지 DEATH NOTE 2
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 DEATH NOTE 2\n장르: 가챠·쿠지\n발매일
+ : 2027년 1월 16일 (토)\n가격: ¥850 (일본 정가 · 1회)\n유통:
+  일본 편의점 · 서점\n태그: 일본\n출처: https://1kuji.com/pro
+ ducts/deathnote2\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=DEATH%20NOTE%202\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=DEATH%20NOTE%202
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 DEATH NOTE 2
+TRIGGER;VALUE=DATE-TIME:20270116T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-8594858eee89@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:이치방쿠지 기동전사 건담 SEED FREEDOM & FREEDOM ZERO
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 기동전사 건담 SEED FREEDOM & FREEDOM ZERO
+ \n장르: 가챠·쿠지\n발매일: 2027년 1월 16일 (토)\n가격: ¥8
+ 00 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 
+ 일본\n출처: https://1kuji.com/products/gundam-seed\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EA%B8%B0%EB%8F%99%EC%A0%84%EC%82%
+ AC%20%EA%B1%B4%EB%8B%B4%20SEED%20FREEDOM%20%26%20FREEDOM%20ZERO\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B8%B0%EB%8F%99%EC%A0%84%EC%82%AC%20%EA%
+ B1%B4%EB%8B%B4%20SEED%20FREEDOM%20%26%20FREEDOM%20ZERO
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 기동전사 건담 SEED FREED
+ OM & FREEDOM ZERO
+TRIGGER;VALUE=DATE-TIME:20270116T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-5095e613c63a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:이치방쿠지 울트라맨 시리즈 괴수초대전 vol.3
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 울트라맨 시리즈 괴수초대전 vol.3\n
+ 장르: 가챠·쿠지\n발매일: 2027년 1월 22일 (금)\n가격: ¥900
+  (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일
+ 본\n출처: https://1kuji.com/products/ultra24\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EC%9A%B8%ED%8A%B8%EB%9D%BC%EB%A7%A8%20%E
+ C%8B%9C%EB%A6%AC%EC%A6%88%20%EA%B4%B4%EC%88%98%EC%B4%88%EB%8C%80%EC%A0%84%
+ 20vol.3\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9A%B8%ED%8A%B8%EB%9D%BC%EB%A7%A8%20%EC%
+ 8B%9C%EB%A6%AC%EC%A6%88%20%EA%B4%B4%EC%88%98%EC%B4%88%EB%8C%80%EC%A0%84%20
+ vol.3
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 울트라맨 시리즈 괴수
+ 초대전 vol.3
+TRIGGER;VALUE=DATE-TIME:20270122T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-5aca63181cdd@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:이치방쿠지 시구레 우이 ~Sweet Moments~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 시구레 우이 ~Sweet Moments~\n장르: 가
+ 챠·쿠지\n발매일: 2027년 1월 23일 (토)\n가격: ¥790 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/shigureui2\n키덜트드롭에서 보기: 
+ https://kidultdrop.com/?cal=%EC%8B%9C%EA%B5%AC%EB%A0%88%20%EC%9A%B0%EC%9D%
+ B4%20~Sweet%20Moments~\n발매 캘린더 전체: https://kidultdrop.com/ca
+ l/
+URL:https://kidultdrop.com/?cal=%EC%8B%9C%EA%B5%AC%EB%A0%88%20%EC%9A%B0%EC%
+ 9D%B4%20~Sweet%20Moments~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 시구레 우이 ~Sweet Moment
+ s~
+TRIGGER;VALUE=DATE-TIME:20270123T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-517806d03725@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270128
+SUMMARY:이치방쿠지 쵸콧토 사랑해라 마야카시 천사들
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 쵸콧토 사랑해라 마야카시 천사들\n
+ 장르: 가챠·쿠지\n발매일: 2027년 1월 27일 (수)\n가격: ¥550
+  (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일
+ 본\n출처: https://1kuji.com/products/koidomo\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EC%B5%B8%EC%BD%A7%ED%86%A0%20%EC%82%AC%E
+ B%9E%91%ED%95%B4%EB%9D%BC%20%EB%A7%88%EC%95%BC%EC%B9%B4%EC%8B%9C%20%EC%B2%
+ 9C%EC%82%AC%EB%93%A4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B5%B8%EC%BD%A7%ED%86%A0%20%EC%82%AC%EB%
+ 9E%91%ED%95%B4%EB%9D%BC%20%EB%A7%88%EC%95%BC%EC%B9%B4%EC%8B%9C%20%EC%B2%9C
+ %EC%82%AC%EB%93%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 쵸콧토 사랑해라 마야
+ 카시 천사들
+TRIGGER;VALUE=DATE-TIME:20270127T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-992efa4531a0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+SUMMARY:이치방쿠지 승리의 여신: NIKKE CHAPTER9
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 승리의 여신: NIKKE CHAPTER9\n장르: 가
+ 챠·쿠지\n발매일: 2027년 1월 29일 (금)\n가격: ¥850 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/nikke9\n키덜트드롭에서 보기: http
+ s://kidultdrop.com/?cal=%EC%8A%B9%EB%A6%AC%EC%9D%98%20%EC%97%AC%EC%8B%A0%3
+ A%20NIKKE%20CHAPTER9\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8A%B9%EB%A6%AC%EC%9D%98%20%EC%97%AC%EC%
+ 8B%A0%3A%20NIKKE%20CHAPTER9
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 승리의 여신: NIKKE CHAPTE
+ R9
+TRIGGER;VALUE=DATE-TIME:20270129T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-861fa4962429@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:이치방쿠지 도쿄 구울
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 도쿄 구울\n장르: 가챠·쿠지\n발매
+ 일: 2027년 1월 30일 (토)\n가격: ¥790 (일본 정가 · 1회)\n유
+ 통: 일본 편의점 · 서점\n태그: 일본\n출처: https://1kuji.com
+ /products/tokyoghoul8\n키덜트드롭에서 보기: https://kidultdrop.co
+ m/?cal=%EB%8F%84%EC%BF%84%20%EA%B5%AC%EC%9A%B8\n발매 캘린더 전체: h
+ ttps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%8F%84%EC%BF%84%20%EA%B5%AC%EC%9A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 도쿄 구울
+TRIGGER;VALUE=DATE-TIME:20270130T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-e85cd55deb78@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+SUMMARY:이치방쿠지 원피스 메모리 오브 히로인즈 -Royal Prin
+ cess-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 원피스 메모리 오브 히로인즈 -Royal 
+ Princess-\n장르: 가챠·쿠지\n발매일: 2027년 2월 5일 (금)\n가
+ 격: ¥790 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n
+ 태그: 일본\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=
+ %EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20%EC%9B%90%ED%94%BC%EC%8A%A
+ 4%20%EB%A1%9C%EC%97%B4%20%ED%94%84%EB%A6%B0%EC%84%B8%EC%8A%A4\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EC%9B%90%ED%94%BC%EC%8A%A4%20%EB%A1%9C%EC%97%B4%20%ED%94%84%EB%A6%B0
+ %EC%84%B8%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 원피스 메모리 오브 히
+ 로인즈 -Royal Princess-
+TRIGGER;VALUE=DATE-TIME:20270205T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-5d348306c510@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:이치방쿠지 극장판 마법소녀 마도카☆마기카 〈왈
+ 푸르기스의 회천〉
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 극장판 마법소녀 마도카☆마기카 
+ 〈왈푸르기스의 회천〉\n장르: 가챠·쿠지\n발매일: 2027
+ 년 2월 6일 (토)\n가격: ¥870 (일본 정가 · 1회)\n유통: 일본
+  편의점 · 서점\n태그: 일본\n키덜트드롭에서 보기: https:
+ //kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20%EB%
+ A7%88%EB%8F%84%EC%B9%B4%20%EB%A7%88%EA%B8%B0%EC%B9%B4%20%EC%99%88%ED%91%B8
+ %EB%A5%B4%EA%B8%B0%EC%8A%A4%EC%9D%98%20%ED%9A%8C%EC%B2%9C\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EB%A7%88%EB%8F%84%EC%B9%B4%20%EB%A7%88%EA%B8%B0%EC%B9%B4%20%EC%99%88
+ %ED%91%B8%EB%A5%B4%EA%B8%B0%EC%8A%A4%EC%9D%98%20%ED%9A%8C%EC%B2%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 극장판 마법소녀 마도
+ 카☆마기카 〈왈푸르기스의 회천〉
+TRIGGER;VALUE=DATE-TIME:20270206T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-a72df9b1a14c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:이치방쿠지 드래곤볼 DRAGON OMNIBUS ~신과 신의 싸움~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 드래곤볼 DRAGON OMNIBUS ~신과 신의 싸
+ 움~\n장르: 가챠·쿠지\n발매일: 2027년 2월 6일 (토)\n가격: 
+ ¥800 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그:
+  일본\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%
+ B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20%EB%93%9C%EB%9E%98%EA%B3%A4%EB%B3
+ %BC%20DRAGON%20OMNIBUS\n발매 캘린더 전체: https://kidultdrop.com/ca
+ l/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EB%93%9C%EB%9E%98%EA%B3%A4%EB%B3%BC%20DRAGON%20OMNIBUS
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 드래곤볼 DRAGON OMNIBUS ~
+ 신과 신의 싸움~
+TRIGGER;VALUE=DATE-TIME:20270206T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-4445dbad2639@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270206
+DTEND;VALUE=DATE:20270207
+SUMMARY:이치방쿠지 시마네 스사노오 매직
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 시마네 스사노오 매직\n장르: 가챠·
+ 쿠지\n발매일: 2027년 2월 6일 (토)\n가격: ¥550 (일본 정가 
+ · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: http
+ s://1kuji.com/products/susanoo-m\n키덜트드롭에서 보기: https://ki
+ dultdrop.com/?cal=%EC%8B%9C%EB%A7%88%EB%84%A4%20%EC%8A%A4%EC%82%AC%EB%85%B
+ 8%EC%98%A4%20%EB%A7%A4%EC%A7%81\n발매 캘린더 전체: https://kidultdr
+ op.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8B%9C%EB%A7%88%EB%84%A4%20%EC%8A%A4%EC%
+ 82%AC%EB%85%B8%EC%98%A4%20%EB%A7%A4%EC%A7%81
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 시마네 스사노오 매직
+TRIGGER;VALUE=DATE-TIME:20270206T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-a250fbd65d54@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:실바니안 패밀리 모카네코 남매 -사이좋게 나들이 
+ 세트- (FS-67)
+CATEGORIES:피규어·건프라
+DESCRIPTION:실바니안 패밀리 모카네코 남매 -사이좋게 나들
+ 이 세트- (FS-67)\n장르: 피규어·건프라\n발매일: 2027년 2월
+  13일 (토)\n가격: ¥4\,070 (일본 정가)\n유통: 일본 에포크\n
+ 태그: 실바니안\n출처: https://www.sylvanianfamilies.com/ja-jp/cata
+ log/item_detail.php?product_id=2777\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%EC%8B%A4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%AA%A8%EC%B
+ 9%B4%EB%84%A4%EC%BD%94%20%EB%82%A8%EB%A7%A4%20%EB%82%98%EB%93%A4%EC%9D%B4%
+ 20%EC%84%B8%ED%8A%B8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8B%A4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%
+ AA%A8%EC%B9%B4%EB%84%A4%EC%BD%94%20%EB%82%A8%EB%A7%A4%20%EB%82%98%EB%93%A4
+ %EC%9D%B4%20%EC%84%B8%ED%8A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 실바니안 패밀리 모카네코 남매 -
+ 사이좋게 나들이 세트- (FS-67)
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-6a34c7695ff7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:실바니안 패밀리 모카네코 패밀리 (FS-66)
+CATEGORIES:피규어·건프라
+DESCRIPTION:실바니안 패밀리 모카네코 패밀리 (FS-66)\n장르: 
+ 피규어·건프라\n발매일: 2027년 2월 13일 (토)\n가격: ¥4\,30
+ 1 (일본 정가)\n유통: 일본 에포크\n태그: 실바니안\n출처:
+  https://www.sylvanianfamilies.com/ja-jp/catalog/item_detail.php?product_i
+ d=2776\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%8B%A
+ 4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%AA%A8%EC%B9%B4%EB%84%A4%EC%BD%94%20%ED%
+ 8C%A8%EB%B0%80%EB%A6%AC\n발매 캘린더 전체: https://kidultdrop.com/c
+ al/
+URL:https://kidultdrop.com/?cal=%EC%8B%A4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%
+ AA%A8%EC%B9%B4%EB%84%A4%EC%BD%94%20%ED%8C%A8%EB%B0%80%EB%A6%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 실바니안 패밀리 모카네코 패밀리 
+ (FS-66)
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-ef977e4c2bdd@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:이치방쿠지 mofusand ~냥코들의 동네 중화요리집에 
+ 어서 오세요~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 mofusand ~냥코들의 동네 중화요리집
+ 에 어서 오세요~\n장르: 가챠·쿠지\n발매일: 2027년 2월 13
+ 일 (토)\n출시 정보: 일본 정가 미정\n유통: 일본 편의점 
+ · 서점\n태그: 일본\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20mofusand%20%EC%
+ A4%91%ED%99%94%EC%9A%94%EB%A6%AC%EC%A7%91\n발매 캘린더 전체: https:
+ //kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20mofusand%20%EC%A4%91%ED%99%94%EC%9A%94%EB%A6%AC%EC%A7%91
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 mofusand ~냥코들의 동네 
+ 중화요리집에 어서 오세요~
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-226657a27156@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:이치방쿠지 나의 히어로 아카데미아 -우나레 체육
+ 제-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 나의 히어로 아카데미아 -우나레 체
+ 육제-\n장르: 가챠·쿠지\n발매일: 2027년 2월 13일 (토)\n가
+ 격: ¥790 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n
+ 태그: 일본\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=
+ %EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20%EB%82%98%EC%9D%98%20%ED%9
+ E%88%EC%96%B4%EB%A1%9C%20%EC%95%84%EC%B9%B4%EB%8D%B0%EB%AF%B8%EC%95%84%20%
+ EC%B2%B4%EC%9C%A1%EC%A0%9C\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EB%82%98%EC%9D%98%20%ED%9E%88%EC%96%B4%EB%A1%9C%20%EC%95%84%EC%B9%B4
+ %EB%8D%B0%EB%AF%B8%EC%95%84%20%EC%B2%B4%EC%9C%A1%EC%A0%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 나의 히어로 아카데미
+ 아 -우나레 체육제-
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-a2141ae27aed@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:이치방쿠지 컬러풀 피치 School of Color
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 컬러풀 피치 School of Color\n장르: 가
+ 챠·쿠지\n발매일: 2027년 2월 13일 (토)\n가격: ¥750 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/colorful-peach5\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EC%BB%AC%EB%9F%AC%ED%92%80%20%ED%94%BC%E
+ C%B9%98%20School%20of%20Color\n발매 캘린더 전체: https://kidultdrop
+ .com/cal/
+URL:https://kidultdrop.com/?cal=%EC%BB%AC%EB%9F%AC%ED%92%80%20%ED%94%BC%EC%
+ B9%98%20School%20of%20Color
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 컬러풀 피치 School of Col
+ or
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-8ff45c16897e@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:이치방쿠지 케로로 중사☆ 케로로 소대 잔뜩입니
+ 다!
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 케로로 중사☆ 케로로 소대 잔뜩입
+ 니다!\n장르: 가챠·쿠지\n발매일: 2027년 2월 13일 (토)\n가
+ 격: ¥750 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n
+ 태그: 일본\n출처: https://1kuji.com/products/keroro3\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%EC%BC%80%EB%A1%9C%EB%A1%9C%
+ 20%EC%A4%91%EC%82%AC%E2%98%86%20%EC%BC%80%EB%A1%9C%EB%A1%9C%20%EC%86%8C%EB
+ %8C%80%20%EC%9E%94%EB%9C%A9%EC%9E%85%EB%8B%88%EB%8B%A4%21\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%BC%80%EB%A1%9C%EB%A1%9C%20%EC%A4%91%EC%
+ 82%AC%E2%98%86%20%EC%BC%80%EB%A1%9C%EB%A1%9C%20%EC%86%8C%EB%8C%80%20%EC%9E
+ %94%EB%9C%A9%EC%9E%85%EB%8B%88%EB%8B%A4%21
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 케로로 중사☆ 케로로 
+ 소대 잔뜩입니다!
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-b1826f676512@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:이치방쿠지 건담 G·W·X 30th Anniversary
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 건담 G·W·X 30th Anniversary\n장르: 가챠
+ ·쿠지\n발매일: 2027년 2월 26일 (금)\n출시 정보: 일본 정
+ 가 미정\n유통: 일본 편의점 · 서점\n태그: 일본\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%
+ A9%EC%BF%A0%EC%A7%80%20%EA%B1%B4%EB%8B%B4%20G%20W%20X%2030%EC%A3%BC%EB%85%
+ 84\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EA%B1%B4%EB%8B%B4%20G%20W%20X%2030%EC%A3%BC%EB%85%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 건담 G·W·X 30th Anniversar
+ y
+TRIGGER;VALUE=DATE-TIME:20270226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-fcc3be4c824f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270226
+DTEND;VALUE=DATE:20270227
+SUMMARY:이치방쿠지 리락쿠마 ~오늘도 느긋하게~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 리락쿠마 ~오늘도 느긋하게~\n장르: 
+ 가챠·쿠지\n발매일: 2027년 2월 26일 (금)\n출시 정보: 일본
+  정가 미정\n유통: 일본 편의점 · 서점\n태그: 일본\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%
+ B0%A9%EC%BF%A0%EC%A7%80%20%EB%A6%AC%EB%9D%BD%EC%BF%A0%EB%A7%88%20%EC%98%A4
+ %EB%8A%98%EB%8F%84%20%EB%8A%90%EA%B8%8B%ED%95%98%EA%B2%8C\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EB%A6%AC%EB%9D%BD%EC%BF%A0%EB%A7%88%20%EC%98%A4%EB%8A%98%EB%8F%84%20
+ %EB%8A%90%EA%B8%8B%ED%95%98%EA%B2%8C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 리락쿠마 ~오늘도 느긋
+ 하게~
+TRIGGER;VALUE=DATE-TIME:20270226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-970633d69d3b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:이치방쿠지 나루토 질풍전 사스케 vs 이타치편
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 나루토 질풍전 사스케 vs 이타치편\n
+ 장르: 가챠·쿠지\n발매일: 2027년 2월 27일 (토)\n출시 정보
+ : 일본 정가 미정\n유통: 일본 편의점 · 서점\n태그: 일본
+ \n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B
+ 9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20%EB%82%98%EB%A3%A8%ED%86%A0%20%EC%82%AC%
+ EC%8A%A4%EC%BC%80%20%EC%9D%B4%ED%83%80%EC%B9%98\n발매 캘린더 전체: 
+ https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EB%82%98%EB%A3%A8%ED%86%A0%20%EC%82%AC%EC%8A%A4%EC%BC%80%20%EC%9D%B4
+ %ED%83%80%EC%B9%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 나루토 질풍전 사스케 
+ vs 이타치편
+TRIGGER;VALUE=DATE-TIME:20270227T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-bf610523186f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:이치방쿠지 카와이소우니! ~welcome to KAWAISOUNI! HOTEL~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 카와이소우니! ~welcome to KAWAISOUNI! HOT
+ EL~\n장르: 가챠·쿠지\n발매일: 2027년 2월 27일 (토)\n가격: 
+ ¥750 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그:
+  일본\n출처: https://1kuji.com/products/kawaisouni2\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=%EC%B9%B4%EC%99%80%EC%9D%B4%EC%
+ 86%8C%EC%9A%B0%EB%8B%88%21%20~welcome%20to%20KAWAISOUNI%21%20HOTEL~\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B9%B4%EC%99%80%EC%9D%B4%EC%86%8C%EC%9A%
+ B0%EB%8B%88%21%20~welcome%20to%20KAWAISOUNI%21%20HOTEL~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 카와이소우니! ~welcome t
+ o KAWAISOUNI! HOTEL~
+TRIGGER;VALUE=DATE-TIME:20270227T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-eccefc7eae22@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+SUMMARY:이치방쿠지 하이큐!! ASSEMBLE COLLECTION ~미야기현 대
+ 표 결정전편~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 하이큐!! ASSEMBLE COLLECTION ~미야기현 
+ 대표 결정전편~\n장르: 가챠·쿠지\n발매일: 2027년 2월 27
+ 일 (토)\n출시 정보: 일본 정가 미정\n유통: 일본 편의점 
+ · 서점\n태그: 일본\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20%ED%95%98%EC%9D
+ %B4%ED%81%90%20%EC%96%B4%EC%85%88%EB%B8%94%20%EC%BB%AC%EB%A0%89%EC%85%98%2
+ 0%EB%AF%B8%EC%95%BC%EA%B8%B0\n발매 캘린더 전체: https://kidultdrop.
+ com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%ED%95%98%EC%9D%B4%ED%81%90%20%EC%96%B4%EC%85%88%EB%B8%94%20%EC%BB%AC
+ %EB%A0%89%EC%85%98%20%EB%AF%B8%EC%95%BC%EA%B8%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 하이큐!! ASSEMBLE COLLECTIO
+ N ~미야기현 대표 결정전편~
+TRIGGER;VALUE=DATE-TIME:20270227T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-8793e43d0ba7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270302
+DTEND;VALUE=DATE:20270303
+SUMMARY:이치방쿠지 키라라이즈 -블루록-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 키라라이즈 -블루록-\n장르: 가챠·
+ 쿠지\n발매일: 2027년 3월 2일 (화)\n출시 정보: 일본 정가 
+ 미정\n유통: 일본 편의점 · 서점\n태그: 일본\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%
+ EC%BF%A0%EC%A7%80%20%ED%82%A4%EB%9D%BC%EB%9D%BC%EC%9D%B4%EC%A6%88%20%EB%B8
+ %94%EB%A3%A8%EB%A1%9D\n발매 캘린더 전체: https://kidultdrop.com/cal
+ /
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%ED%82%A4%EB%9D%BC%EB%9D%BC%EC%9D%B4%EC%A6%88%20%EB%B8%94%EB%A3%A8%EB
+ %A1%9D
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 키라라이즈 -블루록-
+TRIGGER;VALUE=DATE-TIME:20270302T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-d7c45a689fae@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270305
+DTEND;VALUE=DATE:20270306
+SUMMARY:이치방쿠지 코비토즈칸 vol.2
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 코비토즈칸 vol.2\n장르: 가챠·쿠지\n
+ 발매일: 2027년 3월 5일 (금)\n가격: ¥730 (일본 정가 · 1회)
+ \n유통: 일본 편의점 · 서점\n태그: 일본\n출처: https://1kuj
+ i.com/products/kobitos2\n키덜트드롭에서 보기: https://kidultdrop.
+ com/?cal=%EC%BD%94%EB%B9%84%ED%86%A0%EC%A6%88%EC%B9%B8%20vol.2\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%BD%94%EB%B9%84%ED%86%A0%EC%A6%88%EC%B9%
+ B8%20vol.2
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 코비토즈칸 vol.2
+TRIGGER;VALUE=DATE-TIME:20270305T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-732eb080dcd1@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270306
+DTEND;VALUE=DATE:20270307
+SUMMARY:이치방쿠지 아이카츠! 시리즈 ~모두 빛나는 아이돌
+  활동!~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 아이카츠! 시리즈 ~모두 빛나는 아
+ 이돌 활동!~\n장르: 가챠·쿠지\n발매일: 2027년 3월 6일 (토
+ )\n가격: ¥750 (일본 정가 · 1회)\n유통: 일본 편의점 · 서
+ 점\n태그: 일본\n출처: https://1kuji.com/products/aikatsu9\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EC%95%84%EC%9D%B4%EC%
+ B9%B4%EC%B8%A0%21%20%EC%8B%9C%EB%A6%AC%EC%A6%88%20~%EB%AA%A8%EB%91%90%20%E
+ B%B9%9B%EB%82%98%EB%8A%94%20%EC%95%84%EC%9D%B4%EB%8F%8C%20%ED%99%9C%EB%8F%
+ 99%21~\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%95%84%EC%9D%B4%EC%B9%B4%EC%B8%A0%21%20%
+ EC%8B%9C%EB%A6%AC%EC%A6%88%20~%EB%AA%A8%EB%91%90%20%EB%B9%9B%EB%82%98%EB%8
+ A%94%20%EC%95%84%EC%9D%B4%EB%8F%8C%20%ED%99%9C%EB%8F%99%21~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 아이카츠! 시리즈 ~모
+ 두 빛나는 아이돌 활동!~
+TRIGGER;VALUE=DATE-TIME:20270306T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-69f9c9c05e74@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:이치방쿠지 HUNTER×HUNTER 환영여단 ①
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 HUNTER×HUNTER 환영여단 ①\n장르: 가챠
+ ·쿠지\n발매일: 2027년 3월 12일 (금)\n출시 정보: 일본 정
+ 가 미정\n유통: 일본 편의점 · 서점\n태그: 일본\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%
+ A9%EC%BF%A0%EC%A7%80%20%ED%97%8C%ED%84%B0%ED%97%8C%ED%84%B0%20%ED%99%98%EC
+ %98%81%EC%97%AC%EB%8B%A8\n발매 캘린더 전체: https://kidultdrop.com/
+ cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%ED%97%8C%ED%84%B0%ED%97%8C%ED%84%B0%20%ED%99%98%EC%98%81%EC%97%AC%EB
+ %8B%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 HUNTER×HUNTER 환영여단 
+ ①
+TRIGGER;VALUE=DATE-TIME:20270312T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-c5824228a103@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:이치방쿠지 mojojojo ~Get Ready With Me~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 mojojojo ~Get Ready With Me~\n장르: 가챠·
+ 쿠지\n발매일: 2027년 3월 12일 (금)\n가격: ¥750 (일본 정가 
+ · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: http
+ s://1kuji.com/products/mojojojo2\n키덜트드롭에서 보기: https://ki
+ dultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20mojojojo
+ %20Get%20Ready%20With%20Me\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20mojojojo%20Get%20Ready%20With%20Me
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 mojojojo ~Get Ready With Me~
+TRIGGER;VALUE=DATE-TIME:20270312T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-1690b75a5b40@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270312
+DTEND;VALUE=DATE:20270313
+SUMMARY:이치방쿠지 원펀맨 -히어로 협회 vs 괴인 협회-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 원펀맨 -히어로 협회 vs 괴인 협회-\n
+ 장르: 가챠·쿠지\n발매일: 2027년 3월 12일 (금)\n가격: ¥850
+  (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일
+ 본\n출처: https://1kuji.com/products/onepunchman5\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EC%9B%90%ED%8E%80%EB%A7%A8%20-%ED
+ %9E%88%EC%96%B4%EB%A1%9C%20%ED%98%91%ED%9A%8C%20vs%20%EA%B4%B4%EC%9D%B8%20
+ %ED%98%91%ED%9A%8C-\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9B%90%ED%8E%80%EB%A7%A8%20-%ED%9E%88%EC
+ %96%B4%EB%A1%9C%20%ED%98%91%ED%9A%8C%20vs%20%EA%B4%B4%EC%9D%B8%20%ED%98%91
+ %ED%9A%8C-
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 원펀맨 -히어로 협회 vs
+  괴인 협회-
+TRIGGER;VALUE=DATE-TIME:20270312T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-4ac2c618f667@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:이치방쿠지 CANDY TUNE ~이치방쿠지\, 뽑아볼래?~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 CANDY TUNE ~이치방쿠지\, 뽑아볼래?~\n
+ 장르: 가챠·쿠지\n발매일: 2027년 3월 13일 (토)\n가격: ¥700
+  (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일
+ 본\n출처: https://1kuji.com/products/candytune\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=CANDY%20TUNE%20~%EC%9D%B4%EC%B9%98%EB%
+ B0%A9%EC%BF%A0%EC%A7%80%2C%20%EB%BD%91%EC%95%84%EB%B3%BC%EB%9E%98%3F~\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=CANDY%20TUNE%20~%EC%9D%B4%EC%B9%98%EB%B0%A9
+ %EC%BF%A0%EC%A7%80%2C%20%EB%BD%91%EC%95%84%EB%B3%BC%EB%9E%98%3F~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 CANDY TUNE ~이치방쿠지\, 
+ 뽑아볼래?~
+TRIGGER;VALUE=DATE-TIME:20270313T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-7ca5de440cee@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:이치방쿠지 드래곤볼 DRAGONBALL SNAP COLLECTION 3
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 드래곤볼 DRAGONBALL SNAP COLLECTION 3\n장
+ 르: 가챠·쿠지\n발매일: 2027년 3월 13일 (토)\n가격: ¥800 (
+ 일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본
+ \n출처: https://1kuji.com/products/db_sc3\n키덜트드롭에서 보기:
+  https://kidultdrop.com/?cal=%EB%93%9C%EB%9E%98%EA%B3%A4%EB%B3%BC%20DRAGON
+ BALL%20SNAP%20COLLECTION%203\n발매 캘린더 전체: https://kidultdrop.
+ com/cal/
+URL:https://kidultdrop.com/?cal=%EB%93%9C%EB%9E%98%EA%B3%A4%EB%B3%BC%20DRAG
+ ONBALL%20SNAP%20COLLECTION%203
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 드래곤볼 DRAGONBALL SNAP C
+ OLLECTION 3
+TRIGGER;VALUE=DATE-TIME:20270313T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-e0ba314e5d5e@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270314
+SUMMARY:이치방쿠지 스트리트 파이터 6 vol.2
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 스트리트 파이터 6 vol.2\n장르: 가챠
+ ·쿠지\n발매일: 2027년 3월 13일 (토)\n출시 정보: 일본 정
+ 가 미정\n유통: 일본 편의점 · 서점\n태그: 일본\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%
+ A9%EC%BF%A0%EC%A7%80%20%EC%8A%A4%ED%8A%B8%EB%A6%AC%ED%8A%B8%20%ED%8C%8C%EC
+ %9D%B4%ED%84%B0%206\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EC%8A%A4%ED%8A%B8%EB%A6%AC%ED%8A%B8%20%ED%8C%8C%EC%9D%B4%ED%84%B0%20
+ 6
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 스트리트 파이터 6 vol.2
+TRIGGER;VALUE=DATE-TIME:20270313T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-e73adf80d072@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270317
+SUMMARY:이치방쿠지 우마무스메 프리티더비 15탄
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 우마무스메 프리티더비 15탄\n장르: 
+ 가챠·쿠지\n발매일: 2027년 3월 16일 (화)\n출시 정보: 일본
+  정가 미정\n유통: 일본 편의점 · 서점\n태그: 일본\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%
+ B0%A9%EC%BF%A0%EC%A7%80%20%EC%9A%B0%EB%A7%88%EB%AC%B4%EC%8A%A4%EB%A9%94%20
+ 15%ED%83%84\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EC%9A%B0%EB%A7%88%EB%AC%B4%EC%8A%A4%EB%A9%94%2015%ED%83%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 우마무스메 프리티더
+ 비 15탄
+TRIGGER;VALUE=DATE-TIME:20270316T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-0588d2e198ac@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:이치방쿠지 도카이온에어 4회째
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 도카이온에어 4회째\n장르: 가챠·쿠
+ 지\n발매일: 2027년 3월 20일 (토)\n가격: ¥850 (일본 정가 · 
+ 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: https:/
+ /1kuji.com/products/tokai_onair4\n키덜트드롭에서 보기: https://ki
+ dultdrop.com/?cal=%EB%8F%84%EC%B9%B4%EC%9D%B4%EC%98%A8%EC%97%90%EC%96%B4%2
+ 04%ED%9A%8C%EC%A7%B8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%8F%84%EC%B9%B4%EC%9D%B4%EC%98%A8%EC%97%
+ 90%EC%96%B4%204%ED%9A%8C%EC%A7%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 도카이온에어 4회째
+TRIGGER;VALUE=DATE-TIME:20270320T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-67696ab7b8cd@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270320
+DTEND;VALUE=DATE:20270321
+SUMMARY:이치방쿠지 디즈니 트위스티드 원더랜드 더 애니
+ 메이션
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 디즈니 트위스티드 원더랜드 더 애
+ 니메이션\n장르: 가챠·쿠지\n발매일: 2027년 3월 20일 (토)
+ \n가격: ¥781 (일본 정가 · 1회)\n유통: 일본 편의점 · 서
+ 점\n태그: 일본\n출처: https://1kuji.com/products/disney_tw9\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EB%94%94%EC%A6%88%EB%
+ 8B%88%20%ED%8A%B8%EC%9C%84%EC%8A%A4%ED%8B%B0%EB%93%9C%20%EC%9B%90%EB%8D%94
+ %EB%9E%9C%EB%93%9C%20%EB%8D%94%20%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%8
+ 5%98\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%94%94%EC%A6%88%EB%8B%88%20%ED%8A%B8%EC%
+ 9C%84%EC%8A%A4%ED%8B%B0%EB%93%9C%20%EC%9B%90%EB%8D%94%EB%9E%9C%EB%93%9C%20
+ %EB%8D%94%20%EC%95%A0%EB%8B%88%EB%A9%94%EC%9D%B4%EC%85%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 디즈니 트위스티드 원
+ 더랜드 더 애니메이션
+TRIGGER;VALUE=DATE-TIME:20270320T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-1a5827367a9a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270324
+DTEND;VALUE=DATE:20270325
+SUMMARY:이치방쿠지 디지몬 시리즈 -Matrix Evolution-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 디지몬 시리즈 -Matrix Evolution-\n장르:
+  가챠·쿠지\n발매일: 2027년 3월 24일 (수)\n출시 정보: 일
+ 본 정가 미정\n유통: 일본 편의점 · 서점\n태그: 일본\n키
+ 덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%
+ EB%B0%A9%EC%BF%A0%EC%A7%80%20%EB%94%94%EC%A7%80%EB%AA%AC%20Matrix%20Evolut
+ ion\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20%EB%94%94%EC%A7%80%EB%AA%AC%20Matrix%20Evolution
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 디지몬 시리즈 -Matrix Ev
+ olution-
+TRIGGER;VALUE=DATE-TIME:20270324T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-a387a75cafaf@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:이치방쿠지 근육맨 최강의 콤비 편
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 근육맨 최강의 콤비 편\n장르: 가챠
+ ·쿠지\n발매일: 2027년 4월 1일 (목)\n가격: ¥900 (일본 정가
+  · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: htt
+ ps://1kuji.com/products/kinniku4\n키덜트드롭에서 보기: https://ki
+ dultdrop.com/?cal=%EA%B7%BC%EC%9C%A1%EB%A7%A8%20%EC%B5%9C%EA%B0%95%EC%9D%9
+ 8%20%EC%BD%A4%EB%B9%84%20%ED%8E%B8\n발매 캘린더 전체: https://kidul
+ tdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B7%BC%EC%9C%A1%EB%A7%A8%20%EC%B5%9C%EA%
+ B0%95%EC%9D%98%20%EC%BD%A4%EB%B9%84%20%ED%8E%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 근육맨 최강의 콤비 편
+TRIGGER;VALUE=DATE-TIME:20270401T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-a8c8fb2f6f07@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270402
+DTEND;VALUE=DATE:20270403
+SUMMARY:이치방쿠지 THE ONE PIECE -ROMANCE DAWN-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 THE ONE PIECE -ROMANCE DAWN-\n장르: 가챠·
+ 쿠지\n발매일: 2027년 4월 2일 (금)\n가격: ¥850 (일본 정가 
+ · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: http
+ s://1kuji.com/products/onep_o13\n키덜트드롭에서 보기: https://kid
+ ultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%20THE%20ONE
+ %20PIECE%20ROMANCE%20DAWN\n발매 캘린더 전체: https://kidultdrop.com
+ /cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20THE%20ONE%20PIECE%20ROMANCE%20DAWN
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 THE ONE PIECE -ROMANCE DAWN-
+TRIGGER;VALUE=DATE-TIME:20270402T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-6fd0dcdea455@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+SUMMARY:이치방쿠지 도검난무 ONLINE ~경장 컬렉션~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 도검난무 ONLINE ~경장 컬렉션~\n장르:
+  가챠·쿠지\n발매일: 2027년 4월 3일 (토)\n가격: ¥850 (일본
+  정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/touken2\n키덜트드롭에서 보기: htt
+ ps://kidultdrop.com/?cal=%EB%8F%84%EA%B2%80%EB%82%9C%EB%AC%B4%20ONLINE%20~
+ %EA%B2%BD%EC%9E%A5%20%EC%BB%AC%EB%A0%89%EC%85%98~\n발매 캘린더 전체
+ : https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%8F%84%EA%B2%80%EB%82%9C%EB%AC%B4%20ONLI
+ NE%20~%EA%B2%BD%EC%9E%A5%20%EC%BB%AC%EB%A0%89%EC%85%98~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 도검난무 ONLINE ~경장 
+ 컬렉션~
+TRIGGER;VALUE=DATE-TIME:20270403T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-2f94b48e6c10@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+SUMMARY:이치방쿠지 세인트 세이야 40th ANNIVERSARY
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 세인트 세이야 40th ANNIVERSARY\n장르: 
+ 가챠·쿠지\n발매일: 2027년 4월 3일 (토)\n가격: ¥850 (일본 
+ 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출
+ 처: https://1kuji.com/products/saintseiya3\n키덜트드롭에서 보기:
+  https://kidultdrop.com/?cal=%EC%84%B8%EC%9D%B8%ED%8A%B8%20%EC%84%B8%EC%9D
+ %B4%EC%95%BC%2040th%20ANNIVERSARY\n발매 캘린더 전체: https://kidult
+ drop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%84%B8%EC%9D%B8%ED%8A%B8%20%EC%84%B8%EC%
+ 9D%B4%EC%95%BC%2040th%20ANNIVERSARY
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 세인트 세이야 40th ANNIV
+ ERSARY
+TRIGGER;VALUE=DATE-TIME:20270403T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-0136dd3c7123@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:이치방코프레 Lil ala mode ~Black Ribbon Collection~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방코프레 Lil ala mode ~Black Ribbon Collection~\n장
+ 르: 가챠·쿠지\n발매일: 2027년 4월 10일 (토)\n가격: ¥850 (
+ 일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본
+ \n출처: https://1kuji.com/products/lilalamode2\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=Lil%20ala%20mode%20~Black%20Ribbon%20C
+ ollection~\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Lil%20ala%20mode%20~Black%20Ribbon%20Collec
+ tion~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방코프레 Lil ala mode ~Black Ribbon 
+ Collection~
+TRIGGER;VALUE=DATE-TIME:20270410T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-565cc140cf7d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:이치방쿠지 FRUITS ZIPPER ~ちょめでた♡5th ANNIVERSARY~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 FRUITS ZIPPER ~ちょめでた♡5th ANNIVERSAR
+ Y~\n장르: 가챠·쿠지\n발매일: 2027년 4월 10일 (토)\n가격: 
+ ¥750 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그:
+  일본\n출처: https://1kuji.com/products/fruitszipper2\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=FRUITS%20ZIPPER%20~%E3%81%A1%E3
+ %82%87%E3%82%81%E3%81%A7%E3%81%9F%E2%99%A15th%20ANNIVERSARY~\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=FRUITS%20ZIPPER%20~%E3%81%A1%E3%82%87%E3%82
+ %81%E3%81%A7%E3%81%9F%E2%99%A15th%20ANNIVERSARY~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 FRUITS ZIPPER ~ちょめでた
+ ♡5th ANNIVERSARY~
+TRIGGER;VALUE=DATE-TIME:20270410T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-1f9e109f053f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:이치방쿠지 햄스터 하무타로 모두 함께 수다 타임
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 햄스터 하무타로 모두 함께 수다 타
+ 임\n장르: 가챠·쿠지\n발매일: 2027년 4월 10일 (토)\n가격: 
+ ¥700 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그:
+  일본\n출처: https://1kuji.com/products/hamutaro4\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%ED%96%84%EC%8A%A4%ED%84%B0%20%ED%
+ 95%98%EB%AC%B4%ED%83%80%EB%A1%9C%20%EB%AA%A8%EB%91%90%20%ED%95%A8%EA%BB%98
+ %20%EC%88%98%EB%8B%A4%20%ED%83%80%EC%9E%84\n발매 캘린더 전체: https
+ ://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%96%84%EC%8A%A4%ED%84%B0%20%ED%95%98%EB%
+ AC%B4%ED%83%80%EB%A1%9C%20%EB%AA%A8%EB%91%90%20%ED%95%A8%EA%BB%98%20%EC%88
+ %98%EB%8B%A4%20%ED%83%80%EC%9E%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 햄스터 하무타로 모두 
+ 함께 수다 타임
+TRIGGER;VALUE=DATE-TIME:20270410T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-6f86c7cbbd5f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+SUMMARY:이치방쿠지 초 카구야 히메!
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 초 카구야 히메!\n장르: 가챠·쿠지\n
+ 발매일: 2027년 4월 24일 (토)\n가격: ¥870 (일본 정가 · 1회)
+ \n유통: 일본 편의점 · 서점\n태그: 일본\n출처: https://1kuj
+ i.com/products/cho-kaguyahime2\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EC%B4%88%20%EC%B9%B4%EA%B5%AC%EC%95%BC%20%ED%9E%88%EB%A9%
+ 94%21\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B4%88%20%EC%B9%B4%EA%B5%AC%EC%95%BC%20%
+ ED%9E%88%EB%A9%94%21
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 초 카구야 히메!
+TRIGGER;VALUE=DATE-TIME:20270424T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-f82081ebd6bb@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270424
+DTEND;VALUE=DATE:20270425
+SUMMARY:이치방쿠지 프리큐어 ~Dazzling Hearts~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 프리큐어 ~Dazzling Hearts~\n장르: 가챠
+ ·쿠지\n발매일: 2027년 4월 24일 (토)\n가격: ¥730 (일본 정
+ 가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: 
+ https://1kuji.com/products/precure6\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%ED%94%84%EB%A6%AC%ED%81%90%EC%96%B4%20~Dazzling%20He
+ arts~\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%94%84%EB%A6%AC%ED%81%90%EC%96%B4%20~Daz
+ zling%20Hearts~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 프리큐어 ~Dazzling Hearts~
+TRIGGER;VALUE=DATE-TIME:20270424T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-975e8b390db3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:이치방쿠지 죠죠의 기묘한 모험 황금의 바람 -STAND 
+ RUSH!-
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 죠죠의 기묘한 모험 황금의 바람 -ST
+ AND RUSH!-\n장르: 가챠·쿠지\n발매일: 2027년 5월 1일 (토)\n
+ 가격: ¥850 (일본 정가 · 1회)\n유통: 일본 편의점 · 서점
+ \n태그: 일본\n출처: https://1kuji.com/products/jojo_27\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%EC%A3%A0%EC%A3%A0%EC%9D%98%
+ 20%EA%B8%B0%EB%AC%98%ED%95%9C%20%EB%AA%A8%ED%97%98%20%ED%99%A9%EA%B8%88%EC
+ %9D%98%20%EB%B0%94%EB%9E%8C%20-STAND%20RUSH%21-\n발매 캘린더 전체: 
+ https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A3%A0%EC%A3%A0%EC%9D%98%20%EA%B8%B0%EB%
+ AC%98%ED%95%9C%20%EB%AA%A8%ED%97%98%20%ED%99%A9%EA%B8%88%EC%9D%98%20%EB%B0
+ %94%EB%9E%8C%20-STAND%20RUSH%21-
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 죠죠의 기묘한 모험 황
+ 금의 바람 -STAND RUSH!-
+TRIGGER;VALUE=DATE-TIME:20270501T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-1e8e6434d99c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:이치방쿠지 다마고치 (가칭)
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 다마고치 (가칭)\n장르: 가챠·쿠지\n
+ 발매일: 2027년 5월 15일 (토)\n가격: ¥781 (일본 정가 · 1회)
+ \n유통: 일본 편의점 · 서점\n태그: 일본\n출처: https://1kuj
+ i.com/products/tamagotchi7\n키덜트드롭에서 보기: https://kidultdr
+ op.com/?cal=%EB%8B%A4%EB%A7%88%EA%B3%A0%EC%B9%98%20%28%EA%B0%80%EC%B9%AD%2
+ 9\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%8B%A4%EB%A7%88%EA%B3%A0%EC%B9%98%20%28%
+ EA%B0%80%EC%B9%AD%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 다마고치 (가칭)
+TRIGGER;VALUE=DATE-TIME:20270515T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-ccdea0b326fc@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:이치방쿠지 짱구는 못말려 카스카베의 친구 대집
+ 합이야!
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 짱구는 못말려 카스카베의 친구 대
+ 집합이야!\n장르: 가챠·쿠지\n발매일: 2027년 5월 15일 (토)
+ \n가격: ¥790 (일본 정가 · 1회)\n유통: 일본 편의점 · 서
+ 점\n태그: 일본\n출처: https://1kuji.com/products/shinchan14\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EC%A7%B1%EA%B5%AC%EB%
+ 8A%94%20%EB%AA%BB%EB%A7%90%EB%A0%A4%20%EC%B9%B4%EC%8A%A4%EC%B9%B4%EB%B2%A0
+ %EC%9D%98%20%EC%B9%9C%EA%B5%AC%20%EB%8C%80%EC%A7%91%ED%95%A9%EC%9D%B4%EC%9
+ 5%BC%21\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A7%B1%EA%B5%AC%EB%8A%94%20%EB%AA%BB%EB%
+ A7%90%EB%A0%A4%20%EC%B9%B4%EC%8A%A4%EC%B9%B4%EB%B2%A0%EC%9D%98%20%EC%B9%9C
+ %EA%B5%AC%20%EB%8C%80%EC%A7%91%ED%95%A9%EC%9D%B4%EC%95%BC%21
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 짱구는 못말려 카스카
+ 베의 친구 대집합이야!
+TRIGGER;VALUE=DATE-TIME:20270515T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-a5da11d96ed7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270522
+DTEND;VALUE=DATE:20270523
+SUMMARY:이치방쿠지 BORUTO -볼트- NARUTO NEXT GENERATIONS
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 BORUTO -볼트- NARUTO NEXT GENERATIONS\n장르
+ : 가챠·쿠지\n발매일: 2027년 5월 22일 (토)\n가격: ¥850 (일
+ 본 정가 · 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n
+ 출처: https://1kuji.com/products/boruto4\n키덜트드롭에서 보기: 
+ https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%80%
+ 20BORUTO%20%EB%B3%BC%ED%8A%B8%20%EB%82%98%EB%A3%A8%ED%86%A0\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9D%B4%EC%B9%98%EB%B0%A9%EC%BF%A0%EC%A7%
+ 80%20BORUTO%20%EB%B3%BC%ED%8A%B8%20%EB%82%98%EB%A3%A8%ED%86%A0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 BORUTO -볼트- NARUTO NEXT GE
+ NERATIONS
+TRIGGER;VALUE=DATE-TIME:20270522T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:gacha-4b509fe3490d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270531
+DTEND;VALUE=DATE:20270601
+SUMMARY:이치방쿠지 진격의 거인 ~습격~
+CATEGORIES:가챠·쿠지
+DESCRIPTION:이치방쿠지 진격의 거인 ~습격~\n장르: 가챠·쿠
+ 지\n발매일: 2027년 5월 31일 (월)\n가격: ¥890 (일본 정가 · 
+ 1회)\n유통: 일본 편의점 · 서점\n태그: 일본\n출처: https:/
+ /1kuji.com/products/shingeki17\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EC%A7%84%EA%B2%A9%EC%9D%98%20%EA%B1%B0%EC%9D%B8%20~%EC%8A
+ %B5%EA%B2%A9~\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A7%84%EA%B2%A9%EC%9D%98%20%EA%B1%B0%EC%
+ 9D%B8%20~%EC%8A%B5%EA%B2%A9~
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 이치방쿠지 진격의 거인 ~습격~
+TRIGGER;VALUE=DATE-TIME:20270531T000000Z
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,538 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//KIDULT DROP//Release Calendar (KO) v1.0//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+NAME:키덜트드롭 · 건프라·피규어
+X-WR-CALNAME:키덜트드롭 · 건프라·피규어
+X-WR-CALDESC:건프라·프라모델·피규어 신제품 발매 일정 | 
+ 날짜가 확정된 일정만 담습니다. 전체 일정은 kidultdrop.co
+ m/cal/ 에서.
+X-WR-TIMEZONE:Asia/Seoul
+COLOR:#3b82f6
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+SOURCE;VALUE=URI:https://kidultdrop.com/cal/feed/gunpla-figure.ics
+BEGIN:VEVENT
+UID:figure-dfaa22194748@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:MG 1/100 건담 리버티 아스트레이 레드 프레임
+CATEGORIES:피규어·건프라
+DESCRIPTION:MG 1/100 건담 리버티 아스트레이 레드 프레임\n장
+ 르: 피규어·건프라\n발매일: 2026년 12월 12일 (토)\n가격: 9
+ 9\,000원 (국내 예상가 · 일본 정가 ¥8\,250)\n유통: 일본 반
+ 다이 발매 · 국내 입고 별도\n키덜트드롭에서 보기: https
+ ://kidultdrop.com/?cal=MG%20%EB%A6%AC%EB%B2%84%ED%8B%B0%20%EC%95%84%EC%8A%
+ A4%ED%8A%B8%EB%A0%88%EC%9D%B4%20%EB%A0%88%EB%93%9C%20%ED%94%84%EB%A0%88%EC
+ %9E%84\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=MG%20%EB%A6%AC%EB%B2%84%ED%8B%B0%20%EC%95%8
+ 4%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B4%20%EB%A0%88%EB%93%9C%20%ED%94%84%EB%
+ A0%88%EC%9E%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · MG 1/100 건담 리버티 아스트레이 레
+ 드 프레임
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-e17a2d96ae2f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:고죠 사토루
+CATEGORIES:피규어·건프라
+DESCRIPTION:고죠 사토루\n장르: 피규어·건프라\n발매일: 2026
+ 년 12월 12일 (토)\n가격: ¥8\,250 (일본 정가)\n유통: 일본 
+ 타마시이네이션즈\n태그: 주술회전\n출처: https://tamashiiwe
+ b.com/products/15887\n키덜트드롭에서 보기: https://kidultdrop.com
+ /?cal=%EA%B3%A0%EC%A3%A0%20%EC%82%AC%ED%86%A0%EB%A3%A8\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B3%A0%EC%A3%A0%20%EC%82%AC%ED%86%A0%EB%
+ A3%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 고죠 사토루
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-56fdba58ceae@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:료멘 스쿠나
+CATEGORIES:피규어·건프라
+DESCRIPTION:료멘 스쿠나\n장르: 피규어·건프라\n발매일: 2026
+ 년 12월 12일 (토)\n가격: ¥8\,250 (일본 정가)\n유통: 일본 
+ 타마시이네이션즈\n태그: 주술회전\n출처: https://tamashiiwe
+ b.com/products/15888\n키덜트드롭에서 보기: https://kidultdrop.com
+ /?cal=%EB%A3%8C%EB%A9%98%20%EC%8A%A4%EC%BF%A0%EB%82%98\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A3%8C%EB%A9%98%20%EC%8A%A4%EC%BF%A0%EB%
+ 82%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 료멘 스쿠나
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-7e3ab10b8b09@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:아카자 상현의 참
+CATEGORIES:피규어·건프라
+DESCRIPTION:아카자 상현의 참\n장르: 피규어·건프라\n발매
+ 일: 2026년 12월 12일 (토)\n가격: ¥9\,900 (일본 정가)\n유통: 
+ 일본 타마시이네이션즈\n태그: 귀멸\n출처: https://tamashiiw
+ eb.com/products/15881\n키덜트드롭에서 보기: https://kidultdrop.co
+ m/?cal=%EC%95%84%EC%B9%B4%EC%9E%90%20%EC%83%81%ED%98%84%EC%9D%98%20%EC%B0%
+ B8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%95%84%EC%B9%B4%EC%9E%90%20%EC%83%81%ED%
+ 98%84%EC%9D%98%20%EC%B0%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 아카자 상현의 참
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-c25ea03f5cc7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261213
+SUMMARY:토미오카 기유 -물의 호흡-
+CATEGORIES:피규어·건프라
+DESCRIPTION:토미오카 기유 -물의 호흡-\n장르: 피규어·건프
+ 라\n발매일: 2026년 12월 12일 (토)\n가격: ¥9\,900 (일본 정가
+ )\n유통: 일본 타마시이네이션즈\n태그: 귀멸\n출처: https:
+ //tamashiiweb.com/products/15882\n키덜트드롭에서 보기: https://ki
+ dultdrop.com/?cal=%ED%86%A0%EB%AF%B8%EC%98%A4%EC%B9%B4%20%EA%B8%B0%EC%9C%A
+ 0%20-%EB%AC%BC%EC%9D%98%20%ED%98%B8%ED%9D%A1-\n발매 캘린더 전체: ht
+ tps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%86%A0%EB%AF%B8%EC%98%A4%EC%B9%B4%20%EA%
+ B8%B0%EC%9C%A0%20-%EB%AC%BC%EC%9D%98%20%ED%98%B8%ED%9D%A1-
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 토미오카 기유 -물의 호흡-
+TRIGGER;VALUE=DATE-TIME:20261212T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-ee6ea3e29256@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:30MP 쿠사나기 모토코 (공각기동대)
+CATEGORIES:피규어·건프라
+DESCRIPTION:30MP 쿠사나기 모토코 (공각기동대)\n장르: 피규
+ 어·건프라\n발매일: 2026년 12월 19일 (토)\n가격: 59\,400원 (
+ 국내 예상가 · 일본 정가 ¥4\,950)\n유통: 일본 반다이 발
+ 매\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=30MP%20%EC%
+ BF%A0%EC%82%AC%EB%82%98%EA%B8%B0%20%EB%AA%A8%ED%86%A0%EC%BD%94\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=30MP%20%EC%BF%A0%EC%82%AC%EB%82%98%EA%B8%B0
+ %20%EB%AA%A8%ED%86%A0%EC%BD%94
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 30MP 쿠사나기 모토코 (공각기동대)
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-bfcc81066863@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:HG 1/144 무라사메改 (초기생산형)
+CATEGORIES:피규어·건프라
+DESCRIPTION:HG 1/144 무라사메改 (초기생산형)\n장르: 피규어·
+ 건프라\n발매일: 2026년 12월 19일 (토)\n가격: 35\,640원 (국
+ 내 예상가 · 일본 정가 ¥2\,970)\n유통: 일본 반다이 발매 
+ · 국내 입고 별도\n키덜트드롭에서 보기: https://kidultdrop.
+ com/?cal=HG%20%EB%AC%B4%EB%9D%BC%EC%82%AC%EB%A9%94%E6%94%B9%20%EC%B4%88%EA
+ %B8%B0%EC%83%9D%EC%82%B0%ED%98%95\n발매 캘린더 전체: https://kidult
+ drop.com/cal/
+URL:https://kidultdrop.com/?cal=HG%20%EB%AC%B4%EB%9D%BC%EC%82%AC%EB%A9%94%E
+ 6%94%B9%20%EC%B4%88%EA%B8%B0%EC%83%9D%EC%82%B0%ED%98%95
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · HG 1/144 무라사메改 (초기생산형)
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-61dc42c4f58d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:고질라 (2003)
+CATEGORIES:피규어·건프라
+DESCRIPTION:고질라 (2003)\n장르: 피규어·건프라\n발매일: 2026
+ 년 12월 19일 (토)\n가격: ¥12\,100 (일본 정가)\n유통: 일본 
+ 타마시이네이션즈\n태그: 고질라\n출처: https://tamashiiweb.c
+ om/products/15901\n키덜트드롭에서 보기: https://kidultdrop.com/?c
+ al=%EA%B3%A0%EC%A7%88%EB%9D%BC%20%282003%29\n발매 캘린더 전체: http
+ s://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B3%A0%EC%A7%88%EB%9D%BC%20%282003%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 고질라 (2003)
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-9ea3d62f4eb7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:니코 로빈 -에니에스 로비-
+CATEGORIES:피규어·건프라
+DESCRIPTION:니코 로빈 -에니에스 로비-\n장르: 피규어·건프
+ 라\n발매일: 2026년 12월 19일 (토)\n가격: ¥9\,350 (일본 정가
+ )\n유통: 일본 타마시이네이션즈\n태그: 원피스\n출처: htt
+ ps://tamashiiweb.com/products/15906\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%EB%8B%88%EC%BD%94%20%EB%A1%9C%EB%B9%88%20-%EC%97%90%
+ EB%8B%88%EC%97%90%EC%8A%A4%20%EB%A1%9C%EB%B9%84-\n발매 캘린더 전체:
+  https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%8B%88%EC%BD%94%20%EB%A1%9C%EB%B9%88%20-
+ %EC%97%90%EB%8B%88%EC%97%90%EC%8A%A4%20%EB%A1%9C%EB%B9%84-
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 니코 로빈 -에니에스 로비-
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-f0ff5722a829@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:닥터 둠 (어벤져스: 둠스데이)
+CATEGORIES:피규어·건프라
+DESCRIPTION:닥터 둠 (어벤져스: 둠스데이)\n장르: 피규어·건
+ 프라\n발매일: 2026년 12월 19일 (토)\n가격: ¥11\,000 (일본 
+ 정가)\n유통: 일본 타마시이네이션즈\n태그: 마블\n출처: 
+ https://tamashiiweb.com/products/15953\n키덜트드롭에서 보기: http
+ s://kidultdrop.com/?cal=%EB%8B%A5%ED%84%B0%20%EB%91%A0%20%28%EC%96%B4%EB%B
+ 2%A4%EC%A0%B8%EC%8A%A4%3A%20%EB%91%A0%EC%8A%A4%EB%8D%B0%EC%9D%B4%29\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%8B%A5%ED%84%B0%20%EB%91%A0%20%28%EC%96%
+ B4%EB%B2%A4%EC%A0%B8%EC%8A%A4%3A%20%EB%91%A0%EC%8A%A4%EB%8D%B0%EC%9D%B4%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 닥터 둠 (어벤져스: 둠스데이)
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-e9b4c41ba908@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:울트라맨 테오
+CATEGORIES:피규어·건프라
+DESCRIPTION:울트라맨 테오\n장르: 피규어·건프라\n발매일: 2
+ 026년 12월 19일 (토)\n가격: ¥7\,150 (일본 정가)\n유통: 일본
+  타마시이네이션즈\n태그: 울트라맨\n출처: https://tamashiiw
+ eb.com/products/15899\n키덜트드롭에서 보기: https://kidultdrop.co
+ m/?cal=%EC%9A%B8%ED%8A%B8%EB%9D%BC%EB%A7%A8%20%ED%85%8C%EC%98%A4\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9A%B8%ED%8A%B8%EB%9D%BC%EB%A7%A8%20%ED%
+ 85%8C%EC%98%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 울트라맨 테오
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-79eee43cbd8a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:쿠죠 죠린
+CATEGORIES:피규어·건프라
+DESCRIPTION:쿠죠 죠린\n장르: 피규어·건프라\n발매일: 2026년
+  12월 19일 (토)\n가격: ¥11\,000 (일본 정가)\n유통: 일본 타
+ 마시이네이션즈\n태그: 죠죠\n출처: https://tamashiiweb.com/pro
+ ducts/15783\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC
+ %BF%A0%EC%A3%A0%20%EC%A3%A0%EB%A6%B0\n발매 캘린더 전체: https://kid
+ ultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%BF%A0%EC%A3%A0%20%EC%A3%A0%EB%A6%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 쿠죠 죠린
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-757a14408953@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:쿠죠 죠타로
+CATEGORIES:피규어·건프라
+DESCRIPTION:쿠죠 죠타로\n장르: 피규어·건프라\n발매일: 2026
+ 년 12월 19일 (토)\n가격: ¥11\,000 (일본 정가)\n유통: 일본 
+ 타마시이네이션즈\n태그: 죠죠\n출처: https://tamashiiweb.com/
+ products/15895\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=
+ %EC%BF%A0%EC%A3%A0%20%EC%A3%A0%ED%83%80%EB%A1%9C\n발매 캘린더 전체:
+  https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%BF%A0%EC%A3%A0%20%EC%A3%A0%ED%83%80%EB%
+ A1%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 쿠죠 죠타로
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-144228f73b48@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:토르 (어벤져스: 둠스데이)
+CATEGORIES:피규어·건프라
+DESCRIPTION:토르 (어벤져스: 둠스데이)\n장르: 피규어·건프
+ 라\n발매일: 2026년 12월 19일 (토)\n가격: ¥11\,000 (일본 정
+ 가)\n유통: 일본 타마시이네이션즈\n태그: 마블\n출처: htt
+ ps://tamashiiweb.com/products/15954\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%ED%86%A0%EB%A5%B4%20%28%EC%96%B4%EB%B2%A4%EC%A0%B8%E
+ C%8A%A4%3A%20%EB%91%A0%EC%8A%A4%EB%8D%B0%EC%9D%B4%29\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%86%A0%EB%A5%B4%20%28%EC%96%B4%EB%B2%A4%
+ EC%A0%B8%EC%8A%A4%3A%20%EB%91%A0%EC%8A%A4%EB%8D%B0%EC%9D%B4%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 토르 (어벤져스: 둠스데이)
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-ea4e62d07bdc@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:페가수스 세이야 (초기 청동성의)
+CATEGORIES:피규어·건프라
+DESCRIPTION:페가수스 세이야 (초기 청동성의)\n장르: 피규어
+ ·건프라\n발매일: 2026년 12월 19일 (토)\n가격: ¥17\,600 (일
+ 본 정가)\n유통: 일본 타마시이네이션즈\n태그: 세인트세
+ 이야\n출처: https://tamashiiweb.com/products/15905\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%ED%8E%98%EA%B0%80%EC%88%98%EC%8A%
+ A4%20%EC%84%B8%EC%9D%B4%EC%95%BC%20%28%EC%B4%88%EA%B8%B0%20%EC%B2%AD%EB%8F
+ %99%EC%84%B1%EC%9D%98%29\n발매 캘린더 전체: https://kidultdrop.com/
+ cal/
+URL:https://kidultdrop.com/?cal=%ED%8E%98%EA%B0%80%EC%88%98%EC%8A%A4%20%EC%
+ 84%B8%EC%9D%B4%EC%95%BC%20%28%EC%B4%88%EA%B8%B0%20%EC%B2%AD%EB%8F%99%EC%84
+ %B1%EC%9D%98%29
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 페가수스 세이야 (초기 청동성의)
+TRIGGER;VALUE=DATE-TIME:20261219T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-c4cbc4282eaa@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:30MP 아리스 (메이드) — 블루 아카이브
+CATEGORIES:피규어·건프라
+DESCRIPTION:30MP 아리스 (메이드) — 블루 아카이브\n장르: 피
+ 규어·건프라\n발매일: 2026년 12월 26일 (토)\n가격: 72\,600
+ 원 (국내 예상가 · 일본 정가 ¥6\,050)\n유통: 일본 반다이
+  발매\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=30MP%20
+ %EC%95%84%EB%A6%AC%EC%8A%A4%20%EB%A9%94%EC%9D%B4%EB%93%9C\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=30MP%20%EC%95%84%EB%A6%AC%EC%8A%A4%20%EB%A9
+ %94%EC%9D%B4%EB%93%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 30MP 아리스 (메이드) — 블루 아카
+ 이브
+TRIGGER;VALUE=DATE-TIME:20261226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-da80d053e3e8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:라크스 클라인
+CATEGORIES:피규어·건프라
+DESCRIPTION:라크스 클라인\n장르: 피규어·건프라\n발매일: 2
+ 026년 12월 26일 (토)\n가격: ¥3\,850 (일본 정가)\n유통: 일본
+  타마시이네이션즈\n태그: 건담SEED\n출처: https://tamashiiweb
+ .com/products/15983\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%9D%BC%ED%81%AC%EC%8A%A4%20%ED%81%B4%EB%9D%BC%EC%9D%B8\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%9D%BC%ED%81%AC%EC%8A%A4%20%ED%81%B4%EB%
+ 9D%BC%EC%9D%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 라크스 클라인
+TRIGGER;VALUE=DATE-TIME:20261226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-c596f89c7e05@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:아스란 자라
+CATEGORIES:피규어·건프라
+DESCRIPTION:아스란 자라\n장르: 피규어·건프라\n발매일: 2026
+ 년 12월 26일 (토)\n가격: ¥3\,850 (일본 정가)\n유통: 일본 
+ 타마시이네이션즈\n태그: 건담SEED\n출처: https://tamashiiweb.
+ com/products/15981\n키덜트드롭에서 보기: https://kidultdrop.com/?
+ cal=%EC%95%84%EC%8A%A4%EB%9E%80%20%EC%9E%90%EB%9D%BC\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%95%84%EC%8A%A4%EB%9E%80%20%EC%9E%90%EB%
+ 9D%BC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 아스란 자라
+TRIGGER;VALUE=DATE-TIME:20261226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-a10e08e960d3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261227
+SUMMARY:키라 야마토
+CATEGORIES:피규어·건프라
+DESCRIPTION:키라 야마토\n장르: 피규어·건프라\n발매일: 2026
+ 년 12월 26일 (토)\n가격: ¥3\,850 (일본 정가)\n유통: 일본 
+ 타마시이네이션즈\n태그: 건담SEED\n출처: https://tamashiiweb.
+ com/products/15982\n키덜트드롭에서 보기: https://kidultdrop.com/?
+ cal=%ED%82%A4%EB%9D%BC%20%EC%95%BC%EB%A7%88%ED%86%A0\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%82%A4%EB%9D%BC%20%EC%95%BC%EB%A7%88%ED%
+ 86%A0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 키라 야마토
+TRIGGER;VALUE=DATE-TIME:20261226T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-a250fbd65d54@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:실바니안 패밀리 모카네코 남매 -사이좋게 나들이 
+ 세트- (FS-67)
+CATEGORIES:피규어·건프라
+DESCRIPTION:실바니안 패밀리 모카네코 남매 -사이좋게 나들
+ 이 세트- (FS-67)\n장르: 피규어·건프라\n발매일: 2027년 2월
+  13일 (토)\n가격: ¥4\,070 (일본 정가)\n유통: 일본 에포크\n
+ 태그: 실바니안\n출처: https://www.sylvanianfamilies.com/ja-jp/cata
+ log/item_detail.php?product_id=2777\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%EC%8B%A4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%AA%A8%EC%B
+ 9%B4%EB%84%A4%EC%BD%94%20%EB%82%A8%EB%A7%A4%20%EB%82%98%EB%93%A4%EC%9D%B4%
+ 20%EC%84%B8%ED%8A%B8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%8B%A4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%
+ AA%A8%EC%B9%B4%EB%84%A4%EC%BD%94%20%EB%82%A8%EB%A7%A4%20%EB%82%98%EB%93%A4
+ %EC%9D%B4%20%EC%84%B8%ED%8A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 실바니안 패밀리 모카네코 남매 -
+ 사이좋게 나들이 세트- (FS-67)
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:figure-6a34c7695ff7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270214
+SUMMARY:실바니안 패밀리 모카네코 패밀리 (FS-66)
+CATEGORIES:피규어·건프라
+DESCRIPTION:실바니안 패밀리 모카네코 패밀리 (FS-66)\n장르: 
+ 피규어·건프라\n발매일: 2027년 2월 13일 (토)\n가격: ¥4\,30
+ 1 (일본 정가)\n유통: 일본 에포크\n태그: 실바니안\n출처:
+  https://www.sylvanianfamilies.com/ja-jp/catalog/item_detail.php?product_i
+ d=2776\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EC%8B%A
+ 4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%AA%A8%EC%B9%B4%EB%84%A4%EC%BD%94%20%ED%
+ 8C%A8%EB%B0%80%EB%A6%AC\n발매 캘린더 전체: https://kidultdrop.com/c
+ al/
+URL:https://kidultdrop.com/?cal=%EC%8B%A4%EB%B0%94%EB%8B%88%EC%95%88%20%EB%
+ AA%A8%EC%B9%B4%EB%84%A4%EC%BD%94%20%ED%8C%A8%EB%B0%80%EB%A6%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 실바니안 패밀리 모카네코 패밀리 
+ (FS-66)
+TRIGGER;VALUE=DATE-TIME:20270213T000000Z
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,3906 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//KIDULT DROP//Release Calendar (KO) v1.0//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+NAME:키덜트드롭 · 레고
+X-WR-CALNAME:키덜트드롭 · 레고
+X-WR-CALDESC:레고 신제품 발매 일정 | 날짜가 확정된 일정만
+  담습니다. 전체 일정은 kidultdrop.com/cal/ 에서.
+X-WR-TIMEZONE:Asia/Seoul
+COLOR:#ef4444
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-PUBLISHED-TTL:PT1H
+SOURCE;VALUE=URI:https://kidultdrop.com/cal/feed/lego.ics
+BEGIN:VEVENT
+UID:lego-cfeb430bb077@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 F1® Alpine과 Cadillac 레이스카
+CATEGORIES:레고
+DESCRIPTION:레고 F1® Alpine과 Cadillac 레이스카\n장르: 레고\n
+ 발매일: 2027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 9
+ 9피스)\n유통: 레고 공식몰\n태그: 시티\n출처: https://www.le
+ go.com/ko-kr/product/60526\n키덜트드롭에서 보기: https://kidultdr
+ op.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20Alpine%EA%B3%BC%20Cadillac%20%
+ EB%A0%88%EC%9D%B4%EC%8A%A4%EC%B9%B4\n발매 캘린더 전체: https://kidu
+ ltdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20Alpine%EA%B
+ 3%BC%20Cadillac%20%EB%A0%88%EC%9D%B4%EC%8A%A4%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 F1® Alpine과 Cadillac 레이스카
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-ae1dd571c846@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 F1® 드라이버와 Mercedes-AMG 레이스카
+CATEGORIES:레고
+DESCRIPTION:레고 F1® 드라이버와 Mercedes-AMG 레이스카\n장르: 
+ 레고\n발매일: 2027년 1월 1일 (금)\n가격: 18\,900원 (한국 정
+ 가 · 86피스)\n유통: 레고 공식몰\n태그: 시티\n출처: https:
+ //www.lego.com/ko-kr/product/60530\n키덜트드롭에서 보기: https://
+ kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20%EB%93%9C%EB%9D%BC%EC%
+ 9D%B4%EB%B2%84%EC%99%80%20Mercedes-AMG%20%EB%A0%88%EC%9D%B4%EC%8A%A4%EC%B9
+ %B4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20%EB%93%9C%E
+ B%9D%BC%EC%9D%B4%EB%B2%84%EC%99%80%20Mercedes-AMG%20%EB%A0%88%EC%9D%B4%EC%
+ 8A%A4%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 F1® 드라이버와 Mercedes-AMG 레
+ 이스카
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-8f4fd99bb2e0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 F1® 트럭과 RB22\, VCARB\, Haas F1® 레이스카
+CATEGORIES:레고
+DESCRIPTION:레고 F1® 트럭과 RB22\, VCARB\, Haas F1® 레이스카\n
+ 장르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 179\,900원 (
+ 한국 정가 · 1\,276피스)\n유통: 레고 공식몰\n태그: 시티\n
+ 출처: https://www.lego.com/ko-kr/product/60528\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20%ED%8A
+ %B8%EB%9F%AD%EA%B3%BC%20RB22%2C%20VCARB%2C%20Haas%20F1%C2%AE%20%EB%A0%88%E
+ C%9D%B4%EC%8A%A4%EC%B9%B4\n발매 캘린더 전체: https://kidultdrop.com
+ /cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20%ED%8A%B8%E
+ B%9F%AD%EA%B3%BC%20RB22%2C%20VCARB%2C%20Haas%20F1%C2%AE%20%EB%A0%88%EC%9D%
+ B4%EC%8A%A4%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 F1® 트럭과 RB22\, VCARB\, Haas F1®
+  레이스카
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-25523b68c305@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 F1® 피트월\, 그리고 Williams와 Aston Martin F1® 레
+ 이스카
+CATEGORIES:레고
+DESCRIPTION:레고 F1® 피트월\, 그리고 Williams와 Aston Martin F1®
+  레이스카\n장르: 레고\n발매일: 2027년 1월 1일 (금)\n가격:
+  89\,900원 (한국 정가 · 528피스)\n유통: 레고 공식몰\n태그
+ : 시티\n출처: https://www.lego.com/ko-kr/product/60527\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%A
+ E%20%ED%94%BC%ED%8A%B8%EC%9B%94%2C%20%EA%B7%B8%EB%A6%AC%EA%B3%A0%20William
+ s%EC%99%80%20Aston%20Martin%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%EC%B9
+ %B4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20%ED%94%BC%E
+ D%8A%B8%EC%9B%94%2C%20%EA%B7%B8%EB%A6%AC%EA%B3%A0%20Williams%EC%99%80%20As
+ ton%20Martin%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 F1® 피트월\, 그리고 Williams와 
+ Aston Martin F1® 레이스카
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-91045215bc5d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 Ferrari F80 자동차
+CATEGORIES:레고
+DESCRIPTION:레고 Ferrari F80 자동차\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 379\,900원 (한국 정가 · 2\,689피스)\n
+ 유통: 레고 공식몰\n태그: 테크닉\n출처: https://www.lego.com/
+ ko-kr/product/42248\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20Ferrari%20F80%20%EC%9E%90%EB%8F%99%EC%B0%A8\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Ferrari%20F80%20%EC%9E
+ %90%EB%8F%99%EC%B0%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Ferrari F80 자동차
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-a74a517dfd77@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 Lamborghini Fenomeno 슈퍼 스포츠카
+CATEGORIES:레고
+DESCRIPTION:레고 Lamborghini Fenomeno 슈퍼 스포츠카\n장르: 레고
+ \n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가 ·
+  280피스)\n유통: 레고 공식몰\n태그: 스피드챔피언스\n출
+ 처: https://www.lego.com/ko-kr/product/77280\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Lamborghini%20Fenome
+ no%20%EC%8A%88%ED%8D%BC%20%EC%8A%A4%ED%8F%AC%EC%B8%A0%EC%B9%B4\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Lamborghini%20Fenomeno
+ %20%EC%8A%88%ED%8D%BC%20%EC%8A%A4%ED%8F%AC%EC%B8%A0%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Lamborghini Fenomeno 슈퍼 스포츠
+ 카
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-aac18e6a6201@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 Monster Jam™ Classroom Crusher™ 풀백
+CATEGORIES:레고
+DESCRIPTION:레고 Monster Jam™ Classroom Crusher™ 풀백\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가
+  · 320피스)\n유통: 레고 공식몰\n태그: 테크닉\n출처: https
+ ://www.lego.com/ko-kr/product/42246\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Monster%20Jam%E2%84%A2%20Classro
+ om%20Crusher%E2%84%A2%20%ED%92%80%EB%B0%B1\n발매 캘린더 전체: https
+ ://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Monster%20Jam%E2%84%A2
+ %20Classroom%20Crusher%E2%84%A2%20%ED%92%80%EB%B0%B1
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Monster Jam™ Classroom Crusher™ 풀
+ 백
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-968db236fe34@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 Monster Jam™ DinoSPIKE™ 풀백
+CATEGORIES:레고
+DESCRIPTION:레고 Monster Jam™ DinoSPIKE™ 풀백\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가 · 249
+ 피스)\n유통: 레고 공식몰\n태그: 테크닉\n출처: https://www.
+ lego.com/ko-kr/product/42247\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%EB%A0%88%EA%B3%A0%20Monster%20Jam%E2%84%A2%20DinoSPIKE%E2%8
+ 4%A2%20%ED%92%80%EB%B0%B1\n발매 캘린더 전체: https://kidultdrop.com
+ /cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Monster%20Jam%E2%84%A2
+ %20DinoSPIKE%E2%84%A2%20%ED%92%80%EB%B0%B1
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Monster Jam™ DinoSPIKE™ 풀백
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-257a595340bb@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 P-1000
+CATEGORIES:레고
+DESCRIPTION:레고 P-1000\n장르: 레고\n발매일: 2027년 1월 1일 (
+ 금)\n가격: 129\,900원 (한국 정가)\n유통: 레고 공식몰\n태
+ 그: 한국\n출처: https://www.lego.com/ko-kr/product/p-1000-77084\n키
+ 덜트드롭에서 보기: https://kidultdrop.com/?cal=P-1000\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=P-1000
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 P-1000
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-1c1f5b6e509e@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 Vincent van Gogh – 꽃피는 아몬드 나무
+CATEGORIES:레고
+DESCRIPTION:레고 Vincent van Gogh – 꽃피는 아몬드 나무\n장르:
+  레고\n발매일: 2027년 1월 1일 (금)\n가격: 299\,900원 (Van Gogh
+  Almond Blossom · 2\,903피스)\n유통: 레고 공식 발표\n태그: 18
+ +\n출처: https://www.lego.com/ko-kr/product/vincent-van-gogh-almond-blos
+ som-31222\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A
+ 0%88%EA%B3%A0%2031222\n발매 캘린더 전체: https://kidultdrop.com/cal
+ /
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2031222
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Vincent van Gogh – 꽃피는 아몬
+ 드 나무
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-ed389d98330a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 강아지 Swiftii
+CATEGORIES:레고
+DESCRIPTION:레고 강아지 Swiftii\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 29\,900원 (한국 정가 · 137피스)\n유통: 
+ 레고 공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/produ
+ ct/34104\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EA%B0%95%EC%95%84%EC%A7%80%20Swiftii\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B0%95%EC%95%84%EC%
+ A7%80%20Swiftii
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 강아지 Swiftii
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-90cd0b7dbf82@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 강아지 패션쇼
+CATEGORIES:레고
+DESCRIPTION:레고 강아지 패션쇼\n장르: 레고\n발매일: 2027년 
+ 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 225피스)\n유통: 
+ 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/ko-kr/pr
+ oduct/42712\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB
+ %A0%88%EA%B3%A0%20%EA%B0%95%EC%95%84%EC%A7%80%20%ED%8C%A8%EC%85%98%EC%87%B
+ C\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B0%95%EC%95%84%EC%
+ A7%80%20%ED%8C%A8%EC%85%98%EC%87%BC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 강아지 패션쇼
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6ff26dcf6dad@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 개비의 매직 하우스와 두지의 도그 하우스
+CATEGORIES:레고
+DESCRIPTION:레고 개비의 매직 하우스와 두지의 도그 하우스
+ \n장르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 29\,900원 (
+ 한국 정가 · 133피스)\n유통: 레고 공식몰\n태그: 개비의 
+ 매직하우스\n출처: https://www.lego.com/ko-kr/product/11227\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%
+ EA%B0%9C%EB%B9%84%EC%9D%98%20%EB%A7%A4%EC%A7%81%20%ED%95%98%EC%9A%B0%EC%8A
+ %A4%EC%99%80%20%EB%91%90%EC%A7%80%EC%9D%98%20%EB%8F%84%EA%B7%B8%20%ED%95%9
+ 8%EC%9A%B0%EC%8A%A4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B0%9C%EB%B9%84%EC%
+ 9D%98%20%EB%A7%A4%EC%A7%81%20%ED%95%98%EC%9A%B0%EC%8A%A4%EC%99%80%20%EB%91
+ %90%EC%A7%80%EC%9D%98%20%EB%8F%84%EA%B7%B8%20%ED%95%98%EC%9A%B0%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 개비의 매직 하우스와 두지의
+  도그 하우스
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-b23ef8866ae2@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 경찰 트럭과 위장 경찰차
+CATEGORIES:레고
+DESCRIPTION:레고 경찰 트럭과 위장 경찰차\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 89\,900원 (한국 정가 · 563
+ 피스)\n유통: 레고 공식몰\n태그: 시티\n출처: https://www.leg
+ o.com/ko-kr/product/60534\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B2%BD%EC%B0%B0%20%ED%8A%B8%EB%9F%AD%EA
+ %B3%BC%20%EC%9C%84%EC%9E%A5%20%EA%B2%BD%EC%B0%B0%EC%B0%A8\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B2%BD%EC%B0%B0%20%
+ ED%8A%B8%EB%9F%AD%EA%B3%BC%20%EC%9C%84%EC%9E%A5%20%EA%B2%BD%EC%B0%B0%EC%B0
+ %A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 경찰 트럭과 위장 경찰차
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-25b3bc01cf21@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 경찰 헬리콥터 탈옥
+CATEGORIES:레고
+DESCRIPTION:레고 경찰 헬리콥터 탈옥\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 211피스)\n
+ 유통: 레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-
+ kr/product/60533\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EA%B2%BD%EC%B0%B0%20%ED%97%AC%EB%A6%AC%EC%BD%A5%ED
+ %84%B0%20%ED%83%88%EC%98%A5\n발매 캘린더 전체: https://kidultdrop.c
+ om/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B2%BD%EC%B0%B0%20%
+ ED%97%AC%EB%A6%AC%EC%BD%A5%ED%84%B0%20%ED%83%88%EC%98%A5
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 경찰 헬리콥터 탈옥
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-563b3c616842@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 경찰차 추격전
+CATEGORIES:레고
+DESCRIPTION:레고 경찰차 추격전\n장르: 레고\n발매일: 2027년 
+ 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 103피스)\n유통: 
+ 레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-kr/produ
+ ct/60532\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EA%B2%BD%EC%B0%B0%EC%B0%A8%20%EC%B6%94%EA%B2%A9%EC%A0%84\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B2%BD%EC%B0%B0%EC%
+ B0%A8%20%EC%B6%94%EA%B2%A9%EC%A0%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 경찰차 추격전
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-ed7ec44cd282@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 고속 전동 열차
+CATEGORIES:레고
+DESCRIPTION:레고 고속 전동 열차\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 259\,900원 (한국 정가 · 1\,205피스)\n유
+ 통: 레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-kr/
+ product/60536\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%
+ EB%A0%88%EA%B3%A0%20%EA%B3%A0%EC%86%8D%20%EC%A0%84%EB%8F%99%20%EC%97%B4%EC
+ %B0%A8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B3%A0%EC%86%8D%20%
+ EC%A0%84%EB%8F%99%20%EC%97%B4%EC%B0%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 고속 전동 열차
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-2d639ac4a2cb@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 고양이 Charlii
+CATEGORIES:레고
+DESCRIPTION:레고 고양이 Charlii\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 29\,900원 (한국 정가 · 135피스)\n유통: 
+ 레고 공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/produ
+ ct/34103\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EA%B3%A0%EC%96%91%EC%9D%B4%20Charlii\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B3%A0%EC%96%91%EC%
+ 9D%B4%20Charlii
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 고양이 Charlii
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-49612eb3f5ca@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 고양이와 강아지 마법 성
+CATEGORIES:레고
+DESCRIPTION:레고 고양이와 강아지 마법 성\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 59\,900원 (한국 정가 · 283
+ 피스)\n유통: 레고 공식몰\n태그: 디즈니\n출처: https://www.
+ lego.com/ko-kr/product/43314\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B3%A0%EC%96%91%EC%9D%B4%EC%99%80%20
+ %EA%B0%95%EC%95%84%EC%A7%80%20%EB%A7%88%EB%B2%95%20%EC%84%B1\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B3%A0%EC%96%91%EC%
+ 9D%B4%EC%99%80%20%EA%B0%95%EC%95%84%EC%A7%80%20%EB%A7%88%EB%B2%95%20%EC%84
+ %B1
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 고양이와 강아지 마법 성
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6230b98225e9@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 구아코의 타코
+CATEGORIES:레고
+DESCRIPTION:레고 구아코의 타코\n장르: 레고\n발매일: 2027년 
+ 1월 1일 (금)\n가격: 29\,900원 (한국 정가)\n유통: 레고 공식
+ 몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/product/guacos-tac
+ os-77088\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EA%B5
+ %AC%EC%95%84%EC%BD%94%EC%9D%98%20%ED%83%80%EC%BD%94\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EA%B5%AC%EC%95%84%EC%BD%94%EC%9D%98%20%ED%
+ 83%80%EC%BD%94
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 구아코의 타코
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-4cc6b598d40a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 귀여운 도시락
+CATEGORIES:레고
+DESCRIPTION:레고 귀여운 도시락\n장르: 레고\n발매일: 2027년 
+ 1월 1일 (금)\n가격: 43\,900원 (한국 정가 · 274피스)\n유통: 
+ 레고 공식몰\n태그: 크리에이터\n출처: https://www.lego.com/ko
+ -kr/product/31397\n키덜트드롭에서 보기: https://kidultdrop.com/?c
+ al=%EB%A0%88%EA%B3%A0%20%EA%B7%80%EC%97%AC%EC%9A%B4%20%EB%8F%84%EC%8B%9C%E
+ B%9D%BD\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B7%80%EC%97%AC%EC%
+ 9A%B4%20%EB%8F%84%EC%8B%9C%EB%9D%BD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 귀여운 도시락
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-46071ac403c3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 귀여운 동물들: 아기 펭귄
+CATEGORIES:레고
+DESCRIPTION:레고 귀여운 동물들: 아기 펭귄\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 21\,900원 (한국 정가 · 190
+ 피스)\n유통: 레고 공식몰\n태그: 크리에이터\n출처: https:
+ //www.lego.com/ko-kr/product/31395\n키덜트드롭에서 보기: https://
+ kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B7%80%EC%97%AC%EC%9A%B4%20%EB
+ %8F%99%EB%AC%BC%EB%93%A4%3A%20%EC%95%84%EA%B8%B0%20%ED%8E%AD%EA%B7%84\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B7%80%EC%97%AC%EC%
+ 9A%B4%20%EB%8F%99%EB%AC%BC%EB%93%A4%3A%20%EC%95%84%EA%B8%B0%20%ED%8E%AD%EA
+ %B7%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 귀여운 동물들: 아기 펭귄
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-71f92edb1824@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 귀여운 동물들: 장난꾸러기 토끼
+CATEGORIES:레고
+DESCRIPTION:레고 귀여운 동물들: 장난꾸러기 토끼\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가
+  · 244피스)\n유통: 레고 공식몰\n태그: 크리에이터\n출처:
+  https://www.lego.com/ko-kr/product/31400\n키덜트드롭에서 보기: h
+ ttps://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B7%80%EC%97%AC%EC%9A%B
+ 4%20%EB%8F%99%EB%AC%BC%EB%93%A4%3A%20%EC%9E%A5%EB%82%9C%EA%BE%B8%EB%9F%AC%
+ EA%B8%B0%20%ED%86%A0%EB%81%BC\n발매 캘린더 전체: https://kidultdrop
+ .com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EA%B7%80%EC%97%AC%EC%
+ 9A%B4%20%EB%8F%99%EB%AC%BC%EB%93%A4%3A%20%EC%9E%A5%EB%82%9C%EA%BE%B8%EB%9F
+ %AC%EA%B8%B0%20%ED%86%A0%EB%81%BC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 귀여운 동물들: 장난꾸러기 
+ 토끼
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-cd531c3c3390@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 그리핀도르 휴게실
+CATEGORIES:레고
+DESCRIPTION:레고 그리핀도르 휴게실\n장르: 레고\n발매일: 20
+ 27년 1월 1일 (금)\n출시 정보: Gryffindor Common Room · 738피스
+ \n유통: 레고 공식 발표\n태그: 해리포터\n출처: https://www.
+ lego.com/ko-kr/product/76482\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%EB%A0%88%EA%B3%A0%2076482\n발매 캘린더 전체: https:/
+ /kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2076482
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 그리핀도르 휴게실
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6fdf0df16cf0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 네더 요새
+CATEGORIES:레고
+DESCRIPTION:레고 네더 요새\n장르: 레고\n발매일: 2027년 1월 1
+ 일 (금)\n가격: 74\,900원 (한국 정가 · 433피스)\n유통: 레고
+  공식몰\n태그: 마인크래프트\n출처: https://www.lego.com/ko-kr
+ /product/21605\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=
+ %EB%A0%88%EA%B3%A0%20%EB%84%A4%EB%8D%94%20%EC%9A%94%EC%83%88\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%84%A4%EB%8D%94%20%
+ EC%9A%94%EC%83%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 네더 요새
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-0b1df8d4a84a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 녹색 스턴트 비행기
+CATEGORIES:레고
+DESCRIPTION:레고 녹색 스턴트 비행기\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 79피스)\n
+ 유통: 레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-
+ kr/product/60516\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EB%85%B9%EC%83%89%20%EC%8A%A4%ED%84%B4%ED%8A%B8%20
+ %EB%B9%84%ED%96%89%EA%B8%B0\n발매 캘린더 전체: https://kidultdrop.c
+ om/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%85%B9%EC%83%89%20%
+ EC%8A%A4%ED%84%B4%ED%8A%B8%20%EB%B9%84%ED%96%89%EA%B8%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 녹색 스턴트 비행기
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-cb847a794982@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 다스베이더 2 in 1 월아트
+CATEGORIES:레고
+DESCRIPTION:레고 다스베이더 2 in 1 월아트\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 99\,900원 (한국 정가 · 628피
+ 스)\n유통: 레고 공식몰\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8B%A4%EC%8A%A4%EB%B2%A0%EC%9D%B4%
+ EB%8D%94%20%EC%9B%94%EC%95%84%ED%8A%B8\n발매 캘린더 전체: https://k
+ idultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8B%A4%EC%8A%A4%EB%
+ B2%A0%EC%9D%B4%EB%8D%94%20%EC%9B%94%EC%95%84%ED%8A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 다스베이더 2 in 1 월아트
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d47276a5fdea@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 대결전: 스파이더맨 vs. 그린 고블린
+CATEGORIES:레고
+DESCRIPTION:레고 대결전: 스파이더맨 vs. 그린 고블린\n장르:
+  레고\n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 
+ 정가 · 240피스)\n유통: 레고 공식몰\n태그: 마블\n출처: ht
+ tps://www.lego.com/ko-kr/product/67004\n키덜트드롭에서 보기: http
+ s://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8C%80%EA%B2%B0%EC%A0%84%3
+ A%20%EC%8A%A4%ED%8C%8C%EC%9D%B4%EB%8D%94%EB%A7%A8%20vs.%20%EA%B7%B8%EB%A6%
+ B0%20%EA%B3%A0%EB%B8%94%EB%A6%B0\n발매 캘린더 전체: https://kidultd
+ rop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8C%80%EA%B2%B0%EC%
+ A0%84%3A%20%EC%8A%A4%ED%8C%8C%EC%9D%B4%EB%8D%94%EB%A7%A8%20vs.%20%EA%B7%B8
+ %EB%A6%B0%20%EA%B3%A0%EB%B8%94%EB%A6%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 대결전: 스파이더맨 vs. 그린 
+ 고블린
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-858f7ab10666@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 대형 루크 스카이워커 미니피겨
+CATEGORIES:레고
+DESCRIPTION:레고 대형 루크 스카이워커 미니피겨\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 149\,900원 (한국 정
+ 가 · 981피스)\n유통: 레고 공식몰\n태그: 미니피겨\n출처:
+  https://www.lego.com/ko-kr/product/75482\n키덜트드롭에서 보기: h
+ ttps://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8C%80%ED%98%95%20%EB%A
+ 3%A8%ED%81%AC%20%EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%EC%BB%A4%20%EB%AF%B8%
+ EB%8B%88%ED%94%BC%EA%B2%A8\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8C%80%ED%98%95%20%
+ EB%A3%A8%ED%81%AC%20%EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%EC%BB%A4%20%EB%AF
+ %B8%EB%8B%88%ED%94%BC%EA%B2%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 대형 루크 스카이워커 미니피
+ 겨
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-fa53d8b2a628@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 더 레고 밴
+CATEGORIES:레고
+DESCRIPTION:레고 더 레고 밴\n장르: 레고\n발매일: 2027년 1월 
+ 1일 (금)\n출시 정보: The LEGO Van · 70피스\n유통: 레고 공식
+  발표\n태그: 시티\n출처: https://www.lego.com/ko-kr/product/60513
+ \n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B
+ 3%A0%2060513\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2060513
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 더 레고 밴
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-583a706dd225@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 덤프트럭\, 불도저\, 레미콘트럭
+CATEGORIES:레고
+DESCRIPTION:레고 덤프트럭\, 불도저\, 레미콘트럭\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가
+  · 107피스)\n유통: 레고 공식몰\n태그: 시티\n출처: https://
+ www.lego.com/ko-kr/product/60517\n키덜트드롭에서 보기: https://ki
+ dultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8D%A4%ED%94%84%ED%8A%B8%EB%9F%A
+ D%2C%20%EB%B6%88%EB%8F%84%EC%A0%80%2C%20%EB%A0%88%EB%AF%B8%EC%BD%98%ED%8A%
+ B8%EB%9F%AD\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8D%A4%ED%94%84%ED%
+ 8A%B8%EB%9F%AD%2C%20%EB%B6%88%EB%8F%84%EC%A0%80%2C%20%EB%A0%88%EB%AF%B8%EC
+ %BD%98%ED%8A%B8%EB%9F%AD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 덤프트럭\, 불도저\, 레미콘트
+ 럭
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-7fc3cc20ff19@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 돼지
+CATEGORIES:레고
+DESCRIPTION:레고 돼지\n장르: 레고\n발매일: 2027년 1월 1일 (
+ 금)\n가격: 59\,900원 (한국 정가 · 397피스)\n유통: 레고 공
+ 식몰\n태그: 마인크래프트\n출처: https://www.lego.com/ko-kr/pro
+ duct/21604\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%
+ A0%88%EA%B3%A0%20%EB%8F%BC%EC%A7%80\n발매 캘린더 전체: https://kidu
+ ltdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8F%BC%EC%A7%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 돼지
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-1e775a37464f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 두근두근 네가 좋아
+CATEGORIES:레고
+DESCRIPTION:레고 두근두근 네가 좋아\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 274피스)\n
+ 유통: 레고 공식몰\n태그: 보태니컬\n출처: https://www.lego.c
+ om/ko-kr/product/11518\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%20%EB%91%90%EA%B7%BC%EB%91%90%EA%B7%BC%20%EB%84
+ %A4%EA%B0%80%20%EC%A2%8B%EC%95%84\n발매 캘린더 전체: https://kidult
+ drop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%91%90%EA%B7%BC%EB%
+ 91%90%EA%B7%BC%20%EB%84%A4%EA%B0%80%20%EC%A2%8B%EC%95%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 두근두근 네가 좋아
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-a0fffbb269cb@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 듄: 아라키스의 샤이-훌루드
+CATEGORIES:레고
+DESCRIPTION:레고 듄: 아라키스의 샤이-훌루드\n장르: 레고\n
+ 발매일: 2027년 1월 1일 (금)\n출시 정보: Icons Dune Shai-Hulud S
+ andworm of Arrakis · 1\,837피스\n유통: 레고 공식 발표\n태그: 
+ 18+\n출처: https://www.lego.com/ko-kr/product/11392\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2011392\n발매
+  캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2011392
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 듄: 아라키스의 샤이-훌루드
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-49461d3c5159@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 드래곤 전함
+CATEGORIES:레고
+DESCRIPTION:레고 드래곤 전함\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 199\,900원 (한국 정가 · 1\,282피스)\n유
+ 통: 레고 공식몰\n태그: 닌자고\n출처: https://www.lego.com/ko-
+ kr/product/71883\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EB%93%9C%EB%9E%98%EA%B3%A4%20%EC%A0%84%ED%95%A8\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%93%9C%EB%9E%98%EA%
+ B3%A4%20%EC%A0%84%ED%95%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 드래곤 전함
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-2f3f68a5d659@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 레이디와 트램프
+CATEGORIES:레고
+DESCRIPTION:레고 레이디와 트램프\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n출시 정보: Lady and the Tramp · 1\,044피스\n
+ 유통: 레고 공식 발표\n태그: 디즈니\n출처: https://www.lego.
+ com/ko-kr/product/43324\n키덜트드롭에서 보기: https://kidultdrop.
+ com/?cal=%EB%A0%88%EA%B3%A0%2043324\n발매 캘린더 전체: https://kidu
+ ltdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2043324
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 레이디와 트램프
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-13a7bde9cca5@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 레이스카 vs. 스피드보트
+CATEGORIES:레고
+DESCRIPTION:레고 레이스카 vs. 스피드보트\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 49\,900원 (한국 정가 · 249피
+ 스)\n유통: 레고 공식몰\n태그: 시티\n출처: https://www.lego.c
+ om/ko-kr/product/60521\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%20%EB%A0%88%EC%9D%B4%EC%8A%A4%EC%B9%B4%20vs.%20
+ %EC%8A%A4%ED%94%BC%EB%93%9C%EB%B3%B4%ED%8A%B8\n발매 캘린더 전체: ht
+ tps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A0%88%EC%9D%B4%EC%
+ 8A%A4%EC%B9%B4%20vs.%20%EC%8A%A4%ED%94%BC%EB%93%9C%EB%B3%B4%ED%8A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 레이스카 vs. 스피드보트
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d795a4f9b738@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 로이드 vs 라스 스피너 배틀
+CATEGORIES:레고
+DESCRIPTION:레고 로이드 vs 라스 스피너 배틀\n장르: 레고\n
+ 발매일: 2027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가)\n
+ 유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-
+ kr/product/lloyd-vs-ras-spinner-battle-71875\n키덜트드롭에서 보기
+ : https://kidultdrop.com/?cal=%EB%A1%9C%EC%9D%B4%EB%93%9C%20vs%20%EB%9D%BC
+ %EC%8A%A4%20%EC%8A%A4%ED%94%BC%EB%84%88%20%EB%B0%B0%ED%8B%80\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A1%9C%EC%9D%B4%EB%93%9C%20vs%20%EB%9D%B
+ C%EC%8A%A4%20%EC%8A%A4%ED%94%BC%EB%84%88%20%EB%B0%B0%ED%8B%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 로이드 vs 라스 스피너 배틀
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-89f0ca09e9a5@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 루이지 vs. 쿠파주니어
+CATEGORIES:레고
+DESCRIPTION:레고 루이지 vs. 쿠파주니어\n장르: 레고\n발매일
+ : 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가)\n유통: 레
+ 고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/product/
+ mario-kart-luigi-bowser-jrs-race-72056\n키덜트드롭에서 보기: http
+ s://kidultdrop.com/?cal=%EB%A3%A8%EC%9D%B4%EC%A7%80%20vs.%20%EC%BF%A0%ED%8
+ C%8C%EC%A3%BC%EB%8B%88%EC%96%B4\n발매 캘린더 전체: https://kidultdr
+ op.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A3%A8%EC%9D%B4%EC%A7%80%20vs.%20%EC%BF%
+ A0%ED%8C%8C%EC%A3%BC%EB%8B%88%EC%96%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 루이지 vs. 쿠파주니어
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-79aef0311d88@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 루크 스카이워커의 X-윙 마이크로파이터
+CATEGORIES:레고
+DESCRIPTION:레고 루크 스카이워커의 X-윙 마이크로파이터\n
+ 장르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 21\,900원 (
+ 한국 정가 · 120피스)\n유통: 레고 공식몰\n태그: 스타워
+ 즈\n출처: https://www.lego.com/ko-kr/product/75463\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A3%A8%ED%
+ 81%AC%20%EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%EC%BB%A4%EC%9D%98%20X-%EC%9C%
+ 99%20%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%ED%8C%8C%EC%9D%B4%ED%84%B0\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A3%A8%ED%81%AC%20%
+ EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%EC%BB%A4%EC%9D%98%20X-%EC%9C%99%20%EB%
+ A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%ED%8C%8C%EC%9D%B4%ED%84%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 루크 스카이워커의 X-윙 마이
+ 크로파이터
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-73c9a5f68d69@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마리오와 레이스
+CATEGORIES:레고
+DESCRIPTION:레고 마리오와 레이스\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 21\,900원 (한국 정가)\n유통: 레고 
+ 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/product/mari
+ o-kart-racing-with-mario-72054\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EB%A7%88%EB%A6%AC%EC%98%A4%EC%99%80%20%EB%A0%88%EC%9D%B4%
+ EC%8A%A4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A7%88%EB%A6%AC%EC%98%A4%EC%99%80%20%EB%
+ A0%88%EC%9D%B4%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마리오와 레이스
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-e0493019c293@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마리오의 토관 점프!
+CATEGORIES:레고
+DESCRIPTION:레고 마리오의 토관 점프!\n장르: 레고\n발매일: 
+ 2027년 1월 1일 (금)\n가격: 13\,900원 (한국 정가)\n유통: 레
+ 고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/product/
+ marios-pipe-jump-72052\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A7%88%EB%A6%AC%EC%98%A4%EC%9D%98%20%ED%86%A0%EA%B4%80%20%EC%A0
+ %90%ED%94%84%21\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A7%88%EB%A6%AC%EC%98%A4%EC%9D%98%20%ED%
+ 86%A0%EA%B4%80%20%EC%A0%90%ED%94%84%21
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마리오의 토관 점프!
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-19c87b1ce94c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마리오의 해변 어드벤처
+CATEGORIES:레고
+DESCRIPTION:레고 마리오의 해변 어드벤처\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가)\n유통: 
+ 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/produ
+ ct/marios-beach-adventures-72055\n키덜트드롭에서 보기: https://ki
+ dultdrop.com/?cal=%EB%A7%88%EB%A6%AC%EC%98%A4%EC%9D%98%20%ED%95%B4%EB%B3%8
+ 0%20%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98\n발매 캘린더 전체: https:/
+ /kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A7%88%EB%A6%AC%EC%98%A4%EC%9D%98%20%ED%
+ 95%B4%EB%B3%80%20%EC%96%B4%EB%93%9C%EB%B2%A4%EC%B2%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마리오의 해변 어드벤처
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-80c6c675f67f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마법의 인어
+CATEGORIES:레고
+DESCRIPTION:레고 마법의 인어\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 29\,900원 (한국 정가 · 245피스)\n유통: 
+ 레고 공식몰\n태그: 크리에이터\n출처: https://www.lego.com/ko
+ -kr/product/31396\n키덜트드롭에서 보기: https://kidultdrop.com/?c
+ al=%EB%A0%88%EA%B3%A0%20%EB%A7%88%EB%B2%95%EC%9D%98%20%EC%9D%B8%EC%96%B4\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%88%EB%B2%95%EC%
+ 9D%98%20%EC%9D%B8%EC%96%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마법의 인어
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-91f7ccead55c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마블 라이벌즈: 땅상어 제프
+CATEGORIES:레고
+DESCRIPTION:레고 마블 라이벌즈: 땅상어 제프\n장르: 레고\n
+ 발매일: 2027년 1월 1일 (금)\n가격: 74\,900원 (한국 정가 · 4
+ 95피스)\n유통: 레고 공식몰\n태그: 마블\n출처: https://www.l
+ ego.com/ko-kr/product/67023\n키덜트드롭에서 보기: https://kidultd
+ rop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%88%EB%B8%94%20%EB%9D%BC%EC%9D%B4%
+ EB%B2%8C%EC%A6%88%3A%20%EB%95%85%EC%83%81%EC%96%B4%20%EC%A0%9C%ED%94%84\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%88%EB%B8%94%20%
+ EB%9D%BC%EC%9D%B4%EB%B2%8C%EC%A6%88%3A%20%EB%95%85%EC%83%81%EC%96%B4%20%EC
+ %A0%9C%ED%94%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마블 라이벌즈: 땅상어 제프
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-0c955d88afc0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마블 스카이라인
+CATEGORIES:레고
+DESCRIPTION:레고 마블 스카이라인\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 149\,900원 (한국 정가 · 1\,261피스)\n
+ 유통: 레고 공식몰 · 순차 출고\n태그: 선주문\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%
+ 88%EB%B8%94%20%EC%8A%A4%EC%B9%B4%EC%9D%B4%EB%9D%BC%EC%9D%B8\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%88%EB%B8%94%20%
+ EC%8A%A4%EC%B9%B4%EC%9D%B4%EB%9D%BC%EC%9D%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마블 스카이라인
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-5651de56468a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마블 왓 이프…? 닥터 스트레인지 슈프림
+CATEGORIES:레고
+DESCRIPTION:레고 마블 왓 이프…? 닥터 스트레인지 슈프림\n
+ 장르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 149\,900원 (
+ 한국 정가 · 814피스)\n유통: 레고 공식몰\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8B%A5%ED%
+ 84%B0%20%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B8%EC%A7%80%20%EC%8A%88%ED%94%84
+ %EB%A6%BC\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%8B%A5%ED%84%B0%20%
+ EC%8A%A4%ED%8A%B8%EB%A0%88%EC%9D%B8%EC%A7%80%20%EC%8A%88%ED%94%84%EB%A6%BC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마블 왓 이프…? 닥터 스트레
+ 인지 슈프림
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-2f34e9c54a11@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마이크로 사이버 우주선
+CATEGORIES:레고
+DESCRIPTION:레고 마이크로 사이버 우주선\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 126피
+ 스)\n유통: 레고 공식몰\n태그: 크리에이터\n출처: https://w
+ ww.lego.com/ko-kr/product/31399\n키덜트드롭에서 보기: https://kid
+ ultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C
+ %20%EC%82%AC%EC%9D%B4%EB%B2%84%20%EC%9A%B0%EC%A3%BC%EC%84%A0\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%88%EC%9D%B4%ED%
+ 81%AC%EB%A1%9C%20%EC%82%AC%EC%9D%B4%EB%B2%84%20%EC%9A%B0%EC%A3%BC%EC%84%A0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마이크로 사이버 우주선
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-8f8d2e5e645d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 마이티 머신 시리즈 2
+CATEGORIES:레고
+DESCRIPTION:레고 마이티 머신 시리즈 2\n장르: 레고\n발매일:
+  2027년 1월 1일 (금)\n출시 정보: Mighty Machines Series 2 · 랜
+ 덤 1종\n유통: 레고 공식 발표\n태그: 테크닉\n출처: https:/
+ /www.lego.com/ko-kr/product/42243\n키덜트드롭에서 보기: https://k
+ idultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2042243\n발매 캘린더 전체: ht
+ tps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2042243
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 마이티 머신 시리즈 2
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-de8192480524@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 맛있는 도넛 트럭
+CATEGORIES:레고
+DESCRIPTION:레고 맛있는 도넛 트럭\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 94피스)\n유
+ 통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/ko-
+ kr/product/42713\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EB%A7%9B%EC%9E%88%EB%8A%94%20%EB%8F%84%EB%84%9B%20
+ %ED%8A%B8%EB%9F%AD\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A7%9B%EC%9E%88%EB%
+ 8A%94%20%EB%8F%84%EB%84%9B%20%ED%8A%B8%EB%9F%AD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 맛있는 도넛 트럭
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-bde48af57a05@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 멋진 스케이트보드 데크 아트
+CATEGORIES:레고
+DESCRIPTION:레고 멋진 스케이트보드 데크 아트\n장르: 레고
+ \n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가 ·
+  244피스)\n유통: 레고 공식몰\n태그: 크리에이터\n출처: ht
+ tps://www.lego.com/ko-kr/product/31403\n키덜트드롭에서 보기: http
+ s://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A9%8B%EC%A7%84%20%EC%8A%A
+ 4%EC%BC%80%EC%9D%B4%ED%8A%B8%EB%B3%B4%EB%93%9C%20%EB%8D%B0%ED%81%AC%20%EC%
+ 95%84%ED%8A%B8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A9%8B%EC%A7%84%20%
+ EC%8A%A4%EC%BC%80%EC%9D%B4%ED%8A%B8%EB%B3%B4%EB%93%9C%20%EB%8D%B0%ED%81%AC
+ %20%EC%95%84%ED%8A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 멋진 스케이트보드 데크 아트
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-b4d2e3c9fd65@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 메카 슈퍼 로봇
+CATEGORIES:레고
+DESCRIPTION:레고 메카 슈퍼 로봇\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 21\,900원 (한국 정가 · 222피스)\n유통:
+  레고 공식몰\n태그: 크리에이터\n출처: https://www.lego.com/k
+ o-kr/product/31398\n키덜트드롭에서 보기: https://kidultdrop.com/?
+ cal=%EB%A0%88%EA%B3%A0%20%EB%A9%94%EC%B9%B4%20%EC%8A%88%ED%8D%BC%20%EB%A1%
+ 9C%EB%B4%87\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%A9%94%EC%B9%B4%20%
+ EC%8A%88%ED%8D%BC%20%EB%A1%9C%EB%B4%87
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 메카 슈퍼 로봇
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-fe3c2be35d21@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 모듈식 경찰서와 경찰차
+CATEGORIES:레고
+DESCRIPTION:레고 모듈식 경찰서와 경찰차\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 149\,900원 (한국 정가 · 1\,124
+ 피스)\n유통: 레고 공식몰\n태그: 시티\n출처: https://www.leg
+ o.com/ko-kr/product/60535\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%AA%A8%EB%93%88%EC%8B%9D%20%EA%B2%BD%EC
+ %B0%B0%EC%84%9C%EC%99%80%20%EA%B2%BD%EC%B0%B0%EC%B0%A8\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%AA%A8%EB%93%88%EC%
+ 8B%9D%20%EA%B2%BD%EC%B0%B0%EC%84%9C%EC%99%80%20%EA%B2%BD%EC%B0%B0%EC%B0%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 모듈식 경찰서와 경찰차
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-62dbf4ba77e9@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 무스타파 결투
+CATEGORIES:레고
+DESCRIPTION:레고 무스타파 결투\n장르: 레고\n발매일: 2027년 
+ 1월 1일 (금)\n가격: 59\,900원 (한국 정가 · 372피스)\n유통: 
+ 레고 공식몰\n태그: 스타워즈\n출처: https://www.lego.com/ko-kr
+ /product/75470\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=
+ %EB%A0%88%EA%B3%A0%20%EB%AC%B4%EC%8A%A4%ED%83%80%ED%8C%8C%20%EA%B2%B0%ED%8
+ 8%AC\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%AC%B4%EC%8A%A4%ED%
+ 83%80%ED%8C%8C%20%EA%B2%B0%ED%88%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 무스타파 결투
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-77284b34c4a2@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 뮤직 데코: 아름다운 핑크 기타
+CATEGORIES:레고
+DESCRIPTION:레고 뮤직 데코: 아름다운 핑크 기타\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 59\,900원 (한국 정가
+  · 394피스)\n유통: 레고 공식몰\n태그: 크리에이터\n출처:
+  https://www.lego.com/ko-kr/product/31404\n키덜트드롭에서 보기: h
+ ttps://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%AE%A4%EC%A7%81%20%EB%8
+ D%B0%EC%BD%94%3A%20%EC%95%84%EB%A6%84%EB%8B%A4%EC%9A%B4%20%ED%95%91%ED%81%
+ AC%20%EA%B8%B0%ED%83%80\n발매 캘린더 전체: https://kidultdrop.com/c
+ al/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%AE%A4%EC%A7%81%20%
+ EB%8D%B0%EC%BD%94%3A%20%EC%95%84%EB%A6%84%EB%8B%A4%EC%9A%B4%20%ED%95%91%ED
+ %81%AC%20%EA%B8%B0%ED%83%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 뮤직 데코: 아름다운 핑크 기
+ 타
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d5c8c205e16e@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 반란군 Y-윙 스타파이터
+CATEGORIES:레고
+DESCRIPTION:레고 반란군 Y-윙 스타파이터\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 119\,900원 (한국 정가 · 676피
+ 스)\n유통: 레고 공식몰\n태그: 스타워즈\n출처: https://www.
+ lego.com/ko-kr/product/75478\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B0%98%EB%9E%80%EA%B5%B0%20Y-%EC%9C%
+ 99%20%EC%8A%A4%ED%83%80%ED%8C%8C%EC%9D%B4%ED%84%B0\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B0%98%EB%9E%80%EA%
+ B5%B0%20Y-%EC%9C%99%20%EC%8A%A4%ED%83%80%ED%8C%8C%EC%9D%B4%ED%84%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 반란군 Y-윙 스타파이터
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-4438d2553b7a@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 반려동물 돌봄 센터
+CATEGORIES:레고
+DESCRIPTION:레고 반려동물 돌봄 센터\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 74\,900원 (한국 정가 · 366피스)\n
+ 유통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/
+ ko-kr/product/42709\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EB%B0%98%EB%A0%A4%EB%8F%99%EB%AC%BC%20%EB%8F%8C
+ %EB%B4%84%20%EC%84%BC%ED%84%B0\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B0%98%EB%A0%A4%EB%
+ 8F%99%EB%AC%BC%20%EB%8F%8C%EB%B4%84%20%EC%84%BC%ED%84%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 반려동물 돌봄 센터
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-5e4286152ef3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 반지의 제왕: 영웅과 악당 피겨
+CATEGORIES:레고
+DESCRIPTION:레고 반지의 제왕: 영웅과 악당 피겨\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 59\,900원 (한국 정가
+ )\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/
+ ko-kr/product/the-lord-of-the-rings-heroes-villains-figures-40995\n키덜
+ 트드롭에서 보기: https://kidultdrop.com/?cal=%EB%B0%98%EC%A7%80%EC%
+ 9D%98%20%EC%A0%9C%EC%99%95%3A%20%EC%98%81%EC%9B%85%EA%B3%BC%20%EC%95%85%EB
+ %8B%B9%20%ED%94%BC%EA%B2%A8\n발매 캘린더 전체: https://kidultdrop.c
+ om/cal/
+URL:https://kidultdrop.com/?cal=%EB%B0%98%EC%A7%80%EC%9D%98%20%EC%A0%9C%EC%
+ 99%95%3A%20%EC%98%81%EC%9B%85%EA%B3%BC%20%EC%95%85%EB%8B%B9%20%ED%94%BC%EA
+ %B2%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 반지의 제왕: 영웅과 악당 피
+ 겨
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-5835922dc210@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 배트맨 2 배트모빌과 오리
+CATEGORIES:레고
+DESCRIPTION:레고 배트맨 2 배트모빌과 오리\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 89\,900원 (한국 정가)\n유
+ 통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/
+ product/batman-returns-batmobile-duck-67008\n키덜트드롭에서 보기:
+  https://kidultdrop.com/?cal=%EB%B0%B0%ED%8A%B8%EB%A7%A8%202%20%EB%B0%B0%E
+ D%8A%B8%EB%AA%A8%EB%B9%8C%EA%B3%BC%20%EC%98%A4%EB%A6%AC\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%B0%B0%ED%8A%B8%EB%A7%A8%202%20%EB%B0%B0
+ %ED%8A%B8%EB%AA%A8%EB%B9%8C%EA%B3%BC%20%EC%98%A4%EB%A6%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 배트맨 2 배트모빌과 오리
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-3e50e187ad34@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 배트맨 피겨 10주년 기념
+CATEGORIES:레고
+DESCRIPTION:레고 배트맨 피겨 10주년 기념\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 59\,900원 (한국 정가)\n유통: 
+ 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/produ
+ ct/batman-figures-10th-anniversary-40994\n키덜트드롭에서 보기: ht
+ tps://kidultdrop.com/?cal=%EB%B0%B0%ED%8A%B8%EB%A7%A8%20%ED%94%BC%EA%B2%A8
+ %2010%EC%A3%BC%EB%85%84%20%EA%B8%B0%EB%85%90\n발매 캘린더 전체: htt
+ ps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%B0%B0%ED%8A%B8%EB%A7%A8%20%ED%94%BC%EA%
+ B2%A8%2010%EC%A3%BC%EB%85%84%20%EA%B8%B0%EB%85%90
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 배트맨 피겨 10주년 기념
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-01f142150ce4@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 벚꽃 가지
+CATEGORIES:레고
+DESCRIPTION:레고 벚꽃 가지\n장르: 레고\n발매일: 2027년 1월 1
+ 일 (금)\n가격: 43\,900원 (한국 정가 · 405피스)\n유통: 레고
+  공식몰\n태그: 보태니컬\n출처: https://www.lego.com/ko-kr/produ
+ ct/11516\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EB%B2%9A%EA%BD%83%20%EA%B0%80%EC%A7%80\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B2%9A%EA%BD%83%20%
+ EA%B0%80%EC%A7%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 벚꽃 가지
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-141377d60de5@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 베스핀 결투
+CATEGORIES:레고
+DESCRIPTION:레고 베스핀 결투\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 119\,900원 (한국 정가 · 718피스)\n유통: 
+ 레고 공식몰\n태그: 스타워즈\n출처: https://www.lego.com/ko-kr
+ /product/75480\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=
+ %EB%A0%88%EA%B3%A0%20%EB%B2%A0%EC%8A%A4%ED%95%80%20%EA%B2%B0%ED%88%AC\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B2%A0%EC%8A%A4%ED%
+ 95%80%20%EA%B2%B0%ED%88%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 베스핀 결투
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-79ea01d39193@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 변신 드래곤 가르도즈
+CATEGORIES:레고
+DESCRIPTION:레고 변신 드래곤 가르도즈\n장르: 레고\n발매일
+ : 2027년 1월 1일 (금)\n가격: 129\,900원 (한국 정가 · 757피스
+ )\n유통: 레고 공식몰\n태그: 닌자고\n출처: https://www.lego.c
+ om/ko-kr/product/71882\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%20%EB%B3%80%EC%8B%A0%20%EB%93%9C%EB%9E%98%EA%B3
+ %A4%20%EA%B0%80%EB%A5%B4%EB%8F%84%EC%A6%88\n발매 캘린더 전체: https
+ ://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B3%80%EC%8B%A0%20%
+ EB%93%9C%EB%9E%98%EA%B3%A4%20%EA%B0%80%EB%A5%B4%EB%8F%84%EC%A6%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 변신 드래곤 가르도즈
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-037274f2fb16@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 블레이즈 배틀 아레나
+CATEGORIES:레고
+DESCRIPTION:레고 블레이즈 배틀 아레나\n장르: 레고\n발매일
+ : 2027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 182피스)
+ \n유통: 레고 공식몰\n태그: 마인크래프트\n출처: https://ww
+ w.lego.com/ko-kr/product/21602\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B8%94%EB%A0%88%EC%9D%B4%EC%A6%88%
+ 20%EB%B0%B0%ED%8B%80%20%EC%95%84%EB%A0%88%EB%82%98\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B8%94%EB%A0%88%EC%
+ 9D%B4%EC%A6%88%20%EB%B0%B0%ED%8B%80%20%EC%95%84%EB%A0%88%EB%82%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 블레이즈 배틀 아레나
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-9279376d4e61@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 빙글빙글 엘사
+CATEGORIES:레고
+DESCRIPTION:레고 빙글빙글 엘사\n장르: 레고\n발매일: 2027년 
+ 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 98피스)\n유통: 
+ 레고 공식몰\n태그: 디즈니\n출처: https://www.lego.com/ko-kr/pr
+ oduct/43308\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB
+ %A0%88%EA%B3%A0%20%EB%B9%99%EA%B8%80%EB%B9%99%EA%B8%80%20%EC%97%98%EC%82%A
+ C\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B9%99%EA%B8%80%EB%
+ B9%99%EA%B8%80%20%EC%97%98%EC%82%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 빙글빙글 엘사
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-f19afe026516@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 빙글빙글 올라프
+CATEGORIES:레고
+DESCRIPTION:레고 빙글빙글 올라프\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 97피스)\n유
+ 통: 레고 공식몰\n태그: 겨울왕국\n출처: https://www.lego.com/
+ ko-kr/product/43309\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EB%B9%99%EA%B8%80%EB%B9%99%EA%B8%80%20%EC%98%AC
+ %EB%9D%BC%ED%94%84\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EB%B9%99%EA%B8%80%EB%
+ B9%99%EA%B8%80%20%EC%98%AC%EB%9D%BC%ED%94%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 빙글빙글 올라프
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-cc17957a0aab@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 사랑의 하트
+CATEGORIES:레고
+DESCRIPTION:레고 사랑의 하트\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 18\,900원 (한국 정가 · 158피스)\n유통: 
+ 레고 공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/produ
+ ct/40977\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EC%82%AC%EB%9E%91%EC%9D%98%20%ED%95%98%ED%8A%B8\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%82%AC%EB%9E%91%EC%
+ 9D%98%20%ED%95%98%ED%8A%B8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 사랑의 하트
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-f6f2868349c4@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 사막 버기카
+CATEGORIES:레고
+DESCRIPTION:레고 사막 버기카\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 13\,900원 (한국 정가 · 113피스)\n유통: 
+ 레고 공식몰\n태그: 테크닉\n출처: https://www.lego.com/ko-kr/pr
+ oduct/42244\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB
+ %A0%88%EA%B3%A0%20%EC%82%AC%EB%A7%89%20%EB%B2%84%EA%B8%B0%EC%B9%B4\n발매
+  캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%82%AC%EB%A7%89%20%
+ EB%B2%84%EA%B8%B0%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 사막 버기카
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-57731cade675@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 삼림 공격
+CATEGORIES:레고
+DESCRIPTION:레고 삼림 공격\n장르: 레고\n발매일: 2027년 1월 1
+ 일 (금)\n가격: 13\,900원 (한국 정가 · 66피스)\n유통: 레고 
+ 공식몰\n태그: 마인크래프트\n출처: https://www.lego.com/ko-kr/
+ product/21599\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%
+ EB%A0%88%EA%B3%A0%20%EC%82%BC%EB%A6%BC%20%EA%B3%B5%EA%B2%A9\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%82%BC%EB%A6%BC%20%
+ EA%B3%B5%EA%B2%A9
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 삼림 공격
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-95924453a533@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 생일 파자마 파티
+CATEGORIES:레고
+DESCRIPTION:레고 생일 파자마 파티\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 43\,900원 (한국 정가 · 313피스)\n유
+ 통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/ko-
+ kr/product/42726\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EC%83%9D%EC%9D%BC%20%ED%8C%8C%EC%9E%90%EB%A7%88%20
+ %ED%8C%8C%ED%8B%B0\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%83%9D%EC%9D%BC%20%
+ ED%8C%8C%EC%9E%90%EB%A7%88%20%ED%8C%8C%ED%8B%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 생일 파자마 파티
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-0a356b9b03c5@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 생일 파티 케이크
+CATEGORIES:레고
+DESCRIPTION:레고 생일 파티 케이크\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 158피스)\n유
+ 통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/ko-
+ kr/product/42714\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EC%83%9D%EC%9D%BC%20%ED%8C%8C%ED%8B%B0%20%EC%BC%80
+ %EC%9D%B4%ED%81%AC\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%83%9D%EC%9D%BC%20%
+ ED%8C%8C%ED%8B%B0%20%EC%BC%80%EC%9D%B4%ED%81%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 생일 파티 케이크
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6d0a0280cfa1@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 설리\, 마이크\, 부
+CATEGORIES:레고
+DESCRIPTION:레고 설리\, 마이크\, 부\n장르: 레고\n발매일: 202
+ 7년 1월 1일 (금)\n가격: 149\,900원 (한국 정가 · 1\,052피스)
+ \n유통: 레고 공식몰\n태그: 디즈니\n출처: https://www.lego.co
+ m/ko-kr/product/43340\n키덜트드롭에서 보기: https://kidultdrop.co
+ m/?cal=%EB%A0%88%EA%B3%A0%20%EC%84%A4%EB%A6%AC%2C%20%EB%A7%88%EC%9D%B4%ED%
+ 81%AC%2C%20%EB%B6%80\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%84%A4%EB%A6%AC%2C%
+ 20%EB%A7%88%EC%9D%B4%ED%81%AC%2C%20%EB%B6%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 설리\, 마이크\, 부
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-50caa06de967@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 성의 마상 창 대결
+CATEGORIES:레고
+DESCRIPTION:레고 성의 마상 창 대결\n장르: 레고\n발매일: 202
+ 7년 1월 1일 (금)\n가격: 89\,900원 (한국 정가 · 442피스)\n유
+ 통: 레고 공식몰\n태그: 마인크래프트\n출처: https://www.leg
+ o.com/ko-kr/product/21606\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%84%B1%EC%9D%98%20%EB%A7%88%EC%83%81%20
+ %EC%B0%BD%20%EB%8C%80%EA%B2%B0\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%84%B1%EC%9D%98%20%
+ EB%A7%88%EC%83%81%20%EC%B0%BD%20%EB%8C%80%EA%B2%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 성의 마상 창 대결
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-b3e7dcb89486@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 세계의 동물 탐험: 열대 마코앵무새
+CATEGORIES:레고
+DESCRIPTION:레고 세계의 동물 탐험: 열대 마코앵무새\n장르:
+  레고\n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 
+ 정가 · 326피스)\n유통: 레고 공식몰\n태그: 크리에이터\n
+ 출처: https://www.lego.com/ko-kr/product/31401\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%84%B8%EA%B3%8
+ 4%EC%9D%98%20%EB%8F%99%EB%AC%BC%20%ED%83%90%ED%97%98%3A%20%EC%97%B4%EB%8C%
+ 80%20%EB%A7%88%EC%BD%94%EC%95%B5%EB%AC%B4%EC%83%88\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%84%B8%EA%B3%84%EC%
+ 9D%98%20%EB%8F%99%EB%AC%BC%20%ED%83%90%ED%97%98%3A%20%EC%97%B4%EB%8C%80%20
+ %EB%A7%88%EC%BD%94%EC%95%B5%EB%AC%B4%EC%83%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 세계의 동물 탐험: 열대 마코
+ 앵무새
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-951a20864438@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 소방\, 경찰\, 건설 퍼레이드 트럭
+CATEGORIES:레고
+DESCRIPTION:레고 소방\, 경찰\, 건설 퍼레이드 트럭\n장르: 
+ 레고\n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정
+ 가 · 274피스)\n유통: 레고 공식몰\n태그: 시티\n출처: https
+ ://www.lego.com/ko-kr/product/60541\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%86%8C%EB%B0%A9%2C%20%EA%B2%B
+ D%EC%B0%B0%2C%20%EA%B1%B4%EC%84%A4%20%ED%8D%BC%EB%A0%88%EC%9D%B4%EB%93%9C%
+ 20%ED%8A%B8%EB%9F%AD\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%86%8C%EB%B0%A9%2C%
+ 20%EA%B2%BD%EC%B0%B0%2C%20%EA%B1%B4%EC%84%A4%20%ED%8D%BC%EB%A0%88%EC%9D%B4
+ %EB%93%9C%20%ED%8A%B8%EB%9F%AD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 소방\, 경찰\, 건설 퍼레이드 
+ 트럭
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-394b50c833d0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 스마트 플레이 올인원 액티베이터
+CATEGORIES:레고
+DESCRIPTION:레고 스마트 플레이 올인원 액티베이터\n장르: 
+ 레고\n발매일: 2027년 1월 1일 (금)\n출시 정보: SMART Play All-
+ in-One Activator · 81피스\n유통: 레고 공식 발표\n태그: 기타
+ \n출처: https://www.lego.com/ko-kr/product/72118\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2072118\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2072118
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 스마트 플레이 올인원 액티베
+ 이터
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-55b79379ee82@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 스칼렛 스파이더 로봇 vs. 래셔
+CATEGORIES:레고
+DESCRIPTION:레고 스칼렛 스파이더 로봇 vs. 래셔\n장르: 레고
+ \n발매일: 2027년 1월 1일 (금)\n가격: 21\,900원 (한국 정가 ·
+  146피스)\n유통: 레고 공식몰\n태그: 마블\n출처: https://www
+ .lego.com/ko-kr/product/67002\n키덜트드롭에서 보기: https://kidul
+ tdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%EC%B9%BC%EB%A0%9B%20%EC%8A%A
+ 4%ED%8C%8C%EC%9D%B4%EB%8D%94%20%EB%A1%9C%EB%B4%87%20vs.%20%EB%9E%98%EC%85%
+ 94\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%EC%B9%BC%EB%
+ A0%9B%20%EC%8A%A4%ED%8C%8C%EC%9D%B4%EB%8D%94%20%EB%A1%9C%EB%B4%87%20vs.%20
+ %EB%9E%98%EC%85%94
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 스칼렛 스파이더 로봇 vs. 래
+ 셔
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-407561b0e0d1@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 스톰트루퍼 (컨셉 아트) 헬멧
+CATEGORIES:레고
+DESCRIPTION:레고 스톰트루퍼 (컨셉 아트) 헬멧\n장르: 레고\n
+ 발매일: 2027년 1월 1일 (금)\n가격: 119\,900원 (한국 정가 · 
+ 832피스)\n유통: 레고 공식몰\n키덜트드롭에서 보기: https:
+ //kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%86%B0%ED%8A%B8%EB%
+ A3%A8%ED%8D%BC%20%EC%BB%A8%EC%85%89%20%EC%95%84%ED%8A%B8%20%ED%97%AC%EB%A9
+ %A7\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%86%B0%ED%
+ 8A%B8%EB%A3%A8%ED%8D%BC%20%EC%BB%A8%EC%85%89%20%EC%95%84%ED%8A%B8%20%ED%97
+ %AC%EB%A9%A7
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 스톰트루퍼 (컨셉 아트) 헬멧
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-dc71ef080cb4@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 스파이더맨 3 로고: 2in1
+CATEGORIES:레고
+DESCRIPTION:레고 스파이더맨 3 로고: 2in1\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 79\,900원 (한국 정가 · 480피
+ 스)\n유통: 레고 공식몰\n태그: 마블\n출처: https://www.lego.c
+ om/ko-kr/product/67022\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%8C%8C%EC%9D%B4%EB%8D%94%EB%A7%A8
+ %203%20%EB%A1%9C%EA%B3%A0%3A%202in1\n발매 캘린더 전체: https://kidu
+ ltdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%8C%8C%EC%
+ 9D%B4%EB%8D%94%EB%A7%A8%203%20%EB%A1%9C%EA%B3%A0%3A%202in1
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 스파이더맨 3 로고: 2in1
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-a5c853686c4e@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 스파이더맨 대 데모고블린
+CATEGORIES:레고
+DESCRIPTION:레고 스파이더맨 대 데모고블린\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 82
+ 피스)\n유통: 레고 공식몰\n태그: 마블\n출처: https://www.leg
+ o.com/ko-kr/product/67001\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%8C%8C%EC%9D%B4%EB%8D%94%EB%A7
+ %A8%20%EB%8C%80%20%EB%8D%B0%EB%AA%A8%EA%B3%A0%EB%B8%94%EB%A6%B0\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%8C%8C%EC%
+ 9D%B4%EB%8D%94%EB%A7%A8%20%EB%8C%80%20%EB%8D%B0%EB%AA%A8%EA%B3%A0%EB%B8%94
+ %EB%A6%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 스파이더맨 대 데모고블린
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-1c8118fa0b20@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 스파이디 몬스터 트럭 vs. 그린 고블린
+CATEGORIES:레고
+DESCRIPTION:레고 스파이디 몬스터 트럭 vs. 그린 고블린\n장
+ 르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 21\,900원 (한
+ 국 정가 · 86피스)\n유통: 레고 공식몰\n태그: 스파이더맨
+ \n출처: https://www.lego.com/ko-kr/product/11222\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%8C%8
+ C%EC%9D%B4%EB%94%94%20%EB%AA%AC%EC%8A%A4%ED%84%B0%20%ED%8A%B8%EB%9F%AD%20v
+ s.%20%EA%B7%B8%EB%A6%B0%20%EA%B3%A0%EB%B8%94%EB%A6%B0\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%8C%8C%EC%
+ 9D%B4%EB%94%94%20%EB%AA%AC%EC%8A%A4%ED%84%B0%20%ED%8A%B8%EB%9F%AD%20vs.%20
+ %EA%B7%B8%EB%A6%B0%20%EA%B3%A0%EB%B8%94%EB%A6%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 스파이디 몬스터 트럭 vs. 그
+ 린 고블린
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-bc33ba572616@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 스파이디 헬리콥터\, 헐크\, 일렉트로의 자동
+ 차
+CATEGORIES:레고
+DESCRIPTION:레고 스파이디 헬리콥터\, 헐크\, 일렉트로의 자
+ 동차\n장르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 29\,90
+ 0원 (한국 정가 · 114피스)\n유통: 레고 공식몰\n태그: 스
+ 파이더맨\n출처: https://www.lego.com/ko-kr/product/11223\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%
+ 8A%A4%ED%8C%8C%EC%9D%B4%EB%94%94%20%ED%97%AC%EB%A6%AC%EC%BD%A5%ED%84%B0%2C
+ %20%ED%97%90%ED%81%AC%2C%20%EC%9D%BC%EB%A0%89%ED%8A%B8%EB%A1%9C%EC%9D%98%2
+ 0%EC%9E%90%EB%8F%99%EC%B0%A8\n발매 캘린더 전체: https://kidultdrop.
+ com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8A%A4%ED%8C%8C%EC%
+ 9D%B4%EB%94%94%20%ED%97%AC%EB%A6%AC%EC%BD%A5%ED%84%B0%2C%20%ED%97%90%ED%81
+ %AC%2C%20%EC%9D%BC%EB%A0%89%ED%8A%B8%EB%A1%9C%EC%9D%98%20%EC%9E%90%EB%8F%9
+ 9%EC%B0%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 스파이디 헬리콥터\, 헐크\, 
+ 일렉트로의 자동차
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-332321acee67@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 시계탑
+CATEGORIES:레고
+DESCRIPTION:레고 시계탑\n장르: 레고\n발매일: 2027년 1월 1일 
+ (금)\n출시 정보: Icons Clock Tower · 3\,264피스 · 모듈러 20주
+ 년\n유통: 레고 공식 발표\n태그: 18+\n출처: https://www.lego.c
+ om/ko-kr/product/11391\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%2011391\n발매 캘린더 전체: https://kidul
+ tdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2011391
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 시계탑
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-2d4cdaeb0127@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 시즌 30
+CATEGORIES:레고
+DESCRIPTION:레고 시즌 30\n장르: 레고\n발매일: 2027년 1월 1일 
+ (금)\n가격: 5\,900원 (한국 정가 · 9피스)\n유통: 레고 공식
+ 몰\n태그: 미니피겨\n출처: https://www.lego.com/ko-kr/product/7105
+ 4\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%
+ B3%A0%20%EC%8B%9C%EC%A6%8C%2030\n발매 캘린더 전체: https://kidultdr
+ op.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%8B%9C%EC%A6%8C%203
+ 0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 시즌 30
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6c3937402c3f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 쓰레기 재활용 트럭
+CATEGORIES:레고
+DESCRIPTION:레고 쓰레기 재활용 트럭\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n출시 정보: Garbage Recycling Truck · 62피스
+ \n유통: 레고 공식 발표\n태그: 시티\n출처: https://www.lego.c
+ om/ko-kr/product/60514\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%2060514\n발매 캘린더 전체: https://kidul
+ tdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2060514
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 쓰레기 재활용 트럭
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-c578f6e2fe43@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아기 늑대 집
+CATEGORIES:레고
+DESCRIPTION:레고 아기 늑대 집\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 29\,900원 (한국 정가 · 205피스)\n유통: 
+ 레고 공식몰\n태그: 마인크래프트\n출처: https://www.lego.com
+ /ko-kr/product/21601\n키덜트드롭에서 보기: https://kidultdrop.com
+ /?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EA%B8%B0%20%EB%8A%91%EB%8C%80%20%EC%A
+ 7%91\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EA%B8%B0%20%
+ EB%8A%91%EB%8C%80%20%EC%A7%91
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아기 늑대 집
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-b5b1d3d12dc4@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아기 판다 놀이터
+CATEGORIES:레고
+DESCRIPTION:레고 아기 판다 놀이터\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 81피스)\n유
+ 통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/ko-
+ kr/product/42706\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EC%95%84%EA%B8%B0%20%ED%8C%90%EB%8B%A4%20%EB%86%80
+ %EC%9D%B4%ED%84%B0\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EA%B8%B0%20%
+ ED%8C%90%EB%8B%A4%20%EB%86%80%EC%9D%B4%ED%84%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아기 판다 놀이터
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-511ea2058b59@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아나킨 스카이워커의 제다이 스타파이터
+CATEGORIES:레고
+DESCRIPTION:레고 아나킨 스카이워커의 제다이 스타파이터\n
+ 장르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 36\,900원 (
+ 한국 정가 · 160피스)\n유통: 레고 공식몰\n태그: 스타워
+ 즈\n출처: https://www.lego.com/ko-kr/product/75464\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EB%
+ 82%98%ED%82%A8%20%EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%EC%BB%A4%EC%9D%98%20
+ %EC%A0%9C%EB%8B%A4%EC%9D%B4%20%EC%8A%A4%ED%83%80%ED%8C%8C%EC%9D%B4%ED%84%B
+ 0\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EB%82%98%ED%
+ 82%A8%20%EC%8A%A4%EC%B9%B4%EC%9D%B4%EC%9B%8C%EC%BB%A4%EC%9D%98%20%EC%A0%9C
+ %EB%8B%A4%EC%9D%B4%20%EC%8A%A4%ED%83%80%ED%8C%8C%EC%9D%B4%ED%84%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아나킨 스카이워커의 제다이 
+ 스타파이터
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-74f7b5960f93@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아름다운 나비들과 꽃
+CATEGORIES:레고
+DESCRIPTION:레고 아름다운 나비들과 꽃\n장르: 레고\n발매일
+ : 2027년 1월 1일 (금)\n가격: 21\,900원 (한국 정가 · 231피스)
+ \n유통: 레고 공식몰\n태그: 크리에이터\n출처: https://www.l
+ ego.com/ko-kr/product/31411\n키덜트드롭에서 보기: https://kidultd
+ rop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EB%A6%84%EB%8B%A4%EC%9A%B4%20%
+ EB%82%98%EB%B9%84%EB%93%A4%EA%B3%BC%20%EA%BD%83\n발매 캘린더 전체: 
+ https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EB%A6%84%EB%
+ 8B%A4%EC%9A%B4%20%EB%82%98%EB%B9%84%EB%93%A4%EA%B3%BC%20%EA%BD%83
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아름다운 나비들과 꽃
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-e511a7804c58@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아린의 변신 바이크
+CATEGORIES:레고
+DESCRIPTION:레고 아린의 변신 바이크\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 108피스)\n
+ 유통: 레고 공식몰\n태그: 닌자고\n출처: https://www.lego.com/
+ ko-kr/product/71880\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EB%A6%B0%EC%9D%98%20%EB%B3%80%EC%8B%A0
+ %20%EB%B0%94%EC%9D%B4%ED%81%AC\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EB%A6%B0%EC%
+ 9D%98%20%EB%B3%80%EC%8B%A0%20%EB%B0%94%EC%9D%B4%ED%81%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아린의 변신 바이크
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-8389e4ecc0b7@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아이스크림 트럭
+CATEGORIES:레고
+DESCRIPTION:레고 아이스크림 트럭\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 215피스)\n유
+ 통: 레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-kr/
+ product/60519\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%
+ EB%A0%88%EA%B3%A0%20%EC%95%84%EC%9D%B4%EC%8A%A4%ED%81%AC%EB%A6%BC%20%ED%8A
+ %B8%EB%9F%AD\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%EC%9D%B4%EC%
+ 8A%A4%ED%81%AC%EB%A6%BC%20%ED%8A%B8%EB%9F%AD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아이스크림 트럭
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-1949ff329366@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아캄 배트맨 배트모빌
+CATEGORIES:레고
+DESCRIPTION:레고 아캄 배트맨 배트모빌\n장르: 레고\n발매일
+ : 2027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가)\n유통: 레
+ 고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/product/
+ arkham-batman-batmobile-67009\n키덜트드롭에서 보기: https://kidul
+ tdrop.com/?cal=%EC%95%84%EC%BA%84%20%EB%B0%B0%ED%8A%B8%EB%A7%A8%20%EB%B0%B
+ 0%ED%8A%B8%EB%AA%A8%EB%B9%8C\n발매 캘린더 전체: https://kidultdrop.
+ com/cal/
+URL:https://kidultdrop.com/?cal=%EC%95%84%EC%BA%84%20%EB%B0%B0%ED%8A%B8%EB%
+ A7%A8%20%EB%B0%B0%ED%8A%B8%EB%AA%A8%EB%B9%8C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아캄 배트맨 배트모빌
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-76fa8d26c9df@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 아트 디자인 스쿨
+CATEGORIES:레고
+DESCRIPTION:레고 아트 디자인 스쿨\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 109\,900원 (한국 정가 · 711피스)\n유
+ 통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/ko-
+ kr/product/42728\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EC%95%84%ED%8A%B8%20%EB%94%94%EC%9E%90%EC%9D%B8%20
+ %EC%8A%A4%EC%BF%A8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%84%ED%8A%B8%20%
+ EB%94%94%EC%9E%90%EC%9D%B8%20%EC%8A%A4%EC%BF%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 아트 디자인 스쿨
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6b8b32bfa570@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 어스 로봇 배틀 유닛
+CATEGORIES:레고
+DESCRIPTION:레고 어스 로봇 배틀 유닛\n장르: 레고\n발매일: 
+ 2027년 1월 1일 (금)\n가격: 99\,900원 (한국 정가 · 733피스)\n
+ 유통: 레고 공식몰\n태그: 닌자고\n출처: https://www.lego.com/
+ ko-kr/product/71889\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%96%B4%EC%8A%A4%20%EB%A1%9C%EB%B4%87%20%EB%B0
+ %B0%ED%8B%80%20%EC%9C%A0%EB%8B%9B\n발매 캘린더 전체: https://kidult
+ drop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%96%B4%EC%8A%A4%20%
+ EB%A1%9C%EB%B4%87%20%EB%B0%B0%ED%8B%80%20%EC%9C%A0%EB%8B%9B
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 어스 로봇 배틀 유닛
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-a4d09542ad04@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 엔도 배틀 팩
+CATEGORIES:레고
+DESCRIPTION:레고 엔도 배틀 팩\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 43\,900원 (한국 정가 · 168피스)\n유통: 
+ 레고 공식몰\n태그: 스타워즈\n출처: https://www.lego.com/ko-kr
+ /product/75476\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=
+ %EB%A0%88%EA%B3%A0%20%EC%97%94%EB%8F%84%20%EB%B0%B0%ED%8B%80%20%ED%8C%A9\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%97%94%EB%8F%84%20%
+ EB%B0%B0%ED%8B%80%20%ED%8C%A9
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 엔도 배틀 팩
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-b386205a361b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 엘사와 노크의 모험
+CATEGORIES:레고
+DESCRIPTION:레고 엘사와 노크의 모험\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 97피스)\n
+ 유통: 레고 공식몰\n태그: 디즈니\n출처: https://www.lego.com/
+ ko-kr/product/43315\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%97%98%EC%82%AC%EC%99%80%20%EB%85%B8%ED%81%AC
+ %EC%9D%98%20%EB%AA%A8%ED%97%98\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%97%98%EC%82%AC%EC%
+ 99%80%20%EB%85%B8%ED%81%AC%EC%9D%98%20%EB%AA%A8%ED%97%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 엘사와 노크의 모험
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-82c8ddce0a55@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 오로라의 미니 궁전
+CATEGORIES:레고
+DESCRIPTION:레고 오로라의 미니 궁전\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 132피스)\n
+ 유통: 레고 공식몰\n태그: 디즈니\n출처: https://www.lego.com/
+ ko-kr/product/43310\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%98%A4%EB%A1%9C%EB%9D%BC%EC%9D%98%20%EB%AF%B8
+ %EB%8B%88%20%EA%B6%81%EC%A0%84\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%98%A4%EB%A1%9C%EB%
+ 9D%BC%EC%9D%98%20%EB%AF%B8%EB%8B%88%20%EA%B6%81%EC%A0%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 오로라의 미니 궁전
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-f86be7d152ec@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 오프로드 트럭
+CATEGORIES:레고
+DESCRIPTION:레고 오프로드 트럭\n장르: 레고\n발매일: 2027년 
+ 1월 1일 (금)\n가격: 26\,900원 (한국 정가 · 118피스)\n유통: 
+ 레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-kr/produ
+ ct/60518\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EC%98%A4%ED%94%84%EB%A1%9C%EB%93%9C%20%ED%8A%B8%EB%9F%AD\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%98%A4%ED%94%84%EB%
+ A1%9C%EB%93%9C%20%ED%8A%B8%EB%9F%AD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 오프로드 트럭
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-0db1b7252206@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 요시와 마리오 하우스
+CATEGORIES:레고
+DESCRIPTION:레고 요시와 마리오 하우스\n장르: 레고\n발매일
+ : 2027년 1월 1일 (금)\n가격: 59\,900원 (한국 정가)\n유통: 레
+ 고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/product/
+ yoshi-at-marios-house-72057\n키덜트드롭에서 보기: https://kidultd
+ rop.com/?cal=%EC%9A%94%EC%8B%9C%EC%99%80%20%EB%A7%88%EB%A6%AC%EC%98%A4%20%
+ ED%95%98%EC%9A%B0%EC%8A%A4\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%EC%9A%94%EC%8B%9C%EC%99%80%20%EB%A7%88%EB%
+ A6%AC%EC%98%A4%20%ED%95%98%EC%9A%B0%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 요시와 마리오 하우스
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d474ee42f261@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 우정 파티 버스
+CATEGORIES:레고
+DESCRIPTION:레고 우정 파티 버스\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 89\,900원 (한국 정가)\n유통: 레고 공
+ 식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/product/friends
+ hip-party-bus-42718\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EC%9A%B0%EC%A0%95%20%ED%8C%8C%ED%8B%B0%20%EB%B2%84%EC%8A%A4\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%9A%B0%EC%A0%95%20%ED%8C%8C%ED%8B%B0%20%
+ EB%B2%84%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 우정 파티 버스
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-c7b714497257@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 유니콘 Melodii
+CATEGORIES:레고
+DESCRIPTION:레고 유니콘 Melodii\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 29\,900원 (한국 정가 · 146피스)\n유통: 
+ 레고 공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/produ
+ ct/34101\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EC%9C%A0%EB%8B%88%EC%BD%98%20Melodii\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%9C%A0%EB%8B%88%EC%
+ BD%98%20Melodii
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 유니콘 Melodii
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-713c0b617837@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 이보의 닌자 도장
+CATEGORIES:레고
+DESCRIPTION:레고 이보의 닌자 도장\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n가격: 399\,900원 (한국 정가 · 3\,495피스)\n
+ 유통: 레고 공식몰\n키덜트드롭에서 보기: https://kidultdrop
+ .com/?cal=%EB%A0%88%EA%B3%A0%20%EC%9D%B4%EB%B3%B4%EC%9D%98%20%EB%8B%8C%EC%
+ 9E%90%20%EB%8F%84%EC%9E%A5\n발매 캘린더 전체: https://kidultdrop.co
+ m/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%9D%B4%EB%B3%B4%EC%
+ 9D%98%20%EB%8B%8C%EC%9E%90%20%EB%8F%84%EC%9E%A5
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 이보의 닌자 도장
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-c7dcf91b2861@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 인어공주 마법 궁전
+CATEGORIES:레고
+DESCRIPTION:레고 인어공주 마법 궁전\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가 · 117피스)\n
+ 유통: 레고 공식몰\n태그: 디즈니\n출처: https://www.lego.com/
+ ko-kr/product/43313\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%9D%B8%EC%96%B4%EA%B3%B5%EC%A3%BC%20%EB%A7%88
+ %EB%B2%95%20%EA%B6%81%EC%A0%84\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%9D%B8%EC%96%B4%EA%
+ B3%B5%EC%A3%BC%20%EB%A7%88%EB%B2%95%20%EA%B6%81%EC%A0%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 인어공주 마법 궁전
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-9e39eff3b4b3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 자스민의 미니 궁전
+CATEGORIES:레고
+DESCRIPTION:레고 자스민의 미니 궁전\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 116피스)\n
+ 유통: 레고 공식몰\n태그: 디즈니\n출처: https://www.lego.com/
+ ko-kr/product/43311\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%9E%90%EC%8A%A4%EB%AF%BC%EC%9D%98%20%EB%AF%B8
+ %EB%8B%88%20%EA%B6%81%EC%A0%84\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%9E%90%EC%8A%A4%EB%
+ AF%BC%EC%9D%98%20%EB%AF%B8%EB%8B%88%20%EA%B6%81%EC%A0%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 자스민의 미니 궁전
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d95b475e0832@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 작약 꽃다발
+CATEGORIES:레고
+DESCRIPTION:레고 작약 꽃다발\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 79\,900원 (한국 정가 · 633피스)\n유통: 
+ 레고 공식몰\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%EC%9E%91%EC%95%BD%20%EA%BD%83%EB%8B%A4%EB%B0%9C\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%9E%91%EC%95%BD%20%
+ EA%BD%83%EB%8B%A4%EB%B0%9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 작약 꽃다발
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-18f03a031012@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 쟌의 변신 로봇
+CATEGORIES:레고
+DESCRIPTION:레고 쟌의 변신 로봇\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 74\,900원 (한국 정가 · 491피스)\n유통:
+  레고 공식몰\n태그: 닌자고\n출처: https://www.lego.com/ko-kr/p
+ roduct/71879\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%E
+ B%A0%88%EA%B3%A0%20%EC%9F%8C%EC%9D%98%20%EB%B3%80%EC%8B%A0%20%EB%A1%9C%EB%
+ B4%87\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%9F%8C%EC%9D%98%20%
+ EB%B3%80%EC%8B%A0%20%EB%A1%9C%EB%B4%87
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 쟌의 변신 로봇
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-0fec7325de8c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 정글 요새 스켈레톤 공격
+CATEGORIES:레고
+DESCRIPTION:레고 정글 요새 스켈레톤 공격\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 21\,900원 (한국 정가 · 175
+ 피스)\n유통: 레고 공식몰\n태그: 마인크래프트\n출처: htt
+ ps://www.lego.com/ko-kr/product/21600\n키덜트드롭에서 보기: https
+ ://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%A0%95%EA%B8%80%20%EC%9A%94
+ %EC%83%88%20%EC%8A%A4%EC%BC%88%EB%A0%88%ED%86%A4%20%EA%B3%B5%EA%B2%A9\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%A0%95%EA%B8%80%20%
+ EC%9A%94%EC%83%88%20%EC%8A%A4%EC%BC%88%EB%A0%88%ED%86%A4%20%EA%B3%B5%EA%B2
+ %A9
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 정글 요새 스켈레톤 공격
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-7a00010cfbb8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 제이의 변신 제트기
+CATEGORIES:레고
+DESCRIPTION:레고 제이의 변신 제트기\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 59\,900원 (한국 정가 · 365피스)\n
+ 유통: 레고 공식몰\n태그: 닌자고\n출처: https://www.lego.com/
+ ko-kr/product/71877\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%A0%9C%EC%9D%B4%EC%9D%98%20%EB%B3%80%EC%8B%A0
+ %20%EC%A0%9C%ED%8A%B8%EA%B8%B0\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%A0%9C%EC%9D%B4%EC%
+ 9D%98%20%EB%B3%80%EC%8B%A0%20%EC%A0%9C%ED%8A%B8%EA%B8%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 제이의 변신 제트기
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-80d419cf4889@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 조커 월아트 만화 표지
+CATEGORIES:레고
+DESCRIPTION:레고 조커 월아트 만화 표지\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 249\,900원 (한국 정가)\n유통:
+  레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/prod
+ uct/the-joker-wall-art-comic-cover-67012\n키덜트드롭에서 보기: ht
+ tps://kidultdrop.com/?cal=%EC%A1%B0%EC%BB%A4%20%EC%9B%94%EC%95%84%ED%8A%B8
+ %20%EB%A7%8C%ED%99%94%20%ED%91%9C%EC%A7%80\n발매 캘린더 전체: https
+ ://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%A1%B0%EC%BB%A4%20%EC%9B%94%EC%95%84%ED%
+ 8A%B8%20%EB%A7%8C%ED%99%94%20%ED%91%9C%EC%A7%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 조커 월아트 만화 표지
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d6dfe3d00e13@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 창의적인 꽃
+CATEGORIES:레고
+DESCRIPTION:레고 창의적인 꽃\n장르: 레고\n발매일: 2027년 1
+ 월 1일 (금)\n가격: 21\,900원 (한국 정가 · 117피스)\n유통: 
+ 레고 공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/produ
+ ct/11229\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0
+ %88%EA%B3%A0%20%EC%B0%BD%EC%9D%98%EC%A0%81%EC%9D%B8%20%EA%BD%83\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%B0%BD%EC%9D%98%EC%
+ A0%81%EC%9D%B8%20%EA%BD%83
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 창의적인 꽃
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-17bd370d8d33@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 창의적인 꽃 정원과 동물들
+CATEGORIES:레고
+DESCRIPTION:레고 창의적인 꽃 정원과 동물들\n장르: 레고\n
+ 발매일: 2027년 1월 1일 (금)\n가격: 36\,900원 (한국 정가)\n
+ 유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-
+ kr/product/creative-flower-garden-with-animals-11046\n키덜트드롭에
+ 서 보기: https://kidultdrop.com/?cal=%EC%B0%BD%EC%9D%98%EC%A0%81%EC%9D%
+ B8%20%EA%BD%83%20%EC%A0%95%EC%9B%90%EA%B3%BC%20%EB%8F%99%EB%AC%BC%EB%93%A4
+ \n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%B0%BD%EC%9D%98%EC%A0%81%EC%9D%B8%20%EA%
+ BD%83%20%EC%A0%95%EC%9B%90%EA%B3%BC%20%EB%8F%99%EB%AC%BC%EB%93%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 창의적인 꽃 정원과 동물들
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-7edfb9fb6b28@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 초콜릿과 사탕 가게
+CATEGORIES:레고
+DESCRIPTION:레고 초콜릿과 사탕 가게\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 43\,900원 (한국 정가 · 372피스)\n
+ 유통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/
+ ko-kr/product/42715\n키덜트드롭에서 보기: https://kidultdrop.com/
+ ?cal=%EB%A0%88%EA%B3%A0%20%EC%B4%88%EC%BD%9C%EB%A6%BF%EA%B3%BC%20%EC%82%AC
+ %ED%83%95%20%EA%B0%80%EA%B2%8C\n발매 캘린더 전체: https://kidultdro
+ p.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%B4%88%EC%BD%9C%EB%
+ A6%BF%EA%B3%BC%20%EC%82%AC%ED%83%95%20%EA%B0%80%EA%B2%8C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 초콜릿과 사탕 가게
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-edee76da3630@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 카이의 듀얼 풀백 레이서
+CATEGORIES:레고
+DESCRIPTION:레고 카이의 듀얼 풀백 레이서\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 94\,900원 (한국 정가 · 370
+ 피스)\n유통: 레고 공식몰\n태그: 닌자고\n출처: https://www.
+ lego.com/ko-kr/product/71881\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%B9%B4%EC%9D%B4%EC%9D%98%20%EB%93%80
+ %EC%96%BC%20%ED%92%80%EB%B0%B1%20%EB%A0%88%EC%9D%B4%EC%84%9C\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%B9%B4%EC%9D%B4%EC%
+ 9D%98%20%EB%93%80%EC%96%BC%20%ED%92%80%EB%B0%B1%20%EB%A0%88%EC%9D%B4%EC%84
+ %9C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 카이의 듀얼 풀백 레이서
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-23127ac155ab@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 카이의 레드 파이어 드래곤
+CATEGORIES:레고
+DESCRIPTION:레고 카이의 레드 파이어 드래곤\n장르: 레고\n
+ 발매일: 2027년 1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 1
+ 91피스)\n유통: 레고 공식몰\n태그: 닌자고\n출처: https://ww
+ w.lego.com/ko-kr/product/71876\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%B9%B4%EC%9D%B4%EC%9D%98%20%EB%A0%
+ 88%EB%93%9C%20%ED%8C%8C%EC%9D%B4%EC%96%B4%20%EB%93%9C%EB%9E%98%EA%B3%A4\n
+ 발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%B9%B4%EC%9D%B4%EC%
+ 9D%98%20%EB%A0%88%EB%93%9C%20%ED%8C%8C%EC%9D%B4%EC%96%B4%20%EB%93%9C%EB%9E
+ %98%EA%B3%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 카이의 레드 파이어 드래곤
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-b0d59d889656@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 코끼리 Spriinkles
+CATEGORIES:레고
+DESCRIPTION:레고 코끼리 Spriinkles\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 149피스)\n유통:
+  레고 공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/prod
+ uct/34106\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A
+ 0%88%EA%B3%A0%20%EC%BD%94%EB%81%BC%EB%A6%AC%20Spriinkles\n발매 캘린더
+  전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%BD%94%EB%81%BC%EB%
+ A6%AC%20Spriinkles
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 코끼리 Spriinkles
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-0f9720eef7f0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 콜 vs 사악한 콜 스피너
+CATEGORIES:레고
+DESCRIPTION:레고 콜 vs 사악한 콜 스피너\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 14\,900원 (한국 정가 · 58피
+ 스)\n유통: 레고 공식몰\n태그: 기타\n출처: https://www.lego.c
+ om/ko-kr/product/71873\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%20%EC%BD%9C%20vs%20%EC%82%AC%EC%95%85%ED%95%9C%
+ 20%EC%BD%9C%20%EC%8A%A4%ED%94%BC%EB%84%88\n발매 캘린더 전체: https:
+ //kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%BD%9C%20vs%20%EC%8
+ 2%AC%EC%95%85%ED%95%9C%20%EC%BD%9C%20%EC%8A%A4%ED%94%BC%EB%84%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 콜 vs 사악한 콜 스피너
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-e5da244f3d17@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 쿠파의 좌충우돌 레이스
+CATEGORIES:레고
+DESCRIPTION:레고 쿠파의 좌충우돌 레이스\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 89\,900원 (한국 정가)\n유통: 
+ 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/produ
+ ct/mario-kart-bowsers-rumbling-race-72058\n키덜트드롭에서 보기: h
+ ttps://kidultdrop.com/?cal=%EC%BF%A0%ED%8C%8C%EC%9D%98%20%EC%A2%8C%EC%B6%A
+ 9%EC%9A%B0%EB%8F%8C%20%EB%A0%88%EC%9D%B4%EC%8A%A4\n발매 캘린더 전체
+ : https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EC%BF%A0%ED%8C%8C%EC%9D%98%20%EC%A2%8C%EC%
+ B6%A9%EC%9A%B0%EB%8F%8C%20%EB%A0%88%EC%9D%B4%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 쿠파의 좌충우돌 레이스
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-8242277221ff@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 태양계 행성들의 궤도
+CATEGORIES:레고
+DESCRIPTION:레고 태양계 행성들의 궤도\n장르: 레고\n발매일
+ : 2027년 1월 1일 (금)\n가격: 149\,900원 (한국 정가 · 572피스
+ )\n유통: 레고 공식몰\n키덜트드롭에서 보기: https://kidultd
+ rop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%83%9C%EC%96%91%EA%B3%84%20%ED%96%89%
+ EC%84%B1%EB%93%A4%EC%9D%98%20%EA%B6%A4%EB%8F%84\n발매 캘린더 전체: 
+ https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%83%9C%EC%96%91%EA%
+ B3%84%20%ED%96%89%EC%84%B1%EB%93%A4%EC%9D%98%20%EA%B6%A4%EB%8F%84
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 태양계 행성들의 궤도
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-2ce9074d8438@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 토끼 Sunnii
+CATEGORIES:레고
+DESCRIPTION:레고 토끼 Sunnii\n장르: 레고\n발매일: 2027년 1월 1
+ 일 (금)\n가격: 29\,900원 (한국 정가 · 146피스)\n유통: 레고
+  공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/product/341
+ 02\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA
+ %B3%A0%20%ED%86%A0%EB%81%BC%20Sunnii\n발매 캘린더 전체: https://kid
+ ultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%86%A0%EB%81%BC%20S
+ unnii
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 토끼 Sunnii
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-87c37309297c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 토끼의 봄 소풍
+CATEGORIES:레고
+DESCRIPTION:레고 토끼의 봄 소풍\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 29\,900원 (한국 정가 · 184피스)\n유통:
+  레고 공식몰\n태그: 프렌즈\n출처: https://www.lego.com/ko-kr/p
+ roduct/42708\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%E
+ B%A0%88%EA%B3%A0%20%ED%86%A0%EB%81%BC%EC%9D%98%20%EB%B4%84%20%EC%86%8C%ED%
+ 92%8D\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%86%A0%EB%81%BC%EC%
+ 9D%98%20%EB%B4%84%20%EC%86%8C%ED%92%8D
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 토끼의 봄 소풍
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-647754f02d8b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 파이어루이지와 엉금엉금의 요새 배틀
+CATEGORIES:레고
+DESCRIPTION:레고 파이어루이지와 엉금엉금의 요새 배틀\n장
+ 르: 레고\n발매일: 2027년 1월 1일 (금)\n가격: 43\,900원 (한
+ 국 정가)\n유통: 레고 공식몰\n태그: 한국\n출처: https://www
+ .lego.com/ko-kr/product/fire-luigi-vs-koopa-troopa-battle-72061\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=%ED%8C%8C%EC%9D%B4%EC%96%
+ B4%EB%A3%A8%EC%9D%B4%EC%A7%80%EC%99%80%20%EC%97%89%EA%B8%88%EC%97%89%EA%B8
+ %88%EC%9D%98%20%EC%9A%94%EC%83%88%20%EB%B0%B0%ED%8B%80\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8C%8C%EC%9D%B4%EC%96%B4%EB%A3%A8%EC%9D%
+ B4%EC%A7%80%EC%99%80%20%EC%97%89%EA%B8%88%EC%97%89%EA%B8%88%EC%9D%98%20%EC
+ %9A%94%EC%83%88%20%EB%B0%B0%ED%8B%80
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 파이어루이지와 엉금엉금의 
+ 요새 배틀
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-dd22a8cf51bf@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 파이어마리오와 쿠파 성
+CATEGORIES:레고
+DESCRIPTION:레고 파이어마리오와 쿠파 성\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 149\,900원 (한국 정가)\n유통:
+  레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/prod
+ uct/fire-mario-bowsers-castle-72060\n키덜트드롭에서 보기: https:/
+ /kidultdrop.com/?cal=%ED%8C%8C%EC%9D%B4%EC%96%B4%EB%A7%88%EB%A6%AC%EC%98%A
+ 4%EC%99%80%20%EC%BF%A0%ED%8C%8C%20%EC%84%B1\n발매 캘린더 전체: http
+ s://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%8C%8C%EC%9D%B4%EC%96%B4%EB%A7%88%EB%A6%
+ AC%EC%98%A4%EC%99%80%20%EC%BF%A0%ED%8C%8C%20%EC%84%B1
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 파이어마리오와 쿠파 성
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-54c29accc6bc@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 판다 Yummii
+CATEGORIES:레고
+DESCRIPTION:레고 판다 Yummii\n장르: 레고\n발매일: 2027년 1월 1
+ 일 (금)\n가격: 29\,900원 (한국 정가 · 139피스)\n유통: 레고
+  공식몰\n태그: 기타\n출처: https://www.lego.com/ko-kr/product/341
+ 05\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA
+ %B3%A0%20%ED%8C%90%EB%8B%A4%20Yummii\n발매 캘린더 전체: https://kid
+ ultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%8C%90%EB%8B%A4%20Y
+ ummii
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 판다 Yummii
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d21985df7a04@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 판다 투어 버스
+CATEGORIES:레고
+DESCRIPTION:레고 판다 투어 버스\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 49\,900원 (한국 정가 · 309피스)\n유통:
+  레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-kr/prod
+ uct/60520\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A
+ 0%88%EA%B3%A0%20%ED%8C%90%EB%8B%A4%20%ED%88%AC%EC%96%B4%20%EB%B2%84%EC%8A%
+ A4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%8C%90%EB%8B%A4%20%
+ ED%88%AC%EC%96%B4%20%EB%B2%84%EC%8A%A4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 판다 투어 버스
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6a599a184c39@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 팝콘 툭툭
+CATEGORIES:레고
+DESCRIPTION:레고 팝콘 툭툭\n장르: 레고\n발매일: 2027년 1월 1
+ 일 (금)\n가격: 13\,900원 (한국 정가 · 136피스)\n유통: 레고
+  공식몰\n태그: 시티\n출처: https://www.lego.com/ko-kr/product/605
+ 15\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA
+ %B3%A0%20%ED%8C%9D%EC%BD%98%20%ED%88%AD%ED%88%AD\n발매 캘린더 전체:
+  https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%8C%9D%EC%BD%98%20%
+ ED%88%AD%ED%88%AD
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 팝콘 툭툭
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-de8debbd39a4@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 패밀리 돌하우스
+CATEGORIES:레고
+DESCRIPTION:레고 패밀리 돌하우스\n장르: 레고\n발매일: 2027
+ 년 1월 1일 (금)\n출시 정보: Family Dollhouse · 212피스\n유통:
+  레고 공식 발표\n태그: 프렌즈\n출처: https://www.lego.com/ko-
+ kr/product/42717\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%2042717\n발매 캘린더 전체: https://kidultdrop.
+ com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2042717
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 패밀리 돌하우스
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-3aeede934b4f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 폐광 동굴 탐험
+CATEGORIES:레고
+DESCRIPTION:레고 폐광 동굴 탐험\n장르: 레고\n발매일: 2027년
+  1월 1일 (금)\n가격: 43\,900원 (한국 정가 · 347피스)\n유통:
+  레고 공식몰\n태그: 마인크래프트\n출처: https://www.lego.co
+ m/ko-kr/product/21603\n키덜트드롭에서 보기: https://kidultdrop.co
+ m/?cal=%EB%A0%88%EA%B3%A0%20%ED%8F%90%EA%B4%91%20%EB%8F%99%EA%B5%B4%20%ED%
+ 83%90%ED%97%98\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%8F%90%EA%B4%91%20%
+ EB%8F%99%EA%B5%B4%20%ED%83%90%ED%97%98
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 폐광 동굴 탐험
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-034c5ba3299c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 프리벳가
+CATEGORIES:레고
+DESCRIPTION:레고 프리벳가\n장르: 레고\n발매일: 2027년 1월 1
+ 일 (금)\n출시 정보: Privet Drive · 545피스\n유통: 레고 공식
+  발표\n태그: 해리포터\n출처: https://www.lego.com/ko-kr/product/
+ 76481\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88
+ %EA%B3%A0%2076481\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2076481
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 프리벳가
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-e3bbff400a25@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 하트레이크 시티 쇼핑몰
+CATEGORIES:레고
+DESCRIPTION:레고 하트레이크 시티 쇼핑몰\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 149\,900원 (한국 정가 · 843피
+ 스)\n유통: 레고 공식몰\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%95%98%ED%8A%B8%EB%A0%88%EC%9D%B4%
+ ED%81%AC%20%EC%8B%9C%ED%8B%B0%20%EC%87%BC%ED%95%91%EB%AA%B0\n발매 캘린
+ 더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%95%98%ED%8A%B8%EB%
+ A0%88%EC%9D%B4%ED%81%AC%20%EC%8B%9C%ED%8B%B0%20%EC%87%BC%ED%95%91%EB%AA%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 하트레이크 시티 쇼핑몰
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-7f35aea17120@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 해리\, 드레이코\, 해그리드 피겨
+CATEGORIES:레고
+DESCRIPTION:레고 해리\, 드레이코\, 해그리드 피겨\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 36\,900원 (한국 정가
+ )\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/
+ ko-kr/product/harry-draco-and-hagrid-figures-40992\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%ED%95%B4%EB%A6%AC%2C%20%EB%93%9C%EB%A
+ 0%88%EC%9D%B4%EC%BD%94%2C%20%ED%95%B4%EA%B7%B8%EB%A6%AC%EB%93%9C%20%ED%94%
+ BC%EA%B2%A8\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%ED%95%B4%EB%A6%AC%2C%20%EB%93%9C%EB%A0%88%
+ EC%9D%B4%EC%BD%94%2C%20%ED%95%B4%EA%B7%B8%EB%A6%AC%EB%93%9C%20%ED%94%BC%EA
+ %B2%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 해리\, 드레이코\, 해그리드 
+ 피겨
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-80bd4f375a29@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 해리와 도비의 만남
+CATEGORIES:레고
+DESCRIPTION:레고 해리와 도비의 만남\n장르: 레고\n발매일: 2
+ 027년 1월 1일 (금)\n가격: 21\,900원 (한국 정가 · 102피스)\n
+ 유통: 레고 공식몰\n태그: 해리포터\n출처: https://www.lego.c
+ om/ko-kr/product/76479\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%20%ED%95%B4%EB%A6%AC%EC%99%80%20%EB%8F%84%EB%B9
+ %84%EC%9D%98%20%EB%A7%8C%EB%82%A8\n발매 캘린더 전체: https://kidult
+ drop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%95%B4%EB%A6%AC%EC%
+ 99%80%20%EB%8F%84%EB%B9%84%EC%9D%98%20%EB%A7%8C%EB%82%A8
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 해리와 도비의 만남
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-eb6967eeea91@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 핸드백과 액세서리 가게
+CATEGORIES:레고
+DESCRIPTION:레고 핸드백과 액세서리 가게\n장르: 레고\n발매
+ 일: 2027년 1월 1일 (금)\n가격: 13\,900원 (한국 정가 · 110피
+ 스)\n유통: 레고 공식몰\n태그: 프렌즈\n출처: https://www.leg
+ o.com/ko-kr/product/42711\n키덜트드롭에서 보기: https://kidultdro
+ p.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%95%B8%EB%93%9C%EB%B0%B1%EA%B3%BC%20%EC
+ %95%A1%EC%84%B8%EC%84%9C%EB%A6%AC%20%EA%B0%80%EA%B2%8C\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%95%B8%EB%93%9C%EB%
+ B0%B1%EA%B3%BC%20%EC%95%A1%EC%84%B8%EC%84%9C%EB%A6%AC%20%EA%B0%80%EA%B2%8C
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 핸드백과 액세서리 가게
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-4c627484fcb8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 행성간 우주왕복선
+CATEGORIES:레고
+DESCRIPTION:레고 행성간 우주왕복선\n장르: 레고\n발매일: 20
+ 27년 1월 1일 (금)\n가격: 36\,900원 (한국 정가 · 263피스)\n
+ 유통: 레고 공식몰\n태그: 시티\n출처: https://www.lego.com/ko-
+ kr/product/60539\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%ED%96%89%EC%84%B1%EA%B0%84%20%EC%9A%B0%EC%A3%BC%EC
+ %99%95%EB%B3%B5%EC%84%A0\n발매 캘린더 전체: https://kidultdrop.com/
+ cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%96%89%EC%84%B1%EA%
+ B0%84%20%EC%9A%B0%EC%A3%BC%EC%99%95%EB%B3%B5%EC%84%A0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 행성간 우주왕복선
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-d0ce4fb9dfac@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 호그와트 성에서의 첫 해
+CATEGORIES:레고
+DESCRIPTION:레고 호그와트 성에서의 첫 해\n장르: 레고\n발
+ 매일: 2027년 1월 1일 (금)\n가격: 149\,900원 (한국 정가 · 773
+ 피스)\n유통: 레고 공식몰\n태그: 해리포터\n출처: https://w
+ ww.lego.com/ko-kr/product/76483\n키덜트드롭에서 보기: https://kid
+ ultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%98%B8%EA%B7%B8%EC%99%80%ED%8A%B8
+ %20%EC%84%B1%EC%97%90%EC%84%9C%EC%9D%98%20%EC%B2%AB%20%ED%95%B4\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%98%B8%EA%B7%B8%EC%
+ 99%80%ED%8A%B8%20%EC%84%B1%EC%97%90%EC%84%9C%EC%9D%98%20%EC%B2%AB%20%ED%95
+ %B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 호그와트 성에서의 첫 해
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-059b5fa36e89@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 호그와트 특급 열차와 9¾ 승강장
+CATEGORIES:레고
+DESCRIPTION:레고 호그와트 특급 열차와 9¾ 승강장\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n출시 정보: Hogwarts Express &
+  Platform 9¾ · 771피스\n유통: 레고 공식 발표\n태그: 해리
+ 포터\n출처: https://www.lego.com/ko-kr/product/76487\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2076487\n발
+ 매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2076487
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 호그와트 특급 열차와 9¾ 승
+ 강장
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-79747f675207@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+SUMMARY:레고 훌라 스티치와 익스페리먼트 626
+CATEGORIES:레고
+DESCRIPTION:레고 훌라 스티치와 익스페리먼트 626\n장르: 레
+ 고\n발매일: 2027년 1월 1일 (금)\n가격: 36\,900원 (한국 정가
+  · 333피스)\n유통: 레고 공식몰\n태그: 브릭헤즈\n출처: ht
+ tps://www.lego.com/ko-kr/product/40993\n키덜트드롭에서 보기: http
+ s://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%9B%8C%EB%9D%BC%20%EC%8A%A
+ 4%ED%8B%B0%EC%B9%98%EC%99%80%20%EC%9D%B5%EC%8A%A4%ED%8E%98%EB%A6%AC%EB%A8%
+ BC%ED%8A%B8%20626\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%9B%8C%EB%9D%BC%20%
+ EC%8A%A4%ED%8B%B0%EC%B9%98%EC%99%80%20%EC%9D%B5%EC%8A%A4%ED%8E%98%EB%A6%AC
+ %EB%A8%BC%ED%8A%B8%20626
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 훌라 스티치와 익스페리먼트 
+ 626
+TRIGGER;VALUE=DATE-TIME:20270101T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-b90bf9a6bc56@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:레고 새로운 희망 영화 포스터
+CATEGORIES:레고
+DESCRIPTION:레고 새로운 희망 영화 포스터\n장르: 레고\n발
+ 매일: 2027년 1월 4일 (월)\n가격: 419\,900원 (한국 정가 · 3\,
+ 209피스)\n유통: 레고 공식몰\n태그: 18+\n키덜트드롭에서 
+ 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%83%88%EB%A1%9
+ C%EC%9A%B4%20%ED%9D%AC%EB%A7%9D%20%EC%98%81%ED%99%94%20%ED%8F%AC%EC%8A%A4%
+ ED%84%B0\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%83%88%EB%A1%9C%EC%
+ 9A%B4%20%ED%9D%AC%EB%A7%9D%20%EC%98%81%ED%99%94%20%ED%8F%AC%EC%8A%A4%ED%84
+ %B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 새로운 희망 영화 포스터
+TRIGGER;VALUE=DATE-TIME:20270104T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-fce2a44fae38@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:레고 야생 난초
+CATEGORIES:레고
+DESCRIPTION:레고 야생 난초\n장르: 레고\n발매일: 2027년 1월 4
+ 일 (월)\n가격: 79\,900원 (한국 정가 · 606피스)\n유통: 레고
+  공식몰\n키덜트드롭에서 보기: https://kidultdrop.com/?cal=%EB%
+ A0%88%EA%B3%A0%20%EC%95%BC%EC%83%9D%20%EB%82%9C%EC%B4%88\n발매 캘린더
+  전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%EC%95%BC%EC%83%9D%20%
+ EB%82%9C%EC%B4%88
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 야생 난초
+TRIGGER;VALUE=DATE-TIME:20270104T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-69ad2bd60d2e@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:레고 11522 퍼펙틀리 패스텔 플라워 부케
+CATEGORIES:레고
+DESCRIPTION:레고 11522 퍼펙틀리 패스텔 플라워 부케\n장르: 
+ 레고\n발매일: 2027년 2월 1일 (월)\n가격: 79\,900원 (한국 정
+ 가 · 650피스)\n유통: 레고 공식몰\n태그: 일본\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%8D%
+ BC%ED%8E%99%ED%8B%80%EB%A6%AC%20%ED%8C%A8%EC%8A%A4%ED%85%94%20%ED%94%8C%EB
+ %9D%BC%EC%9B%8C%20%EB%B6%80%EC%BC%80%2011522\n발매 캘린더 전체: htt
+ ps://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%8D%BC%ED%8E%99%ED%
+ 8B%80%EB%A6%AC%20%ED%8C%A8%EC%8A%A4%ED%85%94%20%ED%94%8C%EB%9D%BC%EC%9B%8C
+ %20%EB%B6%80%EC%BC%80%2011522
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 11522 퍼펙틀리 패스텔 플라워 
+ 부케
+TRIGGER;VALUE=DATE-TIME:20270201T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-9e298cc1d1de@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Aston Martin Aramco AMR26 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Aston Martin Aramco AMR26 F1® 레이스 카\n장르: 
+ 레고\n발매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정
+ 가)\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.c
+ om/ko-kr/product/aston-martin-aramco-amr26-f1-race-car-77271\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=Aston%20Martin%20Aramco%20AM
+ R26%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더
+  전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Aston%20Martin%20Aramco%20AMR26%20F1%C2%AE%
+ 20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Aston Martin Aramco AMR26 F1® 레이
+ 스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-bc799b3275b0@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Atlassian Williams FW48 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Atlassian Williams FW48 F1® 레이스 카\n장르: 레
+ 고\n발매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정가
+ )\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/
+ ko-kr/product/atlassian-williams-fw48-f1-race-car-77272\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=Atlassian%20Williams%20FW48%20F
+ 1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더 전체
+ : https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Atlassian%20Williams%20FW48%20F1%C2%AE%20%E
+ B%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Atlassian Williams FW48 F1® 레이스 
+ 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-4cce7f1da1d3@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Audi Revolut F1® Team R26 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Audi Revolut F1® Team R26 레이스 카\n장르: 레고
+ \n발매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정가)\n
+ 유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-
+ kr/product/audi-revolut-r26-f1-race-car-77276\n키덜트드롭에서 보
+ 기: https://kidultdrop.com/?cal=Audi%20Revolut%20F1%C2%AE%20Team%20R26%20
+ %EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더 전체: https://
+ kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Audi%20Revolut%20F1%C2%AE%20Team%20R26%20%E
+ B%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Audi Revolut F1® Team R26 레이스 
+ 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-dded4e82278c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 BMW M 1000 RR
+CATEGORIES:레고
+DESCRIPTION:레고 BMW M 1000 RR\n장르: 레고\n발매일: 2027년 3월 1
+ 일 (월)\n출시 정보: BMW M 1000 RR Motorcycle · 675피스\n유통: 
+ 레고 공식 발표\n태그: 테크닉\n출처: https://www.lego.com/ko-k
+ r/product/42250\n키덜트드롭에서 보기: https://kidultdrop.com/?cal
+ =%EB%A0%88%EA%B3%A0%2042250\n발매 캘린더 전체: https://kidultdrop.c
+ om/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2042250
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 BMW M 1000 RR
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-7636fe0ae18d@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 BWT Alpine A526 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 BWT Alpine A526 F1® 레이스 카\n장르: 레고\n발
+ 매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정가)\n유
+ 통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/
+ product/bwt-alpine-a526-f1-race-car-77274\n키덜트드롭에서 보기: h
+ ttps://kidultdrop.com/?cal=BWT%20Alpine%20A526%20F1%C2%AE%20%EB%A0%88%EC%9
+ D%B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더 전체: https://kidultdrop.com
+ /cal/
+URL:https://kidultdrop.com/?cal=BWT%20Alpine%20A526%20F1%C2%AE%20%EB%A0%88%
+ EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 BWT Alpine A526 F1® 레이스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-6af5332783f1@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Cadillac MAC-26 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Cadillac MAC-26 F1® 레이스 카\n장르: 레고\n발
+ 매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정가)\n유
+ 통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/
+ product/cadillac-mac-26-f1-race-car-77277\n키덜트드롭에서 보기: h
+ ttps://kidultdrop.com/?cal=Cadillac%20MAC-26%20F1%C2%AE%20%EB%A0%88%EC%9D%
+ B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더 전체: https://kidultdrop.com/c
+ al/
+URL:https://kidultdrop.com/?cal=Cadillac%20MAC-26%20F1%C2%AE%20%EB%A0%88%EC
+ %9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Cadillac MAC-26 F1® 레이스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-f0ac4603ba17@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Ferrari SF-26 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Ferrari SF-26 F1® 레이스 카\n장르: 레고\n발매
+ 일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정가)\n유통: 
+ 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/produ
+ ct/ferrari-sf-26-f1-race-car-77267\n키덜트드롭에서 보기: https://
+ kidultdrop.com/?cal=Ferrari%20SF-26%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%
+ A4%20%EC%B9%B4\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Ferrari%20SF-26%20F1%C2%AE%20%EB%A0%88%EC%9
+ D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Ferrari SF-26 F1® 레이스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-4dd7f39e9798@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 McLaren Mastercard MCL40 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 McLaren Mastercard MCL40 F1® 레이스 카\n장르: 레
+ 고\n발매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정가
+ )\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/
+ ko-kr/product/mclaren-mastercard-mcl40-f1-race-car-77269\n키덜트드롭
+ 에서 보기: https://kidultdrop.com/?cal=McLaren%20Mastercard%20MCL40%20
+ F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더 전
+ 체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=McLaren%20Mastercard%20MCL40%20F1%C2%AE%20%
+ EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 McLaren Mastercard MCL40 F1® 레이스
+  카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-ade9cf985d9e@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Mercedes-AMG PETRONAS W17 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Mercedes-AMG PETRONAS W17 F1® 레이스 카\n장르: 
+ 레고\n발매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정
+ 가)\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.c
+ om/ko-kr/product/mercedes-amg-petronas-w17-f1-race-car-77270\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=Mercedes-AMG%20PETRONAS%20W1
+ 7%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더 
+ 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Mercedes-AMG%20PETRONAS%20W17%20F1%C2%AE%20
+ %EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Mercedes-AMG PETRONAS W17 F1® 레이
+ 스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-7d3ca6fc15ee@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Monster Jam™ Grave Digger™ 휠리
+CATEGORIES:레고
+DESCRIPTION:레고 Monster Jam™ Grave Digger™ 휠리\n장르: 레고\n
+ 발매일: 2027년 3월 1일 (월)\n가격: 74\,900원 (한국 정가 · 4
+ 10피스)\n유통: 레고 공식몰\n태그: 테크닉\n출처: https://ww
+ w.lego.com/ko-kr/product/42249\n키덜트드롭에서 보기: https://kidu
+ ltdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Monster%20Jam%E2%84%A2%20Grave%20Digg
+ er%E2%84%A2%20%ED%9C%A0%EB%A6%AC\n발매 캘린더 전체: https://kidultd
+ rop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20Monster%20Jam%E2%84%A2
+ %20Grave%20Digger%E2%84%A2%20%ED%9C%A0%EB%A6%AC
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Monster Jam™ Grave Digger™ 휠리
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-069bf789b47f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Oracle Red Bull Racing RB22 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Oracle Red Bull Racing RB22 F1® 레이스 카\n장르: 
+ 레고\n발매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정
+ 가)\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.c
+ om/ko-kr/product/oracle-red-bull-racing-rb22-f1-race-car-77268\n키덜트
+ 드롭에서 보기: https://kidultdrop.com/?cal=Oracle%20Red%20Bull%20Rac
+ ing%20RB22%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4\n발매 
+ 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Oracle%20Red%20Bull%20Racing%20RB22%20F1%C2
+ %AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Oracle Red Bull Racing RB22 F1® 레이
+ 스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-4e3dc15819f8@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 TGR Haas VF-26 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 TGR Haas VF-26 F1® 레이스 카\n장르: 레고\n발
+ 매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정가)\n유
+ 통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.com/ko-kr/
+ product/tgr-haas-vf-26-f1-race-car-77275\n키덜트드롭에서 보기: ht
+ tps://kidultdrop.com/?cal=TGR%20Haas%20VF-26%20F1%C2%AE%20%EB%A0%88%EC%9D%
+ B4%EC%8A%A4%20%EC%B9%B4\n발매 캘린더 전체: https://kidultdrop.com/c
+ al/
+URL:https://kidultdrop.com/?cal=TGR%20Haas%20VF-26%20F1%C2%AE%20%EB%A0%88%E
+ C%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 TGR Haas VF-26 F1® 레이스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-2945e622491b@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 Visa Cash App RB VCARB 03 F1® 레이스 카
+CATEGORIES:레고
+DESCRIPTION:레고 Visa Cash App RB VCARB 03 F1® 레이스 카\n장르: 
+ 레고\n발매일: 2027년 3월 1일 (월)\n가격: 43\,900원 (한국 정
+ 가)\n유통: 레고 공식몰\n태그: 한국\n출처: https://www.lego.c
+ om/ko-kr/product/visa-cash-app-rb-vcarb-03-f1-race-car-77273\n키덜트드
+ 롭에서 보기: https://kidultdrop.com/?cal=Visa%20Cash%20App%20RB%20VCA
+ RB%2003%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4\n발매 캘
+ 린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=Visa%20Cash%20App%20RB%20VCARB%2003%20F1%C2
+ %AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%B9%B4
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 Visa Cash App RB VCARB 03 F1® 레이
+ 스 카
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-af248bf52107@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 도깨비 데몬 로봇
+CATEGORIES:레고
+DESCRIPTION:레고 도깨비 데몬 로봇\n장르: 레고\n발매일: 2027
+ 년 3월 1일 (월)\n출시 정보: Oni Demon Mech · 1\,326피스\n유통
+ : 레고 공식 발표\n태그: 닌자고\n출처: https://www.lego.com/ko
+ -kr/product/71887\n키덜트드롭에서 보기: https://kidultdrop.com/?c
+ al=%EB%A0%88%EA%B3%A0%2071887\n발매 캘린더 전체: https://kidultdrop
+ .com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2071887
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 도깨비 데몬 로봇
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-e36ddf769f08@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 주토피아의 주디와 닉
+CATEGORIES:레고
+DESCRIPTION:레고 주토피아의 주디와 닉\n장르: 레고\n발매일
+ : 2027년 3월 1일 (월)\n출시 정보: Zootopia Judy & Nick · 560피
+ 스\n유통: 레고 공식 발표\n태그: 디즈니\n출처: https://www.
+ lego.com/ko-kr/product/43332\n키덜트드롭에서 보기: https://kidult
+ drop.com/?cal=%EB%A0%88%EA%B3%A0%2043332\n발매 캘린더 전체: https:/
+ /kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%2043332
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 주토피아의 주디와 닉
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-53fc7ada9e6f@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:레고 파란색 헬리콥터
+CATEGORIES:레고
+DESCRIPTION:레고 파란색 헬리콥터\n장르: 레고\n발매일: 2027
+ 년 3월 1일 (월)\n가격: 13\,900원 (한국 정가 · 133피스)\n유
+ 통: 레고 공식몰\n태그: 테크닉\n출처: https://www.lego.com/ko-
+ kr/product/42245\n키덜트드롭에서 보기: https://kidultdrop.com/?ca
+ l=%EB%A0%88%EA%B3%A0%20%ED%8C%8C%EB%9E%80%EC%83%89%20%ED%97%AC%EB%A6%AC%EC
+ %BD%A5%ED%84%B0\n발매 캘린더 전체: https://kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20%ED%8C%8C%EB%9E%80%EC%
+ 83%89%20%ED%97%AC%EB%A6%AC%EC%BD%A5%ED%84%B0
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 파란색 헬리콥터
+TRIGGER;VALUE=DATE-TIME:20270301T000000Z
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lego-7d2fddc1711c@kidultdrop.com
+DTSTAMP:20261227T051205Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:레고 F1® 레이스 카 시리즈 2
+CATEGORIES:레고
+DESCRIPTION:레고 F1® 레이스 카 시리즈 2\n장르: 레고\n발매
+ 일: 2027년 4월 1일 (목)\n가격: 5\,900원 (한국 정가 · 36피스
+ )\n유통: 레고 공식몰\n태그: 테크닉\n출처: https://www.lego.c
+ om/ko-kr/product/71055\n키덜트드롭에서 보기: https://kidultdrop.c
+ om/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20%EB%A0%88%EC%9D%B4%EC%8A%A4%20%EC%
+ B9%B4%20%EC%8B%9C%EB%A6%AC%EC%A6%88%202\n발매 캘린더 전체: https://
+ kidultdrop.com/cal/
+URL:https://kidultdrop.com/?cal=%EB%A0%88%EA%B3%A0%20F1%C2%AE%20%EB%A0%88%E
+ C%9D%B4%EC%8A%A4%20%EC%B9%B4%20%EC%8B%9C%EB%A6%AC%EC%A6%88%202
+TRANSP:TRANSPARENT
+STATUS:CONFIRMED
+SEQUENCE:0
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:오늘 발매 · 레고 F1® 레이스 카 시리즈 2
+TRIGGER;VALUE=DATE-TIME:20270401T000000Z
+END:VALARM
+END:VEVENT
+END:VCALENDAR
