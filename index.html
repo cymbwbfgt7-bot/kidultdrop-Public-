@@ -6279,8 +6279,13 @@ const FEMALE_SUB_QUERY = {
   "book|전권·세트": ["만화 전권", "만화책 세트"],
   "book|단행본": ["만화 단행본", "코믹스"]
 };
-function homePrioritySeeds() { return FEMALE_MODE ? FEMALE_PRIORITY_SEEDS : PRIORITY_SEEDS; }
-function homeRestSeeds() { return FEMALE_MODE ? FEMALE_REST_SEEDS : REST_SEEDS; }
+// 2026-12-27: 시드 순서를 KST 날짜 기준으로 매일 조금씩 회전(같은 날은 새로고침해도 동일).
+function homePrioritySeeds() {
+  return kdDayRotate(FEMALE_MODE ? FEMALE_PRIORITY_SEEDS : PRIORITY_SEEDS, FEMALE_MODE ? "fem-priority" : "prio");
+}
+function homeRestSeeds() {
+  return kdDayRotate(FEMALE_MODE ? FEMALE_REST_SEEDS : REST_SEEDS, FEMALE_MODE ? "fem-rest" : "rest");
+}
 // 아이돌·유아 팬덤 굿즈는 인기순뿐 아니라 목록에서도 제외합니다.
 // 스포츠카드(수집 수요가 좁은 Panini·Topps·NBA/NFL 등) — 기본 홈 피드에서 뒤로 보냅니다.
 const KD_SPORTS_CARD_RE = /panini|파니니|topps|탑스|upper\s*deck|어퍼덱|nba|nfl|mlb|nhl|hoops|prizm|mosaic|optic|select\s*box|sports\s*card|스포츠\s*카드|야구\s*카드|농구\s*카드|축구\s*카드|KBO\s*카드|K리그\s*카드/i;
@@ -6722,10 +6727,53 @@ const KIDULT_SWEET_LO = 30000;
 const KIDULT_SWEET_HI = 100000;
 // 홈 인기순에서 우대하는 체감 가격대(3만~15만 원)
 const KIDULT_HOME_HI = 150000;
-// 인기순 상위 풀 크기(새로고침마다 이 풀 안에서 순서를 섞는다)
+// 인기순 상위 풀 크기
 const POP_SHUFFLE_POOL = 30;
+// ── 2026-12-27 사용자 지시: 인기순 일일 시드 로테이션(KST 날짜 기준 결정적 회전) ──
+// 같은 날짜 안에서는 새로고침해도 순서가 같고, 날짜가 바뀌면 시드 순서와 상단 편차가 조금씩 바뀝니다.
+function kdDayStrNow() {
+  try {
+    var ov = (typeof window !== "undefined" && window.__kdDayOverride) ? String(window.__kdDayOverride) : "";
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ov)) return ov;
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  } catch (e) { return "2026-01-01"; }
+}
+function kdDayNum(day) {
+  var t = Date.parse(String(day || "") + "T00:00:00Z");
+  return isFinite(t) ? Math.floor(t / 86400000) : 0;
+}
+function kdDayHash(str) {
+  var s = String(str || ""), h = 2166136261 >>> 0;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+function kdDayRotate(list, tag) {
+  try {
+    if (!Array.isArray(list) || list.length < 2) return Array.isArray(list) ? list.slice() : [];
+    var day = kdDayStrNow();
+    var arr = list.slice();
+    // 날짜 일수만큼 한 칸씩 회전 — 매일 첫 시드가 다음 순서로 넘어갑니다.
+    var k = ((kdDayNum(day) % arr.length) + arr.length) % arr.length;
+    if (k) arr = arr.slice(k).concat(arr.slice(0, k));
+    // 같은 날 안에서는 고정인 결정적 셔플(날짜가 바뀌면 조합이 달라짐).
+    for (var j = arr.length - 1; j > 0; j--) {
+      var r = Math.floor(kdDayHash(day + "|" + tag + "|" + j) * (j + 1));
+      var tmp = arr[j]; arr[j] = arr[r]; arr[r] = tmp;
+    }
+    return arr;
+  } catch (e) { return list; }
+}
+// ±4점 안의 아주 작은 일일 편차(핵심 가중치 20~260을 해치지 않음). 같은 날엔 고정.
+function kdDayTie(it) {
+  try {
+    var id = String((it && (it.id || it.title)) || "");
+    if (!id) return 0;
+    return (kdDayHash(kdDayStrNow() + "|tie|" + id) * 2 - 1) * 4;
+  } catch (e) { return 0; }
+}
 function popShuffleKey(it) {
-  if (it._shuf === undefined) it._shuf = Math.random();
+  if (it._shuf === undefined) it._shuf = kdDayHash(kdDayStrNow() + "|shuf|" + String((it && (it.id || it.title)) || ""));
   return it._shuf;
 }
 function isSweetPrice(now) { const v = Number(now) || 0; return v >= KIDULT_SWEET_LO && v <= KIDULT_SWEET_HI; }
@@ -7026,8 +7074,9 @@ function popRankCalc(it) {
   // 공식·정품·국내배송·빠른발송은 가점(남/여 공통). 해외 표기가 있으면 제외합니다.
   if (/공식|정품|국내\s*배송|당일\s*발송|오늘\s*출발/i.test(title) && !/해외|직구|구매\s*대행/i.test(title)) score += 22;
   if (now > 0 && now < 8000) score -= 40;
-  if (it._jitter === undefined) it._jitter = Math.random() * 12;
-  score += it._jitter;
+  // 2026-12-27: 새로고침마다 Math.random 으로 흔들던 잡음을 KST 날짜 해시(±4)로 고정 —
+  // 같은 날엔 같은 순서, 날짜가 바뀌면 상단 라인업이 조금씩 달라집니다.
+  score += kdDayTie(it);
   return score;
 }
 
@@ -7692,8 +7741,10 @@ function homeDiverseTop(list, limit) {
 // 같은 카테고리가 세 번 연속 나오지 않게 자리만 바꿉니다(묶음은 유지 → 새로고침마다 조금씩 달라짐).
 function shuffleHomeTop(pool) {
   const arr = pool.slice();
+  // 2026-12-27: Math.random → KST 날짜 해시(같은 날엔 새로고침해도 같은 순서, 날짜가 바뀌면 달라짐).
+  const kdShufDay = kdDayStrNow();
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(kdDayHash(kdShufDay + "|homeshuf|" + i + "|" + String((arr[i] && (arr[i].id || arr[i].title)) || "")) * (i + 1));
     const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
   }
   for (let i = 2; i < arr.length; i++) {
@@ -8776,20 +8827,21 @@ const NAVER_CONNECT_LINKS = {
 const KST_DAY = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 const NAVER_CONNECT_DROPS = [
   {
-    // 2026-12-24(목) 신규: 지클릭커 공식스토어 · 4.89·55 · 수수료 10% · 69,800원.
-    id: "nc-jclicker-magneon-8k-grt87", cat: "pc", rank: 1, brand: "지클릭커",
-    title: "지클릭커 마그네온 8K 래피드트리거 마그네틱 자석축 텐키리스 게이밍 기계식 키보드 GRT87 문스톤그레이 레이저자몽 37g",
-    now: 69800, orig: 69800, mall: "지클릭커 공식스토어", reviews: 55,
-    link: "https://naver.me/xXnFilJn",
-    thumb: "https://shop-phinf.pstatic.net/20260709_130/1783580403556DSbdT_JPEG/68765369347924127_438282685.jpg?type=f500_500"
+    // 2026-12-27(일) 신규: 쿠팡 · 레고 테크닉 BMW M4 GT3 EVO 레이스카(42226) · 89,900원 → 76,900원(오늘 실시간 최저가) · 쿠팡 파트너스 링크.
+    id: "nc-lego-bmw-m4-gt3-evo-42226", cat: "lego", rank: 1, brand: "레고",
+    title: "레고 BMW M4 GT3 EVO 레이스카 (42226)",
+    now: 76900, orig: 89900, mall: "쿠팡", reviews: 0,
+    link: "https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=9393872359",
+    thumb: "https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/retail/images/2026/02/23/15/4/a3811577-9989-4b3a-aebd-55fbacbb1afc.png"
   },
+
   {
-    // 2026-12-24(목) 유지: 메가하우스 공식 스토어 · 5.0·17 · 수수료 5% · 건담(VAKIT 기라도가 지휘관기).
-    id: "nc-megahouse-vakit-giraroga-commander", cat: "figure", rank: 2, brand: "메가하우스",
-    title: "VAKIT 기라도가 지휘관기 사양 l 기동전사 건담 신 MS 전기",
-    now: 64000, orig: 64000, mall: "메가하우스 공식 스토어", reviews: 17,
-    link: "https://naver.me/F05hApgw",
-    thumb: "https://shop-phinf.pstatic.net/20260513_248/1778640285564ipSHx_JPEG/30066253613940222_1473737325.jpg?type=f500_500"
+    // 2026-12-15: 5번 자리를 레고로 비우면서 팝마트 원피스는 뒤 순위(13번)로 내렸습니다.
+    id: "nc-popmart-onepiece-monsters", cat: "figure", rank: 2, brand: "팝마트",
+    title: "[팝마트] THE MONSTERS x 원피스 시리즈 랜덤피규어",
+    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", reviews: 1041,
+    link: "https://naver.me/56XsIGl0",
+    thumb: "https://shop-phinf.pstatic.net/20250324_241/1742779705621zRWvb_JPEG/20619634490478858_1189248214.jpg?type=f500_500"
   },
   {
     // 2026-12-24(목) 유지: 챠밍포 · 4.77·92 · 수수료 10% · 최신 확장팩 1팩.
@@ -8799,46 +8851,46 @@ const NAVER_CONNECT_DROPS = [
     link: "https://naver.me/G3vNOyGo",
     thumb: "https://shop-phinf.pstatic.net/20250119_132/1737274167775vt1YF_PNG/4573449890171945_2121288138.png?type=f500_500"
   },
+  // ── 2026-12-12: 레고 탭 상단은 '정품 레고 박스 세트'로 채웁니다 ──
+  // 예전에 임시로 넣었던 뮤고랑 블록놀이 테이블·THEDIY 원목 레고테이블은 레고 탭 1·2위에
+  // 어색해서 걷어냈습니다(2026-12-12 4차 QA). 레고 탭 핫딜 줄은 실시간 레고 세트 중에서
+  // 쿠팡·링크프라이스·애드픽 상품 페이지로 바로 갈 수 있는 상품으로 채웁니다(catDrops 의 레고 규칙).
+  {
+    id: "nc-jowtron-duocon-switch2", cat: "game", rank: 4, brand: "조이트론",
+    title: "조이트론 닌텐도 스위치2 듀오콘 무선 프로 컨트롤러 프로콘",
+    now: 29800, orig: 29800, mall: "조이트론스토어", reviews: 4743,
+    link: "https://naver.me/GQGb2qJ5",
+    thumb: "https://shop-phinf.pstatic.net/20220615_46/1655276305972Djkl6_JPEG/56412140806980242_1688187305.jpg?type=f500_500"
+  },
   {
     // 2026-12-26(토) 가격 정정: 12-24 신규 당시 98,300원(29% 할인) → 할인 종료로 139,000원(할인 없음) · 4.9·91 · 수수료 23%.
-    id: "nc-glorious-model-o2-wireless-white", cat: "pc", rank: 4, brand: "글로리어스",
+    id: "nc-glorious-model-o2-wireless-white", cat: "pc", rank: 5, brand: "글로리어스",
     title: "글로리어스 MODEL O 2 무선 게이밍 마우스 화이트",
     now: 139000, orig: 139000, mall: "글로리어스 코리아", reviews: 91,
     link: "https://naver.me/GmpiEeKZ",
     thumb: "https://shop-phinf.pstatic.net/20230403_113/1680503239248XhQb1_JPEG/81639073043325088_2052452334.jpg?type=f500_500"
   },
   {
-    // 2026-12-24(목) 신규: 레이저코리아 스토어 · 4.95·113 · 수수료 5% · 159,000원 → 99,900원(37% 할인).
-    id: "nc-razer-barracuda-x-plus-black", cat: "pc", rank: 5, brand: "레이저",
-    title: "레이저코리아 Barracuda X Plus 무선 게이밍 헤드셋 블랙",
-    now: 99900, orig: 159000, mall: "레이저코리아 스토어", reviews: 113,
-    link: "https://naver.me/5Ol73LmQ",
-    thumb: "https://shop-phinf.pstatic.net/20260428_229/1777338121593PFoyL_JPEG/111471011205012837_1112648406.jpg?type=f500_500"
+    // 2026-12-24(목) 유지: 메가하우스 공식 스토어 · 5.0·17 · 수수료 5% · 건담(VAKIT 기라도가 지휘관기).
+    id: "nc-megahouse-vakit-giraroga-commander", cat: "figure", rank: 6, brand: "메가하우스",
+    title: "VAKIT 기라도가 지휘관기 사양 l 기동전사 건담 신 MS 전기",
+    now: 64000, orig: 64000, mall: "메가하우스 공식 스토어", reviews: 17,
+    link: "https://naver.me/F05hApgw",
+    thumb: "https://shop-phinf.pstatic.net/20260513_248/1778640285564ipSHx_JPEG/30066253613940222_1473737325.jpg?type=f500_500"
   },
   {
-    id: "nc-megahouse-lookup-doflamingo", cat: "figure", rank: 6, brand: "메가하우스",
+    id: "nc-megahouse-lookup-doflamingo", cat: "figure", rank: 7, brand: "메가하우스",
     title: "메가하우스 룩업 원피스 돈키호테 도플라밍고 인형 피규어",
     now: 44000, orig: 44000, mall: "메가하우스 공식 스토어",
     link: "https://naver.me/F3EqqCiY",
     thumb: "https://shop-phinf.pstatic.net/20251105_274/1762336639636xNNPI_JPEG/96469510772220216_198425376.jpg?type=f500_500"
   },
   {
-    id: "nc-genex-titan-wh6", cat: "pc", rank: 7, brand: "제닉스",
+    id: "nc-genex-titan-wh6", cat: "pc", rank: 8, brand: "제닉스",
     title: "제닉스 TITAN WH6 가상 7.1채널 무선 게이밍 헤드셋",
     now: 34000, orig: 79000, mall: "제닉스 브랜드 스토어", reviews: 5740,
     link: "https://naver.me/x7eVVPDl",
     thumb: "https://shop-phinf.pstatic.net/20220608_268/1654648206433OlhIO_JPEG/100922_1.jpg?type=f500_500"
-  },
-  // ── 2026-12-12: 레고 탭 상단은 '정품 레고 박스 세트'로 채웁니다 ──
-  // 예전에 임시로 넣었던 뮤고랑 블록놀이 테이블·THEDIY 원목 레고테이블은 레고 탭 1·2위에
-  // 어색해서 걷어냈습니다(2026-12-12 4차 QA). 레고 탭 핫딜 줄은 실시간 레고 세트 중에서
-  // 쿠팡·링크프라이스·애드픽 상품 페이지로 바로 갈 수 있는 상품으로 채웁니다(catDrops 의 레고 규칙).
-  {
-    id: "nc-jowtron-duocon-switch2", cat: "game", rank: 8, brand: "조이트론",
-    title: "조이트론 닌텐도 스위치2 듀오콘 무선 프로 컨트롤러 프로콘",
-    now: 29800, orig: 29800, mall: "조이트론스토어", reviews: 4743,
-    link: "https://naver.me/GQGb2qJ5",
-    thumb: "https://shop-phinf.pstatic.net/20220615_46/1655276305972Djkl6_JPEG/56412140806980242_1688187305.jpg?type=f500_500"
   },
   {
     id: "nc-upmarket-switch2-sports-kit", cat: "game", rank: 9, brand: "업마켓",
@@ -8871,13 +8923,21 @@ const NAVER_CONNECT_DROPS = [
     thumb: "https://shop-phinf.pstatic.net/20191223_268/1577110519365zS5IP_JPEG/14471257991606586_1243708853.jpg?type=f500_500"
   },
   {
-    // 2026-12-15: 5번 자리를 레고로 비우면서 팝마트 원피스는 뒤 순위(13번)로 내렸습니다.
-    id: "nc-popmart-onepiece-monsters", cat: "figure", rank: 13, brand: "팝마트",
-    title: "[팝마트] THE MONSTERS x 원피스 시리즈 랜덤피규어",
-    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", reviews: 1041,
-    link: "https://naver.me/56XsIGl0",
-    thumb: "https://shop-phinf.pstatic.net/20250324_241/1742779705621zRWvb_JPEG/20619634490478858_1189248214.jpg?type=f500_500"
-  }
+    // 2026-12-24(목) 신규: 지클릭커 공식스토어 · 4.89·55 · 수수료 10% · 69,800원.
+    id: "nc-jclicker-magneon-8k-grt87", cat: "pc", rank: 13, brand: "지클릭커",
+    title: "지클릭커 마그네온 8K 래피드트리거 마그네틱 자석축 텐키리스 게이밍 기계식 키보드 GRT87 문스톤그레이 레이저자몽 37g",
+    now: 69800, orig: 69800, mall: "지클릭커 공식스토어", reviews: 55,
+    link: "https://naver.me/xXnFilJn",
+    thumb: "https://shop-phinf.pstatic.net/20260709_130/1783580403556DSbdT_JPEG/68765369347924127_438282685.jpg?type=f500_500"
+  },
+  {
+    // 2026-12-24(목) 신규: 레이저코리아 스토어 · 4.95·113 · 수수료 5% · 159,000원 → 99,900원(37% 할인).
+    id: "nc-razer-barracuda-x-plus-black", cat: "pc", rank: 14, brand: "레이저",
+    title: "레이저코리아 Barracuda X Plus 무선 게이밍 헤드셋 블랙",
+    now: 99900, orig: 159000, mall: "레이저코리아 스토어", reviews: 113,
+    link: "https://naver.me/5Ol73LmQ",
+    thumb: "https://shop-phinf.pstatic.net/20260428_229/1777338121593PFoyL_JPEG/111471011205012837_1112648406.jpg?type=f500_500"
+  },
 ];
 // ---- 여성 모드 '오늘의 핫딜' — 네이버 쇼핑 커넥트 제휴 10종 ----
 // 수수료 5% naver.me 제휴 링크 · 정확한 할인가/스토어명 · 네이버 CDN 500x500 썸네일.
@@ -8890,6 +8950,7 @@ const NAVER_CONNECT_DROPS = [
 //  · 4위 [팝마트] 라부부 THE MONSTERS 수상한 편의점 시리즈 이어폰 백(팝마트코리아 공식) 21,000원 · 4.92·2,660 · 5% · 신규
 //  · 5위 산리오 키캡 키링 LED 시나모롤 포차코 쿠로미(꽃다비몰) 7,200원(20%) · 4.85·98 · 8% · 신규
 const FEM_HOT_AFFILIATE = [
+
   {
     // 2026-12-23(수) 교체·유지: 이젠돌스 · 4.87·70 · 수수료 5% · 9,000원 무료배송(판매중 확인).
     id: "aff-chiikawa-pajama-party-facechange-figure", cat: "figure", title: "먼작귀 치이카와 파자마파티즈 페이스체인지 랜덤박스 피규어 (낱개랜덤)",
@@ -8901,6 +8962,38 @@ const FEM_HOT_AFFILIATE = [
     id: "aff-sanrio-keycap-26-clicker", cat: "figure", title: "산리오 키캡 키링 대왕 키보드 열쇠고리 26구 클리커 키티 쿠로미 시나모롤 마이멜로디",
     now: 8000, orig: 12000, mall: "21세기 문방구", link: "https://naver.me/Gi02hlHh", reviews: 61,
     thumb: "https://shop-phinf.pstatic.net/20260828_116/1787917534772cYmFe_PNG/122050456597637973_1992466838.png?type=f500_500"
+  },  {
+    // 2026-12-27(일) 신규: 21세기 문방구 · 4.93·42 · 수수료 5% · 8,000원 → 5,800원(27% 할인) · 브랜드커넥트 신규 발급 링크.
+    id: "aff-sanrio-gold-heart-keyring", cat: "figure", title: "산리오 골드 인형 키링 키티 쿠로미 시나모롤 마이멜로 포차코 백꾸 골드 하트 키홀더",
+    now: 5800, orig: 8000, mall: "21세기 문방구", link: "https://naver.me/GowdzC5o", reviews: 42,
+    thumb: "https://shop-phinf.pstatic.net/20251121_145/1763724977567aaGig_PNG/97857838670397545_534338757.png?type=f500_500"
+  },
+
+  {
+    id: "aff-crybaby-crying-again", cat: "gacha", title: "[팝마트] 크라이베이비 크라잉 어게인 시리즈 랜덤피규어",
+    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/xpjhCyTG", reviews: 703,
+    thumb: "https://shop-phinf.pstatic.net/20240924_129/1727175199415peiuA_JPEG/74763676785766118_1754585971.jpg?type=f500_500"
+  },
+  {
+    id: "aff-popmart-labubu-play-together", cat: "doll", title: "[팝마트] 라부부 나랑 같이 놀자 인형 시리즈",
+    now: 24000, orig: 24000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/5AuRE4Q0", reviews: 5779,
+    thumb: "https://shop-phinf.pstatic.net/20240710_133/1720593156866SEWLY_JPEG/1995756930930988_2009090655.jpg?type=f500_500"
+  },
+  {
+    // 2026-12-24(목) 신규: 꽃다비몰 · 4.85·98 · 수수료 8% · 9,000원 → 7,200원(20% 할인).
+    id: "aff-sanrio-keycap-keyring-led", cat: "figure", title: "산리오 키캡 키링 LED 시나모롤 포차코 쿠로미 꾸미기 장난감",
+    now: 7200, orig: 9000, mall: "꽃다비몰", link: "https://naver.me/F6QVDkcN", reviews: 98,
+    thumb: "https://shop-phinf.pstatic.net/20260430_266/17775146690007QVeb_JPEG/3677072769840777_970564052.jpg?type=f500_500"
+  },
+  // ── 2026-12-18 추가: 여성 홈 '최저가 · 인기순' 1·2위 치이카와 자리용 ──────────────
+  // 위 5종은 '오늘의 핫딜' TOP5라 그대로 두고, 이 상품은 그리드 풀(1·2위 치이카와 슬롯)에서 씁니다.
+  // 2026-12-09 네이버 브랜드커넥트에서 평점·리뷰를 직접 확인해 발급한 naver.me 링크입니다 —
+  //  · 먼작귀 2027 데스크 캘린더 4.98·1,031(덕질메이트) 9,000원 · 수수료 5%
+  // (같이 후보에 올렸던 치이카와 수건은 '수건·타월'이 생활잡화라 상단 1위에 올라와서 뺐습니다.)
+  {
+    id: "aff-chiikawa-2027-desk-calendar", cat: "figure", title: "먼작귀 치이카와 데스크 캘린더 2027년 달력 탁상용 캐릭터 나가노 굿즈",
+    now: 9000, orig: 9000, mall: "덕질메이트", link: "https://naver.me/xnO7OOt7", reviews: 1031,
+    thumb: "https://shop-phinf.pstatic.net/20261014_288/1791915631835zuIDK_JPEG/11909189857799534_1399244357.jpg?type=f500_500"
   },
   {
     // 2026-12-24(목) 신규: 팝마트코리아 공식 스토어 · 4.95·332 · 수수료 5% · 132,000원.
@@ -8913,12 +9006,6 @@ const FEM_HOT_AFFILIATE = [
     id: "aff-labubu-convenience-earphone-pouch", cat: "doll", title: "[팝마트] 라부부 더몬스터즈 THE MONSTERS 수상한 편의점 시리즈 이어폰 백",
     now: 21000, orig: 21000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/xUZsP0af", reviews: 2660,
     thumb: "https://shop-phinf.pstatic.net/20250623_153/1750667619867QQXru_JPEG/4082101671116203_1717408748.jpg?type=f500_500"
-  },
-  {
-    // 2026-12-24(목) 신규: 꽃다비몰 · 4.85·98 · 수수료 8% · 9,000원 → 7,200원(20% 할인).
-    id: "aff-sanrio-keycap-keyring-led", cat: "figure", title: "산리오 키캡 키링 LED 시나모롤 포차코 쿠로미 꾸미기 장난감",
-    now: 7200, orig: 9000, mall: "꽃다비몰", link: "https://naver.me/F6QVDkcN", reviews: 98,
-    thumb: "https://shop-phinf.pstatic.net/20260430_266/17775146690007QVeb_JPEG/3677072769840777_970564052.jpg?type=f500_500"
   },
   // ── 2026-12-12 추가: 빠져 있던 '인형(실바니안·젤리캣·라부부)'·'가챠(팝마트)' 주력 상품 ──
   // 위 5종은 그대로 두고 뒤에 붙입니다 — 홈 오늘의 핫딜은 TODAY_DROPS_LIMIT(5)까지만 노출되고
@@ -8935,30 +9022,10 @@ const FEM_HOT_AFFILIATE = [
     thumb: "https://shop-phinf.pstatic.net/20261205_60/1796399741205J9i9R_JPEG/82248821728438996_1717942107.jpg?type=f500_500"
   },
   {
-    id: "aff-popmart-labubu-play-together", cat: "doll", title: "[팝마트] 라부부 나랑 같이 놀자 인형 시리즈",
-    now: 24000, orig: 24000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/5AuRE4Q0", reviews: 5779,
-    thumb: "https://shop-phinf.pstatic.net/20240710_133/1720593156866SEWLY_JPEG/1995756930930988_2009090655.jpg?type=f500_500"
-  },
-  {
-    id: "aff-crybaby-crying-again", cat: "gacha", title: "[팝마트] 크라이베이비 크라잉 어게인 시리즈 랜덤피규어",
-    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/xpjhCyTG", reviews: 703,
-    thumb: "https://shop-phinf.pstatic.net/20240924_129/1727175199415peiuA_JPEG/74763676785766118_1754585971.jpg?type=f500_500"
-  },
-  {
     id: "aff-skullpanda-mlp-plush", cat: "gacha", title: "[팝마트] 스컬판다 x 마이 리틀 포니 시리즈 인형 키링",
     now: 35000, orig: 35000, mall: "팝마트코리아 공식 스토어", link: "https://naver.me/GLhegcUa", reviews: 2497,
     thumb: "https://shop-phinf.pstatic.net/20260204_52/1770194626082vx2we_JPEG/104327594184424968_1001464633.jpg?type=f500_500"
   },
-  // ── 2026-12-18 추가: 여성 홈 '최저가 · 인기순' 1·2위 치이카와 자리용 ──────────────
-  // 위 5종은 '오늘의 핫딜' TOP5라 그대로 두고, 이 상품은 그리드 풀(1·2위 치이카와 슬롯)에서 씁니다.
-  // 2026-12-09 네이버 브랜드커넥트에서 평점·리뷰를 직접 확인해 발급한 naver.me 링크입니다 —
-  //  · 먼작귀 2027 데스크 캘린더 4.98·1,031(덕질메이트) 9,000원 · 수수료 5%
-  // (같이 후보에 올렸던 치이카와 수건은 '수건·타월'이 생활잡화라 상단 1위에 올라와서 뺐습니다.)
-  {
-    id: "aff-chiikawa-2027-desk-calendar", cat: "figure", title: "먼작귀 치이카와 데스크 캘린더 2027년 달력 탁상용 캐릭터 나가노 굿즈",
-    now: 9000, orig: 9000, mall: "덕질메이트", link: "https://naver.me/xnO7OOt7", reviews: 1031,
-    thumb: "https://shop-phinf.pstatic.net/20261014_288/1791915631835zuIDK_JPEG/11909189857799534_1399244357.jpg?type=f500_500"
-  }
 ];
 // ── 제휴 링크 자동 매칭 (2026-12-07 발급: 네이버 쇼핑 커넥트 8 + 쿠팡 파트너스 25, 2026-12-09 점검) ──
 // 출처: work/brickdrop/work_aff_extra.json · 수수료 네이버 5~14% · 쿠팡 3%.
@@ -9309,22 +9376,29 @@ function kdTopBandPinnable(list, isHome) {
     if (isHome && !FEMALE_MODE) {
       if (!kdMaleHeadItem(list[0])) return false;
       if (String((list[0] && list[0].cat) || "") === String((list[1] && list[1].cat) || "")) return false;
-      // 3~4위 안에 정품 레고 박스 세트 1개 이상 필수, 1~6위 카테고리 중복 금지
-      var hasLego34 = false;
+      // 2026-12-27 사용자 지시: 1~6위 안에 레고 1 + 건담(건프라) 1 + 피규어 1 각각 포함.
+      // 피규어(figure)는 건담 1칸 + 일반 피규어 1칸까지 두 번 나올 수 있고, 나머지 카테고리는 중복 불가.
+      var hasLego = false, hasGun = false, hasFig = false, figN = 0;
       var seenCats = Object.create(null);
       for (var j = 0; j < 6; j++) {
         var it = list[j];
         var c = String((it && it.cat) || "");
-        if ((j === 2 || j === 3) && c === "lego" && !kdTopSlotJunk(it)) hasLego34 = true;
+        var tt = String((it && it.title) || "");
+        if (c === "lego" && !kdTopSlotJunk(it)) hasLego = true;
+        if (c === "figure") {
+          figN += 1;
+          if (KD_MALE_HEAD_FIG_RE.test(tt)) hasGun = true; else hasFig = true;
+          continue;
+        }
         if (c) {
           if (seenCats[c]) return false;
           seenCats[c] = 1;
         }
       }
-      if (!hasLego34) return false;
+      if (figN > 2 || !(hasLego && hasGun && hasFig)) return false;
     }
     if (isHome && FEMALE_MODE) {
-      if (!KD_FEM_HEAD_RE.test(String((list[0] && list[0].title) || ""))) return false;
+      if (!KD_CHIIKAWA_RE.test(String((list[0] && list[0].title) || ""))) return false;
       if (!KD_FEM_HEAD_RE.test(String((list[1] && list[1].title) || ""))) return false;
     }
     return true;
@@ -9395,6 +9469,122 @@ function kdTopSlotJunk(it) {
     return false;
   } catch (e) { return false; }
 }
+// 2026-12-27 사용자 지시: 남성 홈 인기순 1~6위 안에 레고 1 + 건담(건프라) 1 + 피규어 1을 각각 넣으면서
+// 기존 제휴 슬롯 규칙(1~2위 네이버 1 · 3~4위 쿠팡 1 · 5~6위 링크프라이스·애드픽 1)을 함께 지킵니다.
+// 나머지 3칸은 가능한 한 제휴망이 없는 순수 인기 상품을 먼저 씁니다.
+function kdHomeTopCatOk(items) {
+  var seen = Object.create(null);
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    if (!it) continue;
+    var c = String(it.cat || "");
+    if (!c) continue;
+    var isG = c === "figure" && KD_MALE_HEAD_FIG_RE.test(String(it.title || ""));
+    var key = c === "figure" ? (isG ? "figure:gun" : "figure:fig") : c;
+    if (seen[key]) return false;
+    seen[key] = 1;
+  }
+  return true;
+}
+function kdPlanMaleHomeTop6(list) {
+  try {
+    if (!Array.isArray(list) || list.length < 12) return null;
+    var SCAN = Math.min(list.length, 200);
+    var pool = [];
+    for (var i = 0; i < SCAN; i++) {
+      var it = list[i];
+      if (!it || !it.id) continue;
+      if (kdSearchOnlyItem(it)) continue;
+      if (kdTopSlotJunk(it)) continue;
+      pool.push(it);
+    }
+    if (pool.length < 9) return null;
+    function tOf(x) { return String((x && x.title) || ""); }
+    function cOf(x) { return String((x && x.cat) || ""); }
+    var idxOf = new Map();
+    pool.forEach(function (x, k) { idxOf.set(x, k); });
+    var isGun = function (x) { return cOf(x) === "figure" && KD_MALE_HEAD_FIG_RE.test(tOf(x)); };
+    var isFig = function (x) { return cOf(x) === "figure" && !KD_MALE_HEAD_FIG_RE.test(tOf(x)); };
+    var isLgo = function (x) { return cOf(x) === "lego"; };
+    var legos = pool.filter(isLgo).slice(0, 4);
+    var guns = pool.filter(isGun).slice(0, 4);
+    var figs = pool.filter(isFig).slice(0, 4);
+    if (!legos.length || !guns.length || !figs.length) return null;
+    var pairNets = ["naver", "coupang", "lp"];
+    var affCand = {};
+    pairNets.forEach(function (n) { affCand[n] = pool.filter(function (x) { return kdAffNetwork(x) === n; }).slice(0, 10); });
+    var pureCand = pool.filter(function (x) { return kdAffNetwork(x) === ""; }).slice(0, 30);
+    var anyCand = pool.slice(0, 40);
+    var best = null, bestScore = Infinity;
+    var triples = [];
+    for (var a = 0; a < 6; a++) for (var b = 0; b < 6; b++) for (var c = 0; c < 6; c++) {
+      if (a !== b && b !== c && a !== c) triples.push([a, b, c]);
+    }
+    for (var li = 0; li < legos.length; li++) {
+      for (var gi = 0; gi < guns.length; gi++) {
+        for (var fi = 0; fi < figs.length; fi++) {
+          var spec = [legos[li], guns[gi], figs[fi]];
+          for (var ti = 0; ti < triples.length; ti++) {
+            var tr = triples[ti];
+            // 1번 자리(0)는 레고 또는 건담만 — 필수 3종이 0번에 오지 않으면 건너뜁니다.
+            if (tr[0] !== 0 && tr[1] !== 0) continue;
+            var filled = [null, null, null, null, null, null];
+            filled[tr[0]] = spec[0]; filled[tr[1]] = spec[1]; filled[tr[2]] = spec[2];
+            var usedIds = Object.create(null);
+            usedIds[spec[0].id] = 1; usedIds[spec[1].id] = 1; usedIds[spec[2].id] = 1;
+            var okAll = true, affExtraN = 0;
+            for (var p = 0; p < 3 && okAll; p++) {
+              var s0 = p * 2, s1 = p * 2 + 1;
+              var needNet = pairNets[p];
+              var covered = (filled[s0] && kdAffNetwork(filled[s0]) === needNet) || (filled[s1] && kdAffNetwork(filled[s1]) === needNet);
+              var free = [];
+              if (!filled[s0]) free.push(s0);
+              if (!filled[s1]) free.push(s1);
+              if (!covered) {
+                if (!free.length) { okAll = false; break; }
+                var aff = null;
+                for (var k = 0; k < affCand[needNet].length; k++) {
+                  var ca = affCand[needNet][k];
+                  if (usedIds[ca.id]) continue;
+                  var t1 = filled.slice(); t1[free[0]] = ca;
+                  if (!kdHomeTopCatOk(t1.filter(Boolean))) continue;
+                  aff = ca; break;
+                }
+                if (!aff) { okAll = false; break; }
+                filled[free[0]] = aff; usedIds[aff.id] = 1; free.shift();
+              }
+              for (var fz = 0; fz < free.length; fz++) {
+                var pick = null, pickExtra = 0;
+                var listsTry = [pureCand, anyCand];
+                for (var lt = 0; lt < listsTry.length && !pick; lt++) {
+                  for (var m = 0; m < listsTry[lt].length; m++) {
+                    var cc = listsTry[lt][m];
+                    if (usedIds[cc.id]) continue;
+                    var t2 = filled.slice(); t2[free[fz]] = cc;
+                    if (!kdHomeTopCatOk(t2.filter(Boolean))) continue;
+                    pick = cc; pickExtra = (lt === 1 && kdAffNetwork(cc)) ? 6 : 0; break;
+                  }
+                }
+                if (!pick) { okAll = false; break; }
+                filled[free[fz]] = pick; usedIds[pick.id] = 1; affExtraN += pickExtra;
+              }
+            }
+            if (!okAll) continue;
+            if (filled.some(function (x) { return !x; })) continue;
+            // 1위는 레고/건담, 1·2위 카테고리 다름
+            if (!kdMaleHeadItem(filled[0])) continue;
+            if (cOf(filled[0]) === cOf(filled[1])) continue;
+            if (!kdHomeTopCatOk(filled)) continue;
+            var score = affExtraN;
+            for (var s = 0; s < 6; s++) score += (idxOf.has(filled[s]) ? idxOf.get(filled[s]) : 80) * (6 - s);
+            if (score < bestScore) { bestScore = score; best = filled; }
+          }
+        }
+      }
+    }
+    return best;
+  } catch (e) { return null; }
+}
 function kdShapeHomeTop(list, isHome) {
   try {
     if (!Array.isArray(list) || list.length < 8) return list;
@@ -9404,6 +9594,20 @@ function kdShapeHomeTop(list, isHome) {
     var NEAR = 12;
     var used = Object.create(null);
     var fem = !!FEMALE_MODE;
+    // 2026-12-27 사용자 지시: 남성 홈 1~6위 = 레고 1 + 건담(건프라) 1 + 피규어 1 + 제휴 슬롯(1~2 네이버 · 3~4 쿠팡 · 5~6 링크프라이스/애드픽).
+    if (isHome && !fem) {
+      var plannedTop = kdPlanMaleHomeTop6(list);
+      if (plannedTop && plannedTop.length === 6) {
+        var pset = Object.create(null);
+        for (var pi2 = 0; pi2 < 6; pi2++) pset[plannedTop[pi2].id] = 1;
+        var pRest = [];
+        for (var ri2 = 0; ri2 < list.length; ri2++) {
+          var rx = list[ri2];
+          if (rx && !pset[rx.id]) pRest.push(rx);
+        }
+        return plannedTop.concat(pRest);
+      }
+    }
     function catOf(it) { return String((it && it.cat) || ""); }
     function titleOf(it) { return String((it && it.title) || ""); }
     function netOf(it) { return kdAffNetwork(it); }
@@ -9525,9 +9729,12 @@ function kdShapeHomeTop(list, isHome) {
       if (hasLegoBox) p1 = takeInTop(isGunplaHead, NEAR) || takeInTop(isGunplaHead, SCAN);
       if (!p1) p1 = takeInTop(kdMaleHeadItem, NEAR) || takeInTop(kdMaleHeadItem, SCAN);
     } else if (isHome && fem) {
-      p1 = takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
+      // 2026-12-27 사용자 지시: 여성 홈 인기순 1위 = 치이카와 고정, 2위 = 산리오 고정.
+      p1 = takeChiikawa() || takeInTop(isChiikawa, NEAR) || takeInTop(isChiikawa, SCAN)
+        || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
         || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, SCAN)
         || takeInTop(function (it) { return typeof FEM_FEATURED_RE === "object" && FEM_FEATURED_RE.test(titleOf(it)); }, NEAR);
+      if (p1 && p1.id) used[p1.id] = 1;
     }
     if (!p1) p1 = takeAnyAff();
     markPick(p1);
@@ -9535,8 +9742,27 @@ function kdShapeHomeTop(list, isHome) {
     var p2 = null;
     if (p1) {
       if (isHome && fem) {
+        var isSanrioHead = function (it) {
+          var tt = titleOf(it);
+          if (/라부부|labubu/i.test(tt)) return false;
+          return /산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|폼폼푸린|한교동|키티/i.test(tt) && !KD_CHIIKAWA_RE.test(tt);
+        };
         // 1위가 치이카와가 아니면 2위를 치이카와/먼작귀로 채웁니다(1·2위 중 한 칸은 치이카와).
         if (!isChiikawa(p1)) p2 = takeChiikawa();
+        // 2026-12-27: 2위는 산리오(치이카와 제외) 고정. 목록이 커서(500+) 상위 200개 밖에 있을 수 있어 전체를 훑습니다.
+        if (!p2) p2 = takeInTop(isSanrioHead, NEAR) || takeInTop(isSanrioHead, SCAN);
+        if (!p2) {
+          var sanAllowJunk = [false, true];
+          for (var sp = 0; sp < sanAllowJunk.length && !p2; sp++) {
+            for (var si = 0; si < list.length; si++) {
+              var sx = list[si];
+              if (!sx || !sx.id || used[sx.id] || kdSearchOnlyItem(sx)) continue;
+              if (!sanAllowJunk[sp] && kdTopSlotJunk(sx)) continue;
+              if (!isSanrioHead(sx)) continue;
+              used[sx.id] = 1; p2 = sx; break;
+            }
+          }
+        }
         if (!p2) {
           p2 = takeNetTop(["naver"], function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); })
             || takeInTop(function (it) { return KD_FEM_HEAD_RE.test(titleOf(it)); }, NEAR)
@@ -9818,6 +10044,125 @@ function pickTodayDrops(limit, list) {
   return picked.sort((a, b) => b.score - a.score).slice(0, n).map(r => r.it);
 }
 
+// 2026-12-27 사용자 지시: 홈/전체(최저가) 탭 오늘의 핫딜 1번 자리는 무조건 레고.
+function kdIsLegoDrop(d) {
+  try {
+    var t = String((d && d.title) || "");
+    if (!t) return false;
+    if (String((d && d.cat) || "") === "lego") return !kdLegoTableNoise(t);
+    return /레고|lego/i.test(t) && !kdLegoTableNoise(t);
+  } catch (e) { return false; }
+}
+function kdPinLegoFirst(list) {
+  var arr = Array.isArray(list) ? list.slice() : [];
+  if (arr.length < 2) return arr;
+  for (var i = 0; i < arr.length; i++) {
+    if (kdIsLegoDrop(arr[i])) {
+      if (i > 0) arr.unshift(arr.splice(i, 1)[0]);
+      break;
+    }
+  }
+  return arr;
+}
+// 2026-12-27 사용자 지시: 여성 홈 오늘의 핫딜 1번 치이카와 · 2번 산리오 고정.
+function kdPinFemHotOrder(list) {
+  var arr = Array.isArray(list) ? list.slice() : [];
+  if (arr.length < 2) return arr;
+  var iC = -1;
+  for (var i = 0; i < arr.length; i++) {
+    if (KD_CHIIKAWA_RE.test(String((arr[i] && arr[i].title) || ""))) { iC = i; break; }
+  }
+  if (iC > 0) arr.unshift(arr.splice(iC, 1)[0]);
+  var sanRe = /산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|폼폼푸린|한교동|키티/i;
+  var iS = -1;
+  for (var j = 1; j < arr.length; j++) {
+    var tt = String((arr[j] && arr[j].title) || "");
+    if (/라부부|labubu/i.test(tt)) continue;
+    if (sanRe.test(tt) && !KD_CHIIKAWA_RE.test(tt)) { iS = j; break; }
+  }
+  if (iS > 1) arr.splice(1, 0, arr.splice(iS, 1)[0]);
+  return arr;
+}
+// 2026-12-27 사용자 지시: '오늘의 핫딜'에 나온 상품은 아래 최저가 인기순 목록에서 뺍니다(중복 노출 방지).
+// id · 제휴 링크 · 상품명 정규화 · 모델번호/세트번호 토큰으로 같은 상품을 판정합니다.
+function kdHotDealNorm(s) {
+  return String(s == null ? "" : s).toLowerCase()
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/[\s\-_.,·:;'"()\[\]{}\/\\+~!?@#$%^&*=|<>]/g, "");
+}
+function kdHotDealModelToks(s) {
+  var t = String(s || "").toLowerCase();
+  var out = [], m, re = /[0-9a-z]{3,}/g;
+  while ((m = re.exec(t))) {
+    var tok = m[0];
+    if (/^\d+$/.test(tok)) {
+      // 연도(2027 등)는 모델번호로 보지 않습니다.
+      if (tok.length >= 4 && tok.length <= 6 && !(tok.length === 4 && +tok >= 1900 && +tok <= 2100)) out.push(tok);
+    } else if (/\d/.test(tok) && tok.length >= 4) out.push(tok);
+  }
+  return out;
+}
+function kdHomeHotDealList() {
+  try {
+    if (typeof activeCat !== "undefined" && !(activeCat === "hot" || activeCat === "all")) return [];
+    var isFem = (typeof FEMALE_MODE !== "undefined" && FEMALE_MODE);
+    var list = isFem
+      ? (typeof FEM_HOT_AFFILIATE !== "undefined" ? FEM_HOT_AFFILIATE : [])
+      : (typeof NAVER_CONNECT_DROPS !== "undefined" ? NAVER_CONNECT_DROPS : []);
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (!d || !d.id) continue;
+      if (KD_BAD_HOT.has(d.id) || isFakeCheapCardBox(d) || isTestNoiseTitle(d.title)) continue;
+      if (typeof activeMaxBudget !== "undefined" && activeMaxBudget > 0 && Number(d.now) > activeMaxBudget) continue;
+      if (typeof activeMinBudget !== "undefined" && activeMinBudget > 0 && Number(d.now) < activeMinBudget) continue;
+      out.push(d);
+    }
+    out = isFem ? kdPinFemHotOrder(out) : kdPinLegoFirst(out);
+    return out.slice(0, TODAY_DROPS_LIMIT);
+  } catch (e) { return []; }
+}
+function kdIsHotDealDup(it, drops) {
+  try {
+    if (!it || !drops || !drops.length) return false;
+    var id = String(it.id || "");
+    var title = String(it.title || "");
+    var nt = kdHotDealNorm(title);
+    var lowTitle = title.toLowerCase();
+    var urls = [];
+    if (it.url) urls.push(String(it.url));
+    if (Array.isArray(it.malls)) for (var mi = 0; mi < it.malls.length; mi++) if (it.malls[mi] && it.malls[mi].url) urls.push(String(it.malls[mi].url));
+    try { var bt = dropBuyTarget(it); if (bt && bt.url) urls.push(String(bt.url)); } catch (eB) {}
+    for (var i = 0; i < drops.length; i++) {
+      var d = drops[i];
+      if (!d) continue;
+      if (d.id && String(d.id) === id) return true;
+      var dl = String(d.link || "");
+      if (dl) {
+        var cm = dl.match(/naver\.me\/([A-Za-z0-9]+)/);
+        for (var u = 0; u < urls.length; u++) {
+          var su = String(urls[u] || "");
+          if (!su) continue;
+          if (su === dl) return true;
+          if (cm && cm[1] && su.indexOf(cm[1]) >= 0) return true;
+        }
+      }
+      var dt = kdHotDealNorm(d.title);
+      if (!nt || !dt) continue;
+      if (nt === dt) return true;
+      // 한쪽 제목이 다른 쪽을 통째로 품고 있으면 같은 상품(예: '... 블랙' 생략).
+      if (dt.length >= 12 && nt.length >= 12 && (nt.indexOf(dt) >= 0 || dt.indexOf(nt) >= 0)) return true;
+      // 모델번호·시리즈 토큰(예: 42226 · GRT87)이 상대 제목에 그대로 있으면 같은 상품.
+      var toks = kdHotDealModelToks(d.title);
+      for (var t = 0; t < toks.length; t++) {
+        var tk = toks[t];
+        if (tk.length < 4) continue;
+        if (new RegExp("(^|[^0-9a-z])" + tk + "([^0-9a-z]|$)").test(lowTitle)) return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
 function ncDropCardHtml(d, idx) {
   const now = Number(d.now) || 0;
   const orig = Number(d.orig) || 0;
@@ -9883,7 +10228,11 @@ function renderTop3() {
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
   // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
   if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
-    const drops = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d) && !isTestNoiseTitle(d.title)).filter(railInView).filter(inBudget).slice(0, TODAY_DROPS_LIMIT);
+    const dropsAll = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d) && !isTestNoiseTitle(d.title)).filter(railInView).filter(inBudget);
+    // 2026-12-27 사용자 지시: 홈/전체(최저가) 탭 1번 자리(첫 번째)는 무조건 레고.
+    // 카테고리 탭(레고·피규어·카드…)에서는 이 고정을 쓰지 않고 해당 카테고리 핫딜만 보여 줍니다.
+    const homeView = (activeCat === "hot" || activeCat === "all");
+    const drops = (homeView ? kdPinLegoFirst(dropsAll) : dropsAll).slice(0, TODAY_DROPS_LIMIT);
     if (!drops.length) { rail.innerHTML = ""; showRail(false); if (note) note.hidden = true; return; }
     showRail(true);
     rail.innerHTML = drops.map(ncDropCardHtml).join("");
@@ -9896,7 +10245,8 @@ function renderTop3() {
   // 2026-12-12: 홈 오늘의 핫딜은 모드와 상관없이 TOP5 한도(TODAY_DROPS_LIMIT)를 지키고,
   // 나머지 여성 제휴 상품은 인형·가챠 탭과 전체 풀에서만 쓰입니다.
   if (FEMALE_MODE && FEM_HOT_AFFILIATE.length) {
-    const femDrops = FEM_HOT_AFFILIATE.filter(railInView).filter(inBudget).slice(0, TODAY_DROPS_LIMIT);
+    // 2026-12-27 사용자 지시: 여성 홈 오늘의 핫딜 1위 치이카와 · 2위 산리오 고정.
+    const femDrops = kdPinFemHotOrder(FEM_HOT_AFFILIATE.filter(railInView).filter(inBudget)).slice(0, TODAY_DROPS_LIMIT);
     if (!femDrops.length) { rail.innerHTML = ""; showRail(false); return; }
     showRail(true);
     rail.innerHTML = femDrops.map(ncDropCardHtml).join("");
@@ -14613,6 +14963,13 @@ function render() {
   // 2026-12-12 2차 QA: 같은 상품이 여러 몰·여러 검색어에서 중복으로 들어와도 한 장만 남깁니다.
   // (백악왕 21054 ×2, 모나리자 31213 ×2, 나루토 세트 ×5 …)
   combined = kdDedupeList(combined);
+  // 2026-12-27 사용자 지시: '오늘의 핫딜'에 들어간 상품은 아래 최저가 인기순 목록에서 빼서 두 번 보이지 않게 합니다.
+  if (!q && (activeCat === "hot" || activeCat === "all")) {
+    try {
+      var kdHDDrops = kdHomeHotDealList();
+      if (kdHDDrops.length) combined = combined.filter(function (x) { return !kdIsHotDealDup(x, kdHDDrops); });
+    } catch (eHDD) {}
+  }
   // 카드에 실제로 찍히는 가격(몰 배송비 포함 총액)으로 먼저 맞춰 둔 뒤에 정렬합니다.
   // 카드를 그리는 순간에 가격을 바꾸면 낮은가격·높은가격 순서와 화면 숫자가 어깋나기 때문입니다.
   for (const it of combined) { try { syncItemNow(it); } catch (eSN) {} }
@@ -28213,6 +28570,8 @@ function kdSimPick(items, ctx, opts) {
       if (CARD_NOISE_RE.test(t) && !CARD_ACC_OK_RE.test(t)) return false;
     }
     if (cat === "lego" && !isLegoTitle(t, itemMallName(it))) return false;
+    // 2026-12-27 사용자 지시: 다른 카테고리 탭으로 전환했을 때 핫딜 줄에 레고가 섞여 보이면 안 됩니다.
+    if (cat !== "lego" && isLegoTitle(t, itemMallName(it))) return false;
     if (cat === "book" && !isBookItem(it)) return false;
     if (isToddlerToy(it)) return false;   // 아동용 완구(인형뽑기기계·문제열놀이)는 두 모드 모두 핫딜 후보에서 뺍니다(2026-12-10)
     if (!FEMALE_MODE && (isFemaleOnlyIp(it) || isCopyModelItem(it) || isBrokenTitle(t))) return false;
@@ -28355,6 +28714,8 @@ function kdSimPick(items, ctx, opts) {
         var adCatOk = String(ad.cat || "") === String(activeCat || "");
         if (!adCatOk && FEMALE_MODE && String(activeCat) === "figure" && String(ad.cat) === "doll") adCatOk = true;
         if (!adCatOk) continue;
+        // 2026-12-27: 다른 카테고리 핫딜 줄에 레고가 섞이지 않게 한 번 더 막습니다.
+        if (String(activeCat) !== "lego" && kdIsLegoDrop(ad)) continue;
         if (pool.some(function (x) { return x && x.id === ad.id; })) continue;
         pool = pool.concat([{
           id: ad.id, cat: ad.cat, title: ad.title, now: ad.now, orig: ad.orig || ad.now,
