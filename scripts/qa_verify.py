@@ -443,7 +443,8 @@ def check_p0_geo(c):
         if (types == ["Article", "BreadcrumbList", "FAQPage"] and faq and len(faq[0].get("mainEntity") or []) >= 3
                 and art and rm and art[0].get("dateModified") == rm.group(1)):
             gok += 1
-    c.add("가이드 30편 FAQPage JSON-LD + dateModified = 최종 검수일", gok == 30, f"{gok}/{len(gfiles)}")
+    c.add(f"가이드 전편({len(gfiles)}) FAQPage JSON-LD + dateModified = 최종 검수일",
+          gok == len(gfiles) and len(gfiles) >= 30, f"{gok}/{len(gfiles)}")
     # /p/ 허브 9장 ItemList
     hubs = ["lego", "gundam", "figure", "card", "char", "gacha", "pc", "game", "hobby"]
     hok = 0

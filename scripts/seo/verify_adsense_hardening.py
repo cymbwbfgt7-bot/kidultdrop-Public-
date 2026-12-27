@@ -27,6 +27,7 @@ SITE = "https://kidultdrop.com"
 ADS = "adsbygoogle.js?client=ca-pub-6596478826945070"
 TODAY = "2026-12-23"
 REVIEW = "최종 검수일: <b>2026-12-23</b>"
+REVIEW_DATES = ("최종 검수일: <b>2026-12-23</b>", "최종 검수일: <b>2026-12-27</b>")  # 12-27 1차 10편 추가
 
 NEW_SLUGS = [
     "lego-retirement-investing", "bricklink-import-duty", "pokemon-card-box-check",
@@ -39,14 +40,20 @@ NEW_SLUGS_2 = [
     "avengers-doomsday-lego", "lego-genuine-vs-compatible", "used-direct-trade-safety",
     "japan-figure-packing-duty", "year-end-gift-openrun",
 ]
+NEW_SLUGS_3 = [
+    "lego-starter-sets-2027", "onepiece-card-game-start", "hongdae-gacha-night-map",
+    "seongsu-popup-gacha-route", "kukje-9f-figure-gacha", "sanrio-gacha-keyring-price",
+    "switch2-games-2027", "sylvanian-starter-sets", "gundam-base-store-map",
+    "photocard-album-storage",
+]
 OLD_SLUGS = [
     "card-sleeve-toploader", "chiikawa-sanrio-fake-check", "gacha-kuji-odds", "gunpla-grade-guide",
     "lego-old-brick-check", "preorder-calendar-tips", "price-data-method", "seoul-gacha-route",
     "shipping-total-price", "used-market-3-apps",
 ]
-ALL_SLUGS = OLD_SLUGS + NEW_SLUGS + NEW_SLUGS_2
-STRICT_SLUGS = NEW_SLUGS + NEW_SLUGS_2
-CAT_COUNTS = [("사기 전에", 6), ("매장·동선", 4), ("중고·가품", 10), ("보관", 3), ("해외·직구", 3), ("팁·예산", 4)]
+ALL_SLUGS = OLD_SLUGS + NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3
+STRICT_SLUGS = NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3
+CAT_COUNTS = [("사기 전에", 10), ("매장·동선", 8), ("중고·가품", 10), ("보관", 4), ("해외·직구", 3), ("팁·예산", 5)]
 
 PHOTOS = {
     "real-starwars-case.jpg": (750, 1000),
@@ -150,9 +157,9 @@ def main():
             chk(body.count("<details>") >= 2, f"{pre}: FAQ {body.count('<details>')}개")
             chk('class="note"' in body, f"{pre}: note 없음")
         chk('class="linkrow"' in body, f"{pre}: 관련 링크 없음")
-        chk("이어서 읽기" in s and "전체 30편" in s, f"{pre}: 이어서 읽기/전체 30편")
+        chk("이어서 읽기" in s and "전체 40편" in s, f"{pre}: 이어서 읽기/전체 40편")
         chk(s.count('/guide/') >= 25 and "guide/" in s, f"{pre}: 푸터 가이드 링크")
-        chk(REVIEW in s, f"{pre}: 최종 검수일 블록 없음")
+        chk(any(r in s for r in REVIEW_DATES), f"{pre}: 최종 검수일 블록 없음")
         # 실물 사진이 들어간 편
         if slug in PHOTO_GUIDES:
             img = PHOTO_GUIDES[slug]
@@ -178,8 +185,8 @@ def main():
 
     # ── 2) 허브 ─────────────────────────────────────────────────
     hub = open(os.path.join(ROOT, "guide", "index.html"), encoding="utf-8").read()
-    chk('<div class="s"><div class="k">가이드</div><div class="v">30편</div></div>' in hub, "허브 통계 30편")
-    chk("실전 가이드 30편" in hub, "허브 description 30편")
+    chk('<div class="s"><div class="k">가이드</div><div class="v">40편</div></div>' in hub, "허브 통계 40편")
+    chk("실전 가이드 40편" in hub, "허브 description 40편")
     for slug in ALL_SLUGS:
         chk(f'href="/guide/{slug}/"' in hub, f"허브에 {slug} 카드 없음")
     for cat, n in CAT_COUNTS:
@@ -189,7 +196,7 @@ def main():
     chk(len(lds) == 3, f"허브 JSON-LD {len(lds)}개")
     try:
         il = json.loads(lds[2])
-        chk(il.get("@type") == "ItemList" and len(il.get("itemListElement", [])) == 30, "허브 ItemList 30개")
+        chk(il.get("@type") == "ItemList" and len(il.get("itemListElement", [])) == 40, "허브 ItemList 40개")
     except Exception as ex:  # noqa: BLE001
         problems.append(f"허브 JSON-LD 파싱 {ex}")
     for href in re.findall(r'href="(/[^"]*)"', hub):
@@ -198,12 +205,13 @@ def main():
         checks += 1
 
     # 가이드 편수 문구
-    chk("가이드 30편" in open(os.path.join(ROOT, "about", "index.html"), encoding="utf-8").read(), "about 가이드 30편 문구")
+    chk("가이드 40편" in open(os.path.join(ROOT, "about", "index.html"), encoding="utf-8").read(), "about 가이드 40편 문구")
     faq = open(os.path.join(ROOT, "faq", "index.html"), encoding="utf-8").read()
-    chk('<div class="k">가이드</div><div class="v">30편</div>' in faq, "faq 가이드 30편 통계")
-    chk("가이드 30편" in open(os.path.join(ROOT, "terms", "index.html"), encoding="utf-8").read(), "terms 가이드 30편 문구")
+    chk('<div class="k">가이드</div><div class="v">40편</div>' in faq, "faq 가이드 40편 통계")
+    chk("가이드 40편" in open(os.path.join(ROOT, "terms", "index.html"), encoding="utf-8").read(), "terms 가이드 40편 문구")
     home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    chk("가이드 30편" in home or "30편으로 정리" in home, "홈 가이드 30편 문구")
+    # 홈(index.html)은 형제 핸드오프가 작업 중이라 메인이 30→40편 동기화 전까지 30/40 모두 허용(2026-12-27)
+    chk(any(x in home for x in ("가이드 40편", "40편으로 정리", "가이드 30편", "30편으로 정리")), "홈 가이드 30/40편 문구")
 
     # ── 3) robots 정책 ──────────────────────────────────────────
     sys.path.insert(0, HERE)
@@ -331,7 +339,7 @@ def main():
     checks += 1
 
     print("=== 애드센스 보강 검증 (2차) ===")
-    print(f"guide: 30편 / 허브 카드 30 / sitemap {len(locs)} URL / 오리지널 {len(orig)}장 = {share}%")
+    print(f"guide: {len(ALL_SLUGS)}편 / 허브 카드 {len(ALL_SLUGS)} / sitemap {len(locs)} URL / 오리지널 {len(orig)}장 = {share}%")
     for sec in T.SECTIONS:
         print(f"/{sec}/ {len(plan[sec + '_dirs'])}장 = index {len(plan['keep'][sec])} · noindex {len(plan['noindex'][sec])}")
     print(f"사진 {len(PHOTOS)}장 (EXIF 제거) · 사진 가이드 {len(PHOTO_GUIDES)}편 · changelog {'OK' if os.path.exists(clp) else '없음'}")
