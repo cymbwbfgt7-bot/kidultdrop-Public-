@@ -388,6 +388,127 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   main.wrap{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
 }
 @media (min-width:561px){main.wrap{padding-bottom:calc(142px + env(safe-area-inset-bottom,0px))}}
+
+/* ── 2026-12-27 탈AI·여백·자간 폴리싱 (24개 상권 + 허브 공통) ── */
+html,body{font-feature-settings:normal;font-variant-numeric:normal;letter-spacing:-.015em;word-break:keep-all}
+h2 i{font-variant-numeric:normal}
+.wrap{padding:0 18px 72px}
+.crumb{padding:26px 0 14px;gap:5px;font-size:12px;font-weight:500;letter-spacing:-.015em;color:#8b95a1}
+.crumb a{color:#8b95a1}
+.crumb .sep{color:#c8ced6}
+h1{margin:0 0 14px;font-size:24px;font-weight:800;letter-spacing:-.015em;line-height:1.4}
+.lead{margin:0 0 20px;max-width:720px;font-size:14.5px;font-weight:400;letter-spacing:-.015em;line-height:1.72;color:#4e5968;
+  display:block;-webkit-line-clamp:unset;overflow:visible}
+
+/* 핵심 숫자 — 박스형 KPI 대신 한 줄 사실 안내 */
+.facts{display:flex;flex-wrap:wrap;align-items:baseline;margin:0 0 22px;font-size:13px;font-weight:400;
+  line-height:1.7;letter-spacing:-.015em;color:#64707d}
+.facts span{display:inline;white-space:nowrap}
+.facts span + span::before{content:"·";margin:0 9px;color:#c8ced6}
+.facts b{font-weight:700;color:#191f28}
+
+/* 지도 줄 — 검정 덩어리 버튼 대신 연한 안내 줄 */
+.btn.map{margin:0 0 20px;height:50px;padding:0 18px;border-radius:12px;border:0;background:#f5f6f8;color:#191f28;
+  font-size:14px;font-weight:700;letter-spacing:-.015em}
+.btn.map .ar{font-size:15px;font-weight:600;opacity:.55}
+.jump{margin:0;gap:5px;padding:0 0 2px}
+.jump a{height:34px;padding:0 11px;font-size:12px;font-weight:600;letter-spacing:-.015em;color:#4e5968}
+
+/* 섹션 여백 */
+.sec{margin:34px 0 0;padding-top:30px;border-top:1px solid #f0f1f3}
+.sh{margin:0 0 16px;gap:12px}
+h2{margin:0 0 10px;font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.42}
+.aside{font-size:12px;font-weight:500;letter-spacing:-.015em;color:#8b95a1}
+h3{margin:22px 0 8px;font-size:14px;font-weight:700;letter-spacing:-.015em}
+.cap{margin:12px 0 0;font-size:11.5px;line-height:1.72;letter-spacing:-.015em;color:#8b95a1}
+
+/* 본문 */
+.prose p{margin:0 0 15px;font-size:14px;font-weight:400;line-height:1.8;letter-spacing:-.015em;color:#4e5968}
+.prose p:last-child{margin-bottom:0}
+.steps li{margin:0 0 12px;padding-left:30px;font-size:13.5px;font-weight:400;line-height:1.74;letter-spacing:-.015em}
+.steps li::before{top:2px;width:20px;height:20px;border-radius:50%;background:#f2f4f6;font-size:11px}
+.tips li{margin:0 0 10px;font-size:13.5px;font-weight:400;line-height:1.76;letter-spacing:-.015em}
+.tips li::before{top:9px}
+.chk li{font-weight:500;letter-spacing:-.015em}
+
+/* 장르 분포 — 4열 표 대신 세로 목록 */
+.glist{list-style:none;margin:20px 0 0;padding:0;max-width:720px;border-top:1px solid #eceef2}
+.glist li{padding:13px 0;border-bottom:1px solid #eceef2}
+.glist .gl-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.glist .gl-h b{font-size:13.5px;font-weight:700;letter-spacing:-.015em;color:#191f28}
+.glist .gl-h span{font-size:12.5px;font-weight:500;letter-spacing:-.015em;color:#64707d;white-space:nowrap}
+.glist .gl-reps{margin-top:3px;font-size:12.5px;font-weight:400;line-height:1.62;letter-spacing:-.015em;color:#64707d;overflow-wrap:anywhere}
+.glist li.none .gl-h b,.glist li.none .gl-reps{color:#8b95a1}
+
+/* 같은 건물 */
+.blds{gap:10px}
+.bld{padding:16px;border-radius:14px;background:#f5f6f8}
+.bldh{gap:2px 8px}
+.bldh b{font-size:14px;letter-spacing:-.015em}
+.bldh span{font-size:11.5px;letter-spacing:-.015em;color:#8b95a1}
+.bfl{margin:10px 0 0;gap:6px}
+.bfl li{gap:9px;font-size:12.5px;font-weight:500;line-height:1.62;letter-spacing:-.015em}
+.bfl .fl{padding:2px 7px;border-radius:6px;background:#ffffff;font-size:10.5px;letter-spacing:-.015em}
+.bfl .bn a{font-weight:500}
+
+/* 매장 카드 */
+.filters{gap:7px;margin:0 0 10px}
+.fchip{height:34px;padding:0 14px;font-size:12.5px;font-weight:600;letter-spacing:-.015em}
+.fcount{margin:0 0 14px;font-size:12px;letter-spacing:-.015em;color:#8b95a1}
+.shops{gap:12px}
+.shop{padding:17px 17px 16px;border-radius:16px;background:#f5f6f8}
+.shop-name{font-size:15px;font-weight:700;line-height:1.42;letter-spacing:-.015em}
+.badge{font-weight:600;letter-spacing:-.015em}
+.rate{font-size:11px;letter-spacing:-.015em}
+.shop-meta{margin-top:6px;font-size:12.5px;font-weight:400;line-height:1.62;letter-spacing:-.015em}
+.shop-addr{margin-top:3px;font-size:12px;line-height:1.6;letter-spacing:-.015em;color:#8b95a1}
+.shop-act{margin-top:15px;gap:8px}
+.shop-act .low{height:44px;padding:0 15px;border-radius:11px;font-size:13px;font-weight:700;letter-spacing:-.015em}
+.shop-act-g{gap:8px}
+.shop-act-g a{height:38px;border-radius:11px;font-size:12px;font-weight:600;letter-spacing:-.015em;color:#4e5968}
+
+/* CTA 카드 */
+.ctacard{margin:36px 0 0;padding:20px;border-radius:16px;gap:14px;background:#f5f6f8}
+.ctacard .t{font-size:14.5px;font-weight:700;letter-spacing:-.015em;line-height:1.45}
+.ctacard .d{margin-top:4px;font-size:12.5px;font-weight:400;line-height:1.6;letter-spacing:-.015em;color:#64707d}
+.ctacard .b{height:44px;padding:0 16px;border-radius:12px;font-size:13px;font-weight:700;letter-spacing:-.015em}
+
+/* FAQ */
+.faq{border-radius:12px;border-color:#eceef2}
+.faq summary{padding:16px;font-size:13.5px;font-weight:600;line-height:1.55;letter-spacing:-.015em}
+.faq .a{padding:0 16px 16px;font-size:13px;font-weight:400;line-height:1.78;letter-spacing:-.015em}
+
+/* 링크 그리드 */
+.grid{gap:10px}
+.grid a{padding:14px 15px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.45;letter-spacing:-.015em}
+.grid a span{margin-top:3px;font-size:12px;font-weight:400;letter-spacing:-.015em}
+
+/* 허브 핵심 24곳 */
+.corelead{margin:0 0 16px;font-size:13.5px;font-weight:400;line-height:1.72;letter-spacing:-.015em;color:#4e5968}
+.coregrid{gap:10px}
+.coregrid a{padding:15px 14px 15px 40px;border-radius:13px}
+.coregrid a:last-child:nth-child(odd){grid-column:auto}
+.coregrid .rk{left:14px;top:15px;width:auto;height:auto;border-radius:0;background:transparent;color:#8b95a1;
+  font-size:12px;font-weight:700;letter-spacing:-.015em;justify-content:flex-start}
+.coregrid b{font-size:13.5px;font-weight:700;line-height:1.4;letter-spacing:-.015em}
+.coregrid .cm{margin-top:4px;font-size:12px;font-weight:400;letter-spacing:-.015em;color:#64707d}
+
+/* 푸터 */
+.foot{margin-top:56px;padding-top:20px;font-size:11.5px;letter-spacing:-.015em}
+.foot h4{margin:20px 0 6px;font-size:11.5px;letter-spacing:-.015em}
+.foot .links{line-height:2.05}
+.foot a{font-size:11.5px;letter-spacing:-.015em}
+.foot .legal{margin-top:22px;font-size:11px;line-height:1.8;letter-spacing:-.015em}
+
+@media(max-width:640px){
+  .wrap{padding:0 18px 64px}
+  h1{font-size:22px}
+  .lead{font-size:14px}
+  .sec{margin-top:30px;padding-top:26px}
+  .shops{gap:11px}
+  .ctacard{padding:18px;gap:12px}
+  .grid a:last-child:nth-child(odd){grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -400,16 +521,12 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <main class="wrap">
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><span>동네별 성지</span></div>
 <h1>동네별 가챠·피규어 오프라인 성지</h1>
-<p class="lead">전국 매장 1,030곳을 매장 1곳당 1페이지로 주소·영업시간·지도까지 정리했고, 그중 사람이 많이 찾는 58개 동네는 동네별 페이지에서 한 번에 볼 수 있습니다.</p>
-<div class="stats">
-<div class="s"><div class="k">동네</div><div class="v">58<small>곳</small></div></div>
-<div class="s"><div class="k">동네별 매장</div><div class="v">872<small>곳</small></div></div>
-<div class="s"><div class="k">전체 매장</div><div class="v">1,030<small>곳</small></div></div>
-</div>
+<p class="lead">전국 매장 1,030곳을 매장마다 주소·영업시간·지도와 함께 정리했습니다. 사람들이 많이 찾는 58개 동네는 동네별 페이지에서 한 번에 볼 수 있습니다.</p>
+<p class="facts"><span>동네 <b>58</b>곳</span><span>동네별 매장 <b>872</b>곳</span><span>전체 매장 <b>1,030</b>곳</span></p>
 <a class="btn map" href="/?beta=map&amp;tab=map" title="키덜트드롭 전체 지도 열기"><span>키덜트드롭 전체 지도로 보기</span><span class="ar" aria-hidden="true">→</span></a>
 <div class="sec" id="core12">
 <div class="sh"><h2>매장이 가장 많은 핵심 상권 24곳</h2><span class="aside">1~24위 · 총정리</span></div>
-<p class="corelead">매장이 많은 상권 1~24위를 순서대로 정리했습니다. 상권마다 장르별 분포표, 처음 가는 코스, 같은 건물에 모인 매장, 전체 매장의 층·영업시간·지도, FAQ까지 한 장에 담았습니다.</p>
+<p class="corelead">매장이 많은 동네 24곳을 순서대로 골랐습니다. 동네 이름을 누르면 장르별 분포, 처음 가는 코스, 같은 건물에 모인 매장, 전체 매장의 층·영업시간·지도가 한 장에 나옵니다.</p>
 <div class="coregrid"><a href="/spot/hongdae/"><span class="rk">1</span><b>홍대·연남·합정</b><span class="cm">매장 92곳 · 가챠 31곳</span></a><a href="/spot/seomyeon/"><span class="rk">2</span><b>부산 서면·부전</b><span class="cm">매장 48곳 · 가챠 10곳</span></a><a href="/spot/suwon/"><span class="rk">3</span><b>수원</b><span class="cm">매장 44곳 · 가챠 15곳</span></a><a href="/spot/daegu-dongseongro/"><span class="rk">4</span><b>대구 동성로</b><span class="cm">매장 39곳 · 가챠 8곳</span></a><a href="/spot/yongsan/"><span class="rk">5</span><b>용산</b><span class="cm">매장 37곳 · 가챠 7곳</span></a><a href="/spot/seocho/"><span class="rk">6</span><b>서초·국전</b><span class="cm">매장 34곳 · 가챠 5곳</span></a><a href="/spot/ilsan/"><span class="rk">7</span><b>고양·일산</b><span class="cm">매장 32곳 · 가챠 6곳</span></a><a href="/spot/bupyeong/"><span class="rk">8</span><b>부평</b><span class="cm">매장 31곳 · 가챠 10곳</span></a><a href="/spot/jamsil/"><span class="rk">9</span><b>잠실·송파</b><span class="cm">매장 26곳 · 가챠 9곳</span></a><a href="/spot/cheonan/"><span class="rk">10</span><b>천안</b><span class="cm">매장 26곳 · 가챠 8곳</span></a><a href="/spot/cheongju/"><span class="rk">11</span><b>청주</b><span class="cm">매장 22곳 · 가챠 9곳</span></a><a href="/spot/guro/"><span class="rk">12</span><b>구로·신도림</b><span class="cm">매장 20곳 · 가챠 9곳</span></a><a href="/spot/daejeon-eunhaeng/"><span class="rk">13</span><b>대전 은행동</b><span class="cm">매장 19곳 · 가챠 5곳</span></a><a href="/spot/gangnam/"><span class="rk">14</span><b>강남·역삼</b><span class="cm">매장 18곳 · 가챠 4곳</span></a><a href="/spot/seongsu/"><span class="rk">15</span><b>성수·왕십리</b><span class="cm">매장 18곳 · 가챠 10곳</span></a><a href="/spot/seongnam/"><span class="rk">16</span><b>성남·분당</b><span class="cm">매장 17곳 · 가챠 1곳</span></a><a href="/spot/kondae/"><span class="rk">17</span><b>건대·광진</b><span class="cm">매장 16곳 · 가챠 5곳</span></a><a href="/spot/myeongdong/"><span class="rk">18</span><b>명동·을지로</b><span class="cm">매장 15곳 · 가챠 2곳</span></a><a href="/spot/guwol/"><span class="rk">19</span><b>인천 구월·남동</b><span class="cm">매장 15곳 · 가챠 4곳</span></a><a href="/spot/jeonju/"><span class="rk">20</span><b>전주</b><span class="cm">매장 15곳 · 가챠 4곳</span></a><a href="/spot/haeundae/"><span class="rk">21</span><b>부산 해운대·센텀</b><span class="cm">매장 14곳 · 가챠 2곳</span></a><a href="/spot/bucheon/"><span class="rk">22</span><b>부천</b><span class="cm">매장 14곳 · 가챠 0곳</span></a><a href="/spot/changwon/"><span class="rk">23</span><b>창원</b><span class="cm">매장 14곳 · 가챠 4곳</span></a><a href="/spot/jeju/"><span class="rk">24</span><b>제주</b><span class="cm">매장 12곳 · 가챠 1곳</span></a></div>
 </div>
 <div class="ctacard"><div><div class="t">전국 매장 1,030곳 전체 목록</div><div class="d">지역별로 매장 1곳씩 주소·영업시간·지도를 볼 수 있습니다.</div></div><a class="b" href="/spot/all/">전체 보기</a></div>
