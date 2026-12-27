@@ -14204,6 +14204,11 @@ function adCandidates(excludeIds, opts) {
   function add(c) {
     if (!c || !c.key || used.has(c.key)) return;
     const title = String(c.title || "");
+    // 2026-12-27 사용자 지시: '오늘의 핫딜'에 들어간 상품은 아래 최저가 인기순의 인피드 AD 카드로도 다시 보이면 안 됩니다.
+    try {
+      var hdEx = kdHomeHotDealList();
+      if (hdEx && hdEx.length && kdIsHotDealDup({ id: c.key, title: title, url: c.url }, hdEx)) return;
+    } catch (eHdEx) {}
     // 가격 오류·바가지 AD 차단: 0원·[해외] 카드 박스·10만 원 넘는 키링/가챠/단품은 광고로도 쓰지 않습니다(2026-12-09 지시).
     if (isBadAdItem(c)) return;
     // 예산 필터(예: 5만 이하)를 적용했는데 광고 카드만 초과 가격으로 남던 문제(2026-12-12 QA 버그 13).
