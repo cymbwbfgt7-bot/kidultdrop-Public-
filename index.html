@@ -16886,12 +16886,37 @@ function kdCalToday() {
   var k = new Date(Date.now() + 9 * 3600 * 1000);
   return new Date(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate());
 }
-// 발매일이 오늘(KST)보다 지난 상품은 캘린더에서 뺍니다.
+// 2026-12-27: 월중 일정(YYYY-MM)의 표시 마지막 날 — 주차(N주차)·상순/중순/하순 표기가 있으면 그 기간의 끝, 없으면 그 달 말일.
+//   1주차 → 7일 · 2주차 → 14일 · 3주차 → 21일 · 4주차 → 28일(또는 말일) · 상순 → 10일 · 중순 → 20일 · 하순/월만 → 말일
+function kdCalMonthEnd(p, it) {
+  var last = new Date(p.y, p.m, 0).getDate();
+  var ap = kdCalApproxWhen(it);
+  if (ap && ap.key) {
+    if (ap.key === "상순") return new Date(p.y, p.m - 1, 10);
+    if (ap.key === "중순") return new Date(p.y, p.m - 1, 20);
+    if (ap.key === "하순") return new Date(p.y, p.m - 1, last);
+    var wm = /^(\d)주$/.exec(ap.key);
+    if (wm) {
+      var n = Number(wm[1]);
+      return new Date(p.y, p.m - 1, n >= 5 ? last : Math.min(n * 7, last));
+    }
+  }
+  return new Date(p.y, p.m - 1, last);
+}
+// 발매일(또는 주차·상중하순 기간의 마지막 날)이 오늘(KST)보다 지난 상품은 캘린더에서 뺍니다.
+//   → 일자 있는 상품은 발매 당일까지만 남고 다음 날 0시에 사라집니다.
+//   → 월중 일정(YYYY-MM)도 주차·상중하순 기간의 마지막 날이 지나면 자동으로 사라집니다(표기가 없으면 그 달 말일까지).
 function kdCalUpcoming(it, today) {
   var p = kdCalParse(it && it.d);
   if (!p) return false;
   // 월중 일정(YYYY-MM)은 그 달이 지나기 전까지는 이번 달까지 포함합니다(예전에는 이번 달 월중 일정이 빠졌습니다).
-  if (!p.d) return p.y > today.getFullYear() || (p.y === today.getFullYear() && p.m >= today.getMonth() + 1);
+  if (!p.d) {
+    if (p.y > today.getFullYear()) return true;
+    if (p.y < today.getFullYear() || !(p.m >= today.getMonth() + 1)) return false;
+    if (p.m > today.getMonth() + 1) return true;
+    // 이번 달 월중 일정: 주차(N주차)·상중하순 기간의 마지막 날이 지났으면 자동 숨김
+    return kdCalMonthEnd(p, it) >= today;
+  }
   return new Date(p.y, p.m - 1, p.d) >= today;
 }
 function kdCalParse(d) {
@@ -17185,7 +17210,8 @@ function kdCalRender() {
   // 2026-12-22 QA: 분류 필터를 고르면 상단 건수도 그 분류의 건수로 바꿉니다(전체 건수와 헷갈리지 않게).
   if (countEl) countEl.textContent = String(cat === "all" ? upcoming.length : rows.length);
   var totalEl = document.getElementById("kdCalTotal");
-  if (totalEl) totalEl.textContent = String((KD_CAL_DATA || []).length);
+  // 2026-12-27: 상단 '전체 N건'도 지난 일정(지난 날짜·지난 주차)을 뺀 실제 표시 유효 건수(upcoming)와 일치시킵니다.
+  if (totalEl) totalEl.textContent = String(upcoming.length);
   var rangeEl = document.getElementById("kdCalRange");
   if (rangeEl) {
     var months = upcoming.map(function (x) { return String(x.d || "").slice(0, 7); }).filter(Boolean).sort();

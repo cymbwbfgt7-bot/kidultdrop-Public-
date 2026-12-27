@@ -187,6 +187,15 @@ def check_calendar(c):
     c.add("지난 일정 상태: 월중 지난 달 → 발매됨", "발매됨" in seg and "p.m < td.getMonth() + 1" in seg)
     c.add("지난 일정 상태: 일자 지난 날 → 발매됨", "n < 0) return { text: \"발매됨\"" in seg.replace("\\\"", "\""))
     c.add("이번 달 월중 일정 포함(kdCalUpcoming)", "p.m >= today.getMonth() + 1" in idx.split("function kdCalUpcoming")[1][:400] if "function kdCalUpcoming" in idx else False)
+    # 2026-12-27: 출시 다음 날 자동 숨김 — 정확 날짜는 당일까지만(d >= today), 월중 주차·상중하순은 기간 끝이 지나면 숨김
+    up_seg = idx.split("function kdCalUpcoming")[1][:900] if "function kdCalUpcoming" in idx else ""
+    me_seg = idx.split("function kdCalMonthEnd")[1][:700] if "function kdCalMonthEnd" in idx else ""
+    c.add("캘린더 정확 날짜 = 발매 당일까지만 표시(다음 날 자동 숨김)",
+          "new Date(p.y, p.m - 1, p.d) >= today" in up_seg)
+    c.add("캘린더 월중 주차·상중하순 기간 끝 지나면 자동 숨김(kdCalMonthEnd)",
+          "kdCalApproxWhen(it)" in me_seg and "n * 7" in me_seg and "kdCalMonthEnd(p, it) >= today" in up_seg)
+    c.add("캘린더 상단 '전체 N건' = 실제 표시 유효 건수(upcoming.length)",
+          "totalEl.textContent = String(upcoming.length)" in idx)
     cal = json.loads(read("data/calendar.json") or "{}")
     pre = cal.get("pre") or []
     sold = [p for p in pre if isinstance(p, dict) and p.get("soldout")]
