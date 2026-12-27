@@ -302,6 +302,23 @@ def check_indexing(c):
           f"누락 {miss_core}" if miss_core else f"핵심 {len(core)}/{len(core)}")
 
 
+# ── 10) 남자 핫딜 팝마트·라부부 원천 차단 ────────────────────────────────────
+def check_male_hotdeal(c):
+    idx = read_index()
+    m = re.search(r"const NAVER_CONNECT_DROPS\s*=\s*\[(.*?)\n\];", idx, re.S)
+    block = m.group(1) if m else ""
+    low = block.lower()
+    hits = [k for k in ("팝마트", "라부부", "popmart", "pop mart", "pop\\s*mart", "labubu", "the monsters") if k in low]
+    c.add("남자 오늘의 핫딜 NAVER_CONNECT_DROPS에 팝마트·라부부 0건", bool(block) and len(hits) == 0,
+          f"항목 {block.count('id:')}건" + (f" 발견 {hits}" if hits else ""))
+    rm = re.search(r"const KD_FEMALE_ONLY_IP_RE = /(.*?)/i;", idx)
+    re_body = rm.group(1) if rm else ""
+    need = ["팝마트", "pop\\s*mart", "스컬판다", "skullpanda", "히로노", "hirono", "디무", "dimoo", "몰리", "molly", "트윙클", "twinkle", "쿠보", "kubo"]
+    miss = [k for k in need if k not in re_body]
+    c.add("여성전용 IP 필터(KD_FEMALE_ONLY_IP_RE)에 팝마트·라부부 계열 포함", len(miss) == 0,
+          f"누락 {miss}" if miss else f"키워드 {len(need)}/{len(need)}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="라이브 실측 포함")
@@ -315,6 +332,7 @@ def main():
     check_ui(c)
     check_adsense(c)
     check_indexing(c)
+    check_male_hotdeal(c)
     if args.live:
         check_live(c)
     fails = c.report()

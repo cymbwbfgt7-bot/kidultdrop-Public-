@@ -6865,7 +6865,7 @@ function isToddlerToy(it) {
 // ── 2026-12-09 사용자 지시: 남자 목록·핫딜 오매칭 정리 ─────────────────
 // ① 실바니안·젤리캣·산리오처럼 여성 키덜트 전용 IP는 남자 피규어·목록·핫딜에 올리지 않습니다.
 //    레고 정품(보태니컬·디즈니 등)은 남자도 사므로 레고가 붙은 상품은 통과시킵니다.
-const KD_FEMALE_ONLY_IP_RE = /실바니안|sylvanian|젤리캣|jellycat|몬치치|라부부|크라이베이비|치이카와|ちいかわ|하치와레|먼작귀|산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린/i;
+const KD_FEMALE_ONLY_IP_RE = /실바니안|sylvanian|젤리캣|jellycat|몬치치|라부부|크라이베이비|치이카와|ちいかわ|하치와레|먼작귀|산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린|팝마트|pop\s*mart|스컬판다|skullpanda|히로노|hirono|디무|dimoo|몰리|molly|트윙클|twinkle|쿠보|kubo/i;
 function isFemaleOnlyIp(it) {
   const t = String((it && it.title) || "");
   if (!t || !KD_FEMALE_ONLY_IP_RE.test(t)) return false;
@@ -8836,14 +8836,6 @@ const NAVER_CONNECT_DROPS = [
   },
 
   {
-    // 2026-12-15: 5번 자리를 레고로 비우면서 팝마트 원피스는 뒤 순위(13번)로 내렸습니다.
-    id: "nc-popmart-onepiece-monsters", cat: "figure", rank: 2, brand: "팝마트",
-    title: "[팝마트] THE MONSTERS x 원피스 시리즈 랜덤피규어",
-    now: 16000, orig: 16000, mall: "팝마트코리아 공식 스토어", reviews: 1041,
-    link: "https://naver.me/56XsIGl0",
-    thumb: "https://shop-phinf.pstatic.net/20250324_241/1742779705621zRWvb_JPEG/20619634490478858_1189248214.jpg?type=f500_500"
-  },
-  {
     // 2026-12-24(목) 유지: 챠밍포 · 4.77·92 · 수수료 10% · 최신 확장팩 1팩.
     id: "nc-charmingpo-terastal-festa-pack", cat: "card", rank: 3, brand: "챠밍포",
     title: "포켓몬카드 테라스탈 페스타 ex 1팩",
@@ -10114,6 +10106,7 @@ function kdHomeHotDealList() {
       var d = list[i];
       if (!d || !d.id) continue;
       if (KD_BAD_HOT.has(d.id) || isFakeCheapCardBox(d) || isTestNoiseTitle(d.title)) continue;
+      if (!isFem && isFemaleOnlyIp(d)) continue;
       if (typeof activeMaxBudget !== "undefined" && activeMaxBudget > 0 && Number(d.now) > activeMaxBudget) continue;
       if (typeof activeMinBudget !== "undefined" && activeMinBudget > 0 && Number(d.now) < activeMinBudget) continue;
       out.push(d);
@@ -10228,7 +10221,7 @@ function renderTop3() {
   // 1~5위: 네이버 쇼핑 커넥트 제휴 상품이 있으면 그 상품이 순위대로 나갑니다.
   // (여성 키덜트 모드에서는 남성 취향 제휴 상품을 빼고, 그 모드에 맞는 실시간 상품으로 채웁니다.)
   if (NAVER_CONNECT_DROPS.length && !FEMALE_MODE) {
-    const dropsAll = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d) && !isTestNoiseTitle(d.title)).filter(railInView).filter(inBudget);
+    const dropsAll = NAVER_CONNECT_DROPS.filter(d => d && !KD_BAD_HOT.has(d.id) && !isFakeCheapCardBox(d) && !isFemaleOnlyIp(d) && !isTestNoiseTitle(d.title)).filter(railInView).filter(inBudget);
     // 2026-12-27 사용자 지시: 홈/전체(최저가) 탭 1번 자리(첫 번째)는 무조건 레고.
     // 카테고리 탭(레고·피규어·카드…)에서는 이 고정을 쓰지 않고 해당 카테고리 핫딜만 보여 줍니다.
     const homeView = (activeCat === "hot" || activeCat === "all");
@@ -28711,6 +28704,7 @@ function kdSimPick(items, ctx, opts) {
         var ad = affList[ai];
         // 2026-12-12: 여성 모드 '피규어/인형' 탭에는 인형(cat=doll) 제휴 상품도 넣습니다.
         if (!ad) continue;
+        if (!FEMALE_MODE && isFemaleOnlyIp(ad)) continue;
         var adCatOk = String(ad.cat || "") === String(activeCat || "");
         if (!adCatOk && FEMALE_MODE && String(activeCat) === "figure" && String(ad.cat) === "doll") adCatOk = true;
         if (!adCatOk) continue;
