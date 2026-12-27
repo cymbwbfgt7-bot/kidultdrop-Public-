@@ -226,31 +226,55 @@ def check_ui(c):
     c.add("네이버지도 '매장명 + 주소' 검색(정적 매장 페이지)", "{s['name']} {s.get('addr','')}" in read("scripts/seo/gen_pages.py"))
 
 
-# ── 6b) 하단 앱 바 시안 B+ (5칸 + 10px 라벨) + '전체' 바텀시트 + 캘린더 주차 표시 (2026-12-27) ──
+# ── 6b) 하단 앱 바 B+ 7칸 (stroke 2.2) + /tools/ 듀오톤 아이콘 + 캘린더 주차 표시 (2026-12-27) ──
 def check_bnav_bplus(c):
     idx = read_index()
     nav_start = idx.find('<nav class="bottom-nav" id="bottomNav"')
     nav_end = idx.find("</nav>", nav_start) if nav_start >= 0 else -1
     nav = idx[nav_start:nav_end] if nav_start >= 0 and nav_end > nav_start else ""
-    tabs = re.findall(r'data-nav="(home|used|map|gal|all)"', nav)
-    c.add("하단 앱 바 B+ 5칸(최저가·중고·지도·키덜트존·전체)", tabs == ["home", "used", "map", "gal", "all"], f"tabs={tabs}")
-    c.add("하단 앱 바 B+ 5열 그리드·높이 66·라벨 10px",
-          "grid-template-columns: repeat(5, minmax(0, 1fr)) !important" in idx
-          and "height: 66px !important" in idx and "font-size: 10px !important" in idx)
-    c.add("'전체' 바텀시트: 캘린더·도구·내 정보(+가이드·IP) 링크",
-          'id="kdAllSheet"' in idx and 'data-allnav="cal"' in idx and 'data-allnav="tools"' in idx and 'data-allnav="me"' in idx
-          and 'href="/guide/"' in idx and 'href="/ip/"' in idx and 'id="kdAllSheetClose"' in idx)
-    c.add("'전체' 시트 닫기(배경·×·ESC) + 캘린더·내 정보는 전체 탭 활성",
-          "window.kdAllSheetOpen" in idx and 'e.key === "Escape"' in idx and 'nav === "cal" || nav === "me"' in idx)
+    tabs = [t for t in re.findall(r'data-nav="([a-z]+)"', nav) if t != "collex"]
+    c.add("하단 앱 바 B+ 7칸(최저가·중고·지도·키덜트존·캘린더·도구·내 정보)",
+          tabs == ["home", "used", "map", "gal", "cal", "tools", "me"], f"tabs={tabs}")
+    bp = idx.find('<style id="kd-bnav-bplus-1227">')
+    bplus_css = idx[bp:idx.find("</style>", bp)] if bp >= 0 else ""
+    c.add("하단 앱 바 B+ 7열 그리드·높이 66·캡슐 스타일 유지",
+          "grid-template-columns: repeat(7, minmax(0, 1fr)) !important" in bplus_css
+          and "height: 66px !important" in bplus_css
+          and "border-radius: 999px !important" in bplus_css
+          and "background: #e9e9eb !important" in bplus_css
+          and "font-size: 9.8px !important" in bplus_css
+          and "rgba(252, 252, 253, 0.92) !important" in bplus_css)
+    line_svgs = re.findall(r'<svg class="bn-line"[^>]*>', nav)
+    solid_svgs = re.findall(r'<svg class="bn-solid"[^>]*>', nav)
+    c.add("하단 바 아이콘 = 라인 stroke-width 2.2 + 솔리드 쌍(7칸 전부 + 숨김 도감)",
+          len(line_svgs) == 8 and len(solid_svgs) == 8 and all('stroke-width="2.2"' in t for t in line_svgs),
+          f"line={len(line_svgs)} solid={len(solid_svgs)}")
+    c.add("'전체' 바텀시트 제거(7칸 전체 노출)",
+          "kdAllSheet" not in idx and 'data-nav="all"' not in idx and "kdAllSheetOpen" not in idx
+          and nav.count('data-nav="cal"') == 1 and nav.count('data-nav="me"') == 1)
     bad = []
     for rel in ("tools/index.html", "tools/calc/index.html", "tools/dna-test/index.html", "tools/fake-check/index.html", "tools/route-builder/index.html"):
         s = read(rel)
-        ok = ('class="bottom-nav" id="bottomNav"' in s and 'id="kdAllBtn"' in s and 'id="kdAllSheet"' in s
-              and 'grid-template-columns:repeat(5,minmax(0,1fr))' in s and 'data-allnav="cal"' in s and 'data-allnav="me"' in s
-              and 'data-nav="cal"' not in s and "/?me=1" in s)
+        m = re.search(r'<nav class="bottom-nav" id="bottomNav"[^>]*>(.*?)</nav>', s, re.S)
+        n = m.group(1) if m else ""
+        tt = re.findall(r'data-nav="([a-z]+)"', n)
+        ls = re.findall(r'<svg class="bn-line"[^>]*>', n)
+        ok = (tt == ["home", "used", "map", "gal", "cal", "tools", "me"]
+              and 'class="nav-btn active nav-tools" data-nav="tools"' in n
+              and 'grid-template-columns:repeat(7,minmax(0,1fr))' in s
+              and 'height:66px' in s
+              and len(ls) == 7 and all('stroke-width="2.2"' in t for t in ls)
+              and "kdAllSheet" not in s and 'data-nav="all"' not in s)
         if not ok:
             bad.append(rel)
-    c.add("도구 5페이지 하단 바 B+ 일치 + 전체 활성 + 시트", len(bad) == 0, ("누락:" + ",".join(bad)) if bad else "5/5")
+    c.add("도구 5페이지 B+ 7칸 하단 바 일치(도구 활성·stroke 2.2·시트 없음)", len(bad) == 0,
+          ("누락:" + ",".join(bad)) if bad else "5/5")
+    t_idx = read("tools/index.html")
+    tiles = t_idx.count('class="hico"') + t_idx.count('class="cico"') + t_idx.count('class="fico"')
+    c.add("/tools/ 허브 본문 아이콘 듀오톤 업그레이드(#89707)",
+          tiles == 12 and t_idx.count('fill-opacity=".') >= 20
+          and "fill-opacity=\".30\"" in t_idx and "linear-gradient(160deg,var(--fg) 0%,var(--fg) 52%,var(--ink) 100%)" in t_idx,
+          f"tiles={tiles} duotone={t_idx.count('fill-opacity=')}")
     c.add("캘린더 월중 일정 주차 표시(4주차·예정, '일정 미정' 도배 제거)",
           "function kdCalApproxWhen(it)" in idx and "if (approx) ddText = approx.badge;" in idx
           and 'approx ? approx.text : "일정 미정"' in idx and 'kdCalMonthLabel(ds + "-01") + (ap ? " " + ap.text : "")' in idx)
@@ -277,8 +301,9 @@ def check_live(c):
         st, body = http_get(LIVE + "/?nocache=" + str(int(datetime.datetime.now().timestamp())))
         c.add("라이브 홈 200", st == 200 and "kidultdrop" in body.lower())
         c.add("라이브 홈 새 버전 반영(핫딜 860px)", "@media (min-width: 860px)" in body and "kgw-leave[hidden]" in body)
-        c.add("라이브 홈 새 버전 반영(하단 B+ 5칸 + 전체 시트 + 캘린더 주차)",
-              'id="kdAllSheet"' in body and "grid-template-columns: repeat(5, minmax(0, 1fr)) !important" in body
+        c.add("라이브 홈 새 버전 반영(하단 B+ 7칸 + stroke 2.2 + 캘린더 주차)",
+              'id="kdAllSheet"' not in body and "grid-template-columns: repeat(7, minmax(0, 1fr)) !important" in body
+              and 'data-nav="cal"' in body and 'data-nav="me"' in body and 'stroke-width="2.2"' in body
               and "function kdCalApproxWhen(it)" in body)
     except Exception as e:
         c.add("라이브 홈 200", False, str(e)[:80])

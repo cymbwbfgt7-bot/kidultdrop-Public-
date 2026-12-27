@@ -370,9 +370,9 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .topbar .brand .wm-dot{color:#f04452;margin:0 0 0 -.3em;padding:0;background:none;font-size:inherit;font-weight:900;letter-spacing:0}
 @media(max-width:360px){.topbar .brand .wm{font-size:18px}}
 
-/* ── 하단 앱 바 (2026-12-27 시안 B+ 5칸 + 10px 라벨): 홈(index.html)과 같은 바 — 도구 화면에서는 '전체' 활성 ── */
+/* ── 하단 앱 바 (2026-12-27 B+ 7칸 + 라벨): 홈(index.html)과 같은 굵은 라운드 아이콘(stroke 2.2)·캡슐 바 — 도구 화면에서는 '도구' 활성 ── */
 .bottom-nav{position:fixed;z-index:70;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:auto;max-width:520px;margin:0 auto;
-  height:66px;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:7px;
+  height:66px;box-sizing:border-box;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:7px;
   border-radius:999px;border:1px solid rgba(17,24,39,.08);background:rgba(252,252,253,.92);
   -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
   box-shadow:0 10px 28px rgba(17,19,24,.13),inset 0 1px 0 #fff;
@@ -388,9 +388,15 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .bottom-nav .nav-btn .bn-ico .bn-solid{display:none}
 .bottom-nav .nav-btn.active .bn-ico .bn-line{display:none}
 .bottom-nav .nav-btn.active .bn-ico .bn-solid{display:block}
-.bottom-nav .nav-btn > .bn-lbl{display:block;width:auto;padding:0;font-size:10px;font-weight:600;letter-spacing:-.045em;line-height:1.1;color:#57606d;text-align:center;white-space:nowrap}
-.bottom-nav .nav-btn[data-nav="gal"] > .bn-lbl{font-size:9.6px;letter-spacing:-.055em}
+.bottom-nav .nav-btn > .bn-lbl{display:block;width:auto;padding:0;font-size:9.8px;font-weight:600;letter-spacing:-.045em;line-height:1.1;color:#57606d;text-align:center;white-space:nowrap}
+.bottom-nav .nav-btn[data-nav="gal"] > .bn-lbl{font-size:9.2px;letter-spacing:-.05em}
+.bottom-nav .nav-btn[data-nav="me"] > .bn-lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .bottom-nav .nav-btn.active > .bn-lbl{color:#050607;font-weight:800}
+@media (max-width:360px){
+  .bottom-nav{padding:6px}
+  .bottom-nav .nav-btn > .bn-lbl{font-size:9px;letter-spacing:-.05em}
+  .bottom-nav .nav-btn[data-nav="gal"] > .bn-lbl{font-size:8.6px;letter-spacing:-.055em}
+}
 @media (max-width:560px){
   .bottom-nav{left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   main.wrap{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
@@ -399,39 +405,9 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   main.wrap{padding-bottom:calc(142px + env(safe-area-inset-bottom,0px))}
 }
 /* 하단 바가 생겨 토스트가 바 뒤에 숨지 않게 바 위로 올립니다(뒤에 오는 .toast2 규칙보다 우선하도록 body 한정). */
-body .toast2{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-@media (min-width:561px){body .toast2{bottom:98px}}
-
-/* ── '전체' 바텀시트 (캘린더 · 도구 · 내 정보 + 보조 링크) ── */
-html.kd-all-open,html.kd-all-open body{overflow:hidden}
-.kdallsheet-bg{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,19,24,.42);
-  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility 0s linear .24s}
-.kdallsheet-bg.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .18s ease,visibility 0s linear 0s}
-.kdallsheet{position:relative;width:100%;max-width:520px;box-sizing:border-box;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));
-  border-radius:24px 24px 0 0;background:#fff;color:#191f28;box-shadow:0 -12px 40px rgba(17,19,24,.18);
-  transform:translate3d(0,100%,0);transition:transform .28s cubic-bezier(.32,.72,0,1)}
-.kdallsheet-bg.open .kdallsheet{transform:translate3d(0,0,0)}
-.kdallsheet-grip{display:block;width:36px;height:4px;margin:0 auto 6px;border-radius:999px;background:#d9dbe0}
-.kdallsheet-head{display:flex;align-items:center;justify-content:space-between;padding:2px 0 10px}
-.kdallsheet-head b{font-size:15.5px;font-weight:800;letter-spacing:-.03em}
-.kdallsheet-x{width:32px;height:32px;padding:0;border:0;border-radius:999px;background:#f1f3f5;color:#4e5968;font-family:inherit;
-  font-size:18px;font-weight:600;line-height:1;cursor:pointer}
-.kdallsheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kdallsheet-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 12px;margin:0;border:0;border-radius:16px;
-  background:#f5f6f8;color:inherit;font-family:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.kdallsheet-item:active{opacity:.72}
-.kdallsheet-item .kdallsheet-ico{display:grid;place-items:center;width:38px;height:38px;margin-bottom:5px;border-radius:12px;background:#fff;color:#191f28;
-  box-shadow:inset 0 0 0 1px rgba(17,24,39,.06)}
-.kdallsheet-item b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
-.kdallsheet-item em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:-.02em;color:#8b95a1;white-space:nowrap}
-.kdallsheet-links{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f1f3}
-.kdallsheet-links a{font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:#57606d;text-decoration:none;padding:4px 2px}
-@media (max-width:340px){
-  .kdallsheet-item em{font-size:9px}
-}
-/* 하단 바가 생겨 토스트가 바 뒤에 숨지 않게 바 위로 올립니다(뒤에 오는 .toast2 규칙보다 우선하도록 body 한정). */
 body .toast2{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (min-width:561px){body .toast2{bottom:92px}}
+
 /* 빵부스러기를 빼서 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
 .wrap > h1:first-child{margin:14px 0 14px}
 /* 도구 화면 상단 한 줄 (2026-12-17 사용자 지시): 옆으로 넘기는 칩 줄을 없애고
@@ -544,13 +520,15 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .c-pink{--bg:#fdeff6;--fg:#c13c8a;--ink:#9e2b6d}
 .hub-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 26px}
 .hcard{position:relative;display:flex;flex-direction:column;min-width:0;padding:14px 14px 13px;border-radius:16px;
-  background:var(--bg);text-decoration:none;-webkit-tap-highlight-color:transparent}
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 100%);text-decoration:none;-webkit-tap-highlight-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
 .hcard:active{filter:brightness(.97)}
 .hcard.hero{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
 .hcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:11px}
-.hico{flex:0 0 auto;width:40px;height:40px;border-radius:12px;background:var(--fg);color:#fff;
-  display:inline-flex;align-items:center;justify-content:center}
-.hcard.hero .hico{width:48px;height:48px;border-radius:14px}
+.hico{flex:0 0 auto;width:42px;height:42px;border-radius:13px;background:linear-gradient(160deg,var(--fg) 0%,var(--fg) 52%,var(--ink) 100%);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -6px 10px -6px rgba(0,0,0,.30),0 6px 14px -6px rgba(17,24,39,.30),0 1px 2px rgba(17,24,39,.08)}
+.hcard.hero .hico{width:50px;height:50px;border-radius:15px}
 .hgo{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;color:var(--fg)}
 .hcard.hero .hgo{width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(17,24,39,.06)}
 .htx{min-width:0;flex:1 1 auto}
@@ -567,20 +545,23 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .crow{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .crow + .crow{border-top:1px solid #f0f2f5}
 .crow:active{background:#fafbfc}
-.cico{flex:0 0 auto;width:42px;height:42px;border-radius:13px;background:var(--bg);color:var(--fg);
-  display:inline-flex;align-items:center;justify-content:center}
+.cico{flex:0 0 auto;width:44px;height:44px;border-radius:14px;background:linear-gradient(160deg,#ffffff 0%,var(--bg) 52%,var(--bg) 100%);color:var(--fg);
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -2px 4px rgba(17,24,39,.04),0 2px 6px rgba(17,24,39,.07)}
 .ctxt{flex:1 1 auto;min-width:0}
 .ctxt b{display:block;font-size:14px;font-weight:700;letter-spacing:-.03em;line-height:1.35;color:var(--kd-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ctxt em{display:block;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:500;letter-spacing:-.01em;color:#5b6470;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cgo{flex:0 0 auto;color:#c0c6cf;display:inline-flex;align-items:center}
+.cgo{flex:0 0 auto;color:#aab2be;display:inline-flex;align-items:center}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.fcard{display:flex;flex-direction:column;min-width:0;padding:13px 13px 12px;border-radius:16px;background:var(--bg);
-  text-decoration:none;-webkit-tap-highlight-color:transparent}
+.fcard{display:flex;flex-direction:column;min-width:0;padding:13px 13px 12px;border-radius:16px;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 100%);text-decoration:none;-webkit-tap-highlight-color:transparent;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
 .fcard:active{filter:brightness(.97)}
-.fico{flex:0 0 auto;width:36px;height:36px;border-radius:11px;background:#fff;color:var(--fg);
-  display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+.fico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,#ffffff 0%,#fbfcfe 100%);color:var(--fg);
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 2px rgba(17,24,39,.06),0 4px 10px -4px rgba(17,24,39,.10),inset 0 0 0 1px rgba(17,24,39,.03)}
 .fcard b{display:block;margin-top:11px;font-size:13.5px;font-weight:800;letter-spacing:-.035em;line-height:1.32;color:var(--kd-ink)}
 .fcard em{display:block;margin-top:3px;font-style:normal;font-size:11px;font-weight:500;letter-spacing:-.015em;line-height:1.42;color:#5b6470}
 @media(min-width:760px){
@@ -600,76 +581,52 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 
 <h1>키덜트드롭 도구</h1>
 <div class="hub-top">
-<a class="hcard hero c-indigo" href="/tools/dna-test/"><span class="hico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6.2 6.2l2.6 2.6M15.2 15.2l2.6 2.6M17.8 6.2l-2.6 2.6M8.8 15.2l-2.6 2.6"/></svg></span><span class="htx"><b>덕질 DNA 테스트</b><em>12문항 · 16유형</em></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a>
-<a class="hcard c-rose" href="/radar/"><span class="hcard-top"><span class="hico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><path d="M12 12l5.2-5.2"/></svg></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></span><span class="htx"><b>오늘의 중고 3사 급매</b><em>급매 레이더 · 11개 카테고리</em></span></a>
-<a class="hcard c-green" href="/tools/route-builder/"><span class="hcard-top"><span class="hico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="6.5" r="2.4"/><circle cx="17.5" cy="17.5" r="2.4"/><path d="M9 6.5h5.2a3.3 3.3 0 0 1 0 6.6H9.8a3.3 3.3 0 0 0 0 6.6H15"/></svg></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></span><span class="htx"><b>성지 코스 빌더</b><em>지역·테마·시간 동선</em></span></a>
+<a class="hcard hero c-indigo" href="/tools/dna-test/"><span class="hico"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" aria-hidden="true"><path d="M12 2.6c.5 4.4 2.4 6.6 6.8 7.4-4.4.8-6.3 3-6.8 7.4-.5-4.4-2.4-6.6-6.8-7.4 4.4-.8 6.3-3 6.8-7.4Z" fill="currentColor" fill-opacity=".30"/><path d="M12 2.9c.45 4 2.25 6.05 6.35 6.95-4.1.9-5.9 2.95-6.35 6.95-.45-4-2.25-6.05-6.35-6.95 4.1-.9 5.9-2.95 6.35-6.95Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M18.2 14.4c.25 2.1 1.15 3.1 3.3 3.55-2.15.45-3.05 1.45-3.3 3.55-.25-2.1-1.15-3.1-3.3-3.55 2.15-.45 3.05-1.45 3.3-3.55Z" fill="currentColor" fill-opacity=".72"/><circle cx="5.6" cy="18.7" r="1.5" fill="currentColor" fill-opacity=".45"/></svg></span><span class="htx"><b>덕질 DNA 테스트</b><em>12문항 · 16유형</em></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a>
+<a class="hcard c-rose" href="/radar/"><span class="hcard-top"><span class="hico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="currentColor" fill-opacity=".12"/><path d="M12 12 18.15 5.85A8.7 8.7 0 0 1 20.7 12Z" fill="currentColor" fill-opacity=".28"/><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.4" stroke="currentColor" stroke-width="1.8" stroke-opacity=".45"/><path d="M12 12l5.9-5.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="15.9" cy="8.1" r="1.15" fill="currentColor"/></svg></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></span><span class="htx"><b>오늘의 중고 3사 급매</b><em>급매 레이더 · 11개 카테고리</em></span></a>
+<a class="hcard c-green" href="/tools/route-builder/"><span class="hcard-top"><span class="hico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true"><circle cx="6.3" cy="6.4" r="2.7" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.9"/><circle cx="6.3" cy="6.4" r="1" fill="currentColor"/><path d="M8.4 8.3c3.4 1.3 2.7 4.2.9 5.4-1.8 1.2-2 3.2 1.5 3.3h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-dasharray=".1 4.2"/><path d="M17.7 13.4a3.3 3.3 0 0 1 3.3 3.3c0 2-2.1 3.9-3.3 4.8-1.2-.9-3.3-2.8-3.3-4.8a3.3 3.3 0 0 1 3.3-3.3Z" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="17.7" cy="16.8" r="1.15" fill="currentColor"/></svg></span><span class="hgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></span><span class="htx"><b>성지 코스 빌더</b><em>지역·테마·시간 동선</em></span></a>
 </div>
 <div class="tsec">
   <div class="tsec-h"><h2>계산기</h2><span>3종</span></div>
-  <div class="csheet"><a class="crow c-blue" href="/tools/calc/?tab=customs"><span class="cico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 3.5 3.7 10.2l6.2 2.4 2.4 6.2 8.2-15.3Z"/><path d="M9.9 12.6l4.9-4.9"/></svg></span><span class="ctxt"><b>직구 관부가세 계산기</b><em>관세·부가세·배대지까지 총액</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="crow c-amber" href="/tools/calc/?tab=used"><span class="cico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 3.9H5.2a1.3 1.3 0 0 0-1.3 1.3v6.2l8.9 8.9 6.2-6.2-8.6-8.6a1.3 1.3 0 0 0-.9-.4Z"/><circle cx="8" cy="7.6" r="1.3"/></svg></span><span class="ctxt"><b>중고 적정가 계산기</b><em>정가와 상태로 네고 범위</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="crow c-violet" href="/tools/calc/?tab=gacha"><span class="cico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="3.8" width="16.4" height="16.4" rx="3.6"/><circle cx="8.6" cy="8.6" r="1.15"/><circle cx="15.4" cy="15.4" r="1.15"/><circle cx="12" cy="12" r="1.15"/></svg></span><span class="ctxt"><b>가챠·쿠지 예산 계산기</b><em>올클 기대값과 예산</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a></div>
+  <div class="csheet"><a class="crow c-blue" href="/tools/calc/?tab=customs"><span class="cico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M20.6 3.4 3.6 10.2a.75.75 0 0 0 .05 1.42l6.15 2.1 2.1 6.15a.75.75 0 0 0 1.42.05L20.6 3.4Z" fill="currentColor" fill-opacity=".22"/><path d="M20.6 3.4 3.6 10.2a.75.75 0 0 0 .05 1.42l6.15 2.1 2.1 6.15a.75.75 0 0 0 1.42.05L20.6 3.4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10.4 13.1 19.9 3.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="ctxt"><b>직구 관부가세 계산기</b><em>관세·부가세·배대지까지 총액</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="crow c-amber" href="/tools/calc/?tab=used"><span class="cico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M11.8 3.4H5.4a1.8 1.8 0 0 0-1.8 1.8v6.4a1.8 1.8 0 0 0 .53 1.27l8.4 8.4a1.8 1.8 0 0 0 2.55 0l6.4-6.4a1.8 1.8 0 0 0 0-2.55l-8.4-8.4a1.8 1.8 0 0 0-1.28-.52Z" fill="currentColor" fill-opacity=".2"/><path d="M11.8 3.4H5.4a1.8 1.8 0 0 0-1.8 1.8v6.4a1.8 1.8 0 0 0 .53 1.27l8.4 8.4a1.8 1.8 0 0 0 2.55 0l6.4-6.4a1.8 1.8 0 0 0 0-2.55l-8.4-8.4a1.8 1.8 0 0 0-1.28-.52Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="8.2" cy="8" r="1.45" fill="currentColor"/><path d="M11.7 12.1l1.15 3.8 1.2-3.8 1.2 3.8 1.15-3.8M12.8 14.1h4.3M12.5 15.4h4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".62"/></svg></span><span class="ctxt"><b>중고 적정가 계산기</b><em>정가와 상태로 네고 범위</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a><a class="crow c-violet" href="/tools/calc/?tab=gacha"><span class="cico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.8" fill="currentColor" fill-opacity=".16"/><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4.8" stroke="currentColor" stroke-width="1.9"/><circle cx="8.5" cy="8.5" r="1.45" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.45" fill="currentColor"/><circle cx="12" cy="12" r="1.45" fill="currentColor" fill-opacity=".5"/></svg></span><span class="ctxt"><b>가챠·쿠지 예산 계산기</b><em>올클 기대값과 예산</em></span><span class="cgo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></span></a></div>
 </div>
 <div class="tsec">
   <div class="tsec-h"><h2>정품 vs 가품 감별기</h2><span>품목 6종</span></div>
-  <div class="fgrid"><a class="fcard c-gold" href="/tools/fake-check/?cat=lego"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="9.2" width="16.4" height="7.2" rx="1.6"/><path d="M7.6 9.2V6.9h3v2.3M13.4 9.2V6.9h3v2.3"/></svg></span><b>레고 미니피규어</b><em>스터드 LEGO 음각</em></a><a class="fcard c-red" href="/tools/fake-check/?cat=pokemon"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="3.4" width="11.6" height="17.2" rx="1.8"/><path d="M6.2 8.2h11.6"/><circle cx="12" cy="14.4" r="2.3"/></svg></span><b>포켓몬카드</b><em>표면 결·뒷면 색·재슈링크</em></a><a class="fcard c-peach" href="/tools/fake-check/?cat=chiikawa"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.4 9.2 5.2 4.6l4.3 2.2a7.6 7.6 0 0 1 5 0l4.3-2.2-1.2 4.6"/><path d="M5.2 10.8a6.8 6.8 0 1 0 13.6 0"/><path d="M9.6 12.4h.01M14.4 12.4h.01"/></svg></span><b>치이카와</b><em>행택 바코드·원단 결</em></a><a class="fcard c-pink" href="/tools/fake-check/?cat=sanrio"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.4c-4.2-2.7-7-5.2-7-8.3a3.8 3.8 0 0 1 7-1.9 3.8 3.8 0 0 1 7 1.9c0 3.1-2.8 5.6-7 8.3Z"/></svg></span><b>산리오</b><em>© 표기·홀로그램 택</em></a><a class="fcard c-blue" href="/tools/fake-check/?cat=gunpla"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.9 19 7.6v6.2L12 20.1 5 13.8V7.6l7-3.7Z"/><path d="M9.4 11.2h5.2M12 8.6v5.2"/></svg></span><b>건프라 · 반다이</b><em>반다이 로고·런너 각인</em></a><a class="fcard c-violet" href="/tools/fake-check/?cat=labubu"><span class="fico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 8.4 12 4.6l7.8 3.8v7.2L12 19.4l-7.8-3.8V8.4Z"/><path d="M4.2 8.4 12 12.2l7.8-3.8M12 12.2v7.2"/></svg></span><b>라부부 · 팝마트</b><em>홀로그램·발바닥 각인</em></a></div>
+  <div class="fgrid"><a class="fcard c-gold" href="/tools/fake-check/?cat=lego"><span class="fico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><rect x="3.4" y="9.1" width="17.2" height="9.1" rx="2.4" fill="currentColor" fill-opacity=".16"/><path d="M7.4 9.1V6.9a1.7 1.7 0 0 1 1.7-1.7h1.2a1.7 1.7 0 0 1 1.7 1.7v2.2M12 9.1V6.9a1.7 1.7 0 0 1 1.7-1.7h1.2a1.7 1.7 0 0 1 1.7 1.7v2.2" fill="currentColor" fill-opacity=".34"/><rect x="3.4" y="9.1" width="17.2" height="9.1" rx="2.4" stroke="currentColor" stroke-width="1.9"/><path d="M7.4 9.1V6.9a1.7 1.7 0 0 1 1.7-1.7h1.2a1.7 1.7 0 0 1 1.7 1.7v2.2M12 9.1V6.9a1.7 1.7 0 0 1 1.7-1.7h1.2a1.7 1.7 0 0 1 1.7 1.7v2.2" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7.2 13.6h3.4M13.4 13.6h3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".45"/></svg></span><b>레고 미니피규어</b><em>스터드 LEGO 음각</em></a><a class="fcard c-red" href="/tools/fake-check/?cat=pokemon"><span class="fico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><rect x="5.8" y="2.8" width="12.4" height="18.4" rx="2.8" fill="currentColor" fill-opacity=".14"/><rect x="5.8" y="2.8" width="12.4" height="18.4" rx="2.8" stroke="currentColor" stroke-width="1.9"/><path d="M5.8 7.6h12.4" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="14.2" r="2.7" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="1.7"/><path d="M9.3 14.2h5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="14.2" r=".9" fill="currentColor"/></svg></span><b>포켓몬카드</b><em>표면 결·뒷면 색·재슈링크</em></a><a class="fcard c-peach" href="/tools/fake-check/?cat=chiikawa"><span class="fico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M6.7 9.5 5 4.8a.7.7 0 0 1 .95-.88l4.4 2.2a7.9 7.9 0 0 1 3.3 0l4.4-2.2a.7.7 0 0 1 .95.88l-1.7 4.7" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.1 12.2a6.9 6.9 0 1 0 13.8 0c0-1.5-1-2.5-2.6-2.5H7.7c-1.6 0-2.6 1-2.6 2.5Z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="9.4" cy="12.3" r="1.1" fill="currentColor"/><circle cx="14.6" cy="12.3" r="1.1" fill="currentColor"/><path d="M10.5 15.3c.45.55.95.83 1.5.83s1.05-.28 1.5-.83" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><b>치이카와</b><em>행택 바코드·원단 결</em></a><a class="fcard c-pink" href="/tools/fake-check/?cat=sanrio"><span class="fico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M12 20.2c-4.4-2.8-7.5-5.5-7.5-8.9a4.1 4.1 0 0 1 7.5-2.2 4.1 4.1 0 0 1 7.5 2.2c0 3.4-3.1 6.1-7.5 8.9Z" fill="currentColor" fill-opacity=".22"/><path d="M12 20.2c-4.4-2.8-7.5-5.5-7.5-8.9a4.1 4.1 0 0 1 7.5-2.2 4.1 4.1 0 0 1 7.5 2.2c0 3.4-3.1 6.1-7.5 8.9Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.2 10.3a2 2 0 0 1 1.9-1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><b>산리오</b><em>© 표기·홀로그램 택</em></a><a class="fcard c-blue" href="/tools/fake-check/?cat=gunpla"><span class="fico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M5.2 10.1a2.8 2.8 0 0 1 2.8-2.8h8a2.8 2.8 0 0 1 2.8 2.8v5.2a2.8 2.8 0 0 1-2.8 2.8H8a2.8 2.8 0 0 1-2.8-2.8Z" fill="currentColor" fill-opacity=".16"/><path d="M8.6 7.3V4.7l3.4 2.1 3.4-2.1v2.6" fill="currentColor" fill-opacity=".34" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5.2 10.1a2.8 2.8 0 0 1 2.8-2.8h8a2.8 2.8 0 0 1 2.8 2.8v5.2a2.8 2.8 0 0 1-2.8 2.8H8a2.8 2.8 0 0 1-2.8-2.8Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.2 12.1h1.4M13.4 12.1h1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10.2 15h3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-opacity=".55"/></svg></span><b>건프라 · 반다이</b><em>반다이 로고·런너 각인</em></a><a class="fcard c-violet" href="/tools/fake-check/?cat=labubu"><span class="fico"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M12 3.4 19.6 7.6v8.8L12 20.6l-7.6-4.2V7.6L12 3.4Z" fill="currentColor" fill-opacity=".16"/><path d="M4.4 7.6 12 11.8l7.6-4.2M12 11.8v8.8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-opacity=".55"/><path d="M12 3.4 19.6 7.6v8.8L12 20.6l-7.6-4.2V7.6L12 3.4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="15.6" r="1.15" fill="currentColor" fill-opacity=".55"/></svg></span><b>라부부 · 팝마트</b><em>홀로그램·발바닥 각인</em></a></div>
 </div>
 
 <div class="foot foot-min"><span class="fmb">KIDULT DROP</span><i class="fsep">·</i><a href="/">홈으로 돌아가기</a></div>
 </main>
 <nav class="bottom-nav" id="bottomNav" aria-label="하단 메뉴">
-<!-- 2026-12-27 하단 앱 바 시안 B+ (5칸 + 10px 라벨): 최저가 · 중고 · 지도 · 키덜트존 · 전체(시트) · 도구 화면에서는 '전체' 활성 -->
-<a class="nav-btn" data-nav="home" href="/" aria-label="최저가">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/></svg></span>
-  <span class="bn-lbl">최저가</span>
-</a>
-<a class="nav-btn" data-nav="used" href="/#used" aria-label="중고">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4h14.4M14.6 4.4l4 4-4 4M20 15.6H5.6M9.4 11.6l-4 4 4 4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="none"><path d="M4.2 8.4h14.2M19.8 15.6H5.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M14.2 3.6 19.6 8.4 14.2 13.2zM9.8 11.2 4.4 15.6 9.8 20z" fill="currentColor"/></svg></span>
-  <span class="bn-lbl">중고</span>
-</a>
-<a class="nav-btn" data-nav="map" href="/?tab=map" aria-label="지도">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg></span>
-  <span class="bn-lbl">지도</span>
-</a>
-<a class="nav-btn" data-nav="gal" href="/?gal=1" aria-label="키덜트존">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.8"/><circle cx="8.7" cy="9.8" r="1.7" fill="#fff"/><path d="M4.4 17.5l4.5-4.3a2.1 2.1 0 0 1 2.9 0l5 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-  <span class="bn-lbl">키덜트존</span>
-</a>
-<button class="nav-btn active" type="button" data-nav="all" id="kdAllBtn" aria-label="전체" aria-haspopup="dialog" aria-controls="kdAllSheet" aria-expanded="false">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.9" y="3.9" width="6.9" height="6.9" rx="1.7"/><rect x="13.2" y="3.9" width="6.9" height="6.9" rx="1.7"/><rect x="3.9" y="13.2" width="6.9" height="6.9" rx="1.7"/><rect x="13.2" y="13.2" width="6.9" height="6.9" rx="1.7"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.6" y="3.6" width="7.4" height="7.4" rx="1.9"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="1.9"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="1.9"/><rect x="13" y="13" width="7.4" height="7.4" rx="1.9"/></svg></span>
-  <span class="bn-lbl">전체</span>
-</button>
+  <!-- 2026-12-27 하단 앱 바 B+ 7칸 (22px 굵은 라운드 라인 stroke 2.2 + 솔리드 쌍, 10px 라벨): 최저가 · 중고 · 지도 · 키덜트존 · 캘린더 · 도구 · 내 정보 -->
+  <a class="nav-btn" data-nav="home" href="/" aria-label="최저가">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/></svg></span>
+    <span class="bn-lbl">최저가</span>
+  </a>
+  <a class="nav-btn" data-nav="used" href="/#used" aria-label="중고">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4h14.4M14.6 4.4l4 4-4 4M20 15.6H5.6M9.4 11.6l-4 4 4 4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="none"><path d="M4.2 8.4h14.2M19.8 15.6H5.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14.2 3.6 19.6 8.4 14.2 13.2zM9.8 11.2 4.4 15.6 9.8 20z" fill="currentColor"/></svg></span>
+    <span class="bn-lbl">중고</span>
+  </a>
+  <a class="nav-btn nav-map" data-nav="map" href="/?tab=map" aria-label="지도">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg></span>
+    <span class="bn-lbl">지도</span>
+  </a>
+  <a class="nav-btn nav-gal" data-nav="gal" href="/?gal=1" aria-label="키덜트존">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.8"/><circle cx="8.7" cy="9.8" r="1.7" fill="#fff"/><path d="M4.4 17.5l4.5-4.3a2.1 2.1 0 0 1 2.9 0l5 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="bn-lbl">키덜트존</span>
+  </a>
+  <a class="nav-btn nav-cal" data-nav="cal" href="/?tab=cal" aria-label="캘린더">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.7" y="5.1" width="16.6" height="15.3" rx="3.8"/><path d="M3.7 10.2h16.6M8.3 3.1v3.7M15.7 3.1v3.7"/><path d="M8.2 14.2h2.4M13.4 14.2h2.4M8.2 17.4h2.4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M8.3 2.7a1.15 1.15 0 0 1 1.15 1.15v1.05h5.1V3.85a1.15 1.15 0 1 1 2.3 0v1.12h.35A3 3 0 0 1 20.2 8v1.3H3.8V8a3 3 0 0 1 3-3.03h.35V3.85A1.15 1.15 0 0 1 8.3 2.7zM3.8 11.4h16.4V17a3.4 3.4 0 0 1-3.4 3.4H7.2A3.4 3.4 0 0 1 3.8 17zM8.1 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM14.4 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM8.1 16.8a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3z"/></svg></span>
+    <span class="bn-lbl">캘린더</span>
+  </a>
+  <a class="nav-btn active nav-tools" data-nav="tools" href="/tools/" aria-label="도구" aria-current="page">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.6h7.1M16.6 7.6h3.6M3.8 16.4h3.1M12.3 16.4h7.9"/><circle cx="14" cy="7.6" r="2.5"/><circle cx="9.4" cy="16.4" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M3.8 7.6h7.2M16.8 7.6h3.4M3.8 16.4h3.1M12.5 16.4h7.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="7.6" r="3.1"/><circle cx="9.4" cy="16.4" r="3.1"/></svg></span>
+    <span class="bn-lbl">도구</span>
+  </a>
+  <a class="nav-btn" data-nav="me" href="/" aria-label="내 정보">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.1" r="3.9"/><path d="M4.6 20.1c1.1-3.5 3.9-5.3 7.4-5.3s6.3 1.8 7.4 5.3"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><circle cx="12" cy="7.9" r="4.2"/><path d="M11.9 13.9c-4.2 0-7.45 2.4-8.2 5.75-.18.83.47 1.55 1.3 1.55h13.8c.83 0 1.48-.72 1.3-1.55-.75-3.35-4-5.75-8.2-5.75z"/></svg></span>
+    <span class="bn-lbl">로그인</span>
+  </a>
 </nav>
-
-<!-- 2026-12-27 시안 B+ '전체' 바텀시트: 캘린더 · 도구 · 내 정보 (+ 보조 링크) -->
-<div class="kdallsheet-bg" id="kdAllSheet" aria-hidden="true">
-  <div class="kdallsheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">
-    <span class="kdallsheet-grip" aria-hidden="true"></span>
-    <div class="kdallsheet-head">
-      <b>전체 메뉴</b>
-      <button class="kdallsheet-x" id="kdAllSheetClose" type="button" aria-label="닫기">×</button>
-    </div>
-    <div class="kdallsheet-grid">
-      <a class="kdallsheet-item" href="/?tab=cal" data-allnav="cal">
-        <span class="kdallsheet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="5.3" width="16.4" height="14.9" rx="3"/><path d="M3.8 10h16.4M8.4 3.5v3.4M15.6 3.5v3.4"/></svg></span>
-        <b>캘린더</b>
-        <em>신제품 발매 일정</em>
-      </a>
-      <a class="kdallsheet-item" href="/tools/" data-allnav="tools" aria-current="page">
-        <span class="kdallsheet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.6h7.3M16.4 7.6H20M4 16.4h2.6M11.4 16.4H20"/><circle cx="13.7" cy="7.6" r="2.5"/><circle cx="8.8" cy="16.4" r="2.5"/></svg></span>
-        <b>도구</b>
-        <em>계산기 · 감별기</em>
-      </a>
-      <a class="kdallsheet-item" href="/?me=1" data-allnav="me">
-        <span class="kdallsheet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.1" r="3.9"/><path d="M4.6 20.1c1.1-3.5 3.9-5.3 7.4-5.3s6.3 1.8 7.4 5.3"/></svg></span>
-        <b>내 정보</b>
-        <em>찜 · 장바구니</em>
-      </a>
-    </div>
-    <div class="kdallsheet-links">
-      <a href="/guide/">가이드 50편</a>
-      <a href="/ip/">IP별 최저가</a>
-    </div>
-  </div>
-</div>
 <script>
 (function () {
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
@@ -685,36 +642,6 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   snap();
   window.addEventListener("load", snap);
   var iv = setInterval(function () { if (userMoved || Date.now() - t0 > 1200) { clearInterval(iv); return; } snap(); }, 150);
-})();
-</script>
-<script id="kd-bnav-bplus-js">
-/* 2026-12-27 · 하단 앱 바 시안 B+ '전체' 바텀시트 (도구 화면: 캘린더 · 도구 · 내 정보 + 보조 링크) */
-(function () {
-  var sheet = document.getElementById("kdAllSheet");
-  var btn = document.getElementById("kdAllBtn");
-  if (!sheet || !btn) return;
-  var closeBtn = document.getElementById("kdAllSheetClose");
-  function isOpen() { return sheet.classList.contains("open"); }
-  function openSheet() {
-    if (isOpen()) return;
-    sheet.classList.add("open");
-    sheet.setAttribute("aria-hidden", "false");
-    btn.setAttribute("aria-expanded", "true");
-    document.documentElement.classList.add("kd-all-open");
-  }
-  function closeSheet() {
-    if (!isOpen()) return;
-    sheet.classList.remove("open");
-    sheet.setAttribute("aria-hidden", "true");
-    btn.setAttribute("aria-expanded", "false");
-    document.documentElement.classList.remove("kd-all-open");
-  }
-  btn.addEventListener("click", function (e) { e.preventDefault(); if (isOpen()) closeSheet(); else openSheet(); });
-  sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); });
-  if (closeBtn) closeBtn.addEventListener("click", closeSheet);
-  document.addEventListener("keydown", function (e) { if ((e.key === "Escape" || e.key === "Esc") && isOpen()) closeSheet(); });
-  var links = sheet.querySelectorAll("a");
-  for (var i = 0; i < links.length; i++) links[i].addEventListener("click", function () { closeSheet(); });
 })();
 </script>
 </body>

@@ -370,9 +370,9 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .topbar .brand .wm-dot{color:#f04452;margin:0 0 0 -.3em;padding:0;background:none;font-size:inherit;font-weight:900;letter-spacing:0}
 @media(max-width:360px){.topbar .brand .wm{font-size:18px}}
 
-/* ── 하단 앱 바 (2026-12-27 시안 B+ 5칸 + 10px 라벨): 홈(index.html)과 같은 바 — 도구 화면에서는 '전체' 활성 ── */
+/* ── 하단 앱 바 (2026-12-27 B+ 7칸 + 라벨): 홈(index.html)과 같은 굵은 라운드 아이콘(stroke 2.2)·캡슐 바 — 도구 화면에서는 '도구' 활성 ── */
 .bottom-nav{position:fixed;z-index:70;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:auto;max-width:520px;margin:0 auto;
-  height:66px;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:7px;
+  height:66px;box-sizing:border-box;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:7px;
   border-radius:999px;border:1px solid rgba(17,24,39,.08);background:rgba(252,252,253,.92);
   -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
   box-shadow:0 10px 28px rgba(17,19,24,.13),inset 0 1px 0 #fff;
@@ -388,9 +388,15 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 .bottom-nav .nav-btn .bn-ico .bn-solid{display:none}
 .bottom-nav .nav-btn.active .bn-ico .bn-line{display:none}
 .bottom-nav .nav-btn.active .bn-ico .bn-solid{display:block}
-.bottom-nav .nav-btn > .bn-lbl{display:block;width:auto;padding:0;font-size:10px;font-weight:600;letter-spacing:-.045em;line-height:1.1;color:#57606d;text-align:center;white-space:nowrap}
-.bottom-nav .nav-btn[data-nav="gal"] > .bn-lbl{font-size:9.6px;letter-spacing:-.055em}
+.bottom-nav .nav-btn > .bn-lbl{display:block;width:auto;padding:0;font-size:9.8px;font-weight:600;letter-spacing:-.045em;line-height:1.1;color:#57606d;text-align:center;white-space:nowrap}
+.bottom-nav .nav-btn[data-nav="gal"] > .bn-lbl{font-size:9.2px;letter-spacing:-.05em}
+.bottom-nav .nav-btn[data-nav="me"] > .bn-lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .bottom-nav .nav-btn.active > .bn-lbl{color:#050607;font-weight:800}
+@media (max-width:360px){
+  .bottom-nav{padding:6px}
+  .bottom-nav .nav-btn > .bn-lbl{font-size:9px;letter-spacing:-.05em}
+  .bottom-nav .nav-btn[data-nav="gal"] > .bn-lbl{font-size:8.6px;letter-spacing:-.055em}
+}
 @media (max-width:560px){
   .bottom-nav{left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   main.wrap{padding-bottom:calc(146px + env(safe-area-inset-bottom,0px))}
@@ -399,39 +405,9 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
   main.wrap{padding-bottom:calc(142px + env(safe-area-inset-bottom,0px))}
 }
 /* 하단 바가 생겨 토스트가 바 뒤에 숨지 않게 바 위로 올립니다(뒤에 오는 .toast2 규칙보다 우선하도록 body 한정). */
-body .toast2{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-@media (min-width:561px){body .toast2{bottom:98px}}
-
-/* ── '전체' 바텀시트 (캘린더 · 도구 · 내 정보 + 보조 링크) ── */
-html.kd-all-open,html.kd-all-open body{overflow:hidden}
-.kdallsheet-bg{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(17,19,24,.42);
-  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility 0s linear .24s}
-.kdallsheet-bg.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .18s ease,visibility 0s linear 0s}
-.kdallsheet{position:relative;width:100%;max-width:520px;box-sizing:border-box;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));
-  border-radius:24px 24px 0 0;background:#fff;color:#191f28;box-shadow:0 -12px 40px rgba(17,19,24,.18);
-  transform:translate3d(0,100%,0);transition:transform .28s cubic-bezier(.32,.72,0,1)}
-.kdallsheet-bg.open .kdallsheet{transform:translate3d(0,0,0)}
-.kdallsheet-grip{display:block;width:36px;height:4px;margin:0 auto 6px;border-radius:999px;background:#d9dbe0}
-.kdallsheet-head{display:flex;align-items:center;justify-content:space-between;padding:2px 0 10px}
-.kdallsheet-head b{font-size:15.5px;font-weight:800;letter-spacing:-.03em}
-.kdallsheet-x{width:32px;height:32px;padding:0;border:0;border-radius:999px;background:#f1f3f5;color:#4e5968;font-family:inherit;
-  font-size:18px;font-weight:600;line-height:1;cursor:pointer}
-.kdallsheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kdallsheet-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 4px 12px;margin:0;border:0;border-radius:16px;
-  background:#f5f6f8;color:inherit;font-family:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.kdallsheet-item:active{opacity:.72}
-.kdallsheet-item .kdallsheet-ico{display:grid;place-items:center;width:38px;height:38px;margin-bottom:5px;border-radius:12px;background:#fff;color:#191f28;
-  box-shadow:inset 0 0 0 1px rgba(17,24,39,.06)}
-.kdallsheet-item b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
-.kdallsheet-item em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:-.02em;color:#8b95a1;white-space:nowrap}
-.kdallsheet-links{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f1f3}
-.kdallsheet-links a{font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:#57606d;text-decoration:none;padding:4px 2px}
-@media (max-width:340px){
-  .kdallsheet-item em{font-size:9px}
-}
-/* 하단 바가 생겨 토스트가 바 뒤에 숨지 않게 바 위로 올립니다(뒤에 오는 .toast2 규칙보다 우선하도록 body 한정). */
 body .toast2{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (min-width:561px){body .toast2{bottom:92px}}
+
 /* 빵부스러기를 빼서 h1 이 본문 첫 요소가 되므로 위 여백을 둡니다. */
 .wrap > h1:first-child{margin-top:16px}
 /* 도구 화면 상단 한 줄 (2026-12-17 사용자 지시): 옆으로 넘기는 칩 줄을 없애고
@@ -625,60 +601,36 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <div class="foot foot-min"><span class="fmb">KIDULT DROP</span><i class="fsep">·</i><a href="/">홈으로 돌아가기</a></div>
 </main>
 <nav class="bottom-nav" id="bottomNav" aria-label="하단 메뉴">
-<!-- 2026-12-27 하단 앱 바 시안 B+ (5칸 + 10px 라벨): 최저가 · 중고 · 지도 · 키덜트존 · 전체(시트) · 도구 화면에서는 '전체' 활성 -->
-<a class="nav-btn" data-nav="home" href="/" aria-label="최저가">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/></svg></span>
-  <span class="bn-lbl">최저가</span>
-</a>
-<a class="nav-btn" data-nav="used" href="/#used" aria-label="중고">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4h14.4M14.6 4.4l4 4-4 4M20 15.6H5.6M9.4 11.6l-4 4 4 4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="none"><path d="M4.2 8.4h14.2M19.8 15.6H5.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M14.2 3.6 19.6 8.4 14.2 13.2zM9.8 11.2 4.4 15.6 9.8 20z" fill="currentColor"/></svg></span>
-  <span class="bn-lbl">중고</span>
-</a>
-<a class="nav-btn" data-nav="map" href="/?tab=map" aria-label="지도">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg></span>
-  <span class="bn-lbl">지도</span>
-</a>
-<a class="nav-btn" data-nav="gal" href="/?gal=1" aria-label="키덜트존">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.8"/><circle cx="8.7" cy="9.8" r="1.7" fill="#fff"/><path d="M4.4 17.5l4.5-4.3a2.1 2.1 0 0 1 2.9 0l5 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-  <span class="bn-lbl">키덜트존</span>
-</a>
-<button class="nav-btn active" type="button" data-nav="all" id="kdAllBtn" aria-label="전체" aria-haspopup="dialog" aria-controls="kdAllSheet" aria-expanded="false">
-  <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.9" y="3.9" width="6.9" height="6.9" rx="1.7"/><rect x="13.2" y="3.9" width="6.9" height="6.9" rx="1.7"/><rect x="3.9" y="13.2" width="6.9" height="6.9" rx="1.7"/><rect x="13.2" y="13.2" width="6.9" height="6.9" rx="1.7"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.6" y="3.6" width="7.4" height="7.4" rx="1.9"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="1.9"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="1.9"/><rect x="13" y="13" width="7.4" height="7.4" rx="1.9"/></svg></span>
-  <span class="bn-lbl">전체</span>
-</button>
+  <!-- 2026-12-27 하단 앱 바 B+ 7칸 (22px 굵은 라운드 라인 stroke 2.2 + 솔리드 쌍, 10px 라벨): 최저가 · 중고 · 지도 · 키덜트존 · 캘린더 · 도구 · 내 정보 -->
+  <a class="nav-btn" data-nav="home" href="/" aria-label="최저가">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/></svg></span>
+    <span class="bn-lbl">최저가</span>
+  </a>
+  <a class="nav-btn" data-nav="used" href="/#used" aria-label="중고">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4h14.4M14.6 4.4l4 4-4 4M20 15.6H5.6M9.4 11.6l-4 4 4 4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="none"><path d="M4.2 8.4h14.2M19.8 15.6H5.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14.2 3.6 19.6 8.4 14.2 13.2zM9.8 11.2 4.4 15.6 9.8 20z" fill="currentColor"/></svg></span>
+    <span class="bn-lbl">중고</span>
+  </a>
+  <a class="nav-btn nav-map" data-nav="map" href="/?tab=map" aria-label="지도">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg></span>
+    <span class="bn-lbl">지도</span>
+  </a>
+  <a class="nav-btn nav-gal" data-nav="gal" href="/?gal=1" aria-label="키덜트존">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.8"/><circle cx="8.7" cy="9.8" r="1.7" fill="#fff"/><path d="M4.4 17.5l4.5-4.3a2.1 2.1 0 0 1 2.9 0l5 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="bn-lbl">키덜트존</span>
+  </a>
+  <a class="nav-btn nav-cal" data-nav="cal" href="/?tab=cal" aria-label="캘린더">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.7" y="5.1" width="16.6" height="15.3" rx="3.8"/><path d="M3.7 10.2h16.6M8.3 3.1v3.7M15.7 3.1v3.7"/><path d="M8.2 14.2h2.4M13.4 14.2h2.4M8.2 17.4h2.4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M8.3 2.7a1.15 1.15 0 0 1 1.15 1.15v1.05h5.1V3.85a1.15 1.15 0 1 1 2.3 0v1.12h.35A3 3 0 0 1 20.2 8v1.3H3.8V8a3 3 0 0 1 3-3.03h.35V3.85A1.15 1.15 0 0 1 8.3 2.7zM3.8 11.4h16.4V17a3.4 3.4 0 0 1-3.4 3.4H7.2A3.4 3.4 0 0 1 3.8 17zM8.1 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM14.4 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM8.1 16.8a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3z"/></svg></span>
+    <span class="bn-lbl">캘린더</span>
+  </a>
+  <a class="nav-btn active nav-tools" data-nav="tools" href="/tools/" aria-label="도구" aria-current="page">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.6h7.1M16.6 7.6h3.6M3.8 16.4h3.1M12.3 16.4h7.9"/><circle cx="14" cy="7.6" r="2.5"/><circle cx="9.4" cy="16.4" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M3.8 7.6h7.2M16.8 7.6h3.4M3.8 16.4h3.1M12.5 16.4h7.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="7.6" r="3.1"/><circle cx="9.4" cy="16.4" r="3.1"/></svg></span>
+    <span class="bn-lbl">도구</span>
+  </a>
+  <a class="nav-btn" data-nav="me" href="/" aria-label="내 정보">
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.1" r="3.9"/><path d="M4.6 20.1c1.1-3.5 3.9-5.3 7.4-5.3s6.3 1.8 7.4 5.3"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><circle cx="12" cy="7.9" r="4.2"/><path d="M11.9 13.9c-4.2 0-7.45 2.4-8.2 5.75-.18.83.47 1.55 1.3 1.55h13.8c.83 0 1.48-.72 1.3-1.55-.75-3.35-4-5.75-8.2-5.75z"/></svg></span>
+    <span class="bn-lbl">로그인</span>
+  </a>
 </nav>
-
-<!-- 2026-12-27 시안 B+ '전체' 바텀시트: 캘린더 · 도구 · 내 정보 (+ 보조 링크) -->
-<div class="kdallsheet-bg" id="kdAllSheet" aria-hidden="true">
-  <div class="kdallsheet" role="dialog" aria-modal="true" aria-label="전체 메뉴">
-    <span class="kdallsheet-grip" aria-hidden="true"></span>
-    <div class="kdallsheet-head">
-      <b>전체 메뉴</b>
-      <button class="kdallsheet-x" id="kdAllSheetClose" type="button" aria-label="닫기">×</button>
-    </div>
-    <div class="kdallsheet-grid">
-      <a class="kdallsheet-item" href="/?tab=cal" data-allnav="cal">
-        <span class="kdallsheet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.8" y="5.3" width="16.4" height="14.9" rx="3"/><path d="M3.8 10h16.4M8.4 3.5v3.4M15.6 3.5v3.4"/></svg></span>
-        <b>캘린더</b>
-        <em>신제품 발매 일정</em>
-      </a>
-      <a class="kdallsheet-item" href="/tools/" data-allnav="tools" aria-current="page">
-        <span class="kdallsheet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.6h7.3M16.4 7.6H20M4 16.4h2.6M11.4 16.4H20"/><circle cx="13.7" cy="7.6" r="2.5"/><circle cx="8.8" cy="16.4" r="2.5"/></svg></span>
-        <b>도구</b>
-        <em>계산기 · 감별기</em>
-      </a>
-      <a class="kdallsheet-item" href="/?me=1" data-allnav="me">
-        <span class="kdallsheet-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.1" r="3.9"/><path d="M4.6 20.1c1.1-3.5 3.9-5.3 7.4-5.3s6.3 1.8 7.4 5.3"/></svg></span>
-        <b>내 정보</b>
-        <em>찜 · 장바구니</em>
-      </a>
-    </div>
-    <div class="kdallsheet-links">
-      <a href="/guide/">가이드 50편</a>
-      <a href="/ip/">IP별 최저가</a>
-    </div>
-  </div>
-</div>
 <script>
 (function () {
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
@@ -1410,36 +1362,6 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     }
   }
   start();
-})();
-</script>
-<script id="kd-bnav-bplus-js">
-/* 2026-12-27 · 하단 앱 바 시안 B+ '전체' 바텀시트 (도구 화면: 캘린더 · 도구 · 내 정보 + 보조 링크) */
-(function () {
-  var sheet = document.getElementById("kdAllSheet");
-  var btn = document.getElementById("kdAllBtn");
-  if (!sheet || !btn) return;
-  var closeBtn = document.getElementById("kdAllSheetClose");
-  function isOpen() { return sheet.classList.contains("open"); }
-  function openSheet() {
-    if (isOpen()) return;
-    sheet.classList.add("open");
-    sheet.setAttribute("aria-hidden", "false");
-    btn.setAttribute("aria-expanded", "true");
-    document.documentElement.classList.add("kd-all-open");
-  }
-  function closeSheet() {
-    if (!isOpen()) return;
-    sheet.classList.remove("open");
-    sheet.setAttribute("aria-hidden", "true");
-    btn.setAttribute("aria-expanded", "false");
-    document.documentElement.classList.remove("kd-all-open");
-  }
-  btn.addEventListener("click", function (e) { e.preventDefault(); if (isOpen()) closeSheet(); else openSheet(); });
-  sheet.addEventListener("click", function (e) { if (e.target === sheet) closeSheet(); });
-  if (closeBtn) closeBtn.addEventListener("click", closeSheet);
-  document.addEventListener("keydown", function (e) { if ((e.key === "Escape" || e.key === "Esc") && isOpen()) closeSheet(); });
-  var links = sheet.querySelectorAll("a");
-  for (var i = 0; i < links.length; i++) links[i].addEventListener("click", function () { closeSheet(); });
 })();
 </script>
 </body>
