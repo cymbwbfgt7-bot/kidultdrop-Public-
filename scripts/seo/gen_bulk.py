@@ -383,9 +383,39 @@ def group_hubs(bulk):
 <div class="pgrid">{rows}</div>
 <p class="cap">가격은 각 제품 페이지에 적힌 확인 시각 기준입니다. 쿠폰·카드 할인에 따라 실제 결제 금액과 다를 수 있습니다.</p>
 """
+        # 2026-12-28 GSC 제품 스니펫 경고(highPrice·offerCount 누락) 대응:
+        # 12-27 정적 허브 패치로만 있던 ItemList JSON-LD 를 생성기에서도 그대로 만듭니다.
+        # offers 값은 개별 상품 페이지(deal_page)와 같은 계산(차단 몰 제외·배송비 포함)을 씁니다.
+        def _offer_vals(d):
+            malls = [m for m in d["malls"]
+                     if not G.AFF.blocked(m.get("url") or m.get("productUrl") or "")]
+            if not malls:
+                malls = d["malls"]
+            lo = min(G.delivery_fee(m) + m["price"] for m in malls)
+            hi = max(G.delivery_fee(m) + m["price"] for m in malls)
+            return lo, hi, len(malls)
+        ld_items = []
+        for i, d in enumerate(items[:50], 1):
+            lo, hi, cnt = _offer_vals(d)
+            pu = f"{SITE}/p/{d['slug']}/"
+            ld_items.append({
+                "@type": "ListItem", "position": i, "url": pu, "name": d["label"],
+                "item": {"@type": "Product", "name": d["label"], "url": pu,
+                         "offers": {"@type": "AggregateOffer", "priceCurrency": "KRW",
+                                    "lowPrice": lo, "highPrice": hi, "offerCount": cnt,
+                                    "availability": "https://schema.org/InStock"}},
+            })
+        ld_il = {
+            "@context": "https://schema.org", "@type": "ItemList",
+            "@id": SITE + url + "#list", "name": f"{g} 최저가 비교",
+            "numberOfItems": len(items),
+            "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "itemListElement": ld_items,
+        }
         ld = [G.breadcrumb_ld([("홈", "/"), ("인기제품 최저가", "/deal/"), (g, url)]),
               {"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
-               "url": SITE + url, "description": desc}]
+               "url": SITE + url, "description": desc},
+              ld_il]
         os.makedirs(os.path.join(OUT, "p", en), exist_ok=True)
         open(os.path.join(OUT, "p", en, "index.html"), "w", encoding="utf-8").write(
             G.page_shell(title, desc, SITE + url, body, jsonld=ld, tab="deal"))

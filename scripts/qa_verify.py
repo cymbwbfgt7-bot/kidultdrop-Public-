@@ -521,6 +521,35 @@ def check_p0_geo(c):
         if any('"@type":"ItemList"' in b or '"@type": "ItemList"' in b for b in lds):
             hok += 1
     c.add("/p/ 카테고리 허브 9장 ItemList JSON-LD", hok == 9, f"{hok}/9")
+    # 2026-12-28 GSC 제품 스니펫 경고: 모든 AggregateOffer 에 highPrice·offerCount 포함
+    agg_total = 0
+    agg_bad = []
+    for d in ("p", "deal", "ip"):
+        for f in glob.glob(os.path.join(ROOT, d, "**", "*.html"), recursive=True):
+            s = open(f, encoding="utf-8", errors="replace").read()
+            if "AggregateOffer" not in s:
+                continue
+            for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', s, re.S):
+                try:
+                    o = json.loads(b)
+                except Exception:
+                    continue
+                st = [o]
+                while st:
+                    n = st.pop()
+                    if isinstance(n, dict):
+                        if n.get("@type") == "AggregateOffer":
+                            agg_total += 1
+                            lo = n.get("lowPrice"); hi = n.get("highPrice"); oc = n.get("offerCount")
+                            if not (isinstance(lo, int) and isinstance(hi, int) and hi >= lo
+                                    and isinstance(oc, int) and oc >= 1 and n.get("priceCurrency") == "KRW"):
+                                agg_bad.append(os.path.relpath(f, ROOT))
+                        st.extend(n.values())
+                    elif isinstance(n, list):
+                        st.extend(n)
+    c.add("전 페이지 AggregateOffer 필수 필드(priceCurrency·lowPrice·highPrice·offerCount)",
+          agg_total > 0 and len(agg_bad) == 0,
+          f"{agg_total - len(agg_bad)}/{agg_total} 유효" + (f" 누락:{sorted(set(agg_bad))[:3]}" if agg_bad else ""))
     c.add("홈 WebSite SearchAction + Organization sameAs",
           '"SearchAction"' in idx[:20000] and '"urlTemplate": "https://kidultdrop.com/?q={search_term_string}"' in idx[:20000]
           and '"sameAs"' in idx[:20000] and "https://x.com/kidultdrop_kr" in idx[:20000])
