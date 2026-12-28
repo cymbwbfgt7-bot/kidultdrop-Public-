@@ -30515,6 +30515,93 @@ function kdSimPick(items, ctx, opts) {
     #bottomNav .nav-btn > .bn-lbl { font-size: 9px !important; letter-spacing: -0.05em !important; }
     #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { font-size: 8.6px !important; letter-spacing: -0.055em !important; }
   }
+
+  /* ==========================================================================
+     2026-12-29 · 키덜트존 중앙 버튼 시안 C-1 "솔리드 포인트" — 사용자 최종 선택·승인
+     · 62×56 스쿼클(radius 19) 이 바 위로 8px 돌출(top -9px, 패딩박스 기준) · 흰 3px 링 + 중성 그림자
+     · 여성 모드(data-mode="female") = #E64980 / 남성 모드 = #2563EB · 흰 라인 아이콘 22px(2.1) · 흰 라벨 9.6px 700
+     · 중앙 슬롯만 1.42fr, 키덜트존은 절대배치 → 캘린더는 grid-column 5 고정(열 밀림 방지)
+     ========================================================================== */
+  #bottomNav {
+    overflow: visible !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 1.42fr repeat(3, minmax(0, 1fr)) !important;
+  }
+  #bottomNav .nav-btn[data-nav="cal"] { grid-column: 5 !important; }
+  #bottomNav .nav-btn[data-nav="gal"] {
+    position: absolute !important;
+    left: 50% !important;
+    top: -9px !important;
+    transform: translateX(-50%) !important;
+    width: 62px !important;
+    height: 56px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 19px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    z-index: 6 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    filter: none !important;
+    transition: none !important;
+    animation: none !important;
+    background: #2563EB !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 0 3px #FFFFFF, 0 4px 12px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    overflow: visible !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+  :root[data-mode="female"] #bottomNav .nav-btn[data-nav="gal"] { background: #E64980 !important; }
+  #bottomNav .nav-btn[data-nav="gal"]:active { transform: translateX(-50%) scale(0.96) !important; }
+  /* 다크 모드: 외곽 링만 다크 바 배경(#18181d)에 맞춘다(나머지 치수·색은 동일). */
+  :root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"] {
+    color: #FFFFFF !important;
+    box-shadow: 0 0 0 3px #18181d, 0 4px 12px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  }
+  :root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { color: #FFFFFF !important; }
+  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 22px !important;
+    height: 22px !important;
+    border-radius: 0 !important;
+    color: #FFFFFF !important;
+    background: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico svg {
+    display: block !important;
+    width: 22px !important;
+    height: 22px !important;
+    color: #FFFFFF !important;
+    stroke: currentColor !important;
+  }
+  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico svg.bn-line { display: block !important; stroke-width: 2.1 !important; }
+  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico svg.bn-solid { display: none !important; }
+  #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl {
+    display: block !important;
+    width: auto !important;
+    padding: 0 !important;
+    font-size: 9.6px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.05em !important;
+    line-height: 1 !important;
+    color: #FFFFFF !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
 </style>
 </body>
 </html>
