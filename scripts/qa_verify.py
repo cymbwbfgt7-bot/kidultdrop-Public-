@@ -172,8 +172,8 @@ def check_numbers(c):
     for lbl, s in (("홈", idx), ("가이드", guide), ("지도 페이지(생성기)", read("scripts/seo/gen_pages.py"))):
         pass
     c.add("가이드 매장 수 표기 = stores.json", f"{n:,}곳" in guide, f"guide에 '{n:,}곳'")
-    c.add("홈 푸터 도구 개수 = 14종", "도구 14종" in idx and "도구 5종" not in idx)
-    c.add("가이드 도구 개수 = 14종", ">14종<" in guide, f"14종 {guide.count('>14종<')}회")
+    c.add("홈 푸터 도구 개수 = 12종", "도구 12종" in idx and "도구 14종" not in idx)
+    c.add("가이드 도구 개수 = 12종", ">12종<" in guide, f"12종 {guide.count('>12종<')}회")
     cal = json.loads(read("data/calendar.json") or "{}")
     total = len(cal.get("cal") or [])
     c.add("캘린더 총계 하드코딩(guide) = data/calendar.json", f"{total}건" in guide or f"{total}" in guide, f"cal={total}")
@@ -246,21 +246,23 @@ def check_bnav_bplus(c):
           tabs == ["home", "map", "gal", "cal", "tools"], f"tabs={tabs}")
     bp = idx.find('<style id="kd-r2-1231">')
     r2_css = idx[bp:idx.find("</style>", bp)] if bp >= 0 else ""
-    c.add("하단 바 5열 그리드·높이 62·유리 blur(22px)·24px 라운드",
+    c.add("하단 바 5탭 동심원 리퀴드 캡슐(높이 58·padding 4·blur 28·999px 라운드)",
           "grid-template-columns: repeat(5, minmax(0, 1fr)) !important" in r2_css
-          and "height: 62px !important" in r2_css
-          and "backdrop-filter: blur(22px) saturate(1.8) !important" in r2_css
-          and "border-radius: 24px !important" in r2_css
+          and "height: 58px !important" in r2_css
+          and "padding: 4px !important" in r2_css
+          and "backdrop-filter: blur(28px) saturate(180%) !important" in r2_css
+          and "border-radius: 999px !important" in r2_css
+          and "top: 4px !important; bottom: 4px !important" in r2_css
           and "#bottomNav .nav-ind" in r2_css, "kd-r2-1231 CSS 확인")
     line_svgs = re.findall(r'<svg class="bn-line"[^>]*>', nav)
     solid_svgs = re.findall(r'<svg class="bn-solid"[^>]*>', nav)
     c.add("하단 바 아이콘 = 라인 stroke-width 1.9 (5탭 같은 굵기)",
           len(line_svgs) == 5 and all('stroke-width="1.9"' in t for t in line_svgs),
           f"line={len(line_svgs)} solid={len(solid_svgs)}")
-    c.add("'중고'·'내 정보' 탭 제거 + 세그먼트(신품|중고)·기상청 카드 존재",
+    c.add("'중고'·'내 정보' 탭 제거 + 세그먼트(신품|중고) 존재 · 기상청 예보 카드 삭제",
           'data-nav="used"' not in nav and 'data-nav="me"' not in nav
           and 'id="kdSeg"' in idx and 'data-seg="used"' in idx
-          and 'id="kdForecast"' in idx and 'id="kdFcTxt"' in idx)
+          and 'id="kdForecast"' not in idx and 'kdForecastRender' not in idx and 'kd-fc' not in idx.replace('kd-fc-view','').replace('kd-fc-cart',''))
     c.add("상단 헤더 내 정보 버튼(#meHeadBtn) + 다크모드 토글은 내 정보 안으로",
           'id="meHeadBtn"' in idx and 'id="themeToggle"' in idx
           and idx.find('id="themeToggle"') > idx.find('id="meModal"') - 1
@@ -275,25 +277,22 @@ def check_bnav_bplus(c):
         ok = (tt == ["home", "map", "gal", "cal", "tools"]
               and 'class="nav-btn active" data-nav="tools"' in n
               and 'grid-template-columns:repeat(5,minmax(0,1fr))' in s
-              and 'height:62px' in s
+              and 'height:58px' in s
               and len(ls) == 5 and "kd-r2-nav-tools" in s)
         if not ok:
             bad.append(rel)
-    for rel in ("tools/pouch/index.html", "tools/shelf/index.html"):
-        s = read(rel)
-        m = re.search(r'<nav class="bottom-nav" id="bottomNav"[^>]*>(.*?)</nav>', s, re.S)
-        n = m.group(1) if m else ""
-        tt = re.findall(r'data-nav="([a-z]+)"', n)
-        if not (tt == ["home", "map", "gal", "cal", "tools"] and 'class="nav-btn active" data-nav="tools"' in n):
-            bad.append(rel)
-    c.add("도구 7페이지(신규 pouch·shelf 포함) 5탭 하단 바 일치(도구 활성)", len(bad) == 0,
-          ("누락:" + ",".join(bad)) if bad else "7/7")
+    c.add("도구 5페이지(허브·계산기·DNA·감별기·코스빌더) 5탭 하단 바 일치(도구 활성)", len(bad) == 0,
+          ("누락:" + ",".join(bad)) if bad else "5/5")
+    c.add("내려간 도구(pouch·shelf) 디렉토리·링크 0건",
+          not os.path.exists(os.path.join(ROOT, "tools/pouch")) and not os.path.exists(os.path.join(ROOT, "tools/shelf"))
+          and '/tools/pouch/' not in idx and '/tools/shelf/' not in idx and '/tools/pouch/' not in read("tools/index.html") and '/tools/shelf/' not in read("tools/index.html"))
     t_idx = read("tools/index.html")
     tiles = t_idx.count('class="hico"') + t_idx.count('class="cico"') + t_idx.count('class="fico"')
-    c.add("/tools/ 허브 본문 아이콘 듀오톤 업그레이드 + 트렌드 2종 카드",
-          tiles == 14 and t_idx.count('fill-opacity=".') >= 20
-          and "fill-opacity=\".30\"" in t_idx and "linear-gradient(160deg,var(--fg) 0%,var(--fg) 52%,var(--ink) 100%)" in t_idx
-          and '/tools/pouch/' in t_idx and '/tools/shelf/' in t_idx,
+    c.add("/tools/ 허브 12타일 + 맨 위 풀폭 '키덜트 빙고 · 10종' 히어로 카드 + DNA 크림 톤 통일",
+          tiles == 12 and t_idx.count('fill-opacity=".') >= 20
+          and 'class="bingo-hero' in t_idx and '/tools/bingo/' in t_idx and '키덜트 빙고' in t_idx and '10종' in t_idx
+          and 'kd-tools-dna-1231' in t_idx and '#FBF8F2' in t_idx
+          and '/tools/pouch/' not in t_idx and '/tools/shelf/' not in t_idx,
           f"tiles={tiles} duotone={t_idx.count('fill-opacity=')}")
     c.add("캘린더 월중 일정 주차 표시(4주차·예정, '일정 미정' 도배 제거)",
           "function kdCalApproxWhen(it)" in idx and "if (approx) ddText = approx.badge;" in idx

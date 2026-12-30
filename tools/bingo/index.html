@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>홍대 가챠샵 빙고 — 16곳 다 가봤으면 인증 | 키덜트드롭</title>
-<meta name="description" content="홍대·연남·합정 실제 가챠·피규어·쿠지 매장 16곳을 탭해서 체크하고, 달성 개수와 티어를 확인한 뒤 빙고 이미지를 PNG로 저장하세요.">
+<title>키덜트 빙고 10종 — 홍대·성수·전국 가챠샵 빙고 &amp; 덕후 체크리스트 | 키덜트드롭</title>
+<meta name="description" content="홍대·성수·전국 실제 매장 16곳 빙고와 치이카와·산리오, 레고, 건프라, 포켓몬 TCG, 남녀 키덜트 체크리스트까지 총 10종 빙고. 탭해서 체크하고 스토리용 PNG 이미지로 저장하세요.">
 <link rel="canonical" href="https://kidultdrop.com/tools/bingo/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="google-adsense-account" content="ca-pub-6596478826945070">
@@ -12,94 +12,373 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--ink:#17181b;--mid:#505866;--sub:#7b8490;--line:#e9e3d9;--cream:#fbf8f2;--paper:#fffdf9;--pink:#ffd6dd;--coral:#f04452;--lime:#d9f36b;--sky:#cfeaff}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em}
-a{color:inherit;text-decoration:none}.wrap{max-width:760px;margin:0 auto;padding:0 18px 80px}
-.top{display:flex;align-items:center;justify-content:space-between;min-height:58px;border-bottom:1px solid var(--line)}
-.brand{font-weight:900;font-size:19px;letter-spacing:-.045em}.brand span{color:var(--coral)}.back{font-size:12px;font-weight:750;color:var(--mid);border:1px solid var(--line);background:var(--paper);padding:7px 11px;border-radius:999px}
-.hero{padding:24px 0 8px}.sticker{display:inline-block;padding:5px 9px;border-radius:999px;background:var(--lime);border:1.2px solid var(--ink);font-size:10.5px;font-weight:900;transform:rotate(-1.5deg);box-shadow:2px 2px 0 var(--ink)}
-h1{margin:11px 0 7px;font-size:30px;line-height:1.13;letter-spacing:-.065em;font-weight:900;word-break:keep-all}h1 em{font-style:normal;color:var(--coral)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em;
+  --b-bg:#fbf8f2;--b-paper:#fffdf9;--b-line:#e9e3d9;--b-accent:#f04452;--b-pink:#ffd6dd;--b-lime:#d9f36b;--b-on:#fff2f4;--b-onshadow:#ffd6dd;--b-on2:#f8fce8;--b-on2shadow:#d9f36b;--b-soft:#f7f4ee;--b-stamp:#d9f36b}
+body[data-group="m"]{--b-bg:#f6f7fa;--b-paper:#ffffff;--b-line:#e2e7f0;--b-accent:#2f6bff;--b-pink:#cfe0ff;--b-lime:#cfe0ff;--b-on:#eef4ff;--b-onshadow:#b8d0ff;--b-on2:#e8f0ff;--b-on2shadow:#9fc0ff;--b-soft:#f1f4fa;--b-stamp:#2f6bff}
+body{background:var(--b-bg);transition:background .25s ease}
+a{color:inherit;text-decoration:none}.wrap{max-width:760px;margin:0 auto;padding:0 18px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:58px;border-bottom:1px solid var(--b-line)}
+.brand{font-weight:900;font-size:19px;letter-spacing:-.045em}.brand span{color:var(--coral)}.back{font-size:12px;font-weight:750;color:var(--mid);border:1px solid var(--b-line);background:var(--b-paper);padding:7px 11px;border-radius:999px}
+.hero{padding:22px 0 8px}.sticker{display:inline-block;padding:5px 9px;border-radius:999px;background:var(--b-lime);border:1.2px solid var(--ink);font-size:10.5px;font-weight:900;transform:rotate(-1.5deg);box-shadow:2px 2px 0 var(--ink)}
+h1{margin:11px 0 7px;font-size:30px;line-height:1.13;letter-spacing:-.065em;font-weight:900;word-break:keep-all}h1 em{font-style:normal;color:var(--b-accent)}
 .lead{margin:0 0 14px;font-size:13px;line-height:1.7;color:var(--mid);font-weight:600;word-break:keep-all}
-.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1.4px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:3px 3px 0 var(--pink);margin:4px 0 14px}
-.summary b{display:block;font-size:12px;font-weight:800;color:var(--mid)}.summary strong{font-size:19px;font-weight:900;letter-spacing:-.04em}.summary strong span{color:var(--coral)}
-.tier{flex:0 0 auto;text-align:right}.tier em{display:inline-block;font-style:normal;padding:4px 8px;border-radius:999px;background:var(--ink);color:var(--lime);font-size:10.5px;font-weight:850}
+/* 2026-12-31 3라운드 — 10종 세그먼트 + 가로 스크롤 칩 */
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 10px;padding:4px;border-radius:999px;background:var(--b-soft);box-shadow:inset 0 0 0 1px var(--b-line)}
+.seg button{height:36px;border:0;border-radius:999px;background:transparent;color:var(--mid);font-family:inherit;font-size:12.5px;font-weight:750;letter-spacing:-.02em;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.seg button.on{background:var(--ink);color:#fff;font-weight:850;box-shadow:0 2px 6px rgba(17,24,39,.16)}
+.bchips{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.bchips::-webkit-scrollbar{display:none}
+.bchip{flex:0 0 auto;height:34px;padding:0 12px;border-radius:999px;border:1.2px solid var(--b-line);background:var(--b-paper);color:var(--mid);font-family:inherit;font-size:12px;font-weight:750;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
+.bchip.on{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:850}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1.4px solid var(--ink);border-radius:18px;background:var(--b-paper);box-shadow:3px 3px 0 var(--b-pink);margin:4px 0 14px}
+.summary b{display:block;font-size:12px;font-weight:800;color:var(--mid)}.summary strong{font-size:19px;font-weight:900;letter-spacing:-.04em}.summary strong span{color:var(--b-accent)}
+.tier{flex:0 0 auto;text-align:right}.tier em{display:inline-block;font-style:normal;padding:4px 8px;border-radius:999px;background:var(--ink);color:var(--b-stamp);font-size:10.5px;font-weight:850}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-.cell{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:112px;padding:12px 12px 11px;border:1.3px solid var(--line);border-radius:18px;background:var(--paper);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent}
-.cell:active{transform:scale(.97)}.cell .num{font-size:10px;font-weight:850;color:var(--sub);letter-spacing:.02em}.cell .nm{font-size:14px;font-weight:850;line-height:1.3;letter-spacing:-.04em;word-break:keep-all;margin:8px 0 5px}.cell .hr{font-size:10px;font-weight:600;color:var(--sub);line-height:1.45}
-.cell .stamp{position:absolute;top:8px;right:9px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);color:transparent;font-size:12px;font-weight:900;background:#fff}
-.cell.on{border-color:var(--ink);background:#fff2f4;box-shadow:3px 3px 0 var(--pink);transform:rotate(-.4deg)}.cell.on:nth-child(even){transform:rotate(.4deg);background:#f8fce8;box-shadow:3px 3px 0 var(--lime)}.cell.on .stamp{background:var(--ink);border-color:var(--ink);color:var(--lime);transform:rotate(-8deg)}.cell.on .nm{color:var(--ink)}
+.cell{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:112px;padding:12px 12px 11px;border:1.3px solid var(--b-line);border-radius:18px;background:var(--b-paper);text-align:left;font-family:inherit;color:var(--ink);cursor:pointer;transition:transform .12s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;-webkit-tap-highlight-color:transparent}
+.cell:active{transform:scale(.97)}.cell .num{font-size:10px;font-weight:850;color:var(--sub);letter-spacing:.02em}.cell .nm{font-size:14px;font-weight:850;line-height:1.3;letter-spacing:-.04em;word-break:keep-all;margin:8px 0 5px}.cell .hr{font-size:10px;font-weight:600;color:var(--sub);line-height:1.45;min-height:14px}
+.cell .stamp{position:absolute;top:8px;right:9px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--b-line);color:transparent;font-size:12px;font-weight:900;background:#fff}
+.cell.on{border-color:var(--ink);background:var(--b-on);box-shadow:3px 3px 0 var(--b-onshadow);transform:rotate(-.4deg)}
+.cell.on:nth-child(even){transform:rotate(.4deg);background:var(--b-on2);box-shadow:3px 3px 0 var(--b-on2shadow)}
+.cell.on .stamp{background:var(--ink);border-color:var(--ink);color:var(--b-stamp);transform:rotate(-8deg)}
+.cell.on .nm{color:var(--ink)}
 .btns{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;margin-top:10px}
-.btn{height:52px;border-radius:16px;border:1.4px solid var(--ink);font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.03em;cursor:pointer}.btn.p{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--coral)}.btn.s{background:var(--paper);color:var(--ink)}.btn:active{transform:translate(2px,2px);box-shadow:none}
-.note{margin:12px 0 0;font-size:10.5px;line-height:1.65;color:var(--sub)}.links{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.links a{padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:11px;font-weight:750;color:var(--mid)}
+.btn{height:52px;border-radius:16px;border:1.4px solid var(--ink);font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.03em;cursor:pointer}.btn.p{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--b-accent)}.btn.s{background:var(--b-paper);color:var(--ink)}.btn:active{transform:translate(2px,2px);box-shadow:none}
+.note{margin:12px 0 0;font-size:10.5px;line-height:1.65;color:var(--sub)}.links{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.links a{padding:7px 10px;border:1px solid var(--b-line);border-radius:999px;background:var(--b-paper);font-size:11px;font-weight:750;color:var(--mid)}
 #bingoToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:999px;font-size:12px;font-weight:750;opacity:0;pointer-events:none;transition:.2s;z-index:50}#bingoToast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:680px){.grid{grid-template-columns:repeat(4,1fr)}.cell{min-height:130px}h1{font-size:38px}}
 </style>
 </head>
-<body>
+<body data-group="f">
 <div class="wrap">
-<header class="top"><a class="brand" href="/">KIDULT DROP<span>.</span></a><a class="back" href="/spot/hongdae/">홍대 지도 91곳 →</a></header>
-<section class="hero"><span class="sticker">홍대·연남·합정 · 실제 매장 16곳</span><h1>홍대 가챠샵<br><em>빙고</em> 깨고 싶은 사람?</h1><p class="lead">가 본 곳만 탭해서 체크해. 16칸 다 채우면 네가 이 동네 주민. 결과는 이미지로 저장해서 단톡방에 박음.</p></section>
-<section class="summary"><div><b>지금 내 빙고</b><strong><span id="bCnt">0</span> / 16곳</strong></div><div class="tier"><b>현재 등급</b><em id="bTier">동네 산책러</em></div></section>
-<div class="grid" id="bingoGrid" aria-label="홍대 가챠샵 16곳 빙고"></div>
+<header class="top"><a class="brand" href="/">KIDULT DROP<span>.</span></a><a class="back" id="bBack" href="/spot/hongdae/">홍대 지도 91곳 →</a></header>
+<section class="hero"><span class="sticker" id="bKicker">홍대·연남·합정 · 실제 매장 16곳</span><h1 id="bH1">홍대 가챠샵<br><em>빙고</em> 깨고 싶은 사람?</h1><p class="lead" id="bLead">가 본 곳만 탭해서 체크해. 16칸 다 채우면 네가 이 동네 주민. 결과는 이미지로 저장해서 단톡방에 박음.</p></section>
+<div class="seg" id="bSeg" role="tablist" aria-label="빙고 분류">
+  <button type="button" class="on" data-g="all" role="tab" aria-selected="true">전체(10)</button>
+  <button type="button" data-g="f" role="tab" aria-selected="false">🎀 여성(5)</button>
+  <button type="button" data-g="m" role="tab" aria-selected="false">🎮 남성(5)</button>
+</div>
+<div class="bchips" id="bChips" role="tablist" aria-label="빙고판 선택"></div>
+<section class="summary"><div><b>지금 내 빙고</b><strong><span id="bCnt">0</span> / 16<span id="bUnit">곳</span></strong></div><div class="tier"><b>현재 등급</b><em id="bTier">동네 산책러</em></div></section>
+<div class="grid" id="bingoGrid" aria-label="빙고판"></div>
 <div class="btns"><button type="button" class="btn p" id="bSave">내 빙고 이미지 저장</button><button type="button" class="btn s" id="bReset">다시 하기</button></div>
-<p class="note">체크는 이 기기에만 저장돼요. 영업시간은 2026-12-31 확인 기준이라 방문 전 매장에 다시 확인하세요.</p>
-<div class="links"><a href="/spot/hongdae/">홍대 가챠샵 지도 91곳</a><a href="/spot/late-night/">심야 매장 71곳</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/">도구 전체</a></div>
+<p class="note" id="bNote">체크는 이 기기에만 저장돼요. 영업시간은 2026-12-31 확인 기준이라 방문 전 매장에 다시 확인하세요.</p>
+<div class="links" id="bLinks"><a href="/spot/hongdae/">홍대 가챠샵 지도 91곳</a><a href="/spot/late-night/">심야 매장 71곳</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/tools/">도구 전체</a></div>
 </div>
 <div id="bingoToast"></div>
+<script src="/assets/kd-img-save.js"></script>
 <script defer src="/assets/kd-beta-tools.js"></script>
 <script>
 (function(){
-  var STORES = [{"id": "kd_df8bdcbf93", "name": "가챠엑스 홍대입구점", "cat": "gacha", "hours": "24시간 영업", "addr": "서울 마포구 홍익로6길 18"}, {"id": "kd_4c3c8e2437", "name": "가챠오션", "cat": "gacha", "hours": "매일 10:00~00:00", "addr": "서울 마포구 어울마당로 134"}, {"id": "kd_4435f8d394", "name": "가챠오션", "cat": "gacha", "hours": "화 10:00~00:00 · 수 10:00~00:00 · 목 10:00~00:00", "addr": "서울 마포구 동교로38길 29"}, {"id": "kd_63e69900bb", "name": "가샤폰스트리트 홍대점", "cat": "gacha", "hours": "영업시간 미확인", "addr": "서울 마포구 양화로 188"}, {"id": "kd_31f72b4210", "name": "가챠가챠우미 홍대AK점", "cat": "gacha", "hours": "영업시간 미확인", "addr": "서울 마포구 양화로 188"}, {"id": "kd_d2934e94b7", "name": "굿즈모먼트", "cat": "figure", "hours": "월 휴무 · 화 12:00~20:00 · 수 12:30~20:00 · 목 12:00~20:00 · 금 12:00~20:00 · 토 12:00~20:00 · 일 12:00~20:00", "addr": "서울 마포구 성미산로 151-1 1~4층"}, {"id": "kd_db7fe578e2", "name": "더꼬꼬굿즈 홍대점", "cat": "figure", "hours": "영업시간 미확인", "addr": "서울 마포구 와우산로27길 68"}, {"id": "kd_ffed87f598", "name": "놀이터 가챠", "cat": "gacha", "hours": "영업시간 미확인", "addr": "서울 마포구 포은로 89 1층"}, {"id": "kd_470270f5f9", "name": "데이가챠", "cat": "gacha", "hours": "영업시간 미확인", "addr": "서울 마포구 양화로19길 22-20 1층"}, {"id": "deokmokeul-hongdae", "name": "덕모클 홍대점", "cat": "kuji", "hours": "매일 12:00~21:00", "addr": "서울 마포구 양화로18안길 7"}, {"id": "theku-hongdae", "name": "더쿠 홍대입구점", "cat": "kuji", "hours": "매일 12:00~21:00", "addr": "서울 마포구 홍익로6길 38"}, {"id": "lastone-hongdae", "name": "라스트원 홍대", "cat": "kuji", "hours": "월~금 14:00~20:00 · 토·일 13:00~20:30", "addr": "서울 마포구 와우산로29길 37"}, {"id": "kd_14d4e8bb23", "name": "딜리버리피규어", "cat": "figure", "hours": "영업시간 미확인", "addr": "서울 마포구 와우산로29라길 22 2층"}, {"id": "kd_5782293173", "name": "건프라 연구소", "cat": "figure", "hours": "화 11:00~20:00 · 수 11:00~20:00 · 목 11:00~20:00 · 월 휴무", "addr": "서울 마포구 포은로2가길 65"}, {"id": "kd_71432327a0", "name": "건담이 지키는 작업실", "cat": "figure", "hours": "화 10:00~19:00 · 수 10:00~19:00 · 목 10:00~19:00 · 월 휴무", "addr": "서울 마포구 잔다리로7안길 10"}, {"id": "kd_d0dc6aa8ef", "name": "냐냐랜드", "cat": "figure", "hours": "영업시간 미확인", "addr": "서울 마포구 와우산로27길 28 지하1층 102호"}];
-  var KEY = "kdBingoHongdaeV1";
+  var BOARDS = [{"id": "hongdae", "g": "f", "title": "홍대 가챠샵 16곳", "chip": "홍대 가챠샵", "kicker": "홍대·연남·합정 · 실제 매장 16곳", "h1a": "홍대 가챠샵", "h1em": "빙고", "h1b": "깨고 싶은 사람?", "lead": "가 본 곳만 탭해서 체크해. 16칸 다 채우면 네가 이 동네 주민. 결과는 이미지로 저장해서 단톡방에 박음.", "unit": "곳", "kind": "store", "link": "/spot/hongdae/", "linkText": "홍대 지도 91곳 →", "note": "체크는 이 기기에만 저장돼요. 영업시간은 2026-12-31 확인 기준이라 방문 전 매장에 다시 확인하세요.", "items": [{"n": "가샤폰스트리트 홍대점", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "가챠가챠우미 홍대AK점", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "가챠엑스 홍대입구점", "t": "가챠 · 홍대", "h": "24시간 영업"}, {"n": "가챠오션", "t": "가챠 · 홍대", "h": "화 10:00~00:00 · 수 10:00~00:00 · 목 10:00~00:00"}, {"n": "가챠오션 연남점", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "놀이터 가챠", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "데이가챠", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "브라더굿즈", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "시로가챠 홍대점", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "우주가챠 홍대점", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "카와이챠", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "캑티 가챠샵 연남점", "t": "가챠 · 홍대", "h": "24시간 연중무휴"}, {"n": "캑티가챠샵 홍대점", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "캡슐샵 안서당 홍대점", "t": "가챠 · 홍대", "h": "영업시간 미확인"}, {"n": "쿄우마 가챠샵 LC타워점", "t": "가챠 · 홍대", "h": "평일 12:00~20:00 · 주말 11:00~21:00"}, {"n": "덕모클 홍대점", "t": "쿠지 · 홍대", "h": "매일 12:00~21:00"}]}, {"id": "seongsu", "g": "f", "title": "성수 가챠·피규어 16곳", "chip": "성수 가챠·피규어", "kicker": "성수·왕십리 · 실제 매장 16곳", "h1a": "성수 가챠·피규어", "h1em": "빙고", "h1b": "깨고 싶은 사람?", "lead": "성수·왕십리에서 실제로 영업 중인 가챠·피규어·쿠지·TCG 매장 16곳만 골라 담았어. 가 본 곳만 탭해.", "unit": "곳", "kind": "store", "link": "/spot/seongsu/", "linkText": "성수 지도 보기 →", "note": "체크는 이 기기에만 저장돼요. 영업시간은 2026-12-31 확인 기준이라 방문 전 매장에 다시 확인하세요.", "items": [{"n": "HEYONE 성수 플래그십", "t": "피규어 · 성수", "h": "11:00~20:00 (금 휴무)"}, {"n": "가차샵 한양대 엔터식스점", "t": "가챠 · 성수", "h": "영업시간 미확인"}, {"n": "가챠파크", "t": "가챠 · 성수", "h": "영업시간 미확인"}, {"n": "가챠핑", "t": "가챠 · 성수", "h": "영업시간 미확인"}, {"n": "다비츠가챠 서울숲점", "t": "가챠 · 성수", "h": "영업시간 미확인"}, {"n": "두니부 성수점", "t": "가챠 · 성수", "h": "12:00~20:00"}, {"n": "마플샵 가챠가챠", "t": "가챠 · 성수", "h": "화 11:00~20:00 · 수 11:00~20:00 · 목 11:00~20:00 · 월 휴무"}, {"n": "아오이룸", "t": "가챠 · 성수", "h": "매일 11:00~21:00"}, {"n": "씽스 피규어 한양대점", "t": "피규어 · 성수", "h": "영업시간 미확인"}, {"n": "씽스피규어 왕십리역점", "t": "피규어 · 성수", "h": "월 휴무"}, {"n": "오늘또가챠가챠", "t": "가챠 · 성수", "h": "영업시간 미확인"}, {"n": "이치방쿠지 팝콘D스퀘어 성수점", "t": "쿠지 · 성수", "h": "영업시간 미확인"}, {"n": "팝마트 엔터식스왕십리역점", "t": "피규어 · 성수", "h": "영업시간 미확인"}, {"n": "럭키팝 성수점", "t": "가챠 · 성수", "h": "매일 09:00~24:00 연중무휴"}, {"n": "레드라벨 성수 TCG점", "t": "카드 · 성수", "h": "토 11:00~22:00 · 일 11:00~22:00"}, {"n": "텔레카 K팝 TCG 성수", "t": "카드 · 성수", "h": "매일 11:00~20:00"}]}, {"id": "korea", "g": "f", "title": "전국 덕후 성지 16곳", "chip": "전국 덕후 성지", "kicker": "서울·부산·대구·인천·경기 대표 16곳", "h1a": "전국 덕후 성지", "h1em": "빙고", "h1b": "어디까지 가 봤어?", "lead": "서울부터 부산·대구·인천·경기까지, 실제로 있는 전국 대표 키덜트 성지 16곳. 여행 갈 때마다 한 칸씩.", "unit": "곳", "kind": "store", "link": "/spot/", "linkText": "전국 지도 보기 →", "note": "체크는 이 기기에만 저장돼요. 영업시간은 2026-12-31 확인 기준이라 방문 전 매장에 다시 확인하세요.", "items": [{"n": "건담베이스 코엑스점", "t": "피규어 · 강남", "h": "10:00~21:00"}, {"n": "산리오마켓 서울역점", "t": "피규어 · 명동", "h": "영업시간 미확인"}, {"n": "팝마트 더현대 서울점", "t": "피규어 · 영등포", "h": "10:30~20:00 (금~일 20:30)"}, {"n": "애니메이트 잠실 롯데", "t": "피규어 · 잠실", "h": "월 10:00~20:40 · 화 10:00~20:40 · 수 10:00~20:40"}, {"n": "레고 공식스토어 더현대 서울", "t": "레고 · 영등포", "h": "영업시간 미확인"}, {"n": "위글위글 명동", "t": "피규어 · 명동", "h": "매일 10:00~23:00"}, {"n": "도토리숲 잠실 롯데월드몰점", "t": "피규어 · 잠실", "h": "10:30~22:00"}, {"n": "건담베이스 서면점", "t": "피규어 · 서면", "h": "11:00~22:00 (금·토 22:30)"}, {"n": "더굿즈 부산서면점", "t": "피규어 · 서면", "h": "영업시간 미확인"}, {"n": "산리오 별빛마을", "t": "피규어 · 서면", "h": "월,화,수,목,금,토 휴무"}, {"n": "가챠오션 서면점", "t": "가챠 · 서면", "h": "영업시간 미확인"}, {"n": "건담베이스 대구", "t": "피규어 · 동성로", "h": "매일 11:00~21:00"}, {"n": "더굿즈스토어 X 포카아이 대구동성로점", "t": "피규어 · 동성로", "h": "영업시간 미확인"}, {"n": "더굿즈 인천부평", "t": "피규어 · 부평", "h": "영업시간 미확인"}, {"n": "건담베이스 수원점", "t": "피규어 · 수원", "h": "10:30~20:00 (금~일 20:30)"}, {"n": "가샤폰 반다이 오피셜샵 수원", "t": "가챠 · 수원", "h": "영업시간 미확인"}]}, {"id": "chiikawa", "g": "f", "title": "치이카와·산리오 빙고", "chip": "치이카와·산리오", "kicker": "공감 16칸 · 덕질 체크리스트", "h1a": "치이카와·산리오", "h1em": "빙고", "h1b": "몇 개나 해당돼?", "lead": "하나씩 탭하면서 체크해 봐. 8개 넘으면 이미 덕질 중독! 결과는 이미지로 저장해서 친구한테 보내.", "unit": "개", "kind": "check", "link": "/tools/", "linkText": "도구 전체 보기 →", "note": "체크는 이 기기에만 저장돼요. 오늘의 덕질을 솔직하게 체크해 보세요.", "items": [{"n": "인형 5개 이상", "t": "덕질 체크", "h": ""}, {"n": "가챠 중복 3연", "t": "덕질 체크", "h": ""}, {"n": "백꾸 파우치", "t": "덕질 체크", "h": ""}, {"n": "일본 원정", "t": "덕질 체크", "h": ""}, {"n": "팝업 오픈런", "t": "덕질 체크", "h": ""}, {"n": "쿠지 라스트원", "t": "덕질 체크", "h": ""}, {"n": "한정 키링", "t": "덕질 체크", "h": ""}, {"n": "실물 택 확인", "t": "덕질 체크", "h": ""}, {"n": "당근 직거래", "t": "덕질 체크", "h": ""}, {"n": "굿즈 전용 선반", "t": "덕질 체크", "h": ""}, {"n": "스티커 수집", "t": "덕질 체크", "h": ""}, {"n": "친구한테 영업", "t": "덕질 체크", "h": ""}, {"n": "가격표 안 봄", "t": "덕질 체크", "h": ""}, {"n": "품절 눈물", "t": "덕질 체크", "h": ""}, {"n": "재입고 알림", "t": "덕질 체크", "h": ""}, {"n": "통장 잔고 0", "t": "덕질 체크", "h": ""}]}, {"id": "femcheck", "g": "f", "title": "여성 키덜트 체크리스트", "chip": "여성 체크리스트", "kicker": "공감 16칸 · 여성 키덜트 일상", "h1a": "여성 키덜트", "h1em": "체크리스트", "h1b": "몇 개나 해 봤어?", "lead": "가챠·굿즈·포토카드·팝업까지, 여성 키덜트라면 한 번쯤 해 본 일 16가지를 모았어.", "unit": "개", "kind": "check", "link": "/tools/", "linkText": "도구 전체 보기 →", "note": "체크는 이 기기에만 저장돼요. 오늘의 덕질을 솔직하게 체크해 보세요.", "items": [{"n": "가챠 올클 도전", "t": "덕질 체크", "h": ""}, {"n": "한정판 예약 성공", "t": "덕질 체크", "h": ""}, {"n": "굿즈샵 오픈런", "t": "덕질 체크", "h": ""}, {"n": "포토카드 교환 완료", "t": "덕질 체크", "h": ""}, {"n": "생일 카페 방문", "t": "덕질 체크", "h": ""}, {"n": "해외 직구 관세 냄", "t": "덕질 체크", "h": ""}, {"n": "굿즈 정리 앱 사용", "t": "덕질 체크", "h": ""}, {"n": "키링 가방에 3개↑", "t": "덕질 체크", "h": ""}, {"n": "아크릴 스탠드 진열", "t": "덕질 체크", "h": ""}, {"n": "같은 굿즈 2개 구매", "t": "덕질 체크", "h": ""}, {"n": "팝업 포토카드 수집", "t": "덕질 체크", "h": ""}, {"n": "덕질 계정 운영", "t": "덕질 체크", "h": ""}, {"n": "인형 눈나눔 성공", "t": "덕질 체크", "h": ""}, {"n": "쿠지 B상 이상", "t": "덕질 체크", "h": ""}, {"n": "굿즈 포장 뜯기 영상", "t": "덕질 체크", "h": ""}, {"n": "덕질 회비 저축", "t": "덕질 체크", "h": ""}]}, {"id": "yongsan", "g": "m", "title": "용산·국전·성지 16곳", "chip": "용산·국전 성지", "kicker": "용산·국제전자센터 · 실제 매장 16곳", "h1a": "용산·국전", "h1em": "성지 빙고", "h1b": "다 가 본 사람?", "lead": "용산 아이파크몰과 국제전자센터 9층까지, 실제로 있는 레고·피규어·게임·카드 성지 16곳만 담았어.", "unit": "곳", "kind": "store", "link": "/spot/", "linkText": "전국 지도 보기 →", "note": "체크는 이 기기에만 저장돼요. 영업시간은 2026-12-31 확인 기준이라 방문 전 매장에 다시 확인하세요.", "items": [{"n": "레고 공식스토어 아이파크몰 용산", "t": "레고 · 용산", "h": "영업시간 미확인"}, {"n": "어린왕자 레고샵", "t": "레고 · 용산", "h": "수 11:00~20:00 · 목 11:00~20:00 · 금 11:00~20:00 · 월,화 휴무"}, {"n": "반다이남코코리아 스토어 (건담베이스 아이파크몰)", "t": "피규어 · 용산", "h": "매일 10:30~20:30"}, {"n": "굿스마일 스토어 BH", "t": "피규어 · 용산", "h": "10:30~22:00"}, {"n": "타미야 프라모델 팩토리", "t": "피규어 · 용산", "h": "월 10:30~20:30 · 화 10:30~20:30 · 수 10:30~20:30"}, {"n": "팝마트 아이파크몰 용산점", "t": "피규어 · 용산", "h": "10:30~20:30 (금·토 21:00)"}, {"n": "포켓몬카드숍 아이파크몰점", "t": "카드 · 용산", "h": "영업시간 미확인"}, {"n": "카드모아나TCG", "t": "카드 · 용산", "h": "영업시간 미확인"}, {"n": "용산 전자랜드 (피규어·게임)", "t": "게임 · 용산", "h": "10:00~20:00 (매장별 상이)"}, {"n": "국제전자센터 9층 (피규어·게임 성지)", "t": "피규어 · 서초", "h": "10:00~20:00 (매장별 상이)"}, {"n": "하비코리아", "t": "피규어 · 서초", "h": "평일 11:00~21:00 · 주말 11:00~18:00"}, {"n": "한국타미야", "t": "피규어 · 서초", "h": "매일 10:30~20:30"}, {"n": "덴덴샵&피규어버블 9층", "t": "피규어 · 서초", "h": "영업시간 미확인"}, {"n": "조이하비 국전점 9층", "t": "피규어 · 서초", "h": "영업시간 미확인"}, {"n": "이치방쿠지 국전점 8층", "t": "쿠지 · 서초", "h": "영업시간 미확인"}, {"n": "한우리 국제전자센터점", "t": "게임 · 서초", "h": "10:00~20:00"}]}, {"id": "lego", "g": "m", "title": "레고 덕후 빙고", "chip": "레고 덕후", "kicker": "공감 16칸 · 레고 덕후 체크리스트", "h1a": "레고 덕후", "h1em": "빙고", "h1b": "몇 개나 해당돼?", "lead": "미개봉 봉인부터 리셀 포기 후회까지. 레고 덕후라면 다 아는 16가지를 체크하고 이미지로 자랑해.", "unit": "개", "kind": "check", "link": "/tools/", "linkText": "도구 전체 보기 →", "note": "체크는 이 기기에만 저장돼요. 오늘의 덕질을 솔직하게 체크해 보세요.", "items": [{"n": "미개봉 봉인", "t": "레고 체크", "h": ""}, {"n": "단종 세트 구매", "t": "레고 체크", "h": ""}, {"n": "미피 단품 수집", "t": "레고 체크", "h": ""}, {"n": "브릭링크 직구", "t": "레고 체크", "h": ""}, {"n": "박스 상태 집착", "t": "레고 체크", "h": ""}, {"n": "인스 따로 보관", "t": "레고 체크", "h": ""}, {"n": "부품 누락 경험", "t": "레고 체크", "h": ""}, {"n": "스티커 손떨림", "t": "레고 체크", "h": ""}, {"n": "UCS/대형 박스", "t": "레고 체크", "h": ""}, {"n": "장식장 공간 부족", "t": "레고 체크", "h": ""}, {"n": "호환품 구별 가능", "t": "레고 체크", "h": ""}, {"n": "올드 세트 헌팅", "t": "레고 체크", "h": ""}, {"n": "택배 박스 숨김", "t": "레고 체크", "h": ""}, {"n": "조립 밤샘", "t": "레고 체크", "h": ""}, {"n": "가격 비교 3곳↑", "t": "레고 체크", "h": ""}, {"n": "리셀 포기 후회", "t": "레고 체크", "h": ""}]}, {"id": "gunpla", "g": "m", "title": "건프라·피규어 빙고", "chip": "건프라·피규어", "kicker": "공감 16칸 · 건프라·피규어 체크리스트", "h1a": "건프라·피규어", "h1em": "빙고", "h1b": "몇 개나 해당돼?", "lead": "프라탑 3개부터 황변 체크까지. 건프라·피규어 덕후의 16가지를 체크하고 이미지로 저장해.", "unit": "개", "kind": "check", "link": "/tools/", "linkText": "도구 전체 보기 →", "note": "체크는 이 기기에만 저장돼요. 오늘의 덕질을 솔직하게 체크해 보세요.", "items": [{"n": "프라탑 3개↑", "t": "건프라 체크", "h": ""}, {"n": "HG/MG/PG 경험", "t": "건프라 체크", "h": ""}, {"n": "먹선·데칼 작업", "t": "건프라 체크", "h": ""}, {"n": "부분 도색", "t": "건프라 체크", "h": ""}, {"n": "게이트 자국 집착", "t": "건프라 체크", "h": ""}, {"n": "제일복권 A상", "t": "건프라 체크", "h": ""}, {"n": "MASTERLISE 소장", "t": "건프라 체크", "h": ""}, {"n": "아크릴 케이스", "t": "건프라 체크", "h": ""}, {"n": "황변 체크", "t": "건프라 체크", "h": ""}, {"n": "정품 박스 보관", "t": "건프라 체크", "h": ""}, {"n": "파손 수리 경험", "t": "건프라 체크", "h": ""}, {"n": "중고 3사 비교", "t": "건프라 체크", "h": ""}, {"n": "예약 놓침", "t": "건프라 체크", "h": ""}, {"n": "조명 장식장", "t": "건프라 체크", "h": ""}, {"n": "가품 구별 가능", "t": "건프라 체크", "h": ""}, {"n": "새로 살 자리 없음", "t": "건프라 체크", "h": ""}]}, {"id": "tcg", "g": "m", "title": "포켓몬·TCG 빙고", "chip": "포켓몬·TCG", "kicker": "공감 16칸 · 포켓몬·TCG 체크리스트", "h1a": "포켓몬·TCG", "h1em": "빙고", "h1b": "몇 개나 해당돼?", "lead": "통깡부터 한정 프로모 카드까지. 포켓몬·TCG 덕후의 16가지를 체크하고 이미지로 저장해.", "unit": "개", "kind": "check", "link": "/tools/", "linkText": "도구 전체 보기 →", "note": "체크는 이 기기에만 저장돼요. 오늘의 덕질을 솔직하게 체크해 보세요.", "items": [{"n": "통깡 해 봄", "t": "TCG 체크", "h": ""}, {"n": "슬리브·탑로더", "t": "TCG 체크", "h": ""}, {"n": "이로치 직접 획득", "t": "TCG 체크", "h": ""}, {"n": "PSA/BGS 관심", "t": "TCG 체크", "h": ""}, {"n": "박스 미개봉 보관", "t": "TCG 체크", "h": ""}, {"n": "당일 발매 오픈런", "t": "TCG 체크", "h": ""}, {"n": "추첨 떨어짐", "t": "TCG 체크", "h": ""}, {"n": "중복 카드 쌓임", "t": "TCG 체크", "h": ""}, {"n": "시세표 매일 확인", "t": "TCG 체크", "h": ""}, {"n": "구판 카드 소장", "t": "TCG 체크", "h": ""}, {"n": "교환 직거래", "t": "TCG 체크", "h": ""}, {"n": "상태 S급 집착", "t": "TCG 체크", "h": ""}, {"n": "가품 텍스처 확인", "t": "TCG 체크", "h": ""}, {"n": "플레이보다 수집", "t": "TCG 체크", "h": ""}, {"n": "바인더 1권 완성", "t": "TCG 체크", "h": ""}, {"n": "한정 프로모 카드", "t": "TCG 체크", "h": ""}]}, {"id": "malecheck", "g": "m", "title": "남성 키덜트 체크리스트", "chip": "남성 체크리스트", "kicker": "공감 16칸 · 남성 키덜트 일상", "h1a": "남성 키덜트", "h1em": "체크리스트", "h1b": "몇 개나 해 봤어?", "lead": "한정판 예약부터 굿즈 보험까지, 남성 키덜트라면 한 번쯤 해 본 일 16가지를 모았어.", "unit": "개", "kind": "check", "link": "/tools/", "linkText": "도구 전체 보기 →", "note": "체크는 이 기기에만 저장돼요. 오늘의 덕질을 솔직하게 체크해 보세요.", "items": [{"n": "한정판 예약 성공", "t": "덕질 체크", "h": ""}, {"n": "해외 사이트 직구", "t": "덕질 체크", "h": ""}, {"n": "덕질 방 정리 완료", "t": "덕질 체크", "h": ""}, {"n": "굿즈 보관함 증설", "t": "덕질 체크", "h": ""}, {"n": "중고 나눔 해 봄", "t": "덕질 체크", "h": ""}, {"n": "장터 직거래 성공", "t": "덕질 체크", "h": ""}, {"n": "새벽 오픈런 기상", "t": "덕질 체크", "h": ""}, {"n": "덕질 예산표 작성", "t": "덕질 체크", "h": ""}, {"n": "박스 적재 공간 확보", "t": "덕질 체크", "h": ""}, {"n": "피규어 먼지 청소", "t": "덕질 체크", "h": ""}, {"n": "에어컨 켜고 작업", "t": "덕질 체크", "h": ""}, {"n": "해외 리뷰 번역 열람", "t": "덕질 체크", "h": ""}, {"n": "가격 알림 설정", "t": "덕질 체크", "h": ""}, {"n": "덕질 트위터 팔로우", "t": "덕질 체크", "h": ""}, {"n": "커뮤니티 정보 공유", "t": "덕질 체크", "h": ""}, {"n": "굿즈 보험 들어 봄", "t": "덕질 체크", "h": ""}]}];
+  var PER = 16;
+  var KEY_PREFIX = "kdBingoV3:";
+  var group = "all";
+  var curId = BOARDS[0].id;
   var checked = {};
-  try { checked = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { checked = {}; }
   var grid = document.getElementById("bingoGrid");
-  var tiers = [[16,"빙고 클리어 · 캡슐 전설"],[12,"홍대 가챠 반장"],[8,"주말 오픈런러"],[4,"가챠 입문러"],[0,"동네 산책러"]];
-  function tierOf(n){ for (var i=0;i<tiers.length;i++) if (n>=tiers[i][0]) return tiers[i][1]; return tiers[0][1]; }
-  function count(){ return STORES.filter(function(s){ return checked[s.id]; }).length; }
-  function sync(){
-    var n=count(); document.getElementById("bCnt").textContent=n; document.getElementById("bTier").textContent=tierOf(n);
-    grid.querySelectorAll(".cell").forEach(function(b){ b.classList.toggle("on",!!checked[b.getAttribute("data-id")]); b.setAttribute("aria-pressed",checked[b.getAttribute("data-id")]?"true":"false"); });
-    try{ localStorage.setItem(KEY,JSON.stringify(checked)); }catch(e){}
-  }
-  grid.innerHTML = STORES.map(function(s,i){
-    return '<button type="button" class="cell" data-id="'+s.id+'" aria-pressed="false"><span class="stamp">✓</span><span class="num">'+String(i+1).padStart(2,"0")+' · '+({gacha:"가챠",figure:"피규어",kuji:"쿠지"}[s.cat]||s.cat)+'</span><span class="nm">'+s.name+'</span><span class="hr">'+s.hours+'</span></button>';
-  }).join("");
-  grid.querySelectorAll(".cell").forEach(function(b){ b.addEventListener("click",function(){ var id=b.getAttribute("data-id"); checked[id]=!checked[id]; if(!checked[id]) delete checked[id]; sync(); try{ if(window.kdToolTrack) window.kdToolTrack("bingo_tap",{store:id,count:count()}); }catch(e){} }); });
-  document.getElementById("bReset").addEventListener("click",function(){ checked={}; sync(); });
-  function toast(t){ var el=document.getElementById("bingoToast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){ el.classList.remove("show"); },2000); }
-  function save(){
-    var n=count(), cv=document.createElement("canvas"); cv.width=1080; cv.height=1350; var c=cv.getContext("2d");
-    c.fillStyle="#fbf8f2"; c.fillRect(0,0,1080,1350);
-    c.fillStyle="#ffd6dd"; c.beginPath(); c.roundRect(64,64,952,1222,54); c.fill();
-    c.fillStyle="#fffdf9"; c.strokeStyle="#17181b"; c.lineWidth=4; c.beginPath(); c.roundRect(64,64,952,1222,54); c.fill(); c.stroke();
-    c.fillStyle="#17181b"; c.font="900 30px Pretendard, sans-serif"; c.fillText("KIDULT DROP.",104,142);
-    c.fillStyle="#d9f36b"; c.strokeStyle="#17181b"; c.lineWidth=3; c.beginPath(); c.roundRect(104,178,390,58,29); c.fill(); c.stroke();
-    c.fillStyle="#17181b"; c.font="850 26px Pretendard, sans-serif"; c.fillText("홍대 가챠샵 빙고 · 16곳",123,217);
-    c.font="900 74px Pretendard, sans-serif"; c.fillText("내가 깬 빙고",104,340);
-    c.fillStyle="#f04452"; c.font="950 106px Pretendard, sans-serif"; c.fillText(String(n),104,470);
-    c.fillStyle="#17181b"; c.font="850 46px Pretendard, sans-serif"; c.fillText("/ 16곳", c.measureText(String(n)).width+180, 468);
-    c.fillStyle="#17181b"; c.beginPath(); c.roundRect(710,356,300,74,37); c.fill();
-    c.fillStyle="#d9f36b"; c.font="850 28px Pretendard, sans-serif"; c.textAlign="center"; c.fillText(tierOf(n),860,404); c.textAlign="left";
-    var gx=104, gy=520, cw=200, ch=132, gap=15;
-    function wrapName(name,maxW){
-      c.font="800 21px Pretendard, sans-serif"; var lines=[], line="";
-      for(var k=0;k<name.length;k++){ var ch2=name[k]; if(c.measureText(line+ch2).width>maxW && line){ lines.push(line); line=ch2; } else line+=ch2; }
-      if(line) lines.push(line);
-      if(lines.length>3){ lines=lines.slice(0,3); lines[2]=lines[2].slice(0,-1)+"…"; }
-      return lines;
-    }
-    STORES.forEach(function(s,i){ var x=gx+(i%4)*(cw+gap), y=gy+Math.floor(i/4)*(ch+gap), on=!!checked[s.id];
-      c.fillStyle=on?"#fff2f4":"#f7f4ee"; c.strokeStyle=on?"#17181b":"#e7e1d7"; c.lineWidth=on?4:2; c.beginPath(); c.roundRect(x,y,cw,ch,22); c.fill(); c.stroke();
-      c.fillStyle=on?"#17181b":"#a6adb5"; c.font="800 18px Pretendard, sans-serif"; c.fillText(on?"✓ ":"",x+14,y+28);
-      c.fillStyle=on?"#17181b":"#6f7883";
-      var words=wrapName(s.name,cw-28);
-      words.forEach(function(w,j){ c.fillText(w,x+14,y+66+j*27); });
+
+  function boardById(id){ for (var i=0;i<BOARDS.length;i++) if (BOARDS[i].id===id) return BOARDS[i]; return null; }
+  function curBoard(){ return boardById(curId); }
+
+  // 자동 검증: 10종 전부 정확히 16칸 + 이름 중복 0
+  var VALID = {};
+  (function validate(){
+    var okAll = true;
+    BOARDS.forEach(function(b){
+      var names = (b.items||[]).map(function(x){ return x.n; });
+      var ok = names.length === PER && (new Set(names)).size === PER;
+      VALID[b.id] = ok;
+      if (!ok) { okAll = false; try { console.warn("bingo invalid board:", b.id, names.length, new Set(names).size); } catch(e){} }
     });
-    c.fillStyle="#f04452"; c.font="750 25px Pretendard, sans-serif"; c.fillText("네가 가 본 칸만 체크한 결과 · "+new Date().toLocaleDateString("ko-KR"),104,1162);
-    c.fillStyle="#8a929c"; c.font="650 21px Pretendard, sans-serif"; c.fillText("실제 매장 정보 · kidultdrop.com/tools/bingo/",104,1218);
-    cv.toBlob(function(blob){ if(!blob){ toast("이미지를 만들지 못했어요"); return; } var a=document.createElement("a"); var u=URL.createObjectURL(blob); a.href=u; a.download="홍대-가챠샵-빙고-"+n+"곳.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },1500); toast("빙고 이미지를 저장했어요"); try{ if(window.kdToolTrack) window.kdToolTrack("bingo_save",{count:n}); }catch(e){} },"image/png");
+    window.__bingoValidate = { boards: BOARDS.length, per: PER, allOk: okAll, detail: VALID, female: BOARDS.filter(function(b){return b.g==="f";}).length, male: BOARDS.filter(function(b){return b.g==="m";}).length };
+    try { console.assert(okAll, "bingo boards must be 16 unique items each"); } catch(e){}
+  })();
+
+  var tiers = [[16,"빙고 클리어 · 캡슐 전설"],[12,"덕질 반장"],[8,"주말 오픈런러"],[4,"입문 덕후"],[0,"동네 산책러"]];
+  function tierOf(n){ for (var i=0;i<tiers.length;i++) if (n>=tiers[i][0]) return tiers[i][1]; return tiers[0][1]; }
+
+  function loadChecked(id){
+    try { return JSON.parse(localStorage.getItem(KEY_PREFIX+id) || "{}") || {}; } catch(e){ return {}; }
   }
-  document.getElementById("bSave").addEventListener("click",save);
+  function saveChecked(){
+    try { localStorage.setItem(KEY_PREFIX + curId, JSON.stringify(checked)); } catch(e){}
+  }
+  function count(){ var b = curBoard(); var n=0; for (var i=0;i<PER;i++) if (checked[i]) n++; return n; }
+
+  function renderChips(){
+    var box = document.getElementById("bChips");
+    var list = BOARDS.filter(function(b){ return group === "all" || b.g === group; });
+    box.innerHTML = list.map(function(b){
+      return '<button type="button" class="bchip' + (b.id===curId?" on":"") + '" data-bid="' + b.id + '" role="tab" aria-selected="' + (b.id===curId) + '">' + b.chip + '</button>';
+    }).join("");
+    box.querySelectorAll(".bchip").forEach(function(c){
+      c.addEventListener("click", function(){ selectBoard(c.getAttribute("data-bid")); });
+    });
+    var on = box.querySelector(".bchip.on");
+    if (on && on.scrollIntoView) { try { on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch(e){} }
+  }
+
+  function renderHero(b){
+    document.body.setAttribute("data-group", b.g === "m" ? "m" : "f");
+    document.getElementById("bKicker").textContent = b.kicker;
+    document.getElementById("bH1").innerHTML = b.h1a + '<br><em>' + b.h1em + '</em> ' + b.h1b;
+    document.getElementById("bLead").textContent = b.lead;
+    document.getElementById("bUnit").textContent = b.unit;
+    document.getElementById("bNote").textContent = b.note;
+    var back = document.getElementById("bBack");
+    back.textContent = b.linkText; back.setAttribute("href", b.link);
+    document.getElementById("bingoGrid").setAttribute("aria-label", b.title + " 빙고");
+    document.title = b.title + " — 키덜트 빙고 10종 | 키덜트드롭";
+    try { history.replaceState(null, "", "?b=" + b.id); } catch(e){}
+  }
+
+  function renderGrid(){
+    var b = curBoard();
+    grid.innerHTML = (b.items||[]).map(function(it,i){
+      return '<button type="button" class="cell" data-id="'+i+'" aria-pressed="false"><span class="stamp">✓</span><span class="num">'+String(i+1).padStart(2,"0")+' · '+it.t+'</span><span class="nm">'+it.n+'</span><span class="hr">'+(it.h||"")+'</span></button>';
+    }).join("");
+    grid.querySelectorAll(".cell").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-id");
+        checked[id] = !checked[id]; if(!checked[id]) delete checked[id];
+        sync();
+        try { if (window.kdToolTrack) window.kdToolTrack("bingo_tap",{board:curId,idx:id,count:count()}); } catch(e){}
+      });
+    });
+  }
+
+  function sync(){
+    var b = curBoard(), n = count();
+    document.getElementById("bCnt").textContent = n;
+    document.getElementById("bTier").textContent = tierOf(n);
+    grid.querySelectorAll(".cell").forEach(function(btn){
+      var id = btn.getAttribute("data-id");
+      btn.classList.toggle("on", !!checked[id]);
+      btn.setAttribute("aria-pressed", checked[id] ? "true" : "false");
+    });
+    saveChecked();
+  }
+
+  function selectBoard(id){
+    var b = boardById(id); if (!b) return;
+    curId = id;
+    checked = loadChecked(id);
+    renderHero(b);
+    renderChips();
+    renderGrid();
+    sync();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch(e){}
+  }
+
+  document.getElementById("bSeg").querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      group = btn.getAttribute("data-g");
+      document.getElementById("bSeg").querySelectorAll("button").forEach(function(x){
+        var on = x === btn; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      var list = BOARDS.filter(function(b){ return group === "all" || b.g === group; });
+      var keep = list.some(function(b){ return b.id === curId; });
+      if (keep) renderChips();
+      else selectBoard(list[0].id);
+    });
+  });
+
+  document.getElementById("bReset").addEventListener("click", function(){
+    checked = {}; sync(); toast("이 빙고판을 초기화했어요");
+  });
+
+  function toast(t){ var el=document.getElementById("bingoToast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){ el.classList.remove("show"); },2200); }
+
+  /* ── PNG(1080×1350) — 여성: 크림+코랄/핑크 / 남성: 쿨 화이트+슬레이트·블루 ── */
+  function pal(b){
+    if (b.g === "m") return { bg:"#F6F7FA", dots:"#DDE4F0", card:"#FFFFFF", border:"#111827", ink:"#0F172A", sub:"#64707D",
+      accent:"#2F6BFF", badgeBg:"#E3ECFF", badgeInk:"#2F6BFF",
+      off:"#F1F4FA", offBorder:"#DCE3EF", offText:"#64707D",
+      on1:"#2B3A56", on2:"#111827", onText:"#FFFFFF", checkBg:"#2F6BFF", checkInk:"#FFFFFF", checkOffBorder:"#D5DCE8",
+      stickerBg:"#2F6BFF", stickerInk:"#FFFFFF", stickerBorder:"#111827",
+      pillBg:"#111827", pillText:"#8FB8FF", rule:"#E4E9F2", female:false };
+    return { bg:"#FBF8F2", dots:"#E7DDCC", card:"#FFFDF9", border:"#17181B", ink:"#17181B", sub:"#7B8490",
+      accent:"#E0447A", badgeBg:"#FFE3EA", badgeInk:"#E0447A",
+      off:"#FFF7F2", offBorder:"#EADFD1", offText:"#8B8378",
+      on1:"#FF7FA6", on2:"#F0528C", onText:"#FFFFFF", checkBg:"#FFFFFF", checkInk:"#E0447A", checkOffBorder:"#E5D9C9",
+      stickerBg:"#D9F36B", stickerInk:"#17181B", stickerBorder:"#17181B",
+      pillBg:"#17181B", pillText:"#D9F36B", rule:"#ECE3D5", female:true };
+  }
+  function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  var FONT = 'Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif';
+
+  function balance2(ctx, text, maxW, size, weight){
+    ctx.font = weight + ' ' + size + 'px ' + FONT;
+    var words = String(text||"").trim().split(/\s+/), best = null;
+    if (words.length < 2) return null;
+    for (var i=1;i<words.length;i++){
+      var a = words.slice(0,i).join(" "), b2 = words.slice(i).join(" ");
+      if (a.length < 2 || b2.length < 2) continue;
+      var wa = ctx.measureText(a).width, wb = ctx.measureText(b2).width;
+      if (wa <= maxW && wb <= maxW) { var d = Math.abs(wa-wb); if (!best || d < best.d) best = { d:d, lines:[a,b2] }; }
+    }
+    return best ? best.lines : null;
+  }
+  function wrapFit(ctx, text, maxW, maxLines, startSize, minSize, weight){
+    var t = String(text||"").trim();
+    for (var size=startSize; size>=minSize; size--){
+      ctx.font = weight + ' ' + size + 'px ' + FONT;
+      // 1줄에 들어가면 그대로
+      if (ctx.measureText(t).width <= maxW) return { size:size, lines:[t] };
+      if (maxLines < 2) continue;
+      // 단어 경계 2줄 균형 분리 (외톨이 1글자 금지)
+      var b2 = balance2(ctx, t, maxW, size, weight);
+      if (b2) return { size:size, lines:b2 };
+      // 공백이 없는 긴 단어: 글자 수 균형으로 2줄 분리
+      if (t.indexOf(" ") < 0 && t.length >= 4 && maxLines >= 2) {
+        var mid = Math.ceil(t.length/2);
+        for (var off=0; off<4; off++){
+          var k = mid + (off%2 ? Math.ceil(off/2) : -Math.ceil(off/2));
+          if (k < 2 || t.length - k < 2) continue;
+          var a3 = t.slice(0,k), b3 = t.slice(k);
+          if (ctx.measureText(a3).width <= maxW && ctx.measureText(b3).width <= maxW) return { size:size, lines:[a3,b3] };
+        }
+      }
+      // 3줄 허용(최후): greedy
+      if (maxLines >= 3) {
+        var words = t.split(/\s+/), lines = [], cur = "";
+        for (var wi=0; wi<words.length; wi++){
+          var w = words[wi], test = cur ? cur + " " + w : w;
+          if (ctx.measureText(test).width <= maxW) cur = test;
+          else {
+            if (cur) lines.push(cur);
+            if (ctx.measureText(w).width > maxW) {
+              var part = "";
+              for (var ci=0; ci<w.length; ci++){ var ch=w[ci]; if (part && ctx.measureText(part+ch).width > maxW){ lines.push(part); part=ch; } else part+=ch; }
+              cur = part;
+            } else cur = w;
+          }
+        }
+        if (cur) lines.push(cur);
+        var clean = lines.filter(function(l){ return l && l.length; });
+        if (clean.length <= maxLines && clean.every(function(l){ return l.length >= 2; })) return { size:size, lines:clean };
+      }
+    }
+    ctx.font = weight + ' ' + minSize + 'px ' + FONT;
+    return { size:minSize, lines:[t] };
+  }
+
+  function drawSticker(c, cx, cy, text, P){
+    c.save();
+    c.font = '900 24px ' + FONT;
+    var tw = c.measureText(text).width, w = tw + 40, h = 48;
+    c.translate(cx, cy); c.rotate(-6 * Math.PI / 180);
+    rr(c, -w/2, -h/2, w, h, 24); c.fillStyle = P.stickerBg; c.fill();
+    c.lineWidth = 3; c.strokeStyle = P.stickerBorder; c.stroke();
+    c.fillStyle = P.stickerInk; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(text, 0, 2);
+    c.restore(); c.textAlign = "left"; c.textBaseline = "alphabetic";
+  }
+
+  function drawCard(board, chk){
+    var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
+    var c = cv.getContext("2d");
+    var P = pal(board), isF = board.g !== "m";
+    c.textBaseline = "alphabetic"; c.textAlign = "left";
+    // 배경 + 점 그리드
+    c.fillStyle = P.bg; c.fillRect(0, 0, 1080, 1350);
+    c.fillStyle = P.dots;
+    for (var dy=20; dy<1350; dy+=34) for (var dx=20; dx<1080; dx+=34) { c.beginPath(); c.arc(dx, dy, 1.7, 0, Math.PI*2); c.fill(); }
+    // 카드 (사방 64 여백)
+    rr(c, 64, 64, 952, 1222, 54); c.fillStyle = P.card; c.fill(); c.lineWidth = 3; c.strokeStyle = P.border; c.stroke();
+    var L = 112, R = 968, W = R - L;
+    // 워드마크 + 기울어진 스티커
+    c.fillStyle = P.ink; c.font = '900 30px ' + FONT; c.fillText("KIDULT DROP.", L, 140);
+    c.fillStyle = P.accent; c.fillText(".", L + c.measureText("KIDULT DROP").width, 140);
+    drawSticker(c, R - 104, 120, "BINGO · 16", P);
+    // 성별 톤 배지
+    var badge = isF ? "여성 키덜트" : "남성 키덜트";
+    c.font = '850 22px ' + FONT; var bw = c.measureText(badge).width + 36;
+    rr(c, L, 166, bw, 42, 21); c.fillStyle = P.badgeBg; c.fill();
+    c.fillStyle = P.badgeInk; c.fillText(badge, L + 18, 195);
+    // 판 제목
+    var title = board.title, ts = 48;
+    c.font = '900 ' + ts + 'px ' + FONT;
+    while (c.measureText(title).width > W - 60 && ts > 30) { ts -= 2; c.font = '900 ' + ts + 'px ' + FONT; }
+    c.fillStyle = P.ink; c.fillText(title, L, 286);
+    // 카운터 · 등급
+    var n = 0; for (var k=0;k<PER;k++) if (chk[k]) n++;
+    c.fillStyle = P.accent; c.font = '950 104px ' + FONT; c.fillText(String(n), L, 402);
+    var nw = c.measureText(String(n)).width;
+    c.fillStyle = P.ink; c.font = '850 40px ' + FONT; c.fillText("/ 16" + board.unit, L + nw + 16, 398);
+    var tier = tierOf(n); c.font = '850 24px ' + FONT; var tw = c.measureText(tier).width + 44;
+    rr(c, R - tw, 352, tw, 56, 28); c.fillStyle = P.pillBg; c.fill();
+    c.fillStyle = P.pillText; c.textAlign = "center"; c.fillText(tier, R - tw/2, 388); c.textAlign = "left";
+    // 4×4 그리드 (사방 여백 대칭)
+    var gap = 15, gw = (W - gap*3) / 4, ch = 166, gy = 438;
+    for (var i=0;i<PER;i++){
+      var item = board.items[i] || { n: "" };
+      var x = L + (i % 4) * (gw + gap), y = gy + Math.floor(i / 4) * (ch + gap);
+      var on = !!chk[i];
+      rr(c, x, y, gw, ch, 24);
+      if (on) {
+        var g = c.createLinearGradient(0, y, 0, y + ch); g.addColorStop(0, P.on1); g.addColorStop(1, P.on2);
+        c.fillStyle = g; c.fill();
+      } else {
+        c.fillStyle = P.off; c.fill(); c.lineWidth = 2; c.strokeStyle = P.offBorder; c.stroke();
+      }
+      // 체크 배지
+      var bx = x + gw - 26, by = y + 27;
+      c.beginPath(); c.arc(bx, by, 13, 0, Math.PI*2);
+      if (on) { c.fillStyle = P.checkBg; c.fill(); }
+      else { c.lineWidth = 2; c.strokeStyle = P.checkOffBorder; c.stroke(); }
+      c.beginPath(); c.moveTo(bx - 5.5, by + 0.5); c.lineTo(bx - 1.5, by + 4.5); c.lineTo(bx + 6, by - 4);
+      c.lineWidth = 2.6; c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = on ? P.checkInk : P.checkOffBorder; c.stroke();
+      // 이름 — 정중앙 정렬 · 2줄 균형 · 외톨이 금지
+      var fit = wrapFit(c, item.n, gw - 24, 2, board.kind === "check" ? 28 : 27, 18, '800');
+      c.fillStyle = on ? P.onText : P.offText; c.textAlign = "center"; c.textBaseline = "middle";
+      var lh = fit.size * 1.22;
+      for (var li=0; li<fit.lines.length; li++){
+        var ty = y + ch/2 + (li - (fit.lines.length - 1) / 2) * lh + 1;
+        c.fillText(fit.lines[li], x + gw/2, ty);
+      }
+      c.textAlign = "left"; c.textBaseline = "alphabetic";
+    }
+    // 하단 구분선 + 워터마크
+    var fy = gy + 4*ch + 3*gap + 34;  // ≈ 1174
+    c.beginPath(); c.moveTo(L, fy); c.lineTo(R, fy); c.lineWidth = 2; c.strokeStyle = P.rule; c.stroke();
+    c.fillStyle = P.ink; c.font = '900 22px ' + FONT; c.fillText("KIDULT DROP.", L, fy + 44);
+    var ww = c.measureText("KIDULT DROP.").width;
+    c.fillStyle = P.sub; c.font = '700 21px ' + FONT; c.fillText(" · kidultdrop.com/tools/bingo/", L + ww, fy + 44);
+    var d = new Date(); var ds = d.getFullYear() + "." + ("0" + (d.getMonth()+1)).slice(-2) + "." + ("0" + d.getDate()).slice(-2);
+    c.textAlign = "right"; c.fillText(ds, R, fy + 44); c.textAlign = "left";
+    c.fillStyle = P.accent; c.font = '800 21px ' + FONT; c.fillText(board.kind === "store" ? "실제 매장 정보 기준 · 가 본 곳만 체크" : "오늘의 덕질 체크리스트 · 공감하면 체크", L, fy + 78);
+    return cv;
+  }
+
+  function save(){
+    var b = curBoard();
+    var cv = drawCard(b, checked);
+    function afterBlob(blob){
+      if (!blob) { toast("이미지를 만들지 못했어요"); return; }
+      var fn = "키덜트-빙고-" + b.chip.replace(/[^\w가-힣]+/g, "-") + "-" + count() + b.unit + ".png";
+      var title = "키덜트 빙고 · " + b.title;
+      if (window.kdSaveImage) { window.kdSaveImage({ blob: blob, filename: fn, title: title }); }
+      else { var a=document.createElement("a"); var u=URL.createObjectURL(blob); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); },1500); }
+      toast("빙고 이미지를 만들었어요");
+      try { if (window.kdToolTrack) window.kdToolTrack("bingo_save", { board: b.id, count: count() }); } catch(e){}
+      window.__lastBingoPng = cv.toDataURL("image/png");
+    }
+    if (cv.toBlob) cv.toBlob(afterBlob, "image/png"); else afterBlob(null);
+  }
+  document.getElementById("bSave").addEventListener("click", save);
+  window.__bingoLines = function(id){ var b = boardById(id) || curBoard(); var cv = document.createElement("canvas"); var c = cv.getContext("2d"); var maxW = ((968-112) - 15*3) / 4 - 24; return b.items.map(function(it){ var f = wrapFit(c, it.n, maxW, 2, b.kind === "check" ? 28 : 27, 18, "800"); return { n: it.n, lines: f.lines, size: f.size }; }); };
+  window.__bingoDraw = function(id){ var b = boardById(id) || curBoard(); return drawCard(b, arguments.length>1 && arguments[1] ? arguments[1] : loadChecked(b.id) || {}); };
+
+  // 시작: ?b= 또는 첫 판
+  var qid = "";
+  try { qid = new URLSearchParams(location.search).get("b") || ""; } catch(e){}
+  curId = (qid && boardById(qid)) ? qid : BOARDS[0].id;
+  checked = loadChecked(curId);
+  renderHero(curBoard());
+  renderChips();
+  renderGrid();
   sync();
 })();
 </script>

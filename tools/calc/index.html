@@ -508,19 +508,20 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"키덜트 계산기 — 관부가세·중고 적정가·가챠 올클","url":"https://kidultdrop.com/tools/calc/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 <style id="kd-r2-nav-tools">
-/* 2026-12-31 2라운드 — 도구 페이지 하단 5탭 유리 바 (홈 index.html #bottomNav 와 같은 세계관) */
-#bottomNav{position:fixed!important;z-index:70!important;left:10px!important;right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:520px!important;height:62px!important;margin:0 auto!important;padding:6px!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;gap:0!important;border:0!important;border-radius:24px!important;background:rgba(250,251,253,.88)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8)!important;backdrop-filter:blur(22px) saturate(1.8)!important;box-shadow:inset 0 .5px 0 rgba(17,24,39,.14),0 0 0 .5px rgba(17,24,39,.07),0 10px 26px rgba(17,19,24,.10)!important;overflow:hidden!important;-webkit-user-select:none;user-select:none;touch-action:pan-y}
-#bottomNav .nav-btn{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;width:auto!important;height:100%!important;margin:0!important;padding:2px 0 0!important;border:0!important;border-radius:15px!important;background:transparent!important;box-shadow:none!important;color:#6B7684!important;font-family:inherit!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.1!important;text-decoration:none!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
-#bottomNav .nav-btn .bn-ico{display:flex!important;align-items:center!important;justify-content:center!important;width:26px!important;height:26px!important;border-radius:9px!important;background:none!important}
+/* 2026-12-31 3라운드 — 도구 페이지 하단 5탭: 홈과 같은 동심원 리퀴드 글래스 캡슐(58px·padding 4·blur 28·999px) */
+#bottomNav{position:fixed!important;z-index:70!important;left:16px!important;right:16px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:420px!important;height:58px!important;margin:0 auto!important;padding:4px!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;gap:0!important;border-radius:999px!important;border:.5px solid rgba(0,0,0,.08)!important;background:rgba(255,255,255,.82)!important;-webkit-backdrop-filter:blur(28px) saturate(180%)!important;backdrop-filter:blur(28px) saturate(180%)!important;box-shadow:0 8px 24px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.9)!important;overflow:hidden!important;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+#bottomNav .nav-btn{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;min-width:0!important;width:auto!important;height:100%!important;margin:0!important;padding:1px 0 0!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#1f2329!important;font-family:inherit!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.1!important;text-decoration:none!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
+#bottomNav .nav-btn.active::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:0;right:0;border-radius:999px;background:rgba(0,0,0,.06)}
+#bottomNav .nav-btn .bn-ico{display:flex!important;align-items:center!important;justify-content:center!important;width:24px!important;height:24px!important;border-radius:999px!important;background:none!important;color:#1f2329!important}
 #bottomNav .nav-btn .bn-ico svg{display:block!important;width:22px!important;height:22px!important;stroke-width:1.9}
-#bottomNav .nav-btn > .bn-lbl{display:block!important;padding:0!important;font-size:10px!important;font-weight:600!important;letter-spacing:-.03em!important;line-height:1.1!important;color:#6B7684!important;text-align:center!important;white-space:nowrap!important}
-#bottomNav .nav-btn.active{color:#111318!important}
-#bottomNav .nav-btn.active > .bn-lbl{color:#111318!important;font-weight:700!important}
-#bottomNav .nav-btn.active .bn-ico::before{content:"";position:absolute;top:5px;bottom:5px;left:6px;right:6px;border-radius:15px;background:rgba(17,24,39,.07);z-index:-1}
-#bottomNav .nav-btn[data-nav="gal"]{color:#2563EB!important}
-#bottomNav .nav-btn[data-nav="gal"] .bn-ico{width:34px!important;border-radius:9px!important;background:rgba(37,99,235,.10)!important}
-#bottomNav .nav-btn[data-nav="gal"] > .bn-lbl{font-weight:700!important;color:#111318!important}
+#bottomNav .nav-btn.active{color:#111827!important}
+#bottomNav .nav-btn > .bn-lbl{display:block!important;padding:0!important;font-size:9.5px!important;font-weight:600!important;letter-spacing:-.03em!important;line-height:1.15!important;color:#1f2329!important;text-align:center!important;white-space:nowrap!important}
+#bottomNav .nav-btn.active > .bn-lbl{color:#111827!important;font-weight:800!important}
+#bottomNav .nav-btn[data-nav="gal"] .bn-ico{background:rgba(224,86,138,.10)!important;color:#e0568a!important}
+#bottomNav .nav-btn[data-nav="gal"] > .bn-lbl{font-weight:700!important}
+#bottomNav .nav-btn[data-nav="gal"].active > .bn-lbl{font-weight:800!important}
 #bottomNav .nav-btn:active .bn-ico{transform:scale(.92)}
+#bottomNav .nav-btn:focus-visible{outline:2px solid #2563eb!important;outline-offset:-2px!important}
 @media (prefers-reduced-motion: reduce){#bottomNav .nav-btn .bn-ico{transition:none!important}}
 </style>
 </head>

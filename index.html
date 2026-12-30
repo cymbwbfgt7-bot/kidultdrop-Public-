@@ -4940,6 +4940,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 </style>
 <link rel="stylesheet" href="assets/collection.css" />
 <script src="assets/collection.js" defer></script>
+<script src="/assets/kd-img-save.js"></script>
 </head>
 <body>
 <div class="kdw" id="kdw" hidden>
@@ -4992,6 +4993,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
+      <button id="capHeadBtn" class="icon-btn head-cap" type="button" title="오늘의 캡슐" aria-label="오늘의 캡슐" onclick="openCapsuleSheet()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M3.9 12h16.2"/><path d="M8.4 5.9a7.6 7.6 0 0 0-2.5 3.3"/></svg></span></button>
       <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" aria-label="찜한 상품" onclick="goFavTab('fav')"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
       <button id="meHeadBtn" class="icon-btn head-me" type="button" title="내 정보" aria-label="내 정보" onclick="openMeModal()"><span data-icon="user" data-size="18"></span></button>
     </div>
@@ -5024,15 +5026,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="kd-seg-b" type="button" role="tab" data-seg="used" aria-selected="false">중고 3사 시세</button>
     </div>
   </div>
-  <!-- KD-FORECAST:START (2026-12-31 2라운드 — 오늘의 덕질/수집 기상청, 실데이터 기준) -->
-  <section class="kd-fc" id="kdForecast" aria-label="오늘의 덕질 예보" data-month="1" data-lego="138" data-kuji="12" data-honglate="10" data-seonglate="1" data-next="2027-01-01">
-    <span class="kd-fc-kd" aria-hidden="true">KD.</span>
-    <span class="kd-fc-body">
-      <span class="kd-fc-top"><span class="kd-fc-lab" id="kdFcLab">TODAY FORECAST</span><a class="kd-fc-more" id="kdFcMore" href="/cal/">발매 일정 →</a></span>
-      <a class="kd-fc-txt" id="kdFcTxt" href="/cal/">1월 레고 신작 138건 · D-1</a>
-    </span>
-  </section>
-  <!-- KD-FORECAST:END -->
     <button class="kd-hotband" id="kdHotBand" type="button" hidden>
       <span class="hb-lab">오늘의 핫딜</span>
       <span class="hb-name" id="kdHotBandName"></span>
@@ -5127,8 +5120,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       </div>
       <button class="kdmap-report" id="kdMapReport" type="button">매장 제보</button>
     </div>
-    <button class="kdmap-rep" id="kdMapRepTop" type="button"><span>우리 동네 가챠샵이 빠졌나요?</span><span><b>10초 제보</b><span class="ar" aria-hidden="true">→</span></span></button>
-    <button type="button" class="kdmap-owner" onclick="openReqModal({owner:true})" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:7px 0 0;padding:9px 10px;border:1px solid var(--line,#eceef2);border-radius:10px;background:var(--surface,#fff);color:var(--muted,#64707d);font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:-.02em;cursor:pointer;">사장님이신가요? 공식 매장·입고 소식 <b style="color:var(--text,#191f28);font-weight:800;">무료 등록 →</b></button>
     <div class="kdmap-filters" id="kdMapCats"></div>
     <div class="kdmap-filters" id="kdMapRegions"></div>
     <div class="kdmap-filters" id="kdMapZones" hidden></div>
@@ -5137,6 +5128,11 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="kdmap-allclear" id="kdMapAllClear" type="button" hidden><span aria-hidden="true">✕</span>동선 닫기</button>
     </div>
     <div class="kdmap-meta"><span id="kdMapMeta">핀을 누르면 매장 정보가 바로 열립니다</span><span id="kdMapHint"></span></div>
+    <!-- 2026-12-31 3라운드: 지도 위 여백을 비우기 위해 제보·등록 링크는 지도 아래 1줄 2링크로 -->
+    <div class="kdmap-links" role="group" aria-label="매장 제보·등록">
+      <button class="kdmap-rep" id="kdMapRepTop" type="button" aria-label="우리 동네 가챠샵 10초 제보"><span>가챠샵 10초 제보</span><span class="ar" aria-hidden="true">→</span></button>
+      <button type="button" class="kdmap-owner" onclick="openReqModal({owner:true})" aria-label="사장님이신가요? 공식 매장·입고 소식 무료 등록"><span>사장님 무료 등록</span><span class="ar" aria-hidden="true">→</span></button>
+    </div>
     <!-- 선택한 매장 카드 — 지도를 덮지 않도록 지도 바깥(지도와 테마별 동선 사이)에 놓습니다 -->
     <div class="kdmap-detail" id="kdMapDetail" role="region" aria-label="선택한 매장 상세 정보" hidden></div>
     <!-- 나만의 동선 만들기 — 매장 카드와 '테마별 추천 성지 동선' 사이의 얇은 1줄 카드 -->
@@ -5237,7 +5233,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;font-size:11px;font-weight:700;">
       <a href="/guide/" style="color:var(--muted);text-decoration:underline;">가이드 56편</a>
-      <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 14종</a>
+      <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 12종</a>
       <a href="/stores/" style="color:var(--muted);text-decoration:underline;">지역별 매장</a>
       <a href="/faq/" style="color:var(--muted);text-decoration:underline;">자주 묻는 질문</a>
       <a href="/terms/" style="color:var(--muted);text-decoration:underline;">이용약관</a>
@@ -5396,107 +5392,6 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   }
 
 </style>
-  <!-- KD-CAPSULE:START (2026-12-31 2라운드 — 1일 1회 오늘의 캡슐: 가샤폰 머신 + 경품 티켓) -->
-  <section class="kd-cap-sec" id="kdCapsule" aria-labelledby="kdCapTitle">
-    <div class="kd-cap-head"><h2 id="kdCapTitle">오늘의 캡슐</h2><span>1day · 1pick</span></div>
-    <p class="kd-cap-sub">손잡이를 돌리면 오늘의 덕질 운세와 가 볼 성지, 핫템 하나가 나와요.</p>
-    <div class="kd-cap-stage" id="kdCapStage">
-      <svg class="kd-cap-machine" viewBox="0 0 240 260" aria-hidden="true">
-        <defs>
-          <linearGradient id="capChrome2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBFCFD"/><stop offset=".48" stop-color="#CCD2D8"/><stop offset="1" stop-color="#99A2AB"/></linearGradient>
-          <linearGradient id="capBody2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#F7EFE2"/></linearGradient>
-          <linearGradient id="capGlass2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F9FB"/><stop offset="1" stop-color="#DDECF1"/></linearGradient>
-          <clipPath id="capWinClip"><rect x="40" y="40" width="160" height="112" rx="10"/></clipPath>
-        </defs>
-        <ellipse cx="120" cy="249" rx="72" ry="5" fill="rgba(60,45,30,.10)"/>
-        <!-- 본체: 위 투명 창 + 아래 조작 패널 2단 박스 -->
-        <rect x="26" y="26" width="188" height="216" rx="16" fill="url(#capBody2)" stroke="#3A3330" stroke-width="1.5"/>
-        <path d="M26 156h188v70a16 16 0 0 1-16 16H42a16 16 0 0 1-16-16z" fill="#F3E8D7"/>
-        <path d="M26 156h188" stroke="#3A3330" stroke-width="1.2" opacity=".55"/>
-        <!-- 상단 투명 창 -->
-        <rect x="40" y="40" width="160" height="112" rx="10" fill="url(#capGlass2)" stroke="#3A3330" stroke-width="1.4"/>
-        <g clip-path="url(#capWinClip)">
-          <!-- 유리 사선 반사 2줄 -->
-          <path d="M52 152 94 40" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
-          <path d="M66 152 100 54" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
-          <!-- 중력으로 아래로 쌓인 2톤 캡슐 9개 -->
-          <g class="cap-capsule"><circle cx="56" cy="141" r="11" fill="#FFC7D3"/><path d="M45 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="56" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M46 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="86" cy="141" r="11" fill="#BFE6D9"/><path d="M75 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="86" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M76 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="116" cy="141" r="11" fill="#C9DDF5"/><path d="M105 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="116" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M106 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="146" cy="141" r="11" fill="#FFE39A"/><path d="M135 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="146" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M136 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="176" cy="141" r="11" fill="#FFC7D3"/><path d="M165 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="176" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M166 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="71" cy="120" r="11" fill="#C9DDF5"/><path d="M60 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="71" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M61 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="101" cy="120" r="11" fill="#FFE39A"/><path d="M90 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="101" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M91 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="131" cy="120" r="11" fill="#BFE6D9"/><path d="M120 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="131" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M121 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-          <g class="cap-capsule"><circle cx="161" cy="120" r="11" fill="#FFC7D3"/><path d="M150 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="161" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M151 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
-        </g>
-        <!-- 크롬 다이얼 -->
-        <g id="capDial"><circle cx="84" cy="196" r="20" fill="url(#capChrome2)" stroke="#3A3330" stroke-width="1.4"/><circle cx="84" cy="196" r="11.5" fill="#F4F6F8" stroke="#3A3330" stroke-width="1.1"/><path d="M84 186v20M74 196h20" stroke="#8A929C" stroke-width="2" stroke-linecap="round"/><circle cx="84" cy="196" r="3.6" fill="#FF8FA3"/></g>
-        <!-- 코인 투입구 · TODAY 스티커 -->
-        <rect x="128" y="178" width="36" height="5" rx="2.5" fill="#DCD4C6" stroke="#3A3330" stroke-width="1"/>
-        <g transform="rotate(-5 160 196)"><rect x="128" y="190" width="64" height="21" rx="10.5" fill="#FFE08A" stroke="#3A3330" stroke-width="1.1"/><text x="160" y="204" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3A3330" letter-spacing="1.4">TODAY</text></g>
-        <!-- 배출구 도어 -->
-        <rect x="78" y="222" width="84" height="16" rx="5" fill="#E9DAC6" stroke="#3A3330" stroke-width="1.3"/>
-        <rect x="85" y="225" width="70" height="10" rx="3" fill="#F7EDDD"/>
-        <!-- 나오는 캡슐 -->
-        <g class="cap-out"><circle cx="118" cy="215" r="9.5" fill="#FFC7D3"/><path d="M108.5 215a9.5 9.5 0 0 0 19 0z" fill="#FFFCF6"/><circle cx="118" cy="215" r="9.5" fill="none" stroke="#3A3330" stroke-width="1.3"/></g>
-        <!-- 스파클 -->
-        <g class="cap-spark"><path d="M206 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#E0568A"/><path d="M28 48l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#D7A900"/><circle cx="212" cy="70" r="2.2" fill="#4A9BC9"/></g>
-      </svg>
-    </div>
-    <div class="kd-cap-actions">
-      <button type="button" class="kd-cap-btn" id="kdCapBtn">캡슐 돌리기</button>
-    </div>
-    <div class="kd-cap-result" id="kdCapResult" aria-live="polite">
-      <div class="kct">
-        <div class="kct-head"><span class="kct-brand">KIDULT DROP<span>.</span></span><span class="kct-badge">TODAY PICK</span></div>
-        <div class="kct-cap" aria-hidden="true">
-          <svg viewBox="0 0 104 62">
-            <g transform="translate(33 35) rotate(-16)"><path d="M-18 0a18 18 0 0 1 36 0z" fill="#FFC7D3" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18 0h36" stroke="#17181B" stroke-width="1.6" stroke-linecap="round"/></g>
-            <g transform="translate(72 35) rotate(14)"><path d="M-18 0a18 18 0 0 0 36 0z" fill="#FFFDF8" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18 0h36" stroke="#17181B" stroke-width="1.6" stroke-linecap="round"/></g>
-            <path d="M52 10l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#E0568A"/>
-            <circle cx="20" cy="14" r="2" fill="#D7A900"/><circle cx="88" cy="12" r="2.4" fill="#D7F26D"/><path d="M92 46l7-3M14 44l-6 4" stroke="#17181B" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="kct-fortune">
-          <span class="kct-kick">오늘의 덕질 운세</span>
-          <p class="kct-line" id="kdCapTip"></p>
-          <span class="kct-color"><i id="kdCapColorDot" style="background:#BFE6D9"></i><span class="kct-mini" id="kdCapMini" aria-hidden="true"></span><span>행운 컬러 · <b id="kdCapColorName">소프트 민트</b></span></span>
-        </div>
-        <div class="kct-perf" aria-hidden="true"></div>
-        <div class="kct-sec">
-          <span class="kct-kick">오늘 가면 좋은 성지</span>
-          <b class="kct-store-name" id="kdCapStoreName"></b>
-          <div class="kct-chips" id="kdCapChips"></div>
-          <p class="kct-addr" id="kdCapAddr"></p>
-        </div>
-        <div class="kct-sec kct-hot">
-          <span class="kct-kick">오늘의 핫템 <em class="kct-ad">AD</em></span>
-          <a class="kct-hotrow" id="kdCapHot" href="#" target="_blank" rel="noopener sponsored">
-            <img id="kdCapHotImg" alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-            <span class="kct-hot-body"><b id="kdCapHotName"></b><span id="kdCapHotMall"></span></span>
-            <span class="kct-hot-price" id="kdCapHotPrice"></span>
-          </a>
-        </div>
-        <div class="kct-actions">
-          <a class="kct-main" id="kdCapStore" href="/spot/hongdae/">지도에서 바로 열기 →</a>
-          <div class="kct-sub">
-            <button type="button" class="kct-ghost" id="kdCapAgain">다시 뽑기</button>
-            <button type="button" class="kct-ghost" id="kdCapShare">문구 복사</button>
-          </div>
-        </div>
-        <div class="kct-foot"><span>KIDULT DROP. · kidultdrop.com</span><span id="kdCapDate"></span></div>
-      </div>
-    </div>
-  </section>
-  <div class="kd-cap-toast" id="kdCapToast"></div>
-  <!-- KD-CAPSULE:END -->
-  <!-- KD-TREND:START (2026-12-31 2라운드 — 모드별 키덜트 트렌드 도구: 여성=백꾸 파우치 · 남성=아크릴 장식장) -->
-  <section class="kd-trend" aria-label="키덜트 트렌드 도구">
-    <a class="kd-trend-c fem" href="/tools/pouch/"><span class="kd-trend-k">TREND · 백꾸</span><b>디지털 투명 파우치 꾸미기</b><span class="kd-trend-d">파츠 붙이고 PNG로 저장 →</span></a>
-    <a class="kd-trend-c male" href="/tools/shelf/"><span class="kd-trend-k">TREND · 장식장</span><b>아크릴 장식장 배치 시뮬레이터</b><span class="kd-trend-d">실측 cm로 미리 배치 →</span></a>
-  </section>
-  <!-- KD-TREND:END -->
   <!-- KD-BETA-EDITORIAL:BEGIN -->
   <!-- 홈 정적 편집 섹션(2026-12-31): JS 꺼진 크롤러도 최신 실사진 가이드·리포트·운영 정보를 읽을 수 있습니다. -->
   <section class="kd-editorial" aria-labelledby="kdEdTitle" style="margin:26px 0 6px;padding:4px 2px 10px;border-top:1px solid var(--line,#eceef2);">
@@ -5602,6 +5497,109 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <!-- 활성 탭 슬라이드 알약 인디케이터(JS가 transform으로 이동) -->
   <span class="nav-ind" id="navInd" aria-hidden="true"></span>
 </nav>
+
+<!-- KD-CAPSULE-SHEET:START (2026-12-31 3라운드 — 헤더 캡슐 버튼으로 여는 바텀시트) -->
+<div class="modal-bg cap-bg" id="capSheet" onclick="if(event.target===this)closeCapsuleSheet()">
+  <div class="modal cap-modal" role="dialog" aria-modal="true" aria-labelledby="kdCapTitle">
+    <button type="button" class="cap-sheet-x" id="capSheetClose" aria-label="닫기" onclick="closeCapsuleSheet()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <!-- KD-CAPSULE:START (2026-12-31 2라운드 — 1일 1회 오늘의 캡슐: 가샤폰 머신 + 경품 티켓) -->
+    <section class="kd-cap-sec" id="kdCapsule" aria-labelledby="kdCapTitle">
+      <div class="kd-cap-head"><h2 id="kdCapTitle">오늘의 캡슐</h2><span>1day · 1pick</span></div>
+      <p class="kd-cap-sub">손잡이를 돌리면 오늘의 덕질 운세와 가 볼 성지, 핫템 하나가 나와요.</p>
+      <div class="kd-cap-stage" id="kdCapStage">
+        <svg class="kd-cap-machine" viewBox="0 0 240 260" aria-hidden="true">
+          <defs>
+            <linearGradient id="capChrome2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBFCFD"/><stop offset=".48" stop-color="#CCD2D8"/><stop offset="1" stop-color="#99A2AB"/></linearGradient>
+            <linearGradient id="capBody2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#F7EFE2"/></linearGradient>
+            <linearGradient id="capGlass2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F9FB"/><stop offset="1" stop-color="#DDECF1"/></linearGradient>
+            <clipPath id="capWinClip"><rect x="40" y="40" width="160" height="112" rx="10"/></clipPath>
+          </defs>
+          <ellipse cx="120" cy="249" rx="72" ry="5" fill="rgba(60,45,30,.10)"/>
+          <!-- 본체: 위 투명 창 + 아래 조작 패널 2단 박스 -->
+          <rect x="26" y="26" width="188" height="216" rx="16" fill="url(#capBody2)" stroke="#3A3330" stroke-width="1.5"/>
+          <path d="M26 156h188v70a16 16 0 0 1-16 16H42a16 16 0 0 1-16-16z" fill="#F3E8D7"/>
+          <path d="M26 156h188" stroke="#3A3330" stroke-width="1.2" opacity=".55"/>
+          <!-- 상단 투명 창 -->
+          <rect x="40" y="40" width="160" height="112" rx="10" fill="url(#capGlass2)" stroke="#3A3330" stroke-width="1.4"/>
+          <g clip-path="url(#capWinClip)">
+            <!-- 유리 사선 반사 2줄 -->
+            <path d="M52 152 94 40" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+            <path d="M66 152 100 54" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 중력으로 아래로 쌓인 2톤 캡슐 9개 -->
+            <g class="cap-capsule"><circle cx="56" cy="141" r="11" fill="#FFC7D3"/><path d="M45 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="56" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M46 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="86" cy="141" r="11" fill="#BFE6D9"/><path d="M75 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="86" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M76 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="116" cy="141" r="11" fill="#C9DDF5"/><path d="M105 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="116" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M106 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="146" cy="141" r="11" fill="#FFE39A"/><path d="M135 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="146" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M136 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="176" cy="141" r="11" fill="#FFC7D3"/><path d="M165 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="176" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M166 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="71" cy="120" r="11" fill="#C9DDF5"/><path d="M60 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="71" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M61 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="101" cy="120" r="11" fill="#FFE39A"/><path d="M90 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="101" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M91 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="131" cy="120" r="11" fill="#BFE6D9"/><path d="M120 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="131" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M121 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+            <g class="cap-capsule"><circle cx="161" cy="120" r="11" fill="#FFC7D3"/><path d="M150 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="161" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M151 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          </g>
+          <!-- 크롬 다이얼 -->
+          <g id="capDial"><circle cx="84" cy="196" r="20" fill="url(#capChrome2)" stroke="#3A3330" stroke-width="1.4"/><circle cx="84" cy="196" r="11.5" fill="#F4F6F8" stroke="#3A3330" stroke-width="1.1"/><path d="M84 186v20M74 196h20" stroke="#8A929C" stroke-width="2" stroke-linecap="round"/><circle cx="84" cy="196" r="3.6" fill="#FF8FA3"/></g>
+          <!-- 코인 투입구 · TODAY 스티커 -->
+          <rect x="128" y="178" width="36" height="5" rx="2.5" fill="#DCD4C6" stroke="#3A3330" stroke-width="1"/>
+          <g transform="rotate(-5 160 196)"><rect x="128" y="190" width="64" height="21" rx="10.5" fill="#FFE08A" stroke="#3A3330" stroke-width="1.1"/><text x="160" y="204" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3A3330" letter-spacing="1.4">TODAY</text></g>
+          <!-- 배출구 도어 -->
+          <rect x="78" y="222" width="84" height="16" rx="5" fill="#E9DAC6" stroke="#3A3330" stroke-width="1.3"/>
+          <rect x="85" y="225" width="70" height="10" rx="3" fill="#F7EDDD"/>
+          <!-- 나오는 캡슐 -->
+          <g class="cap-out"><circle cx="118" cy="215" r="9.5" fill="#FFC7D3"/><path d="M108.5 215a9.5 9.5 0 0 0 19 0z" fill="#FFFCF6"/><circle cx="118" cy="215" r="9.5" fill="none" stroke="#3A3330" stroke-width="1.3"/></g>
+          <!-- 스파클 -->
+          <g class="cap-spark"><path d="M206 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#E0568A"/><path d="M28 48l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#D7A900"/><circle cx="212" cy="70" r="2.2" fill="#4A9BC9"/></g>
+        </svg>
+      </div>
+      <div class="kd-cap-actions">
+        <button type="button" class="kd-cap-btn" id="kdCapBtn">캡슐 돌리기</button>
+      </div>
+      <div class="kd-cap-result" id="kdCapResult" aria-live="polite">
+        <div class="kct">
+          <div class="kct-head"><span class="kct-brand">KIDULT DROP<span>.</span></span><span class="kct-badge">TODAY PICK</span></div>
+          <div class="kct-cap" aria-hidden="true">
+            <svg viewBox="0 0 104 62">
+              <g transform="translate(33 35) rotate(-16)"><path d="M-18 0a18 18 0 0 1 36 0z" fill="#FFC7D3" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18 0h36" stroke="#17181B" stroke-width="1.6" stroke-linecap="round"/></g>
+              <g transform="translate(72 35) rotate(14)"><path d="M-18 0a18 18 0 0 0 36 0z" fill="#FFFDF8" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18 0h36" stroke="#17181B" stroke-width="1.6" stroke-linecap="round"/></g>
+              <path d="M52 10l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#E0568A"/>
+              <circle cx="20" cy="14" r="2" fill="#D7A900"/><circle cx="88" cy="12" r="2.4" fill="#D7F26D"/><path d="M92 46l7-3M14 44l-6 4" stroke="#17181B" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="kct-fortune">
+            <span class="kct-kick">오늘의 덕질 운세</span>
+            <p class="kct-line" id="kdCapTip"></p>
+            <span class="kct-color"><i id="kdCapColorDot" style="background:#BFE6D9"></i><span class="kct-mini" id="kdCapMini" aria-hidden="true"></span><span>행운 컬러 · <b id="kdCapColorName">소프트 민트</b></span></span>
+          </div>
+          <div class="kct-perf" aria-hidden="true"></div>
+          <div class="kct-sec">
+            <span class="kct-kick">오늘 가면 좋은 성지</span>
+            <b class="kct-store-name" id="kdCapStoreName"></b>
+            <div class="kct-chips" id="kdCapChips"></div>
+            <p class="kct-addr" id="kdCapAddr"></p>
+          </div>
+          <div class="kct-sec kct-hot">
+            <span class="kct-kick">오늘의 핫템 <em class="kct-ad">AD</em></span>
+            <a class="kct-hotrow" id="kdCapHot" href="#" target="_blank" rel="noopener sponsored">
+              <img id="kdCapHotImg" alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+              <span class="kct-hot-body"><b id="kdCapHotName"></b><span id="kdCapHotMall"></span></span>
+              <span class="kct-hot-price" id="kdCapHotPrice"></span>
+            </a>
+          </div>
+          <div class="kct-actions">
+            <a class="kct-main" id="kdCapStore" href="/spot/hongdae/">지도에서 바로 열기 →</a>
+            <div class="kct-sub">
+              <button type="button" class="kct-ghost" id="kdCapAgain">다시 뽑기</button>
+              <button type="button" class="kct-ghost" id="kdCapShare">문구 복사</button>
+            </div>
+          </div>
+          <div class="kct-foot"><span>KIDULT DROP. · kidultdrop.com</span><span id="kdCapDate"></span></div>
+        </div>
+      </div>
+    </section>
+    <!-- KD-CAPSULE:END -->
+  </div>
+  <div class="kd-cap-toast" id="kdCapToast"></div>
+</div>
+<!-- KD-CAPSULE-SHEET:END -->
 
 <div class="modal-bg" id="usedCmpModal">
   <div class="modal">
@@ -12314,7 +12312,7 @@ window.kdSaveUsedCard = function () {
   });
   c.fillStyle="#f04452"; c.font="800 25px Pretendard, sans-serif"; c.fillText("단톡방에 물어볼 때 이 카드 한 장만",100,1140);
   c.fillStyle="#8a929c"; c.font="650 21px Pretendard, sans-serif"; c.fillText("확인 시점 기준 · kidultdrop.com/used/",100,1220);
-  cv.toBlob(function(blob){ if(!blob) return; const a=document.createElement("a"); const u=URL.createObjectURL(blob); a.href=u; a.download="중고-시세-질문카드.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1500); try{ if(window.kdTrack) kdTrack("used_card_save",{product:String(rep.title||"").slice(0,80)}); }catch(e){} if(window.showToast) showToast("질문용 요약 카드를 저장했어요"); },"image/png");
+  cv.toBlob(function(blob){ if(!blob) return; if(window.kdSaveImage){ window.kdSaveImage({blob:blob, filename:"중고-시세-질문카드.png", title:"중고 3사 시세 · 질문용 요약 카드"}); } else { const a=document.createElement("a"); const u=URL.createObjectURL(blob); a.href=u; a.download="중고-시세-질문카드.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1500); } try{ if(window.kdTrack) kdTrack("used_card_save",{product:String(rep.title||"").slice(0,80)}); }catch(e){} if(window.showToast) showToast("질문용 요약 카드를 만들었어요"); },"image/png");
 };
 
 function renderUsedDetail(loading) {
@@ -16614,7 +16612,7 @@ function setNavActive(nav) {
     var padR = cs ? (parseFloat(cs.paddingRight) || 0) : 0;
     var innerW = Math.max(0, nr.width - nav.clientLeft * 2 - padL - padR);
     cellW = innerW / Math.max(btns.length, 1);
-    pillW = Math.max(32, cellW - 6);
+    pillW = Math.max(32, cellW);
     ind.style.width = pillW.toFixed(1) + "px";
     // 세로 위치·높이는 CSS(top:5px · bottom:5px · height:auto)가 정합니다.
     // 예전처럼 nav 높이로 top/height를 계산하면 iOS 사파리의 안전영역·툴바 변화 때
@@ -16648,8 +16646,7 @@ function setNavActive(nav) {
     if (!ind) return;
     if (x == null) { ind.style.opacity = "0"; return; }
     ind.style.opacity = "1";
-    // 키덜트존은 스쿼클 배지가 하이라이트 → 알약은 페이드(드래그 중에는 보임)
-    ind.classList.toggle("kd-pill-off", name === "gal");
+    ind.classList.remove("kd-pill-off");
     var from = curX;
     var dist = x - from;
     if (!animate || reduce || Math.abs(dist) < 0.6 ||
@@ -16690,7 +16687,7 @@ function setNavActive(nav) {
     measure();
     var n = activeName();
     if (n) {
-      ind.classList.toggle("kd-pill-off", n === "gal");
+      ind.classList.remove("kd-pill-off");
       ind.style.opacity = "1";
       place(cache[n] == null ? 0 : cache[n]);
     } else {
@@ -16784,7 +16781,7 @@ function setNavActive(nav) {
     var target = btns[idx];
     if (!target) { nav.classList.remove("kd-nav-drag"); ind.style.transition = ""; return; }
     // 드래그 클래스를 빼기 전에 알약 표시 상태를 먼저 맞춰 깜빡임을 막습니다.
-    ind.classList.toggle("kd-pill-off", target.dataset.nav === "gal");
+    ind.classList.remove("kd-pill-off");
     nav.classList.remove("kd-nav-drag");
     ind.style.transition = "";
     move(target.dataset.nav, true);   // 알약을 가까운 탭으로 스르륵 스냅
@@ -16982,8 +16979,6 @@ window.kdSetFemaleMode = function (on, opts) {
     var sd = document.getElementById("searchDrop");
     if (sd && !sd.hidden && typeof renderSearchDrop === "function") renderSearchDrop();
   } catch (eSd) {}
-  // 2026-12-31 2라운드: 모드를 바꾸면 홈 기상청 문구도 그 자리에서 덕질↔수집 예보로 전환합니다.
-  try { if (window.kdForecastRender) window.kdForecastRender(); } catch (eFc) {}
   const btn = document.getElementById("femToggle");
   if (btn) {
     btn.classList.toggle("on", FEMALE_MODE);
@@ -17635,14 +17630,14 @@ function kdCalPhSvg(cat) {
 window.kdCalThumbFail = function (img) {
   var box = img && img.parentNode;
   if (!box) return;
-  box.className = "kdc-thumb ph";
-  box.innerHTML = kdCalPhSvg(img.getAttribute("data-cat") || "");
+  // 2026-12-31 3라운드: 사진이 없거나 실패한 카드는 텅 빈 회색 박스를 남기지 않고 통째로 숨겨 글자 폭을 넓힙니다.
+  box.remove();
 };
 function kdCalThumb(it) {
   if (it.img) {
     return `<span class="kdc-thumb"><img src="${esc(it.img)}" alt="" data-cat="${esc(it.cat || "")}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdCalThumbFail(this)"></span>`;
   }
-  return `<span class="kdc-thumb ph">${kdCalPhSvg(it.cat)}</span>`;
+  return "";
 }
 function kdCalCardHtml(it) {
   var st = kdCalStatus(it.d);
@@ -17687,7 +17682,7 @@ function kdCalAdCardHtml(ad) {
   var pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
   var thumb = ad.thumb
     ? `<span class="kdc-thumb"><img src="${esc(ad.thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="kdCalThumbFail(this)" data-cat=""></span>`
-    : `<span class="kdc-thumb ph">${kdCalPhSvg("gacha")}</span>`;
+    : "";
   return `<a class="kdc kdc-ad" href="${esc(ad.url)}" target="_blank" rel="noopener sponsored" aria-label="광고">` +
     `<div class="kdc-ad-top">` +
       `<div class="kdc-main">` +
@@ -20544,7 +20539,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       });
       spreadPins(STORES);
       STORES_FROM_JSON = STORES.length > 0;
-      try { window.__kdStores = STORES; if (window.kdForecastRender) window.kdForecastRender(); } catch (eFcS) {}
+      try { window.__kdStores = STORES; } catch (eFcS) {}
       return STORES_FROM_JSON;
     }
     function finish(raw, fromJson) {
@@ -31595,63 +31590,35 @@ html, body { background: var(--kd-bg) !important; }
 .top3-card .top3-mall { font-size: 10px !important; }
 .top3-sec .aff-note { margin-top: 9px !important; }
 
-/* ⑤ 최저가 탭 안 '신품 최저가 | 중고 3사 시세' 1탭 세그먼트 */
-.kd-seg-wrap { margin: 10px 0 4px; }
+/* ⑤ 최저가 탭 안 '신품 최저가 | 중고 3사 시세' 초슬림 밑줄 탭 (2026-12-31 3라운드 · AFTER 1번 목업) */
+.kd-seg-wrap { margin: 8px 0 0; }
 .kd-seg {
   position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
-  padding: 3px; border-radius: 14px; background: var(--kd-tile);
+  padding: 0; border-radius: 0; background: transparent;
+  border-bottom: 1px solid var(--kd-line);
 }
 .kd-seg-ind {
-  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
-  border-radius: 11px; background: #FFFFFF;
-  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08), 0 0 0 0.5px rgba(17, 24, 39, 0.05);
-  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0.24, 1);
-  will-change: transform;
+  position: absolute; bottom: 0; left: 0; height: 2.5px; width: 50%;
+  border-radius: 2px; background: #111827;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0.24, 1);
+  will-change: transform; z-index: 2;
 }
-:root[data-theme="dark"] .kd-seg-ind { background: #2A2C35; box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+:root[data-theme="dark"] .kd-seg-ind { background: #F2F4F6; }
 .kd-seg-b {
-  position: relative; z-index: 1; height: 36px; border: 0; background: transparent;
-  font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.025em;
-  color: var(--kd-sub); cursor: pointer; border-radius: 11px; -webkit-tap-highlight-color: transparent;
+  position: relative; z-index: 1; height: 32px; padding: 0 2px; border: 0; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -0.025em;
+  color: #8B8D94; cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease;
 }
-.kd-seg-b.on { color: var(--kd-ink); font-weight: 800; }
-.kd-seg[data-on="used"] .kd-seg-b.on { color: var(--r2-accent); }
+.kd-seg-b.on { color: #111827; font-weight: 800; }
+.kd-seg[data-on="used"] .kd-seg-b.on { color: #111827; }
+:root[data-theme="dark"] .kd-seg-b { color: #8B8D94; }
+:root[data-theme="dark"] .kd-seg-b.on { color: #F2F4F6; }
 html.map-mode .kd-seg-wrap, html.cal-mode .kd-seg-wrap, html.gal-mode .kd-seg-wrap,
 html[data-gal-view="detail"] .kd-seg-wrap, html[data-gal-view="write"] .kd-seg-wrap,
 .wrap.kd-fc-view .kd-seg-wrap { display: none !important; }
-
-/* ⑥ 오늘의 덕질/수집 기상청 — 홈 상단 한 줄 에디토리얼 카드 */
-.kd-fc {
-  display: flex; align-items: center; gap: 9px;
-  margin: 3px 0 0; padding: 10px 12px 10px 11px;
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: inset 0 0 0 0.5px var(--kd-line);
-  text-decoration: none; color: inherit;
-}
-html.map-mode .kd-fc, html.cal-mode .kd-fc, html.gal-mode .kd-fc,
-html[data-gal-view="detail"] .kd-fc, html[data-gal-view="write"] .kd-fc,
-.wrap.kd-fc-view .kd-fc { display: none !important; }
-.kd-fc-kd {
-  flex: 0 0 auto; color: var(--r2-accent);
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
-}
-.kd-fc-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.kd-fc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.kd-fc-lab {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--kd-sub);
-}
-.kd-fc-txt {
-  font-size: 12.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.4; color: var(--kd-ink);
-  white-space: normal; word-break: keep-all;
-}
-.kd-fc-txt b { font-weight: 800; color: var(--r2-accent); font-variant-numeric: tabular-nums; }
-.kd-fc-more {
-  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px;
-  font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--kd-sub); white-space: nowrap; text-decoration: none;
-}
 
 /* ⑦ D-day 다꾸 스티커 배지 — /cal/ 발매 카드 (.kdc-dday: 확정일은 기울어진 스티커, 미정은 깔끔한 회색 배지) */
 .kdc { position: relative; overflow: visible; }
@@ -31679,66 +31646,65 @@ html[data-gal-view="detail"] .kd-fc, html[data-gal-view="write"] .kd-fc,
 :root[data-theme="dark"] .kdc .kdc-dday.kdc-sticker { background: #2A2C35; color: #E6E8EC; }
 :root[data-theme="dark"] .kdc .kdc-dday.kdc-sticker.soon { background: #4A3F17; color: #FFE08A; }
 
-/* ⑧ 하단바 — 2026-12-31 2라운드 · 5탭 황금 대칭 유리 바 */
+/* ⑧ 하단바 — 2026-12-31 3라운드 · 동심원 리퀴드 글래스 캡슐 (레퍼런스 IMG_5854) */
 #bottomNav {
   position: fixed !important;
   z-index: 70 !important;
-  left: 10px !important;
-  right: 10px !important;
+  left: 16px !important;
+  right: 16px !important;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)) !important;
   width: auto !important;
-  max-width: 520px !important;
-  height: 62px !important;
+  max-width: 420px !important;
+  height: 58px !important;
   margin: 0 auto !important;
-  padding: 6px !important;
+  padding: 4px !important;
   box-sizing: border-box !important;
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
   align-items: stretch !important;
   gap: 0 !important;
-  border-radius: 24px !important;
-  border: 0 !important;
-  background: rgba(250, 251, 253, 0.90) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.8) !important;
-  backdrop-filter: blur(22px) saturate(1.8) !important;
-  box-shadow: inset 0 0.5px 0 rgba(17, 24, 39, 0.14), 0 0 0 0.5px rgba(17, 24, 39, 0.07), 0 10px 26px rgba(17, 19, 24, 0.10) !important;
+  border-radius: 999px !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
   overflow: hidden !important;
   touch-action: pan-y;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
-:root[data-mode="female"] #bottomNav {
-  background: rgba(253, 251, 247, 0.90) !important;
-  box-shadow: inset 0 0.5px 0 rgba(120, 70, 50, 0.14), 0 0 0 0.5px rgba(120, 70, 50, 0.07), 0 10px 26px rgba(80, 40, 20, 0.10) !important;
-}
 :root[data-theme="dark"] #bottomNav {
-  background: rgba(24, 25, 30, 0.90) !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(28, 28, 32, 0.82) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
+/* 내부 활성 슬라이드 알약 — 외곽과 완벽한 동심원 풀 캡슐(top/bottom 4px) */
 #bottomNav .nav-ind {
   display: block !important;
   position: absolute !important;
-  top: 5px !important; bottom: 5px !important; left: 0 !important;
-  height: auto !important; border-radius: 15px !important;
-  background: rgba(17, 24, 39, 0.065) !important;
+  top: 4px !important; bottom: 4px !important; left: 0 !important;
+  height: auto !important; border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.06) !important;
   box-shadow: none !important;
   pointer-events: none !important; z-index: 0 !important; opacity: 0;
   transform: translate3d(0, 0, 0);
   transition: transform 0.34s cubic-bezier(0.32, 1.12, 0.45, 1), opacity 0.2s ease;
   will-change: transform;
 }
-:root[data-mode="female"] #bottomNav .nav-ind { background: rgba(224, 86, 138, 0.11) !important; }
+:root[data-mode="female"] #bottomNav .nav-ind { background: rgba(224, 86, 138, 0.07) !important; }
 :root[data-theme="dark"] #bottomNav .nav-ind { background: rgba(255, 255, 255, 0.10) !important; }
+:root[data-mode="female"][data-theme="dark"] #bottomNav .nav-ind { background: rgba(251, 113, 133, 0.14) !important; }
 #bottomNav .nav-ind.kd-pill-off { opacity: 0 !important; }
 #bottomNav.kd-nav-drag .nav-ind { transition: none !important; }
 #bottomNav .nav-btn {
   position: relative !important; z-index: 1 !important;
   display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
-  gap: 2px !important;
+  gap: 1px !important;
   min-width: 0 !important; width: auto !important; height: 100% !important;
-  margin: 0 !important; padding: 2px 0 0 !important;
-  border: 0 !important; border-radius: 15px !important;
+  margin: 0 !important; padding: 1px 0 0 !important;
+  border: 0 !important; border-radius: 999px !important;
   background: transparent !important; box-shadow: none !important;
-  color: #6B7684 !important;
+  color: #1f2329 !important;
   font-family: inherit !important; font-weight: 600 !important;
   letter-spacing: -0.02em !important; line-height: 1.1 !important;
   text-decoration: none !important; overflow: visible !important; cursor: pointer !important;
@@ -31746,37 +31712,40 @@ html[data-gal-view="detail"] .kd-fc, html[data-gal-view="write"] .kd-fc,
   transform: none !important; animation: none !important; opacity: 1 !important;
   transition: color 0.18s ease !important;
 }
-:root[data-theme="dark"] #bottomNav .nav-btn { color: #9AA1AB !important; }
+:root[data-theme="dark"] #bottomNav .nav-btn { color: #e5e7eb !important; }
 #bottomNav .nav-btn .bn-ico {
   display: flex !important; align-items: center !important; justify-content: center !important;
-  width: 26px !important; height: 26px !important; line-height: 1 !important;
-  border-radius: 9px !important; background: none !important; box-shadow: none !important;
+  width: 24px !important; height: 24px !important; line-height: 1 !important;
+  border-radius: 999px !important; background: none !important; box-shadow: none !important;
+  color: #1f2329 !important;
   transform: none; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-#bottomNav .nav-btn.active .bn-ico { transform: translateY(-1px); }
-#bottomNav .nav-btn .bn-ico svg { display: block !important; width: 22px !important; height: 22px !important; }
+:root[data-theme="dark"] #bottomNav .nav-btn .bn-ico { color: #e5e7eb !important; }
+#bottomNav .nav-btn .bn-ico svg { display: block !important; width: 22px !important; height: 22px !important; stroke-width: 1.9 !important; }
 #bottomNav .nav-btn .bn-ico .bn-line { display: block !important; }
 #bottomNav .nav-btn .bn-ico .bn-solid { display: none !important; }
+#bottomNav .nav-btn.active .bn-ico .bn-line { display: none !important; }
+#bottomNav .nav-btn.active .bn-ico .bn-solid { display: block !important; }
+#bottomNav .nav-btn.active .bn-ico { color: #111827 !important; transform: none; }
+:root[data-theme="dark"] #bottomNav .nav-btn.active .bn-ico { color: #ffffff !important; }
 #bottomNav .nav-btn > .bn-lbl {
   display: block !important; width: auto !important; padding: 0 !important;
-  font-size: 10px !important; font-weight: 600 !important; letter-spacing: -0.03em !important;
-  line-height: 1.1 !important; color: #6B7684 !important; text-align: center !important; white-space: nowrap !important;
+  font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: -0.03em !important;
+  line-height: 1.15 !important; color: #1f2329 !important; text-align: center !important; white-space: nowrap !important;
 }
-#bottomNav .nav-btn.active { color: var(--kd-ink) !important; }
-#bottomNav .nav-btn.active > .bn-lbl { color: var(--kd-ink) !important; font-weight: 700 !important; }
+:root[data-theme="dark"] #bottomNav .nav-btn > .bn-lbl { color: #e5e7eb !important; }
+#bottomNav .nav-btn.active { color: #111827 !important; }
+#bottomNav .nav-btn.active > .bn-lbl { color: #111827 !important; font-weight: 800 !important; }
 :root[data-theme="dark"] #bottomNav .nav-btn.active,
 :root[data-theme="dark"] #bottomNav .nav-btn.active > .bn-lbl { color: #FFFFFF !important; }
 
-/* 3번째 키덜트존 — 돌출 0 · 소프트 틴트 라운드 사각(10%) + 볼드 라벨(700) */
-#bottomNav .nav-btn[data-nav="gal"] { color: var(--r2-accent) !important; }
+/* 3번째 키덜트존 — 별도 박스 없이 아이콘 색 + 극연한 원형 틴트로만 강조 */
 #bottomNav .nav-btn[data-nav="gal"] .bn-ico {
-  width: 34px !important; height: 26px !important; border-radius: 9px !important;
   background: var(--r2-accent-soft) !important;
   color: var(--r2-accent) !important;
 }
-#bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { font-weight: 700 !important; color: var(--kd-ink) !important; }
-:root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { color: #E6E8EC !important; }
-#bottomNav .nav-btn[data-nav="gal"].active .bn-ico { background: var(--r2-accent-soft) !important; }
+#bottomNav .nav-btn[data-nav="gal"].active .bn-ico { background: var(--r2-accent-soft) !important; color: var(--r2-accent) !important; }
+#bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { font-weight: 700 !important; }
 #bottomNav .nav-btn[data-nav="gal"].active > .bn-lbl { font-weight: 800 !important; }
 #bottomNav .nav-btn:active .bn-ico { transform: scale(0.92); }
 #bottomNav .nav-btn:focus-visible { outline: 2px solid var(--r2-accent) !important; outline-offset: -2px !important; }
@@ -31788,10 +31757,6 @@ html[data-gal-view="detail"] #bottomNav, html[data-gal-view="write"] #bottomNav 
 /* ⑨ 하단바가 본문 마지막 줄을 가리지 않게 — safe-area 포함 넉넉히 */
 .wrap { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important; }
 .kdcal.open { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; }
-
-@keyframes kdFcSwap { from { opacity: 0; transform: translate3d(0, 3px, 0); } to { opacity: 1; transform: none; } }
-.kd-fc.kd-fc-swap .kd-fc-body { animation: kdFcSwap 0.28s ease both; }
-.kd-fc-txt { text-decoration: none; }
 
 /* ⑨-b 홈 키덜트 트렌드 도구 1줄 (모드별 전환) */
 .kd-trend { margin: 14px 0 4px; }
@@ -31812,112 +31777,71 @@ html.map-mode .kd-trend, html.cal-mode .kd-trend, html.gal-mode .kd-trend,
 
 /* ⑩ 쫀득한 마이크로 모션 — GPU transform/opacity만, prefers-reduced-motion 존중 */
 @keyframes kdR2Fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
-.kd-fc, .kd-seg-wrap { animation: kdR2Fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.kd-seg-wrap { animation: kdR2Fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .kd-fc, .kd-seg-wrap, .kd-fc.kd-fc-swap .kd-fc-body { animation: none !important; }
+  .kd-seg-wrap { animation: none !important; }
   #bottomNav .nav-ind, #bottomNav .nav-btn, #bottomNav .nav-btn .bn-ico, .kd-seg-ind { transition: none !important; }
   #bottomNav .nav-btn.active .bn-ico { transform: none; }
 }
 @media (max-width: 360px) {
-  #bottomNav { padding: 5px !important; height: 58px !important; }
-  #bottomNav .nav-btn > .bn-lbl { font-size: 9.4px !important; }
-  .kd-fc-txt { font-size: 12px; }
+  #bottomNav { padding: 4px !important; height: 58px !important; }
+  #bottomNav .nav-btn > .bn-lbl { font-size: 9.2px !important; }
 }
 
+
+/* ⑪ 지도 탭 — 2026-12-31 3라운드: 상하좌우 16px 대칭 기준선·상단 여백 정리 (IMG_5853) */
+html.map-mode .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+#kdMap.open { padding-bottom: 0 !important; }
+#kdMap .kdmap-head { padding: 12px 0 12px !important; align-items: flex-start !important; }
+#kdMap .kdmap-title { font-size: 19px; letter-spacing: -0.035em; }
+#kdMap .kdmap-sub { margin-top: 3px; font-size: 11.5px; line-height: 1.4; }
+#kdMap .kdmap-report { height: 36px; padding: 0 14px; border-radius: 12px; }
+#kdMap .kdmap-filters {
+  margin-left: -16px !important; margin-right: -16px !important;
+  padding-left: 16px !important; padding-right: 16px !important;
+  padding-top: 0 !important; padding-bottom: 10px !important;
+  scroll-padding-left: 16px; scroll-padding-right: 16px;
+}
+#kdMap .kdmap-stage { margin-top: 0; }
+#kdMap .kdmap-meta { padding: 10px 0 0 !important; }
+#kdMap .kdmap-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
+#kdMap .kdmap-rep, #kdMap .kdmap-owner {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; height: 38px; margin: 0; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--text);
+  font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em;
+  white-space: nowrap; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transform: none;
+}
+#kdMap .kdmap-owner { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+#kdMap .kdmap-rep .ar, #kdMap .kdmap-owner .ar { color: var(--r2-accent); font-weight: 800; margin-left: 1px; }
+#kdMap .kdmap-rep:active, #kdMap .kdmap-owner:active { transform: scale(0.98); }
+#kdMap .kdmap-detail { margin-top: 10px; }
+#kdMap .kdmy { margin-top: 10px; }
+
+/* ⑫ 오늘의 캡슐 — 헤더 캡슐 버튼 + 바텀시트 모달 (2026-12-31 3라운드) */
+#capHeadBtn { width: 36px; min-width: 36px; height: 36px; border-radius: 999px; padding: 0; color: var(--kd-ink); }
+#capHeadBtn .ic { display: inline-flex; align-items: center; justify-content: center; }
+#capHeadBtn svg { display: block; width: 19px; height: 19px; stroke-width: 1.9; }
+#capHeadBtn:active { transform: scale(0.94); }
+@media (max-width: 404px) {
+  .topbar .head-actions { gap: 5px !important; }
+  .topbar .head-actions #femToggle.fem-switch { width: 82px; }
+}
+@media (max-width: 360px) {
+  .topbar .head-actions { gap: 4px !important; }
+  .topbar .head-actions #femToggle.fem-switch { width: 76px; }
+}
+.modal-bg.cap-bg { z-index: 96; }
+#capSheet .cap-modal { position: relative; display: block; width: 100%; max-width: 440px; max-height: 90dvh; padding: 0; border-radius: 26px 26px 0 0; background: var(--surface); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); }
+#capSheet .kd-cap-sec { margin: 0 !important; padding: 22px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important; border-radius: 26px 26px 0 0 !important; }
+#capSheet .kd-cap-head { padding-right: 44px; padding-left: 2px; }
+#capSheet .kd-cap-head h2 { font-size: 17px; }
+.cap-sheet-x { position: absolute; top: 12px; right: 12px; z-index: 5; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.cap-sheet-x:active { transform: scale(0.94); }
 </style>
 
-<script>
-/* ── 2026-12-31 2라운드: 오늘의 덕질(여성)·수집(남성) 기상청 — 홈 상단 한 줄 에디토리얼 ── */
-(function () {
-  "use strict";
-  function kstNow() { var t = new Date(Date.now() + 9 * 3600 * 1000); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())); }
-  function ymdOf(d) { return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2); }
-  function dayDiff(ymd) {
-    var p = String(ymd || "").split("-"); if (p.length < 3) return null;
-    var target = Date.UTC(+p[0], +p[1] - 1, +p[2]);
-    var now = kstNow().getTime();
-    return Math.round((target - now) / 86400000);
-  }
-  function closesLate(h) {
-    var s = String(h || ""); if (!s) return false;
-    if (/24\s*시간/.test(s)) return true;
-    var re = /(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/g, m, any = false;
-    while ((m = re.exec(s))) {
-      any = true;
-      var bh = +m[3], bm = +m[4], mins = bh * 60 + bm;
-      if (bh < 6) mins += 1440;
-      if (mins > 22 * 60) return true;
-    }
-    if (any) return false;
-    var m2 = s.match(/(\d{1,2}):(\d{2})/);
-    if (m2) { var h2 = +m2[1]; return h2 >= 23 || h2 < 5; }
-    return false;
-  }
-  window.kdForecastRender = function () {
-    var sec = document.getElementById("kdForecast"); if (!sec) return;
-    var txt = document.getElementById("kdFcTxt"), lab = document.getElementById("kdFcLab"), more = document.getElementById("kdFcMore");
-    if (!txt) return;
-    var fem = !!(window.kdFemaleMode && window.kdFemaleMode());
-    var month = sec.getAttribute("data-month") || "1";
-    var lego = Number(sec.getAttribute("data-lego")) || 0;
-    var kuji = Number(sec.getAttribute("data-kuji")) || 0;
-    var hong = Number(sec.getAttribute("data-honglate")) || 0;
-    var seong = Number(sec.getAttribute("data-seonglate")) || 0;
-    var next = sec.getAttribute("data-next") || "";
-
-    // 실데이터가 이미 메모리에 있으면 그 자리에서 다시 계산합니다(calendar.json → KD_CAL_DATA, stores.json → STORES).
-    try {
-      if (Array.isArray(window.KD_CAL_DATA) && KD_CAL_DATA.length) {
-        var t = kstNow(); var tk = ymdOf(t);
-        var dates = KD_CAL_DATA.filter(function (it) { return /^\d{4}-\d{2}-\d{2}$/.test(String(it.d || "")) && String(it.d) >= tk; }).map(function (it) { return String(it.d); }).sort();
-        if (dates.length) next = dates[0];
-        var m0 = (next || tk).slice(0, 7);
-        if (dates.length) {
-          var nL = 0, nK = 0;
-          KD_CAL_DATA.forEach(function (it) {
-            if (String(it.d || "").slice(0, 7) !== m0) return;
-            if (it.cat === "lego") nL++;
-            if (String(it.title || "").indexOf("쿠지") >= 0) nK++;
-          });
-          lego = nL; kuji = nK; month = String(Number(m0.slice(5, 7)));
-        }
-      }
-    } catch (e0) {}
-    try {
-      if (Array.isArray(window.STORES) && window.STORES.length > 400) {
-        var hc = 0, sc = 0;
-        window.STORES.forEach(function (s) {
-          if (s.zone === "홍대·연남·합정") { if (closesLate(s.hours)) hc++; }
-          else if (s.zone === "성수·왕십리") { if (closesLate(s.hours)) sc++; }
-        });
-        if (hc || sc) { hong = hc; seong = sc; }
-      }
-    } catch (e1) {}
-
-    var dd = dayDiff(next);
-    var ddTxt = dd === null ? "" : (dd <= 0 ? "D-DAY" : "D-" + dd);
-    var html;
-    if (fem) {
-      lab.textContent = "오늘의 덕질 예보";
-      html = '홍대 심야 <b>' + hong + '곳</b> · ' + month + '월 쿠지 <b>' + kuji + '건</b>' + (ddTxt ? ' · 다음 발매 <b>' + ddTxt + '</b>' : '');
-      if (more) { more.textContent = "심야 지도 →"; more.href = "/spot/late-night/"; }
-    } else {
-      lab.textContent = "오늘의 수집 예보";
-      html = month + '월 레고 신작 <b>' + lego + '건</b>' + (ddTxt ? ' · 다음 발매 <b>' + ddTxt + '</b>' : '') + ' · 단종 시세 체크';
-      if (more) { more.textContent = "발매 일정 →"; more.href = "/cal/"; }
-    }
-    if (txt.getAttribute("data-h") !== html) {
-      txt.setAttribute("data-h", html);
-      txt.innerHTML = html;
-      sec.classList.remove("kd-fc-swap"); void sec.offsetWidth; sec.classList.add("kd-fc-swap");
-    }
-    sec.setAttribute("data-fem", fem ? "1" : "0");
-  };
-  try { kdForecastRender(); } catch (e2) {}
-  try { setTimeout(kdForecastRender, 400); } catch (e3) {}
-})();
-
-</script>
 <script>
 /* ── 2026-12-31 2라운드: 오늘의 캡슐 — 경품 티켓 (운세 + 성지 1곳 + 핫템 1개) ── */
 (function(){
@@ -31978,20 +31902,40 @@ html.map-mode .kd-trend, html.cal-mode .kd-trend, html.gal-mode .kd-trend,
     if (!pool.length) return null;
     return pool[Math.abs(seed) % pool.length];
   }
+  function isFemaleMode() { try { return !!(window.kdFemaleMode && window.kdFemaleMode()); } catch (e) { return false; } }
+  // 2026-12-31 3라운드: 여성 모드 '오늘의 핫템'은 여성 키덜트(산리오·치이카와·가챠·인형·키링·피규어/쿠지)만 — 모니터받침 같은 남성/데스크 핫딜 제외.
+  var FEM_HOT_YES_RE = /산리오|시나모롤|쿠로미|포차코|헬로키티|마이멜로디|폼폼푸린|한교동|키티|치이카와|ちいかわ|하치와레|모몬가|몬몬가|쿠리만쥬|먼작귀|가챠|가샤|캡슐|블라인드|인형|봉제|키링|열쇠고리|백참|피규어|쿠지|라부부|labubu|팝마트|크라이베이비|스컬판다|실바니아|실바니안|젤리캣|jellycat|넨도로이드|큐포스켓|디즈니|지브리|포켓몬|포토카드|포카드/i;
+  var FEM_HOT_NO_RE = /모니터|받침|거치대|모니터암|그래픽카드|지포스|라데온|\bSSD\b|\bCPU\b|메인보드|공유기|노트북|태블릿|아이패드|스피커|사운드바|헤드셋|마우스|키보드|데스크|게이밍|건담|건프라|프라모델|스타워즈|마블|배트맨|핫토이|기계식|충전기|케이블/i;
+  function isFemHotName(name) {
+    var t = String(name || "");
+    if (!t) return false;
+    if (FEM_HOT_NO_RE.test(t) && !/산리오|치이카와|キティ|키티|쿠로미|시나모롤|포차코|마이멜로디|폼폼푸린|한교동|라부부|팝마트/i.test(t)) return false;
+    return FEM_HOT_YES_RE.test(t);
+  }
   function pickHot(seed) {
     try {
       var rail = document.getElementById("top3Rail");
-      var cards = rail ? rail.querySelectorAll(".top3-card") : [];
-      if (!cards.length) return null;
-      var card = cards[Math.abs(seed) % cards.length];
-      var img = card.querySelector("img");
-      var name = ((card.querySelector(".top3-name") || {}).textContent || "").trim();
-      var price = ((card.querySelector(".top3-now") || {}).textContent || "").trim();
-      var mall = ((card.querySelector(".top3-mall") || {}).textContent || "").trim();
-      var href = card.tagName === "A" ? (card.getAttribute("href") || "") : "";
-      if (!href) href = "/?q=" + encodeURIComponent(name);
-      if (!name || !price) return null;
-      return { name: name, price: price, mall: mall, thumb: img ? img.getAttribute("src") : "", href: href };
+      var all = rail ? Array.prototype.slice.call(rail.querySelectorAll(".top3-card")) : [];
+      var fem = isFemaleMode();
+      var cands = all.map(function (card) {
+        var img = card.querySelector && card.querySelector("img");
+        var name = ((card.querySelector(".top3-name") || {}).textContent || "").trim();
+        var price = ((card.querySelector(".top3-now") || {}).textContent || "").trim();
+        var mall = ((card.querySelector(".top3-mall") || {}).textContent || "").trim();
+        var href = card.getAttribute ? (card.getAttribute("href") || "") : "";
+        if (!href) href = "?q=" + encodeURIComponent(name);
+        return { name: name, price: price, mall: mall, thumb: img ? img.getAttribute("src") : "", href: href };
+      }).filter(function (x) { return x.name && x.price; });
+      if (fem) {
+        cands = cands.filter(function (x) { return isFemHotName(x.name); });
+        // 레일에 여성 키덜트 상품이 없으면(모드 전환 직후 등) 여성 제휴 핫딜에서 채웁니다.
+        if (!cands.length && typeof FEM_HOT_AFFILIATE !== "undefined" && Array.isArray(FEM_HOT_AFFILIATE)) {
+          cands = FEM_HOT_AFFILIATE.filter(function (d) { return d && d.title && isFemHotName(d.title) && Number(d.now) > 0; })
+            .map(function (d) { return { name: d.title, price: Number(d.now).toLocaleString("ko-KR") + "원", mall: d.mall || "제휴 최저가", thumb: d.thumb || "", href: d.link || "?q=" + encodeURIComponent(d.title) }; });
+        }
+      }
+      if (!cands.length) return null;
+      return cands[Math.abs(seed) % cands.length];
     } catch (e) { return null; }
   }
 
@@ -32069,6 +32013,12 @@ html.map-mode .kd-trend, html.cal-mode .kd-trend, html.gal-mode .kd-trend,
   }
 
   var saved = todayData();
+  // 저장된 핫템이 지금 모드와 안 맞으면(여성 모드에 남성 핫딜이 남아 있으면) 그 자리에서 다시 뽑습니다.
+  if (saved && saved.hot && saved.hot.name && isFemaleMode() && !isFemHotName(saved.hot.name)) {
+    var reHot = pickHot(Date.now() + Math.floor(Math.random() * 997));
+    saved.hot = reHot;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e2) {}
+  }
   if (saved) { renderTicket(saved, true); }
   btn.addEventListener("click", spin);
   if (stage) stage.addEventListener("pointerdown", function (ev) { var t = ev.target; if (t && t.closest && t.closest("#capDial") && !busy && !saved) spin(); });
@@ -32080,6 +32030,17 @@ html.map-mode .kd-trend, html.cal-mode .kd-trend, html.gal-mode .kd-trend,
     stage.classList.remove("spinning", "releasing", "opened");
     spin();
   });
+  window.openCapsuleSheet = function () {
+    var m = document.getElementById("capSheet");
+    if (!m) return;
+    m.classList.add("open");
+    try { if (window.kdTrack) window.kdTrack("capsule_open", {}); } catch (eO) {}
+  };
+  window.closeCapsuleSheet = function () {
+    var m = document.getElementById("capSheet");
+    if (m) m.classList.remove("open");
+  };
+  document.addEventListener("keydown", function (evK) { if (evK.key === "Escape") { try { window.closeCapsuleSheet(); } catch (eK) {} } });
   if (shareBtn) shareBtn.addEventListener("click", function () {
     var d = lastData || {};
     var t = "오늘의 덕질 운세: " + (d.tip || "") + (d.store ? " · 오늘 가면 좋은 성지: " + d.store.name : "") + " · kidultdrop.com";
