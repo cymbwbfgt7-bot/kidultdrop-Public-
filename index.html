@@ -4993,7 +4993,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
       <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" aria-label="찜한 상품" onclick="goFavTab('fav')"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
-      <button id="themeToggle" class="icon-btn" type="button" title="테마 전환"><span data-icon="sun" data-size="17"></span></button>
+      <button id="meHeadBtn" class="icon-btn head-me" type="button" title="내 정보" aria-label="내 정보" onclick="openMeModal()"><span data-icon="user" data-size="18"></span></button>
     </div>
   </header>
 
@@ -5016,6 +5016,23 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <input type="hidden" id="sort" value="pop" />
   </div>
+
+  <div class="kd-seg-wrap" id="kdSegWrap">
+    <div class="kd-seg" id="kdSeg" role="tablist" aria-label="최저가 보기 방식">
+      <span class="kd-seg-ind" aria-hidden="true"></span>
+      <button class="kd-seg-b on" type="button" role="tab" data-seg="new" aria-selected="true">신품 최저가</button>
+      <button class="kd-seg-b" type="button" role="tab" data-seg="used" aria-selected="false">중고 3사 시세</button>
+    </div>
+  </div>
+  <!-- KD-FORECAST:START (2026-12-31 2라운드 — 오늘의 덕질/수집 기상청, 실데이터 기준) -->
+  <section class="kd-fc" id="kdForecast" aria-label="오늘의 덕질 예보" data-month="1" data-lego="138" data-kuji="12" data-honglate="10" data-seonglate="1" data-next="2027-01-01">
+    <span class="kd-fc-kd" aria-hidden="true">KD.</span>
+    <span class="kd-fc-body">
+      <span class="kd-fc-top"><span class="kd-fc-lab" id="kdFcLab">TODAY FORECAST</span><a class="kd-fc-more" id="kdFcMore" href="/cal/">발매 일정 →</a></span>
+      <a class="kd-fc-txt" id="kdFcTxt" href="/cal/">1월 레고 신작 138건 · D-1</a>
+    </span>
+  </section>
+  <!-- KD-FORECAST:END -->
     <button class="kd-hotband" id="kdHotBand" type="button" hidden>
       <span class="hb-lab">오늘의 핫딜</span>
       <span class="hb-name" id="kdHotBandName"></span>
@@ -5220,7 +5237,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;font-size:11px;font-weight:700;">
       <a href="/guide/" style="color:var(--muted);text-decoration:underline;">가이드 56편</a>
-      <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 12종</a>
+      <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 14종</a>
       <a href="/stores/" style="color:var(--muted);text-decoration:underline;">지역별 매장</a>
       <a href="/faq/" style="color:var(--muted);text-decoration:underline;">자주 묻는 질문</a>
       <a href="/terms/" style="color:var(--muted);text-decoration:underline;">이용약관</a>
@@ -5256,122 +5273,230 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </section>
   <!-- KD-HOME-SUMMARY:END -->
 
-  <style>
-  /* 2026-12-31 베타 — 1일 1회 가챠 캡슐 위젯 */
-  .kd-cap-sec{margin:22px 0 6px;padding:18px 16px 16px;border:1px solid var(--line,#eceef2);border-radius:20px;background:linear-gradient(180deg,#fffdf9,#fbf8f2);position:relative;overflow:hidden}
-  .kd-cap-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
-  .kd-cap-head h2{margin:0;font-size:15px;font-weight:850;letter-spacing:-.035em;color:#17181b}
-  .kd-cap-head span{font-size:10.5px;font-weight:750;color:#8a8378}
-  .kd-cap-sub{margin:0 0 2px;font-size:11.5px;font-weight:550;line-height:1.6;color:#7b8490}
-  .kd-cap-stage{position:relative;height:228px;margin:2px auto 2px;max-width:340px;display:flex;align-items:center;justify-content:center}
-  .kd-cap-machine{width:246px;height:246px;display:block;overflow:visible;filter:drop-shadow(0 12px 16px rgba(23,24,27,.10))}
-  .cap-dome{fill:url(#capGlass);stroke:#25282d;stroke-width:1.8}
-  .cap-dome-hi{fill:rgba(255,255,255,.72)}
-  .cap-capsule{transform-box:fill-box;transform-origin:50% 50%}
-  .kd-cap-stage.spinning .cap-capsule{animation:capShake .52s ease-in-out infinite alternate}
-  .kd-cap-stage.spinning .cap-capsule:nth-of-type(2n){animation-delay:-.16s}
-  .kd-cap-stage.spinning .cap-capsule:nth-of-type(3n){animation-delay:-.32s}
-  @keyframes capShake{0%{transform:translate(-2px,2px) rotate(-8deg)}50%{transform:translate(3px,-3px) rotate(7deg)}100%{transform:translate(-1px,1px) rotate(-4deg)}}
-  #capDial{transform-box:fill-box;transform-origin:50% 50%}
-  .kd-cap-stage.spinning #capDial{animation:capDial 1.05s cubic-bezier(.16,.78,.25,1) forwards}
-  @keyframes capDial{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-  .cap-out{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
-  .kd-cap-stage.releasing .cap-out{animation:capOut .78s cubic-bezier(.18,.82,.32,1.18) forwards}
-  @keyframes capOut{0%{opacity:0;transform:translate(0,-28px) scale(.45) rotate(-12deg)}18%{opacity:1;transform:translate(0,-18px) scale(.86) rotate(-8deg)}55%{opacity:1;transform:translate(10px,26px) scale(1) rotate(8deg)}76%{transform:translate(16px,14px) scale(1.02) rotate(2deg)}100%{opacity:1;transform:translate(20px,24px) scale(1) rotate(-4deg)}}
-  .kd-cap-stage.opened .cap-out{animation:capSplit .42s ease forwards}
-  @keyframes capSplit{0%{opacity:1;transform:translate(20px,24px) scale(1)}100%{opacity:0;transform:translate(20px,18px) scale(1.35)}}
-  .cap-spark{opacity:0}
-  .kd-cap-stage.opened .cap-spark{animation:sparkPop .55s ease-out forwards}
-  @keyframes sparkPop{0%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.45)}}
-  #capDial{cursor:pointer}
-  .kd-cap-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:168px;height:46px;padding:0 18px;border:1.4px solid #17181b;border-radius:999px;background:#17181b;color:#fff;font-family:inherit;font-size:13.5px;font-weight:850;letter-spacing:-.025em;cursor:pointer;box-shadow:2px 2px 0 #ffd6dd;transition:transform .1s ease,box-shadow .1s ease}
-  .kd-cap-btn:active{transform:translate(2px,2px);box-shadow:none}
-  .kd-cap-btn[disabled]{opacity:.55;cursor:default;box-shadow:none}
-  .kd-cap-actions{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
-  .kd-cap-mini{border:1px solid #e6dfd3;background:#fffdf8;color:#6b7480;border-radius:999px;height:36px;padding:0 12px;font-family:inherit;font-size:11px;font-weight:750;cursor:pointer}
-  .kd-cap-mini[hidden]{display:none}
-  .kd-cap-result{display:none;margin:12px 0 0;padding:14px;border:1px solid #e9e1d5;border-radius:16px;background:#fffdf8;animation:capCardIn .42s cubic-bezier(.2,1.15,.3,1) both}
-  .kd-cap-result.show{display:block}
-  @keyframes capCardIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
-  .kd-cap-res-kick{font-size:10px;font-weight:850;color:#f04452;letter-spacing:.08em}
-  .kd-cap-res-tip{margin:5px 0 10px;font-size:14px;font-weight:850;line-height:1.45;letter-spacing:-.035em;color:#17181b;word-break:keep-all}
-  .kd-cap-store{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 11px;border:1px solid #ece5da;border-radius:12px;background:#fff;text-decoration:none}
-  .kd-cap-store:active{background:#fff6f7}
-  .kd-cap-store b{display:block;font-size:12.5px;font-weight:850;letter-spacing:-.025em;color:#17181b}
-  .kd-cap-store span{display:block;margin-top:2px;font-size:10.5px;font-weight:600;line-height:1.45;color:#7b8490}
-  .kd-cap-store em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:850;color:#17181b;border-bottom:1px solid #17181b;white-space:nowrap}
-  .kd-cap-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
-  .kd-cap-sound{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:3px 0;font-family:inherit;font-size:10.5px;font-weight:700;color:#8a929c;cursor:pointer}
-  .kd-cap-share{border:0;background:none;padding:3px 0;font-family:inherit;font-size:10.5px;font-weight:800;color:#17181b;text-decoration:underline;cursor:pointer}
-  .kd-cap-toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);background:#17181b;color:#fff;padding:9px 14px;border-radius:999px;font-size:11.5px;font-weight:750;opacity:0;pointer-events:none;transition:.2s;z-index:95}
-  .kd-cap-toast.show{opacity:1;transform:translate(-50%,0)}
+  <style id="kd-cap-r2">
+  /* ==========================================================================
+     2026-12-31 2라운드 — 오늘의 캡슐: 반다이 가샤폰 탁상용 머신(2단 박스형) + 경품 티켓 결과
+     ========================================================================== */
+  .kd-cap-sec { margin: 22px 0 6px; padding: 20px 16px 16px; border-radius: 20px; background: #FBF8F2; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px #EFE7DA; }
+  :root[data-theme="dark"] .kd-cap-sec { background: #191A1F; box-shadow: inset 0 0 0 1px #2A2B33; }
+  :root[data-mode="female"] .kd-cap-sec { background: #FCF6EF; box-shadow: inset 0 0 0 1px #F0E2D6; }
+  .kd-cap-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .kd-cap-head h2 { margin: 0; font-size: 15px; font-weight: 850; letter-spacing: -0.035em; color: #17181B; }
+  :root[data-theme="dark"] .kd-cap-head h2 { color: #F2F4F6; }
+  .kd-cap-head span { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; color: #8A8378; }
+  .kd-cap-sub { margin: 0 0 2px; font-size: 11.5px; font-weight: 550; line-height: 1.6; color: #7B8490; }
+  :root[data-theme="dark"] .kd-cap-sub { color: #9AA1AB; }
 
-  @media (prefers-reduced-motion: no-preference){
-    html.kd-mode-anim body{animation:kdModeSoft .29s cubic-bezier(.2,.8,.2,1)}
-    body,.chip,.kdc,.kdc-ad,.card,.used-card,.subchip,.topbar{transition:background-color .28s ease,color .28s ease,border-color .28s ease,opacity .25s ease}
+  .kd-cap-stage { position: relative; height: 238px; margin: 4px auto 4px; max-width: 340px; display: flex; align-items: center; justify-content: center; }
+  .kd-cap-machine { width: 226px; height: 246px; display: block; overflow: visible; }
+  .kd-cap-machine text { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cap-capsule { transform-box: fill-box; transform-origin: 50% 50%; }
+  .kd-cap-stage.spinning .cap-capsule { animation: capShake 0.5s ease-in-out infinite alternate; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(2n) { animation-delay: -0.15s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(3n) { animation-delay: -0.3s; }
+  @keyframes capShake { 0% { transform: translate(-1.5px, 1px) rotate(-7deg); } 50% { transform: translate(2px, -2px) rotate(6deg); } 100% { transform: translate(-1px, 1px) rotate(-4deg); } }
+  #capDial { transform-box: fill-box; transform-origin: 50% 50%; cursor: pointer; }
+  .kd-cap-stage.spinning #capDial { animation: capDial 1.05s cubic-bezier(0.16, 0.78, 0.25, 1) forwards; }
+  @keyframes capDial { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .cap-out { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  .kd-cap-stage.releasing .cap-out { animation: capOut 0.78s cubic-bezier(0.18, 0.82, 0.32, 1.18) forwards; }
+  @keyframes capOut { 0% { opacity: 0; transform: translate(0, -30px) scale(0.5) rotate(-12deg); } 20% { opacity: 1; transform: translate(0, -22px) scale(0.9) rotate(-8deg); } 60% { opacity: 1; transform: translate(0, 8px) scale(1) rotate(8deg); } 80% { transform: translate(2px, -2px) scale(1.02) rotate(2deg); } 100% { opacity: 1; transform: translate(4px, 2px) scale(1) rotate(-4deg); } }
+  .kd-cap-stage.opened .cap-out { animation: capSplit 0.42s ease forwards; }
+  @keyframes capSplit { 0% { opacity: 1; transform: translate(4px, 2px) scale(1); } 100% { opacity: 0; transform: translate(4px, -2px) scale(1.3); } }
+  .cap-spark { opacity: 0; }
+  .kd-cap-stage.opened .cap-spark { animation: sparkPop 0.55s ease-out forwards; }
+  @keyframes sparkPop { 0% { opacity: 0; transform: scale(0.4); } 45% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.45); } }
+
+  .kd-cap-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .kd-cap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 176px; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #17181B; color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; cursor: pointer; box-shadow: 0 6px 16px rgba(23, 24, 27, 0.18); transition: transform 0.12s ease, box-shadow 0.12s ease; }
+  .kd-cap-btn:active { transform: scale(0.97); box-shadow: 0 3px 8px rgba(23, 24, 27, 0.16); }
+  .kd-cap-btn[disabled] { opacity: 0.55; cursor: default; box-shadow: none; }
+  :root[data-mode="female"] .kd-cap-btn { background: #E0568A; box-shadow: 0 6px 16px rgba(224, 86, 138, 0.24); }
+  :root[data-theme="dark"] .kd-cap-btn { background: #F2F4F6; color: #17181B; }
+
+  /* ── 결과: 경품 티켓 ─────────────────────────────────────────── */
+  .kd-cap-result { display: none; margin: 14px 0 0; }
+  .kd-cap-result.show { display: block; animation: capCardIn 0.42s cubic-bezier(0.2, 1.15, 0.3, 1) both; }
+  @keyframes capCardIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .kct { position: relative; border-radius: 18px; background: #FFFDF8; padding: 14px 14px 12px; box-shadow: 0 0 0 1px #E9DFCE, 0 8px 20px rgba(40, 30, 10, 0.06); }
+  :root[data-theme="dark"] .kct { background: #1E1F25; box-shadow: 0 0 0 1px #30323C; }
+  .kct-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kct-brand { font-size: 10.5px; font-weight: 900; letter-spacing: -0.03em; color: #17181B; }
+  .kct-brand span { color: #F04452; margin-left: -0.25em; }
+  :root[data-theme="dark"] .kct-brand { color: #F2F4F6; }
+  .kct-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 6px; background: #D7F26D; color: #1B2400; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; transform: rotate(-4deg); box-shadow: 0 1px 0 rgba(23, 24, 27, 0.12); }
+  .kct-cap { display: flex; align-items: center; justify-content: center; margin: 2px 0 0; position: relative; height: 62px; }
+  .kct-cap svg { width: 104px; height: 62px; display: block; overflow: visible; }
+  .kct-fortune { text-align: center; padding: 0 2px; }
+  .kct-kick { display: block; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; color: #E0568A; }
+  .kct-line { margin: 4px 0 6px; font-size: 15.5px; font-weight: 850; line-height: 1.42; letter-spacing: -0.04em; color: #17181B; word-break: keep-all; }
+  :root[data-theme="dark"] .kct-line { color: #F2F4F6; }
+  .kct-color { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 6px; border-radius: 999px; background: #F6EFE3; font-size: 11px; font-weight: 700; letter-spacing: -0.02em; color: #5B5347; }
+  :root[data-theme="dark"] .kct-color { background: #2A2C35; color: #C9CED6; }
+  .kct-color i { width: 15px; height: 15px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgba(23, 24, 27, 0.12); }
+  .kct-color b { font-weight: 800; color: #17181B; }
+  .kct-mini { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; }
+  .kct-mini svg { display: block; }
+  :root[data-theme="dark"] .kct-color b { color: #F2F4F6; }
+
+  .kct-perf { position: relative; height: 1px; margin: 14px -14px 12px; background: repeating-linear-gradient(90deg, #D9CDBA 0 5px, transparent 5px 10px); }
+  :root[data-theme="dark"] .kct-perf { background: repeating-linear-gradient(90deg, #3A3D49 0 5px, transparent 5px 10px); }
+  .kct-perf::before, .kct-perf::after { content: ""; position: absolute; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #FBF8F2; box-shadow: inset 0 0 0 1px #E9DFCE; }
+  :root[data-mode="female"] .kct-perf::before, :root[data-mode="female"] .kct-perf::after { background: #FCF6EF; }
+  :root[data-theme="dark"] .kct-perf::before, :root[data-theme="dark"] .kct-perf::after { background: #191A1F; box-shadow: inset 0 0 0 1px #30323C; }
+  .kct-perf::before { left: -6px; }
+  .kct-perf::after { right: -6px; }
+
+  .kct-sec { padding: 0 2px; }
+  .kct-sec + .kct-sec { margin-top: 12px; }
+  .kct-store-name { display: block; margin: 4px 0 6px; font-size: 14.5px; font-weight: 850; letter-spacing: -0.035em; color: #17181B; line-height: 1.3; }
+  :root[data-theme="dark"] .kct-store-name { color: #F2F4F6; }
+  .kct-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kct-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: #F3ECDF; color: #50493E; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.01em; }
+  :root[data-mode="female"] .kct-chip { background: #FBE9EF; color: #8A2C52; }
+  :root[data-theme="dark"] .kct-chip { background: #2A2C35; color: #C9CED6; }
+  .kct-addr { margin: 6px 0 0; font-size: 10.5px; font-weight: 500; line-height: 1.5; color: #8A8378; }
+
+  .kct-hot .kct-kick { display: flex; align-items: center; gap: 5px; }
+  .kct-ad { display: inline-flex; align-items: center; height: 14px; padding: 0 4px; border-radius: 4px; background: #17181B; color: #FFFFFF; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 8px; font-weight: 800; letter-spacing: 0.04em; }
+  .kct-hotrow { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 8px; border-radius: 14px; background: #F6EFE3; text-decoration: none; }
+  :root[data-mode="female"] .kct-hotrow { background: #FBEFF3; }
+  :root[data-theme="dark"] .kct-hotrow { background: #24262E; }
+  .kct-hotrow:active { opacity: 0.82; }
+  .kct-hotrow img { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #FFFFFF; display: block; }
+  .kct-hot-body { flex: 1 1 auto; min-width: 0; }
+  .kct-hot-body b { display: block; font-size: 12px; font-weight: 700; letter-spacing: -0.02em; color: #17181B; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :root[data-theme="dark"] .kct-hot-body b { color: #F2F4F6; }
+  .kct-hot-body span { display: block; margin-top: 3px; font-size: 10px; font-weight: 600; color: #8A8378; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kct-hot-price { flex: 0 0 auto; font-size: 13px; font-weight: 800; letter-spacing: -0.04em; color: #17181B; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  :root[data-theme="dark"] .kct-hot-price { color: #F2F4F6; }
+  .kct-hotrow.kct-hot-empty { pointer-events: none; }
+  .kct-hotrow.kct-hot-empty .kct-hot-body b { color: #8A8378; font-weight: 600; }
+
+  .kct-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
+  .kct-main { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 14px; background: #17181B; color: #FFFFFF; font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; text-decoration: none; }
+  .kct-main:active { transform: scale(0.985); }
+  :root[data-mode="female"] .kct-main { background: #E0568A; }
+  :root[data-theme="dark"] .kct-main { background: #F2F4F6; color: #17181B; }
+  .kct-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .kct-ghost { height: 38px; border: 0; border-radius: 12px; background: #F3ECDF; color: #50493E; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; }
+  :root[data-mode="female"] .kct-ghost { background: #FBE9EF; color: #8A2C52; }
+  :root[data-theme="dark"] .kct-ghost { background: #262832; color: #C9CED6; }
+  .kct-ghost:active { opacity: 0.8; }
+  .kct-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #EFE7DA; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.03em; color: #A39A8C; }
+  :root[data-theme="dark"] .kct-foot { border-top-color: #30323C; }
+
+  .kd-cap-toast { position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 10px); background: #17181B; color: #FFFFFF; padding: 9px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 750; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 95; }
+  .kd-cap-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 360px) { .kd-cap-stage { height: 214px; } .kd-cap-machine { width: 204px; height: 222px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .kd-cap-stage.spinning .cap-capsule, .kd-cap-stage.spinning #capDial,
+    .kd-cap-stage.releasing .cap-out, .kd-cap-stage.opened .cap-spark, .kd-cap-result.show { animation: none !important; }
+    .kd-cap-stage.releasing .cap-out { opacity: 1; }
   }
-  @keyframes kdModeSoft{0%{opacity:.78;transform:translateY(2px)}100%{opacity:1;transform:translateY(0)}}
-  @media(max-width:360px){.kd-cap-stage{height:208px}.kd-cap-machine{width:224px;height:224px}}
-  </style>
-  <!-- KD-CAPSULE:START (2026-12-31 베타 — 1일 1회 오늘의 캡슐) -->
+
+</style>
+  <!-- KD-CAPSULE:START (2026-12-31 2라운드 — 1일 1회 오늘의 캡슐: 가샤폰 머신 + 경품 티켓) -->
   <section class="kd-cap-sec" id="kdCapsule" aria-labelledby="kdCapTitle">
-    <div class="kd-cap-head"><h2 id="kdCapTitle">오늘의 캡슐</h2><span>1일 1회 · 공짜</span></div>
-    <p class="kd-cap-sub">손잡이를 돌리면 오늘의 덕질 팁과 홍대·성수 실제 매장 한 곳이 나와요.</p>
-    <a href="/spot/late-night/" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;padding:8px 10px;border:1px solid #ece5da;border-radius:10px;background:#fffdf8;text-decoration:none;"><span style="font-size:11px;font-weight:750;letter-spacing:-.02em;color:#505866;">밤 10시 이후까지 여는 홍대 가챠샵 <b style="color:#17181b;font-weight:900;">10곳</b> · 성수 <b style="color:#17181b;font-weight:900;">1곳</b></span><span style="flex:0 0 auto;font-size:10.5px;font-weight:800;color:#17181b;">심야 지도 →</span></a>
+    <div class="kd-cap-head"><h2 id="kdCapTitle">오늘의 캡슐</h2><span>1day · 1pick</span></div>
+    <p class="kd-cap-sub">손잡이를 돌리면 오늘의 덕질 운세와 가 볼 성지, 핫템 하나가 나와요.</p>
     <div class="kd-cap-stage" id="kdCapStage">
-      <svg class="kd-cap-machine" viewBox="0 0 260 260" aria-hidden="true">
+      <svg class="kd-cap-machine" viewBox="0 0 240 260" aria-hidden="true">
         <defs>
-          <radialGradient id="capGlass" cx="34%" cy="26%" r="80%"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#eaf6ff"/><stop offset="100%" stop-color="#b9d8ec"/></radialGradient>
-          <linearGradient id="capBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#e9e3d8"/></linearGradient>
-          <linearGradient id="capChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f9fafb"/><stop offset="45%" stop-color="#c8ccd2"/><stop offset="100%" stop-color="#8c939c"/></linearGradient>
-          <linearGradient id="capPink" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff5f7"/><stop offset="52%" stop-color="#ffc8d4"/><stop offset="100%" stop-color="#ef8fa5"/></linearGradient>
-          <linearGradient id="capMint" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffef4"/><stop offset="50%" stop-color="#dff4b2"/><stop offset="100%" stop-color="#a8cf6d"/></linearGradient>
-          <linearGradient id="capSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#cdeaff"/><stop offset="100%" stop-color="#8fc2e9"/></linearGradient>
+          <linearGradient id="capChrome2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBFCFD"/><stop offset=".48" stop-color="#CCD2D8"/><stop offset="1" stop-color="#99A2AB"/></linearGradient>
+          <linearGradient id="capBody2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset="1" stop-color="#F7EFE2"/></linearGradient>
+          <linearGradient id="capGlass2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2F9FB"/><stop offset="1" stop-color="#DDECF1"/></linearGradient>
+          <clipPath id="capWinClip"><rect x="40" y="40" width="160" height="112" rx="10"/></clipPath>
         </defs>
-        <ellipse cx="130" cy="243" rx="80" ry="10" fill="rgba(23,24,27,.13)"/>
-        <!-- base -->
-        <path d="M48 130h164a16 16 0 0 1 16 16v54a20 20 0 0 1-20 20H52a20 20 0 0 1-20-20v-54a16 16 0 0 1 16-16z" fill="url(#capBody)" stroke="#25282d" stroke-width="1.8"/>
-        <path d="M32 172h196v12H32z" fill="#f2ede4"/>
-        <path d="M36 172h188" stroke="url(#capChrome)" stroke-width="3.2" stroke-linecap="round"/>
-        <circle cx="67" cy="205" r="3.2" fill="#c9c2b6"/><circle cx="193" cy="205" r="3.2" fill="#c9c2b6"/>
-        <rect x="63" y="184" width="22" height="7" rx="3.5" fill="#d6cfc3"/>
-        <circle cx="130" cy="188" r="24" fill="#fffdf8" stroke="#25282d" stroke-width="1.6"/>
-        <circle cx="130" cy="188" r="14" fill="#d9eefc" stroke="#25282d" stroke-width="1.4"/>
-        <path d="M120 196h20" stroke="#25282d" stroke-width="3" stroke-linecap="round"/>
-        <!-- dome -->
-        <circle cx="130" cy="104" r="88" fill="url(#capGlass)" stroke="#25282d" stroke-width="2.2"/>
-        <path d="M63 70c17-25 44-38 70-39" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="9" stroke-linecap="round"/>
-        <path d="M57 93c2-7 5-12 9-17" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="130" cy="104" r="81" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6"/>
-        <path d="M191 144c-5 20-19 34-38 41" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/>
-        <!-- capsules inside -->
-        <g class="cap-capsule"><circle cx="83" cy="130" r="19" fill="url(#capPink)" stroke="#25282d" stroke-width="1.5"/><path d="M64 130h38" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
-        <g class="cap-capsule"><circle cx="112" cy="139" r="17" fill="url(#capMint)" stroke="#25282d" stroke-width="1.5"/><path d="M95 139h34" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
-        <g class="cap-capsule"><circle cx="148" cy="131" r="20" fill="url(#capSky)" stroke="#25282d" stroke-width="1.5"/><path d="M128 131h40" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
-        <g class="cap-capsule"><circle cx="180" cy="139" r="16" fill="url(#capPink)" stroke="#25282d" stroke-width="1.5"/><path d="M164 139h32" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
-        <g class="cap-capsule"><circle cx="102" cy="108" r="16" fill="url(#capSky)" stroke="#25282d" stroke-width="1.5"/><path d="M86 108h32" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
-        <g class="cap-capsule"><circle cx="139" cy="105" r="18" fill="url(#capMint)" stroke="#25282d" stroke-width="1.5"/><path d="M121 105h36" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
-        <g class="cap-capsule"><circle cx="171" cy="114" r="14" fill="url(#capPink)" stroke="#25282d" stroke-width="1.5"/></g>
-        <path d="M63 134c3 31 28 57 67 57 37 0 63-23 67-54" fill="none" stroke="rgba(28,58,88,.13)" stroke-width="7" stroke-linecap="round"/>
-        <!-- dial -->
-        <g id="capDial"><circle cx="48" cy="144" r="24" fill="url(#capChrome)" stroke="#25282d" stroke-width="1.7"/><circle cx="48" cy="144" r="12" fill="#f7f8fa" stroke="#25282d" stroke-width="1.4"/><path d="M48 132v24M36 144h24" stroke="#6f7781" stroke-width="2.4" stroke-linecap="round"/><circle cx="48" cy="144" r="4" fill="#ef8fa5"/></g>
-        <!-- chute -->
-        <path d="M85 212h90v21H85z" fill="#d9d3c8" stroke="#25282d" stroke-width="1.6"/>
-        <path d="M92 215h76v13H92z" fill="#fffdf8"/>
-        <!-- output capsule -->
-        <g class="cap-out"><circle cx="130" cy="203" r="20" fill="url(#capPink)" stroke="#25282d" stroke-width="1.6"/><path d="M110 203h40" stroke="rgba(255,255,255,.9)" stroke-width="3.2"/><circle cx="122" cy="196" r="4" fill="rgba(255,255,255,.7)"/></g>
-        <!-- spark -->
-        <g class="cap-spark"><path d="M130 54l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#f04452"/><path d="M188 64l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5 2.5-6Z" fill="#d9a900"/><path d="M74 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#4a9bc9"/></g>
+        <ellipse cx="120" cy="249" rx="72" ry="5" fill="rgba(60,45,30,.10)"/>
+        <!-- 본체: 위 투명 창 + 아래 조작 패널 2단 박스 -->
+        <rect x="26" y="26" width="188" height="216" rx="16" fill="url(#capBody2)" stroke="#3A3330" stroke-width="1.5"/>
+        <path d="M26 156h188v70a16 16 0 0 1-16 16H42a16 16 0 0 1-16-16z" fill="#F3E8D7"/>
+        <path d="M26 156h188" stroke="#3A3330" stroke-width="1.2" opacity=".55"/>
+        <!-- 상단 투명 창 -->
+        <rect x="40" y="40" width="160" height="112" rx="10" fill="url(#capGlass2)" stroke="#3A3330" stroke-width="1.4"/>
+        <g clip-path="url(#capWinClip)">
+          <!-- 유리 사선 반사 2줄 -->
+          <path d="M52 152 94 40" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+          <path d="M66 152 100 54" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- 중력으로 아래로 쌓인 2톤 캡슐 9개 -->
+          <g class="cap-capsule"><circle cx="56" cy="141" r="11" fill="#FFC7D3"/><path d="M45 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="56" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M46 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="86" cy="141" r="11" fill="#BFE6D9"/><path d="M75 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="86" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M76 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="116" cy="141" r="11" fill="#C9DDF5"/><path d="M105 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="116" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M106 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="146" cy="141" r="11" fill="#FFE39A"/><path d="M135 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="146" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M136 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="176" cy="141" r="11" fill="#FFC7D3"/><path d="M165 141a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="176" cy="141" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M166 141h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="71" cy="120" r="11" fill="#C9DDF5"/><path d="M60 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="71" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M61 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="101" cy="120" r="11" fill="#FFE39A"/><path d="M90 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="101" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M91 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="131" cy="120" r="11" fill="#BFE6D9"/><path d="M120 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="131" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M121 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+          <g class="cap-capsule"><circle cx="161" cy="120" r="11" fill="#FFC7D3"/><path d="M150 120a11 11 0 0 0 22 0z" fill="#FFFCF6"/><circle cx="161" cy="120" r="11" fill="none" stroke="#3A3330" stroke-width="1.3"/><path d="M151 120h20" stroke="#FFFFFF" stroke-width="1.3"/></g>
+        </g>
+        <!-- 크롬 다이얼 -->
+        <g id="capDial"><circle cx="84" cy="196" r="20" fill="url(#capChrome2)" stroke="#3A3330" stroke-width="1.4"/><circle cx="84" cy="196" r="11.5" fill="#F4F6F8" stroke="#3A3330" stroke-width="1.1"/><path d="M84 186v20M74 196h20" stroke="#8A929C" stroke-width="2" stroke-linecap="round"/><circle cx="84" cy="196" r="3.6" fill="#FF8FA3"/></g>
+        <!-- 코인 투입구 · TODAY 스티커 -->
+        <rect x="128" y="178" width="36" height="5" rx="2.5" fill="#DCD4C6" stroke="#3A3330" stroke-width="1"/>
+        <g transform="rotate(-5 160 196)"><rect x="128" y="190" width="64" height="21" rx="10.5" fill="#FFE08A" stroke="#3A3330" stroke-width="1.1"/><text x="160" y="204" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3A3330" letter-spacing="1.4">TODAY</text></g>
+        <!-- 배출구 도어 -->
+        <rect x="78" y="222" width="84" height="16" rx="5" fill="#E9DAC6" stroke="#3A3330" stroke-width="1.3"/>
+        <rect x="85" y="225" width="70" height="10" rx="3" fill="#F7EDDD"/>
+        <!-- 나오는 캡슐 -->
+        <g class="cap-out"><circle cx="118" cy="215" r="9.5" fill="#FFC7D3"/><path d="M108.5 215a9.5 9.5 0 0 0 19 0z" fill="#FFFCF6"/><circle cx="118" cy="215" r="9.5" fill="none" stroke="#3A3330" stroke-width="1.3"/></g>
+        <!-- 스파클 -->
+        <g class="cap-spark"><path d="M206 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#E0568A"/><path d="M28 48l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#D7A900"/><circle cx="212" cy="70" r="2.2" fill="#4A9BC9"/></g>
       </svg>
     </div>
     <div class="kd-cap-actions">
       <button type="button" class="kd-cap-btn" id="kdCapBtn">캡슐 돌리기</button>
-      <button type="button" class="kd-cap-mini" id="kdCapAgain" hidden>다시 뽑기</button>
     </div>
-    <div class="kd-cap-result" id="kdCapResult" aria-live="polite"><div class="kd-cap-res-kick">오늘의 캡슐 결과</div><p class="kd-cap-res-tip" id="kdCapTip"></p><a class="kd-cap-store" id="kdCapStore" href="/spot/hongdae/"><span><b id="kdCapStoreName"></b><span id="kdCapStoreMeta"></span></span><em>지도 보기 →</em></a><div class="kd-cap-foot"><button type="button" class="kd-cap-sound" id="kdCapSound" aria-pressed="false">소리 끔</button><button type="button" class="kd-cap-share" id="kdCapShare">결과 문구 복사</button></div></div>
+    <div class="kd-cap-result" id="kdCapResult" aria-live="polite">
+      <div class="kct">
+        <div class="kct-head"><span class="kct-brand">KIDULT DROP<span>.</span></span><span class="kct-badge">TODAY PICK</span></div>
+        <div class="kct-cap" aria-hidden="true">
+          <svg viewBox="0 0 104 62">
+            <g transform="translate(33 35) rotate(-16)"><path d="M-18 0a18 18 0 0 1 36 0z" fill="#FFC7D3" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18 0h36" stroke="#17181B" stroke-width="1.6" stroke-linecap="round"/></g>
+            <g transform="translate(72 35) rotate(14)"><path d="M-18 0a18 18 0 0 0 36 0z" fill="#FFFDF8" stroke="#17181B" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18 0h36" stroke="#17181B" stroke-width="1.6" stroke-linecap="round"/></g>
+            <path d="M52 10l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#E0568A"/>
+            <circle cx="20" cy="14" r="2" fill="#D7A900"/><circle cx="88" cy="12" r="2.4" fill="#D7F26D"/><path d="M92 46l7-3M14 44l-6 4" stroke="#17181B" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="kct-fortune">
+          <span class="kct-kick">오늘의 덕질 운세</span>
+          <p class="kct-line" id="kdCapTip"></p>
+          <span class="kct-color"><i id="kdCapColorDot" style="background:#BFE6D9"></i><span class="kct-mini" id="kdCapMini" aria-hidden="true"></span><span>행운 컬러 · <b id="kdCapColorName">소프트 민트</b></span></span>
+        </div>
+        <div class="kct-perf" aria-hidden="true"></div>
+        <div class="kct-sec">
+          <span class="kct-kick">오늘 가면 좋은 성지</span>
+          <b class="kct-store-name" id="kdCapStoreName"></b>
+          <div class="kct-chips" id="kdCapChips"></div>
+          <p class="kct-addr" id="kdCapAddr"></p>
+        </div>
+        <div class="kct-sec kct-hot">
+          <span class="kct-kick">오늘의 핫템 <em class="kct-ad">AD</em></span>
+          <a class="kct-hotrow" id="kdCapHot" href="#" target="_blank" rel="noopener sponsored">
+            <img id="kdCapHotImg" alt="" width="56" height="56" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+            <span class="kct-hot-body"><b id="kdCapHotName"></b><span id="kdCapHotMall"></span></span>
+            <span class="kct-hot-price" id="kdCapHotPrice"></span>
+          </a>
+        </div>
+        <div class="kct-actions">
+          <a class="kct-main" id="kdCapStore" href="/spot/hongdae/">지도에서 바로 열기 →</a>
+          <div class="kct-sub">
+            <button type="button" class="kct-ghost" id="kdCapAgain">다시 뽑기</button>
+            <button type="button" class="kct-ghost" id="kdCapShare">문구 복사</button>
+          </div>
+        </div>
+        <div class="kct-foot"><span>KIDULT DROP. · kidultdrop.com</span><span id="kdCapDate"></span></div>
+      </div>
+    </div>
   </section>
   <div class="kd-cap-toast" id="kdCapToast"></div>
   <!-- KD-CAPSULE:END -->
+  <!-- KD-TREND:START (2026-12-31 2라운드 — 모드별 키덜트 트렌드 도구: 여성=백꾸 파우치 · 남성=아크릴 장식장) -->
+  <section class="kd-trend" aria-label="키덜트 트렌드 도구">
+    <a class="kd-trend-c fem" href="/tools/pouch/"><span class="kd-trend-k">TREND · 백꾸</span><b>디지털 투명 파우치 꾸미기</b><span class="kd-trend-d">파츠 붙이고 PNG로 저장 →</span></a>
+    <a class="kd-trend-c male" href="/tools/shelf/"><span class="kd-trend-k">TREND · 장식장</span><b>아크릴 장식장 배치 시뮬레이터</b><span class="kd-trend-d">실측 cm로 미리 배치 →</span></a>
+  </section>
+  <!-- KD-TREND:END -->
   <!-- KD-BETA-EDITORIAL:BEGIN -->
   <!-- 홈 정적 편집 섹션(2026-12-31): JS 꺼진 크롤러도 최신 실사진 가이드·리포트·운영 정보를 읽을 수 있습니다. -->
   <section class="kd-editorial" aria-labelledby="kdEdTitle" style="margin:26px 0 6px;padding:4px 2px 10px;border-top:1px solid var(--line,#eceef2);">
@@ -5453,43 +5578,28 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 </div>
 
 <nav class="bottom-nav" id="bottomNav" aria-label="하단 메뉴">
-  <!-- 2026-12-27 하단 앱 바 B+ 7칸 (22px 굵은 라운드 라인 stroke 2.2 + 솔리드 쌍, 10px 라벨): 최저가 · 중고 · 지도 · 키덜트존 · 캘린더 · 도구 · 내 정보 -->
+  <!-- 2026-12-31 2라운드 · 5탭 황금 대칭: 최저가 · 지도 · 키덜트존 · 캘린더 · 도구 (전부 같은 수평선·같은 선 굵기 1.9) -->
   <button class="nav-btn active" data-nav="home" type="button" aria-label="최저가" aria-current="page">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/></svg></span>
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/></svg></span>
     <span class="bn-lbl">최저가</span>
   </button>
-  <button class="nav-btn" data-nav="used" type="button" aria-label="중고">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4h14.4M14.6 4.4l4 4-4 4M20 15.6H5.6M9.4 11.6l-4 4 4 4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="none"><path d="M4.2 8.4h14.2M19.8 15.6H5.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14.2 3.6 19.6 8.4 14.2 13.2zM9.8 11.2 4.4 15.6 9.8 20z" fill="currentColor"/></svg></span>
-    <span class="bn-lbl">중고</span>
-  </button>
   <button class="nav-btn nav-map" data-nav="map" type="button" aria-label="지도">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg></span>
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg></span>
     <span class="bn-lbl">지도</span>
   </button>
-  <!-- 2026-12-11 사용자 지시: 키덜트존을 하단 7칸의 정중앙(4번째)으로 이동 -->
   <button class="nav-btn nav-gal" data-nav="gal" type="button" aria-label="키덜트존">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.8"/><circle cx="8.7" cy="9.8" r="1.7" fill="#fff"/><path d="M4.4 17.5l4.5-4.3a2.1 2.1 0 0 1 2.9 0l5 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.8"/><circle cx="8.7" cy="9.8" r="1.7" fill="#fff"/><path d="M4.4 17.5l4.5-4.3a2.1 2.1 0 0 1 2.9 0l5 4.8" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span class="bn-lbl">키덜트존</span>
   </button>
   <button class="nav-btn nav-cal" data-nav="cal" type="button" aria-label="캘린더">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.7" y="5.1" width="16.6" height="15.3" rx="3.8"/><path d="M3.7 10.2h16.6M8.3 3.1v3.7M15.7 3.1v3.7"/><path d="M8.2 14.2h2.4M13.4 14.2h2.4M8.2 17.4h2.4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M8.3 2.7a1.15 1.15 0 0 1 1.15 1.15v1.05h5.1V3.85a1.15 1.15 0 1 1 2.3 0v1.12h.35A3 3 0 0 1 20.2 8v1.3H3.8V8a3 3 0 0 1 3-3.03h.35V3.85A1.15 1.15 0 0 1 8.3 2.7zM3.8 11.4h16.4V17a3.4 3.4 0 0 1-3.4 3.4H7.2A3.4 3.4 0 0 1 3.8 17zM8.1 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM14.4 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM8.1 16.8a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3z"/></svg></span>
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.7" y="5.1" width="16.6" height="15.3" rx="3.8"/><path d="M3.7 10.2h16.6M8.3 3.1v3.7M15.7 3.1v3.7"/><path d="M8.2 14.2h2.4M13.4 14.2h2.4M8.2 17.4h2.4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M8.3 2.7a1.15 1.15 0 0 1 1.15 1.15v1.05h5.1V3.85a1.15 1.15 0 1 1 2.3 0v1.12h.35A3 3 0 0 1 20.2 8v1.3H3.8V8a3 3 0 0 1 3-3.03h.35V3.85A1.15 1.15 0 0 1 8.3 2.7zM3.8 11.4h16.4V17a3.4 3.4 0 0 1-3.4 3.4H7.2A3.4 3.4 0 0 1 3.8 17zM8.1 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM14.4 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM8.1 16.8a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3z"/></svg></span>
     <span class="bn-lbl">캘린더</span>
   </button>
   <a class="nav-btn nav-tools" data-nav="tools" href="/tools/" aria-label="도구">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.6h7.1M16.6 7.6h3.6M3.8 16.4h3.1M12.3 16.4h7.9"/><circle cx="14" cy="7.6" r="2.5"/><circle cx="9.4" cy="16.4" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M3.8 7.6h7.2M16.8 7.6h3.4M3.8 16.4h3.1M12.5 16.4h7.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="7.6" r="3.1"/><circle cx="9.4" cy="16.4" r="3.1"/></svg></span>
+    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.6h7.1M16.6 7.6h3.6M3.8 16.4h3.1M12.3 16.4h7.9"/><circle cx="14" cy="7.6" r="2.5"/><circle cx="9.4" cy="16.4" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M3.8 7.6h7.2M16.8 7.6h3.4M3.8 16.4h3.1M12.5 16.4h7.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="14" cy="7.6" r="3.1"/><circle cx="9.4" cy="16.4" r="3.1"/></svg></span>
     <span class="bn-lbl">도구</span>
   </a>
-  <!-- 2026-12-11 사용자 지시: 도감 탭은 잠시 비노출(코드·기능은 그대로 유지) -->
-  <button class="nav-btn nav-collex" data-nav="collex" type="button" aria-label="도감">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.9" y="3.9" width="6.9" height="6.9" rx="1.7"/><rect x="13.2" y="3.9" width="6.9" height="6.9" rx="1.7"/><rect x="3.9" y="13.2" width="6.9" height="6.9" rx="1.7"/><path d="M16.9 13.4v6.8M13.5 16.8h6.8"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.6" y="3.6" width="7.4" height="7.4" rx="1.9"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="1.9"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="1.9"/><path d="M16.9 13.4v6.8M13.5 16.8h6.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
-    <span class="bn-lbl">도감</span>
-  </button>
-  <!-- 하단 탭: 찜·장바구니는 상단 헤더의 ♡ 버튼 하나로 통합(2026-12-11) -->
-  <button class="nav-btn" data-nav="me" type="button" aria-label="내 정보">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.1" r="3.9"/><path d="M4.6 20.1c1.1-3.5 3.9-5.3 7.4-5.3s6.3 1.8 7.4 5.3"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><circle cx="12" cy="7.9" r="4.2"/><path d="M11.9 13.9c-4.2 0-7.45 2.4-8.2 5.75-.18.83.47 1.55 1.3 1.55h13.8c.83 0 1.48-.72 1.3-1.55-.75-3.35-4-5.75-8.2-5.75z"/></svg></span>
-    <span class="bn-lbl" id="navMeLabel">로그인</span>
-  </button>
-  <!-- 2026-12-27 B+: 슬라이딩 알약(.nav-ind)은 화면에 숨김(CSS display:none) 상태로만 남깁니다. 스와이프·드래그 스크립트가 이 엘리먼트를 기준으로 시작합니다. -->
+  <!-- 활성 탭 슬라이드 알약 인디케이터(JS가 transform으로 이동) -->
   <span class="nav-ind" id="navInd" aria-hidden="true"></span>
 </nav>
 
@@ -5523,6 +5633,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="modal-close" id="meCloseBtn" type="button">닫기</button>
     </div>
     <div id="meBody"></div>
+    <button id="themeToggle" type="button" hidden tabindex="-1" aria-hidden="true" style="display:none">테마</button>
   </div>
 </div>
 
@@ -16469,6 +16580,8 @@ function setNavActive(nav) {
   try { if (window.kdNavSync) window.kdNavSync(nav); } catch (e) {}
   // 탭 체류시간: 이전 탭에 머문 초를 남기고 새 탭 시계를 켭니다.
   try { if (window.kdTabEnter) window.kdTabEnter(nav); } catch (e) {}
+  // 2026-12-31 2라운드: 최저가 탭의 '신품 최저가 | 중고 3사 시세' 세그먼트 표시를 맞춥니다.
+  try { if (window.kdSegSync) window.kdSegSync(nav || ""); } catch (e) {}
 }
 
 /* ── 하단 탭 리퀴드 글래스 슬라이딩 알약 (토스증권 · #58908 · #58911) ─────
@@ -16736,7 +16849,7 @@ function setNavActive(nav) {
      · 56px 이상 + 수평이 수직의 1.6배 이상일 때만.
      · 지도·가로스크롤·시트·입력창 위에서는 시작조차 하지 않습니다(기존 스와이프 버그 재발 방지). */
   (function () {
-    var SWIPE_TABS = ["home", "used", "map", "gal", "cal", "cart"]; // 로그인은 페이지가 아니라 모달이라 제외
+    var SWIPE_TABS = ["home", "map", "gal", "cal"]; // 2026-12-31 2라운드 5탭(도구는 링크·내 정보는 모달이라 제외)
     var sx = 0, sy = 0, st = 0, live = false, lock = 0, synthetic = false;
     function activeNav() {
       var a = document.querySelector("#bottomNav .nav-btn.active");
@@ -16869,6 +16982,8 @@ window.kdSetFemaleMode = function (on, opts) {
     var sd = document.getElementById("searchDrop");
     if (sd && !sd.hidden && typeof renderSearchDrop === "function") renderSearchDrop();
   } catch (eSd) {}
+  // 2026-12-31 2라운드: 모드를 바꾸면 홈 기상청 문구도 그 자리에서 덕질↔수집 예보로 전환합니다.
+  try { if (window.kdForecastRender) window.kdForecastRender(); } catch (eFc) {}
   const btn = document.getElementById("femToggle");
   if (btn) {
     btn.classList.toggle("on", FEMALE_MODE);
@@ -17072,7 +17187,8 @@ window.goUsedTab = function(opts) {
   if (!(opts && opts.force) && usedMode && window.__kdView === "used" &&
       !window.__kdMapMode && !window.__kdCalMode && !galOpen &&
       activeCat === "hot" && !USED_QUERY && window.__kdUsedReady) {
-    setNavActive("used");
+    setNavActive("home");
+    try { if (window.kdSegSync) window.kdSegSync("home"); } catch (eSG0) {}
     try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e0) {}
     return;
   }
@@ -17097,7 +17213,8 @@ window.goUsedTab = function(opts) {
   activeSub3 = "전체";
   displayLimit = 20;
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hot"));
-  setNavActive("used");
+  setNavActive("home");
+  try { if (window.kdSegSync) window.kdSegSync("home"); } catch (eSG1) {}
   kdCleanViewUrl("#used");
   applyCatUI();
   renderSubchips();
@@ -17173,6 +17290,38 @@ window.goHomeTab = function(opts) {
   window.scrollTo({ top: 0, behavior: "auto" });
 };
 
+/* ── 2026-12-31 2라운드: 최저가 탭 안 '신품 최저가 | 중고 3사 시세' 1탭 세그먼트 ── */
+window.kdSegSync = function () {
+  var seg = document.getElementById("kdSeg");
+  if (!seg) return;
+  var used = false;
+  try { used = !!document.documentElement.classList.contains("used-mode"); } catch (e0) {}
+  var want = used ? "used" : "new";
+  var btns = seg.querySelectorAll(".kd-seg-b");
+  for (var i = 0; i < btns.length; i++) {
+    var on = btns[i].getAttribute("data-seg") === want;
+    btns[i].classList.toggle("on", on);
+    btns[i].setAttribute("aria-selected", on ? "true" : "false");
+  }
+  seg.setAttribute("data-on", want);
+  var ind = seg.querySelector(".kd-seg-ind");
+  if (ind) ind.style.transform = "translate3d(" + (want === "used" ? "100%" : "0%") + ",0,0)";
+};
+(function () {
+  var seg = document.getElementById("kdSeg");
+  if (!seg) return;
+  seg.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".kd-seg-b") : null;
+    if (!b) return;
+    var want = b.getAttribute("data-seg");
+    var isUsed = document.documentElement.classList.contains("used-mode");
+    if (want === "used" && !isUsed) { try { goUsedTab(); } catch (e1) {} }
+    else if (want === "new" && isUsed) { try { goHomeTab(); } catch (e2) {} }
+    try { if (window.kdTrack) window.kdTrack("seg_click", { seg: String(want || ""), mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (e3) {}
+    try { window.kdSegSync(); } catch (e4) {}
+  });
+})();
+
 window.openMeModal = function() {
   renderMeBody();
   const m = document.getElementById("meModal");
@@ -17219,7 +17368,7 @@ window.renderMeBody = function() {
       <div class="me-row"><span class="t-with-ico">${icon("trend", 15)}방문 통계 (오늘·어제)</span><button type="button" id="meAdminStatsBtn">보기</button></div>` : ""}
       <div class="me-row"><span class="t-with-ico">${icon("swap", 15)}비교함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openCompareModal()">${compareIds.length}/2 보기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("bell", 15)}목표가 알림함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()">열기</button></div>
-      <div class="me-row"><span class="t-with-ico">${icon("moon", 15)}다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
+      <div class="me-row me-row-dark"><span class="t-with-ico">${icon("moon", 15)}화면 테마 <em class="me-dark-state">${(document.documentElement.getAttribute("data-theme") === "dark") ? "다크 모드" : "라이트 모드"}</em></span><button type="button" class="me-dark-btn" onclick="window.kdToggleTheme()">전환</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("doc", 15)}이용약관 · 개인정보</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openLegalModal('terms')">보기</button></div>
     </div>
     <div class="foot-note" style="text-align:center;padding:0 4px;">찜·장바구니·목표가는 이 기기(브라우저)에 저장됩니다. 로그인하시면 계정에도 함께 저장됩니다.</div>
@@ -17288,6 +17437,8 @@ var KD_CAL_PRE = [];
     if (Array.isArray(d.pre)) KD_CAL_PRE = d.pre;
     try { if (typeof renderCal === "function") renderCal(); } catch (e) {}
     try { if (typeof kdCalRenderUpcoming === "function") kdCalRenderUpcoming(); } catch (e) {}
+    // 2026-12-31 2라운드: calendar.json 은 캘린더 탭을 열 때 늦게 도착합니다 — 도착한 그 순간 목록을 다시 그립니다(안 그러면 0건으로 남음).
+    try { if (window.__kdCalMode) { window.__kdCalSig = null; if (typeof kdCalRenderCats === "function") kdCalRenderCats(); if (typeof kdCalRender === "function") kdCalRender(); } } catch (eCR) {}
   }
   window.kdEnsureCalData = function (cb) {
     if (!_kdCalPromise) {
@@ -17500,12 +17651,14 @@ function kdCalCardHtml(it) {
   var nDiff = kdCalDayDiff(it.d);
   var urgent = nDiff !== null && nDiff >= 0 && nDiff <= 3;
   var past = nDiff !== null && nDiff < 0;
-  var ddText = urgent ? (nDiff === 0 ? "오늘 발매" : nDiff === 1 ? "내일 발매" : dd.text) : dd.text;
+  // 2026-12-31 2라운드: 다꾸 스티커형 카운트다운 — 오늘은 D-DAY, 앞날은 D-N, 날짜 미정은 깔끔한 '미정/주차' 배지.
+  var ddText = (nDiff === 0) ? "D-DAY" : dd.text;
   var cat = null;
   for (var i = 0; i < KD_CAL_CATS.length; i++) if (KD_CAL_CATS[i].id === it.cat) cat = KD_CAL_CATS[i];
   var approx = p && !p.d ? kdCalApproxWhen(it) : null;
   // 2026-12-27 (#89528): 일자 없는 월중 일정은 "월중" 대신 주차를 보여 주고(왼쪽 12월 / 4주차 / 예정), 주차 정보가 없을 때만 "월중".
   if (approx) ddText = approx.badge;
+  var ddSticker = !!(p && p.d) ? " kdc-sticker" : " kdc-dday-none";
   var dateMain = p ? (p.d ? String(p.m) + "." + String(p.d) : String(p.m) + "월") : "-";
   var dateSub = p && p.d ? ["일", "월", "화", "수", "목", "금", "토"][kdCalWhen(it.d).getDay()] : (approx ? approx.text : "일정 미정");
   // '시리즈 최저가 보기' 버튼은 없앴습니다 — 실제 1:1 사전예약(제휴) 링크가 있는 상품에만 버튼을 띄웁니다.
@@ -17515,7 +17668,7 @@ function kdCalCardHtml(it) {
   // where가 note에 이미 들어 있으면(예: 한국닌텐도 발매 확정 + 한국닌텐도) 한 번만 보여족니다.
   if (whereText && noteText && noteText.toLowerCase().indexOf(whereText.toLowerCase()) >= 0) whereText = "";
   return `<article class="kdc${urgent ? " kdc-urgent" : ""}${past ? " kdc-past" : ""}" data-cal-id="${esc(it.search || it.title)}">` +
-    `<div class="kdc-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span><em class="kdc-dday ${dd.cls}">${esc(ddText)}</em></div>` +
+    `<div class="kdc-date"><b>${esc(dateMain)}</b><span>${esc(dateSub)}</span><em class="kdc-dday ${dd.cls}${ddSticker}">${esc(ddText)}</em></div>` +
     `<div class="kdc-main">` +
       `<div class="kdc-tags"><span class="kdc-status ${st.cls}">${st.text}</span>` +
         `<span class="kdc-cat"><i style="--c:${cat ? cat.color : "#6b7280"}"></i>${esc(cat ? cat.label : "")}</span>` +
@@ -18150,12 +18303,26 @@ cardHtml = function (it, idx) {
   return html.replace(/<\/div>\s*<\/article>\s*$/, badge + "</div></article>");
 };
 
+/* 2026-12-31 2라운드: 스크롤하면 상단 헤더에 0.5px 헤어라인(반투명 블러는 CSS가 담당) */
+(function () {
+  var tb = document.querySelector(".topbar");
+  if (!tb) return;
+  var raf = 0;
+  function tick() {
+    raf = 0;
+    tb.classList.toggle("kd-scrolled", (window.scrollY || window.pageYOffset || 0) > 6);
+  }
+  window.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  tick();
+})();
+
 document.getElementById("bottomNav").addEventListener("click", e => {
   const btn = e.target.closest(".nav-btn");
   if (!btn) return;
   const nav = btn.dataset.nav;
   // 탭 전환 직후 보이는 섹션만 부드럽게 떠오르게(동기 작업은 그대로, 모션만 추가)
   try { if (window.kdTabIn) window.kdTabIn(); } catch (e0) {}
+  // 2026-12-31 2라운드: 최저가는 '신품 최저가' 탭 하나 — 중고는 세그먼트(신품|중고)로 전환합니다.
   if (nav === "home") return goHomeTab();
   if (nav === "used") return goUsedTab();
   if (nav === "map") {
@@ -18185,7 +18352,7 @@ document.getElementById("chips").addEventListener("click", e => {
   try { if (btn.dataset.cat === "hot") kdResetHomePin(); } catch (eHP) {}
   kdBeginViewLoad();
   kdCleanViewUrl(usedMode ? "#used" : "");
-  setNavActive(usedMode ? "used" : "home"); // 2026-12-18 UI v2: 카테고리를 골라도 '최저가' 탭은 계속 활성(솔리드 아이콘)으로 둡니다.
+  setNavActive("home"); // 2026-12-31 2라운드: 최저가 탭 하나 안에서 신품|중고 세그먼트로 나눕니다.
   document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
   try { btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); } catch (e) {}
   try { if (window.kdTrack) window.kdTrack("chip_click", { cat: String(activeCat || ""), sub: "전체", sub3: "전체", mode: window.kdModeName ? window.kdModeName() : "male", tab: usedMode ? "used" : "home" }); } catch (e) {}
@@ -18337,15 +18504,28 @@ document.getElementById("budgetApplyBtn").addEventListener("click", () => {
 const themeBtn = document.getElementById("themeToggle");
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);
-  themeBtn.innerHTML = icon(t === "light" ? "moon" : "sun", 17);
+  if (themeBtn) themeBtn.innerHTML = icon(t === "light" ? "moon" : "sun", 17);
+  try { document.documentElement.setAttribute("data-theme-label", t === "dark" ? "다크" : "라이트"); } catch (eTL) {}
+  try {
+    var tb = document.querySelectorAll(".me-dark-state");
+    for (var i = 0; i < tb.length; i++) tb[i].textContent = t === "dark" ? "다크 모드" : "라이트 모드";
+  } catch (eTD) {}
 }
 const savedTheme = localStorage.getItem("kidultdrop_theme") || "light";
 applyTheme(savedTheme);
-themeBtn.addEventListener("click", () => {
+if (themeBtn) themeBtn.addEventListener("click", () => {
   const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
   localStorage.setItem("kidultdrop_theme", next);
   applyTheme(next);
 });
+// 2026-12-31 2라운드: 헤더의 다크모드 토글을 '내 정보' 안으로 옮기고, 모달에서 이 함수를 부릅니다.
+window.kdToggleTheme = function () {
+  const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+  try { localStorage.setItem("kidultdrop_theme", next); } catch (e0) {}
+  applyTheme(next);
+  try { if (window.kdRenderHotBand) window.kdRenderHotBand(); } catch (e1) {}
+  return next;
+};
 
 // 찜 · 장바구니 통합 뷰의 세그먼트 탭 전환
 (function wireFavCartSeg() {
@@ -19683,7 +19863,7 @@ async function runLiveMultiSearch(queries, hint) {
 function kdExitOverlaysForSearch() {
   try { if (window.kdGalClose) window.kdGalClose(); } catch (e) {}
   try { if (window.kdCalClose) window.kdCalClose(); } catch (e) {}
-  try { if (typeof setNavActive === "function") setNavActive(usedMode ? "used" : "home"); } catch (e) {}
+  try { if (typeof setNavActive === "function") setNavActive("home"); } catch (e) {}
 }
 
 async function runLiveSearch(q, page = 1, hint = null) {
@@ -20364,6 +20544,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       });
       spreadPins(STORES);
       STORES_FROM_JSON = STORES.length > 0;
+      try { window.__kdStores = STORES; if (window.kdForecastRender) window.kdForecastRender(); } catch (eFcS) {}
       return STORES_FROM_JSON;
     }
     function finish(raw, fromJson) {
@@ -23238,8 +23419,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         femSet(!femNow());
       });
 
-      var themeBtn = $("themeToggle");
-      if (themeBtn && themeBtn.parentNode === actions) actions.insertBefore(ft, themeBtn);
+      var meBtn0 = $("meHeadBtn");
+      if (meBtn0 && meBtn0.parentNode === actions) actions.insertBefore(ft, meBtn0);
       else actions.appendChild(ft);
       return true;
     }
@@ -23257,8 +23438,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       var t = document.getElementById("femToggle");
       var bar = document.querySelector(".topbar .head-actions") || document.querySelector(".head-actions");
       if (!t || !bar) return;
-      var theme = document.getElementById("themeToggle");
-      if (theme && theme.parentNode === bar) bar.insertBefore(t, theme);
+      var meAnchor = document.getElementById("meHeadBtn");
+      if (meAnchor && meAnchor.parentNode === bar) bar.insertBefore(t, meAnchor);
       else bar.appendChild(t);
     };
     window.kdEnsureFemToggle();
@@ -31330,285 +31511,586 @@ function kdSimPick(items, ctx, opts) {
 </style>
 
 
-<style id="kd-bnav-bplus-1227">
-  /* ==========================================================================
-     2026-12-27 · 하단 앱 바 시안 B+ 7칸 — 최저가 · 중고 · 지도 · 키덜트존 · 캘린더 · 도구 · 내 정보
-     · 22px 굵은 라운드 라인(stroke 2.2) + 솔리드 쌍, 라벨 9.8px(키덜트존 9.2px)
-     · 좌우 16, 높이 66, radius 999, rgba(252,252,253,.92) + blur(22px), 활성 = 솔리드 블랙 + 캡슐 #e9e9eb
-     · 이 블록이 하단바 CSS의 마지막 규칙입니다(#bottomNav id 로 이전 규칙 전부 덮음).
-     ========================================================================== */
-  #bottomNav {
-    position: fixed !important;
-    z-index: 70 !important;
-    left: 16px !important;
-    right: 16px !important;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)) !important;
-    width: auto !important;
-    max-width: 520px !important;
-    height: 66px !important;
-    margin: 0 auto !important;
-    padding: 7px !important;
-    box-sizing: border-box !important;
-    display: grid !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-    align-items: stretch !important;
-    gap: 0 !important;
-    border-radius: 999px !important;
-    border: 1px solid rgba(17, 24, 39, 0.08) !important;
-    background: rgba(252, 252, 253, 0.92) !important;
-    -webkit-backdrop-filter: blur(22px) saturate(1.8) !important;
-    backdrop-filter: blur(22px) saturate(1.8) !important;
-    box-shadow: 0 10px 28px rgba(17, 19, 24, 0.13), inset 0 1px 0 #fff !important;
-    overflow: hidden !important;
-    touch-action: pan-y;
-    -webkit-user-select: none; user-select: none;
-    -webkit-touch-callout: none;
-  }
-  :root[data-theme="light"] #bottomNav {
-    background: rgba(252, 252, 253, 0.92) !important;
-    border-color: rgba(17, 24, 39, 0.08) !important;
-    box-shadow: 0 10px 28px rgba(17, 19, 24, 0.13), inset 0 1px 0 #fff !important;
-  }
-  :root[data-theme="dark"] #bottomNav {
-    background: rgba(24, 24, 29, 0.90) !important;
-    border-color: rgba(255, 255, 255, 0.10) !important;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
-  }
-  #bottomNav .nav-btn {
-    position: relative !important;
-    z-index: 1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 2px !important;
-    min-width: 0 !important;
-    width: auto !important;
-    height: 100% !important;
-    margin: 0 !important;
-    padding: 0 0 3px !important;
-    border: 0 !important;
-    border-radius: 999px !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    color: #15171b !important;
-    font-family: inherit !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.02em !important;
-    line-height: 1.1 !important;
-    text-decoration: none !important;
-    overflow: visible !important;
-    cursor: pointer !important;
-    -webkit-tap-highlight-color: transparent !important;
-    transform: none !important;
-    animation: none !important;
-    opacity: 1 !important;
-    transition: background-color 0.16s ease, color 0.16s ease !important;
-  }
-  #bottomNav .nav-btn:active { opacity: 1 !important; transform: none !important; }
-  #bottomNav .nav-btn.active { background: #e9e9eb !important; color: #050607 !important; }
-  :root[data-theme="dark"] #bottomNav .nav-btn { color: #e6e8ec !important; }
-  :root[data-theme="dark"] #bottomNav .nav-btn.active { background: rgba(255, 255, 255, 0.15) !important; color: #ffffff !important; }
-  #bottomNav .nav-btn:focus-visible { outline: 2px solid #2f6bff !important; outline-offset: -2px !important; }
-  #bottomNav .nav-btn .bn-ico {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 22px !important;
-    height: 22px !important;
-    line-height: 1 !important;
-    border-radius: 0 !important;
-    background: none !important;
-    box-shadow: none !important;
-    transform: none;
-    transition: transform 0.14s ease;
-  }
-  #bottomNav .nav-btn:active .bn-ico { transform: scale(0.9); }
-  #bottomNav .nav-btn .bn-ico svg { display: block !important; width: 22px !important; height: 22px !important; }
-  #bottomNav .nav-btn .bn-ico .bn-solid { display: none !important; }
-  #bottomNav .nav-btn.active .bn-ico .bn-line { display: none !important; }
-  #bottomNav .nav-btn.active .bn-ico .bn-solid { display: block !important; }
-  #bottomNav .nav-btn > .bn-lbl {
-    display: block !important;
-    width: auto !important;
-    padding: 0 !important;
-    font-size: 9.8px !important;
-    font-weight: 600 !important;
-    letter-spacing: -0.045em !important;
-    line-height: 1.1 !important;
-    color: #57606d !important;
-    text-align: center !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-  }
-  #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { font-size: 9.2px !important; letter-spacing: -0.05em !important; }
-  /* 로그인 이름이 길어도 옆 칸 라벨과 겹치지 않게 한 칸 안에서 말줄임 */
-  #bottomNav .nav-btn[data-nav="me"] > .bn-lbl { max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; }
-  #bottomNav .nav-btn.active > .bn-lbl { color: #050607 !important; font-weight: 800 !important; }
-  :root[data-theme="dark"] #bottomNav .nav-btn > .bn-lbl { color: #9aa1ab !important; }
-  :root[data-theme="dark"] #bottomNav .nav-btn.active > .bn-lbl { color: #ffffff !important; }
-  /* 키덜트존 솔리드 아이콘의 흰 디테일: 다크모드에선 캡슐 위 흰 사각형이라 안쪽을 어둡게 뒤집습니다. */
-  :root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"].active .bn-solid circle { fill: #1b1c21 !important; }
-  :root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"].active .bn-solid path { stroke: #1b1c21 !important; }
-  /* 2026-12-11 사용자 지시: 도감 탭은 하단바에서 잠시 비노출(코드·기능은 유지, 노출만 끔) */
-  #bottomNav .nav-btn[data-nav="collex"] { display: none !important; }
-  /* 예전 슬라이딩 알약(.nav-ind)은 B+ 에서 쓰지 않습니다(활성 탭 자체가 캡슐). */
-  #bottomNav .nav-ind { display: none !important; }
-  #bottomNav.kd-nav-drag .nav-ind { display: none !important; }
-  html.gal-write #bottomNav, html.gal-detail #bottomNav,
-  html[data-gal-view="detail"] #bottomNav, html[data-gal-view="write"] #bottomNav { display: none !important; }
-  #bottomNav.kd-nav-kb { opacity: 0 !important; pointer-events: none !important; }
-  @media (max-width: 360px) {
-    #bottomNav { padding: 6px !important; }
-    #bottomNav .nav-btn > .bn-lbl { font-size: 9px !important; letter-spacing: -0.05em !important; }
-    #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { font-size: 8.6px !important; letter-spacing: -0.055em !important; }
-  }
+<style id="kd-r2-1231">
+/* ==========================================================================
+   2026-12-31 베타 2라운드 — 아트 디렉션 4원칙 · 5탭 하단바 · 신품|중고 세그먼트 · 기상청 · D-day 스티커
+   이 블록이 index.html 의 마지막 <style> 이며, 앞선 규칙을 #id·!important 로 덮습니다.
+   ========================================================================== */
 
-  /* ==========================================================================
-     2026-12-29 · 키덜트존 중앙 버튼 시안 C-1 "솔리드 포인트" — 사용자 최종 선택·승인
-     · 62×56 스쿼클(radius 19) 이 바 위로 8px 돌출(top -9px, 패딩박스 기준) · 흰 3px 링 + 중성 그림자
-     · 여성 모드(data-mode="female") = #E64980 / 남성 모드 = #2563EB · 흰 라인 아이콘 22px(2.1) · 흰 라벨 9.6px 700
-     · 중앙 슬롯만 1.42fr, 키덜트존은 절대배치 → 캘린더는 grid-column 5 고정(열 밀림 방지)
-     ========================================================================== */
-  #bottomNav {
-    overflow: visible !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) 1.42fr repeat(3, minmax(0, 1fr)) !important;
-  }
-  #bottomNav .nav-btn[data-nav="cal"] { grid-column: 5 !important; }
-  #bottomNav .nav-btn[data-nav="gal"] {
-    position: absolute !important;
-    left: 50% !important;
-    top: -9px !important;
-    transform: translateX(-50%) !important;
-    width: 62px !important;
-    height: 56px !important;
-    min-width: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 19px !important;
-    box-sizing: border-box !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 3px !important;
-    z-index: 6 !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    filter: none !important;
-    transition: none !important;
-    animation: none !important;
-    background: #2563EB !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 0 0 3px #FFFFFF, 0 4px 12px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.06) !important;
-    overflow: visible !important;
-    -webkit-tap-highlight-color: transparent !important;
-  }
-  :root[data-mode="female"] #bottomNav .nav-btn[data-nav="gal"] { background: #E64980 !important; }
-  #bottomNav .nav-btn[data-nav="gal"]:active { transform: translateX(-50%) scale(0.96) !important; }
-  /* 다크 모드: 외곽 링만 다크 바 배경(#18181d)에 맞춘다(나머지 치수·색은 동일). */
-  :root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"] {
-    color: #FFFFFF !important;
-    box-shadow: 0 0 0 3px #18181d, 0 4px 12px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.35) !important;
-  }
-  :root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { color: #FFFFFF !important; }
-  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 22px !important;
-    height: 22px !important;
-    border-radius: 0 !important;
-    color: #FFFFFF !important;
-    background: none !important;
-    box-shadow: none !important;
-    filter: none !important;
-    transform: none !important;
-    transition: none !important;
-  }
-  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico svg {
-    display: block !important;
-    width: 22px !important;
-    height: 22px !important;
-    color: #FFFFFF !important;
-    stroke: currentColor !important;
-  }
-  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico svg.bn-line { display: block !important; stroke-width: 2.1 !important; }
-  #bottomNav .nav-btn[data-nav="gal"] > .bn-ico svg.bn-solid { display: none !important; }
-  #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl {
-    display: block !important;
-    width: auto !important;
-    padding: 0 !important;
-    font-size: 9.6px !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.05em !important;
-    line-height: 1 !important;
-    color: #FFFFFF !important;
-    text-align: center !important;
-    white-space: nowrap !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-  }
+/* ① 모드별 질감: 남성 = 쿨 화이트 #F7F8FA + 슬레이트/블루 · 여성 = 밀크 크림 #FCFBF8 + 코랄/핑크 */
+:root[data-theme="light"] {
+  --kd-bg: #F7F8FA; --kd-tile: #F1F3F7; --kd-chip: #EDF0F4; --kd-line: #E6E9EF;
+  --bg: #F7F8FA; --surface: #FFFFFF; --surface-2: #F1F3F7; --line: #E6E9EF;
+  --r2-accent: #2563EB; --r2-accent-soft: rgba(37, 99, 235, .10);
+}
+:root[data-mode="female"][data-theme="light"] {
+  --kd-bg: #FCFBF8; --kd-tile: #F6EEE3; --kd-chip: #F6EFE5; --kd-line: #EFE6D8;
+  --bg: #FCFBF8; --surface: #FFFFFF; --surface-2: #F6EEE3; --line: #EFE6D8;
+  --r2-accent: #E0568A; --r2-accent-soft: rgba(224, 86, 138, .12);
+}
+:root[data-theme="dark"] {
+  --kd-bg: #121317; --kd-tile: #1C1D23; --kd-chip: #1C1D23; --kd-line: #2A2B33;
+  --bg: #121317; --surface: #17181D; --surface-2: #1C1D23; --line: #2A2B33;
+  --r2-accent: #5B9DFF; --r2-accent-soft: rgba(91, 157, 255, .16);
+}
+:root[data-mode="female"][data-theme="dark"] { --r2-accent: #FB7185; --r2-accent-soft: rgba(251, 113, 133, .16); }
+html, body { background: var(--kd-bg) !important; }
+
+/* ② 상단 헤더: 스크롤 시 반투명 블러 + 모드별 종이 톤 */
+.topbar {
+  background: rgba(247, 248, 250, 0.82) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  transition: background-color .22s ease, box-shadow .22s ease;
+}
+:root[data-mode="female"][data-theme="light"] .topbar { background: rgba(252, 251, 248, 0.84) !important; }
+:root[data-theme="dark"] .topbar { background: rgba(18, 19, 23, 0.82) !important; }
+.topbar.kd-scrolled { box-shadow: 0 0.5px 0 rgba(17, 24, 39, 0.08); }
+#meHeadBtn { width: 36px; min-width: 36px; height: 36px; border-radius: 999px; color: var(--kd-ink); }
+#meHeadBtn .ic { width: 19px; height: 19px; stroke-width: 1.9; }
+#meHeadBtn:active { transform: scale(0.94); }
+
+/* ③ 시그니처: 라운드 14 사진 + tabular 굵은 가격 + 모노 보조 라벨 + KD. 마크 */
+#list .prod-card .card-img,
+:root[data-theme="light"] #list .prod-card .card-img {
+  border-radius: 14px !important;
+  background: var(--kd-tile) !important;
+  box-shadow: none !important;
+}
+#list .prod-card .card-img > img { border-radius: 14px !important; }
+#list .prod-card .card-price .now,
+.card-price .now {
+  font-family: inherit !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.045em !important;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+#list .prod-card .card-price .pct { font-weight: 800 !important; letter-spacing: -0.03em; }
+#list .prod-card .card-meta { letter-spacing: -0.01em; }
+#list .prod-card .card-mini {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px !important; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--kd-sub) !important;
+  padding: 3px 7px; border-radius: 999px; background: var(--kd-tile);
+}
+.kd-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* ④ 박스 지옥 탈출: 오늘의 핫딜 — 회색 타일 박스 대신 사진+글 (매거진 레일) */
+.top3-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 8px !important;
+  width: 180px !important;
+  align-items: flex-start !important;
+}
+.top3-card .thumb, .top3-card .thumb.sm { width: 60px !important; height: 60px !important; border-radius: 14px !important; background: var(--kd-tile) !important; }
+.top3-card .thumb img { border-radius: 14px !important; }
+.top3-card .top3-name { font-size: 12px !important; font-weight: 600 !important; line-height: 1.36 !important; letter-spacing: -0.02em; }
+.top3-card .top3-foot { justify-content: flex-start !important; text-align: left !important; margin-top: 3px !important; }
+.top3-card .top3-mall { text-align: left !important; }
+.top3-card .top3-now { font-family: inherit !important; font-weight: 800 !important; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.top3-card .top3-mall { font-size: 10px !important; }
+.top3-sec .aff-note { margin-top: 9px !important; }
+
+/* ⑤ 최저가 탭 안 '신품 최저가 | 중고 3사 시세' 1탭 세그먼트 */
+.kd-seg-wrap { margin: 10px 0 4px; }
+.kd-seg {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  padding: 3px; border-radius: 14px; background: var(--kd-tile);
+}
+.kd-seg-ind {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+  border-radius: 11px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08), 0 0 0 0.5px rgba(17, 24, 39, 0.05);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0.24, 1);
+  will-change: transform;
+}
+:root[data-theme="dark"] .kd-seg-ind { background: #2A2C35; box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.kd-seg-b {
+  position: relative; z-index: 1; height: 36px; border: 0; background: transparent;
+  font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: -0.025em;
+  color: var(--kd-sub); cursor: pointer; border-radius: 11px; -webkit-tap-highlight-color: transparent;
+}
+.kd-seg-b.on { color: var(--kd-ink); font-weight: 800; }
+.kd-seg[data-on="used"] .kd-seg-b.on { color: var(--r2-accent); }
+html.map-mode .kd-seg-wrap, html.cal-mode .kd-seg-wrap, html.gal-mode .kd-seg-wrap,
+html[data-gal-view="detail"] .kd-seg-wrap, html[data-gal-view="write"] .kd-seg-wrap,
+.wrap.kd-fc-view .kd-seg-wrap { display: none !important; }
+
+/* ⑥ 오늘의 덕질/수집 기상청 — 홈 상단 한 줄 에디토리얼 카드 */
+.kd-fc {
+  display: flex; align-items: center; gap: 9px;
+  margin: 3px 0 0; padding: 10px 12px 10px 11px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 0.5px var(--kd-line);
+  text-decoration: none; color: inherit;
+}
+html.map-mode .kd-fc, html.cal-mode .kd-fc, html.gal-mode .kd-fc,
+html[data-gal-view="detail"] .kd-fc, html[data-gal-view="write"] .kd-fc,
+.wrap.kd-fc-view .kd-fc { display: none !important; }
+.kd-fc-kd {
+  flex: 0 0 auto; color: var(--r2-accent);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+}
+.kd-fc-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kd-fc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.kd-fc-lab {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--kd-sub);
+}
+.kd-fc-txt {
+  font-size: 12.5px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.4; color: var(--kd-ink);
+  white-space: normal; word-break: keep-all;
+}
+.kd-fc-txt b { font-weight: 800; color: var(--r2-accent); font-variant-numeric: tabular-nums; }
+.kd-fc-more {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--kd-sub); white-space: nowrap; text-decoration: none;
+}
+
+/* ⑦ D-day 다꾸 스티커 배지 — /cal/ 발매 카드 (.kdc-dday: 확정일은 기울어진 스티커, 미정은 깔끔한 회색 배지) */
+.kdc { position: relative; overflow: visible; }
+.kdc .kdc-dday {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-top: 5px; padding: 0 2px; height: auto; min-width: 0;
+  border-radius: 0; background: transparent; color: var(--kd-sub);
+  font-family: inherit; font-size: 10px !important; font-weight: 700 !important;
+  letter-spacing: -0.01em; transform: none; box-shadow: none;
+}
+.kdc .kdc-dday.kdc-sticker {
+  height: 22px; min-width: 46px; padding: 0 7px; border-radius: 7px;
+  transform: rotate(-4deg);
+  background: var(--kd-tile); color: var(--kd-ink);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: -0.01em;
+  box-shadow: 0 1px 0 rgba(17, 24, 39, 0.08);
+}
+.kdc .kdc-dday.kdc-sticker.soon { background: #FFE08A; color: #3A2E00; box-shadow: 0 1px 0 rgba(17, 24, 39, 0.16); }
+.kdc .kdc-dday.kdc-sticker.today { background: #17181B; color: #FFFFFF; transform: rotate(-5deg); }
+.kdc .kdc-dday.kdc-sticker.past { background: transparent; color: var(--kd-sub); box-shadow: none; transform: none; }
+:root[data-mode="female"] .kdc .kdc-dday.kdc-sticker { background: #FBE3EB; color: #8A2C52; }
+:root[data-mode="female"] .kdc .kdc-dday.kdc-sticker.soon { background: #FFD3E0; color: #7A1436; }
+:root[data-mode="female"] .kdc .kdc-dday.kdc-sticker.today { background: #E0568A; color: #FFFFFF; }
+:root[data-theme="dark"] .kdc .kdc-dday.kdc-sticker { background: #2A2C35; color: #E6E8EC; }
+:root[data-theme="dark"] .kdc .kdc-dday.kdc-sticker.soon { background: #4A3F17; color: #FFE08A; }
+
+/* ⑧ 하단바 — 2026-12-31 2라운드 · 5탭 황금 대칭 유리 바 */
+#bottomNav {
+  position: fixed !important;
+  z-index: 70 !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)) !important;
+  width: auto !important;
+  max-width: 520px !important;
+  height: 62px !important;
+  margin: 0 auto !important;
+  padding: 6px !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  border-radius: 24px !important;
+  border: 0 !important;
+  background: rgba(250, 251, 253, 0.90) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.8) !important;
+  backdrop-filter: blur(22px) saturate(1.8) !important;
+  box-shadow: inset 0 0.5px 0 rgba(17, 24, 39, 0.14), 0 0 0 0.5px rgba(17, 24, 39, 0.07), 0 10px 26px rgba(17, 19, 24, 0.10) !important;
+  overflow: hidden !important;
+  touch-action: pan-y;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+:root[data-mode="female"] #bottomNav {
+  background: rgba(253, 251, 247, 0.90) !important;
+  box-shadow: inset 0 0.5px 0 rgba(120, 70, 50, 0.14), 0 0 0 0.5px rgba(120, 70, 50, 0.07), 0 10px 26px rgba(80, 40, 20, 0.10) !important;
+}
+:root[data-theme="dark"] #bottomNav {
+  background: rgba(24, 25, 30, 0.90) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+#bottomNav .nav-ind {
+  display: block !important;
+  position: absolute !important;
+  top: 5px !important; bottom: 5px !important; left: 0 !important;
+  height: auto !important; border-radius: 15px !important;
+  background: rgba(17, 24, 39, 0.065) !important;
+  box-shadow: none !important;
+  pointer-events: none !important; z-index: 0 !important; opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.34s cubic-bezier(0.32, 1.12, 0.45, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+:root[data-mode="female"] #bottomNav .nav-ind { background: rgba(224, 86, 138, 0.11) !important; }
+:root[data-theme="dark"] #bottomNav .nav-ind { background: rgba(255, 255, 255, 0.10) !important; }
+#bottomNav .nav-ind.kd-pill-off { opacity: 0 !important; }
+#bottomNav.kd-nav-drag .nav-ind { transition: none !important; }
+#bottomNav .nav-btn {
+  position: relative !important; z-index: 1 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 2px !important;
+  min-width: 0 !important; width: auto !important; height: 100% !important;
+  margin: 0 !important; padding: 2px 0 0 !important;
+  border: 0 !important; border-radius: 15px !important;
+  background: transparent !important; box-shadow: none !important;
+  color: #6B7684 !important;
+  font-family: inherit !important; font-weight: 600 !important;
+  letter-spacing: -0.02em !important; line-height: 1.1 !important;
+  text-decoration: none !important; overflow: visible !important; cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transform: none !important; animation: none !important; opacity: 1 !important;
+  transition: color 0.18s ease !important;
+}
+:root[data-theme="dark"] #bottomNav .nav-btn { color: #9AA1AB !important; }
+#bottomNav .nav-btn .bn-ico {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  width: 26px !important; height: 26px !important; line-height: 1 !important;
+  border-radius: 9px !important; background: none !important; box-shadow: none !important;
+  transform: none; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#bottomNav .nav-btn.active .bn-ico { transform: translateY(-1px); }
+#bottomNav .nav-btn .bn-ico svg { display: block !important; width: 22px !important; height: 22px !important; }
+#bottomNav .nav-btn .bn-ico .bn-line { display: block !important; }
+#bottomNav .nav-btn .bn-ico .bn-solid { display: none !important; }
+#bottomNav .nav-btn > .bn-lbl {
+  display: block !important; width: auto !important; padding: 0 !important;
+  font-size: 10px !important; font-weight: 600 !important; letter-spacing: -0.03em !important;
+  line-height: 1.1 !important; color: #6B7684 !important; text-align: center !important; white-space: nowrap !important;
+}
+#bottomNav .nav-btn.active { color: var(--kd-ink) !important; }
+#bottomNav .nav-btn.active > .bn-lbl { color: var(--kd-ink) !important; font-weight: 700 !important; }
+:root[data-theme="dark"] #bottomNav .nav-btn.active,
+:root[data-theme="dark"] #bottomNav .nav-btn.active > .bn-lbl { color: #FFFFFF !important; }
+
+/* 3번째 키덜트존 — 돌출 0 · 소프트 틴트 라운드 사각(10%) + 볼드 라벨(700) */
+#bottomNav .nav-btn[data-nav="gal"] { color: var(--r2-accent) !important; }
+#bottomNav .nav-btn[data-nav="gal"] .bn-ico {
+  width: 34px !important; height: 26px !important; border-radius: 9px !important;
+  background: var(--r2-accent-soft) !important;
+  color: var(--r2-accent) !important;
+}
+#bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { font-weight: 700 !important; color: var(--kd-ink) !important; }
+:root[data-theme="dark"] #bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { color: #E6E8EC !important; }
+#bottomNav .nav-btn[data-nav="gal"].active .bn-ico { background: var(--r2-accent-soft) !important; }
+#bottomNav .nav-btn[data-nav="gal"].active > .bn-lbl { font-weight: 800 !important; }
+#bottomNav .nav-btn:active .bn-ico { transform: scale(0.92); }
+#bottomNav .nav-btn:focus-visible { outline: 2px solid var(--r2-accent) !important; outline-offset: -2px !important; }
+#bottomNav .nav-btn[data-nav="collex"] { display: none !important; }
+#bottomNav.kd-nav-kb { opacity: 0 !important; pointer-events: none !important; }
+html.gal-write #bottomNav, html.gal-detail #bottomNav,
+html[data-gal-view="detail"] #bottomNav, html[data-gal-view="write"] #bottomNav { display: none !important; }
+
+/* ⑨ 하단바가 본문 마지막 줄을 가리지 않게 — safe-area 포함 넉넉히 */
+.wrap { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important; }
+.kdcal.open { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; }
+
+@keyframes kdFcSwap { from { opacity: 0; transform: translate3d(0, 3px, 0); } to { opacity: 1; transform: none; } }
+.kd-fc.kd-fc-swap .kd-fc-body { animation: kdFcSwap 0.28s ease both; }
+.kd-fc-txt { text-decoration: none; }
+
+/* ⑨-b 홈 키덜트 트렌드 도구 1줄 (모드별 전환) */
+.kd-trend { margin: 14px 0 4px; }
+.kd-trend-c {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 13px 14px; border-radius: 16px; text-decoration: none; color: var(--kd-ink);
+  background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--kd-line);
+}
+.kd-trend-c.fem { background: linear-gradient(180deg, #FFF7FA, #FCEFF3); box-shadow: inset 0 0 0 0.5px #F6DDE6; }
+.kd-trend-c.male { background: linear-gradient(180deg, #F8FAFF, #EEF3FD); box-shadow: inset 0 0 0 0.5px #DCE6F8; }
+:root[data-mode="female"] .kd-trend-c.male { display: none; }
+:root:not([data-mode="female"]) .kd-trend-c.fem { display: none; }
+.kd-trend-k { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; color: var(--r2-accent); }
+.kd-trend-c b { font-size: 14.5px; font-weight: 850; letter-spacing: -0.04em; }
+.kd-trend-d { font-size: 11.5px; font-weight: 600; color: var(--kd-sub); }
+html.map-mode .kd-trend, html.cal-mode .kd-trend, html.gal-mode .kd-trend,
+.wrap.kd-fc-view .kd-trend, html[data-gal-view="detail"] .kd-trend, html[data-gal-view="write"] .kd-trend { display: none !important; }
+
+/* ⑩ 쫀득한 마이크로 모션 — GPU transform/opacity만, prefers-reduced-motion 존중 */
+@keyframes kdR2Fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.kd-fc, .kd-seg-wrap { animation: kdR2Fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .kd-fc, .kd-seg-wrap, .kd-fc.kd-fc-swap .kd-fc-body { animation: none !important; }
+  #bottomNav .nav-ind, #bottomNav .nav-btn, #bottomNav .nav-btn .bn-ico, .kd-seg-ind { transition: none !important; }
+  #bottomNav .nav-btn.active .bn-ico { transform: none; }
+}
+@media (max-width: 360px) {
+  #bottomNav { padding: 5px !important; height: 58px !important; }
+  #bottomNav .nav-btn > .bn-lbl { font-size: 9.4px !important; }
+  .kd-fc-txt { font-size: 12px; }
+}
+
 </style>
 
 <script>
+/* ── 2026-12-31 2라운드: 오늘의 덕질(여성)·수집(남성) 기상청 — 홈 상단 한 줄 에디토리얼 ── */
+(function () {
+  "use strict";
+  function kstNow() { var t = new Date(Date.now() + 9 * 3600 * 1000); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())); }
+  function ymdOf(d) { return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2); }
+  function dayDiff(ymd) {
+    var p = String(ymd || "").split("-"); if (p.length < 3) return null;
+    var target = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    var now = kstNow().getTime();
+    return Math.round((target - now) / 86400000);
+  }
+  function closesLate(h) {
+    var s = String(h || ""); if (!s) return false;
+    if (/24\s*시간/.test(s)) return true;
+    var re = /(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/g, m, any = false;
+    while ((m = re.exec(s))) {
+      any = true;
+      var bh = +m[3], bm = +m[4], mins = bh * 60 + bm;
+      if (bh < 6) mins += 1440;
+      if (mins > 22 * 60) return true;
+    }
+    if (any) return false;
+    var m2 = s.match(/(\d{1,2}):(\d{2})/);
+    if (m2) { var h2 = +m2[1]; return h2 >= 23 || h2 < 5; }
+    return false;
+  }
+  window.kdForecastRender = function () {
+    var sec = document.getElementById("kdForecast"); if (!sec) return;
+    var txt = document.getElementById("kdFcTxt"), lab = document.getElementById("kdFcLab"), more = document.getElementById("kdFcMore");
+    if (!txt) return;
+    var fem = !!(window.kdFemaleMode && window.kdFemaleMode());
+    var month = sec.getAttribute("data-month") || "1";
+    var lego = Number(sec.getAttribute("data-lego")) || 0;
+    var kuji = Number(sec.getAttribute("data-kuji")) || 0;
+    var hong = Number(sec.getAttribute("data-honglate")) || 0;
+    var seong = Number(sec.getAttribute("data-seonglate")) || 0;
+    var next = sec.getAttribute("data-next") || "";
+
+    // 실데이터가 이미 메모리에 있으면 그 자리에서 다시 계산합니다(calendar.json → KD_CAL_DATA, stores.json → STORES).
+    try {
+      if (Array.isArray(window.KD_CAL_DATA) && KD_CAL_DATA.length) {
+        var t = kstNow(); var tk = ymdOf(t);
+        var dates = KD_CAL_DATA.filter(function (it) { return /^\d{4}-\d{2}-\d{2}$/.test(String(it.d || "")) && String(it.d) >= tk; }).map(function (it) { return String(it.d); }).sort();
+        if (dates.length) next = dates[0];
+        var m0 = (next || tk).slice(0, 7);
+        if (dates.length) {
+          var nL = 0, nK = 0;
+          KD_CAL_DATA.forEach(function (it) {
+            if (String(it.d || "").slice(0, 7) !== m0) return;
+            if (it.cat === "lego") nL++;
+            if (String(it.title || "").indexOf("쿠지") >= 0) nK++;
+          });
+          lego = nL; kuji = nK; month = String(Number(m0.slice(5, 7)));
+        }
+      }
+    } catch (e0) {}
+    try {
+      if (Array.isArray(window.STORES) && window.STORES.length > 400) {
+        var hc = 0, sc = 0;
+        window.STORES.forEach(function (s) {
+          if (s.zone === "홍대·연남·합정") { if (closesLate(s.hours)) hc++; }
+          else if (s.zone === "성수·왕십리") { if (closesLate(s.hours)) sc++; }
+        });
+        if (hc || sc) { hong = hc; seong = sc; }
+      }
+    } catch (e1) {}
+
+    var dd = dayDiff(next);
+    var ddTxt = dd === null ? "" : (dd <= 0 ? "D-DAY" : "D-" + dd);
+    var html;
+    if (fem) {
+      lab.textContent = "오늘의 덕질 예보";
+      html = '홍대 심야 <b>' + hong + '곳</b> · ' + month + '월 쿠지 <b>' + kuji + '건</b>' + (ddTxt ? ' · 다음 발매 <b>' + ddTxt + '</b>' : '');
+      if (more) { more.textContent = "심야 지도 →"; more.href = "/spot/late-night/"; }
+    } else {
+      lab.textContent = "오늘의 수집 예보";
+      html = month + '월 레고 신작 <b>' + lego + '건</b>' + (ddTxt ? ' · 다음 발매 <b>' + ddTxt + '</b>' : '') + ' · 단종 시세 체크';
+      if (more) { more.textContent = "발매 일정 →"; more.href = "/cal/"; }
+    }
+    if (txt.getAttribute("data-h") !== html) {
+      txt.setAttribute("data-h", html);
+      txt.innerHTML = html;
+      sec.classList.remove("kd-fc-swap"); void sec.offsetWidth; sec.classList.add("kd-fc-swap");
+    }
+    sec.setAttribute("data-fem", fem ? "1" : "0");
+  };
+  try { kdForecastRender(); } catch (e2) {}
+  try { setTimeout(kdForecastRender, 400); } catch (e3) {}
+})();
+
+</script>
+<script>
+/* ── 2026-12-31 2라운드: 오늘의 캡슐 — 경품 티켓 (운세 + 성지 1곳 + 핫템 1개) ── */
 (function(){
   "use strict";
-  var TIPS=[
-    "오늘은 가챠 1회보다 중고 시세부터 보는 사람이 이기는 날. 같은 돌림값이면 3사 비교부터.",
-    "뽑기 전에 최저가를 한 번 더 보세요. 오늘은 성수 연무장길처럼 매장이 모인 동네가 시간 아끼기 좋아요.",
-    "미개봉은 비닐보다 봉인선부터. 박스 모서리 한 곳만 봐도 반값을 지킬 수 있어요.",
-    "키덜트는 사고 나서가 진짜예요. 진열장 한 칸을 미리 비워 두면 새 물건이 덜 빡빡해 보여요.",
-    "중복은 바로 정리. 오늘 뽑은 캡슐은 한 칸에 모아 두면 다음 교환 때 찾기 쉬워요.",
-    "쿠지 마지막 한 장은 남의 판에 주지 말고, 내가 원하는 상 남았을 때만 손대세요."
+  var FORTUNES = [
+    { t: "오늘은 생각보다 적은 판수에 최애 나올 날", c: "소프트 민트", h: "#A9E5D0", ico: 0 },
+    { t: "오늘 뽑은 캡슐은 중복 없이 원하는 상만 나올 운세", c: "버터 크림", h: "#FFE08A", ico: 1 },
+    { t: "오늘 성지에 가면 눈에 안 보이던 그 칸이 보일 날", c: "스카이 블루", h: "#A9D3F5", ico: 2 },
+    { t: "안 살 것 같던 그거, 오늘 사면 만족도 최고인 날", c: "코랄 피치", h: "#FFB4A2", ico: 3 },
+    { t: "오늘은 발매일보다 중고 시세가 먼저 웃어 주는 날", c: "라일락", h: "#CDBFF5", ico: 4 },
+    { t: "오늘은 매장 한 곳만 가도 득템 하나는 건질 운세", c: "레몬 소다", h: "#F7E27A", ico: 1 },
+    { t: "가격표보다 상태가 먼저 눈에 들어오는 날", c: "밀크 티", h: "#E8D5BD", ico: 2 },
+    { t: "무심코 지나친 칸에서 최애가 기다리는 날", c: "로즈 핑크", h: "#F7B6CC", ico: 3 }
   ];
-  var KEY="kd_capsule_"+new Date().toLocaleDateString("sv-SE").replace(/-/g,"");
-  var stage=document.getElementById("kdCapStage"), btn=document.getElementById("kdCapBtn"), again=document.getElementById("kdCapAgain"), res=document.getElementById("kdCapResult"), tipEl=document.getElementById("kdCapTip"), storeA=document.getElementById("kdCapStore"), storeN=document.getElementById("kdCapStoreName"), storeM=document.getElementById("kdCapStoreMeta"), soundBtn=document.getElementById("kdCapSound"), shareBtn=document.getElementById("kdCapShare"), toastEl=document.getElementById("kdCapToast");
-  if(!stage||!btn) return;
-  var busy=false, lastStore=null, soundOn=false;
-  function toast(t){ if(!toastEl) return; toastEl.textContent=t; toastEl.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){ toastEl.classList.remove("show"); },1900); }
-  function beep(kind){ if(!soundOn) return; try{ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; var ctx=beep.ctx||(beep.ctx=new AC()); var o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type="sine"; o.frequency.value=kind==="open"?740:220; g.gain.setValueAtTime(.0001,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.06,ctx.currentTime+.01); g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.18); o.start(); o.stop(ctx.currentTime+.2); }catch(e){} }
-  function todayData(){ try{ return JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ return null; } }
-  function pickStore(stores, seed){
-    var pool=stores.filter(function(x){ return (x.zone==="홍대·연남·합정"||x.zone==="성수·왕십리") && x.status!=="closed" && x.status!=="temp_closed" && x.name && x.name.indexOf("코끼리밥")<0 && x.hours; });
-    if(!pool.length) return null;
-    // 심야·자정·24시간 매장을 우선 후보로 두고 날짜 시드로 고릅니다(실데이터 영업시간만 사용).
-    var late=pool.filter(function(x){ return /24\s*시간|24시|00:00|23:00|22:30|01:00|02:00/.test(String(x.hours)); });
-    var arr=late.length?late:pool; var i=Math.abs(seed)%arr.length; return arr[i];
+  var PARTS = [
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2.6l2.7 6.1 6.6.6-5 4.4 1.5 6.5L12 16.8 6.2 20.2l1.5-6.5-5-4.4 6.6-.6z" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 20.4S4.6 15.8 4.6 10.4a4.2 4.2 0 0 1 7.4-2.7 4.2 4.2 0 0 1 7.4 2.7c0 5.4-7.4 10-7.4 10z" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 12.2c-1.9-2.7-4.6-3.6-6-2.2-1.3 1.3-.4 3.7 1.8 4.2 1.7.4 3.3-.3 4.2-2zm0 0c1.9-2.7 4.6-3.6 6-2.2 1.3 1.3.4 3.7-1.8 4.2-1.7.4-3.3-.3-4.2-2z" fill="currentColor"/><circle cx="12" cy="12.2" r="1.6" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="9" cy="9" r="3.3" fill="currentColor"/><circle cx="15" cy="9" r="3.3" fill="currentColor"/><circle cx="9" cy="15" r="3.3" fill="currentColor"/><circle cx="15" cy="15" r="3.3" fill="currentColor"/></svg>',
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15.4 3.2a8.8 8.8 0 1 0 5.4 15.1A8.2 8.2 0 0 1 15.4 3.2z" fill="currentColor"/></svg>'
+  ];
+  var CAT_LABEL = { gacha: "가챠샵", figure: "피규어샵", card: "카드샵", lego: "레고샵", kuji: "쿠지샵", game: "게임샵", tech: "테크샵" };
+
+  var KEY = "kd_capsule_" + new Date().toLocaleDateString("sv-SE").replace(/-/g, "");
+  var stage = document.getElementById("kdCapStage"), btn = document.getElementById("kdCapBtn"),
+    again = document.getElementById("kdCapAgain"), res = document.getElementById("kdCapResult"),
+    tipEl = document.getElementById("kdCapTip"), colDot = document.getElementById("kdCapColorDot"),
+    colName = document.getElementById("kdCapColorName"), miniEl = document.getElementById("kdCapMini"),
+    storeA = document.getElementById("kdCapStore"), storeN = document.getElementById("kdCapStoreName"),
+    chipsEl = document.getElementById("kdCapChips"), addrEl = document.getElementById("kdCapAddr"),
+    hotA = document.getElementById("kdCapHot"), hotImg = document.getElementById("kdCapHotImg"),
+    hotName = document.getElementById("kdCapHotName"), hotMall = document.getElementById("kdCapHotMall"),
+    hotPrice = document.getElementById("kdCapHotPrice"), dateEl = document.getElementById("kdCapDate"),
+    shareBtn = document.getElementById("kdCapShare"), toastEl = document.getElementById("kdCapToast");
+  if (!stage || !btn) return;
+  var busy = false, lastData = null;
+
+  function toast(t) {
+    if (!toastEl) return;
+    toastEl.textContent = t; toastEl.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { toastEl.classList.remove("show"); }, 1900);
   }
-  function renderResult(data, skipAnim){
-    if(!data) return;
-    tipEl.textContent=data.tip || TIPS[0];
-    var st=data.store;
-    if(st){ lastStore=st; storeN.textContent=st.name; storeM.textContent=(st.hours?st.hours+" · ":"")+(st.addr||st.zone||""); storeA.href="/spot/"+(st.zone==="성수·왕십리"?"seongsu":"hongdae")+"/"; }
-    again.hidden=false; btn.disabled=true;
-    if(skipAnim){ btn.textContent="오늘의 캡슐 열림 ✓"; res.classList.add("show"); stage.classList.remove("spinning","releasing","opened"); return; }
+  function todayData() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
+  function escHtml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  function shortHours(h) {
+    var s = String(h || "");
+    if (/24\s*시간/.test(s)) return "24시간";
+    var m = s.match(/(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/);
+    if (m) return "~" + m[2];
+    return s.slice(0, 14);
+  }
+  function pickStore(stores, seed) {
+    var pool = stores.filter(function (x) {
+      return (x.zone === "홍대·연남·합정" || x.zone === "성수·왕십리") && x.status !== "closed" && x.status !== "temp_closed" &&
+        x.name && x.name.indexOf("코끼리밥") < 0 && x.hours;
+    });
+    if (!pool.length) return null;
+    return pool[Math.abs(seed) % pool.length];
+  }
+  function pickHot(seed) {
+    try {
+      var rail = document.getElementById("top3Rail");
+      var cards = rail ? rail.querySelectorAll(".top3-card") : [];
+      if (!cards.length) return null;
+      var card = cards[Math.abs(seed) % cards.length];
+      var img = card.querySelector("img");
+      var name = ((card.querySelector(".top3-name") || {}).textContent || "").trim();
+      var price = ((card.querySelector(".top3-now") || {}).textContent || "").trim();
+      var mall = ((card.querySelector(".top3-mall") || {}).textContent || "").trim();
+      var href = card.tagName === "A" ? (card.getAttribute("href") || "") : "";
+      if (!href) href = "/?q=" + encodeURIComponent(name);
+      if (!name || !price) return null;
+      return { name: name, price: price, mall: mall, thumb: img ? img.getAttribute("src") : "", href: href };
+    } catch (e) { return null; }
+  }
+
+  function renderTicket(data, skipAnim) {
+    if (!data) return;
+    lastData = data;
+    tipEl.textContent = data.tip || FORTUNES[0].t;
+    if (colDot) colDot.style.background = data.h || FORTUNES[0].h;
+    if (colName) colName.textContent = data.c || FORTUNES[0].c;
+    if (miniEl) { miniEl.innerHTML = PARTS[data.ico == null ? 0 : data.ico % PARTS.length]; miniEl.style.color = data.h || "#A9E5D0"; }
+    var st = data.store;
+    if (st) {
+      storeN.textContent = st.name;
+      var zoneShort = String(st.zone || "").indexOf("성수") === 0 ? "성수" : "홍대";
+      var chips = [];
+      chips.push('<span class="kct-chip">' + escHtml(zoneShort) + '</span>');
+      if (st.hours) chips.push('<span class="kct-chip">' + escHtml(shortHours(st.hours)) + '</span>');
+      if (st.cat && CAT_LABEL[st.cat]) chips.push('<span class="kct-chip">' + escHtml(CAT_LABEL[st.cat]) + '</span>');
+      chipsEl.innerHTML = chips.join("");
+      addrEl.textContent = st.addr || "";
+      storeA.href = "/spot/" + (zoneShort === "성수" ? "seongsu" : "hongdae") + "/";
+    }
+    var hot = data.hot;
+    if (hot && hot.name) {
+      hotA.href = hot.href || "#"; hotA.classList.remove("kct-hot-empty");
+      hotImg.src = hot.thumb || ""; hotImg.style.visibility = hot.thumb ? "visible" : "hidden";
+      hotName.textContent = hot.name;
+      hotMall.textContent = (hot.mall || "제휴 최저가") + " · 최저가 보기";
+      hotPrice.textContent = hot.price || "";
+    } else {
+      hotA.removeAttribute("href"); hotA.classList.add("kct-hot-empty");
+      hotImg.style.visibility = "hidden";
+      hotName.textContent = "오늘의 핫템을 불러오는 중이에요";
+      hotMall.textContent = "잠시 뒤 다시 뽑아 주세요";
+      hotPrice.textContent = "";
+    }
+    if (dateEl) { var d = new Date(); dateEl.textContent = d.getFullYear() + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + ("0" + d.getDate()).slice(-2); }
+
+    btn.disabled = true;
+    if (skipAnim) { btn.textContent = "오늘의 캡슐 열림 ✓"; res.classList.add("show"); stage.classList.remove("spinning", "releasing", "opened"); return; }
+    btn.textContent = "캡슐 뽑는 중…";
     res.classList.remove("show");
-    stage.classList.remove("spinning","releasing","opened"); void stage.offsetWidth;
-    stage.classList.add("spinning"); beep("turn"); try{ navigator.vibrate&&navigator.vibrate(15); }catch(e){}
-    setTimeout(function(){ stage.classList.remove("spinning"); stage.classList.add("releasing"); beep("turn"); },1050);
-    setTimeout(function(){ stage.classList.add("opened"); beep("open"); try{ navigator.vibrate&&navigator.vibrate([12,30,16]); }catch(e){} },1700);
-    setTimeout(function(){ btn.textContent="오늘의 캡슐 열림 ✓"; res.classList.add("show"); stage.classList.remove("releasing","opened"); try{ res.scrollIntoView({behavior:"smooth",block:"center"}); }catch(eSc){} },1980);
+    stage.classList.remove("spinning", "releasing", "opened"); void stage.offsetWidth;
+    stage.classList.add("spinning"); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+    setTimeout(function () { stage.classList.remove("spinning"); stage.classList.add("releasing"); }, 1050);
+    setTimeout(function () { stage.classList.add("opened"); try { navigator.vibrate && navigator.vibrate([12, 30, 16]); } catch (e) {} }, 1700);
+    setTimeout(function () {
+      btn.textContent = "오늘의 캡슐 열림 ✓";
+      res.classList.add("show"); stage.classList.remove("releasing", "opened");
+      try { res.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (eSc) {}
+    }, 1960);
   }
-  function spin(){
-    if(busy) return; busy=true; btn.disabled=true; btn.textContent="캡슐 뽑는 중…";
-    fetch("/data/stores.json",{cache:"default"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
-      var stores=(d&&d.stores)||[]; var seed=Date.now()+Math.floor(Math.random()*997);
-      var store=pickStore(stores,seed); var tip=TIPS[seed%TIPS.length];
-      var data={tip:tip, store:store?{name:store.name,hours:store.hours||"",addr:store.addr||"",zone:store.zone||""}:null};
-      try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){}
-      renderResult(data,false); busy=false;
-    }).catch(function(){ var data={tip:TIPS[0],store:null}; renderResult(data,false); busy=false; });
+
+  function spin() {
+    if (busy) return;
+    busy = true; btn.disabled = true; btn.textContent = "캡슐 뽑는 중…";
+    fetch("/data/stores.json", { cache: "default" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      var stores = (d && d.stores) || [];
+      var seed = Date.now() + Math.floor(Math.random() * 997);
+      var f = FORTUNES[seed % FORTUNES.length];
+      var store = pickStore(stores, seed);
+      var hot = pickHot(seed);
+      var data = {
+        tip: f.t, c: f.c, h: f.h, ico: f.ico,
+        store: store ? { name: store.name, hours: store.hours || "", addr: store.addr || "", zone: store.zone || "", cat: store.cat || "" } : null,
+        hot: hot
+      };
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+      renderTicket(data, false); busy = false;
+    }).catch(function () {
+      var f = FORTUNES[0];
+      var data = { tip: f.t, c: f.c, h: f.h, ico: f.ico, store: null, hot: pickHot(Date.now()) };
+      renderTicket(data, false); busy = false;
+    });
   }
-  var saved=todayData(); if(saved){ renderResult(saved,true); }
-  btn.addEventListener("click",spin);
-  if(stage){ stage.addEventListener("pointerdown",function(ev){ var t=ev.target; if(t&&t.closest&&t.closest("#capDial")&&!busy&&!saved) spin(); }); }
-  if(again) again.addEventListener("click",function(){ if(busy) return; try{ localStorage.removeItem(KEY); }catch(e){} saved=null; again.hidden=true; res.classList.remove("show"); btn.disabled=false; btn.textContent="캡슐 돌리기"; stage.classList.remove("spinning","releasing","opened"); spin(); });
-  if(soundBtn) soundBtn.addEventListener("click",function(){ soundOn=!soundOn; soundBtn.textContent=soundOn?"소리 켬":"소리 끔"; soundBtn.setAttribute("aria-pressed",soundOn?"true":"false"); if(soundOn) beep("open"); });
-  if(shareBtn) shareBtn.addEventListener("click",function(){ var t=tipEl.textContent+(lastStore?" · "+lastStore.name+" ("+lastStore.hours+")":"")+" · kidultdrop.com"; try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){toast("결과 문구를 복사했어요");},function(){toast(t);}); else toast(t); }catch(e){ toast(t); } try{ if(window.kdTrack) window.kdTrack("capsule_share_copy",{}); }catch(e){} });
+
+  var saved = todayData();
+  if (saved) { renderTicket(saved, true); }
+  btn.addEventListener("click", spin);
+  if (stage) stage.addEventListener("pointerdown", function (ev) { var t = ev.target; if (t && t.closest && t.closest("#capDial") && !busy && !saved) spin(); });
+  if (again) again.addEventListener("click", function () {
+    if (busy) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    saved = null; res.classList.remove("show");
+    btn.disabled = false; btn.textContent = "캡슐 돌리기";
+    stage.classList.remove("spinning", "releasing", "opened");
+    spin();
+  });
+  if (shareBtn) shareBtn.addEventListener("click", function () {
+    var d = lastData || {};
+    var t = "오늘의 덕질 운세: " + (d.tip || "") + (d.store ? " · 오늘 가면 좋은 성지: " + d.store.name : "") + " · kidultdrop.com";
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast("결과 문구를 복사했어요"); }, function () { toast(t); });
+      else toast(t);
+    } catch (e) { toast(t); }
+    try { if (window.kdTrack) window.kdTrack("capsule_share_copy", {}); } catch (e2) {}
+  });
 })();
+
 </script>
 </body>
 </html>

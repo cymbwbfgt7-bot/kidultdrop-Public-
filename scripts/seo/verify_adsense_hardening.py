@@ -67,6 +67,10 @@ ALL_SLUGS = OLD_SLUGS + NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4 + NE
 STRICT_SLUGS = NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4 + NEW_SLUGS_5
 CAT_COUNTS = [("사기 전에", 16), ("매장·동선", 11), ("중고·가품", 15), ("보관", 5), ("해외·직구", 3), ("팁·예산", 6)]
 IP_SLUGS = ["lego", "chiikawa", "sanrio", "gunpla", "pokemon-card", "sylvanian", "one-piece", "switch2"]
+# 2026-12-31 2라운드: AdSense 감사 C등급 12편 — noindex,follow + sitemap 제외 (thin_hardening_1231.py)
+C12_SLUGS = ["card-payment-gacha-guide", "card-sleeve-toploader", "japan-akihabara-shopping", "kidult-gift-budget",
+             "mechanical-keyboard-switch", "nendoroid-scale-fake", "pokemon-card-box-check", "preorder-calendar-tips",
+             "sylvanian-used-check", "tamagotchi-retro-price", "used-direct-trade-safety", "year-end-gift-openrun"]
 
 PHOTOS = {
     "real-starwars-case.jpg": (750, 1000),
@@ -143,7 +147,10 @@ def main():
             chk(20 <= len(desc) <= 165, f"{pre}: description 길이 {len(desc)}")
         seen_desc.setdefault(desc, []).append(slug)
         chk(f'<link rel="canonical" href="{SITE}/guide/{slug}/">' in s, f"{pre}: canonical")
-        chk('<meta name="robots" content="index,follow,max-image-preview:large">' in s, f"{pre}: robots index 아님")
+        if slug in C12_SLUGS:
+            chk('<meta name="robots" content="noindex,follow">' in s, f"{pre}: C등급 noindex,follow 아님")
+        else:
+            chk('<meta name="robots" content="index,follow,max-image-preview:large">' in s, f"{pre}: robots index 아님")
         for prop in ("og:type", "og:site_name", "og:title", "og:description", "og:url", "og:image", "og:image:width",
                      "og:image:height", "og:image:alt", "og:locale"):
             chk(f'property="{prop}"' in s, f"{pre}: {prop} 없음")
@@ -275,8 +282,11 @@ def main():
     miss_keep = sorted(keep_locs - locset)
     chk(not miss_keep, f"sitemap에 유지 대상 누락 {len(miss_keep)}건: {miss_keep[:3]}")
     for slug in ALL_SLUGS:
-        chk(f"{SITE}/guide/{slug}/" in locset, f"sitemap에 guide/{slug} 누락")
-    for u in ("/guide/", "/tools/", "/zone/", "/deal/", "/used/", "/cal/", "/theme/", "/spot/", "/", "/about/",
+        if slug in C12_SLUGS:
+            chk(f"{SITE}/guide/{slug}/" not in locset, f"sitemap에 noindex guide/{slug} 남음")
+        else:
+            chk(f"{SITE}/guide/{slug}/" in locset, f"sitemap에 guide/{slug} 누락")
+    for u in ("/guide/", "/tools/", "/zone/", "/cal/", "/spot/", "/", "/about/",
               "/terms/", "/privacy/", "/faq/", "/changelog/", "/radar/"):
         chk(f"{SITE}{u}" in locset, f"sitemap에 {u} 누락")
     orig = T.original_locs(locs, policy)
@@ -292,10 +302,10 @@ def main():
             dead.append(rel)
     chk(len(dead) == 0, f"sitemap 죽은 URL {len(dead)}건: {dead[:5]}")
 
-    # ── 4b) /ip/ 9장 (통합 허브 + IP 8종) ────────────────────────
+    # ── 4b) /ip/ 9장 (통합 허브 + IP 8종) — 2026-12-31 2라운드: noindex,follow + sitemap 제외 ──
     ip_locs = [f"{SITE}/ip/"] + [f"{SITE}/ip/{slug}/" for slug in IP_SLUGS]
     for u in ip_locs:
-        chk(u in locset, f"sitemap에 {u} 누락")
+        chk(u not in locset, f"sitemap에 noindex /ip/ URL 남음: {u}")
     for slug in [""] + IP_SLUGS:
         rel = f"ip/{slug}/index.html" if slug else "ip/index.html"
         fp = os.path.join(ROOT, rel)
@@ -308,7 +318,7 @@ def main():
         m = re.search(r"<title>(.*?)</title>", s)
         chk(bool(m) and m.group(1).endswith("| 키덜트드롭"), f"{pre}: title")
         chk(f'<link rel="canonical" href="{url}">' in s, f"{pre}: canonical")
-        chk('<meta name="robots" content="index,follow,max-image-preview:large">' in s, f"{pre}: robots index 아님")
+        chk('<meta name="robots" content="noindex,follow">' in s, f"{pre}: robots noindex,follow 아님")
         chk(f'<meta property="og:url" content="{url}">' in s, f"{pre}: og:url")
         chk('property="og:image"' in s, f"{pre}: og:image")
         chk(f'<meta name="google-adsense-account" content="ca-pub-6596478826945070">' in s, f"{pre}: adsense account")
@@ -320,6 +330,38 @@ def main():
             if resolve(href) is None:
                 problems.append(f"{pre}: 죽은 내부 링크 {href}")
             checks += 1
+
+    # ── 4c) 2026-12-31 2라운드 — C 12편 + 섹션 허브 3 + /stores/ noindex,follow(총 25장) ──
+    for slug in C12_SLUGS:
+        fp = os.path.join(ROOT, "guide", slug, "index.html")
+        s = open(fp, encoding="utf-8").read()
+        chk('<meta name="robots" content="noindex,follow">' in s, f"guide/{slug}: C등급 noindex 아님")
+        chk(f"{SITE}/guide/{slug}/" not in locset, f"sitemap에 noindex guide/{slug} 남음")
+        chk('class="kd-byline' not in s, f"guide/{slug}: C등급에 바이라인 있음")
+    for rel, url in (("deal/index.html", f"{SITE}/deal/"), ("used/index.html", f"{SITE}/used/"),
+                     ("theme/index.html", f"{SITE}/theme/"), ("stores/index.html", f"{SITE}/stores/")):
+        fp = os.path.join(ROOT, rel)
+        s = open(fp, encoding="utf-8").read()
+        chk('<meta name="robots" content="noindex,follow">' in s, f"{rel}: noindex 아님")
+        chk(url not in locset, f"sitemap에 noindex {url} 남음")
+    # 2라운드 E-E-A-T 바이라인: 실사진 6편 A형(+실제 사진 장수), 나머지 44편 B형
+    PHOTO_N = {"lego-5002123-darth-revan-real-check": 2, "lego-ninjago-70621-70625-collection": 1,
+               "ichibankuji-masterlise-box-check": 2, "chiikawa-plush-real-photos": 3,
+               "lego-star-wars-75051-75087-collection": 1, "pokemon-card-plush-collection": 2}
+    for slug, n in PHOTO_N.items():
+        s = open(os.path.join(ROOT, "guide", slug, "index.html"), encoding="utf-8").read()
+        chk('class="kd-byline kd-byline--photo"' in s, f"guide/{slug}: A형 바이라인 없음")
+        chk(f"실물 사진 <b>{n}장</b> (EXIF 제거)" in s, f"guide/{slug}: 바이라인 사진 장수 {n}장 아님")
+        chk(s.count('<figure class="fig">') == n, f"guide/{slug}: figure 수 != {n}")
+    for slug in ALL_SLUGS:
+        if slug in C12_SLUGS or slug in PHOTO_N:
+            continue
+        s = open(os.path.join(ROOT, "guide", slug, "index.html"), encoding="utf-8").read()
+        chk('class="kd-byline kd-byline--data"' in s, f"guide/{slug}: B형 바이라인 없음")
+        chk('확인 <b>2026-12-31</b>' in s, f"guide/{slug}: 확인일 2026-12-31 아님")
+    about2 = open(os.path.join(ROOT, "about", "index.html"), encoding="utf-8").read()
+    chk("운영자는 이렇게 모읍니다" in about2, "about 1인칭 운영자 서사 없음")
+    chk("다스 레반 5002123 미개봉을 당근마켓에서 38만 원에 샀고" in about2, "about 서사 핵심 사실 누락")
 
     # ── 5) 실물 사진·about ──────────────────────────────────────
     try:

@@ -28,6 +28,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261210-2">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap">
 <style>
 :root{
   --bg:#ffffff;--surface:#ffffff;--surface-2:#f5f6f8;
@@ -532,7 +533,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .dnapair b{display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--kd-ink);letter-spacing:-.03em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dna-cardwrap{margin:16px auto 0;max-width:400px}
-.dna-card{display:block;width:100%;height:auto;border-radius:18px;background:#0b1220;
+.dna-card{display:block;width:100%;height:auto;border-radius:18px;background:#FBF8F2;
   box-shadow:0 12px 34px rgba(17,24,39,.18)}
 .dnashare{display:grid;gap:8px;margin:16px auto 0;max-width:400px}
 .dnashare .sh{width:100%;height:54px;border:0;border-radius:14px;background:var(--kd-ink);color:#fff;
@@ -623,6 +624,22 @@ body{background:#fbf8f2;color:#17181b}
 @media(max-width:360px){.dna-intro h2{font-size:26px}.dnaname{font-size:29px!important}.dna-bar{grid-template-columns:72px 1fr 30px}}
 </style>
 <script defer src="/assets/kd-beta-tools.js"></script>
+<style id="kd-r2-nav-tools">
+/* 2026-12-31 2라운드 — 도구 페이지 하단 5탭 유리 바 (홈 index.html #bottomNav 와 같은 세계관) */
+#bottomNav{position:fixed!important;z-index:70!important;left:10px!important;right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:520px!important;height:62px!important;margin:0 auto!important;padding:6px!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;gap:0!important;border:0!important;border-radius:24px!important;background:rgba(250,251,253,.88)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8)!important;backdrop-filter:blur(22px) saturate(1.8)!important;box-shadow:inset 0 .5px 0 rgba(17,24,39,.14),0 0 0 .5px rgba(17,24,39,.07),0 10px 26px rgba(17,19,24,.10)!important;overflow:hidden!important;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+#bottomNav .nav-btn{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;width:auto!important;height:100%!important;margin:0!important;padding:2px 0 0!important;border:0!important;border-radius:15px!important;background:transparent!important;box-shadow:none!important;color:#6B7684!important;font-family:inherit!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.1!important;text-decoration:none!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
+#bottomNav .nav-btn .bn-ico{display:flex!important;align-items:center!important;justify-content:center!important;width:26px!important;height:26px!important;border-radius:9px!important;background:none!important}
+#bottomNav .nav-btn .bn-ico svg{display:block!important;width:22px!important;height:22px!important;stroke-width:1.9}
+#bottomNav .nav-btn > .bn-lbl{display:block!important;padding:0!important;font-size:10px!important;font-weight:600!important;letter-spacing:-.03em!important;line-height:1.1!important;color:#6B7684!important;text-align:center!important;white-space:nowrap!important}
+#bottomNav .nav-btn.active{color:#111318!important}
+#bottomNav .nav-btn.active > .bn-lbl{color:#111318!important;font-weight:700!important}
+#bottomNav .nav-btn.active .bn-ico::before{content:"";position:absolute;top:5px;bottom:5px;left:6px;right:6px;border-radius:15px;background:rgba(17,24,39,.07);z-index:-1}
+#bottomNav .nav-btn[data-nav="gal"]{color:#2563EB!important}
+#bottomNav .nav-btn[data-nav="gal"] .bn-ico{width:34px!important;border-radius:9px!important;background:rgba(37,99,235,.10)!important}
+#bottomNav .nav-btn[data-nav="gal"] > .bn-lbl{font-weight:700!important;color:#111318!important}
+#bottomNav .nav-btn:active .bn-ico{transform:scale(.92)}
+@media (prefers-reduced-motion: reduce){#bottomNav .nav-btn .bn-ico{transition:none!important}}
+</style>
 </head>
 <body>
 <!-- 2026-12-17 사용자 지시: 도구 화면 안에는 도구만. 사이트 이동용 칩 바·빵부스러기는 넣지 않습니다. -->
@@ -681,35 +698,12 @@ body{background:#fbf8f2;color:#17181b}
 <div class="foot foot-min"><span class="fmb">KIDULT DROP</span><i class="fsep">·</i><a href="/">홈으로 돌아가기</a></div>
 </main>
 <nav class="bottom-nav" id="bottomNav" aria-label="하단 메뉴">
-  <!-- 2026-12-27 하단 앱 바 B+ 7칸 (22px 굵은 라운드 라인 stroke 2.2 + 솔리드 쌍, 10px 라벨): 최저가 · 중고 · 지도 · 키덜트존 · 캘린더 · 도구 · 내 정보 -->
-  <a class="nav-btn" data-nav="home" href="/" aria-label="최저가">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M12 2.9 21.1 9.9v8.9a2.1 2.1 0 0 1-2.1 2.1h-4.4v-6.2H9.4v6.2H5a2.1 2.1 0 0 1-2.1-2.1V9.9z"/></svg></span>
-    <span class="bn-lbl">최저가</span>
-  </a>
-  <a class="nav-btn" data-nav="used" href="/#used" aria-label="중고">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4h14.4M14.6 4.4l4 4-4 4M20 15.6H5.6M9.4 11.6l-4 4 4 4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="none"><path d="M4.2 8.4h14.2M19.8 15.6H5.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14.2 3.6 19.6 8.4 14.2 13.2zM9.8 11.2 4.4 15.6 9.8 20z" fill="currentColor"/></svg></span>
-    <span class="bn-lbl">중고</span>
-  </a>
-  <a class="nav-btn nav-map" data-nav="map" href="/?tab=map" aria-label="지도">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12 2.6a7.1 7.1 0 0 0-7.1 7.1C4.9 15.3 12 21.6 12 21.6s7.1-6.3 7.1-11.9A7.1 7.1 0 0 0 12 2.6zm0 9.8a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"/></svg></span>
-    <span class="bn-lbl">지도</span>
-  </a>
-  <a class="nav-btn nav-gal" data-nav="gal" href="/?gal=1" aria-label="키덜트존">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.8"/><circle cx="8.7" cy="9.8" r="1.7" fill="#fff"/><path d="M4.4 17.5l4.5-4.3a2.1 2.1 0 0 1 2.9 0l5 4.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    <span class="bn-lbl">키덜트존</span>
-  </a>
-  <a class="nav-btn nav-cal" data-nav="cal" href="/?tab=cal" aria-label="캘린더">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.7" y="5.1" width="16.6" height="15.3" rx="3.8"/><path d="M3.7 10.2h16.6M8.3 3.1v3.7M15.7 3.1v3.7"/><path d="M8.2 14.2h2.4M13.4 14.2h2.4M8.2 17.4h2.4"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M8.3 2.7a1.15 1.15 0 0 1 1.15 1.15v1.05h5.1V3.85a1.15 1.15 0 1 1 2.3 0v1.12h.35A3 3 0 0 1 20.2 8v1.3H3.8V8a3 3 0 0 1 3-3.03h.35V3.85A1.15 1.15 0 0 1 8.3 2.7zM3.8 11.4h16.4V17a3.4 3.4 0 0 1-3.4 3.4H7.2A3.4 3.4 0 0 1 3.8 17zM8.1 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM14.4 13.6a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3zM8.1 16.8a1.15 1.15 0 0 0 0 2.3h1.5a1.15 1.15 0 0 0 0-2.3z"/></svg></span>
-    <span class="bn-lbl">캘린더</span>
-  </a>
-  <a class="nav-btn active nav-tools" data-nav="tools" href="/tools/" aria-label="도구" aria-current="page">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.6h7.1M16.6 7.6h3.6M3.8 16.4h3.1M12.3 16.4h7.9"/><circle cx="14" cy="7.6" r="2.5"/><circle cx="9.4" cy="16.4" r="2.5"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><path d="M3.8 7.6h7.2M16.8 7.6h3.4M3.8 16.4h3.1M12.5 16.4h7.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="7.6" r="3.1"/><circle cx="9.4" cy="16.4" r="3.1"/></svg></span>
-    <span class="bn-lbl">도구</span>
-  </a>
-  <a class="nav-btn" data-nav="me" href="/" aria-label="내 정보">
-    <span class="bn-ico" aria-hidden="true"><svg class="bn-line" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.1" r="3.9"/><path d="M4.6 20.1c1.1-3.5 3.9-5.3 7.4-5.3s6.3 1.8 7.4 5.3"/></svg><svg class="bn-solid" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none"><circle cx="12" cy="7.9" r="4.2"/><path d="M11.9 13.9c-4.2 0-7.45 2.4-8.2 5.75-.18.83.47 1.55 1.3 1.55h13.8c.83 0 1.48-.72 1.3-1.55-.75-3.35-4-5.75-8.2-5.75z"/></svg></span>
-    <span class="bn-lbl">로그인</span>
-  </a>
+  <!-- 2026-12-31 2라운드 · 5탭 황금 대칭 (최저가 · 지도 · 키덜트존 · 캘린더 · 도구) -->
+  <a class="nav-btn" data-nav="home" href="/" aria-label="최저가"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg></span><span class="bn-lbl">최저가</span></a>
+  <a class="nav-btn" data-nav="map" href="/?tab=map" aria-label="지도"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg></span><span class="bn-lbl">지도</span></a>
+  <a class="nav-btn" data-nav="gal" href="/?gal=1" aria-label="키덜트존"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg></span><span class="bn-lbl">키덜트존</span></a>
+  <a class="nav-btn" data-nav="cal" href="/?tab=cal" aria-label="캘린더"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.7" y="5.1" width="16.6" height="15.3" rx="3.8"/><path d="M3.7 10.2h16.6M8.3 3.1v3.7M15.7 3.1v3.7"/><path d="M8.2 14.2h2.4M13.4 14.2h2.4M8.2 17.4h2.4"/></svg></span><span class="bn-lbl">캘린더</span></a>
+  <a class="nav-btn active" data-nav="tools" href="/tools/" aria-label="도구" aria-current="page"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.6h7.1M16.6 7.6h3.6M3.8 16.4h3.1M12.3 16.4h7.9"/><circle cx="14" cy="7.6" r="2.5"/><circle cx="9.4" cy="16.4" r="2.5"/></svg></span><span class="bn-lbl">도구</span></a>
 </nav>
 <script>
 (function () {
@@ -794,6 +788,16 @@ body{background:#fbf8f2;color:#17181b}
   var cur = 0;
   var box = document.getElementById("dnaBox");
   var cv = document.getElementById("dnaCard");
+  // 2026-12-31 2라운드: 카드의 모노 라벨(JetBrains Mono)은 캔버스에서 쓰기 전에 미리 불러 둡니다 — 도착하면 카드를 다시 그립니다.
+  try {
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load("700 23px 'JetBrains Mono'"),
+        document.fonts.load("800 19px 'JetBrains Mono'"),
+        document.fonts.load("600 16px 'JetBrains Mono'")
+      ]).then(function () { try { if (lastType) paint(lastType.code, lastType.t); } catch (eP) {} }).catch(function () {});
+    }
+  } catch (eF) {}
   var lastType = null;
   var shareFile = null;
   var CARD_W = 1080, CARD_H = 1350;
@@ -851,6 +855,7 @@ body{background:#fbf8f2;color:#17181b}
   }
 
   var FONT = "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif";
+  var MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
   var grain = null;
   function grainPattern(c) {
     if (!grain) {
@@ -1132,168 +1137,192 @@ body{background:#fbf8f2;color:#17181b}
     c.restore();
   }
 
-  /* ---------- 결과 카드 (1080×1350) ---------- */
+  /* ---------- 결과 카드 (1080×1350) — 2026-12-31 2라운드: 크림·블랙·라임 스위스 매거진 ID 카드 ---------- */
+  function drawGrid(c) {
+    c.save();
+    c.fillStyle = "rgba(23,24,27,.05)";
+    for (var y = 30; y < CARD_H; y += 36) {
+      for (var x = 30; x < CARD_W; x += 36) {
+        c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
+  }
+  function drawBarcode(c, code, x, y, h) {
+    c.save();
+    c.fillStyle = "#17181B";
+    var seed = 0;
+    for (var i = 0; i < code.length; i++) seed = (seed * 31 + code.charCodeAt(i)) % 9973;
+    var cx = x;
+    for (var b = 0; b < 34; b++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      var w = 2 + (seed % 4);
+      if (b % 2 === 0) c.fillRect(cx, y, w, h);
+      cx += w + 2 + ((seed >> 5) % 3);
+    }
+    c.restore();
+    return cx - x;
+  }
+  /* 유형별 2px 볼드 캐릭터 얼굴 — 동그란 얼굴 + 눈 + 유형마다 다른 입/표정 */
+  function drawFace(c, cx, cy, r, idx, accent) {
+    c.save();
+    c.lineWidth = 6; c.strokeStyle = "#17181B"; c.fillStyle = "#17181B";
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fillStyle = "#FFFDF8"; c.fill(); c.stroke();
+    // 눈
+    var ey = cy - r * 0.16, ex = r * 0.34;
+    c.beginPath(); c.arc(cx - ex, ey, r * 0.085, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(cx + ex, ey, r * 0.085, 0, Math.PI * 2); c.fill();
+    // 볼터치
+    c.save(); c.globalAlpha = 0.9; c.fillStyle = accent;
+    c.beginPath(); c.ellipse(cx - r * 0.58, cy + r * 0.16, r * 0.15, r * 0.1, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(cx + r * 0.58, cy + r * 0.16, r * 0.15, r * 0.1, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    // 입 (유형 인덱스로 4가지 표정)
+    c.lineWidth = 5; c.lineCap = "round"; c.strokeStyle = "#17181B";
+    var my = cy + r * 0.28;
+    var kind = idx % 4;
+    if (kind === 0) { c.beginPath(); c.arc(cx, my - r * 0.1, r * 0.26, 0.18 * Math.PI, 0.82 * Math.PI); c.stroke(); }
+    else if (kind === 1) { c.beginPath(); c.moveTo(cx - r * 0.18, my); c.lineTo(cx + r * 0.18, my); c.stroke(); }
+    else if (kind === 2) { c.beginPath(); c.arc(cx, my - r * 0.16, r * 0.16, 0, Math.PI * 2); c.fill(); }
+    else { c.beginPath(); c.moveTo(cx - r * 0.2, my); c.quadraticCurveTo(cx, my + r * 0.14, cx + r * 0.2, my); c.stroke(); }
+    // 유형별 작은 포인트 (머리 위 스파크/귀)
+    var deco = idx % 4;
+    c.lineWidth = 5; c.strokeStyle = "#17181B";
+    if (deco === 0) { // 더듬이 두 개
+      c.beginPath(); c.moveTo(cx - r * 0.36, cy - r * 0.92); c.lineTo(cx - r * 0.52, cy - r * 1.22); c.stroke();
+      c.beginPath(); c.moveTo(cx + r * 0.36, cy - r * 0.92); c.lineTo(cx + r * 0.52, cy - r * 1.22); c.stroke();
+    } else if (deco === 1) { // 고양이 귀
+      c.beginPath(); c.moveTo(cx - r * 0.72, cy - r * 0.66); c.lineTo(cx - r * 0.62, cy - r * 1.06); c.lineTo(cx - r * 0.32, cy - r * 0.9); c.closePath(); c.stroke();
+      c.beginPath(); c.moveTo(cx + r * 0.72, cy - r * 0.66); c.lineTo(cx + r * 0.62, cy - r * 1.06); c.lineTo(cx + r * 0.32, cy - r * 0.9); c.closePath(); c.stroke();
+    } else if (deco === 2) { // 번개 한 줄
+      c.beginPath(); c.moveTo(cx + r * 0.1, cy - r * 1.28); c.lineTo(cx - r * 0.12, cy - r * 1.02); c.lineTo(cx + r * 0.1, cy - r * 0.98); c.lineTo(cx - r * 0.08, cy - r * 0.78); c.stroke();
+    } else { // 별
+      c.fillStyle = accent; star(c, cx, cy - r * 1.06, r * 0.2, r * 0.09, 5); c.fill(); c.stroke();
+    }
+    c.restore();
+  }
   function drawCard(code, t) {
     cv.width = CARD_W; cv.height = CARD_H;
     var c = cv.getContext("2d");
     var M = 84, CW = CARD_W - M * 2;
+    var INK = "#17181B", CREAM = "#FBF8F2", PAPER = "#FFFDF8", SUB = "#6B6459";
+    var idx = Math.max(0, TYPE_ORDER.indexOf(code));
+    var ACCENT = idx % 3 === 0 ? "#D9F36B" : (idx % 3 === 1 ? "#FFD6DD" : "#FFE08A");
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.textBaseline = "alphabetic";
     c.clearRect(0, 0, CARD_W, CARD_H);
 
-    /* 배경: 단색 + 부드러운 톤 (경계 없이) */
-    c.fillStyle = t.c1; c.fillRect(0, 0, CARD_W, CARD_H);
-    var g = c.createRadialGradient(700, 370, 30, 700, 370, 640);
-    g.addColorStop(0, t.c2);
-    g.addColorStop(.52, t.c2);
-    g.addColorStop(1, t.c1);
-    c.fillStyle = g; c.fillRect(0, 0, CARD_W, CARD_H);
-    var g2 = c.createRadialGradient(700, 360, 30, 700, 360, 360);
-    g2.addColorStop(0, hexA(t.ac, .16));
-    g2.addColorStop(1, hexA(t.ac, 0));
-    c.fillStyle = g2; c.fillRect(0, 0, CARD_W, CARD_H);
-    var vg = c.createLinearGradient(0, 640, 0, CARD_H);
-    vg.addColorStop(0, "rgba(0,0,0,0)");
-    vg.addColorStop(1, "rgba(0,0,0,.36)");
-    c.fillStyle = vg; c.fillRect(0, 0, CARD_W, CARD_H);
+    /* 종이 톤 + 아주 연한 점 그리드 */
+    c.fillStyle = CREAM; c.fillRect(0, 0, CARD_W, CARD_H);
+    drawGrid(c);
 
-    /* 인쇄 질감 */
-    c.save(); c.globalAlpha = .5; c.fillStyle = grainPattern(c); c.fillRect(0, 0, CARD_W, CARD_H); c.restore();
-
-    /* 프레임 + 모서리 표시 */
-    c.strokeStyle = "rgba(255,255,255,.13)"; c.lineWidth = 1.4;
-    c.strokeRect(34.7, 34.7, CARD_W - 69.4, CARD_H - 69.4);
-    c.strokeStyle = hexA(t.ac, .55); c.lineWidth = 2.4;
-    [[34, 34, 1, 1], [CARD_W - 34, 34, -1, 1], [34, CARD_H - 34, 1, -1], [CARD_W - 34, CARD_H - 34, -1, -1]].forEach(function (k) {
-      c.beginPath();
-      c.moveTo(k[0] + k[2] * 26, k[1]);
-      c.lineTo(k[0], k[1]);
-      c.lineTo(k[0], k[1] + k[3] * 26);
-      c.stroke();
-    });
-
-    /* 브랜드 · 유형 번호 */
+    /* 상단 바 — 브랜드 · 유형 번호 스티커 */
     c.textAlign = "left";
-    c.fillStyle = "#ffffff"; c.font = "900 34px " + FONT;
-    c.fillText("KIDULT DROP", M, 108);
-    c.fillStyle = t.ac;
-    c.beginPath(); c.arc(M + c.measureText("KIDULT DROP").width + 11, 96, 5.6, 0, Math.PI * 2); c.fill();
-    c.fillStyle = "rgba(255,255,255,.46)"; c.font = "700 20px " + FONT;
-    c.textAlign = "right";
-    tracked(c, "덕질 DNA TEST", CARD_W - M, 106, 2.4, "right");
-    var idx = TYPE_ORDER.indexOf(code) + 1;
-    c.fillStyle = hexA(t.ac, .8); c.font = "800 18px " + FONT;
-    tracked(c, "TYPE " + (idx < 10 ? "0" + idx : idx) + " / 16", CARD_W - M, 74, 1.8, "right");
+    c.fillStyle = INK; c.font = "900 32px " + FONT;
+    c.fillText("KIDULT DROP", M - 2, 104);
+    c.fillStyle = "#F04452"; c.beginPath(); c.arc(M + c.measureText("KIDULT DROP").width + 6, 94, 6, 0, Math.PI * 2); c.fill();
+    c.fillStyle = SUB; c.font = "600 18px " + MONO;
+    tracked(c, "DUCKJIL DNA · TYPE CARD", M, 136, 2.2, "left");
 
-    /* 왼쪽 세로 코드 */
-    c.textAlign = "left";
-    c.fillStyle = "rgba(255,255,255,.40)"; c.font = "700 17px " + FONT;
-    tracked(c, "TYPE CODE", M, 268, 3.2, "left");
-    for (var ci = 0; ci < 4; ci++) {
-      c.fillStyle = ci === 0 ? t.ac : hexA(t.ac, .82);
-      c.font = "900 82px " + FONT;
-      c.fillText(code.charAt(ci), M - 4, 352 + ci * 86);
-    }
-    c.fillStyle = hexA(t.ac, .3);
-    c.fillRect(M + 74, 300, 1.4, 300);
-
-    /* 엠블럼 판 */
-    var PX = 704, PY = 372, PR = 240;
-    c.fillStyle = "rgba(255,255,255,.05)";
-    c.beginPath(); c.arc(PX, PY, PR, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = "rgba(255,255,255,.17)"; c.lineWidth = 1.8; c.stroke();
     c.save();
-    c.strokeStyle = hexA(t.ac, .28); c.lineWidth = 1.6; c.setLineDash([1.4, 12]);
-    c.beginPath(); c.arc(PX, PY, PR + 26, 0, Math.PI * 2); c.stroke();
+    c.translate(CARD_W - M - 92, 92); c.rotate(-0.085);
+    c.fillStyle = ACCENT; c.strokeStyle = INK; c.lineWidth = 2.6;
+    rrect(c, -92, -24, 184, 48, 10); c.fill(); c.stroke();
+    c.fillStyle = INK; c.font = "800 19px " + MONO; c.textAlign = "center";
+    c.fillText("TYPE " + (idx < 9 ? "0" + (idx + 1) : idx + 1) + "/16 · " + code, 0, 7);
     c.restore();
-    c.strokeStyle = t.ac; c.lineWidth = 3.2;
-    [[-0.30, 0.02], [2.62, 2.94]].forEach(function (a) {
-      c.beginPath(); c.arc(PX, PY, PR + 46, a[0] * Math.PI, a[1] * Math.PI); c.stroke();
-    });
-    emblem(c, PX, PY, 408, t.sy, t.ac, t.c1);
 
-    /* 이름 */
-    var nameSize = fitFont(c, t.n, "900", 100, 62, CW - 10);
-    c.textAlign = "left";
-    c.fillStyle = "#ffffff"; c.font = "900 " + nameSize + "px " + FONT;
-    c.fillText(t.n, M - 3, 726);
+    /* 캐릭터 얼굴 (우측 상단) */
+    drawFace(c, CARD_W - M - 96, 268, 78, idx, "#FF8FA3");
 
-    c.fillStyle = hexA("#ffffff", .52); c.font = "700 21px " + FONT;
-    tracked(c, t.e.toUpperCase(), M, 766, 1.5, "left");
+    /* 코드 레터 (세로로 옅게) */
+    c.save();
+    c.globalAlpha = 0.14; c.fillStyle = INK; c.font = "900 132px " + FONT; c.textAlign = "right";
+    c.fillText(code, CARD_W - M, 430);
+    c.restore();
 
-    /* 포인트 바 */
-    c.fillStyle = t.ac;
-    rrect(c, M, 800, 54, 4, 2); c.fill();
+    /* 유형명 — 좌정렬 스위스 타이포 */
+    var nameSize = fitFont(c, t.n, "900", 104, 56, CW - 6);
+    c.textAlign = "left"; c.fillStyle = INK; c.font = "900 " + nameSize + "px " + FONT;
+    c.fillText(t.n, M - 4, 494);
+
+    /* 영문명 · 코드 */
+    c.fillStyle = SUB; c.font = "700 23px " + MONO;
+    tracked(c, String(t.e || "").toUpperCase(), M, 536, 1.6, "left");
 
     /* 한 줄 팩트 */
-    c.fillStyle = "rgba(255,255,255,.95)"; c.font = "700 40px " + FONT;
-    var fl = wrapLines(c, t.f, 900);
-    if (fl.length > 2) { c.font = "700 35px " + FONT; fl = wrapLines(c, t.f, 916); }
-    fl.slice(0, 2).forEach(function (l, i) { c.fillText(l, M, 866 + i * 55); });
+    c.fillStyle = INK; c.font = "700 36px " + FONT;
+    var fl = wrapLines(c, t.f, CW - 6);
+    if (fl.length > 2) { c.font = "700 32px " + FONT; fl = wrapLines(c, t.f, CW - 4); }
+    fl.slice(0, 2).forEach(function (l, i) { c.fillText(l, M, 606 + i * 50); });
 
     /* 해시태그 */
-    var tagSize = 25, padX = 21, gap = 12;
+    var tagSize = 22, padX = 16, gap = 10;
     function tagWidths(size, pad) {
       c.font = "700 " + size + "px " + FONT;
       var ws = t.tg.map(function (s) { return c.measureText(s).width + pad * 2; });
       return { ws: ws, sum: ws.reduce(function (a, b) { return a + b; }, 0) + gap * (t.tg.length - 1) };
     }
     var tw = tagWidths(tagSize, padX);
-    if (tw.sum > CW) { tagSize = 21; padX = 18; tw = tagWidths(tagSize, padX); }
-    if (tw.sum > CW) { tagSize = 19; padX = 15; tw = tagWidths(tagSize, padX); }
-    var tx = M, ty = 936;
-    c.font = "700 " + tagSize + "px " + FONT;
-    c.textAlign = "left";
+    if (tw.sum > CW) { tagSize = 19; padX = 14; tw = tagWidths(tagSize, padX); }
+    if (tw.sum > CW) { tagSize = 17; padX = 12; tw = tagWidths(tagSize, padX); }
+    var tx = M, ty = 716;
+    c.font = "700 " + tagSize + "px " + FONT; c.textAlign = "left";
     for (var i2 = 0; i2 < t.tg.length; i2++) {
       var w = tw.ws[i2];
-      c.fillStyle = hexA(t.ac, .07);
-      c.strokeStyle = hexA(t.ac, .44); c.lineWidth = 1.5;
-      rrect(c, tx, ty, w, 52, 26); c.fill(); c.stroke();
-      c.fillStyle = t.ac;
-      c.fillText(t.tg[i2], tx + padX, ty + 34);
+      c.fillStyle = PAPER; c.strokeStyle = INK; c.lineWidth = 1.6;
+      rrect(c, tx, ty, w, 44, 22); c.fill(); c.stroke();
+      c.fillStyle = INK;
+      c.fillText(t.tg[i2], tx + padX, ty + 30);
       tx += w + gap;
     }
 
-    /* 스탯 */
-    c.fillStyle = "rgba(255,255,255,.14)";
-    c.fillRect(M, 1044, CW, 1.2);
+    /* 성향 막대 3줄 (tabular-nums) */
     var stLabels = ["최저가 집착", "지름 충동", "감별력"];
-    var colX = [M, M + CW / 3 + 8, M + CW * 2 / 3 + 8];
+    var barX = M, barW = CW, rowY = 846, rowH = 78;
     for (var s3 = 0; s3 < 3; s3++) {
-      c.textAlign = "left";
-      c.font = "900 50px " + FONT; c.fillStyle = "#ffffff";
-      var v = t.st[s3] + "", vw = c.measureText(v).width;
-      c.font = "800 23px " + FONT;
-      var pw = c.measureText("%").width;
-      c.font = "900 50px " + FONT;
-      c.fillText(v, colX[s3], 1114);
-      c.font = "800 23px " + FONT; c.fillStyle = hexA(t.ac, .92);
-      c.fillText("%", colX[s3] + vw + 3, 1114);
-      c.fillStyle = "rgba(255,255,255,.5)"; c.font = "600 20px " + FONT;
-      tracked(c, stLabels[s3], colX[s3], 1150, .6, "left");
+      var yy = rowY + s3 * rowH;
+      var val = Number(t.st[s3]) || 0;
+      c.textAlign = "left"; c.fillStyle = SUB; c.font = "700 22px " + FONT;
+      c.fillText(stLabels[s3], barX, yy);
+      c.textAlign = "right"; c.fillStyle = INK; c.font = "900 34px " + FONT;
+      c.fillText(val + "%", barX + barW, yy + 2);
+      // 트랙
+      c.fillStyle = "rgba(23,24,27,.08)";
+      rrect(c, barX, yy + 16, barW, 14, 7); c.fill();
+      // 채움
+      var fw = Math.max(14, barW * val / 100);
+      c.fillStyle = s3 === 0 ? INK : (s3 === 1 ? "#E0568A" : "#17181B");
+      rrect(c, barX, yy + 16, fw, 14, 7); c.fill();
     }
-    c.fillStyle = "rgba(255,255,255,.11)";
-    c.fillRect(M + CW / 3 - 6, 1082, 1.2, 80);
-    c.fillRect(M + CW * 2 / 3 - 6, 1082, 1.2, 80);
+
+    /* 절취선 (점선) + 좌우 노치 */
+    var py = 1108;
+    c.save();
+    c.strokeStyle = "rgba(23,24,27,.28)"; c.lineWidth = 2; c.setLineDash([6, 10]);
+    c.beginPath(); c.moveTo(M, py); c.lineTo(CARD_W - M, py); c.stroke();
+    c.restore();
+    c.fillStyle = CREAM;
+    c.beginPath(); c.arc(M - 14, py, 14, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(CARD_W - M + 14, py, 14, 0, Math.PI * 2); c.fill();
 
     /* 찰떡 / 상극 */
-    c.fillStyle = "rgba(255,255,255,.14)";
-    c.fillRect(M, 1198, CW, 1.2);
     c.textAlign = "left";
-    c.fillStyle = hexA(t.ac, .9); c.font = "800 17px " + FONT;
-    tracked(c, "찰떡 유형", M, 1238, 2, "left");
-    tracked(c, "상극 유형", M + CW / 2 + 8, 1238, 2, "left");
-    c.fillStyle = "#ffffff"; c.font = "800 33px " + FONT;
-    c.fillText(T[t.best].n, M, 1280);
-    c.fillStyle = "rgba(255,255,255,.72)";
-    c.fillText(T[t.worst].n, M + CW / 2 + 8, 1280);
+    c.fillStyle = SUB; c.font = "700 16px " + MONO;
+    tracked(c, "BEST MATCH", M, py + 40, 1.6, "left");
+    tracked(c, "WORST MATCH", M + CW / 2 + 10, py + 40, 1.6, "left");
+    c.fillStyle = INK; c.font = "800 30px " + FONT;
+    c.fillText(T[t.best].n, M, py + 82);
+    c.fillStyle = "#6B6459";
+    c.fillText(T[t.worst].n, M + CW / 2 + 10, py + 82);
 
-    /* 푸터 */
-    c.textAlign = "left";
-    c.fillStyle = "rgba(255,255,255,.38)"; c.font = "600 20px " + FONT;
-    c.fillText("kidultdrop.com/tools/dna-test/", M, 1322);
+    /* 바코드 + 워터마크 */
+    var bw = drawBarcode(c, code + String(idx), M, py + 108, 34);
+    c.fillStyle = SUB; c.font = "600 16px " + MONO; c.textAlign = "left";
+    c.fillText("KIDULT DROP. · kidultdrop.com/tools/dna-test/", M + bw + 16, py + 132);
     c.textAlign = "right";
-    c.fillText("12문항 · 2분", CARD_W - M, 1322);
+    c.fillStyle = "#8A8378"; c.font = "600 18px " + MONO;
+    c.fillText("12문항 · 2분", CARD_W - M, py + 132);
   }
 
   /* ---------- 화면 ---------- */

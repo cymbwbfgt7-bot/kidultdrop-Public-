@@ -340,6 +340,15 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"2027년 6월에 신제품이 몇 건인가요?","acceptedAnswer":{"@type":"Answer","text":"8건입니다. 레고 0건, 가챠 1건, 피규어 7건, 게임 0건, 카드 0건입니다."}},{"@type":"Question","name":"한국에서도 같은 날 살 수 있나요?","acceptedAnswer":{"@type":"Answer","text":"아닙니다. 일본 발매일과 국내 정식 발매일은 다릅니다. 표의 ‘한국 정가’는 국내 발매가 확정된 품목이고, ‘일본 정가’는 일본 발매일만 잡힌 품목입니다. 국내 입고는 발매 후 수주일 걸리는 경우가 많습니다."}},{"@type":"Question","name":"가격 표시는 어떤 기준인가요?","acceptedAnswer":{"@type":"Answer","text":"‘한국 정가’는 국내 정식 가격, ‘일본 정가(¥)’는 일본 판매 가격입니다. 환율과 배송비·관부가세가 붙으면 국내 가격과 달라지므로, 직구 전에는 관부가세 가이드를 함께 보세요."}}]}</script>
 <meta name="google-adsense-account" content="ca-pub-6596478826945070">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6596478826945070" crossorigin="anonymous"></script>
+<style id="kd-cal-stk-css">
+/* 2026-12-31 2라운드 — 발매 카드 D-DAY 스티커 배지 */
+.callist .cal .cd{flex:0 0 54px!important;display:flex;justify-content:flex-start;align-items:flex-start;padding-top:0!important}
+.cd-stk{display:inline-flex;align-items:center;justify-content:center;min-width:46px;padding:6px 7px 5px;border-radius:9px;background:#FFE08A;box-shadow:0 0 0 1.5px #17181B,2px 2px 0 rgba(23,24,27,.16);font-size:12.5px;font-weight:900;letter-spacing:-.03em;line-height:1;color:#17181B;font-variant-numeric:tabular-nums;transform:rotate(-4deg);transform-origin:50% 60%}
+.cd-stk.is-soon{background:#FFD6DD}
+.cd-stk.is-today{background:#17181B;color:#FFE08A;transform:rotate(-3deg)}
+.cd-stk.is-past{background:transparent;box-shadow:none;transform:none;font-size:11px;font-weight:800;color:var(--kd-sub,#64707d);min-width:0;padding:2px 0 0;letter-spacing:-.02em}
+@media (prefers-reduced-motion: reduce){.cd-stk{transform:none}}
+</style>
 </head>
 <body>
 <header class="topbar"><div class="in">
@@ -416,5 +425,23 @@ h3{margin:16px 0 6px;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
 <div style="margin-top:4px;">문의 <a href="mailto:kidultdrop.kr@gmail.com" style="color:#505866;text-decoration:underline;">kidultdrop.kr@gmail.com</a> · 운영 키덜트드롭</div>
 <div style="margin-top:4px;font-weight:500;color:#8a929c;">링크 일부는 제휴 마케팅 링크이며, 이를 통해 구매 시 일정 수수료를 받을 수 있습니다. 가격·순위에는 영향이 없습니다.</div>
 </footer>
+<script id="kd-cal-stk-js">
+(function(){
+  var els = document.querySelectorAll(".cd-stk"); if (!els.length) return;
+  var now = new Date(Date.now() + 9 * 3600 * 1000);
+  var base = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  Array.prototype.forEach.call(els, function (el) {
+    var y = +el.getAttribute("data-yy"), m = +el.getAttribute("data-mm"), d = +el.getAttribute("data-dd");
+    if (!y || !m || !d) return;
+    var diff = Math.round((Date.UTC(y, m - 1, d) - base) / 86400000);
+    el.classList.toggle("is-past", diff < 0);
+    el.classList.toggle("is-today", diff === 0);
+    el.classList.toggle("is-soon", diff > 0 && diff <= 3);
+    if (diff < 0) el.textContent = m + "/" + d;
+    else if (diff === 0) el.textContent = "D-DAY";
+    else el.textContent = "D-" + diff;
+  });
+})();
+</script>
 </body>
 </html>

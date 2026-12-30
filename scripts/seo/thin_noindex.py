@@ -67,7 +67,7 @@ def build_plan(policy):
     if policy.get("keep_p_hubs", True):
         keep_p |= p_hubs
     keep_p |= (keep_p_slugs & set(p_dirs))
-    noindex_p = p_products - keep_p
+    noindex_p = set(p_dirs) - keep_p  # keep_p_hubs=false면 /p/ 카테고리 허브 9장도 함께 noindex
 
     # /spot/
     spot_store_dirs = {d for d in spot_dirs if d in store_ids}

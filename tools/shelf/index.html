@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아크릴 장식장·데스크 배치 시뮬레이터 — 실측 cm로 미리 배치 | 키덜트드롭</title>
+<meta name="description" content="선반 크기(cm)에 레고 미니피규어·넨도로이드·건프라·MASTERLISE·대형 박스를 실측 크기 그대로 끌어 배치해 보고, 남은 공간이 맞는지 확인한 뒤 이미지로 저장하세요.">
+<link rel="canonical" href="https://kidultdrop.com/tools/shelf/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="키덜트드롭">
+<meta property="og:title" content="아크릴 장식장·데스크 배치 시뮬레이터 — 실측 cm로 미리 배치 | 키덜트드롭">
+<meta property="og:description" content="선반 크기(cm)에 실측 사이즈 파츠를 끌어 배치하고 남은 공간을 확인하는 무료 도구.">
+<meta property="og:url" content="https://kidultdrop.com/tools/shelf/">
+<meta property="og:image" content="https://kidultdrop.com/img/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="아크릴 장식장 배치 시뮬레이터 — 키덜트드롭">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="아크릴 장식장·데스크 배치 시뮬레이터 | 키덜트드롭">
+<meta name="twitter:description" content="실측 cm로 장식장에 미리 배치해 보는 무료 도구.">
+<meta name="twitter:image" content="https://kidultdrop.com/img/og-default.png">
+<meta name="theme-color" content="#F7F8FA">
+<link rel="shortcut icon" href="/favicon.ico?v=20261010-2">
+<link rel="icon" href="/favicon.ico?v=20261010-2" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261010-2">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&display=swap">
+<meta name="google-adsense-account" content="ca-pub-6596478826945070">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6596478826945070" crossorigin="anonymous"></script>
+<style>
+:root{--ink:#111318;--mid:#4B5361;--sub:#6B7684;--line:#E4E8EE;--bg:#F7F8FA;--paper:#FFFFFF;--blue:#2563EB;--lime:#D9F36B}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(112px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.brand{font-weight:900;font-size:19px;letter-spacing:-.045em}.brand span{color:#f04452}
+.back{font-size:12px;font-weight:750;color:var(--mid);border:1px solid var(--line);background:var(--paper);padding:7px 11px;border-radius:999px}
+.hero{padding:8px 0 4px}
+.sticker{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:6px;background:var(--lime);color:#1B2400;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:10px;font-weight:800;letter-spacing:.05em;transform:rotate(-2deg)}
+h1{margin:10px 0 6px;font-size:27px;line-height:1.14;letter-spacing:-.06em;font-weight:900;word-break:keep-all}
+h1 em{font-style:normal;color:var(--blue)}
+.lead{margin:0 0 10px;font-size:12.5px;line-height:1.65;color:var(--mid);font-weight:600;word-break:keep-all}
+.sec{margin-top:12px}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 6px}
+.sec-t b{font-size:13px;font-weight:850;letter-spacing:-.03em}
+.sec-t span{font-size:10.5px;font-weight:600;color:var(--sub)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;border:0;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:12px;font-weight:700;letter-spacing:-.02em;color:var(--mid);cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff;box-shadow:none}
+.chip:active{transform:scale(.97)}
+.chip .sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chip small{font-size:9.5px;font-weight:600;opacity:.7;font-family:"JetBrains Mono",monospace}
+.custom{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:7px}
+.custom input{height:34px;border:0;border-radius:10px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:0 9px;font-family:inherit;font-size:12px;font-weight:700;color:var(--ink);min-width:0}
+.custom input::placeholder{color:#9AA1AB;font-weight:600}
+.custom .num{width:58px;text-align:right}
+.custom .nm{flex:1 1 110px}
+.custom button{height:34px;border:0;border-radius:10px;background:var(--ink);color:#fff;font-family:inherit;font-size:12px;font-weight:800;padding:0 12px;cursor:pointer}
+.stage{position:relative;margin:12px 0 0;border-radius:18px;overflow:hidden;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line)}
+#shelfCv{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#shelfCv:active{cursor:grabbing}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 0}
+.bar button{height:40px;border-radius:12px;border:0;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.03em;color:var(--ink);cursor:pointer}
+.bar button[disabled]{opacity:.38;cursor:default}
+.bar .del{color:#c0264b}
+.btns{display:grid;grid-template-columns:1.2fr .8fr;gap:8px;margin-top:10px}
+.btn{height:50px;border-radius:15px;border:0;font-family:inherit;font-size:14px;font-weight:850;letter-spacing:-.03em;cursor:pointer}
+.btn.p{background:var(--ink);color:#fff}
+.btn.s{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn:active{transform:scale(.985)}
+.note{margin:10px 2px 0;font-size:10.5px;line-height:1.65;color:var(--sub)}
+.ad{margin:14px 0 0;border-radius:14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);padding:10px 12px;display:flex;align-items:center;gap:9px}
+.ad-b{flex:0 0 auto;display:inline-flex;align-items:center;height:16px;padding:0 5px;border-radius:4px;background:var(--ink);color:#fff;font-size:9px;font-weight:800;letter-spacing:.04em}
+.ad a{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ad b{display:block;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad small{display:block;margin-top:1px;font-size:10px;font-weight:600;color:var(--sub)}
+.ad .go{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
+.links{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.links a{padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:11px;font-weight:750;color:var(--mid)}
+#sToast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,12px);background:var(--ink);color:#fff;padding:10px 15px;border-radius:999px;font-size:12px;font-weight:750;opacity:0;pointer-events:none;transition:.2s;z-index:95}
+#sToast.show{opacity:1;transform:translate(-50%,0)}
+/* 하단 5탭 유리 바 (2026-12-31 2라운드) */
+#bottomNav{position:fixed!important;z-index:70!important;left:10px!important;right:10px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-width:520px!important;height:62px!important;margin:0 auto!important;padding:6px!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;gap:0!important;border:0!important;border-radius:24px!important;background:rgba(250,251,253,.88)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8)!important;backdrop-filter:blur(22px) saturate(1.8)!important;box-shadow:inset 0 .5px 0 rgba(17,24,39,.14),0 0 0 .5px rgba(17,24,39,.07),0 10px 26px rgba(17,19,24,.10)!important}
+#bottomNav .nav-btn{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;height:100%!important;margin:0!important;padding:2px 0 0!important;border:0!important;border-radius:15px!important;background:transparent!important;color:#6B7684!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:1.1!important;text-decoration:none!important;cursor:pointer!important}
+#bottomNav .nav-btn .bn-ico{display:flex!important;align-items:center!important;justify-content:center!important;width:26px!important;height:26px!important}
+#bottomNav .nav-btn .bn-ico svg{display:block!important;width:22px!important;height:22px!important}
+#bottomNav .nav-btn .bn-lbl{font-size:10px!important;font-weight:600!important;letter-spacing:-.03em!important;line-height:1.1!important;color:#6B7684!important;white-space:nowrap!important}
+#bottomNav .nav-btn.active{color:#111318!important}
+#bottomNav .nav-btn.active .bn-lbl{color:#111318!important;font-weight:700!important}
+#bottomNav .nav-btn.active .bn-ico::before{content:"";position:absolute;top:5px;bottom:5px;left:6px;right:6px;border-radius:15px;background:rgba(17,24,39,.07);z-index:-1}
+#bottomNav .nav-btn[data-nav="gal"]{color:var(--blue)!important}
+#bottomNav .nav-btn[data-nav="gal"] .bn-ico{width:34px!important;border-radius:9px!important;background:rgba(37,99,235,.10)!important}
+#bottomNav .nav-btn[data-nav="gal"] .bn-lbl{font-weight:700!important;color:#111318!important}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="brand" href="/">KIDULT DROP<span>.</span></a><a class="back" href="/tools/">도구 전체 →</a></header>
+<section class="hero">
+  <span class="sticker">SHELF SIMULATOR · 실측 cm</span>
+  <h1>아크릴 장식장<br><em>배치 시뮬레이터</em></h1>
+  <p class="lead">선반 크기(cm)를 고르고, 가진 피규어·박스를 실측 사이즈 블록으로 올려 끌어 배치하세요. 남은 가로 폭과 높이·깊이 초과를 바로 알려 줍니다.</p>
+</section>
+
+<div class="sec">
+  <div class="sec-t"><b>① 프레임 색</b><span>선반 판·테두리</span></div>
+  <div class="chips" id="themeChips">
+    <button type="button" class="chip on" data-theme="white"><i class="sw" style="background:#fff;box-shadow:inset 0 0 0 1px #c9ced6"></i>화이트</button>
+    <button type="button" class="chip" data-theme="black"><i class="sw" style="background:#1B1C20"></i>블랙</button>
+    <button type="button" class="chip" data-theme="walnut"><i class="sw" style="background:#7A5233"></i>월넛</button>
+  </div>
+</div>
+
+<div class="sec">
+  <div class="sec-t"><b>② 장식장 크기</b><span>가로 × 높이 × 깊이 (cm)</span></div>
+  <div class="chips" id="shelfChips">
+    <button type="button" class="chip" data-shelf="30,20,20">30×20×20</button>
+    <button type="button" class="chip" data-shelf="40,30,25">40×30×25</button>
+    <button type="button" class="chip on" data-shelf="60,30,30">60×30×30</button>
+  </div>
+  <div class="custom">
+    <input class="num" id="sw" type="number" inputmode="numeric" min="10" max="300" placeholder="가로" aria-label="선반 가로 cm">
+    <input class="num" id="sh" type="number" inputmode="numeric" min="8" max="200" placeholder="높이" aria-label="선반 높이 cm">
+    <input class="num" id="sd" type="number" inputmode="numeric" min="5" max="100" placeholder="깊이" aria-label="선반 깊이 cm">
+    <button type="button" id="sApply">직접 입력 적용</button>
+  </div>
+</div>
+
+<div class="stage"><canvas id="shelfCv" width="1080" height="1350" role="img" aria-label="아크릴 장식장 배치 시뮬레이터 캔버스"></canvas></div>
+<div class="bar" id="bar">
+  <button type="button" data-act="left1" disabled>← 1cm</button>
+  <button type="button" data-act="right1" disabled>→ 1cm</button>
+  <button type="button" data-act="left5" disabled>← 5cm</button>
+  <button type="button" data-act="del" class="del" disabled>빼기</button>
+</div>
+
+<div class="sec">
+  <div class="sec-t"><b>③ 올릴 물건 고르기</b><span>탭하면 선반 위에 올라가요</span></div>
+  <div class="chips" id="itemChips"></div>
+  <div class="custom">
+    <input class="nm" id="cName" type="text" maxlength="18" placeholder="이름 (예: 다스 레반)">
+    <input class="num" id="cW" type="number" inputmode="numeric" min="1" max="200" placeholder="가로">
+    <input class="num" id="cH" type="number" inputmode="numeric" min="1" max="200" placeholder="높이">
+    <input class="num" id="cD" type="number" inputmode="numeric" min="1" max="200" placeholder="깊이">
+    <button type="button" id="cAdd">＋ 직접 추가</button>
+  </div>
+</div>
+
+<div class="btns">
+  <button type="button" class="btn p" id="sSave">배치 이미지 저장 (PNG)</button>
+  <button type="button" class="btn s" id="sReset">처음부터</button>
+</div>
+<p class="note">블록 크기는 표준 실측 프리셋(cm) 그대로라 실제 선반과 1:1 비율입니다. 직접 입력으로 가진 물건을 그대로 넣어 보세요.</p>
+<div class="ad"><span class="ad-b">AD</span><a href="https://www.coupang.com/np/search?q=%EC%95%84%ED%81%AC%EB%A6%B4%20%EC%A7%84%EC%97%B4%EC%9E%A5%20%ED%94%BC%EA%B7%9C%EC%96%B4&amp;lptag=AF9289787" target="_blank" rel="sponsored noopener"><span><b>아크릴 진열장 — 이 배치 그대로 쓸 케이스</b><small>먼지 막고 책상 위에 세우기 · 쿠팡 파트너스</small></span><span class="go">보기 →</span></a></div>
+<div class="links"><a href="/tools/pouch/">디지털 파우치 꾸미기</a><a href="/tools/dna-test/">덕질 DNA 테스트</a><a href="/zone/">키덜트존 자랑</a><a href="/tools/">도구 전체</a></div>
+</div>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="하단 메뉴">
+  <a class="nav-btn" data-nav="home" href="/" aria-label="최저가"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.5 12 3.7l8.4 6.8V19a1.8 1.8 0 0 1-1.8 1.8h-3.5v-6.1H8.9v6.1H5.4A1.8 1.8 0 0 1 3.6 19z"/></svg></span><span class="bn-lbl">최저가</span></a>
+  <a class="nav-btn" data-nav="map" href="/?tab=map" aria-label="지도"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.6-6.4 6.6-11.2a6.6 6.6 0 1 0-13.2 0C5.4 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="9.9" r="2.5"/></svg></span><span class="bn-lbl">지도</span></a>
+  <a class="nav-btn" data-nav="gal" href="/?gal=1" aria-label="키덜트존"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.6"/><circle cx="8.7" cy="9.8" r="1.6"/><path d="M4.2 17.2l4.6-4.4a2.1 2.1 0 0 1 2.9 0l5.2 5"/></svg></span><span class="bn-lbl">키덜트존</span></a>
+  <a class="nav-btn" data-nav="cal" href="/?tab=cal" aria-label="캘린더"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.7" y="5.1" width="16.6" height="15.3" rx="3.8"/><path d="M3.7 10.2h16.6M8.3 3.1v3.7M15.7 3.1v3.7"/><path d="M8.2 14.2h2.4M13.4 14.2h2.4M8.2 17.4h2.4"/></svg></span><span class="bn-lbl">캘린더</span></a>
+  <a class="nav-btn active" data-nav="tools" href="/tools/" aria-label="도구" aria-current="page"><span class="bn-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 7.6h7.1M16.6 7.6h3.6M3.8 16.4h3.1M12.3 16.4h7.9"/><circle cx="14" cy="7.6" r="2.5"/><circle cx="9.4" cy="16.4" r="2.5"/></svg></span><span class="bn-lbl">도구</span></a>
+</nav>
+<div id="sToast"></div>
+<script>
+(function(){
+  "use strict";
+  var W = 1080, H = 1350;
+  var cv = document.getElementById("shelfCv"), ctx = cv.getContext("2d");
+  var FONT = '"Pretendard Variable", Pretendard, -apple-system, sans-serif';
+  var MONO = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+
+  var THEMES = {
+    white:  { frame: "#FFFFFF", frameLine: "#D7DCE4", board: "#EEF1F5", boardLine: "#C9D0DA", back: "#F7F9FC", backLine: "#E3E8EF", ink: "#111318", sub: "#6B7684" },
+    black:  { frame: "#1D1E23", frameLine: "#0C0D10", board: "#2A2C33", boardLine: "#3A3D47", back: "#17181D", backLine: "#2B2E38", ink: "#F2F4F7", sub: "#9AA1AB" },
+    walnut: { frame: "#6B4629", frameLine: "#4A2F1A", board: "#8A613C", boardLine: "#5C3E24", back: "#F4E9DA", backLine: "#E2D2BC", ink: "#2A1B10", sub: "#7A6452" }
+  };
+  var SHELVES = [
+    { w: 60, h: 30, d: 30 }, { w: 40, h: 30, d: 25 }, { w: 30, h: 20, d: 20 }
+  ];
+  var PRESETS = [
+    { id: "minifig", name: "레고 미니피규어", w: 4, h: 4, d: 4 },
+    { id: "nendoroid", name: "넨도로이드", w: 8, h: 10, d: 8 },
+    { id: "hg", name: "건프라 HG 1/144", w: 11, h: 13, d: 7 },
+    { id: "mg", name: "건프라 MG 1/100", w: 15, h: 19, d: 10 },
+    { id: "masterlise", name: "MASTERLISE", w: 15, h: 25, d: 12 },
+    { id: "bigbox", name: "레고 대형 박스", w: 48, h: 14, d: 28 }
+  ];
+  var COLORS = ["#FFC9D6", "#BFE6D9", "#C9DDF5", "#FFE39A", "#D6C6F7", "#FFC6A8", "#CFE8A8", "#F5B8D0", "#B8DCE8", "#E8D5BD"];
+
+  var state = { theme: "white", W: 60, H: 30, D: 30, items: [], sel: -1, uid: 1 };
+
+  /* ── 캔버스 레이아웃 ── */
+  var X0 = 110, INNER_W = 860, TOP = 322;
+  function scale() { return INNER_W / state.W; }
+  function shelfH() { return state.H * scale(); }
+  function floorY() { return TOP + shelfH(); }
+
+  function rrect(c, x, y, w, h, r) { r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+  function usedWidth() {
+    var segs = state.items.map(function (it) { return [Math.max(0, it.x), Math.min(state.W, it.x + it.w)]; }).filter(function (s) { return s[1] > s[0]; }).sort(function (a, b) { return a[0] - b[0]; });
+    var total = 0, curS = -1, curE = -1;
+    segs.forEach(function (s) { if (s[0] > curE) { if (curE > curS) total += curE - curS; curS = s[0]; curE = s[1]; } else curE = Math.max(curE, s[1]); });
+    if (curE > curS) total += curE - curS;
+    return total;
+  }
+  function stats() {
+    var used = usedWidth();
+    var remain = state.W - used;
+    var maxH = 0, maxD = 0;
+    state.items.forEach(function (it) { maxH = Math.max(maxH, it.h); maxD = Math.max(maxD, it.d); });
+    return { used: used, remain: remain, maxH: maxH, maxD: maxD, hOk: maxH <= state.H + 0.001, dOk: maxD <= state.D + 0.001 };
+  }
+  function fmt(n) { return (Math.round(n * 10) / 10).toString().replace(/\.0$/, ""); }
+
+  function draw() {
+    var c = ctx, th = THEMES[state.theme], sc = scale();
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, W, H);
+    // 배경 (모드별 종이 톤)
+    c.fillStyle = state.theme === "walnut" ? "#FBF8F2" : (state.theme === "black" ? "#F4F6F9" : "#F7F8FA");
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = "rgba(17,19,24,.05)";
+    for (var gy = 40; gy < H; gy += 40) for (var gx = 40; gx < W; gx += 40) { c.beginPath(); c.arc(gx, gy, 1.6, 0, 6.3); c.fill(); }
+
+    // 헤더
+    c.textBaseline = "alphabetic"; c.textAlign = "left";
+    c.fillStyle = "#111318"; c.font = "900 30px " + FONT; c.fillText("KIDULT DROP", 70, 92);
+    c.fillStyle = "#F04452"; c.beginPath(); c.arc(70 + c.measureText("KIDULT DROP").width + 8, 82, 5.4, 0, 6.3); c.fill();
+    c.save(); c.translate(W - 176, 84); c.rotate(-0.07);
+    c.fillStyle = "#D9F36B"; c.strokeStyle = "#17181B"; c.lineWidth = 2.4;
+    rrect(c, -76, -22, 152, 44, 10); c.fill(); c.stroke();
+    c.fillStyle = "#17181B"; c.font = "800 18px " + MONO; c.textAlign = "center"; c.fillText("SHELF PLAN", 0, 6);
+    c.restore();
+
+    // 제목 · 스펙
+    c.textAlign = "left";
+    c.fillStyle = "#111318"; c.font = "900 46px " + FONT;
+    c.fillText("나만의 아크릴 장식장", 70, 190);
+    c.fillStyle = "#6B7684"; c.font = "700 22px " + FONT;
+    var tn = state.theme === "white" ? "화이트" : (state.theme === "black" ? "블랙" : "월넛");
+    c.fillText("선반 " + state.W + " × " + state.H + " × " + state.D + "cm · " + tn + " 프레임", 70, 232);
+
+    // 장식장 프레임(케이스)
+    var fTop = TOP - 16, fBot = floorY() + 26;
+    c.fillStyle = th.frame; c.strokeStyle = th.frameLine; c.lineWidth = 3;
+    rrect(c, X0 - 16, fTop, INNER_W + 32, fBot - fTop, 16); c.fill(); c.stroke();
+    // 안쪽 뒷판
+    c.fillStyle = th.back; c.strokeStyle = th.backLine; c.lineWidth = 2;
+    c.fillRect(X0, TOP, INNER_W, shelfH());
+    // 아크릴 유광 반사
+    c.save(); c.beginPath(); c.rect(X0, TOP, INNER_W, shelfH()); c.clip();
+    c.fillStyle = "rgba(255,255,255,.30)"; c.beginPath(); c.moveTo(X0 + 40, TOP); c.lineTo(X0 + 150, TOP); c.lineTo(X0 + 20, floorY()); c.lineTo(X0 - 90, floorY()); c.closePath(); c.fill();
+    c.fillStyle = "rgba(255,255,255,.18)"; c.beginPath(); c.moveTo(X0 + 196, TOP); c.lineTo(X0 + 232, TOP); c.lineTo(X0 + 102, floorY()); c.lineTo(X0 + 66, floorY()); c.closePath(); c.fill();
+    c.restore();
+    // 선반 판 (바닥)
+    c.fillStyle = th.board; c.strokeStyle = th.boardLine; c.lineWidth = 2.5;
+    c.fillRect(X0, floorY(), INNER_W, 26);
+    c.beginPath(); c.moveTo(X0, floorY()); c.lineTo(X0 + INNER_W, floorY()); c.stroke();
+
+    // cm 눈금 (10cm 간격)
+    c.fillStyle = th.sub; c.font = "600 16px " + MONO; c.textAlign = "center";
+    for (var cmv = 0; cmv <= state.W; cmv += 10) {
+      var px = X0 + cmv * sc;
+      c.strokeStyle = th.boardLine; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, floorY() + 26); c.lineTo(px, floorY() + 34); c.stroke();
+      c.fillText(cmv + "", px, floorY() + 54);
+    }
+    // 높이 눈금(왼쪽)
+    c.textAlign = "right";
+    for (var hv = 0; hv <= state.H; hv += 10) {
+      var hy = floorY() - hv * sc;
+      if (hv > 0) { c.strokeStyle = th.boardLine; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X0 - 16, hy); c.lineTo(X0 + 8, hy); c.stroke(); }
+      c.fillText(hv + "", X0 - 24, hy + 6);
+    }
+
+    // 아이템 블록
+    for (var i = 0; i < state.items.length; i++) {
+      var it = state.items[i];
+      var bx = X0 + it.x * sc, bw = it.w * sc, bh = it.h * sc, by = floorY() - bh;
+      c.save();
+      if (it.h > state.H + 0.001) { c.globalAlpha = 0.92; }
+      c.fillStyle = it.col; c.strokeStyle = "#17181B"; c.lineWidth = 3;
+      rrect(c, bx, by, bw, bh, Math.min(10, bw * 0.18)); c.fill(); c.stroke();
+      // 윗면 하이라이트
+      c.fillStyle = "rgba(255,255,255,.35)"; rrect(c, bx + 4, by + 4, Math.max(0, bw - 8), Math.min(10, bh * 0.16), 4); c.fill();
+      // 이름 (폭이 충분할 때만)
+      var label = it.name, size = Math.min(22, Math.max(13, bw / 6.2));
+      c.font = "800 " + size + "px " + FONT; c.textAlign = "center"; c.textBaseline = "middle";
+      var tw = c.measureText(label).width;
+      if (tw < bw - 14 && bh > size + 14) {
+        c.fillStyle = "#17181B"; c.fillText(label, bx + bw / 2, by + bh / 2 - 4);
+        c.font = "600 " + Math.max(11, size - 6) + "px " + MONO;
+        c.fillStyle = "rgba(23,24,27,.62)"; c.fillText(fmt(it.w) + "×" + fmt(it.h) + "×" + fmt(it.d), bx + bw / 2, by + bh / 2 + size * 0.86);
+      } else if (bw > 40 && bh > 34) {
+        c.fillStyle = "#17181B"; c.font = "800 18px " + MONO; c.fillText(String(i + 1), bx + bw / 2, by + bh / 2);
+      }
+      c.restore();
+      // 선택 표시 + 초과 표시
+      if (it.h > state.H + 0.001) {
+        c.strokeStyle = "#E0568A"; c.lineWidth = 3; c.setLineDash([8, 6]);
+        rrect(c, bx - 3, by - 3, bw + 6, bh + 6, 10); c.stroke(); c.setLineDash([]);
+      }
+      if (i === state.sel) {
+        c.strokeStyle = "#2563EB"; c.lineWidth = 4; c.setLineDash([12, 8]);
+        rrect(c, bx - 6, by - 6, bw + 12, bh + 12, 12); c.stroke(); c.setLineDash([]);
+      }
+    }
+
+    // 공간 요약 (선반 아래)
+    var st = stats();
+    var sy = floorY() + 92;
+    var okAll = st.remain >= -0.001 && st.hOk && st.dOk;
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+    c.fillStyle = okAll ? "#15803D" : "#C0264B"; c.font = "800 26px " + FONT;
+    var line = "남은 가로 폭 " + fmt(Math.max(0, st.remain)) + "cm" + (st.remain < -0.001 ? " (" + fmt(-st.remain) + "cm 초과)" : "");
+    line += "  ·  높이 " + (st.hOk ? "OK" : "초과 " + fmt(st.maxH - state.H) + "cm") + "  ·  깊이 " + (st.dOk ? "OK" : "초과 " + fmt(st.maxD - state.D) + "cm");
+    c.fillStyle = "#111318"; c.font = "800 24px " + FONT; c.fillText(line, 70, sy);
+    c.fillStyle = "#6B7684"; c.font = "600 18px " + MONO;
+    c.fillText("USED " + fmt(st.used) + " / " + state.W + "cm  ·  ITEMS " + state.items.length, 70, sy + 30);
+
+    // 범례 (2열)
+    var ly = sy + 76;
+    c.font = "700 17px " + FONT;
+    if (state.items.length) {
+      var colW = 470, rowH = 34, maxRows = Math.max(1, Math.floor((H - 70 - ly) / rowH));
+      for (var k = 0; k < state.items.length && k < maxRows * 2; k++) {
+        var ii = state.items[k], col = Math.floor(k / maxRows), row = k % maxRows;
+        var lx = 70 + col * colW, lyy = ly + row * rowH;
+        c.fillStyle = ii.col; rrect(c, lx, lyy - 15, 18, 18, 5); c.fill();
+        c.fillStyle = "#111318"; c.font = "700 17px " + FONT; c.textAlign = "left";
+        var nm = (k + 1) + " " + ii.name;
+        var nmW = c.measureText(nm).width;
+        c.fillText(nm, lx + 26, lyy);
+        c.fillStyle = "#6B7684"; c.font = "600 15px " + MONO;
+        c.fillText(fmt(ii.w) + "×" + fmt(ii.h) + "×" + fmt(ii.d), lx + 26 + nmW + 10, lyy);
+      }
+    } else {
+      c.fillStyle = "#9AA1AB"; c.font = "600 18px " + FONT; c.textAlign = "left";
+      c.fillText("위에서 물건을 골라 선반에 올려 보세요.", 70, ly);
+    }
+
+    // 워터마크
+    c.textAlign = "center"; c.fillStyle = "#8A92A0"; c.font = "600 19px " + MONO;
+    c.fillText("KIDULT DROP.  ·  kidultdrop.com/tools/shelf/", W / 2, H - 40);
+  }
+
+  /* ── 입력 ── */
+  function loc(ev) { var r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) / r.width * W, y: (ev.clientY - r.top) / r.height * H }; }
+  function hit(p) {
+    var sc = scale(), fy = floorY();
+    for (var i = state.items.length - 1; i >= 0; i--) {
+      var it = state.items[i], bx = X0 + it.x * sc, bw = it.w * sc, bh = it.h * sc;
+      if (p.x >= bx && p.x <= bx + bw && p.y >= fy - bh && p.y <= fy + 14) return i;
+    }
+    return -1;
+  }
+  var drag = null;
+  cv.addEventListener("pointerdown", function (ev) {
+    ev.preventDefault();
+    var p = loc(ev), h = hit(p);
+    state.sel = h; syncBar(); draw();
+    if (h < 0) return;
+    drag = { id: ev.pointerId, off: p.x - (X0 + state.items[h].x * scale()) };
+    try { cv.setPointerCapture(ev.pointerId); } catch (e) {}
+  });
+  cv.addEventListener("pointermove", function (ev) {
+    if (!drag || ev.pointerId !== drag.id || state.sel < 0) return;
+    var p = loc(ev), it = state.items[state.sel], sc = scale();
+    var nx = (p.x - drag.off - X0) / sc;
+    it.x = Math.round(Math.max(0, Math.min(state.W - it.w, nx)) * 10) / 10;
+    draw();
+  });
+  function endDrag(ev) { if (drag && (!ev || ev.pointerId === drag.id)) drag = null; }
+  cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+
+  function syncBar() {
+    var has = state.sel >= 0 && state.items[state.sel];
+    Array.prototype.forEach.call(document.querySelectorAll("#bar button"), function (b) { b.disabled = !has; });
+  }
+  document.getElementById("bar").addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b || b.disabled || state.sel < 0) return;
+    var it = state.items[state.sel], act = b.getAttribute("data-act");
+    if (act === "left1") it.x = Math.max(0, it.x - 1);
+    if (act === "right1") it.x = Math.min(state.W - it.w, it.x + 1);
+    if (act === "left5") it.x = Math.max(0, it.x - 5);
+    if (act === "del") { state.items.splice(state.sel, 1); state.sel = -1; }
+    syncBar(); draw();
+  });
+
+  function placeItem(name, w, h, d, colIdx) {
+    w = Math.max(1, Math.round(w * 10) / 10); h = Math.max(1, Math.round(h * 10) / 10); d = Math.max(1, Math.round(d * 10) / 10);
+    var st = stats();
+    // 선반 왼쪽부터 차례로 채우고, 자리가 없으면 빈 곳을 찾아 맨 앞에 겹쳐 둡니다.
+    var x = 0;
+    state.items.forEach(function (it) { x = Math.max(x, it.x + it.w); });
+    if (x + w > state.W) x = Math.min(state.W - w, Math.max(0, (state.W - w) / 2));
+    var it = { id: state.uid++, name: name, w: w, h: h, d: d, x: Math.max(0, Math.min(state.W - w, x)), col: COLORS[(colIdx == null ? state.items.length : colIdx) % COLORS.length] };
+    state.items.push(it); state.sel = state.items.length - 1;
+    syncBar(); draw();
+    var s2 = stats();
+    if (s2.remain < -0.001) toast("가로 폭이 " + fmt(-s2.remain) + "cm 초과했어요");
+    else if (!s2.hOk) toast("높이가 " + fmt(s2.maxH - state.H) + "cm 초과했어요");
+    else if (!s2.dOk) toast("깊이가 " + fmt(s2.maxD - state.D) + "cm 초과했어요");
+  }
+
+  /* 칩 UI */
+  var itemChips = document.getElementById("itemChips");
+  PRESETS.forEach(function (p) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip";
+    b.innerHTML = p.name + " <small>" + p.w + "×" + p.h + "×" + p.d + "</small>";
+    b.addEventListener("click", function () { placeItem(p.name, p.w, p.h, p.d, null); });
+    itemChips.appendChild(b);
+  });
+
+  document.getElementById("themeChips").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".chip"); if (!b) return;
+    state.theme = b.getAttribute("data-theme");
+    Array.prototype.forEach.call(this.querySelectorAll(".chip"), function (x) { x.classList.toggle("on", x === b); });
+    draw();
+  });
+  document.getElementById("shelfChips").addEventListener("click", function (ev) {
+    var b = ev.target.closest(".chip"); if (!b) return;
+    var p = b.getAttribute("data-shelf").split(",").map(Number);
+    setShelf(p[0], p[1], p[2], b);
+  });
+  function setShelf(w, h, d, chipEl) {
+    if (!(w >= 10 && h >= 8 && d >= 5 && w <= 300 && h <= 200 && d <= 100)) { toast("크기를 다시 확인해 주세요 (가로 10~300 · 높이 8~200 · 깊이 5~100)"); return; }
+    state.W = w; state.H = h; state.D = d;
+    Array.prototype.forEach.call(document.querySelectorAll("#shelfChips .chip"), function (x) { x.classList.toggle("on", chipEl ? x === chipEl : false); });
+    // 선반이 작아지면 아이템 x를 안쪽으로 당깁니다
+    state.items.forEach(function (it) { it.x = Math.max(0, Math.min(state.W - it.w, it.x)); });
+    document.getElementById("sw").value = ""; document.getElementById("sh").value = ""; document.getElementById("sd").value = "";
+    draw();
+  }
+  document.getElementById("sApply").addEventListener("click", function () {
+    var w = Number(document.getElementById("sw").value), h = Number(document.getElementById("sh").value), d = Number(document.getElementById("sd").value);
+    if (!w || !h || !d) { toast("가로·높이·깊이를 모두 입력해 주세요"); return; }
+    setShelf(w, h, d, null);
+  });
+  document.getElementById("cAdd").addEventListener("click", function () {
+    var nm = (document.getElementById("cName").value || "").trim();
+    var w = Number(document.getElementById("cW").value), h = Number(document.getElementById("cH").value), d = Number(document.getElementById("cD").value);
+    if (!nm) { toast("이름을 입력해 주세요 (예: 다스 레반)"); return; }
+    if (!(w > 0 && h > 0 && d > 0)) { toast("가로·높이·깊이(cm)를 숫자로 입력해 주세요"); return; }
+    placeItem(nm.slice(0, 18), w, h, d, state.items.length);
+    document.getElementById("cName").value = ""; document.getElementById("cW").value = ""; document.getElementById("cH").value = ""; document.getElementById("cD").value = "";
+  });
+
+  document.getElementById("sSave").addEventListener("click", function () {
+    var prev = state.sel; state.sel = -1; draw();
+    var a = document.createElement("a");
+    a.download = "kidultdrop-shelf.png"; a.href = cv.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    state.sel = prev; draw();
+    toast("PNG로 저장했어요 (1080×1350)");
+  });
+  document.getElementById("sReset").addEventListener("click", function () {
+    state.items = []; state.sel = -1; syncBar(); draw(); toast("선반을 비웠어요");
+  });
+
+  var toastEl = document.getElementById("sToast"), tt;
+  function toast(t) { toastEl.textContent = t; toastEl.classList.add("show"); clearTimeout(tt); tt = setTimeout(function () { toastEl.classList.remove("show"); }, 2000); }
+
+  // 첫 예시 배치
+  document.getElementById("sw").value = ""; 
+  placeItem("넨도로이드", 8, 10, 8, 0);
+  placeItem("건프라 HG 1/144", 11, 13, 7, 1);
+  placeItem("MASTERLISE", 15, 25, 12, 2);
+  state.sel = -1; syncBar(); draw();
+  // 웹폰트가 늦게 도착하면 캔버스 글씨를 다시 그립니다.
+  try {
+    var redraw = function () { try { draw(); } catch (e) {} };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+    window.addEventListener("load", function () { setTimeout(redraw, 300); });
+  } catch (eF) {}
+})();
+</script>
+</body>
+</html>
