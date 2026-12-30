@@ -538,6 +538,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 <ul id="fcMissing"></ul>
 <p class="small" id="fcTip"></p>
 <button class="calc-btn fc-copy" id="fcCopy" type="button">판매자에게 보낼 사진 요청 문구 복사</button>
+<button class="calc-btn fc-copy" id="fcCard" type="button" style="background:#fff;color:#17181b;border:1.3px solid #17181b;">질문용 요약 카드 저장</button>
 </div>
 <div class="toast2" id="fcToast"></div>
 </div>
@@ -895,11 +896,40 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     document.getElementById("fcTip").textContent = curSub().tip + (riskN ? " 위험 신호는 점수와 별개로 거래 보류 사유입니다." : "");
     window.__fcAsk = miss.map(function (m) { return m[4]; });
     var nm = DATA[cur].name;
+    window.__fcState = { name: DATA[cur].subs ? nm + " " + curSub().label : nm, score: score, riskN: riskN, miss: miss.map(function (m) { return m[2]; }), verdict: v.textContent };
     window.__fcName = DATA[cur].subs ? nm + " " + curSub().label : nm;
     var cb = document.getElementById("fcCopy");
     cb.textContent = miss.length ? "판매자에게 보낼 사진 요청 문구 복사 (" + miss.length + "개)" : "확인 완료 — 문구 복사";
     document.getElementById("fcRes").classList.remove("hide");
   }
+
+  document.getElementById("fcCard").addEventListener("click", function () {
+    var st = window.__fcState || {name:"정품 감별",score:0,riskN:0,miss:[],verdict:""};
+    var cv=document.createElement("canvas"); cv.width=1080; cv.height=1350; var c=cv.getContext("2d");
+    c.fillStyle="#fbf8f2"; c.fillRect(0,0,1080,1350);
+    c.fillStyle="#ffd6dd"; c.beginPath(); c.roundRect(60,60,960,1230,52); c.fill();
+    c.fillStyle="#fffdf9"; c.strokeStyle="#17181b"; c.lineWidth=4; c.beginPath(); c.roundRect(60,60,960,1230,52); c.fill(); c.stroke();
+    c.fillStyle="#17181b"; c.font="900 30px Pretendard, sans-serif"; c.fillText("KIDULT DROP.",100,136);
+    c.fillStyle="#d9f36b"; c.beginPath(); c.roundRect(100,168,310,56,28); c.fill(); c.strokeStyle="#17181b"; c.lineWidth=3; c.stroke();
+    c.fillStyle="#17181b"; c.font="850 25px Pretendard, sans-serif"; c.fillText("이거 정품 맞아?",120,205);
+    c.font="900 60px Pretendard, sans-serif"; var nm=st.name.length>17?st.name.slice(0,16)+"…":st.name; c.fillText(nm,100,310);
+    c.fillStyle="#f04452"; c.font="950 132px Pretendard, sans-serif"; c.fillText(st.score+"%",100,480);
+    c.fillStyle="#17181b"; c.font="800 28px Pretendard, sans-serif"; c.fillText("정품 신뢰도",100,530);
+    c.beginPath(); c.roundRect(690,380,270,76,38); c.fill(); c.fillStyle="#d9f36b"; c.font="850 27px Pretendard, sans-serif"; c.textAlign="center"; c.fillText(st.riskN>0?"위험 "+st.riskN+"건":"위험 신호 0",825,428); c.textAlign="left";
+    c.fillStyle="#f7f4ee"; c.beginPath(); c.roundRect(100,590,880,250,24); c.fill();
+    c.fillStyle="#17181b"; c.font="800 28px Pretendard, sans-serif"; c.fillText("확인 못 한 항목 "+st.miss.length+"개",128,640);
+    c.font="650 25px Pretendard, sans-serif"; c.fillStyle="#505866";
+    var lines=st.miss.slice(0,4); if(!lines.length) lines=["모든 항목 확인 완료"];
+    lines.forEach(function(t,i){ c.fillText("· "+(t.length>28?t.slice(0,27)+"…":t),128,700+i*40); });
+    if(st.miss.length>4){ c.fillStyle="#8a929c"; c.font="650 21px Pretendard, sans-serif"; c.fillText("외 "+(st.miss.length-4)+"개 항목",128,700+4*40); }
+    c.fillStyle="#17181b"; c.font="750 26px Pretendard, sans-serif";
+    var vt=st.verdict; var vline="", vy=900;
+    for(var vi=0; vi<vt.length && vy<1010; vi++){ var ch3=vt[vi]; if(c.measureText(vline+ch3).width>860){ c.fillText(vline,100,vy); vy+=38; vline=""; } vline+=ch3; }
+    if(vline) c.fillText(vline,100,vy);
+    c.fillStyle="#f04452"; c.font="800 24px Pretendard, sans-serif"; c.fillText("단톡방에 물어볼 때 이 카드 한 장만",100,1120);
+    c.fillStyle="#8a929c"; c.font="650 21px Pretendard, sans-serif"; c.fillText("실제 체크 결과 기준 · kidultdrop.com/tools/fake-check/",100,1220);
+    cv.toBlob(function(blob){ if(!blob) return; var a=document.createElement("a"); var u=URL.createObjectURL(blob); a.href=u; a.download="정품-질문카드.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1500); try{ if(window.kdToolTrack) window.kdToolTrack("fake_card_save",{score:st.score}); }catch(e){} },"image/png");
+  });
   document.getElementById("fcCopy").addEventListener("click", function () {
     var asks = window.__fcAsk || [];
     var txt = asks.length
@@ -964,5 +994,11 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   catch (e) { selectCat("lego"); }
 })();
 </script>
+<script defer src="/assets/kd-beta-tools.js"></script>
+<footer class="kd-legal-foot" style="margin:28px 0 0;padding:16px 16px 96px;border-top:1px solid #eceef2;text-align:center;font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;font-size:11px;font-weight:600;line-height:1.75;letter-spacing:-.01em;color:#7b8490;background:#fffdf9;">
+<div><a href="/about/" style="color:#505866;text-decoration:underline;">서비스 소개</a> · <a href="/privacy/" style="color:#505866;text-decoration:underline;">개인정보처리방침</a> · <a href="/terms/" style="color:#505866;text-decoration:underline;">이용약관</a> · <a href="/about/" style="color:#505866;text-decoration:underline;">제휴·광고 고지</a></div>
+<div style="margin-top:4px;">문의 <a href="mailto:kidultdrop.kr@gmail.com" style="color:#505866;text-decoration:underline;">kidultdrop.kr@gmail.com</a> · 운영 키덜트드롭</div>
+<div style="margin-top:4px;font-weight:500;color:#8a929c;">링크 일부는 제휴 마케팅 링크이며, 이를 통해 구매 시 일정 수수료를 받을 수 있습니다. 가격·순위에는 영향이 없습니다.</div>
+</footer>
 </body>
 </html>

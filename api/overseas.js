@@ -102,7 +102,7 @@ const BLOCK_PATTERNS = [
   // 부속품·액세서리
   /케이스/, /\bcase\b/i, /진열장/, /스탠드/, /スタンド/, /거치대/, /거치/, /받침대/, /브래킷/i, /bracket/i,
   /스티커/, /decal/i, /シール/, /부품/, /パーツ/, /\bparts?\b/i, /\bspare\b/i, /설명서/, /説明書/, /박스만/, /箱のみ/,
-  /액세서리/i, /accessor/i, /교체/, /replacement/i, /交換/, /리퍼/, /refurb/i, /整備済み/, /벌크/, /\bbulk\b/i,
+  /액세서리/i, /accessor/i, /교체/, /replacement/i, /交換/, /리퍼(?!블릭)/i, /refurb/i, /整備済み/, /벌크/, /\bbulk\b/i,
   /필름/, /강화유리/, /tempered/i, /파우치/, /pouch/i, /커버/, /\bcover\b/i, /カバー/, /덮개/,
   /홀더/, /holder/i, /ホルダー/, /도크/, /\bdock\b/i, /그립/, /\bgrip\b/i, /グリップ/, /테이프/, /\btape\b/i, /스킨/, /\bskin\b/i,
   /스케이트/, /피트/, /어댑터/, /adapter/i, /アダプタ/, /젠더/, /케이블/, /\bcable\b/i, /충전기/, /charger/i,
@@ -134,7 +134,7 @@ const BLOCK_PATTERNS = [
 
 // 정품 표기(브랜드를 못 잡는 일반 상품에서 이 표기가 있어야 통과)
 const GENUINE_RE = /정품|공식|정식|오리지널|\bofficial\b|\boriginal\b|정규\s*품|正規|純正|新品|미개봉/i;
-const NEGATIVE_RE = /중고|\bused\b|中古|開封|개봉|ジャンク|리퍼|refurb/i;
+const NEGATIVE_RE = /중고|\bused\b|中古|開封|개봉|ジャンク|리퍼(?!블릭)|refurb/i;
 
 /* ────────────────────────── 브랜드 사전 ────────────────────────── */
 // brandKey: 사이트 코드 / aliases: 제목에서 찾을 표기 / latin: 검색어로 쓸 영문 표기
@@ -1145,6 +1145,14 @@ export default async function handler(req, res) {
   const best = finalAccepted[0];
   const isCheaper =
     best && domPrice - best.calc.finalKrw >= MIN_SAVE_KRW && ((domPrice - best.calc.finalKrw) / domPrice) * 100 >= MIN_SAVE_PCT;
+  // 2026-12-31: 문턱(5,000원·10%) 미달이라도 이베이가 해외 최저이고 국내보다 싸면
+  // 상세 하단에 '이베이 최저가 N원 →' 한 줄로만 담백하게 노출합니다(별도 큰 박스 없음).
+  let ebayBest = null;
+  for (const b of finalAccepted) {
+    const src = String((b && b.item && b.item.source) || "").toLowerCase();
+    if (!/ebay/.test(src)) continue;
+    if (Number(b.calc.finalKrw) > 0 && Number(b.calc.finalKrw) < domPrice) { ebayBest = b; break; }
+  }
 
   const sources = {};
   for (const b of buckets) {
@@ -1161,6 +1169,8 @@ export default async function handler(req, res) {
     domPrice,
     cheaper: !!isCheaper,
     item: isCheaper ? buildItem(best) : null,
+    // 문턱 미달이어도 eBay가 국내보다 싸면 한 줄 힌트용으로 내려줍니다(cheaper:false 와 함께 올 수 있음).
+    ebay: ebayBest ? buildItem(ebayBest) : null,
     // 차순위 대안은 '더 싼' 경우에만, 최고 2건
     alternatives: isCheaper ? finalAccepted.slice(1, 3).map(buildItem).filter((x) => x.savedKrw > 0) : [],
     sources,

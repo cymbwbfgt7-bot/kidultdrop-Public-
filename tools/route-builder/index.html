@@ -505,6 +505,9 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
 .rlist .ra a:first-child{background:var(--kd-ink);border-color:var(--kd-ink);color:#fff}
 .small{font-size:11px;font-weight:500;line-height:1.6;color:var(--kd-sub);margin:8px 0 0}
 .chev{display:inline-flex;align-items:center;font-style:normal}.chev svg{display:block}
+
+.rb-share{width:100%;height:44px;margin:0 0 4px;border:1.3px solid #17181b;border-radius:13px;background:#17181b;color:#fff;font-family:inherit;font-size:13px;font-weight:850;letter-spacing:-.02em;cursor:pointer;box-shadow:2px 2px 0 #ffd6dd}
+.rb-share:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #ffd6dd}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"성지 코스 빌더 — 지역·테마·시간으로 동선 만들기","url":"https://kidultdrop.com/tools/route-builder/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ko-KR","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"publisher":{"@type":"Organization","name":"키덜트드롭","url":"https://kidultdrop.com/"}}</script>
 </head>
@@ -706,6 +709,7 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
     var head = '<div class="res"><div class="rh"><span class="rt">' + zone + " · " + route.length + "곳 코스</span>"
       + '<span class="rv">' + timeLabel(totalMin) + "</span></div>"
       + '<div class="verdict v-ok">도보 ' + km.toFixed(1) + "km · 이동 " + Math.round(walkMin) + "분 + 매장당 12분</div>"
+      + '<button type="button" class="rb-share" id="rbShare" onclick="window.rbShare&&window.rbShare(this)">친구한테 보내기 · 링크 복사</button>'
       + "<ul><li><span>이동 거리</span><b>" + km.toFixed(1) + "km</b></li>"
       + "<li><span>예상 소요</span><b>" + timeLabel(totalMin) + "</b></li>"
       + "<li><span>예상 지출</span><b>" + Math.round(spend).toLocaleString("ko-KR") + "원</b></li>"
@@ -729,8 +733,27 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
         if (mb) { document.querySelectorAll("[data-rb-time]").forEach(function (x) { x.classList.toggle("on", x === mb); }); }
       }
       if (zn) { ZONE_SEL.value = zn; }
+      var bg = p.get("budget"); if (bg && document.getElementById("rbBudget")) document.getElementById("rbBudget").value = String(bg).replace(/[^0-9]/g, "").slice(0, 7);
     } catch (e) {}
   }
+  window.rbShare = function (btn) {
+    try {
+      var zn = ZONE_SEL.value || "";
+      var thEl = document.querySelector("[data-theme-on].on"), th = thEl ? thEl.getAttribute("data-theme-on") : "all";
+      var tmEl = document.querySelector("[data-rb-time].on"), tm = tmEl ? tmEl.getAttribute("data-rb-time") : "t2";
+      var bg = String(document.getElementById("rbBudget").value || "").replace(/[^0-9]/g, "").slice(0, 7);
+      var u = new URL(location.href);
+      u.search = "?zone=" + encodeURIComponent(zn) + "&theme=" + encodeURIComponent(th) + "&time=" + encodeURIComponent(tm) + (bg ? "&budget=" + encodeURIComponent(bg) : "");
+      var link = u.toString();
+      try { history.replaceState(null, "", link); } catch (e1) {}
+      function done() {
+        if (btn) { btn.textContent = "코스 링크 복사됨 ✓"; setTimeout(function () { btn.textContent = "친구한테 보내기 · 링크 복사"; }, 1700); }
+        try { if (window.kdToolTrack) window.kdToolTrack("route_share_copy", { zone: zn, theme: th, time: tm }); } catch (e2) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { window.prompt("이 링크를 복사하세요", link); });
+      else window.prompt("이 링크를 복사하세요", link);
+    } catch (e) {}
+  };
   document.querySelectorAll("[data-theme-on]").forEach(function (b) {
     b.addEventListener("click", function () {
       document.querySelectorAll("[data-theme-on]").forEach(function (x) { x.classList.toggle("on", x === b); });
@@ -749,5 +772,11 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),l
   load();
 })();
 </script>
+<script defer src="/assets/kd-beta-tools.js"></script>
+<footer class="kd-legal-foot" style="margin:28px 0 0;padding:16px 16px 96px;border-top:1px solid #eceef2;text-align:center;font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif;font-size:11px;font-weight:600;line-height:1.75;letter-spacing:-.01em;color:#7b8490;background:#fffdf9;">
+<div><a href="/about/" style="color:#505866;text-decoration:underline;">서비스 소개</a> · <a href="/privacy/" style="color:#505866;text-decoration:underline;">개인정보처리방침</a> · <a href="/terms/" style="color:#505866;text-decoration:underline;">이용약관</a> · <a href="/about/" style="color:#505866;text-decoration:underline;">제휴·광고 고지</a></div>
+<div style="margin-top:4px;">문의 <a href="mailto:kidultdrop.kr@gmail.com" style="color:#505866;text-decoration:underline;">kidultdrop.kr@gmail.com</a> · 운영 키덜트드롭</div>
+<div style="margin-top:4px;font-weight:500;color:#8a929c;">링크 일부는 제휴 마케팅 링크이며, 이를 통해 구매 시 일정 수수료를 받을 수 있습니다. 가격·순위에는 영향이 없습니다.</div>
+</footer>
 </body>
 </html>

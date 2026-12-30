@@ -15,6 +15,15 @@ const MAX_COMMENT = 120;
 const MAX_NICK = 12;
 const MAX_TAGS = 5;
 const LIST_LIMIT = 24;
+const MAX_CMT_NICK = 12;
+const MAX_CMT_BODY = 300;
+const CMT_LIST_LIMIT = 100;
+const CMT_BLOCK_RE = /(?:시발|씨발|ㅅㅂ|병신|개새끼|좆|꺼져|닥쳐|fuck|shit|bitch)/i;
+const CMT_URL_RE = /https?:\/\/|www\.|(?:[a-z0-9-]+\.)+(?:com|net|kr|me|ly|shop|link)\b/i; 
+
+// 2026-12-31: 댓글 저장소 DDL 은 여기서 실행하지 않습니다(운영 DB 스키마 무변경).
+// 베타 승인 뒤 sql/gallery_comments.sql 을 D1에 적용하면 이 핸들러가 바로 읽고 씁니다.
+// 표가 아직 없으면 조회는 빈 목록(fallback) 으로, 작정은 503 '준비 중' 으로 답합니다.
 
 const DDL = `CREATE TABLE IF NOT EXISTS gallery_posts (
   id TEXT PRIMARY KEY,
@@ -137,6 +146,114 @@ function cleanText(v, limit) {
     .slice(0, limit);
 }
 
+function cleanCommentBody(v) {
+  return cleanText(v, MAX_CMT_BODY).replace(/\s+/g, " ").trim();
+}
+function commentBlockReason(text) {
+  const t = String(text || "");
+  if (!t) return "댓글을 적어 주세요.";
+  if (t.length < 2) return "댓글을 조금 더 적어 주세요.";
+  if (CMT_URL_RE.test(t)) return "링크는 댓글에 남길 수 없어요.";
+  if (CMT_BLOCK_RE.test(t)) return "사용할 수 없는 표현이 있어요.";
+  if (/(.)\1{7,}/.test(t)) return "같은 글자를 너무 많이 반복했어요.";
+  if (/[\u0000-\u001f]/.test(t)) return "사용할 수 없는 문자가 들어 있어요.";
+  return "";
+}
+async function sha256Hex(s) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(s || "")));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) {
+    // 아주 오래된 런타임 폴백(같은 값이면 같은 문자열)
+    let h = 2166136261;
+    const str = String(s || "");
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return "f" + (h >>> 0).toString(16);
+  }
+}
+function commentRow(r) {
+  return { id: r.id, post_id: r.post_id, nick: r.nick, body: r.body, created_at: r.created_at };
+}
+async function handleCommentGet(db, url) {
+  const postId = cleanText(url.searchParams.get("comments"), 80);
+  if (!postId) return json({ ok: true, comments: [], fallback: true });
+  if (!db) return json({ ok: true, comments: [], fallback: true, message: "댓글 저장소를 준비 중이에요." });
+  try {
+    const rows = await db
+      .prepare("SELECT id,post_id,nick,body,created_at FROM gallery_comments WHERE post_id = ?1 ORDER BY created_at ASC LIMIT ?2")
+      .bind(postId, CMT_LIST_LIMIT)
+      .all();
+    return json({ ok: true, comments: (rows.results || []).map(commentRow) });
+  } catch (e) {
+    // 표가 아직 없어도 화면은 깨지지 않습니다.
+    return json({ ok: true, comments: [], fallback: true, message: "댓글 저장소를 준비 중이에요." });
+  }
+}
+async function handleCommentPost(db, url, request) {
+  if (!db) return json({ ok: false, comments_unavailable: true, error: "댓글 저장소를 준비 중이에요." }, 503);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ ok: false, error: "요청을 읽지 못했어요." }, 400); }
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+
+  const reportId = cleanText(url.searchParams.get("report_comment"), 80);
+  if (reportId) {
+    const reason = cleanText(body && body.reason, 80) || "기타";
+    try {
+      const id = "cr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      await db.prepare("INSERT INTO gallery_comment_reports (id,comment_id,reason,created_at,ip) VALUES (?1,?2,?3,?4,?5)")
+        .bind(id, reportId, reason, new Date().toISOString(), ip).run();
+      return json({ ok: true, accepted: true });
+    } catch (e) {
+      return json({ ok: true, accepted: false, fallback: true, message: "신고 접수는 저장소 준비 뒤 열려요." });
+    }
+  }
+
+  const delId = cleanText(url.searchParams.get("comment_del"), 80);
+  if (delId) {
+    const token = String((body && body.token) || "").trim();
+    if (token.length < 8) return json({ ok: false, error: "삭제 권한이 없어요." }, 403);
+    try {
+      const row = await db.prepare("SELECT id,delete_hash FROM gallery_comments WHERE id = ?1").bind(delId).first();
+      if (!row) return json({ ok: false, error: "이미 지워진 댓글이에요." }, 404);
+      const hash = await sha256Hex(token);
+      if (row.delete_hash !== hash) return json({ ok: false, error: "삭제 권한이 없어요." }, 403);
+      await db.prepare("DELETE FROM gallery_comments WHERE id = ?1 AND delete_hash = ?2").bind(delId, hash).run();
+      return json({ ok: true, id: delId });
+    } catch (e) {
+      return json({ ok: false, comments_unavailable: true, error: "댓글 저장소를 준비 중이에요." }, 503);
+    }
+  }
+
+  const postId = cleanText(url.searchParams.get("comment"), 80);
+  if (!postId) return json({ ok: false, error: "댓글을 달 글을 찾지 못했어요." }, 400);
+  const nick = cleanText(body && body.nick, MAX_CMT_NICK) || "익명";
+  const text = cleanCommentBody(body && body.body);
+  const token = String((body && body.token) || "").trim();
+  if (token.length < 8 || token.length > 96) return json({ ok: false, error: "작성 토큰이 필요해요." }, 400);
+  const block = commentBlockReason(text);
+  if (block) return json({ ok: false, error: block }, 400);
+  try {
+    // 도배 방어: 같은 IP 10분 5건 + 같은 글에 같은 내용 60초 쿨다운.
+    if (ip) {
+      const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const c = await db.prepare("SELECT COUNT(*) AS n FROM gallery_comments WHERE ip = ?1 AND created_at >= ?2").bind(ip, since).first();
+      if (c && Number(c.n) >= 5) return json({ ok: false, error: "잠깐 쉬어 가요. 10분 뒤에 다시 쓸 수 있어요." }, 429);
+      const last = await db.prepare("SELECT body,created_at FROM gallery_comments WHERE ip = ?1 AND post_id = ?2 ORDER BY created_at DESC LIMIT 1").bind(ip, postId).first();
+      if (last && last.body === text && Date.now() - Date.parse(last.created_at || 0) < 60000) {
+        return json({ ok: false, error: "방금 같은 댓글을 썼어요." }, 429);
+      }
+    }
+    const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const createdAt = new Date().toISOString();
+    const hash = await sha256Hex(token);
+    await db.prepare("INSERT INTO gallery_comments (id,post_id,nick,body,delete_hash,created_at,ip,is_seed) VALUES (?1,?2,?3,?4,?5,?6,?7,0)")
+      .bind(id, postId, nick, text, hash, createdAt, ip).run();
+    return json({ ok: true, comment: { id, post_id: postId, nick, body: text, created_at: createdAt } });
+  } catch (e) {
+    return json({ ok: false, comments_unavailable: true, error: "댓글 저장소를 준비 중이에요." }, 503);
+  }
+}
+
 // 2026-12-23: 인기순(sort=popular) — 하트(likes) 많은 순 내림차순이 최우선.
 // 동률일 때만 실유저 글(is_seed=0)을 시드 글보다 앞에, 그다음 최신순.
 function isPopularSort(sort) {
@@ -239,6 +356,8 @@ export async function onRequestGet(context) {
   const url = new URL(request.url);
   const db = env && env.SNAPSHOTS;
   const sort = cleanText(url.searchParams.get("sort"), 12).toLowerCase();
+  // 댓글 조회는 글 목록·사진 처리보다 먼저 분기합니다(운영 표 스키마 변경 없음).
+  if (url.searchParams.get("comments") != null) return handleCommentGet(db, url);
 
   if (!db) {
     // D1 바인딩이 없어도 화면이 비지 않게 예시 글만 그대로 내려줍니다(읽기 전용).
@@ -294,6 +413,10 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const db = env && env.SNAPSHOTS;
+  // 댓글 쓰기·삭제·신고는 ensureSchema(글 표 생성) 전에 처리합니다.
+  if (url.searchParams.get("comment") != null || url.searchParams.get("comment_del") != null || url.searchParams.get("report_comment") != null) {
+    return handleCommentPost(db, url, request);
+  }
   if (!db) return json({ ok: false, error: "저장소를 준비 중이에요. 잠시 뒤 다시 시도해 주세요." }, 503);
 
   const likeId = url.searchParams.get("like");

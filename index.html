@@ -1924,6 +1924,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .price-band-main strong { font-size: 16px; font-family: "JetBrains Mono", Pretendard, monospace; font-weight: 800; letter-spacing: -0.03em; }
   .price-band-main span { font-size: 10.5px; color: var(--muted); }
   .price-band-main em { font-style: normal; margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--green); }
+  .price-band-main em.over { color: #b45309; }
   .price-band-range { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
   .price-band-note { font-size: 10.5px; color: var(--amber); margin-top: 4px; line-height: 1.5; }
 
@@ -3835,6 +3836,24 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   /* 상품 줄의 '최저가 ›' — 위 메인 CTA와 무게가 겹치지 않게 테두리만 남긴 보조 버튼(2026-12-16) */
   .kdmd-pr-go { flex: 0 0 auto; height: 26px; padding: 0 9px; display: inline-flex; align-items: center; gap: 1px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
   .kdmd-pr-go:active { transform: scale(.97); background: var(--surface-2); }
+  .kdmd-pr-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .kdmd-pr-shops { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .kdmd-pr-shop { height: 22px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 7px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+  .kdmd-pr-shop:active { transform: scale(.97); }
+  .kdmd-ips { display: flex; gap: 6px; margin-top: 9px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .kdmd-ips::-webkit-scrollbar { display: none; }
+  .kdmd-ip { flex: 0 0 auto; height: 27px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; }
+  .kdmd-ip:active { transform: scale(.97); }
+  :root[data-theme="dark"] .kdmd-pr-shop { background: #2b2f36; border-color: rgba(255,255,255,.12); color: #b0b8c1; }
+  :root[data-theme="dark"] .kdmd-ip { background: #2b2f36; border-color: rgba(255,255,255,.12); color: #b0b8c1; }
+  /* 2026-12-31: 세 곳(지도 팝업·중고 상세·키덜트존 상세) 공통 AD 1줄 */
+  .kd-adline { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 10.5px; font-weight: 600; line-height: 1.35; color: var(--muted); }
+  .kd-adline-badge { flex: 0 0 auto; height: 17px; padding: 0 5px; display: inline-flex; align-items: center; border-radius: 5px; background: var(--surface-2); color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .02em; }
+  .kd-adline-text { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kd-adline-link { flex: 0 0 auto; height: 24px; padding: 0 7px; display: inline-flex; align-items: center; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+  .kd-adline-link:active { transform: scale(.97); background: var(--surface-2); }
+  :root[data-theme="dark"] .kd-adline-badge { background: #2b2f36; }
+  :root[data-theme="dark"] .kd-adline-link { border-color: rgba(255,255,255,.14); color: #b0b8c1; }
   :root[data-theme="dark"] .kdmd-prs { border-top-color: rgba(255,255,255,.10); }
   :root[data-theme="dark"] .kdmd-pr + .kdmd-pr { border-top-color: rgba(255,255,255,.08); }
   :root[data-theme="dark"] .kdmd-prs-h button { background: #2b2f36; border-color: rgba(255,255,255,.12); color: #b0b8c1; }
@@ -4810,6 +4829,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .ovs-help-body b { color: var(--text); font-weight: 700; }
   .ovs-help-body a { color: var(--accent); font-weight: 800; text-decoration: underline; }
   .ovs-note { margin-top: 6px; font-size: 9.5px; line-height: 1.45; color: var(--muted); text-align: center; }
+  .ovs-hint { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); }
+  .ovs-hint-t { flex: 0 0 auto; padding: 2px 6px; border-radius: 6px; background: var(--surface); color: var(--muted); font-size: 9.5px; font-weight: 700; }
+  .ovs-hint a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; color: var(--text); text-decoration: none; }
+  .ovs-hint a:active { opacity: .6; }
 
   /* ── 공유 버튼 · 공유 시트 (로컬 시안 2026-12-08) ──────────────────── */
   .modal-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
@@ -5088,6 +5111,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <button class="kdmap-report" id="kdMapReport" type="button">매장 제보</button>
     </div>
     <button class="kdmap-rep" id="kdMapRepTop" type="button"><span>우리 동네 가챠샵이 빠졌나요?</span><span><b>10초 제보</b><span class="ar" aria-hidden="true">→</span></span></button>
+    <button type="button" class="kdmap-owner" onclick="openReqModal({owner:true})" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:7px 0 0;padding:9px 10px;border:1px solid var(--line,#eceef2);border-radius:10px;background:var(--surface,#fff);color:var(--muted,#64707d);font-family:inherit;font-size:11.5px;font-weight:700;letter-spacing:-.02em;cursor:pointer;">사장님이신가요? 공식 매장·입고 소식 <b style="color:var(--text,#191f28);font-weight:800;">무료 등록 →</b></button>
     <div class="kdmap-filters" id="kdMapCats"></div>
     <div class="kdmap-filters" id="kdMapRegions"></div>
     <div class="kdmap-filters" id="kdMapZones" hidden></div>
@@ -5170,7 +5194,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <section class="kdfaq" aria-labelledby="kdGuideTitle" style="margin:30px 0 6px;padding:18px 16px 6px;border:1px solid var(--line,#eceef2);border-radius:16px;background:var(--surface,#fff);">
     <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-0.01em;">키덜트드롭 가이드</div>
     <h2 id="kdGuideTitle" style="margin:4px 0 6px;font-size:16px;font-weight:800;letter-spacing:-0.035em;color:var(--text);">사기 전에 확인할 것들</h2>
-    <p style="margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.65;color:var(--muted);letter-spacing:-0.02em;">배송비 포함 총액, 중고 3사 시세, 가품 구별, 보관 규격까지 — 레고·피규어·카드·건프라를 사고팔 때 필요한 기준을 50편으로 정리했습니다. 매장 1,029곳과 중고 표본 1,516건을 기준으로 씁니다.</p>
+    <p style="margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.65;color:var(--muted);letter-spacing:-0.02em;">배송비 포함 총액, 중고 3사 시세, 가품 구별, 보관 규격까지 — 레고·피규어·카드·건프라를 사고팔 때 필요한 기준을 56편으로 정리했습니다. 매장 1,029곳과 중고 표본 1,516건을 기준으로 씁니다.</p>
     <h3 style="margin:16px 0 8px;font-size:13px;font-weight:800;letter-spacing:-0.03em;color:var(--text);">자주 묻는 질문</h3>
     <div style="border:1px solid var(--line,#eceef2);border-radius:12px;overflow:hidden;">
       <details style="border-top:1px solid var(--line,#eceef2);">
@@ -5195,7 +5219,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       </details>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 10px;font-size:11px;font-weight:700;">
-      <a href="/guide/" style="color:var(--muted);text-decoration:underline;">가이드 50편</a>
+      <a href="/guide/" style="color:var(--muted);text-decoration:underline;">가이드 56편</a>
       <a href="/tools/" style="color:var(--muted);text-decoration:underline;">도구 12종</a>
       <a href="/stores/" style="color:var(--muted);text-decoration:underline;">지역별 매장</a>
       <a href="/faq/" style="color:var(--muted);text-decoration:underline;">자주 묻는 질문</a>
@@ -5231,6 +5255,141 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </p>
   </section>
   <!-- KD-HOME-SUMMARY:END -->
+
+  <style>
+  /* 2026-12-31 베타 — 1일 1회 가챠 캡슐 위젯 */
+  .kd-cap-sec{margin:22px 0 6px;padding:18px 16px 16px;border:1px solid var(--line,#eceef2);border-radius:20px;background:linear-gradient(180deg,#fffdf9,#fbf8f2);position:relative;overflow:hidden}
+  .kd-cap-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .kd-cap-head h2{margin:0;font-size:15px;font-weight:850;letter-spacing:-.035em;color:#17181b}
+  .kd-cap-head span{font-size:10.5px;font-weight:750;color:#8a8378}
+  .kd-cap-sub{margin:0 0 2px;font-size:11.5px;font-weight:550;line-height:1.6;color:#7b8490}
+  .kd-cap-stage{position:relative;height:228px;margin:2px auto 2px;max-width:340px;display:flex;align-items:center;justify-content:center}
+  .kd-cap-machine{width:246px;height:246px;display:block;overflow:visible;filter:drop-shadow(0 12px 16px rgba(23,24,27,.10))}
+  .cap-dome{fill:url(#capGlass);stroke:#25282d;stroke-width:1.8}
+  .cap-dome-hi{fill:rgba(255,255,255,.72)}
+  .cap-capsule{transform-box:fill-box;transform-origin:50% 50%}
+  .kd-cap-stage.spinning .cap-capsule{animation:capShake .52s ease-in-out infinite alternate}
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(2n){animation-delay:-.16s}
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(3n){animation-delay:-.32s}
+  @keyframes capShake{0%{transform:translate(-2px,2px) rotate(-8deg)}50%{transform:translate(3px,-3px) rotate(7deg)}100%{transform:translate(-1px,1px) rotate(-4deg)}}
+  #capDial{transform-box:fill-box;transform-origin:50% 50%}
+  .kd-cap-stage.spinning #capDial{animation:capDial 1.05s cubic-bezier(.16,.78,.25,1) forwards}
+  @keyframes capDial{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+  .cap-out{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+  .kd-cap-stage.releasing .cap-out{animation:capOut .78s cubic-bezier(.18,.82,.32,1.18) forwards}
+  @keyframes capOut{0%{opacity:0;transform:translate(0,-28px) scale(.45) rotate(-12deg)}18%{opacity:1;transform:translate(0,-18px) scale(.86) rotate(-8deg)}55%{opacity:1;transform:translate(10px,26px) scale(1) rotate(8deg)}76%{transform:translate(16px,14px) scale(1.02) rotate(2deg)}100%{opacity:1;transform:translate(20px,24px) scale(1) rotate(-4deg)}}
+  .kd-cap-stage.opened .cap-out{animation:capSplit .42s ease forwards}
+  @keyframes capSplit{0%{opacity:1;transform:translate(20px,24px) scale(1)}100%{opacity:0;transform:translate(20px,18px) scale(1.35)}}
+  .cap-spark{opacity:0}
+  .kd-cap-stage.opened .cap-spark{animation:sparkPop .55s ease-out forwards}
+  @keyframes sparkPop{0%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.45)}}
+  #capDial{cursor:pointer}
+  .kd-cap-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:168px;height:46px;padding:0 18px;border:1.4px solid #17181b;border-radius:999px;background:#17181b;color:#fff;font-family:inherit;font-size:13.5px;font-weight:850;letter-spacing:-.025em;cursor:pointer;box-shadow:2px 2px 0 #ffd6dd;transition:transform .1s ease,box-shadow .1s ease}
+  .kd-cap-btn:active{transform:translate(2px,2px);box-shadow:none}
+  .kd-cap-btn[disabled]{opacity:.55;cursor:default;box-shadow:none}
+  .kd-cap-actions{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+  .kd-cap-mini{border:1px solid #e6dfd3;background:#fffdf8;color:#6b7480;border-radius:999px;height:36px;padding:0 12px;font-family:inherit;font-size:11px;font-weight:750;cursor:pointer}
+  .kd-cap-mini[hidden]{display:none}
+  .kd-cap-result{display:none;margin:12px 0 0;padding:14px;border:1px solid #e9e1d5;border-radius:16px;background:#fffdf8;animation:capCardIn .42s cubic-bezier(.2,1.15,.3,1) both}
+  .kd-cap-result.show{display:block}
+  @keyframes capCardIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .kd-cap-res-kick{font-size:10px;font-weight:850;color:#f04452;letter-spacing:.08em}
+  .kd-cap-res-tip{margin:5px 0 10px;font-size:14px;font-weight:850;line-height:1.45;letter-spacing:-.035em;color:#17181b;word-break:keep-all}
+  .kd-cap-store{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 11px;border:1px solid #ece5da;border-radius:12px;background:#fff;text-decoration:none}
+  .kd-cap-store:active{background:#fff6f7}
+  .kd-cap-store b{display:block;font-size:12.5px;font-weight:850;letter-spacing:-.025em;color:#17181b}
+  .kd-cap-store span{display:block;margin-top:2px;font-size:10.5px;font-weight:600;line-height:1.45;color:#7b8490}
+  .kd-cap-store em{flex:0 0 auto;font-style:normal;font-size:10.5px;font-weight:850;color:#17181b;border-bottom:1px solid #17181b;white-space:nowrap}
+  .kd-cap-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px}
+  .kd-cap-sound{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:3px 0;font-family:inherit;font-size:10.5px;font-weight:700;color:#8a929c;cursor:pointer}
+  .kd-cap-share{border:0;background:none;padding:3px 0;font-family:inherit;font-size:10.5px;font-weight:800;color:#17181b;text-decoration:underline;cursor:pointer}
+  .kd-cap-toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);background:#17181b;color:#fff;padding:9px 14px;border-radius:999px;font-size:11.5px;font-weight:750;opacity:0;pointer-events:none;transition:.2s;z-index:95}
+  .kd-cap-toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (prefers-reduced-motion: no-preference){
+    html.kd-mode-anim body{animation:kdModeSoft .29s cubic-bezier(.2,.8,.2,1)}
+    body,.chip,.kdc,.kdc-ad,.card,.used-card,.subchip,.topbar{transition:background-color .28s ease,color .28s ease,border-color .28s ease,opacity .25s ease}
+  }
+  @keyframes kdModeSoft{0%{opacity:.78;transform:translateY(2px)}100%{opacity:1;transform:translateY(0)}}
+  @media(max-width:360px){.kd-cap-stage{height:208px}.kd-cap-machine{width:224px;height:224px}}
+  </style>
+  <!-- KD-CAPSULE:START (2026-12-31 베타 — 1일 1회 오늘의 캡슐) -->
+  <section class="kd-cap-sec" id="kdCapsule" aria-labelledby="kdCapTitle">
+    <div class="kd-cap-head"><h2 id="kdCapTitle">오늘의 캡슐</h2><span>1일 1회 · 공짜</span></div>
+    <p class="kd-cap-sub">손잡이를 돌리면 오늘의 덕질 팁과 홍대·성수 실제 매장 한 곳이 나와요.</p>
+    <a href="/spot/late-night/" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 0;padding:8px 10px;border:1px solid #ece5da;border-radius:10px;background:#fffdf8;text-decoration:none;"><span style="font-size:11px;font-weight:750;letter-spacing:-.02em;color:#505866;">밤 10시 이후까지 여는 홍대 가챠샵 <b style="color:#17181b;font-weight:900;">10곳</b> · 성수 <b style="color:#17181b;font-weight:900;">1곳</b></span><span style="flex:0 0 auto;font-size:10.5px;font-weight:800;color:#17181b;">심야 지도 →</span></a>
+    <div class="kd-cap-stage" id="kdCapStage">
+      <svg class="kd-cap-machine" viewBox="0 0 260 260" aria-hidden="true">
+        <defs>
+          <radialGradient id="capGlass" cx="34%" cy="26%" r="80%"><stop offset="0%" stop-color="#ffffff"/><stop offset="42%" stop-color="#eaf6ff"/><stop offset="100%" stop-color="#b9d8ec"/></radialGradient>
+          <linearGradient id="capBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#e9e3d8"/></linearGradient>
+          <linearGradient id="capChrome" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f9fafb"/><stop offset="45%" stop-color="#c8ccd2"/><stop offset="100%" stop-color="#8c939c"/></linearGradient>
+          <linearGradient id="capPink" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff5f7"/><stop offset="52%" stop-color="#ffc8d4"/><stop offset="100%" stop-color="#ef8fa5"/></linearGradient>
+          <linearGradient id="capMint" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fffef4"/><stop offset="50%" stop-color="#dff4b2"/><stop offset="100%" stop-color="#a8cf6d"/></linearGradient>
+          <linearGradient id="capSky" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#cdeaff"/><stop offset="100%" stop-color="#8fc2e9"/></linearGradient>
+        </defs>
+        <ellipse cx="130" cy="243" rx="80" ry="10" fill="rgba(23,24,27,.13)"/>
+        <!-- base -->
+        <path d="M48 130h164a16 16 0 0 1 16 16v54a20 20 0 0 1-20 20H52a20 20 0 0 1-20-20v-54a16 16 0 0 1 16-16z" fill="url(#capBody)" stroke="#25282d" stroke-width="1.8"/>
+        <path d="M32 172h196v12H32z" fill="#f2ede4"/>
+        <path d="M36 172h188" stroke="url(#capChrome)" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="67" cy="205" r="3.2" fill="#c9c2b6"/><circle cx="193" cy="205" r="3.2" fill="#c9c2b6"/>
+        <rect x="63" y="184" width="22" height="7" rx="3.5" fill="#d6cfc3"/>
+        <circle cx="130" cy="188" r="24" fill="#fffdf8" stroke="#25282d" stroke-width="1.6"/>
+        <circle cx="130" cy="188" r="14" fill="#d9eefc" stroke="#25282d" stroke-width="1.4"/>
+        <path d="M120 196h20" stroke="#25282d" stroke-width="3" stroke-linecap="round"/>
+        <!-- dome -->
+        <circle cx="130" cy="104" r="88" fill="url(#capGlass)" stroke="#25282d" stroke-width="2.2"/>
+        <path d="M63 70c17-25 44-38 70-39" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M57 93c2-7 5-12 9-17" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="130" cy="104" r="81" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.6"/>
+        <path d="M191 144c-5 20-19 34-38 41" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"/>
+        <!-- capsules inside -->
+        <g class="cap-capsule"><circle cx="83" cy="130" r="19" fill="url(#capPink)" stroke="#25282d" stroke-width="1.5"/><path d="M64 130h38" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
+        <g class="cap-capsule"><circle cx="112" cy="139" r="17" fill="url(#capMint)" stroke="#25282d" stroke-width="1.5"/><path d="M95 139h34" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
+        <g class="cap-capsule"><circle cx="148" cy="131" r="20" fill="url(#capSky)" stroke="#25282d" stroke-width="1.5"/><path d="M128 131h40" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
+        <g class="cap-capsule"><circle cx="180" cy="139" r="16" fill="url(#capPink)" stroke="#25282d" stroke-width="1.5"/><path d="M164 139h32" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
+        <g class="cap-capsule"><circle cx="102" cy="108" r="16" fill="url(#capSky)" stroke="#25282d" stroke-width="1.5"/><path d="M86 108h32" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
+        <g class="cap-capsule"><circle cx="139" cy="105" r="18" fill="url(#capMint)" stroke="#25282d" stroke-width="1.5"/><path d="M121 105h36" stroke="rgba(255,255,255,.85)" stroke-width="3"/></g>
+        <g class="cap-capsule"><circle cx="171" cy="114" r="14" fill="url(#capPink)" stroke="#25282d" stroke-width="1.5"/></g>
+        <path d="M63 134c3 31 28 57 67 57 37 0 63-23 67-54" fill="none" stroke="rgba(28,58,88,.13)" stroke-width="7" stroke-linecap="round"/>
+        <!-- dial -->
+        <g id="capDial"><circle cx="48" cy="144" r="24" fill="url(#capChrome)" stroke="#25282d" stroke-width="1.7"/><circle cx="48" cy="144" r="12" fill="#f7f8fa" stroke="#25282d" stroke-width="1.4"/><path d="M48 132v24M36 144h24" stroke="#6f7781" stroke-width="2.4" stroke-linecap="round"/><circle cx="48" cy="144" r="4" fill="#ef8fa5"/></g>
+        <!-- chute -->
+        <path d="M85 212h90v21H85z" fill="#d9d3c8" stroke="#25282d" stroke-width="1.6"/>
+        <path d="M92 215h76v13H92z" fill="#fffdf8"/>
+        <!-- output capsule -->
+        <g class="cap-out"><circle cx="130" cy="203" r="20" fill="url(#capPink)" stroke="#25282d" stroke-width="1.6"/><path d="M110 203h40" stroke="rgba(255,255,255,.9)" stroke-width="3.2"/><circle cx="122" cy="196" r="4" fill="rgba(255,255,255,.7)"/></g>
+        <!-- spark -->
+        <g class="cap-spark"><path d="M130 54l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#f04452"/><path d="M188 64l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5 2.5-6Z" fill="#d9a900"/><path d="M74 66l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#4a9bc9"/></g>
+      </svg>
+    </div>
+    <div class="kd-cap-actions">
+      <button type="button" class="kd-cap-btn" id="kdCapBtn">캡슐 돌리기</button>
+      <button type="button" class="kd-cap-mini" id="kdCapAgain" hidden>다시 뽑기</button>
+    </div>
+    <div class="kd-cap-result" id="kdCapResult" aria-live="polite"><div class="kd-cap-res-kick">오늘의 캡슐 결과</div><p class="kd-cap-res-tip" id="kdCapTip"></p><a class="kd-cap-store" id="kdCapStore" href="/spot/hongdae/"><span><b id="kdCapStoreName"></b><span id="kdCapStoreMeta"></span></span><em>지도 보기 →</em></a><div class="kd-cap-foot"><button type="button" class="kd-cap-sound" id="kdCapSound" aria-pressed="false">소리 끔</button><button type="button" class="kd-cap-share" id="kdCapShare">결과 문구 복사</button></div></div>
+  </section>
+  <div class="kd-cap-toast" id="kdCapToast"></div>
+  <!-- KD-CAPSULE:END -->
+  <!-- KD-BETA-EDITORIAL:BEGIN -->
+  <!-- 홈 정적 편집 섹션(2026-12-31): JS 꺼진 크롤러도 최신 실사진 가이드·리포트·운영 정보를 읽을 수 있습니다. -->
+  <section class="kd-editorial" aria-labelledby="kdEdTitle" style="margin:26px 0 6px;padding:4px 2px 10px;border-top:1px solid var(--line,#eceef2);">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 4px;">
+      <h2 id="kdEdTitle" style="margin:0;font-size:15px;font-weight:850;letter-spacing:-.03em;color:var(--text,#111);">최근 정리한 가이드·리포트</h2>
+      <span style="flex:0 0 auto;font-size:10.5px;font-weight:600;color:var(--muted,#64707d);">2026-12-31 갱신</span>
+    </div>
+    <p style="margin:0 0 2px;font-size:11.5px;font-weight:500;line-height:1.65;color:var(--muted,#64707d);">가격 비교 기준과 실사진 후기, 여성 키덜트를 위한 매장·일정 요약을 직접 확인한 내용만 적습니다.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 22px;"><a href="/guide/lego-5002123-darth-revan-real-check/" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">레고 5002123 다스 레반 미개봉 38만 원 — 박스 앞뒤 정품 확인</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">앞면 LEGO·STAR WARS·Darth Revan™·7 pcs, 뒷면 5002123·바코드·봉인선을 실물 사진으로 확인.</span></a><a href="/guide/lego-ninjago-70621-70625-collection/" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">레고 닌자고 70621~70625 시간의 지배자 5종 일괄 25만 원</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">2017년 5세트 1,385피스·16미니피규어 공식 구성과 중고 일괄 매물 확인 순서.</span></a><a href="/guide/ichibankuji-masterlise-box-check/" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">이치방쿠지 MASTERLISE 실물 두 박스 — 리카 24만·오바나이 17만</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">라스트원상 覚醒ver.와 B상 박스 표기, 정품 스티커·봉인 확인법 비교.</span></a><a href="/guide/chiikawa-plush-real-photos/" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">치이카와 인형·마스코트 실물 3종 — 하치와레·우사기·모몽가</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">미개봉 마스코트 3종, 29,800원 우사기 말 탈 인형, 치무탄·공주 드레스 실물.</span></a><a href="/guide/lego-star-wars-75051-75087-collection/" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">레고 스타워즈 75051·75087 단종 2종 — 490피스·370피스</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">Jedi Scout Fighter와 Anakin&#x27;s Custom Jedi Starfighter 구성·미니피규어 정리.</span></a><a href="/guide/pokemon-card-plush-collection/" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">포켓몬 후딘 ex 326/190 SSR 카드와 브케인 인형 보관 기록</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">한글판 후딘 ex 슬리브 상태와 브케인 봉제인형 관리, 탑로더 보관.</span></a><a href="/spot/kuji-seoul//" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">서울 이치방쿠지 취급 매장 61곳 — 권역별 지도·영업시간</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">홍대 31곳·신도림 9곳·서초 6곳 등 서울 취급 매장과 실제 등록 영업시간.</span></a><a href="/spot/late-night//" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">밤 10시 이후·자정·24시간 심야 매장 71곳</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">영업시간이 등록된 전국 매장 중 22시 이후 영업 매장만 지역별로 정리.</span></a><a href="/cal/jan-2027-summary//" style="display:block;padding:9px 0;border-top:1px solid var(--line,#eceef2);text-decoration:none;"><strong style="display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text,#191f28);line-height:1.45;">2027년 1월 가챠·이치방쿠지·산리오 발매 요약</strong><span style="display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.55;color:var(--muted,#64707d);">1월 관련 17건을 날짜별로. 일본 발매 기준과 일자 미정 항목 구분.</span></a></div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#eceef2);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;font-weight:650;line-height:1.6;">
+      <span style="color:var(--muted,#64707d);">운영: 키덜트드롭</span>
+      <a href="/about/" style="color:var(--muted,#64707d);text-decoration:underline;">서비스 소개</a>
+      <a href="/guide/price-data-method/" style="color:var(--muted,#64707d);text-decoration:underline;">가격 데이터 방법</a>
+      <a href="/spot/hongdae/" style="color:var(--muted,#64707d);text-decoration:underline;">홍대 가챠샵 지도</a>
+      <a href="/spot/seongsu/" style="color:var(--muted,#64707d);text-decoration:underline;">성수 가챠샵 지도</a>
+    </div>
+  </section>
+  <!-- KD-BETA-EDITORIAL:END -->
   <div class="footer-bar">
     <a id="promptSyncBtn" class="btn-add" href="prompt:키덜트드롭 가격을 오늘 기준으로 다시 조사해서 업데이트해 주세요"><span data-icon="refresh" data-size="15"></span>실시간 가격 다시 조사하기</a>
     <button type="button" class="foot-req" onclick="openReqModal()"><span data-icon="bulb" data-size="15"></span>카테고리·몰·개선 요청하기</button>
@@ -5399,11 +5558,81 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   </div>
 </div>
 
-<!-- 관리자 전용: 최근 24시간 방문·클릭 통계 -->
+<!-- 관리자 전용: 방문 통계 (오늘 vs 어제 · 유입처 · 세션별 타임라인) -->
+<style id="kdStStyle">
+  /* 방문 통계 — 오늘 vs 어제. 숫자는 또렷하게, 나머지는 조용하게(무신사·토스식 여백). */
+  .kdst { display: flex; flex-direction: column; gap: 20px; padding: 4px 0 2px; color: var(--text); letter-spacing: -0.01em; }
+  .kdst-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .kdst-period { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); font-weight: 600; word-break: keep-all; }
+  .kdst-period b { color: var(--text); font-weight: 800; }
+  .kdst-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2); flex: 0 0 auto; }
+  .kdst-seg button { appearance: none; -webkit-appearance: none; border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1; padding: 0 13px; min-height: 36px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .kdst-seg button.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, .14); }
+  .kdst-seg button:active { transform: scale(.97); }
+  .kdst-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .kdst-kpi { background: var(--surface-2); border-radius: 16px; padding: 13px 14px 12px; min-width: 0; }
+  .kdst-kpi-l { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .kdst-kpi-main { display: flex; align-items: baseline; gap: 7px; margin-top: 5px; flex-wrap: wrap; }
+  .kdst-kpi-main b { font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .kdst-dn { font-style: normal; font-size: 11.5px; font-weight: 800; padding: 3px 6px; border-radius: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kdst-dn.up { color: var(--green); background: var(--green-soft); }
+  .kdst-dn.dn { color: var(--sale); background: var(--sale-soft); }
+  .kdst-dn.flat { color: var(--muted); background: var(--accent-soft); }
+  .kdst-kpi-sub { margin-top: 6px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .kdst-kpi-sub b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kdst-note { margin: 9px 2px 0; font-size: 11px; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+  .kdst-note b { color: var(--text); font-weight: 800; }
+  .kdst-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
+  .kdst-sec-h h4 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.03em; }
+  .kdst-legend { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .kdst-legend i { display: inline-block; width: 10px; height: 5px; border-radius: 99px; background: var(--text); }
+  .kdst-legend i.y { opacity: .22; margin-left: 5px; }
+  .kdst-srow { padding: 9px 0 10px; border-bottom: 1px solid var(--line); }
+  .kdst-srow:last-child { border-bottom: none; padding-bottom: 2px; }
+  .kdst-srow-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .kdst-sname { font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .kdst-snum { font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .kdst-snum b { color: var(--text); font-weight: 800; }
+  .kdst-snum em { font-style: normal; font-weight: 800; margin-left: 3px; }
+  .kdst-snum em.up { color: var(--green); }
+  .kdst-snum em.dn { color: var(--sale); }
+  .kdst-snum em.flat { color: var(--muted); }
+  .kdst-bars { display: flex; flex-direction: column; gap: 3px; }
+  .kdst-bars i { display: block; height: 5px; border-radius: 99px; background: var(--text); }
+  .kdst-bars i.y { opacity: .22; }
+  .kdst-list { display: flex; flex-direction: column; gap: 8px; }
+  .kdst-sess { background: var(--surface-2); border-radius: 16px; padding: 12px 13px 11px; min-width: 0; }
+  .kdst-s1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .kdst-time { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-right: 2px; }
+  .kdst-srcb { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--surface); color: var(--text); }
+  .kdst-kind { font-size: 11px; font-weight: 800; padding: 3px 7px; border-radius: 7px; background: var(--accent-soft); color: var(--muted); }
+  .kdst-dev { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .kdst-stay { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kdst-ln { display: flex; gap: 7px; margin-top: 7px; font-size: 12px; line-height: 1.5; min-width: 0; }
+  .kdst-k { flex: 0 0 auto; color: var(--muted); font-weight: 600; font-size: 11px; padding-top: 1px; min-width: 36px; }
+  .kdst-v { min-width: 0; color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+  .kdst-v b { font-weight: 800; color: var(--muted); }
+  .kdst-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .kdst-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 9px; background: var(--surface); color: var(--text); }
+  .kdst-chip em { font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 4px; border-radius: 5px; background: var(--green-soft); color: var(--green); }
+  .kdst-chip em.no { background: var(--accent-soft); color: var(--muted); }
+  .kdst-more { border-top: 1px solid var(--line); padding-top: 12px; }
+  .kdst-more summary { cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--muted); list-style: none; padding: 6px 0; min-height: 36px; display: flex; align-items: center; justify-content: space-between; }
+  .kdst-more summary::-webkit-details-marker { display: none; }
+  .kdst-more summary::after { content: "펼치기"; font-size: 11.5px; font-weight: 700; }
+  .kdst-more[open] summary::after { content: "접기"; }
+  .kdst-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 2px; }
+  .kdst-foot span { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .kdst-foot b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kdst-rf { appearance: none; -webkit-appearance: none; flex: 0 0 auto; border: none; background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 0 14px; min-height: 36px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .kdst-rf:active { transform: scale(.97); }
+  .kdst-empty { padding: 22px 8px; text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  @media (max-width: 360px) { .kdst-kpi-main b { font-size: 24px; } }
+</style>
 <div class="modal-bg" id="kdStatsModal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="modal">
     <div class="modal-head">
-      <h3>방문 통계 · 최근 24시간</h3>
+      <h3>방문 통계</h3>
       <button class="modal-close" type="button" onclick="document.getElementById('kdStatsModal').classList.remove('open')">닫기</button>
     </div>
     <div id="kdStatsBody"></div>
@@ -8014,7 +8243,13 @@ function priceStats(it) {
   if (Array.isArray(it.malls)) {
     for (const m of it.malls) {
       const p = Number(m && m.price) || 0;
-      if (p > 0) raw.push(p);
+      if (p > 0) {
+        // 2026-12-31: 상세의 지금 값(now)은 배송비 포함 실구매가(syncItemNow)인데
+        // 중앙값만 상품가로 계산해 '고가 수준'과 '+24%'가 서로 어긋났습니다. 같은 총액 기준으로 통일합니다.
+        let fee = 0;
+        try { fee = (typeof mallFee === "function") ? (Number(mallFee(m.delivery, m.name)) || 0) : 0; } catch (eFee) { fee = 0; }
+        raw.push(p + fee);
+      }
     }
   }
   let prices = raw.filter(Boolean);
@@ -8513,8 +8748,9 @@ function mallShipLabel(delivery, mallName) {
 function getBuySignal(it) {
   const now = Number(it.now) || 0;
   const safe = safePriceFields(it);
-  const low = Number(safe.low) || now;
-  const high = Number(safe.high) || 0;
+  // 배송비 포함 실구매가로 맞춘 now가 기존 상품가 범위 밖으로 나가지 않게 같은 기준으로 맞춥니다.
+  const low = Math.min(Number(safe.low) || now, now || Number(safe.low) || 0);
+  const high = Math.max(Number(safe.high) || now, now);
   // 판매처 최저~최고 범위에서 지금 가격이 어디쯤인지로 판단 (실측 판매처 가격 기준)
   if (high > low) {
     const pos = (now - low) / (high - low);
@@ -8798,6 +9034,20 @@ function kdAffAnchor(url, mall, label, product, cta) {
     ` data-track-product="${esc(String(product || "").slice(0, 120))}"` +
     ` data-track-mall="${esc(mall)}" data-cta="${esc(cta)}">` +
     `<span>${esc(label)}</span><span class="kd-aff-go" aria-hidden="true">›</span></a>`;
+}
+// 2026-12-31: 수수료 0원 구역(지도 팝업·중고 상세·키덜트존 상세)에 붙이는 담백한 AD 1줄.
+// '광고 영역은 AD로 표시' 원칙대로 배지+문구+실제 제휴 링크(쿠팡·11번가)만 둡니다.
+function kdConsumableAdHtml(query, text, cta) {
+  try {
+    const L = kdAffSearchLinks(query);
+    if (!L) return "";
+    return `<div class="kd-adline" data-ad="consumable">` +
+      `<span class="kd-adline-badge">AD</span>` +
+      `<span class="kd-adline-text">${esc(text)}</span>` +
+      `<a class="kd-adline-link" href="${esc(safeUrl(L.coupang))}" target="_blank" rel="noopener sponsored" data-track-product="${esc(query)}" data-track-mall="쿠팡" data-cta="${esc((cta || "consumable") + "_coupang")}">쿠팡</a>` +
+      `<a class="kd-adline-link" href="${esc(safeUrl(L.eleven))}" target="_blank" rel="noopener sponsored" data-track-product="${esc(query)}" data-track-mall="11번가" data-cta="${esc((cta || "consumable") + "_11st")}">11번가</a>` +
+      `</div>`;
+  } catch (e) { return ""; }
 }
 // 상세 시트: 제휴 몰(쿠팡·11번가·G마켓 등)이 0건인 개인몰·시세 상품에만 한 줄을 붙입니다.
 function kdRenderDetailAffExit(it, malls) {
@@ -9352,12 +9602,12 @@ const FEM_HOT_AFFILIATE = [
 //  · 뺀 것: 포켓몬 배틀파트너즈 1박스(챠밍포) — 실조회 리뷰 8건·평점 4.88로 10건 미만이라 교체.
 //  · 쿠팡 25종은 이 자동화 환경에서 쿠팡이 접속을 막아(Access Denied) 2026-12-07 수집값 기준입니다.
 const AFF_EXTRA = [
-  {n:"nc",c:"figure",m:"덕질메이트",t:"먼작귀 치이카와 데스크 캘린더 2027년 달력 탁상용 캐릭터 나가노 굿즈",p:9000,o:9000,l:"https://naver.me/xnO7OOt7",r:1,i:"https://shop-phinf.pstatic.net/20261014_288/1791915631835zuIDK_JPEG/11909189857799534_1399244357.jpg",k:["먼작귀 2027 데스크 캘린더", "치이카와 2027 캘린더", "먼작귀 캘린더"]},
+  {n:"nc",c:"figure",m:"덕질메이트",t:"먼작귀 치이카와 데스크 캘린더 2027년 달력 탁상용 캐릭터 나가노 굿즈",p:9000,o:9000,l:"https://naver.me/xnO7OOt7",r:1,i:"https://shop-phinf.pstatic.net/20261014_288/1791915631835zuIDK_JPEG/11909189857799534_1399244357.jpg",k:["먼작귀 2027 데스크 캘린더", "치이카와 2027 캘린더", "먼작귀 캘린더", "치이카와 캘린더", "먼작귀 탁상 달력"]}, 
   {n:"nc",c:"figure",m:"덕질메이트",t:"먼작귀 치이카와 타월 수건 단품 1P 세면 자카드 페이스 타올 굿즈 핑크",p:13800,o:15800,l:"https://naver.me/GUT4T0Mj",r:2,i:"https://shop-phinf.pstatic.net/20241012_91/1728731020786QBAnS_PNG/76395938760561036_1455184711.png",k:["먼작귀 타월", "치이카와 타월", "먼작귀 수건"]},
   {n:"nc",c:"card",m:"잇템잡화점",t:"띠부씰앨범 포켓몬 띠부씰 크보 스티커 도감 바인더 북 산리오 치이카와",p:13900,o:20000,l:"https://naver.me/FfsIs8ze",r:3,i:"https://shop-phinf.pstatic.net/20250508_209/1746699156568YA3Xy_JPEG/1283211733407308_407918272.jpg",k:["띠부씰앨범", "띠부띠부씰 북", "띠부씰 바인더"]},
-  {n:"nc",c:"figure",m:"주주봉봉샵",t:"LED 산리오 하트봉 인형꽃다발 학예회 발표회 재롱잔치 졸업식 입학식 응원봉 시나모롤 핑크",p:17900,o:25000,l:"https://naver.me/IIDLDgqy",r:4,i:"https://shop-phinf.pstatic.net/20261101_169/1793515627903KR8iY_JPEG/19008958026293579_713915376.jpg",k:["LED 산리오 하트봉", "시나모롤 인형꽃다발", "산리오 하트봉"]},
+  {n:"nc",c:"figure",m:"주주봉봉샵",t:"LED 산리오 하트봉 인형꽃다발 학예회 발표회 재롱잔치 졸업식 입학식 응원봉 시나모롤 핑크",p:17900,o:25000,l:"https://naver.me/IIDLDgqy",r:4,i:"https://shop-phinf.pstatic.net/20261101_169/1793515627903KR8iY_JPEG/19008958026293579_713915376.jpg",k:["LED 산리오 하트봉", "시나모롤 인형꽃다발", "산리오 하트봉", "시나모롤 응원봉", "산리오 응원봉"]}, 
   {n:"nc",c:"figure",m:"굿스마일컴퍼니 by PW",t:"넨도로이드 레제 l 체인소맨",p:82000,o:82000,l:"https://naver.me/5IfWfkQL",r:5,i:"https://shop-phinf.pstatic.net/20250926_234/1758852842195cvvuE_JPEG/92985733319323193_888946105.jpg",k:["넨도로이드 레제", "체인소맨 레제 넨도"]},
-  {n:"nc",c:"figure",m:"오로라월드",t:"[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",p:5500,o:22900,l:"https://naver.me/xcg89rr6",r:6,i:"https://shop-phinf.pstatic.net/20261102_189/1793598509259iNd57_JPEG/127731329369056475_1461073551.jpg",k:["산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념"]},
+  {n:"nc",c:"figure",m:"오로라월드",t:"[N배송] 산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념",p:5500,o:22900,l:"https://naver.me/xcg89rr6",r:6,i:"https://shop-phinf.pstatic.net/20261102_189/1793598509259iNd57_JPEG/127731329369056475_1461073551.jpg",k:["산리오 마이멜로디 쿠로미 한정판 인형 키링 스트랩 봉제 50주년 기념", "산리오 키링", "산리오 인형 키링", "마이멜로디 키링", "쿠로미 키링"]}, 
   {n:"nc",c:"card",m:"잇템잡화점",t:"포켓몬카드 앨범 도감 바인더 보관함 슬리브 원피스카드",p:11700,o:15000,l:"https://naver.me/5CCMCLqE",r:7,i:"https://shop-phinf.pstatic.net/20230407_88/16808518010630WgKg_JPEG/81987696705613879_2051640138.jpg",k:["포켓몬카드 앨범", "카드 바인더 보관함", "포켓몬 카드 도감"]},
   {n:"nc",c:"card",m:"데일리케이 공식몰",t:"데일리케이 PSA 등급 카드 케이스 포켓몬 원피스 스포츠 CGC CCG",p:10400,o:15000,l:"https://naver.me/FEgLgmK8",r:8,i:"https://shop-phinf.pstatic.net/20260805_17/1785898732077Uav8c_JPEG/101407622871880685_1814800861.jpg",k:["PSA 카드 케이스", "등급 카드 케이스", "데일리케이 카드케이스"]},
   {n:"cp",c:"lego",m:"쿠팡",t:"레고 스타워즈 501 클론 트루퍼TM 배틀 팩 75345, 혼합색상, 1개",p:26400,o:26400,l:"https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=7129459193",r:9,i:"https://thumbnail.coupangcdn.com/thumbnails/remote/500x500ex/image/vendor_inventory/8189/838612db63a90c4929c3f038cb2c899b1d292dead6b5667748ae5cfea20d.jpg",k:["75345", "클론 트루퍼 배틀 팩", "501 클론 트루퍼"]},
@@ -11277,6 +11527,22 @@ function usedPlatformCount(entry) {
   return n;
 }
 
+// 카드 헤드라인·상세 대표·3사 스트립 최저가가 모두 같은 매물을 가리키도록 한 곳에서 고릅니다.
+// (같은 상품으로 묶인 그룹만 플랫폼별 최저를 비교합니다 — 이름만 비슷한 다른 매물은 대표 가격을 덮지 않습니다.)
+function usedHeadItem(entry) {
+  if (!entry) return null;
+  const rep = entry.rep;
+  if (!rep || !entry.group || !Array.isArray(entry.group.items) || entry.group.items.length < 2) return rep;
+  const picks = usedPlatformPicks(entry);
+  const items = [];
+  picks.forEach(c => { if (c && c.item && Number(c.item.price) > 0) items.push(c.item); });
+  const normal = items.filter(x => !usedDefectItem(x.title));
+  const pool = normal.length ? normal : items;
+  if (!pool.length) return rep;
+  pool.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  return pool[0];
+}
+
 // 예약금·미끼 매물 보정: 같은 검색 안에서 시세 중앙값보다 터무니없이 싼 고가 품목은
 // 목록에서 빼거나 뒤로 내린다. (예: RTX 5080 10,000원 = 예약금·미끼 매물)
 const USED_HIGH_VALUE_RE = /그래픽카드|지포스|rtx|gtx|라데온|라이젠|스레드리퍼|맥북|아이패드|갤럭시\s*탭|스위치|플스|ps5|아이폰|레고|핫토이|건담|피규어|모니터|oled|에어팟|미러리스|카메라/i;
@@ -11363,15 +11629,11 @@ function usedStripFor(entry) {
 }
 
 function usedCardHtml(entry, idx) {
-  const x = entry.rep;
-  // 카드 상단 가격은 바로 아래 3사 비교 스트립과 같은 재료(플랫폼별 최저 매물의 최솟값)를 씁니다.
-  // (대표 330,000 ↔ 스트립 160,000 처럼 같은 카드에서 가격이 둘로 갈리던 문제 — 2026-12-12 QA 버그 7)
-  const cardPicks = usedPlatformPicks(entry);
-  const pickPrices = cardPicks.filter(c => c.item).map(c => Number(c.item.price) || 0).filter(Boolean);
-  // 대표 매물 가격도 같은 재료로 포함해, 카드 가격이 대표가·스트립 범위 밖으로 나가지 않게 합니다.
-  if (Number(x.price) > 0) pickPrices.push(Number(x.price));
-  const cardPrice = pickPrices.length ? Math.min.apply(null, pickPrices) : (Number(x.price) || 0);
-  const isGroupLow = cardPrice < (Number(x.price) || 0);
+  // 카드 플랫폼·가격·썸네일은 아래 3사 스트립의 최저 칩과 같은 단일 소스(usedHeadItem)를 씁니다.
+  const x = usedHeadItem(entry) || entry.rep;
+  const isGroup = !!(entry.group && Array.isArray(entry.group.items) && entry.group.items.length >= 2);
+  const cardPrice = Number(x.price) || 0;
+  const isGroupLow = isGroup && cardPrice < (Number(entry.rep && entry.rep.price) || 0);
   const inCmp = usedCmpIds.includes(x.id);
   const thumb = x.thumb
     ? `<img src="${esc(x.thumb)}" alt="" loading="${idx < 4 ? "eager" : "lazy"}" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />`
@@ -11852,7 +12114,8 @@ window.closeUsedDetailAndOpen = function (id) {  const dt = document.getElementB
 };
 
 function usedDetailHtml(entry, loading) {
-  const rep = entry.rep;
+  const rep = usedHeadItem(entry) || entry.rep;
+  const isGroup = !!(entry.group && Array.isArray(entry.group.items) && entry.group.items.length >= 2);
   const picks = usedPlatformPicks(entry);
   const st = usedDetailStats(entry, picks);
   const q = usedEntryQuery(entry);
@@ -11863,6 +12126,8 @@ function usedDetailHtml(entry, loading) {
   const diff = rep.price - st.low;
   const note = st.n < 2
     ? "같은 상품의 다른 플랫폼 매물을 아직 찾지 못했어요. 아래에서 직접 검색해 볼 수 있어요."
+    : !isGroup
+    ? "같은 검색에서 찾은 다른 매물이에요. 상태·구성에 따라 가격이 달라요."
     : diff <= 0
     ? "이 매물이 <b>3사 최저가</b>예요."
     : `3사 최저가보다 <b>${fmt(diff)}</b> 비싸요 (${Math.round((diff / st.low) * 100)}%↑).`;
@@ -11891,24 +12156,60 @@ function usedDetailHtml(entry, loading) {
       </div>
     </div>
     <div class="gauge-box used-dt-gauge">
-      <div class="gauge-lab"><span>3사 최저</span><span>평균</span><span>고점</span></div>
+      <div class="gauge-lab"><span>${isGroup ? "3사 최저" : "참고 최저"}</span><span>평균</span><span>고점</span></div>
       <div class="gauge-track"><div class="gauge-pin" style="left:${pos}%"></div></div>
       <div class="gauge-vals"><span class="g">${fmt(st.low)}</span><span>${fmt(st.avg)}</span><span class="h">${fmt(st.high)}</span></div>
       <div class="gauge-note">${note}</div>
     </div>
     <div class="used-dt-head"><b>3사 매물</b><span id="usedDtLive">${esc(headNote)}</span></div>
+    <button type="button" class="used-dt-cardbtn" onclick="kdSaveUsedCard()" style="width:100%;height:38px;margin:0 0 4px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:750;cursor:pointer;">질문용 요약 카드 저장</button>
     ${usedNewRefHtml(entry)}
     ${plats}
     <div class="used-dt-cta">
       <button class="btn${fav ? " on-cmp" : ""}" type="button" onclick="toggleUsedFav('${jsq(rep.id)}')">${fav ? icon("check", 14) + "<span>찜함</span>" : icon("heart", 14) + "<span>찜</span>"}</button>
       <button class="btn${inCmp ? " on-cmp" : ""}" type="button" onclick="toggleUsedCmp('${jsq(rep.id)}')">${inCmp ? icon("check", 14) + "<span>비교중</span>" : icon("scale", 14) + "<span>비교 담기</span>"}</button>
       <a class="btn-cta" href="${esc(safeUrl(rep.url))}" target="_blank" rel="noopener"><span>이 매물 보러가기</span>${icon("arrowRight", 16)}</a>
-    </div>`;
+    </div>
+    ${kdConsumableAdHtml("포토카드 슬리브 탑로더 OPP", "보관·포장용 슬리브·탑로더·OPP", "used_consumable")}`;
 }
+
+
+window.kdSaveUsedCard = function () {
+  const entry = window.__kdUsedDetailEntry; if (!entry) return;
+  const rep = usedHeadItem(entry) || entry.rep; const st = usedDetailStats(entry, usedPlatformPicks(entry));
+  const picks = usedPlatformPicks(entry);
+  function med(arr) { const a = arr.filter(x => x > 0).sort((x,y)=>x-y); if (!a.length) return null; const m=Math.floor(a.length/2); return a.length%2?a[m]:Math.round((a[m-1]+a[m])/2); }
+  function clip(s,n){ s=String(s||""); return s.length>n?s.slice(0,n-1)+"…":s; }
+  const cv=document.createElement("canvas"); cv.width=1080; cv.height=1350; const c=cv.getContext("2d");
+  c.fillStyle="#fbf8f2"; c.fillRect(0,0,1080,1350);
+  c.fillStyle="#ffd6dd"; c.beginPath(); c.roundRect(60,60,960,1230,52); c.fill();
+  c.fillStyle="#fffdf9"; c.strokeStyle="#17181b"; c.lineWidth=4; c.beginPath(); c.roundRect(60,60,960,1230,52); c.fill(); c.stroke();
+  c.fillStyle="#17181b"; c.font="900 30px Pretendard, sans-serif"; c.fillText("KIDULT DROP.",100,136);
+  c.fillStyle="#d9f36b"; c.beginPath(); c.roundRect(100,166,330,56,28); c.fill(); c.strokeStyle="#17181b"; c.lineWidth=3; c.stroke();
+  c.fillStyle="#17181b"; c.font="850 25px Pretendard, sans-serif"; c.fillText("이거 시세 맞아?",120,204);
+  c.font="900 56px Pretendard, sans-serif"; c.fillText(clip(rep.title,19),100,308);
+  c.fillStyle="#505866"; c.font="700 25px Pretendard, sans-serif"; c.fillText("중고 3사 시세 · " + st.total + "건 표본",100,354);
+  c.fillStyle="#f04452"; c.font="950 96px Pretendard, sans-serif"; c.fillText(fmt(st.low),100,492);
+  c.fillStyle="#17181b"; c.font="800 26px Pretendard, sans-serif"; c.fillText("참고 최저 ~ "+fmt(st.high)+" · 평균 "+fmt(st.avg),100,540);
+  let y=612;
+  ["daangn","joongna","bunjang"].forEach(function(key){
+    const meta=USED_PLATFORMS[key]; const list=(picks.find(x=>x.platform===key)||{list:[]}).list;
+    const prices=list.map(x=>Number(x.price)||0).filter(x=>x>0); const m=med(prices);
+    c.fillStyle="#f7f4ee"; c.beginPath(); c.roundRect(100,y,880,128,22); c.fill();
+    c.fillStyle="#17181b"; c.font="850 30px Pretendard, sans-serif"; c.fillText(meta.full,128,y+48);
+    c.fillStyle="#505866"; c.font="650 23px Pretendard, sans-serif"; c.fillText(list.length ? list.length+"건 · "+fmt(Math.min.apply(null,prices))+" ~ "+fmt(Math.max.apply(null,prices)) : "매물 없음",128,y+87);
+    c.fillStyle="#17181b"; c.font="900 34px Pretendard, sans-serif"; c.textAlign="right"; c.fillText(m?fmt(m):"—",948,y+72); c.font="650 20px Pretendard, sans-serif"; c.fillStyle="#7b8490"; c.textAlign="left"; c.fillText("중앙값",790,y+105);
+    y+=144;
+  });
+  c.fillStyle="#f04452"; c.font="800 25px Pretendard, sans-serif"; c.fillText("단톡방에 물어볼 때 이 카드 한 장만",100,1140);
+  c.fillStyle="#8a929c"; c.font="650 21px Pretendard, sans-serif"; c.fillText("확인 시점 기준 · kidultdrop.com/used/",100,1220);
+  cv.toBlob(function(blob){ if(!blob) return; const a=document.createElement("a"); const u=URL.createObjectURL(blob); a.href=u; a.download="중고-시세-질문카드.png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(u);},1500); try{ if(window.kdTrack) kdTrack("used_card_save",{product:String(rep.title||"").slice(0,80)}); }catch(e){} if(window.showToast) showToast("질문용 요약 카드를 저장했어요"); },"image/png");
+};
 
 function renderUsedDetail(loading) {
   const body = document.getElementById("usedDetailBody");
   if (!body || !usedDetailEntry) return;
+  window.__kdUsedDetailEntry = usedDetailEntry;
   body.innerHTML = usedDetailHtml(usedDetailEntry, !!loading);
 }
 
@@ -12047,7 +12348,9 @@ async function kdPrefetchUsed() {
   if (Date.now() - (USED_PREFETCH_AT[key] || 0) < 60000) return;
   USED_PREFETCH_AT[key] = Date.now();
   USED_PREFETCHING = true;
-  const qs = usedQueryList().slice(0, FEMALE_MODE ? 14 : 4);
+  // 2026-12-31 속도: 첫 화면에서 14개 중고 쿼리를 미리 받지 않고 4개만 예열합니다.
+  // 중고 탭을 열 때 loadUsedQueries 가 전체 쿼리를 그대로 불러오므로 결과는 달라지지 않습니다.
+  const qs = usedQueryList().slice(0, 4);
   let i = 0;
   async function worker() {
     while (i < qs.length) {
@@ -12099,7 +12402,8 @@ function kdAfterFirstPaint(fn, delay) {
 }
 window.kdAfterFirstPaint = kdAfterFirstPaint;
 window.kdMaybePrefetchUsed = function (delay) {
-  kdAfterFirstPaint(function () { kdPrefetchUsed(); }, typeof delay === "number" ? Math.max(delay, 1500) : 1500);
+  // 2026-12-31 속도: 중고 예열은 첫 화면이 안정된 뒤(6초)로 미룹니다.
+  kdAfterFirstPaint(function () { kdPrefetchUsed(); }, typeof delay === "number" ? Math.max(delay, 6000) : 6000);
 };
 
 async function loadUsedQueries(queries, label, freeQuery) {
@@ -12982,7 +13286,7 @@ function makePriceBandBox(it, deal) {
   // '-90%' 같은 숫자를 보여 주지 않습니다.
   const diffHtml = Math.abs(diff) > 60
     ? `<em>기준가 확인 중</em>`
-    : diff > 0 ? `<em>지금 -${diff}%</em>` : diff < 0 ? `<em>지금 +${Math.abs(diff)}%</em>` : `<em>중앙값과 같음</em>`;
+    : diff > 0 ? `<em>중앙값보다 ${diff}% 저렴</em>` : diff < 0 ? `<em class="over">중앙값보다 ${Math.abs(diff)}% 비쌈</em>` : `<em>중앙값과 같음</em>`;
   return `<div class="price-band">
     <div class="price-band-head"><span>${head}</span><span>${count ? `${count}곳` : ""}</span></div>
     <div class="price-band-main"><strong>${fmt(median)}</strong><span>중앙값</span>${diffHtml}</div>
@@ -13930,7 +14234,17 @@ function kdOverseasBox(it, domPrice) {
   function paint(data) {
     if (seq !== KD_OVS_SEQ) return;
     var host = document.getElementById("detailOverseas");
-    if (!host || !data || !data.cheaper || !data.item) return;
+    if (!host || !data || !data.ok) return;
+    // 2026-12-31: 금액 문턱 미달이어도 eBay가 해외 최저 & 국내보다 싸면 한 줄 링크로 노출합니다.
+    if (!data.cheaper || !data.item) {
+      var ex = data.ebay;
+      if (ex && Number(ex.finalKrw) > 0 && Number(ex.finalKrw) < price) {
+        host.innerHTML = `<div class="ovs-hint"><span class="ovs-hint-t">해외 최저</span><a href="${esc(safeUrl(ex.url || ""))}" target="_blank" rel="noopener sponsored" data-track-product="${esc(it.title)}" data-track-mall="${esc(ex.mall || "이베이")}" data-cta="overseas_ebay_hint" onclick="kdOvsTrack(this)">이베이 최저가 ${esc(fmt(ex.finalKrw))} →</a></div>`;
+        host.className = "show";
+        try { if (window.kdTrack) kdTrack("overseas_box_show", { kind: "ebay_hint", mall: String(ex.mall || "eBay").slice(0, 20) }); } catch (eH) {}
+      }
+      return;
+    }
     var x = data.item;
     var alt = (Array.isArray(data.alternatives) && data.alternatives[0]) || null;
     var chips = ["배대지 없음", x.taxFree ? "관부가세 0원" : "관부가세 포함", x.etaText || "직배송"];
@@ -13954,6 +14268,7 @@ function kdOverseasBox(it, domPrice) {
         `<div class="ovs-note">해외 가격은 조회 시점 환율·재고 기준이에요. 결제 전 ${esc(x.mall)}에서 최종 금액을 확인하세요.</div>` +
       `</div>`;
     host.className = "show";
+    try { if (window.kdTrack) kdTrack("overseas_box_show", { kind: "box", mall: String(x.mall || "").slice(0, 20) }); } catch (eH2) {}
   }
 
   var key = q + "|" + price + "|" + String((it && it.cat) || "");
@@ -15742,7 +16057,7 @@ function render() {
       : q
       ? (window.__kdTransientQuery === String(q || "").trim()
         ? `<b>${esc(String(q || "").trim())}</b> 검색이 잠시 지연됐어요.<br/>잠시 후 다시 검색해 주세요.${kdAffZeroHtml((qEl ? qEl.value : "").trim())}`
-        : `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 검색 결과가 없습니다.<br/>상품명이나 모델번호(예: 10316)로 다시 검색해 주세요.${kdAffZeroHtml((qEl ? qEl.value : "").trim())}`)
+        : `‘<b>${esc((qEl ? qEl.value : "").trim())}</b>’ 이건 아직 숨어 있나 봐요 👀<br/>제보해 주면 찾아 놓을게요! <button type="button" onclick="openReqModal()" style="margin-top:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;">10초 제보하기 →</button>${kdAffZeroHtml((qEl ? qEl.value : "").trim())}`)
       : !LIVE_ITEMS.length && window.__kdLoadFailedAt && Date.now() - window.__kdLoadFailedAt < 180000
       ? "상품을 불러오지 못했어요.<br/>잠시 후 <b>실시간 최저가 새로고침</b>을 눌러 다시 시도해 주세요."
       : activeSub && activeSub !== "전체"
@@ -16520,6 +16835,7 @@ function setNavActive(nav) {
 // 상단 [남성 | 여성] 토글로 전환합니다. 정식 오픈 이후 모든 방문자에게 노출됩니다.
 window.kdSetFemaleMode = function (on, opts) {
   FEMALE_MODE = !!on;
+  try { document.documentElement.classList.add("kd-mode-anim"); setTimeout(function(){ document.documentElement.classList.remove("kd-mode-anim"); }, 320); } catch (eModeA) {}
   try { document.documentElement.setAttribute("data-mode", FEMALE_MODE ? "female" : "male"); } catch (e) {}
   try { localStorage.setItem("kd_mode", FEMALE_MODE ? "female" : "male"); } catch (e) {}
   // 캘린더 탭을 열어 둔 채 모드를 바꾸면 캘린더 인피드 AD·정렬도 그 자리에서 새 모드로 다시 그립니다.
@@ -16764,13 +17080,18 @@ window.goUsedTab = function(opts) {
   if (window.kdCalClose) window.kdCalClose();
   // 키덜트존(풀스크린)을 열어 둔 채 중고를 누르면 화면이 그대로 덮여 있던 버그도 같이 잡습니다.
   if (galOpen && window.kdGalClose) { try { window.kdGalClose(); } catch (eG0) {} }
+  // 2026-12-31: 최저가 탭에서 검색한 검색어가 있으면 중고 탭으로 넘어가도 그 검색어를 유지합니다.
+  // (기존에는 goUsedTab 이 무조건 q·USED_QUERY 를 비워 방금 검색한 결과가 사라졌습니다.)
+  const constKeepQ = (!usedMode) ? String(((document.getElementById("q") || {}).value) || "").trim() : "";
   usedMode = true;
   activeReqToken++;
   usedToken++;
-  // 탭을 새로 열면 검색창을 비우고 카테고리 기본 목록부터 보여 줍니다(검색어와 목록이 어긋나지 않게).
-  USED_QUERY = "";
+  // 검색어 없이 탭을 새로 열면 카테고리 기본 목록부터 보여 줍니다.
+  USED_QUERY = constKeepQ;
+  usedLabel = constKeepQ;
   const qElTop = document.getElementById("q");
-  if (qElTop) qElTop.value = "";
+  if (qElTop && !constKeepQ) qElTop.value = "";
+  if (constKeepQ) { activeCat = "hot"; activeSub = "전체"; activeSub3 = "전체"; }
   activeCat = "hot";
   activeSub = "전체";
   activeSub3 = "전체";
@@ -16791,7 +17112,8 @@ window.goUsedTab = function(opts) {
   // 화면 전환(탭 활성·중고 모드)은 지금 하고, 목록 생성만 두 프레임 뒤로 미룹니다.
   try { document.documentElement.classList.add("used-mode"); } catch (eUM) {}
   kdDeferTabPaint(function () {
-    if (!usedMode || window.__kdView !== "used" || USED_QUERY) return; // 그 사이 다른 탭·검색으로 갔으면 취소
+    if (!usedMode || window.__kdView !== "used" || USED_QUERY !== constKeepQ) return; // 그 사이 다른 탭·검색으로 갔으면 취소
+    if (constKeepQ) { displayLimit = 20; loadUsedQuery(constKeepQ, { force: true }); return; }
     render();
     triggerCatLive();
   });
@@ -16894,7 +17216,7 @@ window.renderMeBody = function() {
       <div class="me-row"><span class="t-with-ico">${icon("user", 15)}프로필 사진</span><button type="button" id="meAvBtn">${(window.kdProfile && window.kdProfile.get()) ? "변경" : "설정"}</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("bulb", 15)}카테고리·몰·개선 요청</span><button type="button" id="meReqBtn">요청하기</button></div>
       ${(window.kdIsAdmin && window.kdIsAdmin()) ? `<div class="me-row"><span class="t-with-ico">${icon("clipboard", 15)}들어온 요구사항 <b class="me-req-new" id="meReqNew" hidden>0</b></span><button type="button" id="meAdminReqBtn">보기</button></div>
-      <div class="me-row"><span class="t-with-ico">${icon("trend", 15)}방문 통계 (24시간)</span><button type="button" id="meAdminStatsBtn">보기</button></div>` : ""}
+      <div class="me-row"><span class="t-with-ico">${icon("trend", 15)}방문 통계 (오늘·어제)</span><button type="button" id="meAdminStatsBtn">보기</button></div>` : ""}
       <div class="me-row"><span class="t-with-ico">${icon("swap", 15)}비교함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openCompareModal()">${compareIds.length}/2 보기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("bell", 15)}목표가 알림함</span><button type="button" onclick="document.getElementById('meModal').classList.remove('open');openAlertModal()">열기</button></div>
       <div class="me-row"><span class="t-with-ico">${icon("moon", 15)}다크 / 라이트</span><button type="button" onclick="document.getElementById('themeToggle').click()">전환</button></div>
@@ -16956,7 +17278,10 @@ var KD_CAL_DATA = [];
 var KD_CAL_PRE = [];
 
 // 캘린더·사전예약 데이터 비동기 로드(이전에는 index.html 안에 인라인 95KB였습니다).
+// 2026-12-31 속도: 첫 화면에서는 226KB calendar.json 을 받지 않고, 캘린더 탭을 열 때 한 번만 불러옵니다.
+// (탭을 열기 전에 호출하는 곳은 kdEnsureCalData() 를 부르면 같은 약속을 재사용합니다.)
 (function kdLoadCalJson(){
+  var _kdCalPromise = null;
   function apply(d){
     if (!d) return;
     if (Array.isArray(d.cal)) KD_CAL_DATA = d.cal;
@@ -16964,14 +17289,20 @@ var KD_CAL_PRE = [];
     try { if (typeof renderCal === "function") renderCal(); } catch (e) {}
     try { if (typeof kdCalRenderUpcoming === "function") kdCalRenderUpcoming(); } catch (e) {}
   }
-  try {
-    // 전날 캐시를 그대로 쓰면 당일 발매 카드가 빠진 채로 보이므로, KST 날짜를 쿼리로 붙여 매일 새로 받습니다.
-    var _kdCalV = (function () { var t = new Date(Date.now() + 9 * 3600 * 1000); return t.getUTCFullYear() + ("0" + (t.getUTCMonth() + 1)).slice(-2) + ("0" + t.getUTCDate()).slice(-2); })();
-    fetch("/data/calendar.json?v=" + _kdCalV, { cache: "no-cache" })
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(apply)
-      .catch(function(){});
-  } catch (e) {}
+  window.kdEnsureCalData = function (cb) {
+    if (!_kdCalPromise) {
+      try {
+        // 전날 캐시를 그대로 쓰면 당일 발매 카드가 빠진 채로 보이므로, KST 날짜를 쿼리로 붙여 매일 새로 받습니다.
+        var _kdCalV = (function () { var t = new Date(Date.now() + 9 * 3600 * 1000); return t.getUTCFullYear() + ("0" + (t.getUTCMonth() + 1)).slice(-2) + ("0" + t.getUTCDate()).slice(-2); })();
+        _kdCalPromise = fetch("/data/calendar.json?v=" + _kdCalV, { cache: "no-cache" })
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(apply)
+          .catch(function(){ return null; });
+      } catch (e) { _kdCalPromise = Promise.resolve(null); }
+    }
+    if (typeof cb === "function") _kdCalPromise.then(cb);
+    return _kdCalPromise;
+  };
 })();
 // 캘린더 카드의 title/search → KD_CAL_PRE 인덱스 (같은 상품의 두 표기를 모두 연결)
 var KD_CAL_PRE_MAP = {
@@ -17517,6 +17848,7 @@ try {
 
 window.kdCalOpen = function () {
   if (!kdBeta2()) return;
+  try { if (window.kdEnsureCalData) window.kdEnsureCalData(); } catch (eCalLazy) {}
   if (window.kdCloseMap) window.kdCloseMap();
   window.__kdCalMode = true;
   // 탭을 옮겨 와도 검색창 문구가 지난 탭(중고·지도) 것으로 남지 않게 상품 검색으로 되돌립니다.
@@ -19240,8 +19572,9 @@ async function loadHomeMix() {
       }
     } catch { seedFails += 1; }
   };
-  // 1) 남자 키덜트 전환이 높은 핵심 키워드를 먼저 불러 첫 화면부터 채운다.
-  await Promise.all(homePrioritySeeds().map(fetchSeed));
+  // 1) 첫 화면은 핵심 시드 6개만 먼저 불러 채웁니다(나머지 시드는 스크롤 시 loadNextInfinite 가 이어서 조회).
+  // 2026-12-31 속도: 부트에서 12~15개 검색 JSON 을 한꺼번에 받던 것을 6개로 줄여 첫 화면·검색 응답을 지키습니다.
+  await Promise.all(homePrioritySeeds().slice(0, 6).map(fetchSeed));
   if (myToken === activeReqToken && LIVE_ITEMS.length) render();
   // 핵심 시드가 통째로 실패했으면(모바일 네트워크 끊김·워커 429·타임아웃) 한 번만 더 시도합니다.
   // 이 재시도가 없으면 화면이 '불러오는 중'에서 그대로 멈춰 보입니다.
@@ -19252,8 +19585,8 @@ async function loadHomeMix() {
     await Promise.all(homePrioritySeeds().map(fetchSeed));
     if (myToken === activeReqToken && LIVE_ITEMS.length) render();
   }
-  // 2) 나머지 인기 카테고리는 뒤이어 붙인다.
-  await Promise.all(homeRestSeeds().map(fetchSeed));
+  // 2) 나머지 인기 카테고리는 첫 화면을 막지 않도록 여기서 더 받지 않습니다.
+  // 사용자가 아래로 스크롤하면 loadNextInfinite → homeMixPage+1 이 같은 시드로 이어 붙입니다.
   // 도중에 모드 전환·검색으로 교체됐으면 이 응답은 버립니다(다른 모드의 캐시를 덮어쓰지 않게).
   if (myToken !== activeReqToken) return;
   if (LIVE_ITEMS.length) {
@@ -19780,14 +20113,24 @@ if ("IntersectionObserver" in window) {
 // 예전 베타(?beta=…) 게이트는 본서버로 풀렸습니다. 저장해 둔 여성 모드는 첫 로딩부터 적용합니다.
 (function initBetaMode() {
   try { document.documentElement.setAttribute("data-beta", "1"); } catch (e) {}
-  let saved = "male";
-  try { saved = localStorage.getItem("kd_mode") || "male"; } catch (e) {}
-  // 공유·검수용 링크: ?mode=female / ?mode=male 로 바로 그 모드를 열 수 있습니다.
+  let saved = "";
+  try { saved = localStorage.getItem("kd_mode") || ""; } catch (e) {}
+  // 2026-12-31 여성 키덜트 우선: 저장값이 없는 완전 첫 방문자는 여성 모드로 시작합니다.
+  // (되돌리려면 이 한 줄의 female 을 male 로 바꾸면 됩니다.)
+  const KD_FIRST_VISIT_MODE = "female";
+  if (saved !== "female" && saved !== "male") saved = KD_FIRST_VISIT_MODE;
+  // 공유·검수용 링크: ?mode=f → female, ?mode=m → male (female/male 전체 표기도 허용).
   try {
     const mq = String(new URLSearchParams(location.search).get("mode") || "").toLowerCase();
-    if (mq === "female" || mq === "male") saved = mq;
+    if (mq === "female" || mq === "f" || mq === "w" || mq === "woman" || mq === "여성") saved = "female";
+    else if (mq === "male" || mq === "m" || mq === "man" || mq === "남성") saved = "male";
   } catch (e2) {}
-  if (saved === "female" && window.kdSetFemaleMode) window.kdSetFemaleMode(true);
+  // 여성 랜딩(/spot/hongdae/·/spot/seongsu/·/cal/gacha/·/zone/)에서 온 홈 진입도 여성 모드로 맞춥니다.
+  try {
+    const ref = String(document.referrer || "");
+    if (!/[?&]mode=/.test(location.search) && /\/(?:spot\/(?:hongdae|seongsu)|cal\/gacha|zone)(?:\/|$)/.test(ref)) saved = "female";
+  } catch (eRef) {}
+  if (window.kdSetFemaleMode) window.kdSetFemaleMode(saved === "female");
 })();
 
 hydrateIcons();
@@ -21057,14 +21400,23 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   };
   // 이름에 취급 브랜드가 또렷한 매장은 그 브랜드로 찾습니다.
   // (건담베이스에 잔망루피가, 산리오샵에 베놈 피규어가 뜨던 오매칭 방지 — 2026-12-16)
+  // 2026-12-31: 실바니안·라부부·팝마트·먼작귀·귀멸·하이큐·나루토·원신까지 IP를 확장합니다.
   var STORE_NAME_Q = [
     { re: /건담|건프라|프라모델/, q: "건프라", need: /건담|프라모/ },
     { re: /유희왕/, q: "유희왕 카드", need: /유희왕/ },
     { re: /원피스/, q: "원피스 카드", need: /원피스/ },
     { re: /포켓몬/, q: "포켓몬 카드", need: /포켓몬/ },
     { re: /보드게임/, q: "보드게임", need: /보드게임/ },
+    { re: /실바니안|sylvanian/i, q: "실바니안", need: /실바니안|sylvanian/i, ok: /실바니안|sylvanian|피규어|인형|하우스|패밀리/i },
+    { re: /라부부|labubu/i, q: "라부부", need: /라부부|labubu/i, ok: /라부부|labubu|피규어|인형|키링|블라인드|굿즈/i },
+    { re: /팝마트|pop\s*mart/i, q: "팝마트", need: /팝마트|pop\s*mart|스컬판다|몰리|디무|히로노|라부부|크라이베이비/i, ok: /피규어|인형|키링|블라인드|굿즈|스컬판다|몰리|디무|히로노|라부부|크라이베이비/i },
+    { re: /먼작귀|치이카와|하치와레/i, q: "치이카와", need: /치이카와|ちいかわ|하치와레|우사기|모몬가|쿠리만쥬|먼작귀/i, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|쿠션|미니어처/i },
+    { re: /귀멸|demon\s*slayer/i, q: "귀멸의 칼날 피규어", need: /귀멸|탄지로|네즈코|젠이츠|렌고쿠|무잔/i, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|넨도|피그마|룩업/i },
+    { re: /하이큐|haikyuu/i, q: "하이큐 피규어", need: /하이큐|히나타|카게야마|쿠로오/i, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|넨도|피그마|룩업/i },
+    { re: /나루토|naruto/i, q: "나루토 피규어", need: /나루토|naruto/i, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|넨도|피그마|룩업/i },
+    { re: /원신|genshin/i, q: "원신 피규어", need: /원신|genshin|라이덴|종려|호두|나히다|푸리나/i, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|넨도|피그마|룩업/i },
     { re: /산리오|시나모롤|헬로키티|쿠로미|마이멜로디|포차코|폼폼푸린/, q: "산리오", need: /산리오|시나모롤|헬로키티|쿠로미|마이멜로디|포차코|폼폼푸린|키티/, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|쿠션|미니어처/ },
-    { re: /치이카와|짱구|미피|디즈니|지브리|토토로|카카오프렌즈|라인프렌즈|스누피|피너츠|미니언|세일러문/, q: "캐릭터 굿즈", need: /치이카와|짱구|미피|디즈니|지브리|토토로|카카오프렌즈|라인프렌즈|스누피|피너츠|미니언|세일러문/, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|쿠션|미니어처/ }
+    { re: /짱구|미피|디즈니|지브리|토토로|카카오프렌즈|라인프렌즈|스누피|피너츠|미니언|세일러문/, q: "캐릭터 굿즈", need: /짱구|미피|디즈니|지브리|토토로|카카오프렌즈|라인프렌즈|스누피|피너츠|미니언|세일러문/, ok: /피규어|인형|봉제|마스코트|키링|굿즈|아크릴|스탠드|쿠션|미니어처/ }
   ];
   var STORE_PROD_MEM = {};    // 검색어 → [상품]
   var STORE_PROD_BY_ID = {};  // 상품 id → 상품
@@ -21094,7 +21446,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     tech: /키보드|마우스|모니터|헤드셋|스피커|노트북|데스크/i
   };
   // 취급 품목이 아닌 것(패션·생필품·보관용품·뽑기기계)은 올리지 않습니다. 2026-12-16 오매칭 정리.
-  var STORE_TITLE_NO = /맨투맨|스웨트|후드|셔츠|니트|자켓|패딩|팬츠|바지|스니커|운동화|가방|지갑|향수|화장품|립스틱|세제|휴지|샴푸|마스크팩|커피|영양제|비타민|텀블러|이불|커튼|파우치|케이스|보관|수납|정리|거치|스티커|데칼|부품|호환|교체|뽑기공|캡슐볼|뽑기기계|캡슐머신|행사용|티슈|키친타월|물티슈|바인더|앨범|파일|우산|그릇|밥그릇|수저|도마|행거|옷걸이|방석|쿠션솜|라면|과자|간식|우유|초콜릿|사탕|생수/i;
+  var STORE_TITLE_NO = /맨투맨|스웨트|후드|셔츠|니트|자켓|패딩|팬츠|바지|스니커|운동화|가방|지갑|향수|화장품|립스틱|세제|휴지|샴푸|마스크팩|커피|영양제|비타민|텀블러|이불|커튼|파우치|케이스|보관|수납|정리|거치|스티커|데칼|부품|호환|교체|뽑기공|캡슐볼|캡슐뽑기|뽑기기계|캡슐머신|스펀지캡슐|달걀형|투명볼|목욕놀이|행사용|티슈|키친타월|물티슈|바인더|앨범|파일|우산|그릇|밥그릇|수저|도마|행거|옷걸이|방석|쿠션솜|라면|과자|간식|우유|초콜릿|사탕|생수/i;
 
   // 상품 2개 고르기: 장르(또는 매장 브랜드)에 정확히 맞는 상품만 남기고,
   // 그중 제휴(구매) 링크가 붙는 상품 → 할인율·사진·가격대(2~25만원) 순으로 고릅니다.
@@ -21153,22 +21505,28 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var rows = "";
     for (var i = 0; i < list.length; i++) {
       var it = list[i];
-      var buy = null;
-      try { buy = dropBuyTarget(it); } catch (e) { buy = null; }
-      var url = buy && /^https?:/i.test(buy.url || "") ? buy.url : "";
       var pct = 0;
       try { pct = discountInfo(it).pct || 0; } catch (e2) { pct = 0; }
       var img = String(it.thumbUrl || it.img || "").trim();
       if (img && !/^\/api\/img\?/.test(img)) { try { img = optImgUrl(img); } catch (e3) {} }
       STORE_PROD_BY_ID[it.id] = it;
       try { rememberItem(it); } catch (e4) {}
+      // 2026-12-31: 검색 결과 1곳(쿠팡 검색)만 붙이던 것을 실제 제품명으로 쿠팡·11번가 두 제휴 몰에서
+      // 각각 찾아 바로 비교할 수 있게 합니다(가격 순위를 조작하지 않고, 실제 상품가·두 링크만 표시).
+      var links = null;
+      try { links = kdAffSearchLinks(it.title); } catch (eL) { links = null; }
+      var shopLinks = links
+        ? '<span class="kdmd-pr-shops">' +
+            '<a class="kdmd-pr-shop" href="' + esc(safeUrl(links.coupang)) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="쿠팡" data-cta="map_low">쿠팡</a>' +
+            '<a class="kdmd-pr-shop" href="' + esc(safeUrl(links.eleven)) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="11번가" data-cta="map_low">11번가</a>' +
+          '</span>'
+        : '';
       rows += '<div class="kdmd-pr" data-kdmd-prod="' + esc(it.id) + '" role="button" tabindex="0">' +
           (img ? '<img class="kdmd-pr-img" src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=&#39;hidden&#39;">' : '<span class="kdmd-pr-img"></span>') +
           '<div class="kdmd-pr-b">' +
             '<span class="kdmd-pr-t">' + esc(it.title) + '</span>' +
-            '<span class="kdmd-pr-p">' + (pct > 0 ? '<i>' + pct + '%</i>' : '') + fmt(it.now) + '</span>' +
+            '<span class="kdmd-pr-meta"><span class="kdmd-pr-p">' + (pct > 0 ? '<i>' + pct + '%</i>' : '') + fmt(it.now) + '</span>' + shopLinks + '</span>' +
           '</div>' +
-          (url ? '<a class="kdmd-pr-go" href="' + esc(url) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="' + esc((buy && buy.mall) || "최저가") + '" data-cta="map_low">최저가 ›</a>' : '') +
         '</div>';
     }
     wrap.innerHTML = rows;
@@ -22237,8 +22595,19 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     detailWired = true;
     d.addEventListener("click", function (e) {
       if (e.target.closest("[data-kdmd-close]")) { closeDetail(); return; }
-      // 카드 안 상품 줄의 '최저가 ›' 링크는 그대로 새 창으로 보냅니다(카드 클릭이 가로채면 안 됨).
-      if (e.target.closest(".kdmd-pr-go")) return;
+      // 카드 안 상품 줄의 제휴 링크는 그대로 새 창으로 보냅니다(카드 클릭이 가로채면 안 됨).
+      if (e.target.closest(".kdmd-pr-go, .kdmd-pr-shop")) return;
+      // 1탭 인기 IP 칩: 지도 검색창에 그 IP를 넣고 매장 목록·핀을 바로 필터합니다.
+      var ipb = e.target.closest("[data-kdmd-ip]");
+      if (ipb) {
+        var ipq = ipb.getAttribute("data-kdmd-ip") || "";
+        var qi = $("q");
+        if (qi) { qi.value = ipq; qi.placeholder = "매장명 · 지역(용산·홍대·서면) · 장르 검색"; }
+        try { mapSearch(ipq); } catch (eIp) { if (window.kdMapSearch) window.kdMapSearch(ipq); }
+        try { closeDetail(false); } catch (eIpc) {}
+        try { if (window.kdTrack) window.kdTrack("map_click", { kind: "ip_chip", q: ipq, mode: window.kdModeName ? window.kdModeName() : "male" }); } catch (eIpt) {}
+        return;
+      }
       var pb = e.target.closest("[data-kdmd-prod]");
       if (pb) {
         var pid = pb.getAttribute("data-kdmd-prod");
@@ -22296,10 +22665,16 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<button type="button" class="kdmd-add' + (routeHas(s.id) ? ' on' : '') + '" data-kdmd-route="' + esc(s.id) + '">' + (routeHas(s.id) ? '✓ 담김' : '＋ 동선에 추가') + '</button>' +
         '<button type="button" class="kdmd-low" data-kdmd-low="' + esc(s.id) + '">' + esc(lowestLabel(s)) + ' 온라인 최저가 →</button>' +
       '</div>' +
+      '<div class="kdmd-ips" role="group" aria-label="인기 IP 바로 찾기">' +
+        ['치이카와', '산리오', '쿠지', '가챠세트'].map(function (ip) {
+          return '<button type="button" class="kdmd-ip" data-kdmd-ip="' + esc(ip) + '">#' + esc(ip) + '</button>';
+        }).join('') +
+      '</div>' +
       '<div class="kdmd-prs" data-store="' + esc(s.id) + '" hidden>' +
         '<div class="kdmd-prs-h"><b>온라인 최저가 상품</b><span class="kdmd-prs-n">매장 재고 아님</span></div>' +
         '<div class="kdmd-prs-list"></div>' +
-      '</div>';
+      '</div>' +
+      kdConsumableAdHtml("가챠 투명 파우치 아크릴 케이스", "뽑은 가챠 보관할 투명 파우치·아크릴 케이스", "map_consumable");
   }
 
   // 카드가 지도 아래로 내려갔으니, 핀을 눌렀을 때 카드 전체가 화면에 들어오도록만 살짝 올립니다.
@@ -22894,8 +23269,9 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     // 2026-12-10: 첫 화면 렌더 이후로 미룹니다(부트 즉시 4초짜리 /data/stores.json 이 먼저 나가던 문제).
     try {
       if (window.kdAfterFirstPaint) {
-        window.kdAfterFirstPaint(function () { prefetchStores(); }, 1500);
-        window.kdAfterFirstPaint(function () { prefetchMapEngine(); }, 2200);
+        // 2026-12-31 속도: 첫 화면 예산을 지키도록 매장·지도 엔진 예열은 8초 뒤로 미룹니다(지도 탭을 바로 누르면 openMap 이 즉시 받습니다).
+        window.kdAfterFirstPaint(function () { prefetchStores(); }, 8000);
+        window.kdAfterFirstPaint(function () { prefetchMapEngine(); }, 9000);
       } else {
         prefetchStores();
         prefetchMapEngine();
@@ -23533,11 +23909,13 @@ window.openLegalModal = function(kind) {
 
   window.openReqModal = function (opts) {
     form.cat = ""; form.busy = false;
-    form.store = !!(opts && opts.store);
+    form.owner = !!(opts && opts.owner);
+    form.store = !form.owner && !!(opts && opts.store);
     form.prefill = form.store ? String((opts && opts.prefill) || "").trim().slice(0, 40) : "";
-    if (form.store) form.cat = "매장 제보";
+    if (form.owner) form.cat = "사장님 공식 등록";
+    else if (form.store) form.cat = "매장 제보";
     var titleEl = $("rqTitle");
-    if (titleEl) titleEl.textContent = form.store ? "우리 동네 가챠샵 제보" : "요청하기";
+    if (titleEl) titleEl.textContent = form.owner ? "공식 매장·입고 소식 등록" : (form.store ? "우리 동네 가챠샵 제보" : "요청하기");
     renderForm();
     openSheet("reqModal");
   };
@@ -23548,6 +23926,7 @@ window.openLegalModal = function(kind) {
       if (!m || !m.classList.contains("open")) {
         form.cat = "";
         form.store = false;
+        form.owner = false;
         form.prefill = "";
         var titleEl = $("rqTitle");
         if (titleEl) titleEl.textContent = "요청하기";
@@ -23557,6 +23936,7 @@ window.openLegalModal = function(kind) {
 
   function renderForm() {
     var b = $("reqBody"); if (!b) return;
+    if (form.owner) { renderOwnerForm(b); return; }
     var hero = form.store
       ? '<div class="rq-hero">' +
           '<div class="rq-hero-ico"><span data-icon="pin" data-size="18"></span></div>' +
@@ -23651,6 +24031,57 @@ window.openLegalModal = function(kind) {
         if (err) err.textContent = isApp()
           ? "전송에 실패했어요. 잠시 뒤 다시 시도하거나 웹 버전에서 남겨 주세요."
           : "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
+      }
+    });
+  }
+
+  function renderOwnerForm(b) {
+    b.innerHTML =
+      '<div class="rq-hero" style="background:#f4f8ef;">' +
+        '<div class="rq-hero-ico" style="background:#d9f36b;color:#17181b;"><span data-icon="store" data-size="18"></span></div>' +
+        '<div><b>사장님이신가요?</b><p>공식 매장 정보와 입고 소식을 무료 베타 기간에 직접 올려 주세요. 확인 후 지도·동네 페이지에 반영합니다.</p></div>' +
+      '</div>' +
+      '<div style="display:inline-block;margin:0 0 10px;padding:4px 8px;border-radius:999px;background:#d9f36b;color:#17181b;font-size:10.5px;font-weight:800;">무료 베타 기간 · 등록비 0원</div>' +
+      '<div class="rq-label">매장명 <span class="rq-opt">필수</span></div>' +
+      '<input id="owName" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="60" placeholder="예) ○○가챠홍대점">' +
+      '<div class="rq-label" style="margin-top:9px;">지역 <span class="rq-opt">동네·역</span></div>' +
+      '<input id="owArea" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="60" placeholder="예) 서울 마포구 홍대입구역 3번 출구">' +
+      '<div class="rq-label" style="margin-top:9px;">공식 SNS · 지도 링크 <span class="rq-opt">인스타·네이버 지도 등</span></div>' +
+      '<input id="owLink" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="180" placeholder="https://...">' +
+      '<div class="rq-label" style="margin-top:9px;">입고 소식 한 줄 <span class="rq-opt">선택</span></div>' +
+      '<input id="owNews" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="120" placeholder="예) 이번 주 치이카와 쿠지 입고">' +
+      '<div class="rq-label" style="margin-top:9px;">연락 이메일 · 인스타 <span class="rq-opt">답변 받을 곳</span></div>' +
+      '<input id="owContact" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="120" placeholder="예) owner@email.com 또는 @store">' +
+      '<div class="rq-err" id="owErr"></div>' +
+      '<button type="button" class="rq-submit" id="owSubmit">무료 등록 신청하기</button>' +
+      '<div class="rq-fine">남겨 주신 정보는 매장 확인과 공식 등록 안내 목적으로만 쓰고, 다른 방문자에게 그대로 보이지 않습니다. 무료 베타 기간에는 등록비·수수료가 없습니다.</div>';
+    paintIcons(b);
+    var nameEl = $("owName"), areaEl = $("owArea"), linkEl = $("owLink"), newsEl = $("owNews"), contactEl = $("owContact"), btn = $("owSubmit"), err = $("owErr");
+    function valid() { return nameEl.value.trim().length >= 2 && areaEl.value.trim().length >= 2 && contactEl.value.trim().length >= 3; }
+    function sync() { btn.disabled = !valid(); }
+    [nameEl, areaEl, linkEl, newsEl, contactEl].forEach(function (el) { if (el) el.addEventListener("input", sync); });
+    sync();
+    btn.addEventListener("click", async function () {
+      if (form.busy) return;
+      if (!valid()) { err.textContent = "매장명·지역·연락처를 적어 주세요."; return; }
+      err.textContent = ""; form.busy = true; btn.disabled = true; btn.textContent = "보내는 중…";
+      var content = "매장명: " + nameEl.value.trim() + "\n지역: " + areaEl.value.trim() + "\n공식 SNS/지도: " + (linkEl.value.trim() || "-") + "\n입고 소식: " + (newsEl.value.trim() || "-");
+      var payload = { category: "사장님 공식 등록", content: content.slice(0, 900), contact: contactEl.value.trim().slice(0, 120), page_url: pageUrl() };
+      try {
+        if (isApp()) {
+          var ar = await fetch("api/requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          var aj = null; try { aj = await ar.json(); } catch (e3) {}
+          if (!ar.ok || !aj || !aj.ok) throw new Error((aj && aj.error) || ("HTTP " + ar.status));
+        } else {
+          var r = await fetch(SB_URL + "/rest/v1/user_requests", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload) });
+          if (r.status !== 200 && r.status !== 201 && r.status !== 204) throw new Error("HTTP " + r.status);
+        }
+        b.innerHTML = '<div class="rq-done"><div class="rq-done-ico"><span data-icon="check" data-size="28"></span></div><h4>등록 신청이 접수됐어요</h4><p>보내주신 내용을 확인한 뒤 공식 매장·입고 소식으로 정리해 연락드릴게요.<br>무료 베타 기간에는 등록비가 없습니다.</p><button type="button" class="rq-again" id="rqAgain">닫기</button></div>';
+        paintIcons(b); var ag = $("rqAgain"); if (ag) ag.onclick = function () { closeReqModal(); };
+        try { if (window.kdTrack) kdTrack("store_owner_submit", { ok: 1 }); } catch (e4) {}
+      } catch (e) {
+        form.busy = false; btn.disabled = false; btn.textContent = "무료 등록 신청하기";
+        err.textContent = "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
       }
     });
   }
@@ -23990,68 +24421,302 @@ window.openLegalModal = function(kind) {
 })();
 </script>
 <script>
-/* ── 관리자용 방문·클릭 통계 (site_events 익명 이벤트 최근 24시간 집계) ──
-   개인정보·IP는 저장하지 않습니다. 세션 ID는 브라우저별 임의값입니다. */
+/* ── 관리자용 방문 통계 — 오늘 vs 어제 · 어디서 들어왔나 · 누가 들어왔나 ──
+   site_events 익명 이벤트 기반(IP·개인정보 저장 없음).
+   · 하루 경계: 한국시간(KST) 00:00 초기화
+   · 기본 화면 '실사용' — 봇·상시 확인 기기·내부 QA·시드·PV 0 세션 제외 (일일 결산과 같은 기준)
+   · 상단 [전체] 토글로 봇·내부까지 포함한 원시 수치를 봅니다.
+   · Pickle 미니앱 안에서는 백엔드(api/stats)를 거쳐 같은 데이터를 받습니다. */
 (function () {
   "use strict";
   var SB_URL = "https://zqtiqbtirylxhertjqlg.supabase.co";
   var SB_KEY = "sb_publishable_vcaf4lrwNEiCfXQf7NkZcQ__6vF2u74";
+  var KST = 9 * 3600 * 1000;
+  var BOT_VP = { "412x732": 1, "412x915": 1, "1050x1893": 1, "1050x1837": 1, "1024x1024": 1, "1024x768": 1, "800x600": 1, "1920x1080": 1, "1920x1000": 1, "1600x1200": 1, "2560x1271": 1, "1200x770": 1, "1363x936": 1, "440x956": 1, "428x733": 1, "1154x1249": 1 };
+  var QA_CODE = /^(10316|10332|10333|42178)$/;
   var TAB_LABEL = { home: "최저가", used: "중고", map: "지도", cal: "캘린더", fav: "찜", cart: "장바구니", me: "내 정보" };
   var CAT_LABEL = { hot: "최저가", all: "전체", gacha: "가챠", doll: "인형", lego: "레고", pc: "컴퓨터", figure: "피규어", tablet: "태블릿", decor: "데스크테리어", tv: "TV", game: "게임", card: "카드", book: "만화책", used: "중고", fav: "찜", daangn: "당근", joongna: "중고나라", bunjang: "번개장터" };
-  function catLabel(v) { v = String(v == null ? "" : v); return CAT_LABEL[v] || v; }
-  function catPath(txt) { return String(txt || "").split(" › ").map(function (p) { return catLabel(p); }).join(" › "); }
-  var busy = false;
+  var KIND_LABEL = { bot: "봇·자동", device: "상시 확인 기기", qa: "내부 QA", no_pv: "PV 0", seed: "시드" };
+  var busy = false, rows = null, showAll = false, dayTab = "today", rowsAt = 0;
+  try { showAll = localStorage.getItem("kdst_inc") === "1"; } catch (e0) {}
+  try { dayTab = sessionStorage.getItem("kdst_day") || "today"; } catch (e1) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function sortedPairs(obj, n) {
-    return Object.keys(obj).map(function (k) { return [k, obj[k]]; })
-      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, n || 10);
+  function p2(n) { return n < 10 ? "0" + n : "" + n; }
+  function kstDay(ms) { return new Date(ms + KST).toISOString().slice(0, 10); }
+  function hhmm(ms) { var d = new Date(ms + KST); return p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()); }
+  function hhmmss(ms) { var d = new Date(ms + KST); return p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()) + ":" + p2(d.getUTCSeconds()); }
+  function mmdd(day) { return day.slice(5).replace("-", "."); }
+  function wd(day) { return "일월화수목금토".charAt(new Date(day + "T00:00:00Z").getUTCDay()); }
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec));
+    if (sec < 60) return sec + "초";
+    var m = Math.floor(sec / 60), s = sec % 60;
+    if (m < 60) return (s && m < 10) ? (m + "분 " + s + "초") : (m + "분");
+    return Math.floor(m / 60) + "시간 " + (m % 60) + "분";
   }
-  function section(title, inner) {
-    return '<div style="margin:0 0 16px;">' +
-      '<div style="font-size:12px;font-weight:800;color:var(--text);margin:0 0 7px;letter-spacing:-0.01em;">' + title + '</div>' +
-      inner + '</div>';
+  function hostOf(ref) {
+    try { return new URL(ref).hostname.replace(/^www\./, "").toLowerCase(); } catch (e) { return ""; }
   }
-  function barRow(name, value, pct, tail) {
-    return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;">' +
-      '<div style="flex:0 0 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);">' + esc(name) + '</div>' +
-      '<div style="flex:1;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;"><i style="display:block;height:100%;width:' + Math.max(2, Math.round(pct)) + '%;background:var(--cta);"></i></div>' +
-      '<div style="flex:0 0 auto;color:var(--muted);font-variant-numeric:tabular-nums;">' + esc(tail) + '</div>' +
-    '</div>';
+  function srcOf(ref) {
+    if (!ref) return { key: "direct", label: "직접" };
+    var h = hostOf(ref);
+    if (!h) return { key: "direct", label: "직접" };
+    if (/(^|\.)chatgpt\.com$/.test(h) || /(^|\.)openai\.com$/.test(h)) return { key: "chatgpt", label: "ChatGPT" };
+    if (/(^|\.)threads\.(com|net)$/.test(h)) return { key: "threads", label: "Threads" };
+    if (/(^|\.)google\.[a-z.]+$/.test(h)) return { key: "google", label: "구글" };
+    if (/(^|\.)naver\.com$/.test(h)) return { key: "naver", label: "네이버" };
+    if (/(^|\.)instagram\.com$/.test(h)) return { key: "instagram", label: "인스타" };
+    if (/(^|\.)(x\.com|twitter\.com)$/.test(h)) return { key: "x", label: "X" };
+    if (/(^|\.)(youtube\.com|youtu\.be)$/.test(h)) return { key: "youtube", label: "유튜브" };
+    if (/(^|\.)tistory\.com$/.test(h)) return { key: "tistory", label: "티스토리" };
+    if (/(^|\.)kidultdrop\.com$/.test(h) || /kidultdrop[a-z0-9-]*\.(pages\.dev|vercel\.app)$/.test(h)) return { key: "internal", label: "자사 내부" };
+    var us = "";
+    try { us = new URL(ref).searchParams.get("utm_source") || ""; } catch (e2) {}
+    if (us) return { key: "utm:" + us, label: "UTM · " + us.slice(0, 16) };
+    return { key: "host:" + h, label: h.replace(/^m\./, "").slice(0, 26) };
   }
-  function emptyBox(msg) {
-    return '<div style="padding:22px 8px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6;">' + msg + '</div>';
+  function catLabel(v) { v = String(v == null ? "" : v); return CAT_LABEL[v] || v; }
+  function catPath(txt) { return String(txt || "").split(" › ").map(function (p) { return catLabel(p); }).join(" › "); }
+  // 나가는 링크의 몰 이름을 사람이 읽기 쉬운 말로 (중고 3사 도메인 · AD 슬롯)
+  function mallName(m) {
+    var aff = String((m && m.aff) || "none");
+    var name = String((m && (m.mall || m.target_host)) || hostOf((m && m.href) || "") || "기타").slice(0, 40);
+    if (name === "AD" || name === "광고" || name === "ad") return aff === "coupang" ? "쿠팡 AD" : (aff === "naver_connect" ? "네이버 AD" : "AD");
+    if (/(^|\.)daangn\.com$/i.test(name)) return "당근";
+    if (/(^|\.)bunjang\.co\.kr$/i.test(name)) return "번개장터";
+    if (/(^|\.)joongna\.com$/i.test(name)) return "중고나라";
+    return name;
   }
 
-  function fetchRows() {
-    var since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  function range() {
+    var now = Date.now();
+    var today = kstDay(now);
+    var yest = kstDay(now - 86400000);
+    var startToday = Date.parse(today + "T00:00:00+09:00");
+    var startYest = Date.parse(yest + "T00:00:00+09:00");
+    return { now: now, today: today, yest: yest, startToday: startToday, startYest: startYest, end: startToday + 86400000 };
+  }
+
+  function sbFetchAll(startMs, endMs) {
+    var fromIso = new Date(startMs).toISOString();
+    var toIso = new Date(endMs).toISOString();
     var all = [], offset = 0, page = 0;
     function step() {
-      var url = SB_URL + "/rest/v1/site_events?select=event_type,meta,session_id,created_at" +
-        "&created_at=gte." + encodeURIComponent(since) + "&order=created_at.desc&limit=1000&offset=" + offset;
+      var url = SB_URL + "/rest/v1/site_events?select=event_type,session_id,created_at,referrer,page_path,meta" +
+        "&created_at=gte." + encodeURIComponent(fromIso) + "&created_at=lt." + encodeURIComponent(toIso) +
+        "&order=created_at.desc&limit=1000&offset=" + offset;
       return fetch(url, { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } }).then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       }).then(function (batch) {
-        all = all.concat(batch);
+        all = all.concat(batch || []);
         page += 1;
-        if (batch.length === 1000 && page < 6) { offset += 1000; return step(); }
+        if (batch && batch.length === 1000 && page < 8) { offset += 1000; return step(); }
         return all;
       });
     }
     return step();
   }
 
-  function summarize(rows) {
-    var s = { pv: 0, sessions: {}, ev: rows.length, dwell: {}, chip: {}, sort: {}, cal: {}, map: {}, qsess: {}, qcat: {}, out: {}, aff: {}, modes: {}, err: {} };
-    rows.forEach(function (r) {
-      var m = r.meta || {};
-      if (r.session_id) s.sessions[r.session_id] = 1;
-      var t = r.event_type;
-      if (t === "pageview") s.pv += 1;
+  function miniFetch(startMs, endMs) {
+    var url = "api/stats?start=" + encodeURIComponent(new Date(startMs).toISOString()) + "&end=" + encodeURIComponent(new Date(endMs).toISOString());
+    return fetch(url, { headers: { "Accept": "application/json" } }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || "stats_failed");
+      var out = [];
+      // 미니앱 백엔드가 페이지 단위로 나눠 줄 때를 대비해 rows/next_offset을 지원
+      out = (j.rows || []).slice();
+      return out;
+    });
+  }
+
+  function fetchRows() {
+    var rg = range();
+    var isMini = !!(window.kdIsMiniApp && window.kdIsMiniApp());
+    return isMini ? miniFetch(rg.startYest, rg.end) : sbFetchAll(rg.startYest, rg.end);
+  }
+
+  function buildSession(sid, evs) {
+    evs.sort(function (a, b) { return a.created_at < b.created_at ? -1 : (a.created_at > b.created_at ? 1 : 0); });
+    var t0 = Date.parse(evs[0].created_at), t1 = Date.parse(evs[evs.length - 1].created_at);
+    var pv = 0, path = "", ref = "", w = 0, h = 0, lang = "", dwell = 0, errs = 0, mode = "";
+    var searches = [], items = [], clicks = [], types = {};
+    evs.forEach(function (e) {
+      var m = e.meta || {}, t = e.event_type;
+      types[t] = (types[t] || 0) + 1;
+      if (t === "pageview") {
+        pv += 1;
+        if (!path) path = e.page_path || "/";
+        if (!ref && e.referrer) ref = e.referrer;
+        if (!w && m.w) { w = Number(m.w) || 0; h = Number(m.h) || 0; lang = String(m.lang || ""); }
+      }
+      if (t === "tab_dwell") dwell += Math.max(0, Number(m.sec) || 0);
+      if (t === "search") {
+        var q = String(m.q || "").split(" | ")[0].trim();
+        if (q && (m.source === "query" || m.source === "calendar")) searches.push(q);
+      }
+      if (t === "item_view" && m.product) items.push(String(m.product));
+      if (t === "outbound_click") {
+        clicks.push({
+          mall: mallName(m).slice(0, 24),
+          aff: String(m.aff || "none")
+        });
+      }
+      if (t === "client_error") errs += 1;
+      if (!mode && m.mode) mode = String(m.mode);
+    });
+    // 같은 검색어·상품은 한 번만
+    searches = searches.filter(function (q, i) { return searches.indexOf(q) === i; });
+    items = items.filter(function (q, i) { return items.indexOf(q) === i; });
+
+    var inter = (types.outbound_click || 0) + (types.search || 0) + (types.item_view || 0) + (types.chip_click || 0) +
+      (types.map_click || 0) + (types.map_deeplink || 0) + (types.used_view || 0) + (types.cal_click || 0) +
+      (types.sort_click || 0) + (types.cat_seed || 0) + (types.tab_dwell || 0);
+    var ko = /^ko/i.test(lang);
+    var kind = "real";
+    if (/^(gal-|seed-)/.test(sid)) kind = "seed";
+    else if (!pv) kind = "no_pv";
+    else if (lang && !ko) {
+      if (BOT_VP[w + "x" + h] || inter === 0) kind = "bot";
+    }
+    if (kind === "real" && ko) {
+      // 상시 확인 기기(402×660 계열 · Pickle 미니앱 탭) — 짧은 reload로 세션이 갈리면 402×666~767 + PV 여러 개
+      if (w === 402 && h <= 770 && (h === 660 || pv >= 3 || (/\/tools\/?/.test(ref) && (errs > 0 || pv >= 2)))) kind = "device";
+      // 내부 QA 브라우저(1920×945) — QA 코드 검색이거나 검색 2건 이상이면 자동화로 봅니다
+      else if (w === 1920 && h === 945) {
+        var qaHit = searches.some(function (q) { return QA_CODE.test(String(q).trim()); });
+        // 홍보 SKU 검색 2건 이상 · 중고 탭 캡처(used_view 2회 이상)도 내부 브라우저로 봅니다
+        if (qaHit || searches.length >= 2 || (types.used_view || 0) >= 2) kind = "qa";
+      }
+    }
+    return { sid: sid, evs: evs, t0: t0, t1: t1, pv: pv, path: path, ref: ref, w: w, h: h, lang: lang,
+      dwell: dwell, searches: searches, items: items, clicks: clicks, types: types, errs: errs,
+      kind: kind, day: kstDay(t0), src: srcOf(ref), mode: mode };
+  }
+
+  function buildSessions(list) {
+    var map = {}, order = [];
+    (list || []).forEach(function (e) {
+      var sid = e.session_id || "?";
+      if (!map[sid]) { map[sid] = []; order.push(sid); }
+      map[sid].push(e);
+    });
+    return order.map(function (sid) { return buildSession(sid, map[sid]); });
+  }
+
+  function aggregate(sessions, day, includeAll) {
+    var list = sessions.filter(function (s) { return s.day === day && (includeAll ? s.kind !== "seed" : s.kind === "real"); });
+    var out = { uv: 0, pv: 0, clicks: 0, aff: 0, bySrc: {}, list: list };
+    list.forEach(function (s) {
+      if (s.pv > 0) out.uv += 1;
+      out.pv += s.pv;
+      out.clicks += s.clicks.length;
+      s.clicks.forEach(function (c) { if (c.aff !== "none") out.aff += 1; });
+      var k = s.src.key;
+      var o = out.bySrc[k] || (out.bySrc[k] = { key: k, label: s.src.label, uv: 0 });
+      if (s.pv > 0) o.uv += 1;
+    });
+    return out;
+  }
+
+  function deltaPill(tv, yv) {
+    var d = tv - yv;
+    if (d > 0) return '<em class="kdst-dn up">▲ ' + d.toLocaleString("ko-KR") + '</em>';
+    if (d < 0) return '<em class="kdst-dn dn">▼ ' + Math.abs(d).toLocaleString("ko-KR") + '</em>';
+    return '<em class="kdst-dn flat">0</em>';
+  }
+  function kpi(label, tv, yv) {
+    return '<div class="kdst-kpi"><span class="kdst-kpi-l">' + esc(label) + '</span>' +
+      '<div class="kdst-kpi-main"><b>' + tv.toLocaleString("ko-KR") + '</b>' + deltaPill(tv, yv) + '</div>' +
+      '<div class="kdst-kpi-sub">어제 <b>' + yv.toLocaleString("ko-KR") + '</b></div></div>';
+  }
+
+  function srcRow(r, maxV) {
+    var d = r.t - r.y;
+    var dHtml = d > 0 ? '<em class="up">▲' + d + '</em>' : (d < 0 ? '<em class="dn">▼' + Math.abs(d) + '</em>' : '<em class="flat">0</em>');
+    var tw = Math.max(0, Math.round(r.t / maxV * 100));
+    var yw = Math.max(0, Math.round(r.y / maxV * 100));
+    return '<div class="kdst-srow"><div class="kdst-srow-h"><b class="kdst-sname">' + esc(r.label) + '</b>' +
+      '<span class="kdst-snum">오늘 <b>' + r.t + '</b> · 어제 <b>' + r.y + '</b> ' + dHtml + '</span></div>' +
+      '<div class="kdst-bars"><i style="width:' + tw + '%;' + (tw ? '' : 'visibility:hidden;') + '"></i>' +
+      '<i class="y" style="width:' + yw + '%;' + (yw ? '' : 'visibility:hidden;') + '"></i></div></div>';
+  }
+
+  function sessCard(s) {
+    var span = Math.round((s.t1 - s.t0) / 1000);
+    // tab_dwell 합이 없으면 첫~마지막 이벤트 간격을 체류로 보되, 10분 넘게 벌어지면 '재방문'이라 표시하지 않음
+    var stay = s.dwell > 0 ? s.dwell : (span > 0 && span <= 600 ? span : 0);
+    var dev = s.w ? ((s.w < 768 ? "모바일" : "PC") + " " + s.w + "×" + s.h) : "해상도 없음";
+    if (s.lang && !/^ko/i.test(s.lang)) dev += " · " + s.lang;
+    var html = '<article class="kdst-sess"><div class="kdst-s1">' +
+      '<b class="kdst-time">' + hhmm(s.t0) + '</b>' +
+      '<span class="kdst-srcb">' + esc(s.src.label) + '</span>' +
+      (s.kind !== "real" ? '<span class="kdst-kind">' + esc(KIND_LABEL[s.kind] || s.kind) + '</span>' : '') +
+      '<span class="kdst-dev">' + esc(dev) + '</span>' +
+      '<span class="kdst-stay">' + (stay > 0 ? fmtDur(stay) : "—") + '</span></div>';
+    html += '<div class="kdst-ln"><span class="kdst-k">첫 페이지</span><span class="kdst-v">' + esc(s.path || "/") +
+      (s.pv > 1 ? ' <b>· ' + s.pv + '페이지</b>' : '') + '</span></div>';
+    if (s.searches.length) {
+      var qs = s.searches.slice(0, 2).map(function (q) { return "“" + esc(q) + "”"; }).join(" ");
+      html += '<div class="kdst-ln"><span class="kdst-k">검색</span><span class="kdst-v">' + qs +
+        (s.searches.length > 2 ? ' <b>+' + (s.searches.length - 2) + '</b>' : '') + '</span></div>';
+    }
+    if (s.items.length) {
+      var its = s.items.slice(0, 2).map(function (q) { return esc(q); }).join(" · ");
+      html += '<div class="kdst-ln"><span class="kdst-k">본 상품</span><span class="kdst-v">' + its +
+        (s.items.length > 2 ? ' <b>+' + (s.items.length - 2) + '</b>' : '') + '</span></div>';
+    }
+    if (s.clicks.length) {
+      var seen = {}, chips = [];
+      s.clicks.forEach(function (c) {
+        var aff = c.aff && c.aff !== "none";
+        var key = c.mall + "|" + (aff ? c.aff : "");
+        if (seen[key]) { seen[key].n += 1; return; }
+        var o = { name: c.mall, aff: aff ? c.aff : "", n: 1 };
+        seen[key] = o;
+        chips.push(o);
+      });
+      html += '<div class="kdst-ln"><span class="kdst-k">클릭</span><div class="kdst-chips">' +
+        chips.slice(0, 4).map(function (c) {
+          return '<span class="kdst-chip">' + esc(c.name) + (c.n > 1 ? ' ×' + c.n : '') +
+            (c.aff ? ' <em>제휴</em>' : ' <em class="no">비제휴</em>') + '</span>';
+        }).join("") +
+        (chips.length > 4 ? '<span class="kdst-chip">+' + (chips.length - 4) + '</span>' : '') +
+        '</div></div>';
+    }
+    html += '</article>';
+    return html;
+  }
+
+  function barRow(name, pct, tail) {
+    return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:12px;">' +
+      '<div style="flex:0 0 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);">' + esc(name) + '</div>' +
+      '<div style="flex:1;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;"><i style="display:block;height:100%;width:' + Math.max(2, Math.round(pct)) + '%;background:var(--text);opacity:.5;"></i></div>' +
+      '<div style="flex:0 0 auto;color:var(--muted);font-variant-numeric:tabular-nums;">' + esc(tail) + '</div>' +
+      '</div>';
+  }
+  function sec(title, inner) {
+    return '<div style="margin:0 0 16px;"><div style="font-size:12px;font-weight:800;color:var(--text);margin:0 0 7px;letter-spacing:-0.01em;">' + title + '</div>' + inner + '</div>';
+  }
+  function emptyLine(msg) {
+    return '<div style="padding:8px 2px;color:var(--muted);font-size:11.5px;line-height:1.6;">' + msg + '</div>';
+  }
+  function sortedPairs(obj, n) {
+    return Object.keys(obj).map(function (k) { return [k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, n || 10);
+  }
+
+  function extrasHtml(list) {
+    var evs = [];
+    list.forEach(function (s) { evs = evs.concat(s.evs); });
+    var s = { dwell: {}, chip: {}, cal: {}, map: {}, qsess: {}, sort: {}, out: {}, aff: {}, modes: {}, err: {} };
+    evs.forEach(function (r) {
+      var m = r.meta || {}, t = r.event_type;
       if (m.mode) s.modes[m.mode] = (s.modes[m.mode] || 0) + 1;
       if (t === "tab_dwell" && m.tab) {
         var d = s.dwell[m.tab] || (s.dwell[m.tab] = { n: 0, sec: 0 });
@@ -24068,192 +24733,228 @@ window.openLegalModal = function(kind) {
         var mk = m.kind === "filter" ? "필터 · " + (m.region || catLabel(m.cat) || m.zone || "전체") : (m.name || m.store || "매장");
         s.map[mk] = (s.map[mk] || 0) + 1;
       } else if (t === "search") {
-        // 직접 입력·캘린더 검색만 '검색어'로 집계하고, 카테고리 시드 검색은 분류 집계로 보냅니다.
         if (m.source === "query" || m.source === "calendar") {
           var q = String(m.q || "").split(" | ")[0].trim();
-          if (q) {
-            if (!s.qsess[q]) s.qsess[q] = {};
-            s.qsess[q][r.session_id || "?"] = 1;
-          }
-        } else if (m.cat) {
-          s.qcat[m.cat] = (s.qcat[m.cat] || 0) + 1;
+          if (q) { if (!s.qsess[q]) s.qsess[q] = {}; s.qsess[q][r.session_id || "?"] = 1; }
         }
-      } else if (t === "cat_seed") {
-        // 대분류 다중 시드(‘A | B | C’)는 검색어 순위에 넣지 않고 분류 집계로만 남깁니다.
-        var sc = String(m.cat || "기타");
-        s.qcat[sc] = (s.qcat[sc] || 0) + 1;
       } else if (t === "client_error") {
-        var ek = String(m.kind || "js") + " · " + String(m.msg || "").slice(0, 90);
+        var ek = String(m.kind || "js") + " · " + String(m.msg || "").slice(0, 80);
         var eo = s.err[ek] || (s.err[ek] = { n: 0, sess: {} });
-        eo.n += 1;
-        eo.sess[r.session_id || "?"] = 1;
+        eo.n += 1; eo.sess[r.session_id || "?"] = 1;
       } else if (t === "outbound_click") {
         var mo = m.mall || m.target_host || "기타";
         s.out[mo] = (s.out[mo] || 0) + 1;
-        // aff는 실제 이동 링크 기준 제휴 종류(linkprice·naver_connect·coupang·ali_portals·amazon_jp·none)
         var af = String(m.aff || "none");
         s.aff[af] = (s.aff[af] || 0) + 1;
       }
     });
-    return s;
-  }
-
-  function render(rows) {
-    var b = $("kdStatsBody");
-    if (!b) return;
-    if (!rows.length) { b.innerHTML = emptyBox("최근 24시간에 쌓인 이벤트가 없습니다.<br>트래킹 배포 직후라면 잠시 뒤 다시 열어 보세요."); return; }
-    var s = summarize(rows);
-    var sessN = Object.keys(s.sessions).length;
     var html = "";
 
-    // ── 자동 감지 오류(최근 24시간) — 최상단 요약 ────────────────
-    var errKeys = Object.keys(s.err || {});
+    var errKeys = Object.keys(s.err);
     if (errKeys.length) {
       var errRows = errKeys.map(function (k) { return [k, s.err[k]]; })
-        .sort(function (a, b) { return (Object.keys(b[1].sess).length - Object.keys(a[1].sess).length) || (b[1].n - a[1].n); })
-        .slice(0, 8);
-      var maxE = 1;
+        .sort(function (a, b) { return (Object.keys(b[1].sess).length - Object.keys(a[1].sess).length) || (b[1].n - a[1].n); }).slice(0, 8);
+      var maxE = 1, totalE = 0, sessE = {};
       errRows.forEach(function (p) { var n = Object.keys(p[1].sess).length; if (n > maxE) maxE = n; });
-      var totalE = 0, sessE = {};
       errKeys.forEach(function (k) { totalE += s.err[k].n; Object.keys(s.err[k].sess).forEach(function (x) { sessE[x] = 1; }); });
-      html += section("자동 감지 오류 (최근 24시간)",
-        '<div style="font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.5;">' +
-          '총 ' + totalE.toLocaleString("ko-KR") + '건 · 영향 세션 ' + Object.keys(sessE).length + '개 · 종류 ' + errKeys.length + '개</div>' +
-        errRows.map(function (p) {
-          return barRow(p[0], p[1].n, (Object.keys(p[1].sess).length / maxE) * 100, p[1].n + "건 / " + Object.keys(p[1].sess).length + "세션");
-        }).join(""));
+      html += sec("자동 감지 오류 (오늘)",
+        '<div style="font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.5;">총 ' + totalE.toLocaleString("ko-KR") + '건 · 영향 세션 ' + Object.keys(sessE).length + '개 · 종류 ' + errKeys.length + '개</div>' +
+        errRows.map(function (p) { return barRow(p[0], (Object.keys(p[1].sess).length / maxE) * 100, p[1].n + "건 / " + Object.keys(p[1].sess).length + "세션"); }).join(""));
     } else {
-      html += section("자동 감지 오류 (최근 24시간)", emptyBox("감지된 오류가 없습니다.<br>JS 오류·API 500·빈 화면(0건) 기준으로 자동 기록됩니다."));
+      html += sec("자동 감지 오류 (오늘)", emptyLine("감지된 오류가 없습니다."));
     }
 
-    html += section("한눈에",
-      '<div style="display:flex;gap:6px;">' +
-        ['<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + s.pv + '</b><span style="font-size:10.5px;color:var(--muted);">페이지뷰</span></div>',
-         '<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + sessN + '</b><span style="font-size:10.5px;color:var(--muted);">방문 세션</span></div>',
-         '<div style="flex:1;background:var(--surface-2);border-radius:12px;padding:10px 8px;text-align:center;"><b style="display:block;font-size:17px;color:var(--text);">' + s.ev + '</b><span style="font-size:10.5px;color:var(--muted);">이벤트</span></div>'].join("") +
-      '</div>');
+    var qTop = Object.keys(s.qsess).map(function (k) { return [k, Object.keys(s.qsess[k]).length]; })
+      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
+    html += sec("상위 검색어 TOP 10 (고유 세션 기준)",
+      qTop.length ? qTop.map(function (p) { return barRow(p[0], (p[1] / qTop[0][1]) * 100, p[1] + "명"); }).join("") : emptyLine("직접 입력한 검색어가 없습니다."));
 
-    // 남성 ↔ 여성 모드 비교(체류·클릭·세션 이벤트의 meta.mode 기준)
-    var maleN = Number(s.modes.male) || 0;
-    var femaleN = Number(s.modes.female) || 0;
-    var modeN = maleN + femaleN;
-    if (modeN > 0) {
-      var femalePct = Math.round((femaleN / modeN) * 100);
-      var malePct = 100 - femalePct;
-      html += section("남성 · 여성 모드 비율 (최근 24시간)",
-        '<div style="display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--surface-2);">' +
-          '<i style="display:block;height:100%;width:' + malePct + '%;background:#3b6ef5;"></i>' +
-          '<i style="display:block;height:100%;width:' + femalePct + '%;background:#e0568a;"></i>' +
-        '</div>' +
-        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;">' +
-          '<span style="color:#3b6ef5;font-weight:800;">남성 ' + malePct + '%' +
-            ' <span style="color:var(--muted);font-weight:600;font-size:11px;">' + maleN.toLocaleString("ko-KR") + '건</span></span>' +
-          '<span style="color:#e0568a;font-weight:800;">여성 ' + femalePct + '%' +
-            ' <span style="color:var(--muted);font-weight:600;font-size:11px;">' + femaleN.toLocaleString("ko-KR") + '건</span></span>' +
-        '</div>' +
-        '<div style="margin-top:6px;font-size:10.5px;color:var(--muted);line-height:1.5;">체류·클릭·세션 이벤트의 모드 기준입니다(모드 미기록 ' + (s.ev - modeN).toLocaleString("ko-KR") + '건).</div>');
-    } else {
-      html += section("남성 · 여성 모드 비율", emptyBox("아직 모드가 기록된 이벤트가 없습니다."));
-    }
+    var chipTop = sortedPairs(s.chip, 10);
+    html += sec("많이 누른 카테고리 TOP 10",
+      chipTop.length ? chipTop.map(function (p) { return barRow(catPath(p[0]) || "(빈 값)", (p[1] / chipTop[0][1]) * 100, p[1] + "회"); }).join("") : emptyLine("카테고리 클릭 기록이 없습니다."));
 
     var dk = Object.keys(s.dwell);
     if (dk.length) {
       var maxSec = 1;
       dk.forEach(function (k) { if (s.dwell[k].sec > maxSec) maxSec = s.dwell[k].sec; });
-      html += section("탭별 평균 체류시간 (최근 24시간)",
-        dk.sort(function (a, b2) { return s.dwell[b2].sec - s.dwell[a].sec; }).map(function (k) {
+      html += sec("탭별 평균 체류시간",
+        dk.sort(function (a, b) { return s.dwell[b].sec - s.dwell[a].sec; }).map(function (k) {
           var d = s.dwell[k], avg = Math.round(d.sec / Math.max(1, d.n));
-          return barRow(TAB_LABEL[k] || k, d.sec, (d.sec / maxSec) * 100, avg + "초 · " + d.n + "회");
+          return barRow(TAB_LABEL[k] || k, (d.sec / maxSec) * 100, avg + "초 · " + d.n + "회");
         }).join(""));
-    } else {
-      html += section("탭별 평균 체류시간", emptyBox("아직 체류시간 데이터가 없습니다.<br>탭을 1초 이상 둘러본 뒤 다시 열어 보세요."));
     }
 
-    var chipTop = sortedPairs(s.chip, 10);
-    html += section("많이 누른 카테고리 TOP 10",
-      chipTop.length
-        ? chipTop.map(function (p) {
-            var max = chipTop[0][1] || 1;
-            return barRow(catPath(p[0]) || "(빈 값)", p[1], (p[1] / max) * 100, p[1] + "회");
-          }).join("")
-        : emptyBox("아직 카테고리 클릭 기록이 없습니다."));
+    var mapTop = sortedPairs(s.map, 6);
+    if (mapTop.length) html += sec("지도에서 누른 것", mapTop.map(function (p) { return barRow(p[0], (p[1] / mapTop[0][1]) * 100, p[1] + "회"); }).join(""));
 
-    var qTop = Object.keys(s.qsess || {}).map(function (k) { return [k, Object.keys(s.qsess[k]).length]; })
-      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
-    html += section("상위 검색어 TOP 10 (고유 세션 기준 · 같은 사람이 여러 번 쳐도 1회)",
-      qTop.length
-        ? qTop.map(function (p) {
-            var max = qTop[0][1] || 1;
-            return barRow(p[0], p[1], (p[1] / max) * 100, p[1] + "명");
-          }).join("")
-        : emptyBox("아직 직접 입력한 검색어가 없습니다."));
+    var calTop = sortedPairs(s.cal, 6);
+    if (calTop.length) html += sec("캘린더에서 누른 것", calTop.map(function (p) { return barRow(p[0], (p[1] / calTop[0][1]) * 100, p[1] + "회"); }).join(""));
 
     var sortTop = sortedPairs(s.sort, 6);
     if (sortTop.length) {
-      html += section("정렬·예산 변경",
-        sortTop.map(function (p) {
-          var label = { pop: "인기순", hot: "할인율", low: "낮은가격", high: "높은가격", reco: "추천순", budget: "예산 적용", budget_reset: "예산 해제" }[p[0]] || p[0];
-          var max = sortTop[0][1] || 1;
-          return barRow(label, p[1], (p[1] / max) * 100, p[1] + "회");
-        }).join(""));
-    }
-
-    var calTop = sortedPairs(s.cal, 6), mapTop = sortedPairs(s.map, 6);
-    if (calTop.length) {
-      html += section("캘린더에서 누른 것", calTop.map(function (p) {
-        return barRow(p[0], p[1], (p[1] / (calTop[0][1] || 1)) * 100, p[1] + "회");
-      }).join(""));
-    }
-    if (mapTop.length) {
-      html += section("지도에서 누른 것", mapTop.map(function (p) {
-        return barRow(p[0], p[1], (p[1] / (mapTop[0][1] || 1)) * 100, p[1] + "회");
+      html += sec("정렬·예산 변경", sortTop.map(function (p) {
+        var label = { pop: "인기순", hot: "할인율", low: "낮은가격", high: "높은가격", reco: "추천순", budget: "예산 적용", budget_reset: "예산 해제" }[p[0]] || p[0];
+        return barRow(label, (p[1] / sortTop[0][1]) * 100, p[1] + "회");
       }).join(""));
     }
 
     var outTop = sortedPairs(s.out, 8);
-    if (outTop.length) {
-      html += section("나가는 링크(몰) TOP 8",
-        outTop.map(function (p) { return barRow(p[0], p[1], (p[1] / (outTop[0][1] || 1)) * 100, p[1] + "회"); }).join(""));
-    }
+    if (outTop.length) html += sec("나가는 링크(몰) TOP 8", outTop.map(function (p) { return barRow(p[0], (p[1] / outTop[0][1]) * 100, p[1] + "회"); }).join(""));
 
-    // 제휴 비율 — 원본 링크(rawHref)로 판별한 값이라 lpweb 랩(G마켓·옥션)도 제휴로 잡힙니다.
     var affPairs = sortedPairs(s.aff, 8);
     if (affPairs.length) {
       var affTot = 0, affPaid = 0;
       affPairs.forEach(function (p) { affTot += p[1]; if (p[0] !== "none") affPaid += p[1]; });
       var affPct = affTot ? Math.round((affPaid / affTot) * 100) : 0;
-      html += section("나가는 링크 제휴 비율 (최근 24시간)",
-        '<div style="font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.5;">' +
-          '제휴 <b style="color:var(--text);">' + affPct + '%</b> · ' + affPaid.toLocaleString("ko-KR") + ' / ' + affTot.toLocaleString("ko-KR") + '회</div>' +
-        affPairs.map(function (p) {
-          var nm = p[0] === "none" ? "비제휴" : p[0];
-          return barRow(nm, p[1], (p[1] / (affPairs[0][1] || 1)) * 100, p[1] + "회");
-        }).join(""));
+      html += sec("나가는 링크 제휴 비율",
+        '<div style="font-size:11.5px;color:var(--muted);margin:-2px 0 8px;line-height:1.5;">제휴 <b style="color:var(--text);">' + affPct + '%</b> · ' + affPaid.toLocaleString("ko-KR") + ' / ' + affTot.toLocaleString("ko-KR") + '회</div>' +
+        affPairs.map(function (p) { return barRow(p[0] === "none" ? "비제휴" : p[0], (p[1] / affPairs[0][1]) * 100, p[1] + "회"); }).join(""));
     }
 
-    html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">' +
-      '<span style="font-size:10.5px;color:var(--muted);">개인정보 없이 익명 세션 기준 집계입니다.</span>' +
-      '<button type="button" id="kdStatsRefresh" style="border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;font-family:inherit;">새로고침</button>' +
-    '</div>';
+    var maleN = Number(s.modes.male) || 0, femaleN = Number(s.modes.female) || 0, modeN = maleN + femaleN;
+    if (modeN > 0) {
+      var fp = Math.round((femaleN / modeN) * 100), mp = 100 - fp;
+      html += sec("남성 · 여성 모드 비율",
+        '<div style="display:flex;height:9px;border-radius:999px;overflow:hidden;background:var(--surface-2);">' +
+          '<i style="display:block;height:100%;width:' + mp + '%;background:#3b6ef5;"></i>' +
+          '<i style="display:block;height:100%;width:' + fp + '%;background:#e0568a;"></i></div>' +
+        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;">' +
+          '<span style="color:#3b6ef5;font-weight:800;">남성 ' + mp + '% <span style="color:var(--muted);font-weight:600;font-size:11px;">' + maleN.toLocaleString("ko-KR") + '건</span></span>' +
+          '<span style="color:#e0568a;font-weight:800;">여성 ' + fp + '% <span style="color:var(--muted);font-weight:600;font-size:11px;">' + femaleN.toLocaleString("ko-KR") + '건</span></span>' +
+        '</div>' +
+        '<div style="margin-top:6px;font-size:10.5px;color:var(--muted);line-height:1.5;">체류·클릭·세션 이벤트의 모드 기준입니다(모드 미기록 ' + (evs.length - modeN).toLocaleString("ko-KR") + '건).</div>');
+    }
+    return html;
+  }
+
+  function render() {
+    var b = $("kdStatsBody");
+    if (!b || !rows) return;
+    var rg = range();
+    var sessions = buildSessions(rows);
+    var t = aggregate(sessions, rg.today, showAll);
+    var y = aggregate(sessions, rg.yest, showAll);
+    var tAll = aggregate(sessions, rg.today, true);
+    var html = '<div class="kdst">';
+
+    html += '<div><div class="kdst-top"><p class="kdst-period">오늘 <b>' + mmdd(rg.today) + ' (' + wd(rg.today) + ')</b> 00:00 ~ ' + hhmm(rg.now) +
+      ' <span>· 어제 ' + mmdd(rg.yest) + ' (' + wd(rg.yest) + ') 00:00 ~ 23:59 · 매일 00:00(KST) 초기화</span></p>' +
+      '<div class="kdst-seg">' +
+      '<button type="button" data-act="inc" data-inc="0"' + (showAll ? '' : ' class="on"') + '>실사용</button>' +
+      '<button type="button" data-act="inc" data-inc="1"' + (showAll ? ' class="on"' : '') + '>전체</button>' +
+      '</div></div>';
+
+    html += '<div class="kdst-kpis">' +
+      kpi(showAll ? "방문 UV" : "실사용 UV", t.uv, y.uv) +
+      kpi("페이지뷰", t.pv, y.pv) +
+      kpi("외부 클릭", t.clicks, y.clicks) +
+      kpi("제휴 클릭", t.aff, y.aff) +
+      '</div>';
+
+    var excl = { bot: 0, device: 0, qa: 0, no_pv: 0 };
+    tAll.list.forEach(function (s) { if (excl[s.kind] != null) excl[s.kind] += 1; });
+    var exN = excl.bot + excl.device + excl.qa + excl.no_pv;
+    var exTxt = [];
+    if (excl.bot) exTxt.push("봇 " + excl.bot);
+    if (excl.device) exTxt.push("상시기기 " + excl.device);
+    if (excl.qa) exTxt.push("내부 QA " + excl.qa);
+    if (excl.no_pv) exTxt.push("PV 0 " + excl.no_pv);
+    if (showAll) {
+      html += '<p class="kdst-note"><b>전체</b> = 시드만 뺀 원시 수치 · 오늘 ' + tAll.list.length + '세션(봇·상시기기·내부 QA 포함)</p>';
+    } else {
+      html += '<p class="kdst-note"><b>실사용</b> 기준 · 봇·상시 확인 기기·내부 QA·PV 0 세션 제외' +
+        (exN ? ' · 오늘 제외 ' + exN + '세션(' + exTxt.join(" · ") + ')' : ' · 오늘 제외된 세션 없음') + '</p>';
+    }
+    html += '</div>';
+
+    // ── 어디서 들어왔나
+    var srcMap = {};
+    Object.keys(t.bySrc).forEach(function (k) { srcMap[k] = { label: t.bySrc[k].label, t: t.bySrc[k].uv, y: 0 }; });
+    Object.keys(y.bySrc).forEach(function (k) {
+      if (srcMap[k]) srcMap[k].y = y.bySrc[k].uv;
+      else srcMap[k] = { label: y.bySrc[k].label, t: 0, y: y.bySrc[k].uv };
+    });
+    var srcArr = Object.keys(srcMap).map(function (k) { return srcMap[k]; }).sort(function (a, b) { return (b.t - a.t) || (b.y - a.y); });
+    var srcShow = srcArr.slice(0, 8), rest = srcArr.slice(8);
+    if (rest.length) {
+      var rt = 0, ry = 0;
+      rest.forEach(function (r) { rt += r.t; ry += r.y; });
+      srcShow.push({ label: "그 외 " + rest.length + "곳", t: rt, y: ry });
+    }
+    var maxSrc = 1;
+    srcShow.forEach(function (r) { if (r.t > maxSrc) maxSrc = r.t; if (r.y > maxSrc) maxSrc = r.y; });
+    html += '<section><div class="kdst-sec-h"><h4>어디서 들어왔나</h4>' +
+      '<span class="kdst-legend"><i></i>오늘<i class="y"></i>어제</span></div>' +
+      (srcShow.length ? srcShow.map(function (r) { return srcRow(r, maxSrc); }).join("") : '<div class="kdst-empty">들어온 세션이 아직 없어요.</div>') +
+      '</section>';
+
+    // ── 누가 들어왔나 (세션 타임라인)
+    var tl = (dayTab === "today" ? t.list : y.list).slice().sort(function (a, b) { return b.t0 - a.t0; });
+    html += '<section><div class="kdst-sec-h"><h4>누가 들어왔나</h4>' +
+      '<div class="kdst-seg">' +
+      '<button type="button" data-act="day" data-day="today"' + (dayTab === "today" ? ' class="on"' : '') + '>오늘 ' + t.uv + '</button>' +
+      '<button type="button" data-act="day" data-day="yest"' + (dayTab === "yest" ? ' class="on"' : '') + '>어제 ' + y.uv + '</button>' +
+      '</div></div>';
+    if (!tl.length) {
+      html += '<div class="kdst-empty">' + (dayTab === "today" ? ("오늘은 아직 " + (showAll ? "방문" : "실사용 방문") + "이 없어요." + (y.uv ? "<br>어제는 " + y.uv + "명 들어왔어요." : "")) : "어제는 방문이 없었어요.") +
+        (!showAll ? "<br>봇·내부까지 보려면 위 [전체]를 눌러 보세요." : "") + '</div>';
+    } else {
+      html += '<div class="kdst-list">' + tl.map(sessCard).join("") + '</div>';
+    }
+    html += '</section>';
+
+    // ── 자세히 보기 (기존 지표 유지)
+    html += '<details class="kdst-more"><summary>자세히 보기 · 인기 검색어 · 카테고리 · 오류' + (showAll ? " (전체)" : "") + '</summary>' +
+      '<div style="padding-top:8px;">' + extrasHtml(t.list) + '</div></details>';
+
+    html += '<div class="kdst-foot"><span>익명 세션 기준 · 개인정보 없음 · 마지막 갱신 <b>' + hhmmss(rowsAt) + '</b></span>' +
+      '<button type="button" class="kdst-rf" data-act="refresh">새로고침</button></div>';
+    html += '</div>';
     b.innerHTML = html;
-    var rf = $("kdStatsRefresh");
-    if (rf) rf.onclick = function () { window.openKdStats(); };
+  }
+
+  function load() {
+    if (busy) return;
+    busy = true;
+    var b = $("kdStatsBody");
+    if (b && !rows) b.innerHTML = '<div class="kdst-empty">집계 중…</div>';
+    fetchRows().then(function (rr) {
+      rows = rr || [];
+      rowsAt = Date.now();
+      render();
+    }).catch(function (e) {
+      if (b) b.innerHTML = '<div class="kdst-empty">통계를 불러오지 못했습니다.<br><span style="font-size:11px;">' + esc(e && e.message ? e.message : e) + '</span></div>';
+    }).then(function () { busy = false; });
+  }
+
+  function bindBody() {
+    var b = $("kdStatsBody");
+    if (!b || b.getAttribute("data-kdst-bound") === "1") return;
+    b.setAttribute("data-kdst-bound", "1");
+    b.addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+      if (!t) return;
+      var act = t.getAttribute("data-act");
+      if (act === "inc") {
+        showAll = t.getAttribute("data-inc") === "1";
+        try { localStorage.setItem("kdst_inc", showAll ? "1" : "0"); } catch (e) {}
+        if (rows) render();
+      } else if (act === "day") {
+        dayTab = t.getAttribute("data-day") || "today";
+        try { sessionStorage.setItem("kdst_day", dayTab); } catch (e2) {}
+        if (rows) render();
+      } else if (act === "refresh") {
+        load();
+      }
+    });
   }
 
   window.openKdStats = function () {
     if (!(window.kdIsAdmin && window.kdIsAdmin())) return;
     var m = $("kdStatsModal");
     if (m) m.classList.add("open");
-    var b = $("kdStatsBody");
-    if (busy) return;
-    busy = true;
-    if (b && !b.getAttribute("data-ready")) b.innerHTML = emptyBox("집계 중…");
-    fetchRows().then(function (rows) {
-      b.setAttribute("data-ready", "1");
-      render(rows || []);
-    }).catch(function (e) {
-      if (b) b.innerHTML = emptyBox("통계를 불러오지 못했습니다.<br><span style='font-size:11px;'>" + esc(e && e.message ? e.message : e) + "</span>");
-    }).then(function () { busy = false; });
+    bindBody();
+    load();
   };
 })();
 </script>
@@ -24281,6 +24982,10 @@ window.openLegalModal = function(kind) {
   var deep = /[?&](beta|mode|cat|sub|store|map|p|q|sort|sku|tab|zone|area|used|cal|kw|gal)=/.test(search) ||
     /^#(used|fav)\b/.test(hash) || /access_token=/.test(hash);
   if (deep) return;
+  // 2026-12-31: 첫 방문자가 여성 모드로 바로 열린 경우, 모드 선택 모달로 첫 화면을 막지 않습니다(상단 토글은 그대로).
+  try {
+    if (document.documentElement.getAttribute("data-mode") === "female" && !localStorage.getItem(KEY_MODE)) return;
+  } catch (eFirst) {}
   try {
     if (localStorage.getItem(KEY_MODE)) return;      // 이미 모드를 고른 방문자
     if (localStorage.getItem(KEY_DAY) === today()) return;
@@ -24744,7 +25449,8 @@ window.openLegalModal = function(kind) {
       setTimeout(function () {
         try {
           if (typeof window.openReqModal === "function") {
-            window.openReqModal({ store: true, prefill: String(params.get("zone") || "").trim() });
+            if (params.get("owner") === "1") window.openReqModal({ owner: true });
+            else window.openReqModal({ store: true, prefill: String(params.get("zone") || "").trim() });
           }
         } catch (eR) {}
       }, 320);
@@ -25049,6 +25755,33 @@ window.openLegalModal = function(kind) {
   /* 본문 16px + 단어 단위 줄바꿈 — '하트골/드'처럼 음절 중간에서 끊기지 않게(2026-12-09 B안) */
   .kgd-comment { margin: 10px 0 0; font-size: 16px; font-weight: 600; line-height: 1.56; letter-spacing: -.03em; word-break: keep-all; }
   .kgd-credit { margin: 8px 0 0; font-size: 10.5px; font-weight: 600; color: var(--muted); letter-spacing: -.01em; }
+  /* 2026-12-31 키덜트존 댓글 — 얇은 구분선 하나, 과한 카드·배지 없이 */
+  .kgd-cmt { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line, #eceef2); }
+  .kgd-cmt-h { display: flex; align-items: baseline; gap: 5px; margin: 0 0 8px; font-size: 12.5px; font-weight: 800; letter-spacing: -.02em; }
+  .kgd-cmt-h i { font-style: normal; color: var(--muted); font-weight: 700; }
+  .kgd-cmt-empty { margin: 0; padding: 10px 0 12px; font-size: 11.5px; font-weight: 500; line-height: 1.55; color: var(--muted); }
+  .kgd-cmt-list { list-style: none; margin: 0; padding: 0; }
+  .kgd-cmt-item { padding: 9px 0; border-top: 1px solid var(--line, #eceef2); }
+  .kgd-cmt-item:first-child { border-top: none; padding-top: 2px; }
+  .kgd-cmt-meta { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .kgd-cmt-meta b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 800; }
+  .kgd-cmt-meta span { flex: 0 0 auto; font-size: 10px; color: var(--muted); }
+  .kgd-cmt-body { margin: 4px 0 0; font-size: 13px; font-weight: 500; line-height: 1.55; letter-spacing: -.02em; color: var(--text); word-break: break-word; }
+  .kgd-cmt-acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 3px; }
+  .kgd-cmt-acts button { padding: 2px 0; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 10px; font-weight: 600; cursor: pointer; }
+  .kgd-cmt-acts button.del { color: #d14b57; }
+  .kgd-cmt-form { margin-top: 8px; }
+  .kgd-cmt-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .kgd-cmt-row input { height: 36px; min-width: 0; padding: 0 10px; border: 1px solid var(--line, #eceef2); border-radius: 10px; background: var(--surface-2, #f7f8fa); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 500; letter-spacing: -.02em; }
+  .kgd-cmt-row input:focus { outline: none; border-color: #c9ced6; background: var(--surface, #fff); }
+  .kgd-cmt-row .nick { flex: 0 0 62px; }
+  .kgd-cmt-row .body { flex: 1 1 auto; }
+  .kgd-cmt-row button { flex: 0 0 auto; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--kd-ink, #191f28); color: #fff; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .kgd-cmt-row button:disabled { opacity: .45; cursor: default; }
+  .kgd-cmt-note { margin: 6px 0 0; font-size: 10px; line-height: 1.45; color: var(--muted); }
+  .kgd-cmt-msg { margin: 5px 0 0; font-size: 10.5px; font-weight: 700; color: #d14b57; }
+  :root[data-theme="dark"] .kgd-cmt-row input { background: #1a1a1f; border-color: #2a2a32; color: #fff; }
+  :root[data-theme="dark"] .kgd-cmt-row button { background: #fff; color: #191f28; }
   /* 사진·본문 아래 한 줄: 카테고리 칩(좌) + 인라인 ♡ N · 공유(우) — 큰 흰 박스 2개를 없앴습니다. */
   .kgd-meta { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
   .kgd-meta .kgd-cats { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; min-width: 0; flex: 1 1 auto; }
@@ -26796,6 +27529,128 @@ window.openLegalModal = function(kind) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.9" r="1" fill="currentColor" stroke="none"/></svg>';
   }
 
+  /* ────────────────────────── 댓글 (2026-12-31 베타) ──────────────────────────
+     · 조회  GET  /api/gallery?comments=<post_id>
+     · 작성  POST /api/gallery?comment=<post_id>  { nick, body, token }
+     · 삭제  POST /api/gallery?comment_del=<id>   { token }
+     · 신고  POST /api/gallery?report_comment=<id> { reason }
+     표가 아직 없으면 조회는 fallback 목록, 쓰기는 '준비 중' 안내로 기존 화면을 해치지 않습니다. */
+  function kgdCmtTokGet(id) {
+    try { return String(localStorage.getItem("kd_cmt_tok_" + String(id || "")) || ""); } catch (e) { return ""; }
+  }
+  function kgdCmtTokSet(id, tok) {
+    if (!id || !tok) return;
+    try { localStorage.setItem("kd_cmt_tok_" + String(id), String(tok)); } catch (e) {}
+  }
+  function kgdCmtEscape(s) { return esc(String(s == null ? "" : s)); }
+  function kgdCmtItemHtml(c) {
+    var own = !!kgdCmtTokGet(c.id);
+    return '<li class="kgd-cmt-item" data-cid="' + esc(c.id) + '">' +
+      '<div class="kgd-cmt-meta"><b>' + kgdCmtEscape(c.nick || "익명") + '</b><span>' + esc(timeAgo(c.created_at)) + '</span></div>' +
+      '<p class="kgd-cmt-body">' + kgdCmtEscape(c.body) + '</p>' +
+      '<div class="kgd-cmt-acts">' +
+        (own ? '<button type="button" class="del" data-cmt-del="' + esc(c.id) + '">삭제</button>' : '') +
+        '<button type="button" data-cmt-report="' + esc(c.id) + '">신고</button>' +
+      '</div></li>';
+  }
+  function kgdCmtPaint(box, p, comments, canWrite, note) {
+    var list = Array.isArray(comments) ? comments : [];
+    var h = '<div class="kgd-cmt-h"><span>댓글</span><i>' + list.length + '</i></div>';
+    if (list.length) h += '<ul class="kgd-cmt-list">' + list.map(kgdCmtItemHtml).join('') + '</ul>';
+    else h += '<p class="kgd-cmt-empty">' + (canWrite ? '아직 댓글이 없어요. 첫 댓글을 남겨 보세요.' : '아직 댓글이 없어요.') + '</p>';
+    if (canWrite) {
+      var defNick = '';
+      try { defNick = kdGalUserNick() || ''; } catch (eN) {}
+      h += '<form class="kgd-cmt-form" id="kdCmtForm" autocomplete="off">' +
+        '<div class="kgd-cmt-row">' +
+          '<input class="nick" id="kdCmtNick" type="text" maxlength="12" placeholder="닉네임" aria-label="댓글 닉네임" value="' + esc(defNick) + '">' +
+          '<input class="body" id="kdCmtBody" type="text" maxlength="300" placeholder="댓글을 남겨 보세요" aria-label="댓글 내용" enterkeyhint="send">' +
+          '<button type="submit" id="kdCmtSend">등록</button>' +
+        '</div>' +
+        '<p class="kgd-cmt-note">광고 링크·욕설·도배는 등록되지 않아요.</p>' +
+        '<p class="kgd-cmt-msg" id="kdCmtMsg" role="status"></p>' +
+      '</form>';
+    } else if (note) {
+      h += '<p class="kgd-cmt-note">' + kgdCmtEscape(note) + '</p>';
+    }
+    box.innerHTML = h;
+    box.onclick = function (ev) {
+      var del = ev.target.closest && ev.target.closest('[data-cmt-del]');
+      if (del) {
+        ev.preventDefault();
+        var id = del.getAttribute('data-cmt-del');
+        var tok = kgdCmtTokGet(id);
+        if (!tok) { toast('이 기기에서 쓴 댓글만 삭제할 수 있어요'); return; }
+        if (!window.confirm('이 댓글을 삭제할까요?')) return;
+        del.disabled = true;
+        fetch('/api/gallery?comment_del=' + encodeURIComponent(id), {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ token: tok })
+        }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (d) {
+          if (!d || !d.ok) throw new Error((d && d.error) || '삭제하지 못했어요');
+          try { localStorage.removeItem('kd_cmt_tok_' + id); } catch (eR) {}
+          toast('댓글을 삭제했어요');
+          kdGalCommentsOpen(p);
+        }).catch(function (err) { del.disabled = false; toast((err && err.message) || '삭제하지 못했어요'); });
+        return;
+      }
+      var rep = ev.target.closest && ev.target.closest('[data-cmt-report]');
+      if (rep) {
+        ev.preventDefault();
+        var rid = rep.getAttribute('data-cmt-report');
+        rep.disabled = true;
+        fetch('/api/gallery?report_comment=' + encodeURIComponent(rid), {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ reason: '부적절한 댓글' })
+        }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (d) {
+          if (d && d.accepted) toast('신고가 접수됐어요');
+          else toast('신고 기능은 저장소 준비 뒤 열려요');
+          rep.disabled = false;
+        }).catch(function () { rep.disabled = false; toast('신고를 접수하지 못했어요'); });
+      }
+    };
+    var form = box.querySelector('#kdCmtForm');
+    if (form) form.onsubmit = function (ev) {
+      ev.preventDefault();
+      var nickEl = box.querySelector('#kdCmtNick'), bodyEl = box.querySelector('#kdCmtBody'), btn = box.querySelector('#kdCmtSend'), msg = box.querySelector('#kdCmtMsg');
+      var nick = String((nickEl && nickEl.value) || '').trim().slice(0, 12) || '익명';
+      var body = String((bodyEl && bodyEl.value) || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      if (msg) msg.textContent = '';
+      if (body.length < 2) { if (msg) msg.textContent = '댓글을 조금 더 적어 주세요.'; if (bodyEl) bodyEl.focus(); return; }
+      if (btn) btn.disabled = true;
+      var tok = kdNewToken();
+      fetch('/api/gallery?comment=' + encodeURIComponent(String(p.id)), {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ nick: nick, body: body, token: tok })
+      }).then(function (r) { return r.json().catch(function () { return null; }); }).then(function (d) {
+        if (!d || !d.ok) throw new Error((d && d.error) || '댓글을 등록하지 못했어요');
+        if (d.comment && d.comment.id) kgdCmtTokSet(d.comment.id, tok);
+        if (bodyEl) bodyEl.value = '';
+        kdGalCommentsOpen(p);
+      }).catch(function (err) {
+        if (btn) btn.disabled = false;
+        if (msg) msg.textContent = (err && err.message) ? String(err.message).slice(0, 80) : '댓글을 등록하지 못했어요';
+      });
+    };
+  }
+  function kdGalCommentsOpen(p) {
+    var box = $('kdGalCmt');
+    if (!box || !p || !p.id) return;
+    box.setAttribute('data-post', String(p.id));
+    box.innerHTML = '<div class="kgd-cmt-h"><span>댓글</span><i>…</i></div><p class="kgd-cmt-empty">댓글을 불러오는 중…</p>';
+    if (!/^https?:$/.test(location.protocol)) return;
+    fetch('/api/gallery?comments=' + encodeURIComponent(String(p.id)), { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!KDG.cur || String(KDG.cur.id) !== String(p.id) || !$('kdGalCmt')) return;
+        if (!d || d.fallback || !Array.isArray(d.comments)) { kgdCmtPaint(box, p, [], false, '댓글 저장소를 준비 중이에요. 베타 승인 뒤 열립니다.'); return; }
+        kgdCmtPaint(box, p, d.comments || [], true, '');
+      })
+      .catch(function () {
+        if (KDG.cur && String(KDG.cur.id) === String(p.id)) kgdCmtPaint(box, p, [], false, '댓글을 불러오지 못했어요.');
+      });
+  }
+
   function openDetailView(p) {
     if (!p) return;
     KDG.cur = p;
@@ -26832,6 +27687,8 @@ window.openLegalModal = function(kind) {
       '<div class="kgd-sim" id="kdGalSim" hidden></div>' +
       // 2026-12-12: 본인 글만 삭제할 수 있습니다(확인은 그 자리에서 한 번).
       (kdOwnPost(p) ? '<div class="kgd-ownbar" id="kdGalOwn"><button type="button" class="kd-own-del" id="kdGalDel">글 삭제</button></div>' : "") +
+      kdConsumableAdHtml("아크릴 진열장 먼지 방지 케이스", "비슷한 아크릴 진열장·먼지 방지 케이스", "gal_consumable") +
+      '<section class="kgd-cmt" id="kdGalCmt" data-post="' + esc(p.id) + '"></section>' +
       galMoreHtml(p);
     var wrap = $("kdGal");
     if (wrap) wrap.scrollTop = 0;
@@ -26840,6 +27697,7 @@ window.openLegalModal = function(kind) {
     kdGalFillStrip(p, tagList);
     kdGalLoadSim(p, tagList);
     galLoadAvatar(p);
+    try { kdGalCommentsOpen(p); } catch (eCmtOpen) {}
   }
 
   /* ── 상세 작성자 프사 ─────────────────────────────────────────
@@ -30694,5 +31552,63 @@ function kdSimPick(items, ctx, opts) {
     text-overflow: clip !important;
   }
 </style>
+
+<script>
+(function(){
+  "use strict";
+  var TIPS=[
+    "오늘은 가챠 1회보다 중고 시세부터 보는 사람이 이기는 날. 같은 돌림값이면 3사 비교부터.",
+    "뽑기 전에 최저가를 한 번 더 보세요. 오늘은 성수 연무장길처럼 매장이 모인 동네가 시간 아끼기 좋아요.",
+    "미개봉은 비닐보다 봉인선부터. 박스 모서리 한 곳만 봐도 반값을 지킬 수 있어요.",
+    "키덜트는 사고 나서가 진짜예요. 진열장 한 칸을 미리 비워 두면 새 물건이 덜 빡빡해 보여요.",
+    "중복은 바로 정리. 오늘 뽑은 캡슐은 한 칸에 모아 두면 다음 교환 때 찾기 쉬워요.",
+    "쿠지 마지막 한 장은 남의 판에 주지 말고, 내가 원하는 상 남았을 때만 손대세요."
+  ];
+  var KEY="kd_capsule_"+new Date().toLocaleDateString("sv-SE").replace(/-/g,"");
+  var stage=document.getElementById("kdCapStage"), btn=document.getElementById("kdCapBtn"), again=document.getElementById("kdCapAgain"), res=document.getElementById("kdCapResult"), tipEl=document.getElementById("kdCapTip"), storeA=document.getElementById("kdCapStore"), storeN=document.getElementById("kdCapStoreName"), storeM=document.getElementById("kdCapStoreMeta"), soundBtn=document.getElementById("kdCapSound"), shareBtn=document.getElementById("kdCapShare"), toastEl=document.getElementById("kdCapToast");
+  if(!stage||!btn) return;
+  var busy=false, lastStore=null, soundOn=false;
+  function toast(t){ if(!toastEl) return; toastEl.textContent=t; toastEl.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){ toastEl.classList.remove("show"); },1900); }
+  function beep(kind){ if(!soundOn) return; try{ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; var ctx=beep.ctx||(beep.ctx=new AC()); var o=ctx.createOscillator(), g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type="sine"; o.frequency.value=kind==="open"?740:220; g.gain.setValueAtTime(.0001,ctx.currentTime); g.gain.exponentialRampToValueAtTime(.06,ctx.currentTime+.01); g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.18); o.start(); o.stop(ctx.currentTime+.2); }catch(e){} }
+  function todayData(){ try{ return JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ return null; } }
+  function pickStore(stores, seed){
+    var pool=stores.filter(function(x){ return (x.zone==="홍대·연남·합정"||x.zone==="성수·왕십리") && x.status!=="closed" && x.status!=="temp_closed" && x.name && x.name.indexOf("코끼리밥")<0 && x.hours; });
+    if(!pool.length) return null;
+    // 심야·자정·24시간 매장을 우선 후보로 두고 날짜 시드로 고릅니다(실데이터 영업시간만 사용).
+    var late=pool.filter(function(x){ return /24\s*시간|24시|00:00|23:00|22:30|01:00|02:00/.test(String(x.hours)); });
+    var arr=late.length?late:pool; var i=Math.abs(seed)%arr.length; return arr[i];
+  }
+  function renderResult(data, skipAnim){
+    if(!data) return;
+    tipEl.textContent=data.tip || TIPS[0];
+    var st=data.store;
+    if(st){ lastStore=st; storeN.textContent=st.name; storeM.textContent=(st.hours?st.hours+" · ":"")+(st.addr||st.zone||""); storeA.href="/spot/"+(st.zone==="성수·왕십리"?"seongsu":"hongdae")+"/"; }
+    again.hidden=false; btn.disabled=true;
+    if(skipAnim){ btn.textContent="오늘의 캡슐 열림 ✓"; res.classList.add("show"); stage.classList.remove("spinning","releasing","opened"); return; }
+    res.classList.remove("show");
+    stage.classList.remove("spinning","releasing","opened"); void stage.offsetWidth;
+    stage.classList.add("spinning"); beep("turn"); try{ navigator.vibrate&&navigator.vibrate(15); }catch(e){}
+    setTimeout(function(){ stage.classList.remove("spinning"); stage.classList.add("releasing"); beep("turn"); },1050);
+    setTimeout(function(){ stage.classList.add("opened"); beep("open"); try{ navigator.vibrate&&navigator.vibrate([12,30,16]); }catch(e){} },1700);
+    setTimeout(function(){ btn.textContent="오늘의 캡슐 열림 ✓"; res.classList.add("show"); stage.classList.remove("releasing","opened"); try{ res.scrollIntoView({behavior:"smooth",block:"center"}); }catch(eSc){} },1980);
+  }
+  function spin(){
+    if(busy) return; busy=true; btn.disabled=true; btn.textContent="캡슐 뽑는 중…";
+    fetch("/data/stores.json",{cache:"default"}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+      var stores=(d&&d.stores)||[]; var seed=Date.now()+Math.floor(Math.random()*997);
+      var store=pickStore(stores,seed); var tip=TIPS[seed%TIPS.length];
+      var data={tip:tip, store:store?{name:store.name,hours:store.hours||"",addr:store.addr||"",zone:store.zone||""}:null};
+      try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){}
+      renderResult(data,false); busy=false;
+    }).catch(function(){ var data={tip:TIPS[0],store:null}; renderResult(data,false); busy=false; });
+  }
+  var saved=todayData(); if(saved){ renderResult(saved,true); }
+  btn.addEventListener("click",spin);
+  if(stage){ stage.addEventListener("pointerdown",function(ev){ var t=ev.target; if(t&&t.closest&&t.closest("#capDial")&&!busy&&!saved) spin(); }); }
+  if(again) again.addEventListener("click",function(){ if(busy) return; try{ localStorage.removeItem(KEY); }catch(e){} saved=null; again.hidden=true; res.classList.remove("show"); btn.disabled=false; btn.textContent="캡슐 돌리기"; stage.classList.remove("spinning","releasing","opened"); spin(); });
+  if(soundBtn) soundBtn.addEventListener("click",function(){ soundOn=!soundOn; soundBtn.textContent=soundOn?"소리 켬":"소리 끔"; soundBtn.setAttribute("aria-pressed",soundOn?"true":"false"); if(soundOn) beep("open"); });
+  if(shareBtn) shareBtn.addEventListener("click",function(){ var t=tipEl.textContent+(lastStore?" · "+lastStore.name+" ("+lastStore.hours+")":"")+" · kidultdrop.com"; try{ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function(){toast("결과 문구를 복사했어요");},function(){toast(t);}); else toast(t); }catch(e){ toast(t); } try{ if(window.kdTrack) window.kdTrack("capsule_share_copy",{}); }catch(e){} });
+})();
+</script>
 </body>
 </html>

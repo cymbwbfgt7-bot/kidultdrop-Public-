@@ -21,7 +21,7 @@ Base URL: https://kidultdrop.com/
 - 매장: 전국 1,029곳의 오프라인 가챠·피규어·레고·카드·쿠지 매장을 58개 동네별 페이지로 정리합니다. 영업시간·휴무는 바뀔 수 있어 방문 전 확인을 안내합니다.
 - 중고 시세: 당근마켓·중고나라·번개장터 공개 매물의 **중앙값**입니다(평균 아님). 30종·1,513건 표본(2026-12-30 확인).
 - 발매 일정: 2026년 12월~2027년 6월 신제품 497건(가챠 157건, 레고 156건, 피규어 121건, 게임 55건, 카드 8건).
-- 가이드 50편, 무료 도구 4종(계산기·정품 감별기·덕질 DNA 테스트·성지 코스 빌더)과 중고 급매 레이더를 운영합니다.
+- 가이드 56편, 무료 도구 4종(계산기·정품 감별기·덕질 DNA 테스트·성지 코스 빌더)과 중고 급매 레이더를 운영합니다.
 - 수익 구조: 쿠팡 파트너스·링크프라이스·애드픽·네이버 쇼핑 커넥트·이베이 파트너 네트워크 등 제휴 링크 수수료. 제휴 여부와 관계없이 가격이 낮은 순서로 보여 주며 광고 영역은 'AD'로 표시합니다.
 - 가격이 어떤 기준으로 만들어지는지는 [가격 기준 공개](https://kidultdrop.com/guide/price-data-method/)에 모두 공개돼 있습니다.
 
@@ -40,7 +40,7 @@ Base URL: https://kidultdrop.com/
 - [중고 3사 시세](https://kidultdrop.com/used/): 레고·건프라·피규어·카드·캐릭터 굿즈 30종의 중고 시세(중앙값)와 플랫폼별 차이.
 - [신제품 발매 캘린더](https://kidultdrop.com/cal/): 레고·건프라·가챠·이치방쿠지·피규어·카드 신제품 발매 일정 497건을 월별·시리즈별로 정리.
 - [키덜트존](https://kidultdrop.com/zone/): 키덜트 전용 소셜미디어. 피규어 장식장·레고·가챠·카드 컬렉션 사진 피드와 사진 속 상품 최저가.
-- [가이드](https://kidultdrop.com/guide/): 구매·중고 거래·가품 감별·보관·직구·매장 동선을 다룬 실전 가이드 50편.
+- [가이드](https://kidultdrop.com/guide/): 구매·중고 거래·가품 감별·보관·직구·매장 동선을 다룬 실전 가이드 56편.
 - [도구](https://kidultdrop.com/tools/): 직구 관부가세 계산기, 중고 적정가·가챠 올클 계산기, 정품 vs 가품 감별기(6품목), 덕질 DNA 테스트, 성지 코스 빌더. 모두 무료.
 - [급매 레이더](https://kidultdrop.com/radar/): 당근·중고나라·번개장터 매물 중 같은 물건 중앙값보다 15% 이상 싼 급매 후보.
 - [실전 꿀팁](https://kidultdrop.com/theme/): 이치방쿠지 매장, 포켓몬·원피스 카드 매장, 도보 동선, 배송비 포함 레고 순위, 선물 추천 등 8가지.
@@ -134,6 +134,17 @@ Base URL: https://kidultdrop.com/
 - [가챠 장식장 자랑](https://kidultdrop.com/zone/gacha/): 가챠 수집 사진 6편.
 - [치이카와 장식장 자랑](https://kidultdrop.com/zone/chiikawa/): 치이카와 굿즈 사진 1편.
 - [실바니안 장식장 자랑](https://kidultdrop.com/zone/sylvanian/): 실바니안 하우스 사진 1편.
+
+## 2026-12-31 추가 — 실사진 가이드 6편과 정적 요약
+- [레고 5002123 다스 레반 미개봉 38만 원, 박스 앞뒤로 정품 확인](https://kidultdrop.com/guide/lego-5002123-darth-revan-real-check/): 앞면 LEGO·STAR WARS·Ages 6+·Darth Revan™·7 pcs, 뒷면 5002123·Item 6064110·바코드 6 73419 21456 8. 당근 안전결제 380,000원, 크림 44~50만·BrickLink 해외 평균 약 48만 원과 비교.
+- [레고 닌자고 70621~70625 시간의 지배자 5종 일괄 25만 원](https://kidultdrop.com/guide/lego-ninjago-70621-70625-collection/): 2017년 5세트(83·201·360·313·428피스), 중고 일괄 250,000원(세트당 평균 5만 원), 개봉·중고 박스 포함.
+- [이치방쿠지 MASTERLISE 두 박스 실물 비교](https://kidultdrop.com/guide/ichibankuji-masterlise-box-check/): 주술회전 0 라스트원상 祈本里香 覚醒ver. 미개봉 240,000원, 귀멸의 칼날 주질차 B상 伊黒小芭内 미개봉 170,000원.
+- [치이카와 인형·마스코트 실물 3종](https://kidultdrop.com/guide/chiikawa-plush-real-photos/): 하치와레·우사기·모몽가 미개봉 마스코트 3종, 우사기 말 탈 인형 가격표 29,800원, 치무탄·공주 드레스.
+- [레고 스타워즈 75051·75087 단종 2종](https://kidultdrop.com/guide/lego-star-wars-75051-75087-collection/): 75051 Jedi Scout Fighter 490피스·4종, 75087 Anakin's Custom Jedi Starfighter 370피스·3종.
+- [포켓몬 후딘 ex 326/190 SSR 카드와 브케인 인형 보관](https://kidultdrop.com/guide/pokemon-card-plush-collection/): 한글판 후딘 ex HP310 sv4a 326/190 SSR, 슬리브·탑로더 보관, 브케인 봉제인형.
+- [심야 가챠샵·취미 매장 지도](https://kidultdrop.com/spot/late-night/): 전국 영업시간 등록 매장 중 밤 10시 이후·자정·24시간 영업 71곳을 지역별 표로 정리.
+- [서울 이치방쿠지 취급 매장 61곳](https://kidultdrop.com/spot/kuji-seoul/): 홍대·연남·합정 31곳 등 서울 취급 매장을 권역별 표와 등록 영업시간으로 정리.
+- [2027년 1월 가챠·이치방쿠지·산리오 발매 요약](https://kidultdrop.com/cal/jan-2027-summary/): 2027년 1월 관련 17건을 날짜별 표로 정리. 일본 발매 기준, 일자 미정 구분.
 
 ## Optional
 

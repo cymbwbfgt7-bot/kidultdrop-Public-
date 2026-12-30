@@ -28,7 +28,7 @@ SITE = "https://kidultdrop.com"
 ADS = "adsbygoogle.js?client=ca-pub-6596478826945070"
 TODAY = "2026-12-23"
 REVIEW = "최종 검수일: <b>2026-12-23</b>"
-REVIEW_DATES = ("최종 검수일: <b>2026-12-23</b>", "최종 검수일: <b>2026-12-27</b>", "최종 검수일: <b>2026-12-30</b>")  # 12-27 1·2차 추가 20편 · 12-30 hongdae-gacha-night-map 매장 DB 반영
+REVIEW_DATES = ("최종 검수일: <b>2026-12-23</b>", "최종 검수일: <b>2026-12-27</b>", "최종 검수일: <b>2026-12-30</b>", "최종 검수일: <b>2026-12-31</b>")  # 12-27 1·2차 추가 20편 · 12-30 hongdae-gacha-night-map 매장 DB 반영
 
 NEW_SLUGS = [
     "lego-retirement-investing", "bricklink-import-duty", "pokemon-card-box-check",
@@ -53,14 +53,19 @@ NEW_SLUGS_4 = [
     "bupyeong-gacha-route", "jamsil-gacha-route", "pokemon-card-box-price",
     "switch2-accessories-2027",
 ]
+NEW_SLUGS_5 = [
+    "lego-5002123-darth-revan-real-check", "lego-ninjago-70621-70625-collection",
+    "ichibankuji-masterlise-box-check", "chiikawa-plush-real-photos",
+    "lego-star-wars-75051-75087-collection", "pokemon-card-plush-collection",
+]
 OLD_SLUGS = [
     "card-sleeve-toploader", "chiikawa-sanrio-fake-check", "gacha-kuji-odds", "gunpla-grade-guide",
     "lego-old-brick-check", "preorder-calendar-tips", "price-data-method", "seoul-gacha-route",
     "shipping-total-price", "used-market-3-apps",
 ]
-ALL_SLUGS = OLD_SLUGS + NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4
-STRICT_SLUGS = NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4
-CAT_COUNTS = [("사기 전에", 15), ("매장·동선", 11), ("중고·가품", 11), ("보관", 4), ("해외·직구", 3), ("팁·예산", 6)]
+ALL_SLUGS = OLD_SLUGS + NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4 + NEW_SLUGS_5
+STRICT_SLUGS = NEW_SLUGS + NEW_SLUGS_2 + NEW_SLUGS_3 + NEW_SLUGS_4 + NEW_SLUGS_5
+CAT_COUNTS = [("사기 전에", 16), ("매장·동선", 11), ("중고·가품", 15), ("보관", 5), ("해외·직구", 3), ("팁·예산", 6)]
 IP_SLUGS = ["lego", "chiikawa", "sanrio", "gunpla", "pokemon-card", "sylvanian", "one-piece", "switch2"]
 
 PHOTOS = {
@@ -77,6 +82,12 @@ PHOTO_GUIDES = {
     "chiikawa-sanrio-fake-check": "real-figure-shelf.jpg",
     "avengers-doomsday-lego": "real-marvel-shelf.jpg",
     "japan-figure-packing-duty": "real-gacha-display.jpg",
+    "lego-5002123-darth-revan-real-check": "revan-front.jpg",
+    "lego-ninjago-70621-70625-collection": "ninjago-70621-70625.jpg",
+    "ichibankuji-masterlise-box-check": "ichibankuji-ritya.jpg",
+    "chiikawa-plush-real-photos": "chiikawa-mascots.jpg",
+    "lego-star-wars-75051-75087-collection": "sw-75051-75087.jpg",
+    "pokemon-card-plush-collection": "pokemon-houdin.jpg",
 }
 
 
@@ -165,7 +176,7 @@ def main():
             chk(body.count("<details>") >= 2, f"{pre}: FAQ {body.count('<details>')}개")
             chk('class="note"' in body, f"{pre}: note 없음")
         chk('class="linkrow"' in body, f"{pre}: 관련 링크 없음")
-        chk("이어서 읽기" in s and "전체 50편" in s, f"{pre}: 이어서 읽기/전체 50편")
+        chk("이어서 읽기" in s and "전체 56편" in s, f"{pre}: 이어서 읽기/전체 56편")
         chk(s.count('/guide/') >= 25 and "guide/" in s, f"{pre}: 푸터 가이드 링크")
         chk(any(r in s for r in REVIEW_DATES), f"{pre}: 최종 검수일 블록 없음")
         # 실물 사진이 들어간 편
@@ -193,8 +204,8 @@ def main():
 
     # ── 2) 허브 ─────────────────────────────────────────────────
     hub = open(os.path.join(ROOT, "guide", "index.html"), encoding="utf-8").read()
-    chk('<div class="s"><div class="k">가이드</div><div class="v">50편</div></div>' in hub, "허브 통계 50편")
-    chk("실전 가이드 50편" in hub, "허브 description 50편")
+    chk('<div class="s"><div class="k">가이드</div><div class="v">56편</div></div>' in hub, "허브 통계 56편")
+    chk("실전 가이드 56편" in hub, "허브 description 56편")
     for slug in ALL_SLUGS:
         chk(f'href="/guide/{slug}/"' in hub, f"허브에 {slug} 카드 없음")
     for cat, n in CAT_COUNTS:
@@ -204,7 +215,7 @@ def main():
     chk(len(lds) == 3, f"허브 JSON-LD {len(lds)}개")
     try:
         il = json.loads(lds[2])
-        chk(il.get("@type") == "ItemList" and len(il.get("itemListElement", [])) == 50, "허브 ItemList 50개")
+        chk(il.get("@type") == "ItemList" and len(il.get("itemListElement", [])) == 56, "허브 ItemList 56개")
     except Exception as ex:  # noqa: BLE001
         problems.append(f"허브 JSON-LD 파싱 {ex}")
     for href in re.findall(r'href="(/[^"]*)"', hub):
@@ -213,12 +224,12 @@ def main():
         checks += 1
 
     # 가이드 편수 문구
-    chk("가이드 50편" in open(os.path.join(ROOT, "about", "index.html"), encoding="utf-8").read(), "about 가이드 50편 문구")
+    chk("가이드 56편" in open(os.path.join(ROOT, "about", "index.html"), encoding="utf-8").read(), "about 가이드 50편 문구")
     faq = open(os.path.join(ROOT, "faq", "index.html"), encoding="utf-8").read()
-    chk('<div class="k">가이드</div><div class="v">50편</div>' in faq, "faq 가이드 50편 통계")
-    chk("가이드 50편" in open(os.path.join(ROOT, "terms", "index.html"), encoding="utf-8").read(), "terms 가이드 50편 문구")
+    chk('<div class="k">가이드</div><div class="v">56편</div>' in faq, "faq 가이드 50편 통계")
+    chk("가이드 56편" in open(os.path.join(ROOT, "terms", "index.html"), encoding="utf-8").read(), "terms 가이드 50편 문구")
     home = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    chk("가이드 50편" in home and "50편으로 정리" in home, "홈 가이드 50편 문구 2곳")
+    chk("가이드 56편" in home and "56편으로 정리" in home, "홈 가이드 56편 문구 2곳")
     chk("가이드 40편" not in home and "40편으로 정리" not in home, "홈에 40편 문구 잔존")
 
     # ── 3) robots 정책 ──────────────────────────────────────────
