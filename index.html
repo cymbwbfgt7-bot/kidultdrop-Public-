@@ -24860,10 +24860,10 @@ window.openLegalModal = function(kind) {
     if (excl.qa) exTxt.push("내부 QA " + excl.qa);
     if (excl.no_pv) exTxt.push("PV 0 " + excl.no_pv);
     if (showAll) {
-      html += '<p class="kdst-note"><b>전체</b> = 시드만 뺀 원시 수치 · 오늘 ' + tAll.list.length + '세션(봇·상시기기·내부 QA 포함)</p>';
+      html += '<p class="kdst-note"><b>전체</b> = 시드만 뺀 원시 수치 · 오늘 ' + tAll.list.length + '세션(봇·상시기기·내부 QA 포함) · ▲▼는 어제 하루 전체와 비교</p>';
     } else {
       html += '<p class="kdst-note"><b>실사용</b> 기준 · 봇·상시 확인 기기·내부 QA·PV 0 세션 제외' +
-        (exN ? ' · 오늘 제외 ' + exN + '세션(' + exTxt.join(" · ") + ')' : ' · 오늘 제외된 세션 없음') + '</p>';
+        (exN ? ' · 오늘 제외 ' + exN + '세션(' + exTxt.join(" · ") + ')' : ' · 오늘 제외된 세션 없음') + ' · ▲▼는 어제 하루 전체와 비교</p>';
     }
     html += '</div>';
 
