@@ -1,0 +1,17 @@
+# Vercel 배포에서 빼는 로컬 전용 산출물 (2026-12-30, 무료 티어 방어)
+#
+# 왜: Vercel CLI 가 이 폴더를 배포할 때 .gitignore 는 보지 않고 .vercelignore 만 봅니다.
+#     2026-12-27 Deployment Storage 75% 경고(shots/ 302MB · seo_preview/ 125MB · qa/ 39MB)
+#     처럼 배포에 필요 없는 대용량 산출물이 매번 함께 업로드되던 것을 막습니다.
+# 사이트가 실제로 쓰는 파일 (index.html · p/ · spot/ · guide/ · ip/ · zone/ · deal/ · used/
+# · cal/ · theme/ · tools/ · api/ · functions/ · assets/ · img/ · data/ · assets/...) 은 넣지 않습니다.
+shots/
+seo_preview/
+qa/
+preview/
+work/
+downloads/
+.scratch/
+screenshots/
+browser/
+tool-results/

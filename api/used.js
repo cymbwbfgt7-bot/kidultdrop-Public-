@@ -643,7 +643,12 @@ export default async function handler(req, res) {
     // 탔습니다. Vercel CDN 에서만 45분 캐시(그 뒤 1시간은 stale-while-revalidate)해 같은 검색어의
     // 반복 호출을 엣지에서 처리합니다. Cloudflare 래퍼의 캐시·스냅샷 저장 여부는 아래
     // x-kd-nocache 헤더로 그대로 막습니다.
-    res.setHeader("Cache-Control", "public, s-maxage=2700, stale-while-revalidate=3600");
+    //
+    // 2026-12-30 Fast Origin Transfer 9.58/10GB(96%) — 신선도 45분 → 3시간(10800), stale-while-
+    // revalidate 1시간 → 6시간(21600)으로 늘려 같은 검색어의 당근 폴백 오리진 전송을 4배 줄입니다.
+    // Cloudflare 쪽은 이 응답을 x-kd-nocache 로 자기 캐시에 넣지 않고, 당근 결과가 빈(0건) 응답도
+    // 캐시하지 않으므로(위 fresh/back-off 로직) 결과가 사라지지 않습니다.
+    res.setHeader("Cache-Control", "public, s-maxage=10800, stale-while-revalidate=21600");
     res.setHeader("x-kd-nocache", "1");
     return res.status(200).json({
       ok: true,

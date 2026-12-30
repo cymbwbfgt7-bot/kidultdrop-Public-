@@ -73,7 +73,7 @@ def load_bulk_deals():
             "product": v["product"], "malls": ms, "bulk": True,
             "low": G.delivery_fee(ms[0]) + ms[0]["price"],
             "high": max(G.delivery_fee(m) + m["price"] for m in ms),
-            "fetched_at": data.get("fetched_at") or "",
+            "fetched_at": v.get("fetched_at") or data.get("fetched_at") or "",
         })
     out.sort(key=lambda d: (d["group"], -len(d["malls"]), -(d["low"])))
     return out

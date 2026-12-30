@@ -124,7 +124,13 @@ export default async function handler(req, res) {
     // 30분 주기보다 짧아 매 호출이 MISS 로 오리진(함수 실행+전송)을 탔습니다. s-maxage 를
     // 6시간으로 늘리면 같은 URL 의 워머 재호출이 엣지 캐시(HIT, 오리진 전송 0)로 처리됩니다.
     // (캐시 키는 ?u= 대상 URL 뿐이라 warm/일반 호출이 같은 캐시를 공유합니다.)
-    res.setHeader("cache-control", "public, s-maxage=21600, stale-while-revalidate=86400");
+    //
+    // 2026-12-30 Fast Origin Transfer 9.58/10GB(96%) — 12-13 스파이크(3.1GB)가 1/12에 빠지기 전까지
+    // 일 ~39MB 페이스면 10GB를 넘습니다. 같은 아임웹 몰 검색 HTML 은 하루 안에 가격이 크게 바뀌지
+    // 않으므로 신선도 6시간 → 12시간(43200)으로 늘려 같은 URL의 오리진 전송 빈도를 절반으로 줄입니다.
+    // 뒤 24시간(86400)은 stale-while-revalidate 로 즉시 응답하며, 만료 후 첫 요청 한 번만 오리진을
+    // 갱신합니다(검색·아임웹 결과가 0건으로 비지 않고 그대로 유지됨).
+    res.setHeader("cache-control", "public, s-maxage=43200, stale-while-revalidate=86400");
     res.setHeader("x-kd-relay", "1");
     // 원본/경량 바이트를 남겨, 배포 후 라이브에서 절감이 실제로 걸렸는지 확인할 수 있게 합니다.
     if (body !== buf) res.setHeader("x-kd-slim", `${buf.length}-${body.length}`);
