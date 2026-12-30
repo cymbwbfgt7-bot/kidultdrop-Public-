@@ -377,7 +377,7 @@ def check_live(c):
         c.add("라이브 계산기", False, str(e)[:80])
     try:
         st, body = http_get(LIVE + "/guide/")
-        c.add("라이브 가이드 도구 12종·매장 1,030·캘린더 497", ">12종<" in body and "1,030곳" in body and "497건" in body)
+        c.add("라이브 가이드 도구 12종·매장 1,029·캘린더 497", ">12종<" in body and "1,029곳" in body and "497건" in body)
     except Exception as e:
         c.add("라이브 가이드", False, str(e)[:80])
 
@@ -487,8 +487,8 @@ def check_p0_geo(c):
     badu = [u for u in urls if not u.startswith("https://kidultdrop.com")]
     c.add("llms.txt·llms-full.txt 존재 · kidultdrop.com 링크만 · 제휴 링크 0건",
           bool(llms) and bool(llmsf) and len(urls) > 100 and not badu and not any(k in (llms + llmsf) for k in ("lpweb", "linkprice", "bitl.bz", "adpick", "/go?")))
-    c.add("llms.txt 매장 수 1,030곳 일관 표기(1,028·1,000여 없음)",
-          "1,030곳" in llms and "1,030곳" in llmsf and "1,028" not in (llms + llmsf) and "1,000여" not in (llms + llmsf))
+    c.add("llms.txt 매장 수 1,029곳 일관 표기(1,028·1,000여 없음)",
+          "1,029곳" in llms and "1,029곳" in llmsf and "1,028" not in (llms + llmsf) and "1,000여" not in (llms + llmsf))
     rob = read("robots.txt")
     c.add("robots.txt Content-Signal + AI 봇 명시 허용 + /scripts/ 차단",
           "Content-Signal: search=yes" in rob and all(("User-agent: " + a) in rob for a in ("OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "Yeti"))
@@ -556,8 +556,8 @@ def check_p0_geo(c):
     card = read("p/card/index.html")
     c.add("/p/card/ 허브 구찌·닌텐도·쇼콜라 오매칭 0건",
           bool(card) and not re.search(r"구찌|Nintendo|닌텐도|쇼콜라", card), f"카드 {card.count('class=\"p\"')}종")
-    c.add("매장 수 표기 1,030 통일(spot 허브 1,028 없음)",
-          "1,030곳" in read("spot/index.html") and "1,028" not in read("spot/index.html") and "1,028" not in read("spot/all/index.html"))
+    c.add("매장 수 표기 1,029 통일(spot 허브 1,028 없음)",
+          "1,029곳" in read("spot/index.html") and "1,028" not in read("spot/index.html") and "1,028" not in read("spot/all/index.html"))
     # 2026-12-27 P0: 새로고침 시 지도로 튕기는 stale ?tab=map 제거
     c.add("뷰 전용 쿼리 정리(kdCleanTabSearch·kdCleanViewUrl) — goHomeTab·goUsedTab·goFavTab·closeMap·kdCalClose",
           "function kdCleanTabSearch" in idx and "function kdCleanViewUrl" in idx
@@ -569,12 +569,12 @@ def check_p0_geo(c):
 def check_live_p0(c):
     try:
         st, body = http_get(LIVE + "/llms.txt")
-        c.add("라이브 /llms.txt 200 + 1,030곳", st == 200 and "1,030곳" in body and "kidultdrop.com" in body, f"{len(body)} bytes")
+        c.add("라이브 /llms.txt 200 + 1,029곳", st == 200 and "1,029곳" in body and "kidultdrop.com" in body, f"{len(body)} bytes")
     except Exception as e:
         c.add("라이브 /llms.txt", False, str(e)[:80])
     try:
         st, body = http_get(LIVE + "/llms-full.txt")
-        c.add("라이브 /llms-full.txt 200", st == 200 and "1,030곳" in body, f"{len(body)} bytes")
+        c.add("라이브 /llms-full.txt 200", st == 200 and "1,029곳" in body, f"{len(body)} bytes")
     except Exception as e:
         c.add("라이브 /llms-full.txt", False, str(e)[:80])
     try:

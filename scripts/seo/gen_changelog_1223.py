@@ -118,7 +118,7 @@ def build_main():
 <div class="crumb"><a href="/">홈</a><span class="sep">›</span><span>수정·제보 이력</span></div>
 <h1>수정·데이터 보강·제보 반영 이력</h1>
 <p class="lead">키덜트드롭이 2026년 12월 6일 공개된 뒤 무엇을 더하고 고치고 보강했는지 날짜별로 적었습니다. 매장·가격·오매칭 제보는 확인 뒤 해당 페이지와 이 이력에 반영합니다.</p>
-<div class="stats"><div class="s"><div class="k">공개일</div><div class="v">12-06</div></div><div class="s"><div class="k">가이드</div><div class="v">30편</div></div><div class="s"><div class="k">지도 매장</div><div class="v">1,030곳</div></div><div class="s"><div class="k">최종 갱신</div><div class="v">12-23</div></div></div>
+<div class="stats"><div class="s"><div class="k">공개일</div><div class="v">12-06</div></div><div class="s"><div class="k">가이드</div><div class="v">30편</div></div><div class="s"><div class="k">지도 매장</div><div class="v">1,029곳</div></div><div class="s"><div class="k">최종 갱신</div><div class="v">12-23</div></div></div>
 <div class="art">
 {chr(10).join(entries)}
 <h2>제보·수정 요청</h2>

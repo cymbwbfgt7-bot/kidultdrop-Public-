@@ -894,7 +894,7 @@ def hub():
 <div class="sec"><div class="sh"><h2>먼저 읽으면 좋은 글</h2><span class="aside">4편</span></div>
 <div class="gcards">
 <a class="gcard" href="/guide/shipping-total-price/">{_gicon("shipping-total-price")}<div class="gt">배송비 포함 총액으로 비교해야 하는 이유</div><div class="gd">상품가 1위가 총액 1위가 아닌 실제 사례 2건.</div><div class="gm">5분 · 레고</div></a>
-<a class="gcard" href="/guide/seoul-gacha-route/">{_gicon("seoul-gacha-route")}<div class="gt">서울 가챠·피규어 성지 동선</div><div class="gd">홍대 94곳·용산 37곳·국전 34곳·강남 18곳 비교.</div><div class="gm">7분 · 동선</div></a>
+<a class="gcard" href="/guide/seoul-gacha-route/">{_gicon("seoul-gacha-route")}<div class="gt">서울 가챠·피규어 성지 동선</div><div class="gd">홍대 93곳·용산 37곳·국전 34곳·강남 18곳 비교.</div><div class="gm">7분 · 동선</div></a>
 <a class="gcard" href="/guide/used-market-3-apps/">{_gicon("used-market-3-apps")}<div class="gt">당근·중고나라·번개장터 가격 차이</div><div class="gd">1,516건 표본으로 본 세 플랫폼의 중앙값.</div><div class="gm">6분 · 중고</div></a>
 <a class="gcard" href="/guide/chiikawa-sanrio-fake-check/">{_gicon("chiikawa-sanrio-fake-check")}<div class="gt">치이카와·산리오·라부부 가품 구별</div><div class="gd">사진으로 확인하는 6가지와 정품 중앙값.</div><div class="gm">6분 · 가품</div></a>
 </div></div>
@@ -913,7 +913,7 @@ def hub():
             {"@type": "ListItem", "position": i + 1, "name": g["title"], "url": f"{SITE}/guide/{g['slug']}/"}
             for i, g in enumerate(GUIDES)]},
     ]
-    return shell("키덜트드롭 가이드", "레고·피규어·카드·건프라 구매와 중고 거래에 필요한 실전 가이드 10편과 계산 도구 3종. 매장 1,030곳·중고 표본 1,516건 데이터 기준.",
+    return shell("키덜트드롭 가이드", "레고·피규어·카드·건프라 구매와 중고 거래에 필요한 실전 가이드 10편과 계산 도구 3종. 매장 1,029곳·중고 표본 1,516건 데이터 기준.",
                  SITE + "/guide/", body, jsonld=ld, og_type="website")
 
 

@@ -29,6 +29,10 @@
 /spot/kd_4d59054e8e/ /spot/gangnam/ 301
 /spot/kd_aa869f6ea2/ /spot/hanam/ 301
 
+# 2026-12-30: 코끼리밥캡슐토이(양화로 161) 네이버 지도 '26.10.31 영업 종료' 공지 확인 → 매장 DB에서 제외
+/spot/kd_6ef2e2fd29/ /spot/hongdae/ 301
+/spot/kd_6ef2e2fd29 /spot/hongdae/ 301
+
 # 2026-12-17: 내려간 도구(존버 vs 손절 판독기) → 도구 허브로 301
 /tools/hold-or-sell /tools/ 301
 /tools/hold-or-sell/ /tools/ 301
