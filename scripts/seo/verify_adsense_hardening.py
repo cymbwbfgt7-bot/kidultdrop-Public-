@@ -28,7 +28,7 @@ SITE = "https://kidultdrop.com"
 ADS = "adsbygoogle.js?client=ca-pub-6596478826945070"
 TODAY = "2026-12-23"
 REVIEW = "최종 검수일: <b>2026-12-23</b>"
-REVIEW_DATES = ("최종 검수일: <b>2026-12-23</b>", "최종 검수일: <b>2026-12-27</b>")  # 12-27 1·2차 추가 20편
+REVIEW_DATES = ("최종 검수일: <b>2026-12-23</b>", "최종 검수일: <b>2026-12-27</b>", "최종 검수일: <b>2026-12-30</b>")  # 12-27 1·2차 추가 20편 · 12-30 hongdae-gacha-night-map 매장 DB 반영
 
 NEW_SLUGS = [
     "lego-retirement-investing", "bricklink-import-duty", "pokemon-card-box-check",

@@ -1,5 +1,5 @@
 {
-  "note": "2026-12-23 AdSense '가치가 별로 없는 콘텐츠' 재심사 대응 — 얇은 자동 생성 페이지 색인 정책. 실제 유입·클릭이 확인된 페이지와 핵심 허브만 index,follow 유지하고, 나머지는 noindex,follow + 사이트맵 제외합니다(접근·링크·검색·제휴 /go 기능은 그대로). 2026-12-30: /zone/chiikawa·/zone/sylvanian 은 글 1편뿐인 카테고리라 색인에서 제외(noindex,follow).",
+  "note": "2026-12-23 AdSense '가치가 별로 없는 콘텐츠' 재심사 대응 — 얇은 자동 생성 페이지 색인 정책. 실제 유입·클릭이 확인된 페이지와 핵심 허브만 index,follow 유지하고, 나머지는 noindex,follow + 사이트맵 제외합니다(접근·링크·검색·제휴 /go 기능은 그대로). 2026-12-30: /zone/chiikawa·/zone/sylvanian 은 글 1편뿐인 카테고리라 색인에서 제외(noindex,follow). 2026-12-30: /cal/gacha(가챠 발매 일정 157건) 색인 허용(index,follow).", 
   "keep_p_hubs": true,
   "keep_p_slugs": [
     "lego-137327560",
@@ -64,6 +64,7 @@
   ],
   "keep_cal_slugs": [
     "2027-01",
+    "gacha",
     "lego"
   ],
   "keep_theme_slugs": [
