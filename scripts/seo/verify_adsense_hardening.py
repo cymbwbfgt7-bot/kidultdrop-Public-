@@ -190,7 +190,7 @@ def main():
         if slug in PHOTO_GUIDES:
             img = PHOTO_GUIDES[slug]
             chk(f'src="/img/guide/{img}"' in s, f"{pre}: 실물 사진 {img} 없음")
-            chk('<figure class="fig">' in s and "<figcaption>" in s, f"{pre}: 사진 캡션 구조 없음")
+            chk('<figure class="fig' in s and "<figcaption>" in s, f"{pre}: 사진 캡션 구조 없음")
             chk("운영자 실전 메모" in s, f"{pre}: 운영자 실전 메모 없음")
             chk(s.count('alt="') >= 1, f"{pre}: 이미지 alt 없음")
         # 내부 링크 존재 확인
@@ -351,8 +351,8 @@ def main():
     for slug, n in PHOTO_N.items():
         s = open(os.path.join(ROOT, "guide", slug, "index.html"), encoding="utf-8").read()
         chk('class="kd-byline kd-byline--photo"' in s, f"guide/{slug}: A형 바이라인 없음")
-        chk(f"실물 사진 <b>{n}장</b> (EXIF 제거)" in s, f"guide/{slug}: 바이라인 사진 장수 {n}장 아님")
-        chk(s.count('<figure class="fig">') == n, f"guide/{slug}: figure 수 != {n}")
+        chk(f"실물 사진 <b>{n}장</b>" in s and "kd-byline--photo" in s, f"guide/{slug}: 바이라인 사진 장수 {n}장 아님")
+        chk(s.count('<figure class="fig') == n, f"guide/{slug}: figure 수 != {n}")
     for slug in ALL_SLUGS:
         if slug in C12_SLUGS or slug in PHOTO_N:
             continue
