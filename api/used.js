@@ -213,6 +213,30 @@ function isCloudflareRuntime(req) {
   return !!(h["cf-ray"] || h["cf-connecting-ip"] || h["CF-Ray"] || h["CF-Connecting-IP"]);
 }
 
+/* ── Vercel 당근 폴백 보호 가드 (2026-12-30) ──────────────────────────────────
+ * Vercel Fast Origin Transfer 한도(9.58/10GB)를 갉아먹는 크롤러·스팸 검색어가
+ * 당근 Vercel 폴백(fromDaangnViaVercel)을 부르지 않게 막습니다.
+ *  - 명백한 봇·자동화 UA(검색 크롤러/스크립트) → 폴백 호출 0 (last-good·중고나라·번개장터만)
+ *  - 비정상 검색어(1자 이하·50자 초과·URL·특수문자 스팸) → 폴백 호출 0
+ *  - 정상 방문자(브라우저 UA + 정상 검색어) → 기존과 똑같이 폴백 사용
+ */
+const FALLBACK_BOT_UA_RE =
+  /(googlebot|bingbot|gptbot|oai-searchbot|chatgpt-user|claudebot|claude-web|claude-searchbot|claude-user|anthropic-ai|perplexitybot|bytespider|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|yandexbot|duckduckbot|baiduspider|yeti|applebot|amazonbot|facebookexternalhit|twitterbot|slackbot|discordbot|telegrambot|whatsapp|curl\/|wget\/|python|scrapy|go-http-client|java\/|okhttp|node-fetch|axios|undici|headlesschrome|phantomjs|puppeteer|playwright|lighthouse|pagespeed|gtmetrix|pingdom|uptime|statuscake|monitor)/i;
+function isFallbackBotUa(ua) {
+  const s = String(ua || "").trim();
+  if (!s) return true; // UA 없는 호출은 자동화·크롤러로 봅니다
+  return FALLBACK_BOT_UA_RE.test(s);
+}
+const FALLBACK_BAD_Q_RE = /(https?:\/\/|www\.|\.com\b|\.kr\b|[<>{}[\]\\|^~`$])/i;
+function isAbnormalUsedQuery(q) {
+  const s = String(q || "").trim();
+  if (s.length < 2 || s.length > 50) return true;
+  if (FALLBACK_BAD_Q_RE.test(s)) return true;
+  const weird = (s.match(/[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ\s]/g) || []).length;
+  if (weird >= 8 || weird > s.length * 0.5) return true;
+  return false;
+}
+
 async function fromDaangnViaVercel(q, timeoutMs) {
   // only=daangn&warm=1: Vercel 핸들러가 다른 두 플랫폼은 건너뛰고 당근만 (기다려서) 채워 돌려줍니다.
   const text = await fetchText(
@@ -326,7 +350,7 @@ function dgMissClear(q) {
 
 // 동시에 여러 요청이 와도 당근은 한 번만 부릅니다. (응답을 기다리지 않는 요청이 만든
 // 이 promise 를, 뒤이은 waitUntil 갱신 요청이 이어받아 끝까지 완료합니다.)
-function dgRefresh(q, mode, warm) {
+function dgRefresh(q, mode, warm, noVercelFallback) {
   const running = DG_INFLIGHT.get(q);
   if (running) return running;
   const task = (async () => {
@@ -334,8 +358,9 @@ function dgRefresh(q, mode, warm) {
     if (mode === "cf") {
       // Workers 는 당근 IP 차단 가능성이 있어 Vercel 을 주 경로로 두고, 직접 조회는 병행 시도만 합니다.
       // 2026-12-18: 워머(warm=1)는 Vercel only=daangn 폴백을 부르지 않습니다(오리진 전송 차단).
+      // 2026-12-30: 봇 UA·비정상 검색어(noVercelFallback)도 Vercel 폴백을 부르지 않습니다.
       attempts.push(fromDaangn(q, DAANGN_FETCH_MS).catch((e) => ({ platform: "daangn", items: [], via: "direct", error: publicError(e) })));
-      if (!warm) {
+      if (!warm && !noVercelFallback) {
         attempts.push(fromDaangnViaVercel(q, DAANGN_FALLBACK_MS).catch((e) => ({ platform: "daangn", items: [], via: "vercel", error: publicError(e) })));
       }
     } else {
@@ -618,6 +643,12 @@ export default async function handler(req, res) {
   // Vercel 핸들러의 당근 전용 수집 경로 (Cloudflare 의 폴백이 부릅니다).
   // 다른 플랫폼은 건너뛰고, 뒤에서 돌지 않고 여기서 끝까지 받아 돌려줍니다.
   // 이 경로는 Vercel 에서만 쓰이므로, Cloudflare 헤더가 섞여 있어도 직접 수집을 씁니다(자기 호출 방지).
+  const ua = String((req.headers && (req.headers["user-agent"] || req.headers["User-Agent"])) || "");
+  const allowVercelFallback = !warmReq && !isFallbackBotUa(ua) && !isAbnormalUsedQuery(q);
+  res.setHeader(
+    "x-kd-dg-fallback",
+    allowVercelFallback ? "allow" : warmReq ? "warm" : isFallbackBotUa(ua) ? "bot" : "query"
+  );
   if (only === "daangn") {
     const startedAt = Date.now();
     const hit = await dgGet(q);
@@ -687,7 +718,7 @@ export default async function handler(req, res) {
     let daangnQueued = false;
     // 갱신은 응답을 막지 않고 뒤에서 시작합니다(waitUntil). 1분 안에 받아 둔 당근이면 건너뜁니다.
     if (dgAge >= FAST_DAANGN_FRESH_MS && !dgBackOff) {
-      keepRunning(dgRefresh(q, mode, warmReq));
+      keepRunning(dgRefresh(q, mode, warmReq, !allowVercelFallback));
       daangnQueued = true;
     }
 
@@ -755,7 +786,7 @@ export default async function handler(req, res) {
   let daangnWaitMs = 0;
 
   if (!dgFresh && !dgBackOff) {
-    const task = dgRefresh(q, mode, warmReq);
+    const task = dgRefresh(q, mode, warmReq, !allowVercelFallback);
     if (daangnItems.length) {
       // 보여 줄 결과가 이미 있으므로 기다리지 않습니다. 갱신은 응답을 보낸 뒤에도 이어서 진행합니다.
       keepRunning(task);

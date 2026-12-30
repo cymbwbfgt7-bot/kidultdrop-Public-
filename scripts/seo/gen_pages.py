@@ -1004,7 +1004,7 @@ def load_deals():
             "q": v["q"], "linkq": v.get("linkq") or v["q"], "product": p, "malls": malls,
             "low": min(m["price"] for m in malls),
             "high": max(m["price"] for m in malls),
-            "fetched_at": data["fetched_at"],
+            "fetched_at": v.get("fetched_at") or data["fetched_at"],
         })
     order = {g: i for i, g in enumerate(["레고", "건프라", "프라모델", "피규어", "가챠", "카드", "PC 기어", "캐릭터", "아트토이"])}
     deals.sort(key=lambda d: (order.get(d["group"], 9), d["label"]))

@@ -3694,6 +3694,10 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   .kdmap-sub b { color: var(--text); }
   .kdmap-report { flex: 0 0 auto; height: 34px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
   .kdmap-report:active { transform: scale(0.97); }
+  .kdmap-rep { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin: 0 0 10px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: -.02em; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .kdmap-rep:active { transform: scale(0.99); }
+  .kdmap-rep b { font-weight: 800; white-space: nowrap; }
+  .kdmap-rep .ar { font-weight: 800; margin-left: 3px; }
   .kdmap-filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .kdmap-filters[hidden] { display: none; }
   .kdmap-filters::-webkit-scrollbar { display: none; }
@@ -5083,6 +5087,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       </div>
       <button class="kdmap-report" id="kdMapReport" type="button">매장 제보</button>
     </div>
+    <button class="kdmap-rep" id="kdMapRepTop" type="button"><span>우리 동네 가챠샵이 빠졌나요?</span><span><b>10초 제보</b><span class="ar" aria-hidden="true">→</span></span></button>
     <div class="kdmap-filters" id="kdMapCats"></div>
     <div class="kdmap-filters" id="kdMapRegions"></div>
     <div class="kdmap-filters" id="kdMapZones" hidden></div>
@@ -5196,6 +5201,16 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
       <a href="/faq/" style="color:var(--muted);text-decoration:underline;">자주 묻는 질문</a>
       <a href="/terms/" style="color:var(--muted);text-decoration:underline;">이용약관</a>
       <a href="/about/" style="color:var(--muted);text-decoration:underline;">서비스 소개</a>
+    </div>
+    <div style="border-top:1px solid var(--line,#eceef2);margin:2px 0 10px;padding-top:12px;">
+      <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-0.01em;margin-bottom:6px;">여성 키덜트 성지·발매 일정·장식장 자랑</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:11.5px;font-weight:600;line-height:1.6;">
+        <a href="/spot/hongdae/" style="color:var(--muted);text-decoration:underline;">홍대·연남·합정 가챠샵 지도 92곳</a>
+        <a href="/spot/seongsu/" style="color:var(--muted);text-decoration:underline;">성수·왕십리 가챠샵 지도 18곳</a>
+        <a href="/cal/gacha/" style="color:var(--muted);text-decoration:underline;">가챠·이치방쿠지 발매 일정 157건</a>
+        <a href="/zone/" style="color:var(--muted);text-decoration:underline;">키덜트존 장식장 자랑 62편</a>
+      </div>
+      <p style="margin:8px 0 0;font-size:10.5px;font-weight:500;line-height:1.6;color:var(--muted);letter-spacing:-0.01em;">가격·일정·매장 수는 확인 시점 기준입니다. AI 검색·답변에서 인용할 때는 확인 날짜를 함께 밝혀 주세요. 검색·AI용 요약은 <a href="/llms.txt" style="color:var(--muted);text-decoration:underline;">/llms.txt</a>에 있습니다.</p>
     </div>
   </section>
   <!-- KD-HOME-SUMMARY:BEGIN -->
@@ -22740,7 +22755,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       if (card && e.target.tagName !== "A" && e.target.tagName !== "BUTTON") selectStore(card.getAttribute("data-store"), "map");
     });
     var report = $("kdMapReport");
-    if (report) report.addEventListener("click", function () {
+    function openStoreReport() {
       if (typeof window.openReqModal !== "function") { try { toast("요청 창을 열 수 없어요"); } catch (e2) {} return; }
       window.openReqModal({ store: true });
       setTimeout(function () {
@@ -22748,12 +22763,15 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         if (!t) return;
         if (!t.value.trim()) {
           t.value = "";
-          t.placeholder = "예) ○○샵 / 서울 마포구 홍대입구역 3번 출구 근처 / 피규어·가챠 매장";
+          t.placeholder = "예) ○○샵 / 홍대입구역 3번 출구 근처 / 피규어·가챠";
           t.dispatchEvent(new Event("input"));
           try { t.focus(); } catch (e3) {}
         }
       }, 120);
-    });
+    }
+    if (report) report.addEventListener("click", openStoreReport);
+    var reportTop = $("kdMapRepTop");
+    if (reportTop) reportTop.addEventListener("click", openStoreReport);
   }
 
   function boot() {
@@ -23516,9 +23534,10 @@ window.openLegalModal = function(kind) {
   window.openReqModal = function (opts) {
     form.cat = ""; form.busy = false;
     form.store = !!(opts && opts.store);
+    form.prefill = form.store ? String((opts && opts.prefill) || "").trim().slice(0, 40) : "";
     if (form.store) form.cat = "매장 제보";
     var titleEl = $("rqTitle");
-    if (titleEl) titleEl.textContent = form.store ? "오프라인 매장 제보" : "요청하기";
+    if (titleEl) titleEl.textContent = form.store ? "우리 동네 가챠샵 제보" : "요청하기";
     renderForm();
     openSheet("reqModal");
   };
@@ -23529,6 +23548,7 @@ window.openLegalModal = function(kind) {
       if (!m || !m.classList.contains("open")) {
         form.cat = "";
         form.store = false;
+        form.prefill = "";
         var titleEl = $("rqTitle");
         if (titleEl) titleEl.textContent = "요청하기";
       }
@@ -23540,7 +23560,7 @@ window.openLegalModal = function(kind) {
     var hero = form.store
       ? '<div class="rq-hero">' +
           '<div class="rq-hero-ico"><span data-icon="pin" data-size="18"></span></div>' +
-          '<div><b>오프라인 매장 제보</b><p>알고 계신 키덜트 매장 이름과 위치(동네/상가)를 적어 주시면 확인 후 지도에 반영할게요.</p></div>' +
+          '<div><b>우리 동네 가챠샵이 빠졌나요?</b><p>매장 이름과 동네(역)만 적어 주세요. 확인하고 지도에 바로 넣어 드립니다. 10초면 끝납니다.</p></div>' +
         '</div>'
       : '<div class="rq-hero">' +
           '<div class="rq-hero-ico"><span data-icon="bulb" data-size="18"></span></div>' +
@@ -23555,14 +23575,14 @@ window.openLegalModal = function(kind) {
             return '<button type="button" class="rq-cat" data-cat="' + esc2(c[0]) + '"><span class="rq-cat-emo">' + icon(c[1], 15) + '</span>' + esc2(c[0]) + '</button>';
           }).join("") +
         '</div>') +
-      '<div class="rq-label">내용 <span class="rq-opt">3자 이상</span></div>' +
+      '<div class="rq-label">' + (form.store ? '매장명 · 동네/역 <span class="rq-opt">메모는 선택</span>' : '내용 <span class="rq-opt">3자 이상</span>') + '</div>' +
       '<textarea id="rqText" class="rq-text" maxlength="600" placeholder="' +
-        (form.store ? "예) ○○샵 / 서울 마포구 홍대입구역 3번 출구 근처 / 피규어·가챠 매장" : "예) ○○몰도 최저가 비교에 넣어 주세요 / 프라모델 카테고리도 따로 있었으면 해요") +
+        (form.store ? "예) ○○샵 / 홍대입구역 3번 출구 근처 / 피규어·가챠" : "예) ○○몰도 최저가 비교에 넣어 주세요 / 프라모델 카테고리도 따로 있었으면 해요") +
       '"></textarea>' +
       '<div class="rq-count"><span id="rqLen">0</span> / 600</div>' +
       '<div class="rq-err" id="rqErr"></div>' +
-      '<button type="button" class="rq-submit" id="rqSubmit" disabled>요청 보내기</button>' +
-      '<div class="rq-fine">남겨 주신 내용은 요청 확인과 반영 목적으로만 쓰고, 다른 방문자에게는 보이지 않습니다.</div>';
+      '<button type="button" class="rq-submit" id="rqSubmit" disabled>' + (form.store ? "제보 보내기" : "요청 보내기") + '</button>' +
+      '<div class="rq-fine">남겨 주신 내용은 ' + (form.store ? "매장 확인·지도 반영" : "요청 확인과 반영") + ' 목적으로만 쓰고, 다른 방문자에게는 보이지 않습니다.</div>';
     paintIcons(b);
 
     var ta = $("rqText"), len = $("rqLen"), btn = $("rqSubmit"), err = $("rqErr");
@@ -23570,6 +23590,10 @@ window.openLegalModal = function(kind) {
       if (!ta || !btn) return;
       if (len) len.textContent = ta.value.length;
       btn.disabled = form.busy || !form.cat || ta.value.trim().length < 3;
+    }
+    if (form.store && form.prefill && ta && !ta.value) {
+      ta.value = form.prefill + " / ";
+      sync();
     }
     Array.prototype.forEach.call(b.querySelectorAll(".rq-cat"), function (el) {
       el.addEventListener("click", function () {
@@ -23623,7 +23647,7 @@ window.openLegalModal = function(kind) {
         renderDone();
       } catch (e) {
         form.busy = false;
-        if (btn) { btn.disabled = false; btn.textContent = "요청 보내기"; }
+        if (btn) { btn.disabled = false; btn.textContent = form.store ? "제보 보내기" : "요청 보내기"; }
         if (err) err.textContent = isApp()
           ? "전송에 실패했어요. 잠시 뒤 다시 시도하거나 웹 버전에서 남겨 주세요."
           : "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
@@ -23636,8 +23660,8 @@ window.openLegalModal = function(kind) {
     b.innerHTML =
       '<div class="rq-done">' +
         '<div class="rq-done-ico"><span data-icon="check" data-size="28"></span></div>' +
-        '<h4>요청이 접수됐어요</h4>' +
-        '<p>보내주신 내용은 관리자에게 바로 전달됐어요.<br>확인하고 반영하면 앱에 적용됩니다.</p>' +
+        '<h4>' + (form.store ? "제보가 접수됐어요" : "요청이 접수됐어요") + '</h4>' +
+        '<p>보내주신 내용은 관리자에게 바로 전달됐어요.<br>' + (form.store ? "확인하고 매장을 지도에 넣으면 바로 반영됩니다." : "확인하고 반영하면 앱에 적용됩니다.") + '</p>' +
         '<button type="button" class="rq-again" id="rqAgain">다른 요청 보내기</button>' +
       '</div>';
     paintIcons(b);
@@ -24714,6 +24738,17 @@ window.openLegalModal = function(kind) {
     else if (store) setTimeout(function () { window.kdOpenSharedStore(store); }, 80);
     else if (cal) setTimeout(function () { window.kdOpenSharedCal(cal); }, 80);
     else if (q && window.__kdShareQ !== undefined) window.kdOpenSharedProduct(q);
+    // 2026-12-30: '우리 동네 가챠샵 10초 제보' 딥링크(/?report=store&zone=홍대·연남·합정) — 정적 성지 페이지의 1탭 제보 버튼
+    var reportQ = String(params.get("report") || "").trim().toLowerCase();
+    if (reportQ === "store" || reportQ === "1" || reportQ === "gacha") {
+      setTimeout(function () {
+        try {
+          if (typeof window.openReqModal === "function") {
+            window.openReqModal({ store: true, prefill: String(params.get("zone") || "").trim() });
+          }
+        } catch (eR) {}
+      }, 320);
+    }
   } catch (e) {}
 
   try { hydrateIcons(); } catch (e) {}

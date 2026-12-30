@@ -89,8 +89,8 @@ def clean_malls(malls):
     return uniq[:10]
 
 
-def save(built):
-    json.dump({"fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S+09:00"), "deals": built},
+def save(built, fetched_at=None):
+    json.dump({"fetched_at": fetched_at or time.strftime("%Y-%m-%dT%H:%M:%S+09:00"), "deals": built},
               open(OUT_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
@@ -182,9 +182,12 @@ def main():
         except Exception:
             data = {}
     built = data.get("deals") or {}
+    # 부분 갱신(only)일 때는 파일 전체 기준 시각을 건드리지 않고, 갱신한 상품에만 fetched_at 을 남깁니다.
+    prev_fetched = data.get("fetched_at")
+    run_ts = time.strftime("%Y-%m-%dT%H:%M:%S+09:00")
     if thumbs_only:
         n = repair_thumbs(built)
-        save(built)
+        save(built, prev_fetched)
         print(f"썸네일 대체 {n}건")
         return
     # 지난번에 실패한 항목은 새로 받습니다.
@@ -213,7 +216,7 @@ def main():
             print("  ! 팔 수 있는 판매처가 있는 상품 없음")
             built[slug] = {"slug": slug, "ok": False, "reason": "no_item", "q": kw["q"],
                            "label": kw["label"], "group": kw["group"], "note": kw["note"]}
-            save(built)
+            save(built, prev_fetched if only else None)
             continue
         it, malls, det = chosen
         built[slug] = {
@@ -223,6 +226,7 @@ def main():
             "label": kw["label"],
             "group": kw["group"],
             "note": kw["note"],
+            "fetched_at": run_ts,
             "linkq": kw.get("linkq") or kw["q"],
             "product": {
                 "sku": str(it.get("id") or "").replace("live-", ""),
@@ -241,12 +245,12 @@ def main():
             "malls": malls,
         }
         print(f"  -> {str(it.get('title'))[:56]} / {it.get('now')}원 / 몰 {len(malls)}곳")
-        save(built)
+        save(built, prev_fetched if only else None)
         time.sleep(0.5)
 
-    save(built)
+    save(built, prev_fetched if only else None)
     fixed = repair_thumbs(built)
-    save(built)
+    save(built, prev_fetched if only else None)
     ok = sum(1 for v in built.values() if v.get("ok"))
     print(f"saved {OUT_FILE}: {ok}/{len(kws)} ok, 썸네일 대체 {fixed}건")
 

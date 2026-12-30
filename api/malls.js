@@ -27,27 +27,11 @@ const UA =
 const MOBILE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 
-// ── 아임웹 우회 릴레이 ─────────────────────────────────────
-// 아임웹 호스팅 몰(오브릭·루나랩·몬스타기어·스웨그키·쿠루마루·공간27 등)은 Cloudflare Workers
-// egress IP에 HTTP 429(요청 과다)를 돌려줍니다. 같은 저장소의 Vercel 배포는 같은 URL에서 200을
-// 받으므로, Workers에서만 Vercel의 /api/relay(api/relay.js)를 거쳐 HTML을 받아옵니다.
-// Vercel 자신은 이 경로를 타지 않아 재귀 호출이 없습니다.
-const RELAY_BASE = "https://kidultdrop-kr-lake.vercel.app/api/relay";
-// Workers 전용 글로벌(WebSocketPair)이 있으면 Cloudflare 런타임입니다. Node(Vercel)에는 없습니다.
-// (navigator.userAgent 도 'Cloudflare-Workers'지만, 런타임 설정에 따라 비어 있을 수 있어 둘 다 봅니다.)
-const IS_CLOUDFLARE = (() => {
-  try {
-    if (typeof WebSocketPair !== "undefined") return true;
-  } catch (_) {
-    /* 접근 불가한 런타임은 아래 검사로 넘어갑니다. */
-  }
-  try {
-    if (typeof navigator !== "undefined" && /Cloudflare-Workers/i.test(String(navigator.userAgent || ""))) return true;
-  } catch (_) {
-    /* 무시 */
-  }
-  return typeof process === "undefined" && typeof caches !== "undefined";
-})();
+// ── 아임웹 몰 전면 제외 (2026-12-30) ───────────────────────
+// 아임웹 호스팅 몰(오브릭·루나랩·몬스타기어·스웨그키·쿠루마루·공간27·포케히트·KLC 등 15곳)은
+// Cloudflare Workers egress IP에 HTTP 429(요청 과다)를 돌려줍니다. 예전에는 Workers에서만 Vercel의
+// /api/relay(api/relay.js)를 거쳤지만, Vercel 호출을 완전히 끊기 위해 2026-12-30 아임웹 몰 15곳을
+// MALLS 에서 전부 제거하고 릴레이 호출 경로도 없앴습니다.
 
 // 판매처 배송비 정책 (2026-12-12 QA 버그 12)
 // 목록 HTML 에 배송비가 없어 '배송비 미확인'으로 실구매가가 과소 표시되던 몰.
@@ -67,13 +51,10 @@ const MALL_TIMEOUT_MS = 2500;
 // (2026-12-07: 3.5초 예외 10곳을 3.2초로 조여, 냉간 검색 응답의 꼬리를 0.3초 줄였습니다.)
 // 모든 몰은 Promise.allSettled 로 병렬 호출되므로 전체 응답 시간은 '가장 느린 한 곳'이 됩니다.
 const SLOW_TIMEOUT_MS = 3000;
-// 아임웹은 Vercel 릴레이를 한 번 거치므로 왕복이 한 번 더 붙습니다. 전체 응답이 3.2초를 넘지 않게 3.0초까지만 기다립니다.
-const IMWEB_TIMEOUT_MS = 3000;
 const MEM_TTL = 120000;
 
 export const MALLS = [
   // ── 레고·브릭 ──────────────────────────────────────────────
-  { key: "ohbrick", slow: 1, label: "오브릭", base: "https://ohbrick.com", plat: "imweb", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
   { key: "brick79", label: "브릭79", base: "https://brick79.com", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
   { key: "bricksharp", slow: 1, timeout: 3300, label: "브릭샾", base: "https://bricksharp.co.kr", plat: "makeshop", group: "lego", enc: "euc-kr", tail: "레고", cat: "lego", min: 3000 },
   { key: "bricktogether", slow: 1, label: "브릭투게더", base: "https://bricktogether.co.kr", plat: "godo", group: "lego", enc: "utf-8", tail: "레고", cat: "lego", min: 3000 },
@@ -127,22 +108,17 @@ export const MALLS = [
   { key: "joysign", label: "조이사인", base: "https://joysign.co.kr", plat: "godo", group: "case", enc: "utf-8", tail: "아크릴 케이스", cat: "figure", min: 3000 },
 
   // ── 커스텀 키보드 ──────────────────────────────────────────
-  { key: "swagkey", slow: 1, label: "스웨그키", base: "https://swagkey.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
-  { key: "txkeyboard", label: "TX키보드", base: "https://txkeyboard.com", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
-  { key: "klcplayground", label: "KLC 플레이그라운드", base: "https://klc-playground.co.kr", plat: "imweb", direct: 1, group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
 
   // ── 데스크테리어·모니터암 ──────────────────────────────────
   { key: "camelmountmall", label: "카멜마운트", base: "https://camelmountmall.com", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
   { key: "nsan", slow: 1, timeout: 3200, label: "엔산마운트", base: "https://nsan.co.kr", plat: "godo", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
   // 2026-12-07 3차 발굴: 루나랩(모니터암·데스크 자사몰, 아임웹 SSR 카드)
-  { key: "lunalab", slow: 1, label: "루나랩", base: "https://lunalab.co.kr", plat: "imweb", group: "desk", enc: "utf-8", tail: "모니터암", cat: "decor", min: 3000 },
 
   // ── 게이밍기어 ─────────────────────────────────────────────
   { key: "ypgaminggear", label: "와이피게이밍기어", base: "https://ypgaminggear.com", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
   // 2026-12-07 4차: 제닉스크리에이티브(게이밍 의자·책상·키보드·마우스 자사몰, 고도몰)
   { key: "xenics", label: "제닉스", base: "https://xenics.co.kr", plat: "godo", group: "gear", enc: "utf-8", tail: "게이밍기어", cat: "pc", min: 3000 },
   // 2026-12-07 3차 발굴: 몬스타기어(커스텀 키보드·키캡·주변기기 자사몰, 아임웹 SSR 카드)
-  { key: "monstargear", slow: 1, label: "몬스타기어", base: "https://monstargear.co.kr", plat: "imweb", group: "keyboard", enc: "utf-8", tail: "커스텀 키보드", cat: "pc", min: 3000 },
 
   // ── 게임·콘솔 타이틀 ───────────────────────────────────────
   { key: "gamemol", label: "게임몰", base: "https://gamemol.co.kr", plat: "godo", group: "game", enc: "utf-8", tail: "게임 타이틀", cat: "game", min: 3000 },
@@ -155,12 +131,7 @@ export const MALLS = [
   // ── 트레이딩 카드(TCG) ─────────────────────────────────────
   { key: "cardmania2021", label: "카드매니아", base: "https://cardmania2021.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "hobbygamemall", label: "하비게임몰", base: "https://hobbygamemall.com", plat: "godo", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
-  { key: "pokehit", slow: 1, timeout: 3200, label: "포케히트", base: "https://pokehit.co.kr", plat: "imweb", direct: 1, group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스"] },
-  { key: "raredroptcg", label: "레어드랍", base: "https://raredroptcg.co.kr", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["원피스", "포켓몬"] },
-  { key: "adorenaline", label: "아드레날린코리아", base: "https://adorenaline.me", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "유희왕"] },
   { key: "mirtcg", slow: 1, label: "미르TCG", base: "https://mirtcg.com", plat: "next", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["포켓몬", "원피스", "유희왕"] },
-  { key: "hobbykorea", label: "하비코리아", base: "https://hobbykorea.com", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["스포츠카드"] },
-  { key: "hobbykoreaglobal", label: "하비코리아 글로벌", base: "https://hobbykoreaglobal.com", plat: "imweb", group: "card", enc: "utf-8", tail: "트레이딩 카드", cat: "card", min: 3000, tags: ["스포츠카드"] },
 
   // ── 쿠지·가챠 (여성 키덜트) ────────────────────────────────
   // 2026-12-07 발굴·검증(work/kujiprobe): 상품 카드가 서버 HTML에 그대로 있어야만 넣었습니다.
@@ -177,8 +148,6 @@ export const MALLS = [
   // 2026-12-07 4차: 샐러드마켓(산리오·가챠·일본문구 최대급), 키니나루(산리오 문구) / 카페24 모바일 카드
   { key: "saladmarket", slow: 1, label: "샐러드마켓", base: "https://saladmarket.co.kr", plat: "cafe24m", mobile: 1, group: "doll", enc: "utf-8", tail: "산리오·캐릭터 굿즈", cat: "doll", min: 500 },
   { key: "kininaru", slow: 1, label: "키니나루", base: "https://kininaru.co.kr", plat: "cafe24m", mobile: 1, group: "doll", enc: "utf-8", tail: "산리오 문구", cat: "doll", min: 500 },
-  { key: "curumaru", slow: 1, pages: 3, label: "쿠루마루", base: "https://curumaru.store", plat: "imweb", group: "doll", enc: "utf-8", tail: "치이카와 인형", cat: "doll", min: 1000 },
-  { key: "teddyisland", label: "테디아일랜드", base: "https://teddyisland.co.kr", plat: "imweb", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
   { key: "toytron", slow: 1, label: "토이트론", base: "https://www.toytronmall.co.kr", plat: "godo", group: "doll", enc: "utf-8", tail: "실바니안·인형", cat: "doll", min: 1000, resultsOnly: 1 },
   { key: "gotoyland", label: "토이랜드", base: "http://gotoyland.co.kr", plat: "makeshop", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
   { key: "dollstore", label: "명품인형토탈샵", base: "https://www.dollstore.co.kr", plat: "makeshop_table", group: "doll", enc: "utf-8", tail: "봉제인형", cat: "doll", min: 1000 },
@@ -190,7 +159,6 @@ export const MALLS = [
 
   // ── 인형·봉제(2차) ────────────────────────────────────────
   // 매니어리틀(마블·스타워즈·산리오 봉제인형/키링, 아임웹), 익명상점(자체 캐릭터 인형/키링, 고도몰)
-  { key: "manyalittle", label: "매니어리틀", base: "https://manyalittle.co.kr", plat: "imweb", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
   { key: "ikmyeong", label: "익명상점", base: "https://www.ikmyeongshop.com", plat: "godo", group: "doll", enc: "utf-8", tail: "캐릭터 인형", cat: "doll", min: 1000 },
 
   // ── 만화책·서점 (cat=book) ────────────────────────────────
@@ -211,7 +179,6 @@ export const MALLS = [
   { key: "devildice", label: "데블다이스", base: "https://www.devildice.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
   // 2026-12-07 3차 발굴: 보드게임몰(고도몰·http만 응답) · 공간27(아임웹 보드게임·교구몰)
   { key: "boardgamemall", slow: 1, label: "보드게임몰", base: "http://www.boardgamemall.co.kr", plat: "godo", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
-  { key: "gonggan27", slow: 1, label: "공간27", base: "https://www.gonggan27.com", plat: "imweb", group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
   // 2026-12-07 4차: 보드엠(국내 대표 보드게임몰)·행복한바오밥·로터스프로그·MTS게임즈(이상 카페24 모바일),
   // 팝콘에듀(고도몰·교구 겸 보드게임, 응답이 느려 slow 4.5초)
   { key: "boardm", slow: 1, label: "보드엠", base: "https://boardm.co.kr", plat: "cafe24m", mobile: 1, group: "board", enc: "utf-8", tail: "보드게임", cat: "game", min: 3000 },
@@ -1298,93 +1265,8 @@ function mallItem(mall, o) {
   };
 }
 
-// 아임웹 몰은 Workers에서 Vercel 릴레이를 먼저 시도합니다. 릴레이는 콜드 스타트가 붙으면 2~3초가 걸리므로
-// 3.1초까지 기다리고(전체 응답 상한 3.2초 안), 릴레이가 빨리 실패했을 때만 남은 시간으로 직접 붙습니다.
-// 릴레이 응답은 상태 코드와 본문을 함께 받아, 실패 원인(릴레이 자체 제한/업스트림 429)을 sources에 남깁니다.
-async function fetchRelay(url, timeoutMs, enc) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const r = await fetch(url, {
-      headers: { "User-Agent": UA, "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8" },
-      redirect: "follow",
-      signal: ctrl.signal
-    });
-    const buf = await r.arrayBuffer();
-    const text = decodeText(buf, !enc || enc === "utf-8" ? "utf-8" : "euc-kr");
-    if (!r.ok) {
-      let code = "";
-      try {
-        code = (JSON.parse(text) || {}).error || "";
-      } catch (_) {
-        /* JSON이 아닌 오류 본문은 그대로 둡니다. */
-      }
-      throw new Error(`relay_${r.status}${code ? "_" + code : ""}`);
-    }
-    return text;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-// 릴레이를 쓸 수 없는 상태(400·404·429 반복)면 10분 동안 건너뜁니다. 그 사이에는 직접 호출로 갑니다.
-const RELAY_OFF_UNTIL = { t: 0 };
-
 async function fetchMallHtml(mall, url, timeoutMs, warm) {
-  if (mall.plat === "imweb" && IS_CLOUDFLARE) {
-    // 2026-12-18: Cloudflare 런타임에서 아임웹 15몰을 Vercel 릴레이 없이 직접 fetch 실측 —
-    // pokehit·klcplayground 2곳만 200(카드 21개)으로 정상 응답했습니다(나머지 13곳 429).
-    // → 이 2곳(direct: 1)은 Cloudflare에서 직접 가져오고, 13곳만 Vercel 릴레이(6시간 엣지 캐시)를 씁니다.
-    if (mall.direct) {
-      const directStarted = Date.now();
-      try {
-        return await fetchText(url, Math.min(timeoutMs, 2200), mall.enc);
-      } catch (dirErr) {
-        // 워머는 릴레이를 타지 않습니다(실패하면 기존 스냅샷의 같은 몰 상품을 합쳐 유지).
-        if (warm) throw dirErr;
-        const left = timeoutMs - (Date.now() - directStarted);
-        if (left < 600 || Date.now() <= RELAY_OFF_UNTIL.t) throw dirErr;
-        return fetchViaRelay(mall, url, left);
-      }
-    }
-    // 워머(warm=1)는 Vercel /api/relay를 절대 호출하지 않습니다(스냅샷은 기존 상품을 합쳐 보존).
-    if (warm) throw new Error("warm_skip_relay");
-    if (Date.now() > RELAY_OFF_UNTIL.t) return fetchViaRelay(mall, url, timeoutMs);
-  }
   return fetchText(url, timeoutMs, mall.enc, mall.mobile ? MOBILE_UA : null);
-}
-
-// 아임웹 몰은 Workers에서 Vercel 릴레이를 먼저 시도합니다. 릴레이는 콜드 스타트가 붙으면 2~3초가 걸리므로
-// 3.1초까지 기다리고(전체 응답 상한 3.2초 안), 릴레이가 빨리 실패했을 때만 남은 시간으로 직접 붙습니다.
-// 릴레이 응답은 상태 코드와 본문을 함께 받아, 실패 원인(릴레이 자체 제한/업스트림 429)을 sources에 남깁니다.
-async function fetchViaRelay(mall, url, timeoutMs) {
-  const started = Date.now();
-  const relayUrl = `${RELAY_BASE}?u=${encodeURIComponent(url)}`;
-  const relayMs = Math.min(2600, timeoutMs);
-  try {
-    return await fetchRelay(relayUrl, relayMs, mall.enc);
-  } catch (err) {
-    const msg = String((err && err.message) || err);
-    // 릴레이 자체가 꺼져 있는 경우(배포 전·보호 설정)는 잠시 건너뛰고 바로 직접 호출합니다.
-    if (/^relay_(400|401|403|404|405)/.test(msg)) RELAY_OFF_UNTIL.t = Date.now() + 10 * 60 * 1000;
-    const left = timeoutMs - (Date.now() - started);
-    // 429·5xx는 일시적일 수 있어 한 번만 다시 시도합니다.
-    if (/(_429|_5\d\d|upstream_429)/.test(msg) && left > 1400) {
-      await new Promise((r) => setTimeout(r, 120));
-      try {
-        return await fetchRelay(relayUrl, Math.min(left - 200, relayMs), mall.enc);
-      } catch (err2) {
-        /* 두 번째 실패는 아래 직접 호출 폴백으로 넘깁니다. */
-      }
-    }
-    const left2 = timeoutMs - (Date.now() - started);
-    if (left2 < 800) throw err;
-    try {
-      return await fetchText(url, left2, mall.enc);
-    } catch (dirErr) {
-      throw new Error(`${msg}|direct_${String((dirErr && dirErr.message) || dirErr)}`);
-    }
-  }
 }
 
 // ── 검색어 근거 있을 때만 몰 결과를 믿기 (2026-12-12 2차 QA) ──────────────
@@ -1434,7 +1316,7 @@ async function fetchMall(mall, keyword, page, warm) {
   try {
     const timeoutMs =
       mall.timeout ||
-      (mall.plat === "imweb" ? IMWEB_TIMEOUT_MS : mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
+      (mall.slow ? SLOW_TIMEOUT_MS : MALL_TIMEOUT_MS);
     const html = await fetchMallHtml(mall, searchUrl(mall, keyword, pg), timeoutMs, warm);
     const raw = PARSERS[mall.plat](html, mall.base, mall.assetBase || mall.base, mall) || [];
     // 검색어를 무시하는 몰(쿠지사 등)은 제목에 검색어가 들어간 상품만 남깁니다.
@@ -1695,7 +1577,7 @@ async function collectMallKeywords(mall, keywords, jobCap, warm) {
   // 결과가 많은 몰(치이카와 전문몰·가챠몰·서점)은 여러 페이지까지 받되, 키워드를 먼저 다 돌고
   // (별칭 커버리지 우선) 그 다음 페이지로 넓힙니다.
   // 아임웹 몰은 Vercel 릴레이를 거치므로 1페이지까지만 받아 동시 요청을 줄입니다(36건 → 18건 수준).
-  const maxPages = mall.plat === "imweb" ? 1 : 3;
+  const maxPages = 3;
   const pages = Math.max(1, Math.min(maxPages, Number(mall.pages) || 1));
   const MAX_JOBS = Math.max(1, Math.min(8, Number(jobCap) || 8));
   const jobs = [];
@@ -1773,20 +1655,14 @@ export async function searchMalls({ q, cat, page, warm }) {
   if (!pickedAll.length) return { items: [], sources };
   // 1페이지에서만 전문몰을 호출합니다(2페이지부터는 같은 목록이라 중복 호출을 막습니다).
   if (page !== 1) return { items: [], sources };
-  const picked = isWarm ? pickedAll.filter((m) => !(m.plat === "imweb" && !m.direct)) : pickedAll;
-  if (isWarm) {
-    for (const m of pickedAll) {
-      if (m.plat === "imweb" && !m.direct) sources[m.key] = { ok: true, skipped: "warm", count: 0, mall: m.label };
-    }
-  }
+  const picked = pickedAll;
 
   const perMall = new Map(
     picked.map((m) => {
       const base = mallKeyword(m, q);
       const keys = [base].concat(aliasKeywords(m, q).map((a) => mallKeyword(m, a)));
       // 페이지를 여러 장 받는 몰은 키워드를 2개로 줄입니다(요청 수 = 키워드 × 페이지).
-      // 아임웹 몰은 Vercel 릴레이를 거치므로 왕복이 길어, 키워드 2개로 제한해 3.1초 안에 들어오게 합니다.
-      const cap = (Number(m.pages) || 1) > 1 ? 3 : m.plat === "imweb" ? 2 : 4;
+      const cap = (Number(m.pages) || 1) > 1 ? 3 : 4;
       return [m.key, Array.from(new Set(keys.filter(Boolean))).slice(0, cap)];
     })
   );
