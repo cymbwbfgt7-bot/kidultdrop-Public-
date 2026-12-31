@@ -499,7 +499,7 @@ def make_lego(hub):
     art = f"""
 <p class="intro">2026-12-31 낮 실측 기준으로 레고 13종을 <b>배송비 포함 최저가</b> 순으로 정리했습니다. 가장 싼 세트는 77243 오라클 레드불 RB20 F1 <b>{won(low['low_total'])}</b>({low['low_mall']}, {won(low['low_price'])}+배송비 {won(low['low_fee'])})이고, 가장 비싼 세트는 21065 사그라다 파밀리아 <b>{won(high['low_total'])}</b>({high['low_mall']}, 무료배송)입니다.</p>
 <p>정가는 실시간 검색에 표시된 정가를, 신품 최저가는 판매처별 상품가에 기본 배송비를 더한 총액을 썼습니다. 중고는 당근마켓·중고나라·번개장터에서 세트 번호로 검색되는 매물의 중앙값입니다.</p>
-<p class="onesum">실측 <b>{total}종</b> · 최저 <b>77243 {won(low['low_total'])}</b> · 최고 <b>21065 {won(high['low_total'])}</b> · 정가 대비 30% 이상 할인 <b>77243·75639</b> · 본문 17종 중고 3사 표본 <b>{total_used}건</b></p>
+<p class="onesum">실측 <b>{total}종</b> · 최저 <b>77243 {won(low['low_total'])}</b> · 최고 <b>21065 {won(high['low_total'])}</b> · 정가 대비 30% 이상 할인 <b>77243·75639</b> · 중고 3사 표본 <b>{total_used}건</b></p>
 
 <h2>신품 배송비 포함 최저가와 중고 중앙값</h2>
 <p>가격이 낮은 순입니다. 중고 표본이 3건 미만인 세트는 '표본 적음'으로 표시하고 중고 시세로 단정하지 않았습니다.</p>
