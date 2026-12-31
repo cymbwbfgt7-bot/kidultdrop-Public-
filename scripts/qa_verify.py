@@ -326,9 +326,10 @@ def check_live(c):
         st, body = http_get(LIVE + "/?nocache=" + str(int(datetime.datetime.now().timestamp())))
         c.add("라이브 홈 200", st == 200 and "kidultdrop" in body.lower())
         c.add("라이브 홈 새 버전 반영(핫딜 860px)", "@media (min-width: 860px)" in body and "kgw-leave[hidden]" in body)
-        c.add("라이브 홈 새 버전 반영(하단 B+ 7칸 + stroke 2.2 + 캘린더 주차)",
-              'id="kdAllSheet"' not in body and "grid-template-columns: repeat(7, minmax(0, 1fr)) !important" in body
-              and 'data-nav="cal"' in body and 'data-nav="me"' in body and 'stroke-width="2.2"' in body
+        # 2026-12-31 5탭 리퀴드 캡슐 하단바(최저가·지도·키덜트존·캘린더·도구)로 교체 — 이전 7칸 B+ 기준을 새 디자인 기준으로 갱신
+        c.add("라이브 홈 새 버전 반영(하단 5탭 리퀴드 캡슐 + stroke 1.9 + 캘린더 주차)",
+              'id="kdAllSheet"' not in body and "grid-template-columns: repeat(5, minmax(0, 1fr)) !important" in body
+              and 'data-nav="cal"' in body and 'data-nav="tools"' in body and 'data-nav="me"' not in body and 'stroke-width="1.9"' in body
               and "function kdCalApproxWhen(it)" in body)
     except Exception as e:
         c.add("라이브 홈 200", False, str(e)[:80])
