@@ -638,7 +638,7 @@ h2{{margin:30px 0 10px;font-size:19px;font-weight:900;letter-spacing:-.045em;wor
 h3{{margin:20px 0 6px;font-size:15px;font-weight:850;letter-spacing:-.03em}}
 p{{margin:0 0 12px;font-size:13.5px;color:var(--mid);word-break:keep-all}}
 .tblwrap{{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:10px 0 6px;-webkit-overflow-scrolling:touch}}
-table{{border-collapse:collapse;width:100%;min-width:560px;font-size:12.5px}}
+table{{border-collapse:collapse;width:100%;min-width:520px;font-size:12.2px}}
 th,td{{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}}
 th{{background:var(--soft);font-size:11px;font-weight:800;color:var(--mid);white-space:nowrap}}
 td.num{{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}}
@@ -665,7 +665,7 @@ tr:last-child td{{border-bottom:0}}
 <span class="sticker">2027년 1월 · 실측 시세 리포트 #1</span>
 <h1>신품 최저가가 중고 3사 중앙값보다 싼 키덜트 제품은 무엇일까?</h1>
 <p class="lead">{esc(lead)}</p>
-<div class="meta"><span class="t">시세 리포트</span><span>·</span><span>실측 <b>{esc(window)}</b></span><span>·</span><span>품목 <b>{len(rows)}개</b></span><span>·</span><span>키덜트드롭 편집</span></div>
+<div class="meta"><span class="t">시세 리포트</span><span>·</span><span style="white-space:nowrap">실측 <b>{esc(window)}</b></span><span>·</span><span>품목 <b>{len(rows)}개</b></span><span>·</span><span>키덜트드롭 편집</span></div>
 </section>
 <p>{para}</p>
 <p>비교 대상은 레고·레고 닌자고·치이카와·산리오 최저가 허브에서 가격과 중고 표본이 함께 확인된 품목입니다. 같은 날 수집한 중고 3사 데이터와 나란히 놓아, 지금 신품을 사는 게 나은지 중고를 보는 게 나은지 한눈에 가늠할 수 있게 했습니다.</p>
