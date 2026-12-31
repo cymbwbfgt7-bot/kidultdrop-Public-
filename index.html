@@ -504,6 +504,7 @@
       }
       if (!u) return;
       if (!isGo && u.hostname === location.hostname) return;
+      var ctaV = clip(a.getAttribute("data-cta") || "other", 24);
       track("outbound_click", {
         product: clip(pick(a, "data-track-product"), 160),
         mall: clip(a.getAttribute("data-track-mall") || mallOf(u), 40),
@@ -511,7 +512,10 @@
         href: clip(u.href, 300),
         rawHref: clip(String(href), 300),
         aff: affOf(href, u),
-        cta: clip(a.getAttribute("data-cta") || "other", 24)
+        cta: ctaV,
+        // 2027-01-01: 지도에서 나간 클릭을 한 눈에 구분 — 지도 쪽 링크는 data-track-src="map", cta도 map_*로 시작합니다.
+        src: clip(a.getAttribute("data-track-src") || (/^map_/.test(ctaV) ? "map" : ""), 16),
+        where: clip(a.getAttribute("data-track-where") || "", 28)
       });
     } catch (e) {}
   }, true);
@@ -21687,6 +21691,97 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     return ({ gacha: "가챠", kuji: "쿠지", figure: "피규어", lego: "레고", card: "카드", game: "게임", tech: "전자기기" })[c] || "같은 장르";
   }
 
+  // ── 매장을 열자마자 보이는 '온라인 최저가' (2027-01-01) ──────────────
+  // /api/search 응답을 기다리지 않고, 매장 이름의 브랜드(또는 대표 장르)에 맞는
+  // 검증된 제휴 상품(FEM_HOT_AFFILIATE·NAVER_CONNECT_DROPS·AFF_EXTRA — 실측 가격·실제 제휴 링크)과
+  // 최저가 허브(/price/…)를 카드 안에 먼저 붙입니다. 브랜드가 다르면 섞지 않습니다.
+  var STORE_ONLINE_BRAND = [
+    { id: "ninjago", re: /닌자고|ninjago/i, item: /닌자고|ninjago/i, hub: "/price/lego-ninjago/", hubLabel: "닌자고 최저가 17종" },
+    { id: "sanrio", re: /산리오|시나모롤|헬로키티|쿠로미|마이멜로디|포차코|폼폼푸린|키티/i, item: /산리오|시나모롤|헬로키티|쿠로미|마이멜로디|포차코|폼폼푸린|키티/i, hub: "/price/sanrio/", hubLabel: "산리오 최저가 30종" },
+    { id: "chiikawa", re: /치이카와|먼작귀|하치와레|우사기|모몬가|쿠리만쥬/i, item: /치이카와|먼작귀|하치와레|우사기|모몬가|쿠리만쥬/i, hub: "/price/chiikawa/", hubLabel: "치이카와 최저가 18종" },
+    { id: "popmart", re: /라부부|labubu|팝마트|pop\s*mart|스컬판다|크라이베이비/i, item: /라부부|labubu|스컬판다|크라이베이비|팝마트/i },
+    { id: "sylvanian", re: /실바니안|sylvanian/i, item: /실바니안/i },
+    { id: "jellycat", re: /젤리캣|jellycat/i, item: /jellycat|젤리캣/i },
+    { id: "gundam", re: /건담|건프라|프라모델|반다이/i, item: /RG|반다이/ },
+    { id: "pokemon", re: /포켓몬/i, item: /포켓몬/i },
+    { id: "lego", re: /레고|브릭|brick/i, item: /레고/i, hub: "/price/lego/", hubLabel: "레고 최저가 13종" }
+  ];
+  // 브랜드가 없는 매장은 대표 장르 안에서만 고릅니다(보드게임 전문점은 게임기 액세서리를 붙이지 않습니다).
+  var STORE_ONLINE_CAT = {
+    gacha: /치이카와 파자마파티즈|THE MONSTERS 새벽 한 시|크라이베이비 크라잉 어게인|스컬판다/,
+    figure: /체인소맨 브레이크타임|룩업 원피스|넨도로이드 레제/,
+    card: /포켓몬카드|PSA 등급 카드|띠부씰/,
+    game: /닌텐도 스위치2|스위치2 스포츠/,
+    tech: /마우스|기계식 키보드|헤드셋|파워뱅크/,
+    lego: /레고/
+  };
+  var STORE_ONLINE_POOL = null;
+  function storeOnlinePool() {
+    if (STORE_ONLINE_POOL) return STORE_ONLINE_POOL;
+    var out = [], seen = {};
+    function add(id, t, now, orig, mall, link, thumb) {
+      t = String(t == null ? "" : t).trim();
+      link = String(link == null ? "" : link).trim();
+      if (!t || !/^https:\/\//i.test(link)) return;   // 제휴 링크가 확인된 상품만
+      if (!(Number(now) > 0)) return;                 // 가격 미확인·0원 제외
+      var k = link.replace(/^https?:\/\/(?:www\.)?/i, "");
+      if (seen[k]) return;                            // 같은 링크 중복 제거(먼저 나온 최신 실측 우선)
+      seen[k] = 1;
+      out.push({ id: String(id || ""), t: t, now: Number(now), orig: Number(orig) || 0, mall: String(mall || ""), link: link, thumb: String(thumb || "") });
+    }
+    try { if (typeof FEM_HOT_AFFILIATE !== "undefined") FEM_HOT_AFFILIATE.forEach(function (x) { add(x.id, x.title, x.now, x.orig, x.mall, x.link, x.thumb); }); } catch (e1) {}
+    try { if (typeof NAVER_CONNECT_DROPS !== "undefined") NAVER_CONNECT_DROPS.forEach(function (x) { add(x.id, x.title, x.now, x.orig, x.mall, x.link, x.thumb); }); } catch (e2) {}
+    try { if (typeof AFF_EXTRA !== "undefined") AFF_EXTRA.forEach(function (x) { add("affx-" + x.r, x.t, x.p, x.o, x.m, x.l, x.i); }); } catch (e3) {}
+    STORE_ONLINE_POOL = out;
+    return out;
+  }
+  function storeOnlinePick(s) {
+    var res = { brand: "", hub: "", hubLabel: "", items: [] };
+    if (!s) return res;
+    var pool = storeOnlinePool();
+    var nm = String(s.name || "");
+    var c = storeCatList(s)[0] || s.cat || "";
+    var re = null, i;
+    for (i = 0; i < STORE_ONLINE_BRAND.length; i++) {
+      var b = STORE_ONLINE_BRAND[i];
+      if (!b.re.test(nm)) continue;
+      res.brand = b.id; re = b.item;
+      if (b.hub) { res.hub = b.hub; res.hubLabel = b.hubLabel; }
+      break;
+    }
+    if (!re && c === "lego") { res.hub = "/price/lego/"; res.hubLabel = "레고 최저가 13종"; }
+    if (!re && STORE_ONLINE_CAT[c]) {
+      if (c === "game" && /보드게임 전문|MTG|테이블탑|보드게임샵|보드샵/i.test(nm + " " + (s.desc || ""))) c = "";
+      else { res.brand = "cat:" + c; re = STORE_ONLINE_CAT[c]; }
+    }
+    if (re) {
+      for (i = 0; i < pool.length && res.items.length < 2; i++) {
+        if (re.test(pool[i].t)) res.items.push(pool[i]);
+      }
+    }
+    return res;
+  }
+  // QA·확장용 핸들(매장 → 브랜드·장르 제휴 매칭 결과를 그대로 볼 수 있게)
+  try { window.kdStoreOnline = storeOnlinePick; } catch (eSO) {}
+  function storeOnlineRowHtml(it) {
+    if (!it) return "";
+    var img = String(it.thumb || "").trim();
+    if (img && !/^\/api\/img\?/.test(img)) { try { img = optImgUrl(img); } catch (e0) {} }
+    var pct = 0;
+    if (Number(it.orig) > Number(it.now)) pct = Math.round((Number(it.orig) - Number(it.now)) / Number(it.orig) * 100);
+    return '<a class="kdmd-pr kdmd-pa" href="' + esc(safeUrl(it.link)) + '" target="_blank" rel="noopener sponsored"' +
+        ' data-track-product="' + esc(String(it.t).slice(0, 120)) + '" data-track-mall="' + esc(it.mall || "제휴몰") + '" data-cta="map_pick"' +
+        ' data-track-src="map" data-track-where="map_store_pick" data-kd-pick="' + esc(it.id) + '">' +
+        (img ? '<img class="kdmd-pr-img" src="' + esc(img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.visibility=&#39;hidden&#39;">' : '<span class="kdmd-pr-img"></span>') +
+        '<span class="kdmd-pr-b">' +
+          '<span class="kdmd-pr-t">' + esc(it.t) + '</span>' +
+          '<span class="kdmd-pr-meta"><span class="kdmd-pr-p">' + (pct > 0 ? '<i>' + pct + '%</i>' : '') + fmt(it.now) + '</span>' +
+            '<span class="kdmd-pr-at"><span class="kdmd-pr-mall">' + esc(it.mall || "제휴몰") + '</span><i class="kdmd-pr-arr" aria-hidden="true">›</i></span>' +
+          '</span>' +
+        '</span>' +
+      '</a>';
+  }
+
   // ── 지도 → 상품 출구 ───────────────────────────────────────────
   // 핀 → 상세 카드에서 끝나지 않고, 같은 장르 상품 2개를 온라인 몰 최저가로 카드 안에 붙입니다.
   // (상품을 누르면 상품 상세(몰별 최저가), 옆 '최저가 ›'는 제휴 링크로 바로 나갑니다.)
@@ -21800,10 +21895,20 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     return scored.slice(0, 2).map(function (x) { return x.it; });
   }
 
+  // 온라인 최저가 블록 상태 정리 — 브랜드 제휴 상품(즉시)도 실시간 상품도 없으면 블록을 숨깁니다.
+  function kdmdProdsSettle(box) {
+    if (!box) return;
+    var ld = box.querySelector(".kdmd-prs-load"); if (ld) ld.hidden = true;
+    var hasCur = !!(box.querySelector(".kdmd-prs-cur .kdmd-pr"));
+    var hasLive = !!(box.querySelector(".kdmd-prs-list .kdmd-pr"));
+    box.hidden = !(hasCur || hasLive);
+  }
+
   function paintStoreProds(box, list, s) {
     if (!box) return;
     var wrap = box.querySelector(".kdmd-prs-list");
-    if (!list || !list.length || !wrap) { box.hidden = true; return; }
+    if (!wrap) return;
+    if (!list || !list.length) { wrap.innerHTML = ""; kdmdProdsSettle(box); return; }
     var rows = "";
     for (var i = 0; i < list.length; i++) {
       var it = list[i];
@@ -21819,8 +21924,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       try { links = kdAffSearchLinks(it.title); } catch (eL) { links = null; }
       var shopLinks = links
         ? '<span class="kdmd-pr-shops">' +
-            '<a class="kdmd-pr-shop" href="' + esc(safeUrl(links.coupang)) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="쿠팡" data-cta="map_low">쿠팡</a>' +
-            '<a class="kdmd-pr-shop" href="' + esc(safeUrl(links.eleven)) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="11번가" data-cta="map_low">11번가</a>' +
+            '<a class="kdmd-pr-shop" href="' + esc(safeUrl(links.coupang)) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="쿠팡" data-cta="map_low" data-track-src="map" data-track-where="map_store_live">쿠팡</a>' +
+            '<a class="kdmd-pr-shop" href="' + esc(safeUrl(links.eleven)) + '" target="_blank" rel="noopener sponsored" data-track-product="' + esc(String(it.title || "").slice(0, 80)) + '" data-track-mall="11번가" data-cta="map_low" data-track-src="map" data-track-where="map_store_live">11번가</a>' +
           '</span>'
         : '';
       rows += '<div class="kdmd-pr" data-kdmd-prod="' + esc(it.id) + '" role="button" tabindex="0">' +
@@ -21833,6 +21938,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     }
     wrap.innerHTML = rows;
     box.hidden = false;
+    var ld = box.querySelector(".kdmd-prs-load"); if (ld) ld.hidden = true;
     // 상품이 늦게 붙어 카드가 길어졌을 때만 카드가 화면 안으로 다시 들어오게 맞춥니다(이미 보이면 그대로).
     try { revealDetail(detailEl()); } catch (eRV) {}
   }
@@ -21845,7 +21951,6 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var sp = storeSearchOf(s);
     var mem = STORE_PROD_MEM[sp.q];
     if (mem && mem.length) { paintStoreProds(box, mem, s); return; }
-    box.hidden = true;
     STORE_PROD_WANT = String(s.id || "");
     if (STORE_PROD_TIMER) clearTimeout(STORE_PROD_TIMER);
     // 핀을 연달아 누를 때 매장마다 요청하지 않도록 220ms 뒤 한 번만 부릅니다.
@@ -21869,10 +21974,11 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     if (!curS) return;
     var list = STORE_PROD_MEM[storeSearchOf(curS).q];
     if (list && list.length) paintStoreProds(b2, list, curS);
+    else kdmdProdsSettle(b2);
   }
 
   // 검색어 하나당 세션 1회만 부릅니다. 브랜드 매장에서 그 브랜드 상품이 0개면 장르 검색으로 한 번 더 봅니다.
-  function loadStoreProds(sp, round) {
+  function loadStoreProds(sp, round, origKey) {
     var key = sp.q;
     if (STORE_PROD_REQ[key]) return;
     var seeded = STORE_PROD_MEM[key];
@@ -21881,21 +21987,46 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     var done = function (data) {
       STORE_PROD_REQ[key] = 0;
       var picked = storeProdPick(data && data.items, sp);
-      if (picked.length) { STORE_PROD_MEM[key] = picked; paintStoreProdsNow(); return; }
+      if (picked.length) {
+        STORE_PROD_MEM[key] = picked;
+        // 2027-01-01: 브랜드 검색이 0건이라 장르 검색으로 대신 찾은 경우, 카드가 그 결과를 그릴 수 있게 브랜드 키에도 붙입니다.
+        if (origKey && origKey !== key) STORE_PROD_MEM[origKey] = picked;
+        paintStoreProdsNow(); return;
+      }
       if (sp.need && sp.base && !round) {
-        loadStoreProds({ key: sp.key, cat: sp.cat, q: sp.base, need: null }, 1);
+        loadStoreProds({ key: sp.key, cat: sp.cat, q: sp.base, need: null }, 1, origKey || key);
         return;
       }
       paintStoreProdsNow();
     };
+    // 요청이 실패·0건이면 이 매장의 카드만 정리합니다(다른 매장 카드의 '찾는 중'은 건드리지 않음).
+    var settleIfMine = function () {
+      try {
+        var c3 = detailEl();
+        var b3 = c3 ? c3.querySelector(".kdmd-prs") : null;
+        if (!b3) return;
+        var s3 = storeById(b3.getAttribute("data-store"));
+        if (!s3 || storeSearchOf(s3).q !== (origKey || key)) return;
+        kdmdProdsSettle(b3);
+      } catch (eSt) {}
+    };
     try {
-      apiSearchJson(sp.q, 1, sp.cat).then(done).catch(function () { STORE_PROD_REQ[key] = 0; });
-    } catch (e) { STORE_PROD_REQ[key] = 0; }
+      apiSearchJson(sp.q, 1, sp.cat).then(done).catch(function () { STORE_PROD_REQ[key] = 0; settleIfMine(); });
+    } catch (e) { STORE_PROD_REQ[key] = 0; settleIfMine(); }
   }
   function openLowestForStore(s) {
     if (!s) return;
     var c = storeCatList(s)[0] || s.cat || "gacha";
     var cat = ({ gacha: "gacha", kuji: "gacha", figure: "figure", lego: "lego", card: "card", game: "game", tech: "pc" })[c] || "gacha";
+    // 2027-01-01: 브랜드 최저가 허브(/price/…)가 있는 매장은 실측 최저가 표로 보냅니다.
+    var op = null;
+    try { op = storeOnlinePick(s); } catch (eOp) { op = null; }
+    if (op && op.hub) {
+      rtrack("store_lowest", { store: String(s.id || ""), cat: cat, hub: String(op.hub) });
+      try { if (window.kdCloseMap) window.kdCloseMap(); } catch (eH) {}
+      location.href = op.hub;
+      return;
+    }
     rtrack("store_lowest", { store: String(s.id || ""), cat: cat });
     try { if (window.kdCloseMap) window.kdCloseMap(); } catch (e) {}
     // /spot/ 정적 페이지의 '○○ 온라인 최저가'와 같은 곳(장르별 온라인 최저가 목록)으로 보냅니다.
@@ -22117,8 +22248,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<span><b>영업</b>' + esc(s.hours || "방문 전 확인") + (s.tel ? " · " + esc(s.tel) : "") + '</span>' +
       '</div>' +
       '<div class="kdm-acts">' +
-        '<a href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener">네이버지도</a>' +
-        '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener">카카오맵</a>' +
+        '<a href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver" data-track-src="map" data-track-where="map_list">네이버지도</a>' +
+        '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="카카오맵" data-cta="map_kakao" data-track-src="map" data-track-where="map_list">카카오맵</a>' +
         '<button type="button" data-focus="' + esc(s.id) + '">지도에서 보기</button>' +
       '</div>' +
       '<button type="button" class="kdm-low" data-kdmlow="' + esc(s.id) + '">' +
@@ -22897,6 +23028,19 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     detailWired = true;
     d.addEventListener("click", function (e) {
       if (e.target.closest("[data-kdmd-close]")) { closeDetail(); return; }
+      // 2027-01-01: 브랜드·장르 제휴 상품 줄 — 새 창 제휴 링크로 바로 나갑니다(지도발 클릭으로 기록).
+      var pk = e.target.closest("a.kdmd-pa");
+      if (pk) {
+        try { rtrack("store_pick", { store: String(state.selected || ""), product: String(pk.getAttribute("data-kd-pick") || "").slice(0, 60) }); } catch (ePk) {}
+        return;
+      }
+      // 최저가 허브(/price/…) 내부 이동도 지도발 클릭으로 남깁니다.
+      var hb = e.target.closest("[data-kdmd-hub]");
+      if (hb) {
+        var hs = storeById(hb.getAttribute("data-kdmd-hub"));
+        try { rtrack("store_lowest", { store: String((hs && hs.id) || ""), cat: String((hs && (storeCatList(hs)[0] || hs.cat)) || "gacha"), hub: String(hb.getAttribute("href") || "") }); } catch (eHb) {}
+        return;
+      }
       // 카드 안 상품 줄의 제휴 링크는 그대로 새 창으로 보냅니다(카드 클릭이 가로채면 안 됨).
       if (e.target.closest(".kdmd-pr-go, .kdmd-pr-shop")) return;
       // 1탭 인기 IP 칩: 지도 검색창에 그 IP를 넣고 매장 목록·핀을 바로 필터합니다.
@@ -22945,6 +23089,13 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   function detailHtml(s) {
     var tel = String(s.tel || "").trim();
     var telHref = tel.replace(/[^0-9+]/g, "");
+    // 2027-01-01: 매장을 열자마자 — 브랜드·장르에 맞는 검증된 제휴 상품과 최저가 허브를 먼저 붙입니다.
+    var op = storeOnlinePick(s);
+    var curHtml = "";
+    for (var oi = 0; oi < op.items.length; oi++) curHtml += storeOnlineRowHtml(op.items[oi]);
+    var lowAct = op.hub
+      ? '<a class="kdmd-low kdmd-hub" href="' + esc(op.hub) + '" data-kdmd-hub="' + esc(s.id) + '" data-track-src="map" data-track-where="map_store_hub">' + esc(op.hubLabel) + ' →</a>'
+      : '<button type="button" class="kdmd-low" data-kdmd-low="' + esc(s.id) + '">' + esc(lowestLabel(s)) + ' 온라인 최저가 →</button>';
     return '<div class="kdmd-head">' +
         '<span class="kdmd-dot" style="background:' + esc(CAT_COLOR[s.cat] || "#6b7280") + '"></span>' +
         '<div class="kdmd-main">' +
@@ -22958,23 +23109,25 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<span><b>영업</b><i>' + esc(s.hours || "방문 전 확인") + (tel ? " · " + esc(tel) : "") + '</i></span>' +
       '</div>' +
       '<div class="kdmd-acts">' +
-        '<a href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver">네이버지도</a>' +
-        '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="카카오맵" data-cta="map_kakao">카카오맵</a>' +
+        '<a href="' + esc(mapLink("n", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="네이버지도" data-cta="map_naver" data-track-src="map" data-track-where="map_store">네이버지도</a>' +
+        '<a href="' + esc(mapLink("k", s)) + '" target="_blank" rel="noopener" data-track-product="' + esc(String(s.name || "").slice(0, 80)) + '" data-track-mall="카카오맵" data-cta="map_kakao" data-track-src="map" data-track-where="map_store">카카오맵</a>' +
         (telHref ? '<a href="tel:' + esc(telHref) + '">전화</a>' : "") +
         '<button type="button" class="kdmd-share" data-kdmd-share="' + esc(s.id) + '" aria-label="매장 공유" title="공유">' + icon("share", 14) + '<span>공유</span></button>' +
       '</div>' +
       '<div class="kdmd-route-acts">' +
         '<button type="button" class="kdmd-add' + (routeHas(s.id) ? ' on' : '') + '" data-kdmd-route="' + esc(s.id) + '">' + (routeHas(s.id) ? '✓ 담김' : '＋ 동선에 추가') + '</button>' +
-        '<button type="button" class="kdmd-low" data-kdmd-low="' + esc(s.id) + '">' + esc(lowestLabel(s)) + ' 온라인 최저가 →</button>' +
+        lowAct +
+      '</div>' +
+      '<div class="kdmd-prs" data-store="' + esc(s.id) + '" data-online="' + esc(op.brand || "") + '">' +
+        '<div class="kdmd-prs-h"><b>온라인 최저가</b><span class="kdmd-prs-n">매장 재고 아님</span></div>' +
+        (curHtml ? '<div class="kdmd-prs-cur">' + curHtml + '</div>' : '<p class="kdmd-prs-load">온라인 최저가 상품을 찾고 있어요…</p>') +
+        '<div class="kdmd-prs-list"></div>' +
+        '<p class="kdmd-affnote">제휴 링크 · 구매 시 수수료를 받습니다 · 조사 시점 가격</p>' +
       '</div>' +
       '<div class="kdmd-ips" role="group" aria-label="인기 IP 바로 찾기">' +
         ['치이카와', '산리오', '쿠지', '가챠세트'].map(function (ip) {
           return '<button type="button" class="kdmd-ip" data-kdmd-ip="' + esc(ip) + '">#' + esc(ip) + '</button>';
         }).join('') +
-      '</div>' +
-      '<div class="kdmd-prs" data-store="' + esc(s.id) + '" hidden>' +
-        '<div class="kdmd-prs-h"><b>온라인 최저가 상품</b><span class="kdmd-prs-n">매장 재고 아님</span></div>' +
-        '<div class="kdmd-prs-list"></div>' +
       '</div>' +
       kdConsumableAdHtml("map", "map_consumable");
   }
@@ -32458,6 +32611,32 @@ html.map-mode .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0p
   :root[data-mode="female"] .top3-sec .sec-sub#todayDropsHint { background: rgba(224, 86, 138, 0.12); color: #D6336C !important; }
   :root[data-theme="dark"] .top3-sec .sec-sub#todayDropsHint { background: rgba(127, 163, 255, 0.16); color: #9DB6FF !important; }
   :root[data-theme="dark"][data-mode="female"] .top3-sec .sec-sub#todayDropsHint { background: rgba(255, 143, 181, 0.16); color: #FF9DBE !important; }
+</style>
+
+<style id="kd-map-online">
+  /* 2027-01-01 — 지도 매장 시트 → 온라인 최저가 제휴 클로징 (브랜드·장르 제휴 상품 + 최저가 허브) */
+  .kdmd-route-acts a.kdmd-low {
+    min-width: 0; height: 38px; padding: 0 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 11px; border: 1px solid var(--cta); background: var(--cta); color: var(--cta-text);
+    font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.015em;
+    text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kdmd-route-acts a.kdmd-low:active { transform: scale(.98); }
+  .kdmd-prs-load { margin: 5px 0 1px; font-size: 11px; font-weight: 600; line-height: 1.4; letter-spacing: -.01em; color: var(--muted); }
+  .kdmd-prs-load[hidden] { display: none; }
+  .kdmd-prs-cur .kdmd-pr:first-child { padding-top: 2px; }
+  a.kdmd-pr.kdmd-pa { text-decoration: none; color: inherit; }
+  a.kdmd-pr.kdmd-pa:active { background: var(--surface-2); }
+  .kdmd-pr-at { flex: 0 0 auto; min-width: 0; max-width: 52%; display: inline-flex; align-items: center; gap: 3px; }
+  .kdmd-pr-mall { min-width: 0; font-size: 10px; font-weight: 700; letter-spacing: -.02em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kdmd-pr-arr { flex: 0 0 auto; font-style: normal; font-size: 13px; font-weight: 800; line-height: 1; color: var(--muted); }
+  .kdmd-affnote { margin: 8px 0 0; font-size: 9.5px; font-weight: 500; line-height: 1.35; letter-spacing: -.01em; color: rgba(107, 114, 128, .72); }
+  :root[data-theme="dark"] .kdmd-affnote { color: rgba(176, 184, 193, .72); }
+  :root[data-theme="dark"] a.kdmd-pr.kdmd-pa:active { background: #2b2f36; }
+  @media (max-width: 380px) {
+    .kdmd-route-acts a.kdmd-low { font-size: 11px; }
+  }
 </style>
 </body>
 </html>
