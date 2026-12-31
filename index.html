@@ -4942,6 +4942,23 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 <link rel="stylesheet" href="assets/collection.css" />
 <script src="assets/collection.js" defer></script>
 <script src="/assets/kd-img-save.js"></script>
+<style id="kd-owner-partner-1231">
+.ow-free{display:flex;gap:8px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:rgba(21,128,61,.07);border:1px solid rgba(21,128,61,.18);font-size:12px;line-height:1.55;color:var(--text);margin:0 0 10px}
+.ow-free b{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#dcfce7;color:#15803d}
+.ow-plans{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:12px 13px;margin:0 0 12px}
+.ow-plans .t{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--text)}
+.ow-plans .t i{font-style:normal;font-size:10px;font-weight:800;color:#b45309;background:rgba(180,83,9,.1);border-radius:5px;padding:2px 6px;white-space:nowrap}
+.ow-plans ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.ow-plans li{display:flex;gap:7px;align-items:flex-start;font-size:12px;line-height:1.5;color:var(--text);font-weight:600}
+.ow-plans li b{font-weight:800}
+.ow-plans li span{color:var(--muted);font-size:11px;font-weight:500}
+.ow-plans .dot{flex:0 0 auto;width:16px;height:16px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--muted);margin-top:1px}
+.ow-price{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:11.5px;line-height:1.6;color:var(--muted)}
+.ow-price b{color:var(--text);font-weight:800}
+.ow-wants{display:flex;flex-wrap:wrap;gap:6px}
+.ow-want{padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ow-want.on{border-color:var(--cta);background:rgba(236,106,56,.1);color:var(--cta);box-shadow:inset 0 0 0 1px var(--cta)}
+</style>
 </head>
 <body>
 <div class="kdw" id="kdw" hidden>
@@ -5132,7 +5149,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <!-- 2026-12-31 3라운드: 지도 위 여백을 비우기 위해 제보·등록 링크는 지도 아래 1줄 2링크로 -->
     <div class="kdmap-links" role="group" aria-label="매장 제보·등록">
       <button class="kdmap-rep" id="kdMapRepTop" type="button" aria-label="우리 동네 가챠샵 10초 제보"><span>가챠샵 10초 제보</span><span class="ar" aria-hidden="true">→</span></button>
-      <button type="button" class="kdmap-owner" onclick="openReqModal({owner:true})" aria-label="사장님이신가요? 공식 매장·입고 소식 무료 등록"><span>사장님 무료 등록</span><span class="ar" aria-hidden="true">→</span></button>
+      <button type="button" class="kdmap-owner" onclick="openReqModal({owner:true})" aria-label="사장님이신가요? 매장 입점·홍보 문의"><span>사장님 입점 문의</span><span class="ar" aria-hidden="true">→</span></button>
     </div>
     <!-- 선택한 매장 카드 — 지도를 덮지 않도록 지도 바깥(지도와 테마별 동선 사이)에 놓습니다 -->
     <div class="kdmap-detail" id="kdMapDetail" role="region" aria-label="선택한 매장 상세 정보" hidden></div>
@@ -24213,10 +24230,10 @@ window.openLegalModal = function(kind) {
     form.owner = !!(opts && opts.owner);
     form.store = !form.owner && !!(opts && opts.store);
     form.prefill = form.store ? String((opts && opts.prefill) || "").trim().slice(0, 40) : "";
-    if (form.owner) form.cat = "사장님 공식 등록";
+    if (form.owner) form.cat = "사장님 입점·홍보 문의";
     else if (form.store) form.cat = "매장 제보";
     var titleEl = $("rqTitle");
-    if (titleEl) titleEl.textContent = form.owner ? "공식 매장·입고 소식 등록" : (form.store ? "우리 동네 가챠샵 제보" : "요청하기");
+    if (titleEl) titleEl.textContent = form.owner ? "사장님 입점·홍보 문의" : (form.store ? "우리 동네 가챠샵 제보" : "요청하기");
     renderForm();
     openSheet("reqModal");
   };
@@ -24337,37 +24354,61 @@ window.openLegalModal = function(kind) {
   }
 
   function renderOwnerForm(b) {
+    var WANT_OPTS = ["기본 등록·정정 (무료)", "상권 상단 고정", "입고/이벤트 1줄 배지", "핀 강조"];
+    var picked = [];
     b.innerHTML =
       '<div class="rq-hero" style="background:#f4f8ef;">' +
         '<div class="rq-hero-ico" style="background:#d9f36b;color:#17181b;"><span data-icon="store" data-size="18"></span></div>' +
-        '<div><b>사장님이신가요?</b><p>공식 매장 정보와 입고 소식을 무료 베타 기간에 직접 올려 주세요. 확인 후 지도·동네 페이지에 반영합니다.</p></div>' +
+        '<div><b>사장님이신가요?</b><p>기본 매장 등록과 주소·영업시간 정정은 무료입니다. 상권 상단 고정·입고 소식 배지·핀 강조는 베타 특가로 안내드려요.</p></div>' +
       '</div>' +
-      '<div style="display:inline-block;margin:0 0 10px;padding:4px 8px;border-radius:999px;background:#d9f36b;color:#17181b;font-size:10.5px;font-weight:800;">무료 베타 기간 · 등록비 0원</div>' +
+      '<div class="ow-free"><b>무료</b><span>기본 매장 등록 · 주소/영업시간 정정은 비용 없이 처리합니다.</span></div>' +
+      '<div class="ow-plans">' +
+        '<div class="t"><i>유료 노출</i> 베타 특가로 먼저 열어 드립니다</div>' +
+        '<ul>' +
+          '<li><span class="dot">1</span><span><b>상권 상단 고정</b> <span>동네·상권 검색 결과 상단에 매장을 고정 노출</span></span></li>' +
+          '<li><span class="dot">2</span><span><b>입고/이벤트 1줄 배지</b> <span>매장 카드에 입고·이벤트 소식을 한 줄 배지로 표시</span></span></li>' +
+          '<li><span class="dot">3</span><span><b>핀 강조</b> <span>지도에서 매장 핀을 강조 색과 크기로 표시</span></span></li>' +
+        '</ul>' +
+        '<div class="ow-price"><b>첫 달 무료 체험</b> · 월 <b>19,000원</b>(배지 + 핀 강조) / 월 <b>29,000원</b>(상권 상단 고정 포함)<br>자동 결제 없음 · 약정 없음 · 매달 원할 때 연장</div>' +
+      '</div>' +
       '<div class="rq-label">매장명 <span class="rq-opt">필수</span></div>' +
-      '<input id="owName" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="60" placeholder="예) ○○가챠홍대점">' +
+      '<input id="owName" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="60" placeholder="예) ○○가챠 홍대점">' +
       '<div class="rq-label" style="margin-top:9px;">지역 <span class="rq-opt">동네·역</span></div>' +
       '<input id="owArea" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="60" placeholder="예) 서울 마포구 홍대입구역 3번 출구">' +
-      '<div class="rq-label" style="margin-top:9px;">공식 SNS · 지도 링크 <span class="rq-opt">인스타·네이버 지도 등</span></div>' +
-      '<input id="owLink" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="180" placeholder="https://...">' +
-      '<div class="rq-label" style="margin-top:9px;">입고 소식 한 줄 <span class="rq-opt">선택</span></div>' +
-      '<input id="owNews" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="120" placeholder="예) 이번 주 치이카와 쿠지 입고">' +
-      '<div class="rq-label" style="margin-top:9px;">연락 이메일 · 인스타 <span class="rq-opt">답변 받을 곳</span></div>' +
-      '<input id="owContact" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="120" placeholder="예) owner@email.com 또는 @store">' +
+      '<div class="rq-label" style="margin-top:9px;">희망 항목 <span class="rq-opt">1개 이상 선택</span></div>' +
+      '<div class="ow-wants" id="owWants" role="group" aria-label="희망 항목">' +
+        WANT_OPTS.map(function (w) {
+          return '<button type="button" class="ow-want" data-want="' + esc2(w) + '" aria-pressed="false">' + esc2(w) + '</button>';
+        }).join("") +
+      '</div>' +
+      '<div class="rq-label" style="margin-top:9px;">연락처 <span class="rq-opt">전화번호·이메일·인스타</span></div>' +
+      '<input id="owContact" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="120" placeholder="예) 010-0000-0000 / owner@email.com / @store">' +
       '<div class="rq-err" id="owErr"></div>' +
-      '<button type="button" class="rq-submit" id="owSubmit">무료 등록 신청하기</button>' +
-      '<div class="rq-fine">남겨 주신 정보는 매장 확인과 공식 등록 안내 목적으로만 쓰고, 다른 방문자에게 그대로 보이지 않습니다. 무료 베타 기간에는 등록비·수수료가 없습니다.</div>';
+      '<button type="button" class="rq-submit" id="owSubmit">입점·홍보 문의 보내기</button>' +
+      '<div class="rq-fine">남겨 주신 정보는 입점·홍보 상담 목적으로만 쓰고, 다른 방문자에게는 보이지 않습니다. 기본 매장 등록·주소·영업시간 정정은 무료이며, 유료 노출은 베타 특가로 안내드립니다. 자동 결제·약정 없음.</div>';
     paintIcons(b);
-    var nameEl = $("owName"), areaEl = $("owArea"), linkEl = $("owLink"), newsEl = $("owNews"), contactEl = $("owContact"), btn = $("owSubmit"), err = $("owErr");
-    function valid() { return nameEl.value.trim().length >= 2 && areaEl.value.trim().length >= 2 && contactEl.value.trim().length >= 3; }
+    var nameEl = $("owName"), areaEl = $("owArea"), contactEl = $("owContact"), btn = $("owSubmit"), err = $("owErr");
+    Array.prototype.forEach.call(b.querySelectorAll(".ow-want"), function (el) {
+      el.addEventListener("click", function () {
+        var w = el.getAttribute("data-want") || "";
+        var k = picked.indexOf(w);
+        if (k >= 0) picked.splice(k, 1); else picked.push(w);
+        el.classList.toggle("on", k < 0);
+        el.setAttribute("aria-pressed", k < 0 ? "true" : "false");
+        if (err) err.textContent = "";
+        sync();
+      });
+    });
+    function valid() { return nameEl.value.trim().length >= 2 && areaEl.value.trim().length >= 2 && picked.length >= 1 && contactEl.value.trim().length >= 3; }
     function sync() { btn.disabled = !valid(); }
-    [nameEl, areaEl, linkEl, newsEl, contactEl].forEach(function (el) { if (el) el.addEventListener("input", sync); });
+    [nameEl, areaEl, contactEl].forEach(function (el) { if (el) el.addEventListener("input", sync); });
     sync();
     btn.addEventListener("click", async function () {
       if (form.busy) return;
-      if (!valid()) { err.textContent = "매장명·지역·연락처를 적어 주세요."; return; }
+      if (!valid()) { err.textContent = "매장명·지역·희망 항목·연락처를 적어 주세요."; return; }
       err.textContent = ""; form.busy = true; btn.disabled = true; btn.textContent = "보내는 중…";
-      var content = "매장명: " + nameEl.value.trim() + "\n지역: " + areaEl.value.trim() + "\n공식 SNS/지도: " + (linkEl.value.trim() || "-") + "\n입고 소식: " + (newsEl.value.trim() || "-");
-      var payload = { category: "사장님 공식 등록", content: content.slice(0, 900), contact: contactEl.value.trim().slice(0, 120), page_url: pageUrl() };
+      var content = "매장명: " + nameEl.value.trim() + "\n지역: " + areaEl.value.trim() + "\n희망 항목: " + picked.join(", ") + "\n유료 노출 안내: 첫 달 무료 체험 / 월 19,000원·29,000원 / 자동 결제·약정 없음 / 기본 매장 등록·정정 무료";
+      var payload = { category: "사장님 입점·홍보 문의", content: content.slice(0, 900), contact: contactEl.value.trim().slice(0, 120), page_url: pageUrl() };
       try {
         if (isApp()) {
           var ar = await fetch("api/requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -24377,11 +24418,11 @@ window.openLegalModal = function(kind) {
           var r = await fetch(SB_URL + "/rest/v1/user_requests", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload) });
           if (r.status !== 200 && r.status !== 201 && r.status !== 204) throw new Error("HTTP " + r.status);
         }
-        b.innerHTML = '<div class="rq-done"><div class="rq-done-ico"><span data-icon="check" data-size="28"></span></div><h4>등록 신청이 접수됐어요</h4><p>보내주신 내용을 확인한 뒤 공식 매장·입고 소식으로 정리해 연락드릴게요.<br>무료 베타 기간에는 등록비가 없습니다.</p><button type="button" class="rq-again" id="rqAgain">닫기</button></div>';
+        b.innerHTML = '<div class="rq-done"><div class="rq-done-ico"><span data-icon="check" data-size="28"></span></div><h4>입점·홍보 문의가 접수됐어요</h4><p>남겨 주신 연락처로 영업일 기준 1~2일 안에 연락드릴게요.<br>기본 매장 등록·정정은 무료로 처리하고, 유료 노출은 베타 특가(첫 달 무료 체험)로 안내드립니다.</p><button type="button" class="rq-again" id="rqAgain">닫기</button></div>';
         paintIcons(b); var ag = $("rqAgain"); if (ag) ag.onclick = function () { closeReqModal(); };
-        try { if (window.kdTrack) kdTrack("store_owner_submit", { ok: 1 }); } catch (e4) {}
+        try { if (window.kdTrack) kdTrack("store_owner_submit", { ok: 1, kind: "partner_inquiry" }); } catch (e4) {}
       } catch (e) {
-        form.busy = false; btn.disabled = false; btn.textContent = "무료 등록 신청하기";
+        form.busy = false; btn.disabled = false; btn.textContent = "입점·홍보 문의 보내기";
         err.textContent = "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
       }
     });
