@@ -4993,7 +4993,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     </div>
     <div class="head-actions">
       <button id="cmpHeadBtn" class="icon-btn" type="button" title="비교함"><span data-icon="swap" data-size="17"></span><span class="cmp-num" id="cmpHeadCount">0/2</span></button>
-      <button id="capHeadBtn" class="icon-btn head-cap" type="button" title="오늘의 캡슐" aria-label="오늘의 캡슐" onclick="openCapsuleSheet()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-28 12 12)"><path class="cap-ico-fill" d="M8.6 7.8a3.4 3.4 0 0 1 6.8 0V12H8.6Z" stroke="none"/><rect x="8.6" y="4.4" width="6.8" height="15.2" rx="3.4"/><path d="M8.6 12h6.8"/><circle cx="10.7" cy="7.5" r="0.75" fill="currentColor" stroke="none"/></g></svg></span></button>
+      <button id="capHeadBtn" class="icon-btn head-cap" type="button" title="오늘의 캡슐" aria-label="오늘의 캡슐" onclick="openCapsuleSheet()"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-12 12 12)"><path class="cap-ico-fill" d="M3.98 13.7A8.2 8.2 0 1 1 20.02 13.7Q12 14.9 3.98 13.7Z" stroke="none"/><path d="M3.98 13.7Q12 14.9 20.02 13.7"/><circle cx="12" cy="15.2" r="1.05" fill="currentColor" stroke="none"/></g><circle cx="12" cy="12" r="8.2"/><path d="M7.25 8.67A5.8 5.8 0 0 1 9.55 6.74"/></svg></span></button>
       <button id="headFavBtn" class="icon-btn head-fav" type="button" title="찜한 상품" aria-label="찜한 상품" onclick="goFavTab('fav')"><span data-icon="heart" data-size="17"></span><i class="head-fav-badge" id="headFavBadge" hidden>0</i></button>
       <button id="meHeadBtn" class="icon-btn head-me" type="button" title="내 정보" aria-label="내 정보" onclick="openMeModal()"><span data-icon="user" data-size="18"></span></button>
     </div>
@@ -10928,8 +10928,9 @@ function ncDropCardHtml(d, idx) {
   const mall = d.mall || "네이버 쇼핑커넥트";
   return `
     <a class="top3-card nc" href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener sponsored"
-      data-cta="today_drop" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
-      aria-label="${esc(d.title)} — 네이버 제휴 최저가로 이동">
+      data-cta="today_drop" data-rank="${idx + 1}" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
+      aria-label="${esc((idx + 1) + "위 " + d.title)} — 네이버 제휴 최저가로 이동">
+      <span class="top3-rank" aria-hidden="true">${idx + 1}</span>
       <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" data-pid="${esc(d.id)}" data-cat="${esc(d.cat || "")}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" referrerpolicy="no-referrer" onerror="kdHotThumbFail(this)" /></div>
       <div class="top3-meta">
         <div class="top3-name">${esc(d.title)}</div>
@@ -10978,6 +10979,7 @@ function renderTop3() {
   // 이 줄이 하위 칩까지 걸러 그리므로, 카테고리 탭에서는 그쪽에 맡기고 표시 여부만 맞춥니다.
   const isCatTab = !usedMode && !window.__kdMapMode && !window.__kdCalMode && !!SUBCATS[activeCat] && activeCat !== "fav";
   if (isCatTab && typeof window.kdRefreshTopDrop === "function") {
+    if (hint) hint.hidden = true;
     try { window.kdRefreshTopDrop(); } catch (eRD) {}
     const nCards = rail.querySelectorAll(".top3-card").length;
     showRail(nCards > 0);
@@ -10991,11 +10993,11 @@ function renderTop3() {
     // 카테고리 탭(레고·피규어·카드…)에서는 이 고정을 쓰지 않고 해당 카테고리 핫딜만 보여 줍니다.
     const homeView = (activeCat === "hot" || activeCat === "all");
     const drops = (homeView ? kdPinLegoFirst(dropsAll) : dropsAll).slice(0, TODAY_DROPS_LIMIT);
-    if (!drops.length) { rail.innerHTML = ""; showRail(false); if (note) note.hidden = true; return; }
+    if (!drops.length) { rail.innerHTML = ""; showRail(false); if (note) note.hidden = true; if (hint) hint.hidden = true; return; }
     showRail(true);
     rail.innerHTML = drops.map(ncDropCardHtml).join("");
     try { rail.scrollLeft = 0; } catch (eRL0) {}   // 2026-12-31 5라운드: 이전에 옆으로 넘긴 스크롤이 남아 1번(레고)이 가려지지 않게
-    if (hint) hint.textContent = "TOP " + drops.length + " ›";
+    if (hint) { hint.textContent = "TOP " + drops.length; hint.hidden = false; }
     if (note) note.hidden = false;
     return;
   }
@@ -11006,18 +11008,19 @@ function renderTop3() {
   if (FEMALE_MODE && FEM_HOT_AFFILIATE.length) {
     // 2026-12-27 사용자 지시: 여성 홈 오늘의 핫딜 1위 치이카와 · 2위 산리오 고정.
     const femDrops = kdPinFemHotOrder(FEM_HOT_AFFILIATE.filter(railInView).filter(inBudget)).slice(0, TODAY_DROPS_LIMIT);
-    if (!femDrops.length) { rail.innerHTML = ""; showRail(false); return; }
+    if (!femDrops.length) { rail.innerHTML = ""; showRail(false); if (hint) hint.hidden = true; return; }
     showRail(true);
     rail.innerHTML = femDrops.map(ncDropCardHtml).join("");
     try { rail.scrollLeft = 0; } catch (eRL1) {}
     // 카드 수가 6장이면 제목 옆 표기도 TOP 6으로 맞춥니다(2026-12-09 치이카와 추가).
-    if (hint) hint.textContent = "TOP " + femDrops.length + " ›";
+    if (hint) { hint.textContent = "TOP " + femDrops.length; hint.hidden = false; }
     return;
   }
   const hotBase = allItems().filter(it => it && !KD_BAD_HOT.has(it.id) && /^https:\/\//i.test(String(it.thumbUrl || "")) && !isTestNoiseTitle(it.title));
   const top = pickTodayDrops(TODAY_DROPS_LIMIT, hotBase.length ? hotBase : null).filter(railInView).filter(inBudget);
-  if (!top.length) { rail.innerHTML = ""; showRail(false); return; }
+  if (!top.length) { rail.innerHTML = ""; showRail(false); if (hint) hint.hidden = true; return; }
   showRail(true);
+  if (hint) { hint.textContent = "TOP " + top.length; hint.hidden = false; }
   rail.innerHTML = top.map((it, idx) => {
     // 2026-12-22 QA: 핫딜 가격이 상세 몰별 목록과 다른 값(집계 시점 가격)으로 보이지 않게 같은 기준으로 맞춥니다.
     try { syncItemNow(it); } catch (eSNT) {}
@@ -11028,6 +11031,7 @@ function renderTop3() {
     return `
       <div class="top3-card" role="button" tabindex="0" data-rank="${idx + 1}" data-item-id="${esc(it.id)}" data-naver-connect="${buy.naver ? 1 : 0}"
         onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
+        <span class="top3-rank" aria-hidden="true">${idx + 1}</span>
         ${makeThumb(it, true)}
         <div class="top3-meta">
           <div class="top3-name">${esc(it.title)}</div>
@@ -11064,7 +11068,7 @@ function kdFilterCatRail(rail) {
   if (!removed) return;
   Array.from(rail.querySelectorAll(".top3-card")).forEach((c, i) => {
     const r = c.querySelector(".top3-rank");
-    if (r) r.textContent = (i + 1) + "위";
+    if (r) r.textContent = String(i + 1);
   });
 }
 (function kdWatchTopRail() {
@@ -30492,6 +30496,7 @@ function kdSimPick(items, ctx, opts) {
       '<div class="top3-card" role="button" tabindex="0" data-cat="' + esc(it.cat || "") + '" data-rank="' + (idx + 1) + '" data-item-id="' + esc(it.id) + '"' +
       ' onclick="openDetail(\'' + String(it.id).replace(/'/g, "\\'") + '\')"' +
       ' onkeydown="if(event.key===\'Enter\'){openDetail(\'' + String(it.id).replace(/'/g, "\\'") + '\')}">' +
+      '<span class="top3-rank" aria-hidden="true">' + (idx + 1) + '</span>' +
       thumb +
       '<div class="top3-meta"><div class="top3-name">' + esc(it.title) + "</div>" +
       '<div class="top3-price">' + (pct > 0 ? '<span class="top3-pct">' + pct + "%</span>" : "") +
@@ -32273,6 +32278,58 @@ html.map-mode .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0p
     color: rgba(107, 114, 128, 0.72) !important;
   }
   .top3-sec + .controls { margin-top: 10px !important; padding-top: 0 !important; }
+</style>
+
+<style id="kd-r6-hotdeal">
+  /* 2026-12-31 6라운드 — '오늘의 핫딜' 1~5등수 숫자 배지 복구 + TOP 5 라벨 노출 */
+  .top3-sec .top3-card { position: relative !important; }
+  .top3-sec .top3-card .top3-rank {
+    display: inline-flex !important;
+    align-items: center; justify-content: center;
+    position: absolute !important;
+    top: 4px; left: 4px;
+    width: 20px !important; height: 20px !important; min-width: 0 !important;
+    padding: 0 !important;
+    border-radius: 6px !important;
+    background: #6B7280;
+    color: #FFFFFF !important;
+    font-family: inherit !important;
+    font-size: 11px !important; font-weight: 800 !important;
+    line-height: 1 !important; letter-spacing: 0 !important;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 1.5px #FFFFFF, 0 2px 4px rgba(17, 24, 39, 0.16);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #2563EB; }
+  :root[data-mode="female"] .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #E0568A; }
+  .top3-sec .top3-card[data-rank="2"] .top3-rank { background: #1F2937; }
+  .top3-sec .top3-card[data-rank="3"] .top3-rank { background: #374151; }
+  .top3-sec .top3-card[data-rank="4"] .top3-rank { background: #4B5563; }
+  .top3-sec .top3-card[data-rank="5"] .top3-rank { background: #6B7280; }
+  :root[data-theme="dark"] .top3-sec .top3-card .top3-rank { box-shadow: 0 0 0 1.5px #1F2229, 0 2px 4px rgba(0, 0, 0, 0.4); }
+  :root[data-theme="dark"] .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #3B82F6; }
+  :root[data-theme="dark"][data-mode="female"] .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #E0568A; }
+
+  /* TOP 5 라벨 — 제목 오른쪽에 작은 알약 라벨로 자연스럽게 */
+  .top3-sec .sec-sub#todayDropsHint {
+    display: inline-flex !important;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 3px 8px !important;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.10);
+    color: #2563EB !important;
+    font-size: 10.5px !important; font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.1 !important;
+    white-space: nowrap;
+  }
+  .top3-sec .sec-sub#todayDropsHint[hidden] { display: none !important; }
+  :root[data-mode="female"] .top3-sec .sec-sub#todayDropsHint { background: rgba(224, 86, 138, 0.12); color: #D6336C !important; }
+  :root[data-theme="dark"] .top3-sec .sec-sub#todayDropsHint { background: rgba(127, 163, 255, 0.16); color: #9DB6FF !important; }
+  :root[data-theme="dark"][data-mode="female"] .top3-sec .sec-sub#todayDropsHint { background: rgba(255, 143, 181, 0.16); color: #FF9DBE !important; }
 </style>
 </body>
 </html>

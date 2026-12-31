@@ -220,14 +220,15 @@ h1{margin:11px 0 7px;font-size:30px;line-height:1.13;letter-spacing:-.065em;font
 
   /* ── PNG(1080×1350) — 매트 페이퍼 에디토리얼 (여성 #FAF6F0 · 남성 #F4F6F9) ── */
   function pal(b){
+    // 2026-12-31 6라운드 — 아기자기 미니멀 데코(점선 티켓 테두리·스파클·하트/브릭 두들·형광펜 밑줄) 팔레트
     if (b.g === "m") return { bg:"#F4F6F9", ink:"#171A21", sub:"#6C7685", accent:"#2451D1",
       frame:"rgba(0,0,0,0.05)", off:"#FFFFFF", offBorder:"rgba(0,0,0,0.06)", offInk:"#23262C",
       on:"#E2ECFF", onBorder:"rgba(36,81,209,0.26)", onInk:"#2451D1", ring:"rgba(36,81,209,0.14)",
-      rule:"rgba(0,0,0,0.08)" };
+      rule:"rgba(0,0,0,0.08)", hl:"#B7CFFF", deco:"rgba(36,81,209,0.58)", decoSoft:"rgba(36,81,209,0.22)", decoFill:"rgba(36,81,209,0.86)" };
     return { bg:"#FAF6F0", ink:"#1E1A16", sub:"#857C70", accent:"#D6336C",
       frame:"rgba(0,0,0,0.05)", off:"#FFFFFF", offBorder:"rgba(0,0,0,0.06)", offInk:"#23262C",
       on:"#FFE3EC", onBorder:"rgba(214,51,108,0.24)", onInk:"#D6336C", ring:"rgba(214,51,108,0.15)",
-      rule:"rgba(0,0,0,0.08)" };
+      rule:"rgba(0,0,0,0.08)", hl:"#FFC3D7", deco:"rgba(214,51,108,0.58)", decoSoft:"rgba(214,51,108,0.22)", decoFill:"rgba(214,51,108,0.86)" };
   }
   function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
   var FONT = 'Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif';
@@ -322,6 +323,45 @@ h1{margin:11px 0 7px;font-size:30px;line-height:1.13;letter-spacing:-.065em;font
     c.restore();
   }
 
+  // ── 아기자기 미니멀 데코 (2026-12-31 6라운드): 얇은 4각 반짝임 · 미니 하트 · 리본 · 레고 브릭 · 십자 두들 ──
+  function spark4(c, cx, cy, r, color, alpha, rot) {
+    c.save(); c.translate(cx, cy); c.rotate(rot || 0); c.globalAlpha = alpha == null ? 1 : alpha;
+    c.fillStyle = color; var k = r * 0.2;
+    c.beginPath(); c.moveTo(0, -r);
+    c.quadraticCurveTo(k, -k, r, 0);
+    c.quadraticCurveTo(k, k, 0, r);
+    c.quadraticCurveTo(-k, k, -r, 0);
+    c.quadraticCurveTo(-k, -k, 0, -r);
+    c.closePath(); c.fill(); c.restore();
+  }
+  function heartPath(c, x, y, s) {
+    c.beginPath(); c.moveTo(x, y + s * 0.95);
+    c.bezierCurveTo(x - s * 1.5, y - s * 0.2, x - s * 0.9, y - s * 1.3, x, y - s * 0.42);
+    c.bezierCurveTo(x + s * 0.9, y - s * 1.3, x + s * 1.5, y - s * 0.2, x, y + s * 0.95);
+    c.closePath();
+  }
+  function bowDoodle(c, x, y, col, lw) {
+    c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x - 18, y - 15, x - 27, y - 1, x - 2, y + 2); c.stroke();
+    c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + 18, y - 15, x + 27, y - 1, x + 2, y + 2); c.stroke();
+    c.beginPath(); c.moveTo(x - 2, y + 3); c.quadraticCurveTo(x - 9, y + 12, x - 13, y + 16); c.stroke();
+    c.beginPath(); c.moveTo(x + 2, y + 3); c.quadraticCurveTo(x + 9, y + 12, x + 14, y + 15); c.stroke();
+    c.beginPath(); c.arc(x, y + 1, 2.3, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+  function brickDoodle(c, x, y, col, lw) {
+    c.save(); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round"; c.lineJoin = "round";
+    rr(c, x - 19, y - 1, 38, 16, 3.5); c.stroke();
+    c.beginPath(); c.moveTo(x - 12, y - 1); c.lineTo(x - 12, y - 7); c.lineTo(x - 3, y - 7); c.lineTo(x - 3, y - 1); c.stroke();
+    c.beginPath(); c.moveTo(x + 3, y - 1); c.lineTo(x + 3, y - 7); c.lineTo(x + 12, y - 7); c.lineTo(x + 12, y - 1); c.stroke();
+    c.restore();
+  }
+  function plusDoodle(c, x, y, s, col, lw) {
+    c.save(); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = "round";
+    c.beginPath(); c.moveTo(x - s, y); c.lineTo(x + s, y); c.moveTo(x, y - s); c.lineTo(x, y + s); c.stroke();
+    c.restore();
+  }
+
   function drawCard(board, chk){
     var cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
     var c = cv.getContext("2d");
@@ -331,6 +371,10 @@ h1{margin:11px 0 7px;font-size:30px;line-height:1.13;letter-spacing:-.065em;font
     // 풀블리드 매트 페이퍼 배경 + 아주 얇은 내부 여백 프레임
     c.fillStyle = P.bg; c.fillRect(0, 0, 1080, 1350);
     rr(c, 34, 34, 1012, 1282, 34); c.lineWidth = 1.5; c.strokeStyle = P.frame; c.stroke();
+    // 6라운드: 안쪽에 아주 옅은 점선 티켓/다꾸 테두리 (은은한 도트)
+    c.save(); c.strokeStyle = P.decoSoft; c.lineWidth = 2.6; c.lineCap = "round"; c.setLineDash([0.1, 12]);
+    rr(c, 52, 52, 976, 1246, 28); c.stroke(); c.restore();
+    var isM = board.g === "m";
     var n = 0; for (var k=0;k<PER;k++) if (chk[k]) n++;
     // 헤더: 작은 트래킹 킥커 + 큰 고딕 제목 / 우측 큰 점수(얇은 슬래시) + 티어 1줄
     c.fillStyle = P.accent; c.font = '700 21px ' + FONT;
@@ -343,10 +387,22 @@ h1{margin:11px 0 7px;font-size:30px;line-height:1.13;letter-spacing:-.065em;font
     c.fillStyle = P.ink; c.font = '900 92px ' + FONT; c.fillText(scN, sx, 190);
     c.fillStyle = P.sub; c.font = '300 78px ' + FONT; c.fillText("/", sx + wN + 3, 190);
     c.font = '600 48px ' + FONT; c.fillText("16", sx + wN + wSl + 6, 190);
+    // 6라운드: 점수 영역(8/16) 밑에 얇고 귀여운 파스텔 형광펜 밑줄 살짝
+    c.save();
+    c.fillStyle = P.hl; c.globalAlpha = 0.88;
+    rr(c, sx - 4, 197, (R - sx) + 9, 9, 4.5); c.fill();
+    c.globalAlpha = 0.5;
+    rr(c, sx + 4, 202, (R - sx) - 2, 5.5, 2.75); c.fill();
+    c.restore();
     var title = board.title || "", ts = 60;
     c.font = '900 ' + ts + 'px ' + FONT;
     while (c.measureText(title).width > W - 210 && ts > 38) { ts -= 2; c.font = '900 ' + ts + 'px ' + FONT; }
     c.fillStyle = P.ink; c.fillText(title, L, 192);
+    var titleW = c.measureText(title).width;
+    // 6라운드: 제목 옆 얇은 4각 반짝임 2개 (점수와 겹치지 않게 sx-46 안쪽으로)
+    var spX = Math.min(L + titleW + 38, sx - 46);
+    spark4(c, spX, 152, 15, P.accent, 0.78, 0.12);
+    spark4(c, spX + 26, 127, 7.5, P.accent, 0.55, 0.32);
     // 티어 — 알약 배지 없이 깔끔한 색 텍스트 한 줄
     c.fillStyle = P.accent; c.font = '800 24px ' + FONT; c.textAlign = "right";
     c.fillText(tierOf(n), R, 236); c.textAlign = "left";
@@ -375,6 +431,23 @@ h1{margin:11px 0 7px;font-size:30px;line-height:1.13;letter-spacing:-.065em;font
         c.fillText(fit.lines[li], x + CELL_W / 2, ty);
       }
       c.textAlign = "left"; c.textBaseline = "alphabetic";
+      // 6라운드: 체크된 타일 코너 안쪽에 아주 작은 미니 하트(여) / 미니 별(남) 포인트 (글자와 절대 겹치지 않게)
+      if (on) {
+        if (isM) spark4(c, x + 23, y + 22, 8, P.accent, 0.82, 0.2);
+        else { c.save(); c.fillStyle = P.decoFill; c.globalAlpha = 0.82; heartPath(c, x + 23, y + 22, 7.5); c.fill(); c.restore(); }
+      }
+    }
+    // 6라운드: 그리드와 푸터 사이 여백에 아기자기 미니 두들 (여: 하트+리본+스파클 / 남: 브릭+십자+스파클)
+    if (isM) {
+      spark4(c, 452, 1177, 9, P.accent, 0.72, 0.15);
+      brickDoodle(c, 510, 1174, P.deco, 2.2);
+      plusDoodle(c, 566, 1172, 9, P.deco, 2.2);
+      plusDoodle(c, 590, 1183, 5, P.deco, 2.0);
+    } else {
+      spark4(c, 456, 1177, 9, P.accent, 0.72, 0.15);
+      c.save(); c.strokeStyle = P.deco; c.lineWidth = 2.3; c.lineJoin = "round"; c.globalAlpha = 1;
+      heartPath(c, 506, 1176, 9.5); c.stroke(); c.restore();
+      bowDoodle(c, 566, 1174, P.deco, 2.3);
     }
     // 하단: 얇은 구분선 아래 1줄 미니멀 푸터
     var fy = 1204;
