@@ -21786,10 +21786,41 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     STORE_ONLINE_POOL = out;
     return out;
   }
-  function storeOnlinePick(s) {
-    var res = { brand: "", hub: "", hubLabel: "", items: [] };
+  // ── 매일(KST 날짜) 순환하는 결정적 셔플 (2027-01-01) ──────────────────────
+  //  같은 날에는 새로고침·뒤로 가기·시트를 다시 열어도 같은 결과이고, 날짜(KST YYYY-MM-DD)가
+  //  바뀌면 지도 목록 순서와 매장별 추천 상품이 함께 새로 섞입니다.
+  function soHash32(str) {
+    var h = 2166136261, i;
+    str = String(str == null ? "" : str);
+    for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function soRng(seed) {   // mulberry32 — 문자열 시드 해시로 초기화
+    var a = soHash32(seed);
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function soShuffle(arr, seed) {   // Fisher-Yates (원본 배열은 그대로 둡니다)
+    var a = (arr || []).slice(), rnd = soRng(seed), i, j, t;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(rnd() * (i + 1));
+      t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function kdKstDay() {
+    try { if (typeof KST_DAY !== "undefined" && KST_DAY) return String(KST_DAY); } catch (e) {}
+    return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  }
+  // 매장 이름·장르 → 온라인 최저가 브랜드(기존 매칭 규칙 그대로 — 오매칭 0건 유지)
+  function storeOnlineMeta(s) {
+    var res = { brand: "", hub: "", hubLabel: "", re: null };
     if (!s) return res;
-    var pool = storeOnlinePool();
     var nm = String(s.name || "");
     var c = storeCatList(s)[0] || s.cat || "";
     var re = null, i;
@@ -21805,11 +21836,68 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
       if (c === "game" && /보드게임 전문|MTG|테이블탑|보드게임샵|보드샵/i.test(nm + " " + (s.desc || ""))) c = "";
       else { res.brand = "cat:" + c; re = STORE_ONLINE_CAT[c]; }
     }
-    if (re) {
-      for (i = 0; i < pool.length && res.items.length < 2; i++) {
-        if (re.test(pool[i].t)) res.items.push(pool[i]);
-      }
+    res.re = re;
+    return res;
+  }
+  // 그날의 브랜드 상품 순서 + 같은 브랜드 매장별 순번.
+  //  · 상품 순서: 날짜+브랜드 시드로 섞은 그날의 순환 순서(검증된 그 브랜드 풀 전체에서만 고릅니다)
+  //  · 매장 순번: 매장 id를 날짜+브랜드 시드로 섞어 0,1,2…를 배정 → 순번 k 매장은
+  //    그날 순서에서 서로 다른 두 칸의 조합(k번째)을 받습니다. 매장 수가 조합 수(C(N,2)) 안이면
+  //    같은 브랜드 매장끼리 똑같은 2개가 겹치지 않고, 날짜가 바뀌면 짝과 순서가 함께 바뀝니다.
+  var STORE_DAY = "";
+  var STORE_DAY_STATE = {};
+  function storeOnlineDayState(day, rekey, matched) {
+    if (STORE_DAY !== day) { STORE_DAY = day; STORE_DAY_STATE = {}; }
+    var hit = STORE_DAY_STATE[rekey];
+    if (hit) return hit;
+    var order = soShuffle(matched, "storepick:" + day + ":" + rekey);
+    var ids = [], i;
+    for (i = 0; i < STORES.length; i++) {
+      var st = STORES[i];
+      if (!st || !st.id) continue;
+      var mt = storeOnlineMeta(st);
+      // 브랜드 정규식(source)이 같으면 같은 풀로 봅니다 — 레고(이름)·레고(카테고리)가 한 줄로 이어집니다.
+      if (mt.re && mt.re.source === rekey) ids.push(String(st.id));
     }
+    ids.sort();
+    ids = soShuffle(ids, "storeslot:" + day + ":" + rekey);
+    var slots = {};
+    for (i = 0; i < ids.length; i++) slots[ids[i]] = i;
+    var state = { order: order, slots: slots };
+    STORE_DAY_STATE[rekey] = state;
+    return state;
+  }
+  // n개 중 2개 조합을 사전순으로 t번째로: (0,1) (0,2) … (0,n-1) (1,2) …
+  function soPairAt(n, t) {
+    var i, c;
+    for (i = 0; i < n - 1; i++) {
+      c = n - i - 1;
+      if (t < c) return [i, i + 1 + t];
+      t -= c;
+    }
+    return [0, 1];
+  }
+  // 매장 시트 '온라인 최저가' — 최대 2개, 매장마다 다른 2개, 날짜가 바뀌면 새로 섞입니다.
+  // dayOverride 는 QA에서 두 날짜를 비교할 때만 씁니다(화면에서는 생략).
+  function storeOnlinePick(s, dayOverride) {
+    var res = { brand: "", hub: "", hubLabel: "", items: [] };
+    if (!s) return res;
+    var meta = storeOnlineMeta(s);
+    res.brand = meta.brand; res.hub = meta.hub; res.hubLabel = meta.hubLabel;
+    if (!meta.re) return res;
+    var pool = storeOnlinePool(), matched = [], i;
+    for (i = 0; i < pool.length; i++) if (meta.re.test(pool[i].t)) matched.push(pool[i]);
+    if (!matched.length) return res;
+    if (matched.length <= 2) { res.items = matched.slice(0, 2); return res; }
+    var day = String(dayOverride || kdKstDay());
+    var state = storeOnlineDayState(day, meta.re.source, matched);
+    var N = state.order.length;
+    var combos = (N * (N - 1)) / 2;
+    var k = state.slots[String(s.id || "")];
+    if (k == null) k = soHash32("store:" + day + ":" + String(s.id || ""));   // 목록 밖 매장은 id 시드로
+    var ij = soPairAt(N, k % combos);
+    var a = state.order[ij[0]], b = state.order[ij[1]];
+    res.items = (k % 2) ? [b, a] : [a, b];
     return res;
   }
   // QA·확장용 핸들(매장 → 브랜드·장르 제휴 매칭 결과를 그대로 볼 수 있게)
@@ -22210,8 +22298,22 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   function catLabelText(s) {
     return storeCatList(s).map(function (c) { return CAT_LABEL[c] || ""; }).filter(Boolean).join(" · ");
   }
+  // 2027-01-01: 지도 기본 목록은 KST 날짜(YYYY-MM-DD) 시드로 매일 새로 섞습니다.
+  //   data/stores.json 이 시·도 가나다순(강원→경기→…)이라 그대로 쓰면 첫 화면이 늘 '강원 강릉' 매장으로 시작했습니다.
+  //   검색어·지역/동네/장르 필터를 직접 고른 뒤에는 원래 순서(검색 결과·고른 지역 안 데이터 순)를 그대로 씁니다.
+  var MAP_ORDER_DAY = "", MAP_ORDER = null;
+  function mapDefaultShuffled() {
+    var day = kdKstDay();
+    if (!MAP_ORDER || MAP_ORDER_DAY !== day || MAP_ORDER.length !== STORES.length) {
+      MAP_ORDER_DAY = day;
+      MAP_ORDER = soShuffle(STORES, "maplist:" + day);
+    }
+    return MAP_ORDER;
+  }
   function visibleStores() {
-    return STORES.filter(function (s) {
+    var isDefault = !state.query && state.region === "전체" && state.zone === "전체" && state.cat === "all";
+    var base = isDefault ? mapDefaultShuffled() : STORES;
+    return base.filter(function (s) {
       if (!storeMatchesQuery(s, state.query)) return false;
       if (state.region !== "전체" && s.area !== state.region) return false;
       if (state.zone !== "전체" && (s.zone || s.area) !== state.zone) return false;

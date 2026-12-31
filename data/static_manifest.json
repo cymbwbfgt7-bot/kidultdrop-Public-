@@ -1,7 +1,7 @@
 {
   "schema": "kidultdrop-static-manifest/1",
   "generator": "scripts/build_static.py",
-  "generated_at": "2027-01-01T02:32:03+09:00",
+  "generated_at": "2027-01-01T02:47:26+09:00",
   "site": "https://kidultdrop.com",
   "counts": {
     "stores": 1027,
@@ -33,8 +33,8 @@
   },
   "outputs": {
     "report/2027-01/index.html": {
-      "sha256": "8e034f53d5353e09238da9b64681950a2f0596c017b372925e96bf1c6858daee",
-      "bytes": 22060
+      "sha256": "cd6a07a56873a0d87d3d2242e7635d48ad70fa18f0d317750d9fdc466beda1cb",
+      "bytes": 24056
     },
     "llms.txt": {
       "sha256": "839cf10495748076fe648e473f6f6c3603ed2de707873fb89669cb3ec9503a7e",

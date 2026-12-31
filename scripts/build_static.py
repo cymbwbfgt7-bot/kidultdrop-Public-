@@ -532,22 +532,25 @@ def build_report(counts: dict) -> str:
         f"평균이 아니라 <b>중앙값</b>입니다. 표본이 3건 미만인 품목은 중앙값이 흔들려 비교표에서 뺐습니다."
     )
 
+    # 2027-01-01: 390px 모바일에서 표가 1px도 잘리지 않게 4열로 다듬습니다.
+    #   (제품 / 신품 최저 / 중고 중앙 / 차이 — 판매처·표본 수는 숫자 아래 작은 줄로)
+    hub_name = {"lego": "레고", "lego-ninjago": "레고 닌자고", "chiikawa": "치이카와", "sanrio": "산리오"}
     tr_all = []
     for r in all_sorted:
         diff_txt = ("-" if r["diff"] < 0 else "+") + won_num(abs(r["diff"])) + "원"
         style = ' style="color:#0a7d32;font-weight:800"' if r["diff"] < 0 else ""
         tr_all.append(
-            f"<tr><td>{esc(r['hub'])}</td><td><b>{esc(r['name'])}</b></td>"
-            f"<td class=\"num\">{won(r['new'])}</td><td>{esc(r['mall'] or '-')} · {r['mall_count'] or '-'}곳</td>"
-            f"<td class=\"num\">{won(r['used'])} <small>({r['n']}건)</small></td>"
+            f"<tr><td><b>{esc(r['name'])}</b><small>{esc(hub_name.get(r['hub'], r['hub']))}</small></td>"
+            f"<td class=\"num\">{won(r['new'])}<small>최저 {esc(r['mall'] or '-')} · {r['mall_count'] or '-'}곳</small></td>"
+            f"<td class=\"num\">{won(r['used'])}<small>{r['n']}건 표본</small></td>"
             f"<td class=\"num\"{style}>{diff_txt}</td></tr>"
         )
     tr_rev = []
     for r in rev:
         tr_rev.append(
             f"<tr><td><b>{esc(r['name'])}</b></td><td class=\"num\">{won(r['new'])}</td>"
-            f"<td class=\"num\">{won(r['used'])} <small>({r['n']}건)</small></td>"
-            f"<td class=\"num\" style=\"color:#0a7d32;font-weight:800\">{won(-r['diff'])} ({abs(r['pct'])}% 싸다)</td></tr>"
+            f"<td class=\"num\">{won(r['used'])}<small>{r['n']}건 표본</small></td>"
+            f"<td class=\"num\" style=\"color:#0a7d32;font-weight:800\">{won(-r['diff'])}<small>{abs(r['pct'])}% 저렴</small></td></tr>"
         )
     if not tr_rev:
         tr_rev.append('<tr><td colspan="4">이번 실측에서는 신품이 중고보다 싼 품목이 없었습니다.</td></tr>')
@@ -638,11 +641,13 @@ h2{{margin:30px 0 10px;font-size:19px;font-weight:900;letter-spacing:-.045em;wor
 h3{{margin:20px 0 6px;font-size:15px;font-weight:850;letter-spacing:-.03em}}
 p{{margin:0 0 12px;font-size:13.5px;color:var(--mid);word-break:keep-all}}
 .tblwrap{{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:10px 0 6px;-webkit-overflow-scrolling:touch}}
-table{{border-collapse:collapse;width:100%;min-width:520px;font-size:12.2px}}
-th,td{{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}}
-th{{background:var(--soft);font-size:11px;font-weight:800;color:var(--mid);white-space:nowrap}}
+/* 2027-01-01: 390px에서 표가 가로로 잘리지 않도록 고정 레이아웃 + 열 너비 비율(colgroup)로 맞춥니다. */
+table{{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px}}
+th,td{{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}}
+th{{background:var(--soft);font-size:11px;font-weight:800;color:var(--mid);line-height:1.35}}
+th.num,td.num{{text-align:right}}
 td.num{{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}}
-td small{{color:var(--sub);font-weight:600}}
+td small{{display:block;margin-top:1px;color:var(--sub);font-size:10.5px;font-weight:600;line-height:1.35;white-space:normal}}
 tr:last-child td{{border-bottom:0}}
 .cap{{font-size:11px;color:var(--sub);line-height:1.6;margin:4px 0 0}}
 .faq details{{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:11px 14px;margin:0 0 8px}}
@@ -655,7 +660,8 @@ tr:last-child td{{border-bottom:0}}
 .note b{{font-size:12px;font-weight:850;color:var(--ink)}}.note p{{margin:4px 0 0;font-size:12px}}
 .pfoot{{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:11px;color:var(--sub);line-height:1.7}}
 .pfoot a{{color:var(--mid);text-decoration:none;font-weight:700}}
-@media(max-width:480px){{h1{{font-size:23px}}.wrap{{padding:0 15px 48px}}th,td{{padding:8px}}}}
+@media(max-width:480px){{h1{{font-size:23px}}.wrap{{padding:0 15px 48px}}table{{font-size:11px}}th,td{{padding:7px 5px}}th{{font-size:10px}}td small{{font-size:9.5px}}}}
+@media(max-width:380px){{table{{font-size:10.5px}}th,td{{padding:6px 4px}}}}
 </style>
 </head>
 <body>
@@ -672,20 +678,23 @@ tr:last-child td{{border-bottom:0}}
 
 <h2>신품이 중고보다 싼 역전 품목</h2>
 <div class="tblwrap"><table>
-<thead><tr><th>제품</th><th>신품 최저(배송비 포함)</th><th>중고 3사 중앙값</th><th>차이</th></tr></thead>
+<colgroup><col style="width:40%"><col style="width:19%"><col style="width:19%"><col style="width:22%"></colgroup>
+<thead><tr><th>제품</th><th class="num">신품 최저</th><th class="num">중고 중앙</th><th class="num">차이</th></tr></thead>
 <tbody>{''.join(tr_rev)}</tbody></table></div>
-<p class="cap">중고 중앙값은 당근마켓·중고나라·번개장터 공개 매물의 중앙값이며, 표본 3건 미만은 제외했습니다. 중고는 구성 누락·변색 여부에 따라 실제 거래가가 달라질 수 있습니다.</p>
+<p class="cap">신품 최저는 상품가에 기본 배송비를 더한 배송비 포함 총액, 중고 중앙은 당근마켓·중고나라·번개장터 공개 매물의 중앙값입니다(표본 3건 미만 제외). 차이는 신품이 중고보다 얼마나 싼지를, 작은 글씨는 그 비율을 뜻합니다. 중고는 구성 누락·변색 여부에 따라 실제 거래가가 달라질 수 있습니다.</p>
 
 <h2>신품 최저가 vs 중고 3사 중앙값 — 전체 비교표</h2>
 <div class="tblwrap"><table>
-<thead><tr><th>구분</th><th>제품</th><th>신품 최저</th><th>최저 판매처</th><th>중고 중앙값(표본)</th><th>신품-중고</th></tr></thead>
+<colgroup><col style="width:40%"><col style="width:19%"><col style="width:19%"><col style="width:22%"></colgroup>
+<thead><tr><th>제품</th><th class="num">신품 최저</th><th class="num">중고 중앙</th><th class="num">차이</th></tr></thead>
 <tbody>{''.join(tr_all)}</tbody></table></div>
-<p class="cap">신품은 상품가에 판매처 기본 배송비를 더한 총액 기준이고 쿠폰·카드 할인은 반영하지 않았습니다. 가격은 {esc(measured)} 확인 시점 기준이므로 결제 전 판매처 페이지에서 다시 확인하세요.</p>
+<p class="cap">신품 최저는 상품가에 기본 배송비를 더한 총액이고, 숫자 아래는 최저가 판매처와 그 가격을 확인한 판매처 수입니다. 중고 중앙은 당근마켓·중고나라·번개장터 중앙값이고 숫자 아래는 표본 수입니다. 차이는 신품 최저에서 중고 중앙을 뺀 값으로, 음수(초록)면 신품이 더 쌉니다. 쿠폰·카드 할인은 반영하지 않았고, 가격은 {esc(measured)} 확인 시점 기준이므로 결제 전 판매처 페이지에서 다시 확인하세요.</p>
 
 <h2>심야 가챠샵 요약 — 밤 10시 이후에도 여는 곳</h2>
 <p>영업시간이 등록된 매장 가운데 밤 10시 이후까지 영업하는 곳은 전국 <b>{ln_total}곳</b>입니다. 그중 24시간 영업 표기는 7곳이며, 지역별로는 서울과 경기에 가장 많이 몰려 있습니다.</p>
 <div class="tblwrap"><table>
-<thead><tr><th>지역</th><th>심야 영업 매장</th></tr></thead>
+<colgroup><col style="width:58%"><col style="width:42%"></colgroup>
+<thead><tr><th>지역</th><th class="num">심야 영업</th></tr></thead>
 <tbody>{tr_ln}<tr><td><b>전국 합계</b></td><td class="num"><b>{ln_total}곳</b></td></tr></tbody></table></div>
 <p class="cap">밤 10시에 정확히 닫는 매장은 제외하고 22:30 이후까지 여는 곳만 넣었습니다. 영업시간은 바뀔 수 있어 방문 전 전화로 확인하세요.</p>
 
