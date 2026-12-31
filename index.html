@@ -2,6 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8" />
+<meta name="ows-verify" content="2b00447363004aa8947a85611016b2ef" />
 <script>
 /* 구 도메인으로 들어온 방문자를 공식 도메인(kidultdrop.com)으로 즉시 이동 (경로·쿼리·해시 유지) */
 (function () {
@@ -10928,9 +10929,8 @@ function ncDropCardHtml(d, idx) {
   const mall = d.mall || "네이버 쇼핑커넥트";
   return `
     <a class="top3-card nc" href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener sponsored"
-      data-cta="today_drop" data-rank="${idx + 1}" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
-      aria-label="${esc((idx + 1) + "위 " + d.title)} — 네이버 제휴 최저가로 이동">
-      <span class="top3-rank" aria-hidden="true">${idx + 1}</span>
+      data-cta="today_drop" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
+      aria-label="${esc(d.title)} — 네이버 제휴 최저가로 이동">
       <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" data-pid="${esc(d.id)}" data-cat="${esc(d.cat || "")}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" referrerpolicy="no-referrer" onerror="kdHotThumbFail(this)" /></div>
       <div class="top3-meta">
         <div class="top3-name">${esc(d.title)}</div>
@@ -11031,7 +11031,6 @@ function renderTop3() {
     return `
       <div class="top3-card" role="button" tabindex="0" data-rank="${idx + 1}" data-item-id="${esc(it.id)}" data-naver-connect="${buy.naver ? 1 : 0}"
         onclick="openDetail('${jsq(it.id)}')" onkeydown="if(event.key==='Enter'){openDetail('${jsq(it.id)}')}">
-        <span class="top3-rank" aria-hidden="true">${idx + 1}</span>
         ${makeThumb(it, true)}
         <div class="top3-meta">
           <div class="top3-name">${esc(it.title)}</div>
@@ -30496,7 +30495,6 @@ function kdSimPick(items, ctx, opts) {
       '<div class="top3-card" role="button" tabindex="0" data-cat="' + esc(it.cat || "") + '" data-rank="' + (idx + 1) + '" data-item-id="' + esc(it.id) + '"' +
       ' onclick="openDetail(\'' + String(it.id).replace(/'/g, "\\'") + '\')"' +
       ' onkeydown="if(event.key===\'Enter\'){openDetail(\'' + String(it.id).replace(/'/g, "\\'") + '\')}">' +
-      '<span class="top3-rank" aria-hidden="true">' + (idx + 1) + '</span>' +
       thumb +
       '<div class="top3-meta"><div class="top3-name">' + esc(it.title) + "</div>" +
       '<div class="top3-price">' + (pct > 0 ? '<span class="top3-pct">' + pct + "%</span>" : "") +
@@ -32281,35 +32279,8 @@ html.map-mode .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0p
 </style>
 
 <style id="kd-r6-hotdeal">
-  /* 2026-12-31 6라운드 — '오늘의 핫딜' 1~5등수 숫자 배지 복구 + TOP 5 라벨 노출 */
+  /* 2026-12-31 6라운드 — '오늘의 핫딜' TOP 5 라벨 노출 (1~5등 숫자 배지는 사용자 지시로 제거) */
   .top3-sec .top3-card { position: relative !important; }
-  .top3-sec .top3-card .top3-rank {
-    display: inline-flex !important;
-    align-items: center; justify-content: center;
-    position: absolute !important;
-    top: 4px; left: 4px;
-    width: 20px !important; height: 20px !important; min-width: 0 !important;
-    padding: 0 !important;
-    border-radius: 6px !important;
-    background: #6B7280;
-    color: #FFFFFF !important;
-    font-family: inherit !important;
-    font-size: 11px !important; font-weight: 800 !important;
-    line-height: 1 !important; letter-spacing: 0 !important;
-    font-variant-numeric: tabular-nums;
-    box-shadow: 0 0 0 1.5px #FFFFFF, 0 2px 4px rgba(17, 24, 39, 0.16);
-    z-index: 3;
-    pointer-events: none;
-  }
-  .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #2563EB; }
-  :root[data-mode="female"] .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #E0568A; }
-  .top3-sec .top3-card[data-rank="2"] .top3-rank { background: #1F2937; }
-  .top3-sec .top3-card[data-rank="3"] .top3-rank { background: #374151; }
-  .top3-sec .top3-card[data-rank="4"] .top3-rank { background: #4B5563; }
-  .top3-sec .top3-card[data-rank="5"] .top3-rank { background: #6B7280; }
-  :root[data-theme="dark"] .top3-sec .top3-card .top3-rank { box-shadow: 0 0 0 1.5px #1F2229, 0 2px 4px rgba(0, 0, 0, 0.4); }
-  :root[data-theme="dark"] .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #3B82F6; }
-  :root[data-theme="dark"][data-mode="female"] .top3-sec .top3-card[data-rank="1"] .top3-rank { background: #E0568A; }
 
   /* TOP 5 라벨 — 제목 오른쪽에 작은 알약 라벨로 자연스럽게 */
   .top3-sec .sec-sub#todayDropsHint {
