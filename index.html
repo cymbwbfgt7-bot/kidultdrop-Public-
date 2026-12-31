@@ -23090,6 +23090,32 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
     });
   }
 
+  // 2027-01-01: 매장 시트 하단 '인기 IP 바로 찾기' 칩 — 예전에는 남성(레고·게임·전자) 매장에도 여성 칩이 고정으로 떴습니다.
+  //   · 남성 매장(레고·건담/건프라·게임·전자·카드): 실제 매장 검색이 잡히는 남성 칩
+  //   · 여성 키덜트 매장(가챠·쿠지·산리오·치이카와·팝마트 등): 기존 여성 칩 유지
+  //   · 어느 쪽도 뚜렷하지 않은 매장(일반 피규어·완구): 현재 모드(남성/여성)를 따름
+  var MAP_IP_CHIPS_FEMALE = ["치이카와", "산리오", "쿠지", "가챠세트"];
+  var MAP_IP_CHIPS_MALE = ["레고", "건담", "포켓몬카드", "게임", "전자"];
+  var MAP_IP_MALE_CAT = { lego: 1, game: 1, tech: 1, card: 1 };
+  var MAP_IP_FEMALE_CAT = { gacha: 1, kuji: 1 };
+  var MAP_IP_FEMALE_RE = /산리오|시나모롤|쿠로미|마이멜로디|헬로키티|포차코|폼폼푸린|치이카와|하치와레|모몬가|먼작귀|팝마트|라부부|크라이베이비|젤리캣|실바니안|몬치치|디즈니|미피|카카오프렌즈/i;
+  var MAP_IP_MALE_RE = /레고|브릭|건담|건프라|프라모델|스타워즈|마블|핫토이/i;
+  function mapIpChipKind(s) {
+    var cats = storeCatList(s), i;
+    for (i = 0; i < cats.length; i++) if (MAP_IP_MALE_CAT[cats[i]]) return "male";
+    var name = String((s && s.name) || "");
+    if (MAP_IP_FEMALE_RE.test(name)) return "female";
+    if (MAP_IP_MALE_RE.test(name)) return "male";
+    for (i = 0; i < cats.length; i++) if (MAP_IP_FEMALE_CAT[cats[i]]) return "female";
+    return (window.kdFemaleMode && window.kdFemaleMode()) ? "female" : "male";
+  }
+  function mapIpChipsHtml(s) {
+    var list = mapIpChipKind(s) === "female" ? MAP_IP_CHIPS_FEMALE : MAP_IP_CHIPS_MALE;
+    return list.map(function (ip) {
+      return '<button type="button" class="kdmd-ip" data-kdmd-ip="' + esc(ip) + '">#' + esc(ip) + '</button>';
+    }).join("");
+  }
+
   function detailHtml(s) {
     var tel = String(s.tel || "").trim();
     var telHref = tel.replace(/[^0-9+]/g, "");
@@ -23129,9 +23155,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<p class="kdmd-affnote">제휴 링크 · 구매 시 수수료를 받습니다 · 조사 시점 가격</p>' +
       '</div>' +
       '<div class="kdmd-ips" role="group" aria-label="인기 IP 바로 찾기">' +
-        ['치이카와', '산리오', '쿠지', '가챠세트'].map(function (ip) {
-          return '<button type="button" class="kdmd-ip" data-kdmd-ip="' + esc(ip) + '">#' + esc(ip) + '</button>';
-        }).join('') +
+        mapIpChipsHtml(s) +
       '</div>' +
       kdConsumableAdHtml("map", "map_consumable");
   }
@@ -23149,6 +23173,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         var tmpAd = document.createElement("div");
         tmpAd.innerHTML = kdConsumableAdHtml("map", "map_consumable");
         if (oldAd && tmpAd.firstChild) oldAd.parentNode.replaceChild(tmpAd.firstChild, oldAd);
+        // 모드를 바꾸면 열려 있는 매장 시트의 IP 칩도 새 모드에 맞게 다시 그립니다.
+        var ipBox = d.querySelector(".kdmd-ips");
+        var curStore = storeById(state.selected);
+        if (ipBox && curStore) ipBox.innerHTML = mapIpChipsHtml(curStore);
       }
     } catch (e) {}
   };
