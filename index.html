@@ -22237,6 +22237,10 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   }
 
   function cardHtml(s) {
+    // 2027-01-01: 브랜드 최저가 허브(/price/…)가 있는 매장은 버튼 문구도 그 허브에 맞춥니다.
+    var opCard = null;
+    try { opCard = storeOnlinePick(s); } catch (eOpC) { opCard = null; }
+    var lowText = (opCard && opCard.hub) ? (opCard.hubLabel + ' 보기') : (lowestLabel(s) + ' 온라인 최저가 보기');
     return '<article class="kdm-card' + (state.selected === s.id ? " on" : "") + '" data-store="' + esc(s.id) + '">' +
       '<div class="kdm-top"><span class="kdm-dot ' + esc(s.cat) + '"></span><div>' +
         '<div class="kdm-name">' + esc(s.name) + '</div>' +
@@ -22253,7 +22257,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
         '<button type="button" data-focus="' + esc(s.id) + '">지도에서 보기</button>' +
       '</div>' +
       '<button type="button" class="kdm-low" data-kdmlow="' + esc(s.id) + '">' +
-        esc(lowestLabel(s)) + ' 온라인 최저가 보기<span class="ar" aria-hidden="true">→</span>' +
+        esc(lowText) + '<span class="ar" aria-hidden="true">→</span>' +
       '</button>' +
     '</article>';
   }
