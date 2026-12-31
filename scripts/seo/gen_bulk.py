@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""상품 500종+ · 매장 1,029곳 개별 SEO 페이지 생성 (2026-12-08 확장).
+"""상품 500종+ · 매장 1,027곳 개별 SEO 페이지 생성 (2026-12-08 확장).
 
 gen_pages.py 가 만드는 큐레이션 `/deal/` 46종은 그대로 두고, 여기서는
   · `/p/{상품군}-{SKU}/`  — 판매처 2곳 이상인 상품 (가격대·추이·판매처 비교)
@@ -187,7 +187,7 @@ def store_page(s, zone, same_zone, zones, deals):
         for d in G.pick_deals_for_cats(cats, 4))
 
     faq = [        (f"{s['name']} 영업시간은 어떻게 되나요?",
-         f"{hours}입니다. 지도에 등록된 정보를 {G.STORE_DATA_DATE} 기준으로 정리한 것이라, 임시휴무·단축영업이 있을 수 있습니다. "
+         f"{hours}입니다. 지도에 등록된 정보를 정리한 것이라, 임시휴무·단축영업이 있을 수 있습니다. "
          + (f"방문 전 {tel}번으로 확인하면 확실합니다." if tel else "방문 전 매장 전화로 확인하는 편이 안전합니다.")),
         (f"{s['name']}에서는 무엇을 살 수 있나요?",
          f"공개된 매장 정보로는 {ctext} 취급 매장입니다. 실제 재고와 신상품 입고는 매장마다 달라서, "
@@ -242,7 +242,7 @@ def store_page(s, zone, same_zone, zones, deals):
 <div class="stats">{stats_html}</div>
 <div class="cta-stack">{''.join(acts)}</div>
 <div class="sec">
-<div class="sh"><h2>매장 정보</h2><span class="aside">{G.STORE_DATA_DATE} 지도 기준</span></div>
+<div class="sh"><h2>매장 정보</h2><span class="aside">{G.STORE_DATA_NOTE}</span></div>
 <dl class="dl">{dl_html}</dl>
 <div class="shop-act-g" style="margin-top:10px">{''.join(links)}</div>
 <p class="cap">영업시간·휴무·재고는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요.</p>
@@ -333,7 +333,7 @@ def all_stores_page(stores, zones):
 <div class="s"><div class="k">동네 페이지</div><div class="v">{len(zones)}<small>곳</small></div></div>
 </div>
 {''.join(blocks)}
-<p class="cap">매장 정보는 카카오·구글 지도 검색 결과를 {G.STORE_DATA_DATE} 기준으로 정리했습니다. 영업시간은 바뀔 수 있습니다.</p>
+<p class="cap">매장 정보는 카카오·구글 지도 검색 결과를 정리했습니다. 영업시간·영업 여부는 바뀔 수 있으니 방문 전 영업 여부 확인을 권장합니다.</p>
 """
     ld = [G.breadcrumb_ld([("홈", "/"), ("동네별 성지", "/spot/"), ("전체 매장", url)]),
           {"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
@@ -474,3 +474,33 @@ def deal_hub_all(curated, bulk, zones):
     open(os.path.join(OUT, "deal/index.html"), "w", encoding="utf-8").write(
         G.page_shell(title, desc, SITE + url, body, jsonld=ld, tab="deal"))
     return len(deals)
+
+
+def prune_orphan_store_pages(stores, dry=True):
+    """DB(stores.json)에서 빠진 '개별 매장 페이지' 폴더만 정리합니다 (2026-12-31 신설).
+
+    · 대상: /spot/<id>/index.html 이 있고 본문에 LocalBusiness JSON-LD가 있는 폴더 = 개별 매장 페이지
+    · 제외: 동네 허브(seongsu·hongdae…), all, late-night, kuji-seoul, spot/index.html → 절대 건드리지 않음
+    · dry=True 면 목록만 돌려주고 삭제하지 않습니다. 실행: python3 scripts/seo/gen_pages.py --prune
+    """
+    import shutil
+    ids = {x.get("id") for x in stores}
+    spot_dir = os.path.join(OUT, "spot")
+    orphans = []
+    if not os.path.isdir(spot_dir):
+        return orphans
+    for name in sorted(os.listdir(spot_dir)):
+        d = os.path.join(spot_dir, name)
+        f = os.path.join(d, "index.html")
+        if not os.path.isdir(d) or name in ids or not os.path.exists(f):
+            continue
+        try:
+            html_txt = open(f, encoding="utf-8", errors="replace").read()
+        except Exception:
+            continue
+        if '"@type":"LocalBusiness"' not in html_txt:
+            continue
+        orphans.append(name)
+        if not dry:
+            shutil.rmtree(d, ignore_errors=True)
+    return orphans

@@ -377,7 +377,7 @@ def icon(name, size=20, color="currentColor"):
 HUB_POPULAR = [
     ("/tools/dna-test/", "spark", "덕질 DNA 테스트", "12문항 · 16유형", "인기", "#eef1ff", "#4b5ce0", "16"),
     ("/radar/", "radar", "오늘의 급매 레이더", "같은 물건 −15% 매물", "실시간", "#fff0f2", "#e0325b", "3사"),
-    ("/tools/route-builder/", "route", "성지 코스 빌더", "지역·테마·시간 동선", "NEW", "#e9f8f0", "#0d9a63", "1,029"),
+    ("/tools/route-builder/", "route", "성지 코스 빌더", "지역·테마·시간 동선", "NEW", "#e9f8f0", "#0d9a63", "1,027"),
 ]
 
 HUB_CALC = [

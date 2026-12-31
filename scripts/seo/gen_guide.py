@@ -913,7 +913,7 @@ def hub():
             {"@type": "ListItem", "position": i + 1, "name": g["title"], "url": f"{SITE}/guide/{g['slug']}/"}
             for i, g in enumerate(GUIDES)]},
     ]
-    return shell("키덜트드롭 가이드", "레고·피규어·카드·건프라 구매와 중고 거래에 필요한 실전 가이드 10편과 계산 도구 3종. 매장 1,029곳·중고 표본 1,516건 데이터 기준.",
+    return shell("키덜트드롭 가이드", "레고·피규어·카드·건프라 구매와 중고 거래에 필요한 실전 가이드 10편과 계산 도구 3종. 매장 1,027곳·중고 표본 1,516건 데이터 기준.",
                  SITE + "/guide/", body, jsonld=ld, og_type="website")
 
 

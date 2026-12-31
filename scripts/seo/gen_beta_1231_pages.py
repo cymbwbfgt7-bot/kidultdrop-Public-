@@ -429,7 +429,7 @@ def make_late_night():
             table += '<tr><td><b>%s</b><span style="display:block;font-size:11px;color:#64707d;line-height:1.45">%s</span></td><td>%s</td><td>%s</td></tr>' % (nm, addr, zone, hrs)
         table += '</tbody></table></div>'
     title="심야 가챠샵·취미 매장 지도 — 밤 10시 이후·자정·24시간"
-    desc="전국 1,029곳 중 영업시간이 등록되고 밤 10시 이후까지 여는 매장 %d곳을 지역별로 정리했습니다. 24시간·자정·새벽 마감을 구분했습니다." % len(rows)
+    desc="전국 1,027곳 중 영업시간이 등록되고 밤 10시 이후까지 여는 매장 %d곳을 지역별로 정리했습니다. 24시간·자정·새벽 마감을 구분했습니다." % len(rows)
     body = ('<h1>%s</h1><p class="lead">%s</p><div class="meta"><span class="t">매장·동선</span><span>업데이트 %s</span><span>·</span><span>읽는 시간 6분</span><span>·</span><span>키덜트드롭 편집</span></div>'
             '<div class="art"><p class="intro">결론: 영업시간이 등록된 전국 매장 가운데 <b>밤 10시 이후까지 여는 곳은 %d곳</b>입니다. 그중 <b>24시간 영업 표기 %d곳</b>, 자정 이후·새벽 마감 매장을 지역별로 나눠 정리했습니다.</p>'
             '<p>밤 10시(22:00)에 정확히 닫는 매장은 제외하고, 22:30 이후까지 영업하는 곳만 넣었습니다. 영업시간이 비어 있는 매장은 추정하지 않고 뺐으니 방문 전 전화로 확인하세요.</p>'

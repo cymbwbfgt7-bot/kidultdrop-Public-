@@ -54,7 +54,7 @@ def extract_evidence(art_text):
     if m and len(found) < 3:
         found.append("판매처 " + m.group(1) + "곳")
     if not found:
-        found.append("가격 비교 데이터 · 매장 1,029곳")
+        found.append("가격 비교 데이터 · 매장 1,027곳")
     return " · ".join(found[:3])
 
 

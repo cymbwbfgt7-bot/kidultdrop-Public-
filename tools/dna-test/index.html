@@ -1355,34 +1355,81 @@ body{background:#fbf8f2;color:#17181b}
     return AXES.map(function (p) { return sc[p[0]] >= sc[p[1]] ? p[0] : p[1]; }).join("");
   }
 
-  var NEED_POOL = {
-    pouch:{t:"투명 키링 파우치",w:"뽑은 키링·가챠 흔들림 방지",l:"https://www.coupang.com/np/search?q="+encodeURIComponent("키링 투명 파우치")+"&lptag=AF9289787",m:"쿠팡 파트너스"},
-    sleeve:{t:"탑로더·슬리브",w:"카드 모서리·표면 보호",l:"https://www.coupang.com/np/search?q="+encodeURIComponent("탑로더 슬리브")+"&lptag=AF9289787",m:"쿠팡 파트너스"},
+  // 2026-12-31 5라운드 — 결과 '이 유형 필수템' AD도 현재 모드(남/여)에 따라 완전히 다른 상품으로 갈아 끼웁니다.
+  //  male: 아크릴 피규어·레고·건프라 진열장 · 정밀 핀셋/니퍼/에어블로워 · TCG 슬리브/탑로더/자석 케이스 · 레고/건프라
+  //  female: 투명 인형 키링 파우치 · 콜렉트북/포카 바인더 · 데코 스티커/탑로더 · 아크릴 키링 보관함 · 산리오/치이카와 굿즈
+  function dnaMode() {
+    try {
+      var m = localStorage.getItem("kd_mode");
+      if (m === "male" || m === "female") return m;
+    } catch (e) {}
+    try {
+      var qm = String(new URLSearchParams(location.search).get("mode") || "").toLowerCase();
+      if (qm === "male" || qm === "m" || qm === "man" || qm === "남성") return "male";
+      if (qm === "female" || qm === "f" || qm === "w" || qm === "woman" || qm === "여성") return "female";
+    } catch (e2) {}
+    return "female";   // 키덜트드롭 첫 방문 기본 모드와 동일
+  }
+  function dnaCoupang(q) {
+    var s = "https://www.coupang.com/np/search?q=" + encodeURIComponent(q) + "&lptag=AF9289787";
+    return (typeof window.kdCoupangSearch === "function") ? window.kdCoupangSearch(q) : s;
+  }
+  var NEED_POOL_MALE = {
+    case:{t:"아크릴 피규어 진열장",w:"레고·건프라·피규어 먼지 막고 진열",l:dnaCoupang("아크릴 피규어 진열장 레고 건프라"),m:"쿠팡 파트너스"},
+    lego:{t:"레고 스타워즈 75345 클론 트루퍼",w:"작아서 첫 세트로 딱",l:"https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=7129459193",m:"쿠팡 파트너스"},
+    gundam:{t:"반다이 RG 뉴 건담",w:"입문용 1/144 건프라",l:"https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=332471139",m:"쿠팡 파트너스"},
+    pin:{t:"정밀 핀셋·니퍼 세트",w:"건프라 게이트·데칼 다듬기",l:dnaCoupang("모델러 정밀 핀셋 니퍼 세트"),m:"쿠팡 파트너스"},
+    air:{t:"에어블로워 먼지 제거",w:"진열장·키보드 틈 먼지 털기",l:dnaCoupang("에어블로워 먼지 제거"),m:"쿠팡 파트너스"},
+    sleeve:{t:"TCG 슬리브",w:"카드 모서리·표면 보호",l:dnaCoupang("TCG 슬리브 탑로더"),m:"쿠팡 파트너스"},
+    topcase:{t:"자석 케이스 탑로더",w:"레어 카드 한 손에 딱",l:dnaCoupang("자석 케이스 카드 탑로더"),m:"쿠팡 파트너스"},
+    cardcase:{t:"PSA 등급 카드 케이스",w:"등급카드 보호 전용",l:"https://naver.me/FEgLgmK8",m:"네이버 쇼핑 커넥트"},
+    dust:{t:"피규어 먼지털이",w:"자수·진열장 틈 먼지 털기",l:dnaCoupang("피규어 먼지털이"),m:"쿠팡 파트너스"}
+  };
+  var NEED_POOL_FEMALE = {
+    pouch:{t:"투명 인형 키링 파우치",w:"뽑은 키링·가챠 흔들림 방지",l:dnaCoupang("인형 키링 투명 파우치"),m:"쿠팡 파트너스"},
+    keyringbox:{t:"아크릴 키링 보관함",w:"키링·가챠 한 칸에 매달아 정리",l:dnaCoupang("아크릴 키링 보관함"),m:"쿠팡 파트너스"},
+    collectbook:{t:"콜렉트북 포카 바인더",w:"포토카드 도감처럼 정리",l:dnaCoupang("콜렉트북 포카 바인더"),m:"쿠팡 파트너스"},
+    decosticker:{t:"데코 스티커 탑로더",w:"탑로더·다이어리 꾸미기",l:dnaCoupang("탑로더 데코 스티커"),m:"쿠팡 파트너스"},
+    sleeve:{t:"탑로더·슬리브",w:"카드 모서리·표면 보호",l:dnaCoupang("탑로더 슬리브"),m:"쿠팡 파트너스"},
     album:{t:"포켓몬 카드 앨범 바인더",w:"뽑은 카드 도감처럼 정리",l:"https://naver.me/5CCMCLqE",m:"네이버 쇼핑 커넥트"},
-    case:{t:"아크릴 진열장",w:"먼지 막고 책장 위에 세우기",l:"https://www.coupang.com/np/search?q="+encodeURIComponent("아크릴 진열장 피규어")+"&lptag=AF9289787",m:"쿠팡 파트너스"},
-    gacha:{t:"가챠 보관함",w:"중복·뽑기 결과 한 칸 정리",l:"https://www.coupang.com/np/search?q="+encodeURIComponent("가챠 보관함 투명")+"&lptag=AF9289787",m:"쿠팡 파트너스"},
-    dust:{t:"피규어 먼지털이",w:"자수·진열장 틈 먼지 털기",l:"https://www.coupang.com/np/search?q="+encodeURIComponent("피규어 먼지털이")+"&lptag=AF9289787",m:"쿠팡 파트너스"},
+    gacha:{t:"가챠 보관함",w:"중복·뽑기 결과 한 칸 정리",l:dnaCoupang("가챠 보관함 투명"),m:"쿠팡 파트너스"},
+    dust:{t:"피규어 먼지털이",w:"자수·진열장 틈 먼지 털기",l:dnaCoupang("피규어 먼지털이"),m:"쿠팡 파트너스"},
     keyring:{t:"산리오 인형 키링",w:"마이멜로디·쿠로미 50주년",l:"https://naver.me/xcg89rr6",m:"네이버 쇼핑 커넥트"},
     calendar:{t:"먼작귀 치이카와 2027 캘린더",w:"치이카와 책상 1열 고정",l:"https://naver.me/xnO7OOt7",m:"네이버 쇼핑 커넥트"},
     towel:{t:"먼작귀 치이카와 타월",w:"가방 고리에 달기 좋은 1P",l:"https://naver.me/GUT4T0Mj",m:"네이버 쇼핑 커넥트"},
-    cardcase:{t:"PSA 등급 카드 케이스",w:"등급카드 보호 전용",l:"https://naver.me/FEgLgmK8",m:"네이버 쇼핑 커넥트"},
-    lego:{t:"레고 스타워즈 75345 클론 트루퍼",w:"작아서 첫 세트로 딱",l:"https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=7129459193",m:"쿠팡 파트너스"},
-    gundam:{t:"반다이 RG 뉴 건담",w:"입문용 1/144 건프라",l:"https://link.coupang.com/re/AFFSDP?lptag=AF9289787&pageKey=332471139",m:"쿠팡 파트너스"}
+    cardcase:{t:"PSA 등급 카드 케이스",w:"등급카드 보호 전용",l:"https://naver.me/FEgLgmK8",m:"네이버 쇼핑 커넥트"}
   };
-  var TYPE_NEEDS = {
-    GHPK:["sleeve","case","lego"], GHPD:["case","dust","lego"], GHFK:["case","dust","sleeve"], GHFD:["case","dust","pouch"],
-    GRPK:["sleeve","cardcase","case"], GRPD:["pouch","case","dust"], GRFK:["keyring","calendar","towel"], GRFD:["case","dust","calendar"],
-    SHPK:["album","sleeve","cardcase"], SHPD:["album","cardcase","case"], SHFK:["album","sleeve","gacha"], SHFD:["case","album","dust"],
-    SRPK:["cardcase","sleeve","album"], SRPD:["album","cardcase","sleeve"], SRFK:["gacha","pouch","keyring"], SRFD:["pouch","calendar","keyring"]
+  var TYPE_NEEDS_MALE = {
+    GHPK:["lego","case","sleeve"], GHPD:["case","gundam","pin"], GHFK:["case","pin","air"], GHFD:["lego","case","air"],
+    GRPK:["sleeve","topcase","cardcase"], GRPD:["case","lego","gundam"], GRFK:["gundam","case","pin"], GRFD:["case","dust","air"],
+    SHPK:["sleeve","topcase","cardcase"], SHPD:["case","topcase","cardcase"], SHFK:["lego","sleeve","gundam"], SHFD:["case","lego","dust"],
+    SRPK:["cardcase","sleeve","topcase"], SRPD:["sleeve","cardcase","topcase"], SRFK:["lego","sleeve","cardcase"], SRFD:["lego","gundam","case"]
   };
+  var TYPE_NEEDS_FEMALE = {
+    GHPK:["sleeve","keyringbox","collectbook"], GHPD:["collectbook","decosticker","keyringbox"], GHFK:["keyringbox","pouch","decosticker"], GHFD:["pouch","decosticker","keyringbox"],
+    GRPK:["sleeve","cardcase","collectbook"], GRPD:["pouch","keyringbox","decosticker"], GRFK:["keyring","calendar","towel"], GRFD:["keyringbox","decosticker","calendar"],
+    SHPK:["album","sleeve","collectbook"], SHPD:["album","collectbook","keyringbox"], SHFK:["album","sleeve","gacha"], SHFD:["collectbook","decosticker","pouch"],
+    SRPK:["cardcase","sleeve","album"], SRPD:["album","cardcase","collectbook"], SRFK:["gacha","pouch","keyring"], SRFD:["pouch","calendar","keyring"]
+  };
+  var lastNeedsCode = null;
   function paintNeeds(code) {
     var host = document.getElementById("dnaNeeds"); if (!host) return;
-    var keys = TYPE_NEEDS[code] || ["case","sleeve","pouch"];
+    lastNeedsCode = code || null;
+    var isMale = dnaMode() === "male";
+    var pool = isMale ? NEED_POOL_MALE : NEED_POOL_FEMALE;
+    var needs = isMale ? TYPE_NEEDS_MALE : TYPE_NEEDS_FEMALE;
+    var keys = needs[code] || (isMale ? ["case","sleeve","gundam"] : ["keyringbox","sleeve","pouch"]);
+    host.setAttribute("data-mode", isMale ? "male" : "female");
     host.innerHTML = '<div class="dna-needs-h"><span class="dna-ad">AD</span><b>이 유형 필수템 3개</b></div>' + keys.map(function (k) {
-      var x = NEED_POOL[k]; if (!x) return "";
+      var x = pool[k]; if (!x) return "";
       return '<a class="dna-need" href="' + x.l + '" target="_blank" rel="sponsored noopener" data-mall="' + x.m + '" data-product="' + x.t + '" data-cta="dna_need" onclick="kdTrackOutbound(this)"><span class="dna-need-t"><strong>' + x.t + '</strong><span>' + x.w + ' · ' + x.m + '</span></span><span class="dna-need-go">보기 →</span></a>';
     }).join("") + '<p class="dna-needs-note">광고 · 제휴 링크입니다. 순위·가격에는 영향이 없어요.</p>';
   }
+  try {
+    window.addEventListener("storage", function (ev) {
+      if (ev && ev.key === "kd_mode" && lastNeedsCode) paintNeeds(lastNeedsCode);
+    });
+  } catch (eSt) {}
   var LOADING_MSGS = ["지갑 눈물량 측정 중...", "봉인 본능 스캔 중...", "오픈런 체력 계산 중..."];
   function loadingThenResult() {
     box.hidden = true; box.innerHTML = "";

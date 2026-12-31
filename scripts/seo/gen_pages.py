@@ -35,7 +35,8 @@ SITE = "https://kidultdrop.com"
 OG_DEFAULT = "/img/og-default.png"
 TODAY = datetime.date.today()
 NOW_LABEL = datetime.datetime.now().strftime("%Y년 %m월 %d일 %H:%M")
-STORE_DATA_DATE = "2026-12-07"
+STORE_DATA_DATE = "2026-12-07"          # 옛 기준일(더 이상 화면에 찍지 않음 — 방문 전 영업 여부 확인 권장)
+STORE_DATA_NOTE = "방문 전 영업 여부 확인 권장"
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -579,7 +580,7 @@ def page_shell(title, desc, canonical, body, og_img=OG_DEFAULT, jsonld=None, og_
 
 
 FOOTER_STATE = {"zones": [], "deals": [], "used": [], "cal": [], "themes": [], "zone": []}
-RAW_COUNT = 0      # 지도 원본 매장 수 (중복 포함, 1,029)
+RAW_COUNT = 0      # 지도 원본 매장 수 (중복 포함, 1,027)
 STORE_COUNT = 0    # 중복 6건을 합친 실제 매장 수 = /spot/all/ 페이지 수 (1,023)
 
 
@@ -789,7 +790,7 @@ def spot_page(z, all_zones):
 
     faq_items = list(c["faq"])
     faq_items.append(("매장 영업시간이 지도와 다를 수 있나요?",
-                      f"네. 이 페이지의 영업시간은 카카오·구글 지도에 등록된 정보를 {STORE_DATA_DATE} 기준으로 정리한 것입니다. 임시휴무·단축영업이 있을 수 있으니 방문 전 매장에 확인하는 편이 안전합니다."))
+                      f"네. 이 페이지의 영업시간은 카카오·구글 지도에 등록된 정보를 정리한 것입니다. 임시휴무·단축영업이 있을 수 있으니 방문 전 매장에 확인하는 편이 안전합니다."))
     faq_html = "".join(f'<details><summary>{e(q.format(**fmt))}</summary><p class="a">{e(a.format(**fmt))}</p></details>'
                        for q, a in faq_items)
 
@@ -851,7 +852,7 @@ def spot_page(z, all_zones):
 {chips_html}
 {zone_map_btn}
 <div class="sec">
-<div class="sh"><h2>매장 <i>{total}</i>곳</h2><span class="aside">{STORE_DATA_DATE} 지도 기준</span></div>
+<div class="sh"><h2>매장 <i>{total}</i>곳</h2><span class="aside">{STORE_DATA_NOTE}</span></div>
 <ul class="shops">{''.join(cards)}</ul>
 <p class="cap">영업시간·휴무는 매장 사정에 따라 바뀝니다. 방문 전 전화로 확인하세요. 매장명을 누르면 키덜트드롭 지도에서 위치를 바로 볼 수 있습니다. '○○ 온라인 최저가'는 이 매장의 재고가 아니라, 같은 장르 상품을 온라인 몰 가격으로 비교한 곳입니다.</p>
 </div>
@@ -1266,7 +1267,7 @@ def spot_hub(zones):
 <a class="btn map" href="{e(map_link())}" title="키덜트드롭 전체 지도 열기"><span>키덜트드롭 전체 지도로 보기</span><span class="ar" aria-hidden="true">→</span></a>
 <div class="ctacard"><div><div class="t">전국 매장 {STORE_COUNT:,}곳 전체 목록</div><div class="d">지역별로 매장 1곳씩 주소·영업시간·지도를 볼 수 있습니다.</div></div><a class="b" href="/spot/all/">전체 보기</a></div>
 {''.join(blocks)}
-<p class="cap">매장 정보는 카카오·구글 지도 검색 결과를 {STORE_DATA_DATE} 기준으로 정리했습니다. 영업시간은 바뀔 수 있으니 방문 전 확인하세요.</p>
+<p class="cap">매장 정보는 카카오·구글 지도 검색 결과를 정리했습니다. 영업시간·영업 여부는 바뀔 수 있으니 방문 전 영업 여부 확인을 권장합니다.</p>
 """
     ld = [breadcrumb_ld([("홈", "/"), ("동네별 성지", "/spot/")]),
           {"@context": "https://schema.org", "@type": "CollectionPage", "name": title,
@@ -1363,6 +1364,12 @@ def write_sitemap(zones, deals, extra=None, bulk=None, stores=None):
 
 def main():
     stores, raw = load_stores()
+    # 2026-12-31: DB에서 빠진 매장의 /spot/<id>/ HTML이 남지 않도록 생성 시작 시 자동 정리(기본 dry).
+    if "--prune" in sys.argv or "--prune-dry" in sys.argv:
+        import gen_bulk as Bp
+        dry_p = "--prune-dry" in sys.argv
+        orphans_p = Bp.prune_orphan_store_pages(stores, dry=dry_p)
+        print(("[prune-dry] " if dry_p else "[prune] ") + f"DB에 없는 매장 페이지 {len(orphans_p)}개: {orphans_p[:12]}")
     global RAW_COUNT, STORE_COUNT
     RAW_COUNT = len(raw["stores"])
     STORE_COUNT = len(stores)

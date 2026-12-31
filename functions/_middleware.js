@@ -11,6 +11,8 @@ import { resolveShareMeta, rewriteHead, hasShareParams } from "./_og.js";
 // 그래서 존재하지 않는 주소는 상태 404 + 안내 화면으로 직접 응답합니다.
 // 실제 페이지(정적 SEO 폴더·확장자 있는 자산)는 그대로 통과시킵니다.
 //   (2026-12-17 가이드·도구 추가: /guide/ · /about/ · /privacy/ · /tools/ 정적 문서)
+// 루트 소유확인 HTML 3장(구글 1 · 네이버 2) — Cloudflare Pages가 .html → 확장자 없는 주소로 308 리다이렉트합니다.
+const VERIFY_HTML = /^\/(google8a42e15264579a26|naverbf8ee9bf89c232b139a3f4073123943f|naverd5a579a20931fb98d5983d42d1ce6018)(?:\.html)?$/;
 const KNOWN_PAGE_DIRS =
   /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|guide|changelog|about|privacy|tools|radar|terms|faq|stores|ip|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
 function isRealPage(pathname) {
@@ -19,6 +21,8 @@ function isRealPage(pathname) {
   // 2026-12-12 4차 QA: /go 는 functions/go.js(제휴 리다이렉트 함수)가 받는 경로입니다.
   // 여기서 404를 먼저 내려보내면 상품 링크 클릭이 전부 kidultdrop 404로 떨어집니다(SSG 등).
   if (p === "/go" || p === "/go/") return true;
+  // 2026-12-31: 루트 소유확인 파일(구글 1·네이버 2)은 확장자 없는 주소로 308된 뒤에도 실존 페이지로 통과시킵니다.
+  if (VERIFY_HTML.test(p)) return true;
   if (KNOWN_PAGE_DIRS.test(p)) return true;
   // 로고·사이트맵·robots.txt 처럼 확장자가 있는 파일은 자산 요청으로 봅니다.
   if (/\.[a-z0-9]{1,5}$/i.test(p)) return true;
@@ -126,6 +130,20 @@ export async function onRequest(context) {
     });
   }
 
+  // 2026-12-31: 소유확인 파일은 확장자 유무와 상관없이 원본 .html 내용을 그대로 200 OK로 내려줍니다(308→404 수정).
+  if (request.method === "GET" || request.method === "HEAD") {
+    const mVer = url.pathname.match(VERIFY_HTML);
+    if (mVer) {
+      const resVer = await env.ASSETS.fetch(new Request(url.origin + "/" + mVer[1] + ".html"));
+      if (resVer.ok) {
+        const bodyVer = await resVer.text();
+        return new Response(request.method === "HEAD" ? null : bodyVer, {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" }
+        });
+      }
+    }
+  }
   if ((request.method === "GET" || request.method === "HEAD") && isNavigation(request) && !isRealPage(url.pathname)) {
     return new Response(request.method === "HEAD" ? null : notFoundHtml(url.origin), {
       status: 404,

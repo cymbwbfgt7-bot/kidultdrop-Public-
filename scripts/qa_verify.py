@@ -288,9 +288,13 @@ def check_bnav_bplus(c):
           and '/tools/pouch/' not in idx and '/tools/shelf/' not in idx and '/tools/pouch/' not in read("tools/index.html") and '/tools/shelf/' not in read("tools/index.html"))
     t_idx = read("tools/index.html")
     tiles = t_idx.count('class="hico"') + t_idx.count('class="cico"') + t_idx.count('class="fico"')
-    c.add("/tools/ 허브 12타일 + 맨 위 풀폭 '키덜트 빙고 · 10종' 히어로 카드 + DNA 크림 톤 통일",
+    c.add("/tools/ 허브 12타일 + 맨 아래 풀폭 '키덜트 빙고' 카드(화이트 통일·개수 문구 0) + DNA 크림 톤 통일",
           tiles == 12 and t_idx.count('fill-opacity=".') >= 20
-          and 'class="bingo-hero' in t_idx and '/tools/bingo/' in t_idx and '키덜트 빙고' in t_idx and '10종' in t_idx
+          and 'class="bingo-hero' in t_idx and '/tools/bingo/' in t_idx and '키덜트 빙고' in t_idx
+          and '10종' not in t_idx and '남 5' not in t_idx and 'BINGO · 10 BOARDS' in t_idx
+          and t_idx.find('class="bingo-hero') > t_idx.find('정품 vs 가품 감별기')
+          and '4px 4px 0 #111827' not in t_idx and '1.6px solid #111827' not in t_idx
+          and '키덜트 빙고 10종' not in read("tools/bingo/index.html")
           and 'kd-tools-dna-1231' in t_idx and '#FBF8F2' in t_idx
           and '/tools/pouch/' not in t_idx and '/tools/shelf/' not in t_idx,
           f"tiles={tiles} duotone={t_idx.count('fill-opacity=')}")
@@ -389,7 +393,7 @@ def check_live(c):
         c.add("라이브 계산기", False, str(e)[:80])
     try:
         st, body = http_get(LIVE + "/guide/")
-        c.add("라이브 가이드 도구 12종·매장 1,029·캘린더 497", ">12종<" in body and "1,029곳" in body and "497건" in body)
+        c.add("라이브 가이드 도구 12종·매장 1,027·캘린더 497", ">12종<" in body and "1,027곳" in body and "497건" in body)
     except Exception as e:
         c.add("라이브 가이드", False, str(e)[:80])
 
@@ -499,8 +503,8 @@ def check_p0_geo(c):
     badu = [u for u in urls if not u.startswith("https://kidultdrop.com")]
     c.add("llms.txt·llms-full.txt 존재 · kidultdrop.com 링크만 · 제휴 링크 0건",
           bool(llms) and bool(llmsf) and len(urls) > 100 and not badu and not any(k in (llms + llmsf) for k in ("lpweb", "linkprice", "bitl.bz", "adpick", "/go?")))
-    c.add("llms.txt 매장 수 1,029곳 일관 표기(1,028·1,000여 없음)",
-          "1,029곳" in llms and "1,029곳" in llmsf and "1,028" not in (llms + llmsf) and "1,000여" not in (llms + llmsf))
+    c.add("llms.txt 매장 수 1,027곳 일관 표기(1,028·1,029·1,000여 없음)",
+          "1,027곳" in llms and "1,027곳" in llmsf and "1,028" not in (llms + llmsf) and "1,029" not in (llms + llmsf) and "1,000여" not in (llms + llmsf))
     rob = read("robots.txt")
     c.add("robots.txt Content-Signal + AI 봇 명시 허용 + /scripts/ 차단",
           "Content-Signal: search=yes" in rob and all(("User-agent: " + a) in rob for a in ("OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "Yeti"))
@@ -568,8 +572,8 @@ def check_p0_geo(c):
     card = read("p/card/index.html")
     c.add("/p/card/ 허브 구찌·닌텐도·쇼콜라 오매칭 0건",
           bool(card) and not re.search(r"구찌|Nintendo|닌텐도|쇼콜라", card), f"카드 {card.count('class=\"p\"')}종")
-    c.add("매장 수 표기 1,029 통일(spot 허브 1,028 없음)",
-          "1,029곳" in read("spot/index.html") and "1,028" not in read("spot/index.html") and "1,028" not in read("spot/all/index.html"))
+    c.add("매장 수 표기 1,027 통일(spot 허브 1,028·1,029 없음)",
+          "1,027곳" in read("spot/index.html") and "1,028" not in read("spot/index.html") and "1,029" not in read("spot/index.html") and "1,028" not in read("spot/all/index.html") and "1,029" not in read("spot/all/index.html"))
     # 2026-12-27 P0: 새로고침 시 지도로 튕기는 stale ?tab=map 제거
     c.add("뷰 전용 쿼리 정리(kdCleanTabSearch·kdCleanViewUrl) — goHomeTab·goUsedTab·goFavTab·closeMap·kdCalClose",
           "function kdCleanTabSearch" in idx and "function kdCleanViewUrl" in idx
@@ -581,12 +585,12 @@ def check_p0_geo(c):
 def check_live_p0(c):
     try:
         st, body = http_get(LIVE + "/llms.txt")
-        c.add("라이브 /llms.txt 200 + 1,029곳", st == 200 and "1,029곳" in body and "kidultdrop.com" in body, f"{len(body)} bytes")
+        c.add("라이브 /llms.txt 200 + 1,027곳", st == 200 and "1,027곳" in body and "kidultdrop.com" in body, f"{len(body)} bytes")
     except Exception as e:
         c.add("라이브 /llms.txt", False, str(e)[:80])
     try:
         st, body = http_get(LIVE + "/llms-full.txt")
-        c.add("라이브 /llms-full.txt 200", st == 200 and "1,029곳" in body, f"{len(body)} bytes")
+        c.add("라이브 /llms-full.txt 200", st == 200 and "1,027곳" in body, f"{len(body)} bytes")
     except Exception as e:
         c.add("라이브 /llms-full.txt", False, str(e)[:80])
     try:
@@ -628,6 +632,45 @@ def check_live_p0(c):
         c.add("라이브 홈 JSON-LD", False, str(e)[:80])
 
 
+def check_beta_r5(c):
+    idx = read_index()
+    t_idx = read("tools/index.html")
+    b_idx = read("tools/bingo/index.html")
+    d_idx = read("tools/dna-test/index.html")
+    c.add("빙고 PNG 저장 미리보기 모달 + '사진에 저장'(kdSaveImage·navigator.share) + 길게 누르기 안내",
+          all(k in b_idx for k in ('id="bPrevModal"', 'id="bPrevSave"', 'id="bPrevClose"', 'id="bPrevImg"',
+                                   "길게 눌러 ‘사진에 저장’을 선택하세요", "window.kdSaveImage(opts)", "pvOpen(cv, blob, fn, title)")))
+    c.add("빙고 PNG 트렌디 재디자인(스티커·도트 배경·카드 박스·알약 배지·체크 원 제거)",
+          all(k in b_idx for k in ("KIDULT BINGO", "penRing(", "trackedText("))
+          and all(k not in b_idx for k in ("drawSticker", "BINGO · 16", "P.badgeBg", "P.checkBg", "P.dots")))
+    c.add("캡슐 소리 토글·WebAudio 완전 제거 + 메인 버튼 풀폭 가운데 정렬",
+          all(k not in idx for k in ("kdCapSound", "kd_cap_sound", "AudioContext", "webkitAudioContext", "kd-cap-snd", "beep("))
+          and '.kd-cap-btn { display: flex;' in idx and 'width: 100%; min-width: 0;' in idx)
+    c.add("제휴 AD 남/여 모드 분리 — 소모품 AD 3슬롯·DNA 필수템·캡슐 핫템·adCandidates 남성 필터·모드 전환 즉시 반영",
+          all(k in idx for k in ("KD_CONSUMABLE_AD_VARIANTS", "kdConsumableAdSpec", "MALE_HOT_SKIP_RE", "isMaleHotName",
+                                 "hotMatchesMode", "window.kdCapsuleModeChange", "window.kdMapModeRefresh", "window.kdUsedDetailRefresh"))
+          and 'if (!FEMALE_MODE && isFemaleOnlyIp(c)) return;' in idx
+          and idx.count('kdConsumableAdHtml("map", "map_consumable")') >= 1
+          and idx.count('kdConsumableAdHtml("gal", "gal_consumable")') >= 1
+          and idx.count('kdConsumableAdHtml("used", "used_consumable")') >= 1
+          and all(k in d_idx for k in ("NEED_POOL_MALE", "NEED_POOL_FEMALE", "TYPE_NEEDS_MALE", "TYPE_NEEDS_FEMALE", "function dnaMode()")))
+
+
+def check_integrity(c):
+    """2026-12-31: scripts/seo/audit_integrity.py — 유령 매장·사이트맵·git 누수·/p/ 오매칭·og-index 자동 검사."""
+    try:
+        import sys as _sys
+        _sd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seo")
+        if _sd not in _sys.path:
+            _sys.path.insert(0, _sd)
+        import audit_integrity as AI
+        items, _info = AI.run_checks()
+        for name, ok, detail in items:
+            c.add("무결성 · " + name, ok, detail)
+    except Exception as e:
+        c.add("무결성 감사(audit_integrity) 실행", False, f"오류: {e}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true", help="라이브 실측 포함")
@@ -644,6 +687,8 @@ def main():
     check_indexing(c)
     check_male_hotdeal(c)
     check_p0_geo(c)
+    check_beta_r5(c)
+    check_integrity(c)
     if args.live:
         check_live(c)
         check_live_p0(c)
