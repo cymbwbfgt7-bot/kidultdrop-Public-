@@ -237,6 +237,47 @@ def run_checks():
         f"{len(tc)}곳: {', '.join(tc) if tc else '없음'}",
     ))
 
+    # 7~11) 2027-01-01 Wave 1 — SSOT 빌더(scripts/build_static.py) 교차 검사.
+    #   금지 토큰 · deal 허브↔상세 금액 · sitemap == indexable · llms/manifest 정합 · 슬롯 링크.
+    try:
+        scripts_dir = os.path.join(ROOT, "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import build_static as BS  # noqa: E402
+        probs = BS.collect_problems()
+        token_p = [x for x in probs if ("금지 문구" in x or "noindex" in x or "가시 노출" in x)]
+        deal_p = [x for x in probs if x.startswith("deal ") or "deal 상세" in x]
+        sm_p = [x for x in probs if ("sitemap" in x and "llms" not in x and "신선" not in x) or "indexable 페이지가" in x]
+        gen_p = [x for x in probs if x not in token_p and x not in deal_p and x not in sm_p and "슬롯" not in x]
+        slot_p = [x for x in probs if "슬롯" in x]
+        items.append((
+            "금지 토큰 0 (얇은 페이지·AdSense 가시 노출·noindex 가시 노출·최고가보다 0원·판매처 0곳·1,516건)",
+            not token_p,
+            f"위반 {len(token_p)}건" + (f" ({'; '.join(token_p[:3])})" if token_p else ""),
+        ))
+        items.append((
+            "/deal/ 허브 카드 금액 ↔ 상세 배송비 포함 최저가 전수 일치 + 누락 링크 0",
+            not deal_p,
+            f"불일치 {len(deal_p)}건" + (f" ({'; '.join(deal_p[:3])})" if deal_p else ""),
+        ))
+        items.append((
+            "sitemap.xml == indexable (사이트맵 URL 전부 실존·index, 색인 문서 누락 0)",
+            not sm_p,
+            f"불일치 {len(sm_p)}건" + (f" ({'; '.join(sm_p[:3])})" if sm_p else ""),
+        ))
+        items.append((
+            "SSOT 산출물 최신 (data/static_manifest.json · llms.txt · llms-full.txt · ai-summary · openapi · report)",
+            not gen_p,
+            f"불일치 {len(gen_p)}건" + (f" ({'; '.join(gen_p[:3])})" if gen_p else ""),
+        ))
+        items.append((
+            "보관·소모품 슬롯 링크 검증 (검증된 /go 제휴 또는 내부 /deal/ 만)",
+            not slot_p,
+            f"위반 {len(slot_p)}건" + (f" ({'; '.join(slot_p[:3])})" if slot_p else ""),
+        ))
+    except Exception as e:  # noqa: BLE001
+        items.append(("SSOT 빌더 교차 검사", False, f"오류: {e}"))
+
     return items, info
 
 

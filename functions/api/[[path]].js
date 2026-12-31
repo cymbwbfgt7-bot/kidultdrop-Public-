@@ -263,6 +263,91 @@ function cacheRuleFor(path) {
   return CACHE_RULES[path] || null;
 }
 
+// ── last-good 폴백 캐시 (2027-01-01 Wave 1) ─────────────────────────────
+// 외부몰 타임아웃·실패로 핸들러가 5xx 를 내거나 불완전 응답(x-kd-degraded=1)을 돌려주면,
+// 마지막으로 정상 응답했던 JSON(같은 쿼리 키)을 "N분 전 기준" 메타와 함께 HTTP 200 으로 내려줍니다.
+//   · 대상: /api/used · /api/detail · /api/refs · /api/search
+//   · 저장: 정상 응답(200 · ok!==false · x-kd-degraded!=1 · 900KB 이하)만, 최대 24시간 보관
+//   · 응답 본문에는 stale:true · cached_at(ISO) · stale_minutes · note("N분 전 기준") 가 추가됩니다.
+const LAST_GOOD_PATHS = new Set(["/api/search", "/api/used", "/api/detail", "/api/refs"]);
+const LAST_GOOD_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+const HANDLER_TIMEOUT_MS = 18000;
+
+function lastGoodKeyFor(url, path, rule) {
+  const parts = rule.params.map((name) => `${name}=${encodeURIComponent(normalizeParam(name, url.searchParams.get(name)))}`);
+  return new Request(`${url.origin}/__kd_lastgood${path}?${parts.join("&")}`, { method: "GET" });
+}
+
+async function lastGoodGet(key) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return null;
+    const hit = await caches.default.match(key);
+    if (!hit) return null;
+    const at = Number(hit.headers.get("x-kd-cached-at")) || 0;
+    if (!(at > 0) || Date.now() - at > LAST_GOOD_MAX_AGE_MS) return null;
+    return { hit, at };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function lastGoodPut(key, response) {
+  try {
+    if (typeof caches === "undefined" || !caches.default) return;
+    if (!response || response.status !== 200) return;
+    if (response.headers.get("x-kd-degraded") === "1" || response.headers.get("x-kd-nocache") === "1") return;
+    const text = await response.clone().text();
+    if (!text || text.length > SNAP_MAX_CHARS) return;
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      return;
+    }
+    if (!data || data.ok === false) return;
+    const headers = new Headers();
+    headers.set("content-type", "application/json; charset=utf-8");
+    headers.set("cache-control", "public, s-maxage=86400");
+    headers.set("x-kd-cached-at", String(Date.now()));
+    await caches.default.put(key, new Response(text, { status: 200, headers }));
+  } catch (e) {
+    /* last-good 저장 실패는 서비스에 영향 없음 */
+  }
+}
+
+async function lastGoodResponse(hit, at, method) {
+  let data;
+  try {
+    data = JSON.parse(await hit.text());
+  } catch (e) {
+    return null;
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  const minutes = Math.max(0, Math.floor((Date.now() - at) / 60000));
+  data.stale = true;
+  data.cached_at = new Date(at).toISOString();
+  data.stale_minutes = minutes;
+  data.note = `${minutes}분 전 기준`;
+  const headers = new Headers();
+  headers.set("content-type", "application/json; charset=utf-8");
+  headers.set("cache-control", "public, s-maxage=30, stale-while-revalidate=60");
+  headers.set("x-kd-cache", "LAST_GOOD");
+  headers.set("x-kd-stale", "1");
+  headers.set("x-kd-cached-at", String(at));
+  headers.set("x-kd-age", String(Math.floor((Date.now() - at) / 1000)));
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) headers.set(k, v);
+  for (const [k, v] of Object.entries(CORS)) headers.set(k, v);
+  return new Response(method === "HEAD" ? null : JSON.stringify(data), { status: 200, headers });
+}
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 // 검색어 표기 차이(대소문자·중복 공백·앞뒤 공백·한글 자모 분리)로 캐시가 갈리지 않게 키를 정규화합니다.
 function normalizeParam(name, raw) {
   let v = String(raw == null ? "" : raw);
@@ -594,6 +679,7 @@ export async function onRequest(context) {
   const rule = cacheRuleFor(path);
   const cacheable = !!rule && request.method === "GET";
   const cacheKey = cacheable ? cacheKeyFor(url, path, rule) : null;
+  const lastGoodKey = rule && LAST_GOOD_PATHS.has(path) ? lastGoodKeyFor(url, path, rule) : null;
 
   if (cacheable && !warm) {
     const hit = await cacheMatch(cacheKey);
@@ -641,11 +727,31 @@ export async function onRequest(context) {
   }
 
   const startedAt = Date.now();
-  let response = await runHandler(handler, request, query, context.waitUntil.bind(context));
+  let response = await withTimeout(runHandler(handler, request, query, context.waitUntil.bind(context)), HANDLER_TIMEOUT_MS);
+  let timedOut = false;
+  if (!response) {
+    timedOut = true;
+    response = json(504, { ok: false, error: "upstream_timeout" });
+  }
   if (warm && response.status === 200) {
     response = await mergeWarmResponse(context.env, path, url, response);
   }
   const elapsed = Date.now() - startedAt;
+
+  // 실패·불완전 응답이면 마지막 정상 응답(last-good)을 "N분 전 기준"과 함께 HTTP 200 으로 폴백.
+  const badResponse = timedOut || response.status !== 200 || response.headers.get("x-kd-degraded") === "1";
+  if (badResponse && lastGoodKey && !warm) {
+    const lg = await lastGoodGet(lastGoodKey);
+    if (lg) {
+      const stale = await lastGoodResponse(lg.hit, lg.at, request.method);
+      if (stale) return stale;
+    }
+  }
+
+  // 정상 응답은 last-good 으로도 저장(다음 장애 때 즉시 폴백).
+  if (lastGoodKey && response.status === 200 && response.headers.get("x-kd-degraded") !== "1" && response.headers.get("x-kd-nocache") !== "1") {
+    context.waitUntil(lastGoodPut(lastGoodKey, response.clone()));
+  }
 
   if (cacheable && cacheKey && response.status === 200) {
     // 불완전한 응답(당근 0건 · 0건)은 엣지 캐시에도 스냅샷에도 저장하지 않습니다.

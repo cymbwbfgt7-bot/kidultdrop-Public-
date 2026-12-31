@@ -1,5 +1,5 @@
 {
-  "note": "2026-12-31 2라운드 AdSense 감사 권장안 S1b — 오리지널 비중 76.0% 목표. C 12편(/guide/) + DB·템플릿 38장 + 동네 허브 23장 = 73장을 noindex,follow + 사이트맵 제외(별도 스크립트 thin_hardening_1231.py가 스크립트 사정권 밖 25장 담당). ChatGPT 착지 4장(/p/lego-137327560 · /p/lego-11913840 · /spot/kd_8376137f40 · /spot/kd_5cd8c2111c), 홍대·성수, /cal/gacha/, /zone/ 5장, 실사진 가이드 6편은 유지. 승인 후 원복: 이 파일의 keep 목록을 이전 값으로 되돌리고 thin_noindex.py + thin_hardening_1231.py --restore.",
+  "note": "2026-12-31 2라운드 AdSense 감사 권장안 S1b — 오리지널 비중 76.0% 목표. C 12편(/guide/) + DB·템플릿 38장 + 동네 허브 23장 = 73장을 noindex,follow + 사이트맵 제외(별도 스크립트 thin_hardening_1231.py가 스크립트 사정권 밖 25장 담당). ChatGPT 착지 4장(/p/lego-137327560 · /p/lego-11913840 · /spot/kd_8376137f40 · /spot/kd_5cd8c2111c), 홍대·성수, /cal/gacha/, /zone/ 5장, 실사진 가이드 6편은 유지. 승인 후 원복: 이 파일의 keep 목록을 이전 값으로 되돌리고 thin_noindex.py + thin_hardening_1231.py --restore. 2027-01-01 Wave1: 12-31 ChatGPT 착지 상위(/p/lego-124847923·/p/game-138313434·/deal/lego-42213)는 12-08 스냅샷이라 신선도 미통과로 보류. 대신 12-30 실측으로 신선한 /deal/ 3장(lego-77256·lego-75433·lego-76345) 색인 복귀 + /report/2027-01/ 편입(오리지널).",
   "keep_p_hubs": false,
   "keep_p_slugs": [
     "lego-137327560",
@@ -26,7 +26,11 @@
     "lego",
     "card"
   ],
-  "keep_deal_slugs": [],
+  "keep_deal_slugs": [
+    "lego-77256",
+    "lego-75433",
+    "lego-76345"
+  ],
   "keep_used_slugs": [],
   "keep_cal_slugs": [
     "gacha",
@@ -35,7 +39,8 @@
   "keep_theme_slugs": [],
   "original_sections": [
     "guide",
-    "tools"
+    "tools",
+    "report"
   ],
   "original_core_paths": [
     "/",

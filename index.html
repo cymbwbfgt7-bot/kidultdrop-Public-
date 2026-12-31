@@ -4946,6 +4946,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
 <link rel="stylesheet" href="assets/collection.css" />
 <script src="assets/collection.js" defer></script>
 <script src="/assets/kd-img-save.js"></script>
+<script src="/assets/kd-match.js?v=20270101"></script>
 <style id="kd-owner-partner-1231">
 .ow-free{display:flex;gap:8px;align-items:flex-start;padding:11px 12px;border-radius:12px;background:rgba(21,128,61,.07);border:1px solid rgba(21,128,61,.18);font-size:12px;line-height:1.55;color:var(--text);margin:0 0 10px}
 .ow-free b{flex:0 0 auto;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#dcfce7;color:#15803d}
@@ -5153,7 +5154,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
     <!-- 2026-12-31 3라운드: 지도 위 여백을 비우기 위해 제보·등록 링크는 지도 아래 1줄 2링크로 -->
     <div class="kdmap-links" role="group" aria-label="매장 제보·등록">
       <button class="kdmap-rep" id="kdMapRepTop" type="button" aria-label="우리 동네 가챠샵 10초 제보"><span>가챠샵 10초 제보</span><span class="ar" aria-hidden="true">→</span></button>
-      <button type="button" class="kdmap-owner" onclick="openReqModal({owner:true})" aria-label="사장님이신가요? 매장 입점·홍보 문의"><span>사장님 입점 문의</span><span class="ar" aria-hidden="true">→</span></button>
+      <button type="button" class="kdmap-owner" onclick="openReqModal({owner:true})" aria-label="사장님이신가요? 매장 등록·정보 정정"><span>매장 등록·정보 정정</span><span class="ar" aria-hidden="true">→</span></button>
     </div>
     <!-- 선택한 매장 카드 — 지도를 덮지 않도록 지도 바깥(지도와 테마별 동선 사이)에 놓습니다 -->
     <div class="kdmap-detail" id="kdMapDetail" role="region" aria-label="선택한 매장 상세 정보" hidden></div>
@@ -5229,7 +5230,7 @@ gtag("config", "G-1B7Z01L1RX", { anonymize_ip: true });
   <section class="kdfaq" aria-labelledby="kdGuideTitle" style="margin:30px 0 6px;padding:18px 16px 6px;border:1px solid var(--line,#eceef2);border-radius:16px;background:var(--surface,#fff);">
     <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-0.01em;">키덜트드롭 가이드</div>
     <h2 id="kdGuideTitle" style="margin:4px 0 6px;font-size:16px;font-weight:800;letter-spacing:-0.035em;color:var(--text);">사기 전에 확인할 것들</h2>
-    <p style="margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.65;color:var(--muted);letter-spacing:-0.02em;">배송비 포함 총액, 중고 3사 시세, 가품 구별, 보관 규격까지 — 레고·피규어·카드·건프라를 사고팔 때 필요한 기준을 56편으로 정리했습니다. 매장 1,027곳과 중고 표본 1,516건을 기준으로 씁니다.</p>
+    <p style="margin:0 0 12px;font-size:12px;font-weight:500;line-height:1.65;color:var(--muted);letter-spacing:-0.02em;">배송비 포함 총액, 중고 3사 시세, 가품 구별, 보관 규격까지 — 레고·피규어·카드·건프라를 사고팔 때 필요한 기준을 56편으로 정리했습니다. 매장 1,027곳과 중고 표본 1,513건을 기준으로 씁니다.</p>
     <h3 style="margin:16px 0 8px;font-size:13px;font-weight:800;letter-spacing:-0.03em;color:var(--text);">자주 묻는 질문</h3>
     <div style="border:1px solid var(--line,#eceef2);border-radius:12px;overflow:hidden;">
       <details style="border-top:1px solid var(--line,#eceef2);">
@@ -12282,6 +12283,18 @@ function findNewOfferForUsed(usedTitle, usedPrice) {
     }
     if (!best || score > best.score || (Math.abs(score - best.score) < 1e-9 && isSeedItem(best.it) && !isSeedItem(it))) best = { it, score, url: buy.url };
   }
+  // 2027-01-01 Wave 1 — 4단계 가드(제외어·가격 안전핀 0.35~1.15·검증 URL)를 최종 통과한 후보만 남깁니다.
+  if (best && typeof KD_MATCH !== "undefined" && KD_MATCH && KD_MATCH.guard) {
+    try {
+      var g = KD_MATCH.guard(t, up, {
+        title: String(best.it.title || ""),
+        total: Number(best.it.now) || 0,
+        url: best.url,
+        offerCount: best.it.offerCount != null ? Number(best.it.offerCount) : null
+      });
+      if (!g || !g.ok) best = null;
+    } catch (eG) { best = null; }
+  }
   return best;
 }
 function usedNewRefHtml(entry) {
@@ -12298,10 +12311,13 @@ function usedNewRefHtml(entry) {
   const up = Number(entry.rep.price) || 0;
   if (!np || !up) return "";
   const diff = np - up;
-  const diffTxt = diff > 0 ? `중고가보다 ${fmt(diff)} 비싸요` : diff < 0 ? `중고가보다 ${fmt(-diff)} 저렴해요` : "같은 가격";
+  const diffTxt = diff > 0 ? `중고보다 ${fmt(diff)} 비싸요` : diff < 0 ? `중고보다 ${fmt(-diff)} 저렴해요` : "같은 가격";
+  const bridgeRel = (typeof KD_MATCH !== "undefined" && KD_MATCH && KD_MATCH.relation) ? KD_MATCH.relation(np, up) : (np < up ? "reversal" : "similar");
+  if (!bridgeRel) return "";
+  const bridgeHead = bridgeRel === "reversal" ? "지금 신품이 더 쌈" : "비슷한 가격 신품 보기";
   return `<div class="used-dt-newref">
     <span class="unr-ico" aria-hidden="true">${icon("bulb", 14)}</span>
-    <span class="unr-body"><b>참고</b> · 이 제품 신품 최저가 <strong>${fmt(np)}</strong> <em>(${diffTxt})</em></span>
+    <span class="unr-body"><b>${bridgeHead}</b> · 신품 최저가 <strong>${fmt(np)}</strong> <em>(${diffTxt})</em></span>
     <button class="unr-go" type="button" onclick="event.stopPropagation();closeUsedDetailAndOpen('${jsq(match.it.id)}')">보러가기 ${icon("arrowRight", 12)}</button>
   </div>`;
 }
@@ -13474,10 +13490,15 @@ function mallSortByTotal(list) {
   // 배송비가 확정된 판매처를 먼저, 조건부·확인 필요 판매처는 뒤로 보냅니다.
   // (배송비 0원으로 단정해 엉뚱한 판매처를 1등으로 올리지 않기 위함 — 2026-12-08)
   const knownOf = (m) => (shipKnown(m && m.delivery, m && m.name) ? 0 : 1);
+  // 동일 배송비 포함 총액이면 실전환 검증 제휴사(linkprice·coupang 등)를 앞에 둡니다. 최저가 순서는 그대로.
+  const tieOf = (m) => (typeof KD_MATCH !== "undefined" && KD_MATCH && KD_MATCH.tieRank ? KD_MATCH.tieRank(m && m.name) : 0);
   return [...list].sort((a, b) => {
     const ka = knownOf(a), kb = knownOf(b);
     if (ka !== kb) return ka - kb;
-    return (Number(a.price) + mallFee(a.delivery, a.name)) - (Number(b.price) + mallFee(b.delivery, b.name));
+    const ta = Number(a.price) + mallFee(a.delivery, a.name);
+    const tb = Number(b.price) + mallFee(b.delivery, b.name);
+    if (ta !== tb) return ta - tb;
+    return tieOf(a) - tieOf(b);
   });
 }
 
@@ -23124,7 +23145,7 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
   //   · 남성 매장(레고·건담/건프라·게임·전자·카드): 실제 매장 검색이 잡히는 남성 칩
   //   · 여성 키덜트 매장(가챠·쿠지·산리오·치이카와·팝마트 등): 기존 여성 칩 유지
   //   · 어느 쪽도 뚜렷하지 않은 매장(일반 피규어·완구): 현재 모드(남성/여성)를 따름
-  var MAP_IP_CHIPS_FEMALE = ["치이카와", "산리오", "쿠지", "가챠세트"];
+  var MAP_IP_CHIPS_FEMALE = ["치이카와", "산리오", "쿠지", "가챠"];
   var MAP_IP_CHIPS_MALE = ["레고", "건담", "포켓몬카드", "게임", "전자"];
   var MAP_IP_MALE_CAT = { lego: 1, game: 1, tech: 1, card: 1 };
   var MAP_IP_FEMALE_CAT = { gacha: 1, kuji: 1 };
@@ -24447,10 +24468,10 @@ window.openLegalModal = function(kind) {
     form.owner = !!(opts && opts.owner);
     form.store = !form.owner && !!(opts && opts.store);
     form.prefill = form.store ? String((opts && opts.prefill) || "").trim().slice(0, 40) : "";
-    if (form.owner) form.cat = "사장님 입점·홍보 문의";
+    if (form.owner) form.cat = "매장 등록·정보 정정";
     else if (form.store) form.cat = "매장 제보";
     var titleEl = $("rqTitle");
-    if (titleEl) titleEl.textContent = form.owner ? "사장님 입점·홍보 문의" : (form.store ? "우리 동네 가챠샵 제보" : "요청하기");
+    if (titleEl) titleEl.textContent = form.owner ? "매장 등록·정보 정정" : (form.store ? "우리 동네 가챠샵 제보" : "요청하기");
     renderForm();
     openSheet("reqModal");
   };
@@ -24571,38 +24592,29 @@ window.openLegalModal = function(kind) {
   }
 
   function renderOwnerForm(b) {
-    var WANT_OPTS = ["기본 등록·정정 (무료)", "상권 상단 고정", "입고/이벤트 1줄 배지", "핀 강조"];
+    var WANT_OPTS = ["매장 등록", "주소·위치 정정", "영업시간 정정", "폐업·휴업 제보"];
     var picked = [];
     b.innerHTML =
       '<div class="rq-hero" style="background:#f4f8ef;">' +
         '<div class="rq-hero-ico" style="background:#d9f36b;color:#17181b;"><span data-icon="store" data-size="18"></span></div>' +
-        '<div><b>사장님이신가요?</b><p>기본 매장 등록과 주소·영업시간 정정은 무료입니다. 상권 상단 고정·입고/이벤트 1줄 배지·핀 강조는 베타 특가로 안내드려요.</p></div>' +
+        '<div><b>매장 등록·정보 정정</b><p>지도에 없는 매장을 알려 주거나 주소·영업시간이 바뀐 정보를 정정해 주세요. 확인 후 무료로 반영합니다.</p></div>' +
       '</div>' +
-      '<div class="ow-free"><b>무료</b><span>기본 매장 등록 · 주소/영업시간 정정은 비용 없이 처리합니다.</span></div>' +
-      '<div class="ow-plans">' +
-        '<div class="t"><i>유료 노출</i> 베타 특가로 먼저 열어 드립니다</div>' +
-        '<ul>' +
-          '<li><span class="dot">1</span><span><b>상권 상단 고정</b> <span>동네·상권 검색 결과 상단에 매장을 고정 노출</span></span></li>' +
-          '<li><span class="dot">2</span><span><b>입고/이벤트 1줄 배지</b> <span>매장 카드에 입고·이벤트 소식을 한 줄 배지로 표시</span></span></li>' +
-          '<li><span class="dot">3</span><span><b>핀 강조</b> <span>지도에서 매장 핀을 강조 색과 크기로 표시</span></span></li>' +
-        '</ul>' +
-        '<div class="ow-price"><b>첫 달 무료 체험</b> · 월 <b>19,000원</b>(배지 + 핀 강조) / 월 <b>29,000원</b>(상권 상단 고정 포함)<br>자동 결제 없음 · 약정 없음 · 매달 원할 때 연장</div>' +
-      '</div>' +
+      '<div class="ow-free"><b>무료</b><span>매장 등록과 정보 정정은 비용 없이 처리합니다.</span></div>' +
       '<div class="rq-label">매장명 <span class="rq-opt">필수</span></div>' +
       '<input id="owName" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="60" placeholder="예) ○○가챠 홍대점">' +
       '<div class="rq-label" style="margin-top:9px;">지역 <span class="rq-opt">동네·역</span></div>' +
       '<input id="owArea" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="60" placeholder="예) 서울 마포구 홍대입구역 3번 출구">' +
-      '<div class="rq-label" style="margin-top:9px;">희망 항목 <span class="rq-opt">1개 이상 선택</span></div>' +
-      '<div class="ow-wants" id="owWants" role="group" aria-label="희망 항목">' +
+      '<div class="rq-label" style="margin-top:9px;">알려 주실 내용 <span class="rq-opt">1개 이상 선택</span></div>' +
+      '<div class="ow-wants" id="owWants" role="group" aria-label="알려 주실 내용">' +
         WANT_OPTS.map(function (w) {
           return '<button type="button" class="ow-want" data-want="' + esc2(w) + '" aria-pressed="false">' + esc2(w) + '</button>';
         }).join("") +
       '</div>' +
-      '<div class="rq-label" style="margin-top:9px;">연락처 <span class="rq-opt">전화번호·이메일·인스타</span></div>' +
+      '<div class="rq-label" style="margin-top:9px;">연락처 <span class="rq-opt">선택 · 전화번호·이메일·인스타</span></div>' +
       '<input id="owContact" class="rq-text" style="min-height:44px;height:44px;padding:11px 12px;resize:none;" maxlength="120" placeholder="예) 010-0000-0000 / owner@email.com">' +
       '<div class="rq-err" id="owErr"></div>' +
-      '<button type="button" class="rq-submit" id="owSubmit">입점·홍보 문의 보내기</button>' +
-      '<div class="rq-fine">남겨 주신 정보는 입점·홍보 상담 목적으로만 쓰고, 다른 방문자에게는 보이지 않습니다. 기본 매장 등록·주소·영업시간 정정은 무료이며, 유료 노출은 베타 특가로 안내드립니다. 자동 결제·약정 없음.</div>';
+      '<button type="button" class="rq-submit" id="owSubmit">제보 보내기</button>' +
+      '<div class="rq-fine">남겨 주신 정보는 매장 확인과 지도 반영 목적으로만 쓰고, 다른 방문자에게는 보이지 않습니다. 매장 등록·정보 정정은 무료입니다.</div>';
     paintIcons(b);
     var nameEl = $("owName"), areaEl = $("owArea"), contactEl = $("owContact"), btn = $("owSubmit"), err = $("owErr");
     Array.prototype.forEach.call(b.querySelectorAll(".ow-want"), function (el) {
@@ -24616,16 +24628,16 @@ window.openLegalModal = function(kind) {
         sync();
       });
     });
-    function valid() { return nameEl.value.trim().length >= 2 && areaEl.value.trim().length >= 2 && picked.length >= 1 && contactEl.value.trim().length >= 3; }
+    function valid() { return nameEl.value.trim().length >= 2 && areaEl.value.trim().length >= 2 && picked.length >= 1; }
     function sync() { btn.disabled = !valid(); }
     [nameEl, areaEl, contactEl].forEach(function (el) { if (el) el.addEventListener("input", sync); });
     sync();
     btn.addEventListener("click", async function () {
       if (form.busy) return;
-      if (!valid()) { err.textContent = "매장명·지역·희망 항목·연락처를 적어 주세요."; return; }
+      if (!valid()) { err.textContent = "매장명·지역·알려 주실 내용을 적어 주세요."; return; }
       err.textContent = ""; form.busy = true; btn.disabled = true; btn.textContent = "보내는 중…";
-      var content = "매장명: " + nameEl.value.trim() + "\n지역: " + areaEl.value.trim() + "\n희망 항목: " + picked.join(", ") + "\n유료 노출 안내: 첫 달 무료 체험 / 월 19,000원·29,000원 / 자동 결제·약정 없음 / 기본 매장 등록·정정 무료";
-      var payload = { category: "사장님 입점·홍보 문의", content: content.slice(0, 900), contact: contactEl.value.trim().slice(0, 120), page_url: pageUrl() };
+      var content = "매장명: " + nameEl.value.trim() + "\n지역: " + areaEl.value.trim() + "\n알려 주실 내용: " + picked.join(", ") + (contactEl.value.trim() ? "\n연락처: " + contactEl.value.trim() : "");
+      var payload = { category: "매장 등록·정보 정정", content: content.slice(0, 900), contact: contactEl.value.trim() ? contactEl.value.trim().slice(0, 120) : null, page_url: pageUrl() };
       try {
         if (isApp()) {
           var ar = await fetch("api/requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -24635,11 +24647,11 @@ window.openLegalModal = function(kind) {
           var r = await fetch(SB_URL + "/rest/v1/user_requests", { method: "POST", headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(payload) });
           if (r.status !== 200 && r.status !== 201 && r.status !== 204) throw new Error("HTTP " + r.status);
         }
-        b.innerHTML = '<div class="rq-done"><div class="rq-done-ico"><span data-icon="check" data-size="28"></span></div><h4>입점·홍보 문의가 접수됐어요</h4><p>남겨 주신 연락처로 영업일 기준 1~2일 안에 연락드릴게요.<br>기본 매장 등록·정정은 무료로 처리하고, 유료 노출은 베타 특가(첫 달 무료 체험)로 안내드립니다.</p><button type="button" class="rq-again" id="rqAgain">닫기</button></div>';
+        b.innerHTML = '<div class="rq-done"><div class="rq-done-ico"><span data-icon="check" data-size="28"></span></div><h4>매장 정보 제보가 접수됐어요</h4><p>확인 후 지도에 바로 반영할게요.<br>매장 등록·정보 정정은 무료로 처리합니다.</p><button type="button" class="rq-again" id="rqAgain">닫기</button></div>';
         paintIcons(b); var ag = $("rqAgain"); if (ag) ag.onclick = function () { closeReqModal(); };
-        try { if (window.kdTrack) kdTrack("store_owner_submit", { ok: 1, kind: "partner_inquiry" }); } catch (e4) {}
+        try { if (window.kdTrack) kdTrack("store_register_submit", { ok: 1, kind: "store_register" }); } catch (e4) {}
       } catch (e) {
-        form.busy = false; btn.disabled = false; btn.textContent = "입점·홍보 문의 보내기";
+        form.busy = false; btn.disabled = false; btn.textContent = "제보 보내기";
         err.textContent = "전송에 실패했어요. 잠시 뒤 다시 시도해 주세요.";
       }
     });

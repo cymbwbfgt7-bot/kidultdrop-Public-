@@ -1,0 +1,267 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "키덜트드롭 읽기 전용 공개 API",
+    "version": "1.0.0",
+    "description": "키덜트드롭(kidultdrop.com)이 가격 비교·중고 시세·매장 정보를 보여 주기 위해 공개한 읽기 전용(GET) 조회 API입니다. 인증이 필요 없고 쓰기 기능은 없습니다. 응답은 엣지 캐시와 last-good 캐시를 쓰며, 장애 시 `stale: true`와 `cached_at`이 붙을 수 있습니다. 가격·재고는 확인 시점 기준이므로 인용 시 날짜를 함께 밝혀 주세요.",
+    "contact": {
+      "name": "키덜트드롭",
+      "email": "kidultdrop.kr@gmail.com",
+      "url": "https://kidultdrop.com/about/"
+    },
+    "license": {
+      "name": "이용약관",
+      "url": "https://kidultdrop.com/terms/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://kidultdrop.com"
+    }
+  ],
+  "paths": {
+    "/api/search": {
+      "get": {
+        "summary": "신품 최저가 검색",
+        "operationId": "searchNew",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "검색어(상품명·품번)"
+          },
+          {
+            "name": "cat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "카테고리(lego, gundam, figure, card, gacha, game, tech 등)"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "페이지(1부터)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{\"ok\": true, \"items\": [...], \"count\": N}. 각 상품은 title, now(배송비 포함 총액), orig, mall, url 등을 포함합니다."
+          }
+        }
+      }
+    },
+    "/api/used": {
+      "get": {
+        "summary": "중고 3사(당근마켓·중고나라·번개장터) 시세 검색",
+        "operationId": "searchUsed",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "검색어"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{\"ok\": true, \"items\": [...], \"platforms\": {\"daangn\": {...}, \"joongna\": {...}, \"bunjang\": {...}}}. 중앙값 비교용 공개 매물 목록."
+          }
+        }
+      }
+    },
+    "/api/detail": {
+      "get": {
+        "summary": "상품 판매처별 가격 상세",
+        "operationId": "detail",
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "상품 번호(SKU)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{\"ok\": true, \"sku\": \"...\", \"name\": \"...\", \"malls\": [...]} 판매처별 상품가·배송비·총액·제휴 여부."
+          }
+        }
+      }
+    },
+    "/api/refs": {
+      "get": {
+        "summary": "여러 SKU의 판매처 중앙값 참고값",
+        "operationId": "refs",
+        "parameters": [
+          {
+            "name": "skus",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "쉼표로 구분한 SKU 목록"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{\"ok\": true, ...} SKU별 판매처 가격 참고값."
+          }
+        }
+      }
+    },
+    "/api/overseas": {
+      "get": {
+        "summary": "해외 직구(알리·아마존JP·이베이) 가격 조회",
+        "operationId": "overseas",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "검색어"
+          },
+          {
+            "name": "domPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "국내 가격(원)"
+          },
+          {
+            "name": "cat",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "카테고리"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "관부가세·배송비 포함 총액 기준 해외 후보."
+          }
+        }
+      }
+    },
+    "/api/ebay": {
+      "get": {
+        "summary": "이베이 중고 매물 검색",
+        "operationId": "ebay",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "검색어"
+          },
+          {
+            "name": "n",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "결과 수"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "이베이 매물 목록."
+          }
+        }
+      }
+    },
+    "/api/radar": {
+      "get": {
+        "summary": "중고 급매 레이더",
+        "operationId": "radar",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "중앙값보다 15% 이상 싼 중고 매물 후보."
+          }
+        }
+      }
+    },
+    "/api/ali": {
+      "get": {
+        "summary": "알리익스프레스 가격 조회",
+        "operationId": "ali",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "검색어"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "알리 후보 목록."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StaleMeta": {
+        "type": "object",
+        "properties": {
+          "stale": {
+            "type": "boolean",
+            "description": "외부몰 지연 시 마지막 정상 응답(last-good)으로 응답했는지"
+          },
+          "cached_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "마지막 정상 응답을 저장한 시각(ISO 8601)"
+          },
+          "stale_minutes": {
+            "type": "integer",
+            "description": "cached_at 이후 경과 분"
+          },
+          "note": {
+            "type": "string",
+            "description": "예: '12분 전 기준'"
+          }
+        }
+      }
+    }
+  },
+  "x-related": {
+    "llms": "https://kidultdrop.com/llms.txt",
+    "llms_full": "https://kidultdrop.com/llms-full.txt",
+    "ai_summary": "https://kidultdrop.com/data/ai-summary.json",
+    "report": "https://kidultdrop.com/report/2027-01/"
+  }
+}

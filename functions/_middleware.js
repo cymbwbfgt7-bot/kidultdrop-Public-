@@ -12,10 +12,11 @@ import { resolveShareMeta, rewriteHead, hasShareParams } from "./_og.js";
 // 실제 페이지(정적 SEO 폴더·확장자 있는 자산)는 그대로 통과시킵니다.
 //   (2026-12-17 가이드·도구 추가: /guide/ · /about/ · /privacy/ · /tools/ 정적 문서)
 //   (2026-12-31 브랜드·테마 최저가 허브 추가: /price/lego/ · /price/lego-ninjago/ · /price/chiikawa/ · /price/sanrio/)
+//   (2027-01-01 Wave 1: 월간 실측 시세 리포트 /report/2027-01/)
 // 루트 소유확인 HTML 3장(구글 1 · 네이버 2) — Cloudflare Pages가 .html → 확장자 없는 주소로 308 리다이렉트합니다.
 const VERIFY_HTML = /^\/(google8a42e15264579a26|naverbf8ee9bf89c232b139a3f4073123943f|naverd5a579a20931fb98d5983d42d1ce6018)(?:\.html)?$/;
 const KNOWN_PAGE_DIRS =
-  /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|guide|changelog|about|privacy|tools|radar|terms|faq|stores|ip|price|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
+  /^\/(?:p|spot|cal|used|deal|preview|miniapp|seo_preview|card|theme|guide|changelog|about|privacy|tools|radar|terms|faq|stores|ip|price|report|assets|img|data|api|functions|scripts|shots|zone)(?:\/|$)/;
 function isRealPage(pathname) {
   const p = String(pathname || "");
   if (p === "/" || p === "/index.html") return true;
