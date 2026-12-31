@@ -23410,6 +23410,8 @@ try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
 
   // 상단 검색창 → 지도 안 매장 핀·목록 실시간 필터
   function mapSearch(v) {
+    // 2027-01-01: 직전에 예약된 디바운스 검색(빈 검색어 등)이 칩 클릭 필터를 뒤늦게 덮어쓰지 않게 취소합니다.
+    if (mapSearchTimer) { clearTimeout(mapSearchTimer); mapSearchTimer = null; }
     var q = String(v == null ? "" : v).trim();
     if (q === state.query) return; // 바뀐 게 없으면 지도 화면을 그대로 둡니다.
     if (q && (state.region !== "전체" || state.zone !== "전체" || state.cat !== "all")) {
