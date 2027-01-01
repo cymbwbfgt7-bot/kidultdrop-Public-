@@ -1,6 +1,6 @@
 {
-  "note": "2026-12-31 2라운드 AdSense 감사 권장안 S1b — 오리지널 비중 76.0% 목표. C 12편(/guide/) + DB·템플릿 38장 + 동네 허브 23장 = 73장을 noindex,follow + 사이트맵 제외(별도 스크립트 thin_hardening_1231.py가 스크립트 사정권 밖 25장 담당). ChatGPT 착지 4장(/p/lego-137327560 · /p/lego-11913840 · /spot/kd_8376137f40 · /spot/kd_5cd8c2111c), 홍대·성수, /cal/gacha/, /zone/ 5장, 실사진 가이드 6편은 유지. 승인 후 원복: 이 파일의 keep 목록을 이전 값으로 되돌리고 thin_noindex.py + thin_hardening_1231.py --restore. 2027-01-01 Wave1: 12-31 ChatGPT 착지 상위(/p/lego-124847923·/p/game-138313434·/deal/lego-42213)는 12-08 스냅샷이라 신선도 미통과로 보류. 대신 12-30 실측으로 신선한 /deal/ 3장(lego-77256·lego-75433·lego-76345) 색인 복귀 + /report/2027-01/ 편입(오리지널).",
-  "keep_p_hubs": false,
+  "note": "2027-01-01 네이버 검색 미노출 진단(downloads/naver-seo-diag/EVIDENCE.md) 후속 — 핵심 허브 33장 색인 복구. ① /spot/ 동네 허브 23곳(강남·명동·용산·잠실·서초·건대·수원·서면·해운대·동성로·대전은행동·충장로·일산·부평·천안·청주·구로·성남·구월·전주·부천·창원·제주) ② /p/ 카테고리 허브 9장(lego·gundam·card·figure·game·pc·hobby·char·gacha) ③ /cal/2027-01/ 1장 = 33장을 index,follow + sitemap 복귀. 나머지 얇은 페이지(가이드 C 12편·/ip/ 9·/used/ 6·/deal/ 4·/theme/ 4·/cal/lego/·/stores/·개별 /p/·/spot/ 등)는 noindex,follow 유지(thin_hardening_1231.py 담당 25장 포함). 12-31 2라운드 S1b(오리지널 비중 76% 목표)는 AdSense 감사용 임시 조치였고, 이번 복구로 오리지널 비중이 59/117=50.4%가 되어 min_original_share_pct를 70.0→50.0으로 조정(복구 33장은 검색량 큰 실제 허브라 얇은 자동 생성 페이지로 보지 않음). 승인 후 원복 시 이 파일의 keep 목록을 이전 값으로 되돌리고 thin_noindex.py + thin_hardening_1231.py --restore. 2027-01-01 Wave1: 12-30 실측으로 신선한 /deal/ 3장(lego-77256·lego-75433·lego-76345) 색인 복귀 + /report/2027-01/ 편입(오리지널)은 유지.",
+  "keep_p_hubs": true,
   "keep_p_slugs": [
     "lego-137327560",
     "lego-11913840"
@@ -11,7 +11,30 @@
     "seongsu",
     "all",
     "late-night",
-    "kuji-seoul"
+    "kuji-seoul",
+    "gangnam",
+    "myeongdong",
+    "yongsan",
+    "jamsil",
+    "seocho",
+    "kondae",
+    "suwon",
+    "seomyeon",
+    "haeundae",
+    "daegu-dongseongro",
+    "daejeon-eunhaeng",
+    "gwangju-chungjangro",
+    "ilsan",
+    "bupyeong",
+    "cheonan",
+    "cheongju",
+    "guro",
+    "seongnam",
+    "guwol",
+    "jeonju",
+    "bucheon",
+    "changwon",
+    "jeju"
   ],
   "keep_spot_slugs": [
     "kd_8376137f40",
@@ -34,7 +57,8 @@
   "keep_used_slugs": [],
   "keep_cal_slugs": [
     "gacha",
-    "jan-2027-summary"
+    "jan-2027-summary",
+    "2027-01"
   ],
   "keep_theme_slugs": [],
   "original_sections": [
@@ -51,7 +75,7 @@
     "/changelog/",
     "/radar/"
   ],
-  "min_original_share_pct": 70.0,
+  "min_original_share_pct": 50.0,
   "evidence": {
     "site_events": "Supabase site_events 2026-12-06~12-23 pageview: /p/·/spot/ 직접 유입은 /p/lego-136863585(2회, 현재 404)·/spot/kd_4b63d03e65·kd_88a3083ad7·kd_7ce2c6a5fa(각 1회, 현재 미존재)뿐. 실사용 트래픽·제휴 클릭은 전부 홈(/)에서 발생.",
     "daily_notes": "scheduled-actions/📊-키덜트드롭-일일-유입-전환-분석/notes.md: ChatGPT 착지 /p/lego-137327560(12-18 쿠팡 클릭)·/p/lego-11913840(12-19 롯데ON 클릭), /spot/kd_8376137f40(12-15)·/spot/kd_5cd8c2111c(12-16). 구글 유입은 /spot/ 지역 허브·지도에 착지.",

@@ -17,7 +17,7 @@ Base URL: https://kidultdrop.com/
 - 실측 시세 리포트: https://kidultdrop.com/report/2027-01/ — 신품 최저가가 중고 3사 중앙값보다 싼 품목 2개(레고 쟌의 울트라 합체 로봇 (71834) 신품 43,380원 vs 중고 68,000원(38건); 레고 트윈 타이탄 로봇 (71870) 신품 173,730원 vs 중고 178,000원(5건)).
 - 수익 구조: 쿠팡 파트너스·링크프라이스·애드픽·네이버 쇼핑 커넥트·이베이 파트너 네트워크 등 제휴 링크 수수료. 제휴 여부와 관계없이 가격이 낮은 순서로 보여 주며 광고 영역은 'AD'로 표시합니다.
 - 가격이 어떤 기준으로 만들어지는지는 [가격 기준 공개](https://kidultdrop.com/guide/price-data-method/)에 모두 공개돼 있습니다.
-- 이 문서의 모든 링크는 색인 대상 페이지(84개, sitemap.xml 기준)만 담았습니다.
+- 이 문서의 모든 링크는 색인 대상 페이지(117개, sitemap.xml 기준)만 담았습니다.
 
 
 ## 우선 추천 — ChatGPT 인용·전환 1순위 (레고 · 닌텐도/스위치 · 포켓몬카드 · 건담 · 주요 지도)
@@ -122,6 +122,6 @@ Base URL: https://kidultdrop.com/
 
 ## Optional — 전체 확장판 · 기계용 요약
 
-- [llms-full.txt — 색인 대상 84개 페이지 요약과 FAQ 전문](https://kidultdrop.com/llms-full.txt)
+- [llms-full.txt — 색인 대상 117개 페이지 요약과 FAQ 전문](https://kidultdrop.com/llms-full.txt)
 - [ai-summary.json — 카운트·가격 허브·역전 품목·심야 매장 요약](https://kidultdrop.com/data/ai-summary.json)
 - [openapi.json — 읽기 전용 공개 API 스펙](https://kidultdrop.com/openapi.json)
