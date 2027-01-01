@@ -105,36 +105,65 @@ def attach_error_collectors(pg, errs):
     pg.on("pageerror", on_pageerror)
 
 
-def run_scenario(pg, sm, name, path, wait_ms, expect_cards=None, shot_name=None, after=None):
+# 업스트림(에누리·워커)이 잠시 5xx/429 를 돌려준 리소스 실패는 JS 오류가 아니라 일시 장애입니다.
+# (사이트는 fallback 으로 정상 동작) 이 경우 같은 화면을 한 번 더 열어 재시도하고,
+# 재시도 뒤에도 남으면 FAIL 로 보고합니다. pageerror·그 밖의 콘솔 오류는 즉시 FAIL.
+NET_TRANSIENT_RE = re.compile(r"Failed to load resource: the server responded with a status of (?:5\d\d|429)\b")
+
+
+def classify_errors(errs):
+    hard, trans = [], []
+    for e in errs:
+        if NET_TRANSIENT_RE.search(e or ""):
+            trans.append(e)
+        else:
+            hard.append(e)
+    return hard, trans
+
+
+def run_scenario(pg, sm, name, path, wait_ms, expect_cards=None, shot_name=None, after=None, errs=None, retries=2):
     """한 화면을 열어 에러·깨진 이미지·가로 넘침을 수집. after(pg)가 있으면 추가 동작 후 다시 측정."""
-    errs = []
-    attach_error_collectors(pg, errs)
-    pg.goto(sm.url(path), wait_until="domcontentloaded", timeout=60000)
-    pg.wait_for_timeout(int(wait_ms * sm.ws))
-    probe = pg.evaluate(JS_PROBE)
-    if shot_name:
-        sm.shot(pg, shot_name)
-    extra = None
-    if after:
-        extra = after(pg)
-        probe2 = pg.evaluate(JS_PROBE)
-        probe["broken"] = probe2["broken"]
-        probe["imgTotal"] = probe2["imgTotal"]
-        probe["overflow"] = probe2["overflow"]
-        probe["sw"] = probe2["sw"]
-    n_err = len(errs)
+    if errs is None:
+        errs = []
+        attach_error_collectors(pg, errs)
+    probe, extra, hard, trans = {}, None, [], []
+    for attempt in range(1 + max(0, retries)):
+        errs.clear()
+        pg.goto(sm.url(path), wait_until="domcontentloaded", timeout=60000)
+        pg.wait_for_timeout(int(wait_ms * sm.ws))
+        probe = pg.evaluate(JS_PROBE)
+        if shot_name:
+            sm.shot(pg, shot_name)
+        extra = None
+        if after:
+            extra = after(pg)
+            probe2 = pg.evaluate(JS_PROBE)
+            probe["broken"] = probe2["broken"]
+            probe["imgTotal"] = probe2["imgTotal"]
+            probe["overflow"] = probe2["overflow"]
+            probe["sw"] = probe2["sw"]
+        hard, trans = classify_errors(errs)
+        if not trans or attempt >= retries:
+            break
+        sm.shot(pg, (shot_name or name) + "-retry") if shot_name else None
+        pg.wait_for_timeout(2500)
+    n_err = len(hard) + len(trans)
     n_brk = len(probe.get("broken") or [])
     ok = (n_err == 0) and (n_brk == 0) and (not probe.get("overflow"))
     if expect_cards is not None:
         ok = ok and probe.get("cards", 0) >= expect_cards
     det = "cards=%s · img=%s · broken=%s · sw=%s/iw=%s · errors=%s" % (
         probe.get("cards"), probe.get("imgTotal"), n_brk, probe.get("sw"), probe.get("iw"), n_err)
-    if n_err:
-        det += " · " + " | ".join(errs[:3])
+    if trans and not hard:
+        det += " (업스트림 일시 %d회, 재시도 후)" % len(trans)
+    if hard:
+        det += " · " + " | ".join(hard[:3])
+    elif trans:
+        det += " · " + " | ".join(trans[:2])
     if n_brk:
         det += " · broken: " + ", ".join(probe["broken"][:2])
     sm.add(name, ok, det)
-    return probe, extra, errs
+    return probe, extra, (hard + trans)
 
 
 def fee_of(text):
@@ -175,16 +204,18 @@ def main(argv=None):
         ctx = b.new_context(viewport=VIEWPORT, device_scale_factor=2, is_mobile=True, has_touch=True,
                             user_agent=UA, locale="ko-KR")
         pg = ctx.new_page()
+        page_errs = []
+        attach_error_collectors(pg, page_errs)
 
         # 1) 홈 (남성 모드)
-        run_scenario(pg, sm, "홈 / (남성) 390px", "/?mode=m", 9000, expect_cards=8, shot_name="01-home-male")
+        run_scenario(pg, sm, "홈 / (남성) 390px", "/?mode=m", 9000, expect_cards=8, shot_name="01-home-male", errs=page_errs)
 
         # 2) 홈 인기순 (여성 모드)
-        run_scenario(pg, sm, "홈 인기순 여성 모드 390px", "/?mode=f", 9000, expect_cards=8, shot_name="02-home-female")
+        run_scenario(pg, sm, "홈 인기순 여성 모드 390px", "/?mode=f", 9000, expect_cards=8, shot_name="02-home-female", errs=page_errs)
 
         # 3) 레고 카테고리 그리드 (남성) — 카드 수·가로 넘침·콘솔
         probe, _, _ = run_scenario(pg, sm, "레고 카테고리 그리드 390px", "/?mode=m&cat=lego", 10000,
-                                   expect_cards=8, shot_name="03-lego-grid")
+                                   expect_cards=8, shot_name="03-lego-grid", errs=page_errs)
 
         # 3b) 레고 그리드 카드 표시가 ↔ /api/detail 배송비 포함 최저 (대표 품번, 화면에 있으면)
         if not args.skip_contract:
@@ -233,7 +264,7 @@ def main(argv=None):
             return {"card": info, "modal": modal}
 
         _, extra, _ = run_scenario(pg, sm, "상세 모달 390px", "/?mode=m&cat=lego", 9000, shot_name="04-detail-modal",
-                                   after=open_modal)
+                                   after=open_modal, errs=page_errs)
         if extra and extra.get("modal") and extra["modal"].get("open"):
             md = extra["modal"]
             info = extra.get("card") or {}
@@ -281,7 +312,7 @@ def main(argv=None):
             return {"clicked": clicked, "detail": d}
 
         _, extra, _ = run_scenario(pg, sm, "지도 매장 시트 390px", "/?mode=m&tab=map", 9000, shot_name="05-map-store",
-                                   after=open_store)
+                                   after=open_store, errs=page_errs)
         if extra and extra.get("detail"):
             d = extra["detail"]
             sm.add("지도 — 매장 클릭 시 상세 시트 열림", (not d.get("hidden")) and len(d.get("text") or "") > 10,
@@ -309,7 +340,7 @@ def main(argv=None):
             return out
 
         _, extra, _ = run_scenario(pg, sm, "관부가세 계산기 390px", "/tools/calc/?tab=customs", 1500,
-                                   shot_name="06-calc-customs", after=calc)
+                                   shot_name="06-calc-customs", after=calc, errs=page_errs)
         if extra:
             a = extra.get("22094") or {}
             c = extra.get("22095") or {}
@@ -329,7 +360,7 @@ def main(argv=None):
             sm.add("계산기 — $150 경계 동작", False, "계산기 실행 실패")
 
         # 7) 키덜트존(#gallery)
-        run_scenario(pg, sm, "키덜트존 #gallery 390px", "/?mode=m&gal=1", 8000, shot_name="07-gallery")
+        run_scenario(pg, sm, "키덜트존 #gallery 390px", "/?mode=m&gal=1", 8000, shot_name="07-gallery", errs=page_errs)
 
         # 8) 남성 인기순 회전 카드 가격 ↔ /api/detail 계약 (76352·76924·75375·71866)
         if not args.skip_contract:
