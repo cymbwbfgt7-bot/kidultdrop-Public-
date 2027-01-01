@@ -181,6 +181,19 @@ def detail_min_total(sku, timeout=25):
     return min(int(m.get("price") or 0) + fee_of(m.get("delivery")) for m in d["malls"])
 
 
+def detail_lowest(sku, timeout=25):
+    """라이브 /api/detail 의 배송비 포함 최저 몰(총액, mall dict) — 핫딜 레일 대조용(2027-01-02)."""
+    req = urllib.request.Request("https://kidultdrop.com/api/detail?sku=" + str(sku),
+                                 headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        d = json.loads(r.read().decode("utf-8"))
+    malls = [m for m in (d.get("malls") or []) if m.get("price")]
+    if not d.get("ok") or not malls:
+        return None, None
+    best = min(malls, key=lambda m: int(m.get("price") or 0) + fee_of(m.get("delivery")))
+    return int(best["price"]) + fee_of(best.get("delivery")), best
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="키덜트드롭 390px 모바일 E2E 스모크")
     ap.add_argument("--base", default="https://kidultdrop.com")
@@ -209,6 +222,31 @@ def main(argv=None):
 
         # 1) 홈 (남성 모드)
         run_scenario(pg, sm, "홈 / (남성) 390px", "/?mode=m", 9000, expect_cards=8, shot_name="01-home-male", errs=page_errs)
+
+        # 1b) 홈 핫딜 레일 76352 — 레일 카드가 /api/detail 최저 몰·총액·배송비 표기·제휴 링크와 같은지(2027-01-02)
+        if not args.skip_contract:
+            try:
+                rail = pg.evaluate("""() => {
+                  const c = [...document.querySelectorAll('#top3Rail .top3-card')].find(x => /76352/.test(x.innerText || ''));
+                  return c ? { text: (c.innerText || '').replace(/\\n/g, ' | '), href: c.getAttribute('href') || '' } : null;
+                }""")
+                if rail:
+                    mm = re.search(r"([\d,]+)원", rail["text"])
+                    shown = int(mm.group(1).replace(",", "")) if mm else 0
+                    exp, bm = detail_lowest("76352")
+                    href = rail["href"] or ""
+                    url = str((bm or {}).get("url") or "")
+                    fee = fee_of((bm or {}).get("delivery"))
+                    ok = (exp is not None and shown and abs(exp - shown) <= max(1500, exp * 0.03)
+                          and str((bm or {}).get("name") or "") in rail["text"]
+                          and bool(url) and (href.endswith(url) or url in href)
+                          and ("/go?u=" in href or "adpick" in href or "lpweb.kr" in href)
+                          and (("배송비" in rail["text"] and ("%s원" % format(fee, ",")) in rail["text"]) if fee > 0 else True))
+                    sm.add("핫딜 레일 76352 = /api/detail 최저 몰·총액·배송비 표기·제휴 링크", ok,
+                           "rail=%s · detail=%s %s fee=%s · %s" % (
+                               shown, exp, (bm or {}).get("name"), fee, short_err(rail["text"], 70)))
+            except Exception as e:
+                sm.add("핫딜 레일 76352 정합성 대조", False, short_err(e))
 
         # 2) 홈 인기순 (여성 모드)
         run_scenario(pg, sm, "홈 인기순 여성 모드 390px", "/?mode=f", 9000, expect_cards=8, shot_name="02-home-female", errs=page_errs)

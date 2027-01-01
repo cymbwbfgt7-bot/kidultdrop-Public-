@@ -1146,10 +1146,19 @@ function ncDropCardHtml(d, idx) {
   const orig = Number(d.orig) || 0;
   const pct = orig > now ? Math.round((1 - now / orig) * 100) : 0;
   const mall = d.mall || "네이버 쇼핑커넥트";
+  // 2027-01-02: 핫딜 카드 가격이 배송비 포함 총액이면(예: 76352 11번가 151,210+3,500=154,710)
+  // 그리드 카드(shipPoint)와 같은 '배송비 N원 포함' 표기를 몰 이름 아래 한 줄로 붙입니다.
+  let ship = "";
+  try {
+    if (d.delivery) {
+      const sd = parseDelivery(d.delivery, mall);
+      if (sd && sd.known && !sd.feeUnknown && sd.fee > 0) ship = "배송비 " + fmt(sd.fee) + " 포함";
+    }
+  } catch (eSH) {}
   return `
-    <a class="top3-card nc" href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener sponsored"
+    <a class="top3-card nc${ship ? " has-ship" : ""}" href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener sponsored"
       data-cta="today_drop" data-track-product="${esc(d.title)}" data-track-mall="${esc(mall)}"
-      aria-label="${esc(d.title)} — 네이버 제휴 최저가로 이동">
+      aria-label="${esc(d.title)} — ${esc(mall)}${ship ? " · " + esc(ship) : ""} 제휴 최저가로 이동">
       <div class="thumb sm"><img src="${esc(d.thumb)}" alt="${esc(d.title)}" data-pid="${esc(d.id)}" data-cat="${esc(d.cat || "")}" loading="${idx < 2 ? "eager" : "lazy"}" fetchpriority="${idx < 2 ? "high" : "low"}" decoding="async" width="44" height="44" referrerpolicy="no-referrer" onerror="kdHotThumbFail(this)" /></div>
       <div class="top3-meta">
         <div class="top3-name">${esc(d.title)}</div>
@@ -1158,7 +1167,7 @@ function ncDropCardHtml(d, idx) {
           <span class="top3-now ${priceSizeClass(now)}">${fmt(now)}</span>
         </div>
         <div class="top3-foot">
-          <span class="top3-mall">${esc(mall)}</span>
+          <span class="top3-mall">${esc(mall)}</span>${ship ? `\n          <span class="top3-ship">${esc(ship)}</span>` : ""}
         </div>
       </div>
     </a>`;

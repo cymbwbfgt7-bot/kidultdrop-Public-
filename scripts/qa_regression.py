@@ -22,6 +22,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -243,6 +244,24 @@ def main(argv=None):
                 if s in t and float(d.get("now") or 0) < EXPECT_TOTAL[s]:
                     bad.append("%s rotation now=%s < %s" % (s, d.get("now"), EXPECT_TOTAL[s]))
         c.add("② 큐레이션 제휴가가 실제 최저가보다 낮게 적힌 카드 0건", len(bad) == 0, "; ".join(bad)[:100] or "0건")
+
+        # 2027-01-02: 핫딜 레일 76352 — 큐레이션 항목이 실판매처 최저(11번가 151,210+배송비 3,500=154,710)와
+        # 같은 가격·같은 몰·같은 제휴 링크(/go?u=...)·배송비 표기인지(레일·그리드·모달 통일 회귀).
+        fx52 = json.load(open(os.path.join(FIXTURES, "detail_76352.json"), encoding="utf-8"))
+        best52 = min(fx52["malls"], key=lambda m: m["price"] + fee_of(m.get("delivery")))
+        total52 = best52["price"] + fee_of(best52.get("delivery"))
+        rail52 = [d for d in hd["male"] if "76352" in str(d.get("title") or "")]
+        d52 = rail52[0] if rail52 else {}
+        link52 = str(d52.get("link") or "")
+        link52_q = urllib.parse.unquote(link52[len("/go?u="):]) if link52.startswith("/go?u=") else ""
+        rail52_ok = (bool(d52) and int(d52.get("now") or 0) == total52
+                     and str(d52.get("mall") or "") == best52["name"]
+                     and link52.startswith("/go?u=") and "11st.co.kr/products/9698370192" in link52_q
+                     and fee_of(d52.get("delivery")) == fee_of(best52.get("delivery")))
+        c.add("② 핫딜 레일 76352 = 실판매처 최저(11번가 154,710원) · 같은 몰 · 배송비 표기 · /go 제휴 링크",
+              rail52_ok,
+              "now=%s mall=%s delivery=%s link=%s · 최저=%s %s" % (
+                  d52.get("now"), d52.get("mall"), d52.get("delivery"), link52[:64], total52, best52["name"]))
     except Exception as e:
         c.add("② 대표 품번 가격 계약", False, str(e)[:140])
 
@@ -335,6 +354,22 @@ def main(argv=None):
                   ("실제 가격대(배송비 포함)" in js) and ("function kdReconcileAffCards" in js)
                   and ("실제 가격대(상품가)" not in js),
                   "asset=%s" % (mrest.group(1) if mrest else "?"))
+            # 2027-01-02: 라이브 홈 핫딜 레일 76352 ↔ 라이브 /api/detail 최저 몰·총액·제휴 링크
+            req52 = urllib.request.Request(LIVE + "/api/detail?sku=76352",
+                                           headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+            with urllib.request.urlopen(req52, timeout=30) as r52:
+                d52l = json.loads(r52.read().decode("utf-8"))
+            m52 = [m for m in (d52l.get("malls") or []) if m.get("price")]
+            best52l = min(m52, key=lambda m: m["price"] + fee_of(m.get("delivery"))) if m52 else None
+            total52l = (best52l["price"] + fee_of(best52l.get("delivery"))) if best52l else None
+            mm52 = _re.search(r'id:\s*"nc-lego-76352-doomsday-tower"[\s\S]{0,600}?now:\s*(\d+)[\s\S]{0,200}?mall:\s*"([^"]+)"[\s\S]{0,300}?link:\s*"([^"]+)"', idx)
+            live52_ok = bool(mm52) and best52l is not None and int(mm52.group(1)) == total52l \
+                and mm52.group(2) == str(best52l.get("name") or "") and mm52.group(3) == str(best52l.get("url") or "")
+            c.add("④b 라이브 핫딜 레일 76352 = /api/detail 최저 몰·총액·제휴 링크", live52_ok,
+                  ("hotdeal now=%s mall=%s link=%s · detail=%s %s %s" % (
+                      mm52.group(1), mm52.group(2), mm52.group(3)[:52], total52l,
+                      (best52l or {}).get("name"), str((best52l or {}).get("url") or "")[:52])
+                   if mm52 else "라이브 홈에서 76352 항목을 찾지 못함"))
         except Exception as e:
             c.add("④b 라이브 실측 대조", False, str(e)[:140])
 
