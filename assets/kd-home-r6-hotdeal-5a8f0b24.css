@@ -1,0 +1,23 @@
+
+  /* 2026-12-31 6라운드 — '오늘의 핫딜' TOP 5 라벨 노출 (1~5등 숫자 배지는 사용자 지시로 제거) */
+  .top3-sec .top3-card { position: relative !important; }
+
+  /* TOP 5 라벨 — 제목 오른쪽에 작은 알약 라벨로 자연스럽게 */
+  .top3-sec .sec-sub#todayDropsHint {
+    display: inline-flex !important;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 3px 8px !important;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.10);
+    color: #2563EB !important;
+    font-size: 10.5px !important; font-weight: 800 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.1 !important;
+    white-space: nowrap;
+  }
+  .top3-sec .sec-sub#todayDropsHint[hidden] { display: none !important; }
+  :root[data-mode="female"] .top3-sec .sec-sub#todayDropsHint { background: rgba(224, 86, 138, 0.12); color: #D6336C !important; }
+  :root[data-theme="dark"] .top3-sec .sec-sub#todayDropsHint { background: rgba(127, 163, 255, 0.16); color: #9DB6FF !important; }
+  :root[data-theme="dark"][data-mode="female"] .top3-sec .sec-sub#todayDropsHint { background: rgba(255, 143, 181, 0.16); color: #FF9DBE !important; }

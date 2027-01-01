@@ -3,7 +3,8 @@
 #
 #   1) 실측 데이터 갱신  : data/price_hubs.json 재수집 → /price/ 허브 4장 재생성
 #   2) SSOT 정적 자산     : scripts/build_static.py (허브 금액·llms·ai-summary·report·manifest)
-#   3) 배포 차단 게이트   : audit_integrity.py + check_js_syntax.py + build_static.py --check
+#                          + scripts/seo/build_rss.py (RSS 2.0 rss.xml — 네이버 RSS 제출용, 최신 고가치 50개)
+#   3) 배포 차단 게이트   : audit_integrity.py + check_js_syntax.py + build_static.py --check + build_rss.py --check
 #   4) (선택) IndexNow   : 바뀐 URL 을 네이버·빙에 알림
 #
 # 사용:
@@ -57,9 +58,13 @@ fi
 # 2) SSOT 일괄 갱신
 run "python3 scripts/build_static.py" || { log "FAIL: build_static 실패 — 배포 금지"; exit 1; }
 
+# 2b) RSS 2.0 피드 (네이버 서치어드바이저 > 요청 > RSS 제출용) — 색인 허용 최신 고가치 페이지 최대 50개
+run "python3 scripts/seo/build_rss.py" || { log "FAIL: rss.xml 생성 실패 — 배포 금지"; exit 1; }
+
 # 3) 배포 차단 게이트 (하나라도 실패하면 exit 1)
 run "python3 scripts/check_js_syntax.py" || { log "FAIL: JS 문법 — 배포 금지"; exit 1; }
 run "python3 scripts/build_static.py --check" || { log "FAIL: SSOT 정합성 — 배포 금지"; exit 1; }
+run "python3 scripts/seo/build_rss.py --check" || { log "FAIL: rss.xml 정합성 — 배포 금지"; exit 1; }
 run "python3 scripts/seo/audit_integrity.py" || { log "FAIL: 무결성 감사 — 배포 금지"; exit 1; }
 
 # 4) IndexNow (실패해도 게이트 결과에는 영향 없음)

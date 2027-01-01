@@ -1,0 +1,43 @@
+
+  /* ===== 2026-12-12 · 키덜트존 자랑하기 QA 묶음 (버그 A~N + 글 삭제) ===== */
+  /* 화면 상태를 html 클래스가 아니라 JS가 확실히 붙이는 data-gal-view 로도 한 번 더 묶어 둡니다.
+     (클래스가 어느 경로로 빠져도 상세·글쓰기에서 하단바·FAB가 되살아나지 않게) */
+  html[data-gal-view="detail"] .bottom-nav,
+  html[data-gal-view="write"] .bottom-nav { display: none !important; }
+  html[data-gal-view="detail"] .kdgal-fab,
+  html[data-gal-view="write"] .kdgal-fab { display: none !important; }
+  html[data-gal-view="detail"] #kdGalWriteBtn,
+  html[data-gal-view="write"] #kdGalWriteBtn { display: none !important; }
+
+  /* 글 삭제 — 본인 글일 때만 상세 하단에 작게 보입니다(확인은 그 자리에서 한 번). */
+  .kgd-ownbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: 14px 0 2px; }
+  .kgd-ownbar .kd-own-del {
+    height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #eef0f3);
+    background: var(--kd-bg, #fff); color: var(--muted, #8b95a1);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.02em; cursor: pointer;
+  }
+  .kgd-ownbar .kd-own-q { font-size: 11.5px; font-weight: 700; color: var(--muted, #8b95a1); margin-right: auto; }
+  .kgd-ownbar .kd-own-no {
+    height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #eef0f3);
+    background: var(--kd-bg, #fff); color: var(--text, #191f28);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .kgd-ownbar .kd-own-yes {
+    height: 30px; padding: 0 12px; border-radius: 999px; border: 0; background: #f04452; color: #fff;
+    font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+
+  /* 글쓰기에서 뒤로 갈 때 입력 유실 확인 바 */
+  .kgw-leave[hidden] { display: none !important; }
+  .kgw-leave {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 12px;
+    border-radius: 12px; background: var(--surface-2, #f5f6f8);
+    font-size: 11.5px; font-weight: 700; color: var(--text, #191f28); letter-spacing: -.02em;
+  }
+  .kgw-leave span { flex: 1 1 auto; color: var(--muted, #8b95a1); }
+  .kgw-leave button {
+    flex: 0 0 auto; height: 28px; padding: 0 10px; border-radius: 999px; border: 0;
+    background: var(--surface, #fff); color: var(--text, #191f28);
+    font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .kgw-leave button[data-lvyes] { background: var(--text, #191f28); color: var(--kd-bg, #fff); }

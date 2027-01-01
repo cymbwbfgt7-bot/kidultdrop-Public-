@@ -1,0 +1,186 @@
+
+  /* ==========================================================================
+     2026-12-31 2라운드 — 오늘의 캡슐: 반다이 가샤폰 탁상용 머신(2단 박스형) + 경품 티켓 결과
+     ========================================================================== */
+  .kd-cap-sec { margin: 22px 0 6px; padding: 20px 16px 16px; border-radius: 20px; background: #FBF8F2; position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px #EFE7DA; }
+  :root[data-theme="dark"] .kd-cap-sec { background: #191A1F; box-shadow: inset 0 0 0 1px #2A2B33; }
+  :root[data-mode="female"] .kd-cap-sec { background: #FCF6EF; box-shadow: inset 0 0 0 1px #F0E2D6; }
+  .kd-cap-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .kd-cap-head h2 { margin: 0; font-size: 15px; font-weight: 850; letter-spacing: -0.035em; color: #17181B; }
+  :root[data-theme="dark"] .kd-cap-head h2 { color: #F2F4F6; }
+  .kd-cap-head span { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; color: #8A8378; }
+  .kd-cap-sub { margin: 0 0 2px; font-size: 11.5px; font-weight: 550; line-height: 1.6; color: #7B8490; }
+  :root[data-theme="dark"] .kd-cap-sub { color: #9AA1AB; }
+
+  .kd-cap-stage { position: relative; height: 238px; margin: 4px auto 4px; max-width: 340px; display: flex; align-items: center; justify-content: center; }
+  .kd-cap-machine { width: 226px; height: 246px; display: block; overflow: visible; }
+  .kd-cap-machine text { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cap-capsule { transform-box: fill-box; transform-origin: 50% 50%; }
+  /* ── 4단계 캡슐 연출 (2026-12-31 4라운드 복구·강화) ─────────────────────────
+     ①0~1.05s 손잡이 360° 회전 + 쌓인 캡슐 9개 달그락  ②1.05~1.78s 배출구 도어 열림 + 캡슐 바운스(squash&stretch)
+     ③1.78~2.20s 캡슐 2반구 분리 + 스파클 8개  ④2.20s~ 경품 티켓 카드 스프링 등장
+     전부 transform·opacity만 사용(GPU 합성). 타이머는 JS의 1050 / 1780 / 2200ms와 1:1 동기화. */
+  .cap-capsule { will-change: transform; }
+  .kd-cap-stage.spinning .cap-capsule { animation: capShake 0.46s ease-in-out infinite alternate; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(1) { animation-delay: -0.02s; animation-duration: 0.42s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(2) { animation-delay: -0.17s; animation-duration: 0.5s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(3) { animation-delay: -0.31s; animation-duration: 0.44s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(4) { animation-delay: -0.09s; animation-duration: 0.52s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(5) { animation-delay: -0.23s; animation-duration: 0.46s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(6) { animation-delay: -0.36s; animation-duration: 0.48s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(7) { animation-delay: -0.12s; animation-duration: 0.43s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(8) { animation-delay: -0.27s; animation-duration: 0.51s; }
+  .kd-cap-stage.spinning .cap-capsule:nth-of-type(9) { animation-delay: -0.05s; animation-duration: 0.45s; }
+  @keyframes capShake { 0% { transform: translate(-1.6px, 1.6px) rotate(-7deg); } 50% { transform: translate(2.2px, -2.6px) rotate(6.5deg); } 100% { transform: translate(-0.8px, 1px) rotate(-3.5deg); } }
+  #capDial { transform-box: fill-box; transform-origin: 50% 50%; cursor: pointer; will-change: transform; }
+  .kd-cap-stage.spinning #capDial { animation: capDial 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes capDial { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+  /* ② 배출구 도어가 살짝 들리며 파스텔 캡슐이 통통 튀어 나옴 */
+  .cap-door { transform-box: fill-box; transform-origin: 50% 0%; }
+  .kd-cap-stage.releasing .cap-door { animation: capDoor 0.73s cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+  @keyframes capDoor {
+    0% { transform: translateY(0) scaleY(1); }
+    22% { transform: translateY(-3px) scaleY(0.42); }
+    76% { transform: translateY(-3px) scaleY(0.42); }
+    100% { transform: translateY(0) scaleY(1); }
+  }
+  .cap-out { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; will-change: transform, opacity; }
+  .kd-cap-stage.releasing .cap-out { animation: capOut 0.73s linear both; }
+  @keyframes capOut {
+    0%   { opacity: 0; transform: translate(0, -16px) scale(0.5, 0.5); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+    10%  { opacity: 1; transform: translate(0, -10px) scale(0.92, 1.06); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+    38%  { opacity: 1; transform: translate(0, 14px) scale(1.04, 0.94); animation-timing-function: cubic-bezier(0.3, 0.9, 0.4, 1); }
+    55%  { opacity: 1; transform: translate(0, 4px) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+    72%  { opacity: 1; transform: translate(0, 18px) scale(1.05, 0.93); animation-timing-function: cubic-bezier(0.25, 0.9, 0.3, 1); }
+    88%  { opacity: 1; transform: translate(0, 8px) scale(0.99, 1.01); animation-timing-function: cubic-bezier(0.3, 0.8, 0.4, 1); }
+    100% { opacity: 1; transform: translate(0, 15px) scale(1, 1); }
+  }
+
+  /* ③ 캡슐이 위·아래 반구로 부드럽게 갈라짐 + 스파클 8개 터짐 */
+  .cap-half { transform-box: fill-box; will-change: transform, opacity; }
+  .cap-top { transform-origin: 50% 100%; }
+  .cap-bot { transform-origin: 50% 0%; }
+  .kd-cap-stage.opened .cap-top { animation: capLidTop 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  .kd-cap-stage.opened .cap-bot { animation: capLidBot 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  @keyframes capLidTop {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    45% { transform: translate(-6px, -13px) rotate(-16deg); opacity: 1; }
+    100% { transform: translate(-15px, -20px) rotate(-34deg); opacity: 0; }
+  }
+  @keyframes capLidBot {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+    45% { transform: translate(5px, 4px) rotate(8deg); opacity: 1; }
+    100% { transform: translate(14px, 12px) rotate(22deg); opacity: 0; }
+  }
+  .cap-spark > * { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; will-change: transform, opacity; }
+  .kd-cap-stage.opened .cap-spark > * { animation: capSpark 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+  .cap-spark > *:nth-child(1) { --tx: -34px; --ty: -26px; }
+  .cap-spark > *:nth-child(2) { --tx: 30px; --ty: -30px; }
+  .cap-spark > *:nth-child(3) { --tx: -42px; --ty: 2px; }
+  .cap-spark > *:nth-child(4) { --tx: 40px; --ty: 4px; }
+  .cap-spark > *:nth-child(5) { --tx: -24px; --ty: 16px; }
+  .cap-spark > *:nth-child(6) { --tx: 26px; --ty: 18px; }
+  .cap-spark > *:nth-child(7) { --tx: -4px; --ty: -38px; }
+  .cap-spark > *:nth-child(8) { --tx: 8px; --ty: 22px; }
+  .cap-spark > *:nth-child(2n) { animation-delay: 0.02s; }
+  .cap-spark > *:nth-child(3n) { animation-delay: 0.04s; }
+  @keyframes capSpark {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.3) rotate(0deg); }
+    30% { opacity: 1; transform: translate(calc(var(--tx) * 0.55), calc(var(--ty) * 0.55)) scale(1.15) rotate(20deg); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.7) rotate(45deg); }
+  }
+
+  .kd-cap-actions { display: flex; align-items: center; justify-content: center; }
+  .kd-cap-btn { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-width: 0; height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #17181B; color: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; cursor: pointer; box-shadow: 0 6px 16px rgba(23, 24, 27, 0.18); transition: transform 0.12s ease, box-shadow 0.12s ease; }
+  .kd-cap-btn:active { transform: scale(0.97); box-shadow: 0 3px 8px rgba(23, 24, 27, 0.16); }
+  .kd-cap-btn[disabled] { opacity: 0.55; cursor: default; box-shadow: none; }
+  :root[data-mode="female"] .kd-cap-btn { background: #E0568A; box-shadow: 0 6px 16px rgba(224, 86, 138, 0.24); }
+  :root[data-theme="dark"] .kd-cap-btn { background: #F2F4F6; color: #17181B; }
+
+
+  /* ── 결과: 경품 티켓 ─────────────────────────────────────────── */
+  .kd-cap-result { display: none; margin: 14px 0 0; }
+  .kd-cap-result.show { display: block; animation: capCardIn 0.5s cubic-bezier(0.18, 1.28, 0.36, 1) both; }
+  @keyframes capCardIn {
+    0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    62% { opacity: 1; transform: translateY(-4px) scale(1.012); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .kct { position: relative; border-radius: 18px; background: #FFFDF8; padding: 14px 14px 12px; box-shadow: 0 0 0 1px #E9DFCE, 0 8px 20px rgba(40, 30, 10, 0.06); }
+  :root[data-theme="dark"] .kct { background: #1E1F25; box-shadow: 0 0 0 1px #30323C; }
+  .kct-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .kct-brand { font-size: 10.5px; font-weight: 900; letter-spacing: -0.03em; color: #17181B; }
+  .kct-brand span { color: #F04452; margin-left: -0.25em; }
+  :root[data-theme="dark"] .kct-brand { color: #F2F4F6; }
+  .kct-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 6px; background: #D7F26D; color: #1B2400; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; transform: rotate(-4deg); box-shadow: 0 1px 0 rgba(23, 24, 27, 0.12); }
+  .kct-cap { display: flex; align-items: center; justify-content: center; margin: 2px 0 0; position: relative; height: 62px; }
+  .kct-cap svg { width: 104px; height: 62px; display: block; overflow: visible; }
+  .kct-fortune { text-align: center; padding: 0 2px; }
+  .kct-kick { display: block; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; color: #E0568A; }
+  .kct-line { margin: 4px 0 6px; font-size: 15.5px; font-weight: 850; line-height: 1.42; letter-spacing: -0.04em; color: #17181B; word-break: keep-all; }
+  :root[data-theme="dark"] .kct-line { color: #F2F4F6; }
+  .kct-color { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 6px; border-radius: 999px; background: #F6EFE3; font-size: 11px; font-weight: 700; letter-spacing: -0.02em; color: #5B5347; }
+  :root[data-theme="dark"] .kct-color { background: #2A2C35; color: #C9CED6; }
+  .kct-color i { width: 15px; height: 15px; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgba(23, 24, 27, 0.12); }
+  .kct-color b { font-weight: 800; color: #17181B; }
+  .kct-mini { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; }
+  .kct-mini svg { display: block; }
+  :root[data-theme="dark"] .kct-color b { color: #F2F4F6; }
+
+  .kct-perf { position: relative; height: 1px; margin: 14px -14px 12px; background: repeating-linear-gradient(90deg, #D9CDBA 0 5px, transparent 5px 10px); }
+  :root[data-theme="dark"] .kct-perf { background: repeating-linear-gradient(90deg, #3A3D49 0 5px, transparent 5px 10px); }
+  .kct-perf::before, .kct-perf::after { content: ""; position: absolute; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #FBF8F2; box-shadow: inset 0 0 0 1px #E9DFCE; }
+  :root[data-mode="female"] .kct-perf::before, :root[data-mode="female"] .kct-perf::after { background: #FCF6EF; }
+  :root[data-theme="dark"] .kct-perf::before, :root[data-theme="dark"] .kct-perf::after { background: #191A1F; box-shadow: inset 0 0 0 1px #30323C; }
+  .kct-perf::before { left: -6px; }
+  .kct-perf::after { right: -6px; }
+
+  .kct-sec { padding: 0 2px; }
+  .kct-sec + .kct-sec { margin-top: 12px; }
+  .kct-store-name { display: block; margin: 4px 0 6px; font-size: 14.5px; font-weight: 850; letter-spacing: -0.035em; color: #17181B; line-height: 1.3; }
+  :root[data-theme="dark"] .kct-store-name { color: #F2F4F6; }
+  .kct-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .kct-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: #F3ECDF; color: #50493E; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.01em; }
+  :root[data-mode="female"] .kct-chip { background: #FBE9EF; color: #8A2C52; }
+  :root[data-theme="dark"] .kct-chip { background: #2A2C35; color: #C9CED6; }
+  .kct-addr { margin: 6px 0 0; font-size: 10.5px; font-weight: 500; line-height: 1.5; color: #8A8378; }
+
+  .kct-hot .kct-kick { display: flex; align-items: center; gap: 5px; }
+  .kct-ad { display: inline-flex; align-items: center; height: 14px; padding: 0 4px; border-radius: 4px; background: #17181B; color: #FFFFFF; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 8px; font-weight: 800; letter-spacing: 0.04em; }
+  .kct-hotrow { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 8px; border-radius: 14px; background: #F6EFE3; text-decoration: none; }
+  :root[data-mode="female"] .kct-hotrow { background: #FBEFF3; }
+  :root[data-theme="dark"] .kct-hotrow { background: #24262E; }
+  .kct-hotrow:active { opacity: 0.82; }
+  .kct-hotrow img { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: #FFFFFF; display: block; }
+  .kct-hot-body { flex: 1 1 auto; min-width: 0; }
+  .kct-hot-body b { display: block; font-size: 12px; font-weight: 700; letter-spacing: -0.02em; color: #17181B; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :root[data-theme="dark"] .kct-hot-body b { color: #F2F4F6; }
+  .kct-hot-body span { display: block; margin-top: 3px; font-size: 10px; font-weight: 600; color: #8A8378; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kct-hot-price { flex: 0 0 auto; font-size: 13px; font-weight: 800; letter-spacing: -0.04em; color: #17181B; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  :root[data-theme="dark"] .kct-hot-price { color: #F2F4F6; }
+  .kct-hotrow.kct-hot-empty { pointer-events: none; }
+  .kct-hotrow.kct-hot-empty .kct-hot-body b { color: #8A8378; font-weight: 600; }
+
+  .kct-actions { margin-top: 14px; display: flex; flex-direction: column; gap: 7px; }
+  .kct-main { display: flex; align-items: center; justify-content: center; height: 46px; border-radius: 14px; background: #17181B; color: #FFFFFF; font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; text-decoration: none; }
+  .kct-main:active { transform: scale(0.985); }
+  :root[data-mode="female"] .kct-main { background: #E0568A; }
+  :root[data-theme="dark"] .kct-main { background: #F2F4F6; color: #17181B; }
+  .kct-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .kct-ghost { height: 38px; border: 0; border-radius: 12px; background: #F3ECDF; color: #50493E; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer; }
+  :root[data-mode="female"] .kct-ghost { background: #FBE9EF; color: #8A2C52; }
+  :root[data-theme="dark"] .kct-ghost { background: #262832; color: #C9CED6; }
+  .kct-ghost:active { opacity: 0.8; }
+  .kct-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid #EFE7DA; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; font-weight: 600; letter-spacing: 0.03em; color: #A39A8C; }
+  :root[data-theme="dark"] .kct-foot { border-top-color: #30323C; }
+
+  .kd-cap-toast { position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 10px); background: #17181B; color: #FFFFFF; padding: 9px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 750; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 95; }
+  .kd-cap-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 360px) { .kd-cap-stage { height: 214px; } .kd-cap-machine { width: 204px; height: 222px; } }
+  @media (prefers-reduced-motion: reduce) {
+    /* 4단계 시퀀스는 그대로 두어 결과가 '띡' 하고 바로 뜨지 않게 함 — 무한 흔들림·스파클만 끔 */
+    .kd-cap-stage.spinning .cap-capsule { animation: none !important; }
+    .kd-cap-stage.opened .cap-spark > * { animation: none !important; }
+  }
+

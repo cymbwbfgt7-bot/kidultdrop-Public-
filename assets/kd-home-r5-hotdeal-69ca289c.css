@@ -1,0 +1,21 @@
+
+  /* 2026-12-31 5라운드 — '오늘의 핫딜' 소프트 섹션 밴드(남 #F3F5F8 / 여 #FAF4EF) + 제휴 안내를 카드에 8px로 딱 붙임 */
+  .top3-sec {
+    margin: 10px 0 10px !important;
+    padding: 12px 12px 10px !important;
+    border-radius: 18px !important;
+    background: #F3F5F8 !important;
+  }
+  :root[data-mode="female"] .top3-sec { background: #FAF4EF !important; }
+  :root[data-theme="dark"] .top3-sec { background: #1F2229 !important; }
+  .top3-sec .sec-head { margin: 0 0 8px 0 !important; padding: 0 2px; align-items: center !important; }
+  .top3-sec .top3-rail { padding-bottom: 0 !important; min-height: 0 !important; align-items: flex-start !important; }
+  .top3-sec .top3-rail > .top3-card { min-height: 0 !important; }
+  .top3-sec .aff-note {
+    margin: 8px 2px 0 !important;
+    padding: 0 !important;
+    font-size: 9.5px !important;
+    line-height: 1.35 !important;
+    color: rgba(107, 114, 128, 0.72) !important;
+  }
+  .top3-sec + .controls { margin-top: 10px !important; padding-top: 0 !important; }

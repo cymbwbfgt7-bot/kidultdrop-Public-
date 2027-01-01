@@ -1,0 +1,351 @@
+
+  /* ==========================================================================
+     2026-12-09 · 자랑탭 사진 위 제품 핀(오늘의집식) · 핫딜 썸네일 폴백 · 글쓰기 사진
+     ========================================================================== */
+  .kg-pins { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .kg-pin {
+    position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+    border-radius: 999px; background: rgba(255, 255, 255, .95);
+    border: 1.5px solid rgba(17, 19, 24, .16);
+    box-shadow: 0 1px 4px rgba(17, 19, 24, .25);
+    pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-style: normal; font-size: 9.5px; font-weight: 800; color: #1d1d1f;
+  }
+  .kg-pin i { font-style: normal; line-height: 1; }
+  .kg-pin:active { transform: scale(.92); }
+  .kgd-img { position: relative; }
+  .kgd-img .kg-pin { width: 22px; height: 22px; margin: -11px 0 0 -11px; font-size: 11px; }
+  .kdg-tag-noimg.kgd-tag-kw {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 60px; width: 60px; height: 60px; white-space: nowrap;
+    border-radius: 12px;
+    font-size: 10px; font-weight: 800; color: var(--muted);
+    border: 1px solid var(--line, #eef0f3); background: var(--kd-bg, #fff);
+  }
+
+  /* 글쓰기: 사진을 원본 비율로 보여 줘야 탭한 위치와 핀 좌표(% )가 정확히 맞습니다. */
+  .kgw-photo.has { aspect-ratio: auto; border-style: solid; border-color: var(--line, #eef0f3); background: #0b0d12; cursor: default; }
+  .kgw-photo.has .kgw-ph, .kgw-photo.has > b, .kgw-photo.has > span { display: none; }   /* 2026-12-12: 사진 위에 남던 '모아 둔 모습 그대로' 안내 숨김 */
+  .kgw-shot { position: relative; display: block; width: 100%; line-height: 0; }
+  .kgw-photo.has .kgw-shot img { position: static; inset: auto; width: 100%; height: auto; object-fit: contain; display: block; }
+  .kgw-photo .kgw-pins { z-index: 3; }
+  .kgw-pin { width: 24px; height: 24px; margin: -12px 0 0 -12px; font-size: 11px; }
+  .kgw-pined { margin-top: 10px; padding: 12px; border: 1px solid var(--line, #eef0f3); border-radius: 14px; background: var(--surface-2, #fafbfc); }
+  .kgw-pined[hidden] { display: none; }
+  .kgw-pined-head { display: flex; align-items: center; gap: 8px; }
+  .kgw-pined-head b { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
+  .kgw-pined-head span { flex: 1 1 auto; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kgw-pined-head button {
+    flex: 0 0 auto; border: 1px solid var(--line, #eef0f3); background: var(--surface, #fff); color: #f04452;
+    font-family: inherit; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 4px 8px; cursor: pointer;
+  }
+  .kgw-pinnow { margin: 9px 0 0; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.45; }
+  .kgw-pinnow b { color: var(--text); font-weight: 800; }
+  .kgw-pinnow span { color: var(--muted); font-weight: 600; }
+  .kgw-textpin { display: flex; align-items: stretch; gap: 8px; margin-top: 8px; }
+  .kgw-textpin input { flex: 1 1 auto; min-width: 0; }
+  .kgw-textpin button {
+    flex: 0 0 auto; padding: 0 12px; border: 1px solid var(--line, #eef0f3); border-radius: 12px;
+    background: var(--surface, #fff); color: var(--text); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .kgw-tags .kgw-tag b { font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+  .kgw-tags .kgw-tag em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); }
+  .kgw-tags .kgw-tag.on { box-shadow: inset 0 0 0 1.5px rgba(47, 107, 255, .55); }
+
+  /* ==========================================================================
+     2026-12-10 · 키덜트존 시안 A(홈 2열) + 시안 B(상세 핀·제품 스트립) 결합
+     - 홈: 설명문 제거 → 인라인 작성바 · 한 줄 칩 · 정렬 한 줄 → 사진이 바로 보임
+     - 카드: 균일 크롭(1 / 0.94) + 태그 수 다크 글래스 + 최저가 화이트 글래스 pill + 2줄
+     - 상세: 사진 바로 아래 '사진 속 제품 N' 가로 스트립
+     라이트·다크·여성(핑크) 모드는 테마 변수(--kd-bg·--surface-2·--text·--accent)로 따라갑니다.
+     ========================================================================== */
+  /* 다른 탭(.wrap 16px)과 같은 좌우 여백 — 2026-12-10 사용자 지적(IMG_5309) */
+  .kdgal-body { padding: 0 16px 96px; }
+  html.gal-detail .kdgal-body { padding-bottom: 10px; }
+  .kdgal-head { padding-bottom: 8px; }
+
+  /* ── 상단 검색창: [프사] + 장식장 · 제품 · 닉네임 검색 (2026-12-10) ── */
+  .kdgal-srch { display: flex; align-items: center; gap: 8px; margin: 11px 0 10px; }
+  .kdgal-myav {
+    flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px;
+    background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .12s ease;
+  }
+  .kdgal-myav:active { transform: scale(.95); }
+  .kdgal-myav .kd-av { width: 100%; height: 100%; }
+  .kdgal-q { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+  .kdgal-q > .q-ic {
+    position: absolute; left: 13px; width: 16px; height: 16px;
+    color: var(--muted); pointer-events: none; display: block;
+  }
+  .kdgal-q input {
+    width: 100%; box-sizing: border-box; height: 40px; padding: 0 36px 0 36px;
+    border: 0; border-radius: 999px; background: var(--surface-2, #f2f4f6); color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: -.02em;
+    -webkit-appearance: none; appearance: none; outline: none;
+  }
+  .kdgal-q input::placeholder { color: var(--muted); font-weight: 600; opacity: .9; }
+  .kdgal-q input::-webkit-search-cancel-button,
+  .kdgal-q input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+  .kdgal-q .qx {
+    position: absolute; right: 6px; width: 28px; height: 28px; padding: 0;
+    border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 13px; line-height: 1; cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+  }
+  .kdgal-q.hasq .qx { display: inline-flex; }
+  .kdgal-q .qx:active { background: rgba(17, 19, 24, .06); }
+
+  /* ── 프로필 사진(프사): 미설정 = 사람 실루엣, 설정 = 원형 크롭 ── */
+  .kd-av {
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; overflow: hidden; background: var(--surface-2, #eef0f3);
+    color: #b7bdc6; flex: 0 0 auto; vertical-align: middle;
+  }
+  .kd-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kd-av svg { width: 74%; height: 74%; display: block; }
+  :root[data-theme="dark"] .kd-av { background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .46); }
+
+  /* 프사 설정 시트 */
+  .kdav-body { padding: 4px 0 8px; text-align: center; }
+  .kdav-prev { display: flex; justify-content: center; margin: 10px 0 2px; }
+  .kdav-prev .kd-av { width: 96px; height: 96px; }
+  .kdav-hint { margin: 12px 0 0; font-size: 11.5px; font-weight: 600; line-height: 1.6; color: var(--muted); letter-spacing: -.02em; }
+  .kdav-btns { display: flex; gap: 8px; margin-top: 18px; }
+  .kdav-btns button {
+    flex: 1 1 0; height: 46px; border-radius: 12px; font-family: inherit;
+    font-size: 13.5px; font-weight: 800; letter-spacing: -.025em; cursor: pointer;
+  }
+  .kdav-pick { border: 0; background: var(--cta, #2f6bff); color: var(--cta-text, #fff); }
+  .kdav-del { border: 1px solid var(--line, #eef0f3); background: var(--surface, #fff); color: var(--muted); }
+  .kdav-del[disabled] { opacity: .45; }
+
+  /* ── 카테고리 칩: 3줄 → 한 줄 가로 스크롤 ── */
+  .kdgal-chips {
+    display: flex; flex-wrap: nowrap; gap: 6px;
+    overflow-x: auto; overflow-y: hidden;
+    margin: 0 -16px; padding: 0 16px 10px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    /* 스냅이 첫 칩을 패딩 밖(0px)으로 당겨 붙이지 않도록 스크롤 패딩을 같이 둡니다. */
+    scroll-padding-left: 16px; scroll-padding-right: 16px;
+  }
+  .kdgal-chips::-webkit-scrollbar { display: none; }
+  .kdgal-chips button {
+    flex: 0 0 auto; height: 31px; padding: 0 13px;
+    border: 0; border-radius: 999px; background: var(--surface-2, #f2f4f6); color: var(--muted);
+    font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: -.025em;
+    cursor: pointer; scroll-snap-align: start;
+    transition: background .14s ease, color .14s ease;
+  }
+  .kdgal-chips button.on { background: var(--text, #191f28); color: var(--kd-bg, #fff); }
+  :root[data-mode="female"] .kdgal-chips button.on { background: var(--accent, #d94b80); color: #fff; }
+
+  /* ── 정렬 한 줄: [남성|여성] · N개의 장식장 · 추천 · 최신 · 인기 + 새로고침 ── */
+  .kdgal-sort { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; }
+  /* 2026-12-12 사용자 지시: 키덜트존 정렬 줄의 작은 [남성|여성] 토글은 제거(상단 헤더 토글로 통일) */
+  .kdgal-sort .s-n {
+    flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    font-size: 11px; font-weight: 600; color: var(--muted);
+    letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  }
+  .kdgal-sort .s-n b { color: var(--text); font-weight: 800; }
+  .kdgal-sort .s-seg {
+    margin-left: auto; display: inline-flex; gap: 1px; padding: 2px;
+    border-radius: 999px; background: var(--surface-2, #f2f4f6);
+  }
+  .kdgal-sort .s-seg button {
+    height: 26px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 700; letter-spacing: -.025em; cursor: pointer;
+  }
+  .kdgal-sort .s-seg button.on {
+    background: var(--kd-bg, #fff); color: var(--text);
+    box-shadow: 0 1px 3px rgba(17, 19, 24, .13);
+  }
+  .kdgal-sort .s-rf {
+    flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 999px;
+    background: var(--surface-2, #f2f4f6); color: var(--muted); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .kdgal-sort .s-rf svg { width: 15px; height: 15px; }
+  .kdgal-sort .s-rf:active svg { transform: rotate(180deg); transition: transform .3s ease; }
+  /* 모드를 바꾸면 목록이 살짝 떠오르며 다시 정렬됩니다(렉 없는 0.22초). */
+  @keyframes galResortIn { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .kdgal-grid.gal-resort { animation: galResortIn .22s cubic-bezier(.22,1,.36,1) both; }
+  @media (prefers-reduced-motion: reduce) { .kdgal-grid.gal-resort { animation: none !important; } }
+
+  /* ── 2열 균일 크롭 카드 ── */
+  .kdgal-grid { gap: 16px 8px; padding-bottom: 10px; }
+  .kg-img { aspect-ratio: 1 / 0.94; border-radius: 12px; }
+  .kg-img img { transition: transform .25s ease; }
+  .kg-card:active .kg-img img { transform: scale(1.015); }
+  .kg-badge {
+    position: absolute; left: 7px; top: 7px; z-index: 2;
+    display: inline-flex; align-items: center; gap: 3px; height: 21px; padding: 0 7px 0 5px;
+    border-radius: 7px; background: rgba(17, 19, 24, .42);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .kg-badge svg { width: 12px; height: 12px; display: block; opacity: .95; margin-top: -1px; }
+  .kg-price {
+    position: absolute; left: 7px; bottom: 7px; z-index: 2;
+    display: inline-flex; align-items: center; height: 24px; padding: 0 8px;
+    border-radius: 8px; background: rgba(255, 255, 255, .94);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    color: #191f28; font-family: inherit; font-size: 11.5px; font-weight: 800;
+    letter-spacing: -.025em; font-variant-numeric: tabular-nums;
+    box-shadow: 0 1px 4px rgba(17, 19, 24, .16); cursor: pointer;
+  }
+  .kg-price em { font-style: normal; margin-right: 4px; font-size: 10px; font-weight: 700; color: #f04452; }
+  .kg-price:active { transform: scale(.96); }
+  .kg-title {
+    margin-top: 7px; font-size: 12.8px; font-weight: 600; line-height: 1.36; letter-spacing: -.025em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kg-card .kg-foot { margin-top: 3px; font-size: 11px; }
+  .kg-card .kg-like { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+  .kg-card .kg-like svg { width: 12px; height: 12px; display: block; }
+  .kg-ad .kg-title { margin-top: 7px; }
+  .kg-ad .kg-foot { margin-top: 3px; }
+  .kg-ad .kg-price em { color: #f04452; }
+
+  /* ── 우하단 '＋ 자랑하기' 알약 FAB (오늘의집 스타일) ── */
+  .kdgal-fab {
+    position: fixed; right: 16px; bottom: calc(98px + env(safe-area-inset-bottom)); z-index: 67;   /* 2026-12-12: 하단바와 붙어 보이던 것을 10px만 띄웠습니다 */
+    display: none; align-items: center; gap: 5px;
+    height: 46px; padding: 0 17px 0 12px; border: 0; border-radius: 999px;
+    background: var(--text, #191f28); color: var(--kd-bg, #fff); cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -.03em;
+    box-shadow: 0 8px 20px rgba(17, 19, 24, .26), 0 0 0 3px var(--kd-bg, #fff);
+    transition: transform .14s ease;
+  }
+  .kdgal-fab svg { width: 18px; height: 18px; display: block; }
+  .kdgal-fab span { display: block; line-height: 1; }
+  .kdgal-fab:active { transform: scale(.95); }
+  html.gal-mode .kdgal-fab { display: flex; }
+  html.gal-detail .kdgal-fab, html.gal-write .kdgal-fab { display: none; }
+  :root[data-mode="female"] .kdgal-fab { background: var(--accent, #d94b80); color: #fff; }
+
+  /* ── 상세: 사진 바로 아래 '사진 속 제품' 가로 스트립 ── */
+  /* 2026-12-23: 헤더 구분선에 작성자 줄이 붙어 보이던 것 — 위아래 여백을 맞춰 시원하게 띄웁니다. */
+  .kgd-head { margin: 14px 0 12px; }
+  .kgd-img { margin: 0 0 0; border-radius: 14px; }
+  /* 사진 위 ＋ 핀 — 하단 스트립과 같은 제품으로 이어집니다. */
+  .kgd-img .kg-pin {
+    width: 26px; height: 26px; margin: -13px 0 0 -13px;
+    border: 1.5px solid rgba(17, 19, 24, .08); background: rgba(255, 255, 255, .96);
+    box-shadow: 0 2px 7px rgba(17, 19, 24, .3); color: #1d1d1f;
+  }
+  .kgd-img .kg-pin i { font-size: 17px; font-weight: 500; line-height: 1; margin-top: -1px; }
+  .kgd-img .kg-pin:active { transform: scale(.9); }
+  .kgd-comment { margin: 13px 0 0; }
+  .kgd-strip { margin: 12px 0 0; padding: 11px 0 11px; border-radius: 16px; background: var(--surface-2, #f7f8fa); }
+  .kgd-strip-h { display: flex; align-items: baseline; gap: 6px; padding: 0 12px; }
+  /* 2026-12-12: 제목이 '사진 속 물건과 비슷한 제품'으로 길어져, 오른쪽 '최저가 바로 보기'와
+     한 줄에 나란히 앉고 좁은 화면에서도 어색하게 끊기지 않도록 폭을 나눠 둡니다. */
+  .kgd-strip-h b { font-size: 12px; font-weight: 800; letter-spacing: -.035em; flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kgd-strip-h .h-go { flex: 0 0 auto; white-space: nowrap; }
+  .kgd-strip-h b i { font-style: normal; font-weight: 800; color: var(--accent, #191f28); }
+  :root[data-mode="female"] .kgd-strip-h b i { color: var(--accent, #d94b80); }
+  .kgd-strip-h .h-go {
+    margin-left: auto; padding: 0; border: 0; background: transparent;
+    font-family: inherit; font-size: 10.5px; font-weight: 650; color: var(--muted);
+    letter-spacing: -.02em; cursor: pointer;
+  }
+  .kgd-strip-h .h-go:active { opacity: .55; }
+  .kgd-strip-row {
+    display: flex; gap: 8px; margin-top: 9px; padding: 0 12px 1px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .kgd-strip-row::-webkit-scrollbar { display: none; }
+  .kgd-sp {
+    flex: 0 0 auto; width: 164px; display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px 6px 6px; border: 0; border-radius: 12px;
+    background: var(--kd-bg, #fff); color: var(--text);
+    font-family: inherit; text-align: left; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(17, 19, 24, .05);
+  }
+  .kgd-sp:active { transform: scale(.985); }
+  .kgd-sp img {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 9px; object-fit: cover;
+    background: var(--surface-2, #eef0f3);
+  }
+  .kgd-sp .sp-kw {
+    flex: 0 0 auto; width: 46px; height: 46px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface-2, #eef0f3); color: var(--muted);
+  }
+  .kgd-sp .sp-kw svg { width: 20px; height: 20px; }
+  .kgd-sp img.sp-off { background: var(--surface-2, #eef0f3); }
+  .kgd-sp .sp-t { flex: 1 1 auto; min-width: 0; }
+  .kgd-sp .sp-n {
+    display: block; font-size: 11px; font-weight: 700; letter-spacing: -.025em; line-height: 1.32;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kgd-sp .sp-p {
+    display: block; margin-top: 3px; font-size: 12px; font-weight: 800; letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .kgd-sp .sp-p em { font-style: normal; margin-right: 3px; font-size: 9.5px; font-weight: 600; color: var(--muted); }
+  .kgd-sp .sp-p.off { color: var(--muted); font-weight: 650; }
+
+  /* ── 2026-12-23: 상세 공유·하트 바로 밑 '사진 속 물건과 비슷한 제품' ──
+     토스·무신사·크림 톤 — 배지 없이 썸네일·이름 2줄·최저가만. 한눈에 여러 개가 들어오도록 아담하게. */
+  .kgd-sim { margin: 18px 0 0; }
+  .kgd-sim[hidden] { display: none; }
+  .kgd-sim-h { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 0 0 9px; }
+  .kgd-sim-h b { min-width: 0; font-size: 13px; font-weight: 800; letter-spacing: -.03em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kgd-sim-row {
+    display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px 2px;
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .kgd-sim-row::-webkit-scrollbar { display: none; }
+  .kgd-sim-card {
+    flex: 0 0 auto; width: 104px; padding: 0; border: 0; background: transparent;
+    display: flex; flex-direction: column; text-align: left; cursor: pointer;
+    font-family: inherit; color: var(--text);
+  }
+  .kgd-sim-card:active { opacity: .72; }
+  .kgd-sim-thumb {
+    position: relative; display: block; width: 104px; height: 104px; border-radius: 10px;
+    overflow: hidden; background: var(--surface-2, #f5f6f8);
+  }
+  .kgd-sim-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kgd-sim-thumb .sim-fb { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; color: var(--muted); opacity: .5; }
+  .kgd-sim-thumb .sim-fb svg { width: 34px; height: 34px; }
+  .kgd-sim-thumb.broken img { display: none; }
+  .kgd-sim-thumb.broken .sim-fb { display: flex; }
+  .kgd-sim-name {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+    min-height: 30px; margin: 6px 0 0; font-size: 11px; font-weight: 600; line-height: 1.36;
+    letter-spacing: -.025em; word-break: keep-all;
+  }
+  .kgd-sim-price {
+    display: block; margin: 3px 0 0; font-size: 12px; font-weight: 800; letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .kgd-sim-price em { font-style: normal; margin-right: 3px; font-size: 9px; font-weight: 600; color: var(--muted); }
+
+  /* ── 상세 하단 '다른 장식장' ── */
+  .kgd-more { margin: 26px 0 4px; padding-top: 18px; border-top: 1px solid var(--line, #eef0f3); }
+  .kgd-more-h { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+  .kgd-more-h b { font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
+  .kgd-more-h span { font-size: 11px; font-weight: 650; color: var(--muted); letter-spacing: -.02em; }
+  .kgd-more-grid { gap: 14px 8px; }
+  html.gal-detail .kgd-more-grid .kg-title { font-size: 12px; }
+
+  /* 핫딜 썸네일이 404면 '?' 대신 카테고리 기본 그림 */
+  .thumb-fallback { display: flex; align-items: center; justify-content: center; background: var(--surface-2, #f5f6f8); }
+  .thumb-fallback .thumb-fb { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--muted); opacity: .5; }
+  .thumb-fallback .thumb-fb svg { width: 58%; height: 58%; }
+  /* 메인 그리드 AD 카드 — 사진이 끝까지 안 뜨면 아이콘 자리(빈 회색 박스 방지, 2026-12-09) */
+  .ad-img .ad-img-fb {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    color: var(--muted); opacity: .5; background: var(--surface-2, #f5f6f8);
+  }
+  .ad-img .ad-img-fb svg { width: 40%; height: 40%; max-width: 72px; max-height: 72px; }
+  .ad-img.img-broken .ad-img-fb { display: flex; }
+  .ad-img.img-broken img { visibility: hidden; }

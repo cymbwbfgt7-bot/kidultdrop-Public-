@@ -1,0 +1,31 @@
+
+  /* ==========================================================================
+     2026-12-10 · 실기기 제보 마지막 폴리싱
+     1) 가로 카테고리 탭 줄을 손가락으로 가로 스와이프할 때 세로로 살짝 흔들리면
+        줄 안쪽이 세로로 스크롤되며 글씨가 잘리던 문제.
+        — 가로 스크롤 컨테이너의 세로 스크롤을 아예 막고, 그 줄에서는 가로 팬만 받습니다.
+     ========================================================================== */
+  #chips, #subchips, #subsubchips, .controls .chips {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: none;
+  }
+  /* 핫딜 가로 줄은 세로 스크롤만 막고(안쪽 말림 방지), 세로 페이지 스크롤은 그대로 둡니다. */
+  .top3-rail { overflow-y: hidden !important; }
+  #chips { align-items: center; padding-top: 1px; padding-bottom: 1px; }
+
+  /* ── 2) 키덜트존 글쓰기 화면: 하단 플로팅 탭 바가 입력칸·등록 버튼을 가리지 않게 숨김 ── */
+  html.gal-write .bottom-nav { display: none !important; }
+  html.gal-write .kdgal { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  html.gal-write .kdgal-body { padding-bottom: 24px; }
+  html.gal-write .kgw { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
+  /* ── 3) '핀 없이 상품명만 적기'와 '상품 링크(선택)' 칸을 선으로 분리 ── */
+  .kgw-url { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line, #eef0f3); }
+  .kgw-url-lab { display: flex; align-items: baseline; justify-content: space-between; }
+  .kgw-url-lab b { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; }
+  .kgw-url-lab span { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .kgw-search { scroll-margin-bottom: 140px; }
+  #kgwUrl, #kgwQ { scroll-margin-bottom: 140px; }

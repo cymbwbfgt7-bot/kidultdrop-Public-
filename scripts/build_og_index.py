@@ -24,7 +24,11 @@ LIVE_BASE = "https://kidultdrop.com"
 
 
 def load_items(html_path: str) -> list[dict]:
-    src = open(html_path, encoding="utf-8").read()
+    # 2027-01-01 홈 인라인 분리: ITEMS 는 /assets/kd-home-app-core-*.js 로 옮겼지만,
+    # kd_home_assets.home_source() 가 분리 자산을 인라인 상태로 되돌려 주므로 분리 전과 같은 코드로 읽습니다.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import kd_home_assets
+    src = kd_home_assets.home_source(os.path.dirname(os.path.abspath(html_path)))
     i = src.index("const ITEMS = [")
     j = src.index("\n];", i) + 3
     ctx = quickjs.Context()

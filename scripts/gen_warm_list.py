@@ -105,7 +105,12 @@ def sub_query_map(body: str):
 
 
 def main():
-    src = INDEX.read_text(encoding="utf-8")
+    # 2027-01-01 홈 인라인 분리: CAT_MULTI·SUB_QUERY 등 설정은 /assets/kd-home-app-core-*.js 에 있으므로
+    # kd_home_assets.home_source() 로 분리 자산을 인라인 상태로 되돌려 읽습니다.
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import kd_home_assets
+    src = kd_home_assets.home_source(ROOT)
     entries = []
     seen = set()
 

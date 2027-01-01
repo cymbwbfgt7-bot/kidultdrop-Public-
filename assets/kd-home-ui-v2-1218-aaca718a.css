@@ -1,0 +1,236 @@
+
+  /* ==========================================================================
+     2026-12-18 · UI v2 — 무신사·네이버 레퍼런스 개편 (beta 전용)
+     ① 아이콘: 얇은 1.5~1.8px 선·네모 박스 장식 → 2.1px 굵은 단색 심볼로 사이트 전체 통일
+     ② 하단바: 7칸 그대로 + 무신사식 '떠 있는 반투명 글래스 캡슐', HOT 알약 제거
+     ③ 상품 카드: 사진 위 오버레이 3개 → 찜 1개, 정보는 3단(이름 → 할인%·가격 → 판매처·배송)
+     ④ '1위'·'사러가기 →'·'오늘 최저'·불꽃 이모지 같은 AI 상투 장식 제거
+     ========================================================================== */
+
+  /* ---- ① 아이콘 규격 통일 (모든 화면·모든 크기에서 같은 굵기) ---- */
+  svg.ic,
+  svg.ic *,
+  .q-ic,
+  .bottom-nav .nav-ico svg,
+  .kdgal-fab svg { stroke-width: 2.1; }
+  svg.ic[fill="currentColor"] { stroke-width: 0; }
+
+  /* ---- ② 하단바: 떠 있는 반투명 글래스 캡슐 (7칸 유지) ---- */
+  @media (max-width: 560px) {
+    .bottom-nav {
+      left: 12px !important;
+      right: 12px !important;
+      bottom: calc(9px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)) !important;
+      width: auto !important;
+      max-width: 520px !important;
+      margin: 0 auto !important;
+      padding: 6px 4px 5px !important;
+      border-radius: 25px !important;
+      border: 1px solid rgba(17, 24, 39, 0.07) !important;
+      background: rgba(255, 255, 255, 0.74) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+      backdrop-filter: blur(22px) saturate(180%) !important;
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.13), 0 1px 0 rgba(255, 255, 255, 0.8) inset !important;
+    }
+    :root[data-theme="dark"] .bottom-nav {
+      background: rgba(22, 22, 26, 0.76) !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06) inset !important;
+    }
+  }
+  /* 7칸: 아이콘 22px + 라벨 9.5px 한 줄. HOT 배지가 사라진 만큼 칸이 넉넉해집니다. */
+  .bottom-nav { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+  .bottom-nav .nav-btn {
+    padding: 6px 0 3px !important;
+    gap: 3px !important;
+    border-radius: 16px;
+    font-weight: 600;
+  }
+  .bottom-nav .nav-btn > span:last-child {
+    font-size: 9.5px !important;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .bottom-nav .nav-btn.active > span:last-child { font-weight: 800; }
+  /* 2026-12-22 QA: 키덜트존 아이콘(그라데이션 스쿼클)은 시그니처라 항상 컬러 유지.
+     대신 라벨은 다른 탭과 같은 회색·보통 굵기로 두고, 키덜트존 탭이 열렸을 때만 진한 잉크·굵게 = 활성 표시. */
+  .bottom-nav .nav-btn[data-nav="gal"] > span:last-child {
+    font-size: 9.5px !important;
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    color: var(--kd-sub);
+  }
+  .bottom-nav .nav-btn[data-nav="gal"].active > span:last-child {
+    font-size: 9.5px !important;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: var(--kd-ink);
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] > span:last-child { color: var(--kd-sub); }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"].active > span:last-child { color: #ffffff; }
+  .bottom-nav .nav-btn .nav-ico .ic { width: 22px !important; height: 22px !important; }
+  /* HOT 알약 완전 제거 */
+  .bottom-nav .nav-hot,
+  .bottom-nav .nav-hot.kdgal-hot,
+  .nav-hot { display: none !important; }
+  /* 활성 표시: 흰 바탕에서도 보이는 옅은 잉크 알약(미끄러지는 표시는 그대로) */
+  .bottom-nav .nav-ind {
+    top: 4px !important;
+    bottom: 4px !important;
+    border-radius: 18px !important;
+    background: rgba(17, 24, 39, 0.055) !important;
+    box-shadow: none !important;
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-ind {
+    background: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: none !important;
+  }
+  /* 정중앙 키덜트존: 기존 3색 그라데이션 스쿼클 유지(2026-12-18 사용자 지시로 단색 잉크 → 그라데이션 복원) */
+  .bottom-nav .nav-btn[data-nav="gal"] { padding-top: 6px !important; }
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico-wrap {
+    width: 34px !important;
+    height: 22px !important;
+    border-radius: 9px !important;
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 52%, #ec4899 100%) !important;
+    background-clip: padding-box;
+    box-shadow: 0 3px 9px rgba(59, 91, 219, 0.28) !important;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico {
+    position: static !important;
+    inset: auto !important;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .bottom-nav .nav-btn[data-nav="gal"] .nav-ico svg {
+    width: 18px !important;
+    height: 18px !important;
+    color: #ffffff;
+  }
+  .bottom-nav .nav-btn[data-nav="gal"].active .nav-ico-wrap {
+    box-shadow: 0 4px 12px rgba(59, 91, 219, 0.38), 0 0 0 2px rgba(255, 255, 255, 0.9) !important;
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"].active .nav-ico-wrap {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(20, 20, 23, 0.9) !important;
+  }
+  :root[data-theme="dark"] .bottom-nav .nav-btn[data-nav="gal"] .nav-ico svg { color: #ffffff; }
+
+  /* ---- ③ 상품 카드: 네이버식 3단 정보 ---- */
+  #list .prod-card .card-img,
+  :root[data-theme="light"] #list .prod-card .card-img {
+    border-radius: 12px;
+    aspect-ratio: 1 / 1;
+    background: #f6f7f9;
+    box-shadow: inset 0 0 0 1px rgba(17, 24, 39, 0.045);
+  }
+  :root[data-theme="dark"] #list .prod-card .card-img {
+    background: #191a1f;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  /* 네이버·쿠팡처럼 사진은 항상 정사각으로 고정 — 박스 사진과 실사진이 섞여도 줄이 맞습니다. */
+  #list .prod-card .card-img > img {
+    border-radius: 12px;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+  }
+  #list .prod-card { contain-intrinsic-size: auto 258px; }
+  #list .prod-card .card-body { padding: 9px 2px 2px !important; }
+  #list .prod-card .card-title {
+    margin: 0 !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.4 !important;
+    letter-spacing: -0.02em;
+    min-height: 0 !important;
+    max-height: 2.8em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #list .prod-card .card-price { margin-top: 5px !important; gap: 4px !important; align-items: baseline; }
+  #list .prod-card .card-price .pct { font-size: 13.5px !important; }
+  #list .prod-card .card-price .now { font-size: 15.5px !important; }
+  #list .prod-card .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--kd-sub, #64707d);
+  }
+  #list .prod-card .card-meta-t {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #list .prod-card .card-mini {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--kd-mid, #3f4a57);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  :root[data-theme="dark"] #list .prod-card .card-mini { color: #b0b8c1; }
+  :root[data-theme="dark"] #list .prod-card .card-meta { color: #8b95a1; }
+  #list .prod-card .card-mini:active { opacity: 0.6; }
+  /* 사진 위에 남기는 것은 찜 하나뿐 — 옛 배지·비교 칩·'최저가 →' 버튼은 카드에서 쓰지 않습니다. */
+  #list .prod-card .disc-badge,
+  #list .prod-card .card-cmp-ico,
+  #list .prod-card .card-go,
+  #list .prod-card .card-brand,
+  #list .prod-card .card-orig,
+  #list .prod-card .card-ship,
+  #list .prod-card .card-foot { display: none !important; }
+  #list .prod-card .card-fav,
+  #list .prod-card .card-fav.on {
+    top: 6px; right: 6px;
+    width: 26px; height: 26px;
+    background: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  #list .prod-card .card-fav .ic { width: 16px; height: 16px; }
+  :root[data-theme="dark"] #list .prod-card .card-fav,
+  :root[data-theme="dark"] #list .prod-card .card-fav.on { background: rgba(38, 38, 46, 0.66); }
+
+  /* ---- ④ 오늘의 핫딜 줄: 순번 배지·'사러가기 →' 없이 이름·가격·판매처만 ---- */
+  .top3-rank,
+  .top3-go { display: none !important; }
+  .top3-sec .sec-head { align-items: baseline; }
+  .top3-sec .sec-title { gap: 6px; }
+  .top3-sec .sec-ico { color: var(--kd-sub, #64707d); }
+  .top3-sec .sec-ico .ic { width: 15px; height: 15px; }
+  .top3-card { border-radius: 12px !important; padding: 10px !important; }
+  .top3-card .thumb { width: 58px !important; height: 58px !important; }
+  .top3-card .top3-name { font-weight: 500; }
+  .top3-card .top3-mall { font-weight: 500; color: var(--soft-text, #64707d); }
+  .top3-foot { min-height: 0 !important; }
+  .top3-sec .top3-rail { gap: 8px; }
+  .kd-hotband .hb-lab { gap: 0; }
+
+  /* ---- 2026-12-22 QA: 데스크톱 캘린더 카드가 전체 너비로 늘어나지 않게 2열 그리드 ---- */
+  @media (min-width: 900px) {
+    .kdcal { max-width: 1040px; margin-left: auto; margin-right: auto; }
+    .kdcal-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  }
+
+  /* ---- 2026-12-22 QA: 데스크톱에서 '오늘의 핫딜' 5장을 한 줄에 모두 보이게 (가로 스크롤 숨김 제거) ---- */
+  @media (min-width: 860px) {
+    .top3-sec .top3-rail { overflow-x: visible; flex-wrap: nowrap; }
+    .top3-sec .top3-card { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; }
+  }
+
+  /* ---- 하단 요약/가이드 블록: 표·질문만 남기고 조용하게 ---- */
+  .kdsum h2, .kdfaq h2 { color: var(--text); }
+  .kdsum table { font-feature-settings: "tnum" 1; }
+  .kdfaq details summary { font-size: 12.5px; }

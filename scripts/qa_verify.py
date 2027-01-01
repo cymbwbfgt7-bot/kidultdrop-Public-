@@ -34,8 +34,37 @@ def read(rel):
         return ""
 
 
+def _kd_home_assets():
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import kd_home_assets  # 2027-01-01 홈 인라인 분리 — 분리 자산을 되돌려 읽는 공용 도우미
+    return kd_home_assets
+
+
 def read_index():
-    return read("index.html")
+    """index.html + 분리된 /assets/kd-home-* 자산을 인라인 상태로 되돌린 문자열(2027-01-01 분리)."""
+    try:
+        return _kd_home_assets().home_source(ROOT)
+    except Exception:
+        return read("index.html")
+
+
+def _expand_live_home(body):
+    """라이브 홈 HTML 의 /assets/kd-home-* 분리 자산을 라이브에서 받아 인라인으로 펼칩니다."""
+    try:
+        ka = _kd_home_assets()
+    except Exception:
+        return body
+
+    def load(url):
+        try:
+            st, t = http_get(LIVE + url)
+            return t if st == 200 else ""
+        except Exception:
+            return ""
+
+    return ka.expand(body, load)
 
 
 class Checks:
@@ -325,6 +354,9 @@ def check_live(c):
     try:
         st, body = http_get(LIVE + "/?nocache=" + str(int(datetime.datetime.now().timestamp())))
         c.add("라이브 홈 200", st == 200 and "kidultdrop" in body.lower())
+        # 2027-01-01 홈 인라인 분리 — 라이브 index.html 은 /assets/kd-home-*.css|js 를 참조하므로
+        # 분리 자산을 받아 인라인으로 되돌린 본문에서 기존 화면 기능 문자열을 확인합니다.
+        body = _expand_live_home(body)
         c.add("라이브 홈 새 버전 반영(핫딜 860px)", "@media (min-width: 860px)" in body and "kgw-leave[hidden]" in body)
         # 2026-12-31 5탭 리퀴드 캡슐 하단바(최저가·지도·키덜트존·캘린더·도구)로 교체 — 이전 7칸 B+ 기준을 새 디자인 기준으로 갱신
         c.add("라이브 홈 새 버전 반영(하단 5탭 리퀴드 캡슐 + stroke 1.9 + 캘린더 주차)",

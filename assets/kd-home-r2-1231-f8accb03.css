@@ -1,0 +1,365 @@
+
+/* ==========================================================================
+   2026-12-31 베타 2라운드 — 아트 디렉션 4원칙 · 5탭 하단바 · 신품|중고 세그먼트 · 기상청 · D-day 스티커
+   이 블록이 index.html 의 마지막 <style> 이며, 앞선 규칙을 #id·!important 로 덮습니다.
+   ========================================================================== */
+
+/* ① 모드별 질감: 남성 = 쿨 화이트 #F7F8FA + 슬레이트/블루 · 여성 = 밀크 크림 #FCFBF8 + 코랄/핑크 */
+:root[data-theme="light"] {
+  --kd-bg: #F7F8FA; --kd-tile: #F1F3F7; --kd-chip: #EDF0F4; --kd-line: #E6E9EF;
+  --bg: #F7F8FA; --surface: #FFFFFF; --surface-2: #F1F3F7; --line: #E6E9EF;
+  --r2-accent: #2563EB; --r2-accent-soft: rgba(37, 99, 235, .10);
+}
+:root[data-mode="female"][data-theme="light"] {
+  --kd-bg: #FCFBF8; --kd-tile: #F6EEE3; --kd-chip: #F6EFE5; --kd-line: #EFE6D8;
+  --bg: #FCFBF8; --surface: #FFFFFF; --surface-2: #F6EEE3; --line: #EFE6D8;
+  --r2-accent: #E0568A; --r2-accent-soft: rgba(224, 86, 138, .12);
+}
+:root[data-theme="dark"] {
+  --kd-bg: #121317; --kd-tile: #1C1D23; --kd-chip: #1C1D23; --kd-line: #2A2B33;
+  --bg: #121317; --surface: #17181D; --surface-2: #1C1D23; --line: #2A2B33;
+  --r2-accent: #5B9DFF; --r2-accent-soft: rgba(91, 157, 255, .16);
+}
+:root[data-mode="female"][data-theme="dark"] { --r2-accent: #FB7185; --r2-accent-soft: rgba(251, 113, 133, .16); }
+html, body { background: var(--kd-bg) !important; }
+
+/* ② 상단 헤더: 스크롤 시 반투명 블러 + 모드별 종이 톤 */
+.topbar {
+  background: rgba(247, 248, 250, 0.82) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  transition: background-color .22s ease, box-shadow .22s ease;
+}
+:root[data-mode="female"][data-theme="light"] .topbar { background: rgba(252, 251, 248, 0.84) !important; }
+:root[data-theme="dark"] .topbar { background: rgba(18, 19, 23, 0.82) !important; }
+.topbar.kd-scrolled { box-shadow: 0 0.5px 0 rgba(17, 24, 39, 0.08); }
+#meHeadBtn { width: 36px; min-width: 36px; height: 36px; border-radius: 999px; color: var(--kd-ink); }
+#meHeadBtn .ic { width: 19px; height: 19px; stroke-width: 1.9; }
+#meHeadBtn:active { transform: scale(0.94); }
+
+/* ③ 시그니처: 라운드 14 사진 + tabular 굵은 가격 + 모노 보조 라벨 + KD. 마크 */
+#list .prod-card .card-img,
+:root[data-theme="light"] #list .prod-card .card-img {
+  border-radius: 14px !important;
+  background: var(--kd-tile) !important;
+  box-shadow: none !important;
+}
+#list .prod-card .card-img > img { border-radius: 14px !important; }
+#list .prod-card .card-price .now,
+.card-price .now {
+  font-family: inherit !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.045em !important;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+#list .prod-card .card-price .pct { font-weight: 800 !important; letter-spacing: -0.03em; }
+#list .prod-card .card-meta { letter-spacing: -0.01em; }
+#list .prod-card .card-mini {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px !important; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--kd-sub) !important;
+  padding: 3px 7px; border-radius: 999px; background: var(--kd-tile);
+}
+.kd-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* ④ 박스 지옥 탈출: 오늘의 핫딜 — 회색 타일 박스 대신 사진+글 (매거진 레일) */
+.top3-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 8px !important;
+  width: 180px !important;
+  align-items: flex-start !important;
+}
+.top3-card .thumb, .top3-card .thumb.sm { width: 60px !important; height: 60px !important; border-radius: 14px !important; background: var(--kd-tile) !important; }
+.top3-card .thumb img { border-radius: 14px !important; }
+.top3-card .top3-name { font-size: 12px !important; font-weight: 600 !important; line-height: 1.36 !important; letter-spacing: -0.02em; }
+.top3-card .top3-foot { justify-content: flex-start !important; text-align: left !important; margin-top: 3px !important; }
+.top3-card .top3-mall { text-align: left !important; }
+.top3-card .top3-now { font-family: inherit !important; font-weight: 800 !important; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.top3-card .top3-mall { font-size: 10px !important; }
+.top3-sec .aff-note { margin-top: 9px !important; }
+
+/* ⑤ 최저가 탭 안 '신품 최저가 | 중고 3사 시세' 초슬림 밑줄 탭 (2026-12-31 3라운드 · AFTER 1번 목업) */
+.kd-seg-wrap { margin: 8px 0 0; }
+.kd-seg {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  padding: 0; border-radius: 0; background: transparent;
+  border-bottom: 1px solid var(--kd-line);
+}
+.kd-seg-ind {
+  position: absolute; bottom: 0; left: 0; height: 2.5px; width: 50%;
+  border-radius: 2px; background: #111827;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0.24, 1);
+  will-change: transform; z-index: 2;
+}
+:root[data-theme="dark"] .kd-seg-ind { background: #F2F4F6; }
+.kd-seg-b {
+  position: relative; z-index: 1; height: 32px; padding: 0 2px; border: 0; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -0.025em;
+  color: #8B8D94; cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s ease;
+}
+.kd-seg-b.on { color: #111827; font-weight: 800; }
+.kd-seg[data-on="used"] .kd-seg-b.on { color: #111827; }
+:root[data-theme="dark"] .kd-seg-b { color: #8B8D94; }
+:root[data-theme="dark"] .kd-seg-b.on { color: #F2F4F6; }
+html.map-mode .kd-seg-wrap, html.cal-mode .kd-seg-wrap, html.gal-mode .kd-seg-wrap,
+html[data-gal-view="detail"] .kd-seg-wrap, html[data-gal-view="write"] .kd-seg-wrap,
+.wrap.kd-fc-view .kd-seg-wrap { display: none !important; }
+
+/* ⑦ D-day 다꾸 스티커 배지 — /cal/ 발매 카드 (.kdc-dday: 확정일은 기울어진 스티커, 미정은 깔끔한 회색 배지) */
+.kdc { position: relative; overflow: visible; }
+.kdc .kdc-dday {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-top: 5px; padding: 0 2px; height: auto; min-width: 0;
+  border-radius: 0; background: transparent; color: var(--kd-sub);
+  font-family: inherit; font-size: 10px !important; font-weight: 700 !important;
+  letter-spacing: -0.01em; transform: none; box-shadow: none;
+}
+.kdc .kdc-dday.kdc-sticker {
+  height: 22px; min-width: 46px; padding: 0 7px; border-radius: 7px;
+  transform: rotate(-4deg);
+  background: var(--kd-tile); color: var(--kd-ink);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px !important; font-weight: 800 !important; letter-spacing: -0.01em;
+  box-shadow: 0 1px 0 rgba(17, 24, 39, 0.08);
+}
+.kdc .kdc-dday.kdc-sticker.soon { background: #FFE08A; color: #3A2E00; box-shadow: 0 1px 0 rgba(17, 24, 39, 0.16); }
+.kdc .kdc-dday.kdc-sticker.today { background: #17181B; color: #FFFFFF; transform: rotate(-5deg); }
+.kdc .kdc-dday.kdc-sticker.past { background: transparent; color: var(--kd-sub); box-shadow: none; transform: none; }
+:root[data-mode="female"] .kdc .kdc-dday.kdc-sticker { background: #FBE3EB; color: #8A2C52; }
+:root[data-mode="female"] .kdc .kdc-dday.kdc-sticker.soon { background: #FFD3E0; color: #7A1436; }
+:root[data-mode="female"] .kdc .kdc-dday.kdc-sticker.today { background: #E0568A; color: #FFFFFF; }
+:root[data-theme="dark"] .kdc .kdc-dday.kdc-sticker { background: #2A2C35; color: #E6E8EC; }
+:root[data-theme="dark"] .kdc .kdc-dday.kdc-sticker.soon { background: #4A3F17; color: #FFE08A; }
+
+/* ⑧ 하단바 — 2026-12-31 3라운드 · 동심원 리퀴드 글래스 캡슐 (레퍼런스 IMG_5854) */
+#bottomNav {
+  position: fixed !important;
+  z-index: 70 !important;
+  left: 16px !important;
+  right: 16px !important;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--kdnav-lift, 0px)) !important;
+  width: auto !important;
+  max-width: 420px !important;
+  height: 58px !important;
+  margin: 0 auto !important;
+  padding: 4px !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  border-radius: 999px !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.08) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  overflow: hidden !important;
+  touch-action: pan-y;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+:root[data-theme="dark"] #bottomNav {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(28, 28, 32, 0.82) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+/* 내부 활성 슬라이드 알약 — 외곽과 완벽한 동심원 풀 캡슐(top/bottom 4px) */
+#bottomNav .nav-ind {
+  display: block !important;
+  position: absolute !important;
+  top: 4px !important; bottom: 4px !important; left: 0 !important;
+  height: auto !important; border-radius: 999px !important;
+  background: rgba(0, 0, 0, 0.06) !important;
+  box-shadow: none !important;
+  pointer-events: none !important; z-index: 0 !important; opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.34s cubic-bezier(0.32, 1.12, 0.45, 1), opacity 0.2s ease;
+  will-change: transform;
+}
+:root[data-mode="female"] #bottomNav .nav-ind { background: rgba(224, 86, 138, 0.07) !important; }
+:root[data-theme="dark"] #bottomNav .nav-ind { background: rgba(255, 255, 255, 0.10) !important; }
+:root[data-mode="female"][data-theme="dark"] #bottomNav .nav-ind { background: rgba(251, 113, 133, 0.14) !important; }
+#bottomNav .nav-ind.kd-pill-off { opacity: 0 !important; }
+#bottomNav.kd-nav-drag .nav-ind { transition: none !important; }
+#bottomNav .nav-btn {
+  position: relative !important; z-index: 1 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  gap: 1px !important;
+  min-width: 0 !important; width: auto !important; height: 100% !important;
+  margin: 0 !important; padding: 1px 0 0 !important;
+  border: 0 !important; border-radius: 999px !important;
+  background: transparent !important; box-shadow: none !important;
+  color: #1f2329 !important;
+  font-family: inherit !important; font-weight: 600 !important;
+  letter-spacing: -0.02em !important; line-height: 1.1 !important;
+  text-decoration: none !important; overflow: visible !important; cursor: pointer !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transform: none !important; animation: none !important; opacity: 1 !important;
+  transition: color 0.18s ease !important;
+}
+:root[data-theme="dark"] #bottomNav .nav-btn { color: #e5e7eb !important; }
+#bottomNav .nav-btn .bn-ico {
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  width: 24px !important; height: 24px !important; line-height: 1 !important;
+  border-radius: 999px !important; background: none !important; box-shadow: none !important;
+  color: #1f2329 !important;
+  transform: none; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+:root[data-theme="dark"] #bottomNav .nav-btn .bn-ico { color: #e5e7eb !important; }
+#bottomNav .nav-btn .bn-ico svg { display: block !important; width: 22px !important; height: 22px !important; stroke-width: 1.9 !important; }
+#bottomNav .nav-btn .bn-ico .bn-line { display: block !important; }
+#bottomNav .nav-btn .bn-ico .bn-solid { display: none !important; }
+#bottomNav .nav-btn.active .bn-ico .bn-line { display: none !important; }
+#bottomNav .nav-btn.active .bn-ico .bn-solid { display: block !important; }
+#bottomNav .nav-btn.active .bn-ico { color: #111827 !important; transform: none; }
+:root[data-theme="dark"] #bottomNav .nav-btn.active .bn-ico { color: #ffffff !important; }
+#bottomNav .nav-btn > .bn-lbl {
+  display: block !important; width: auto !important; padding: 0 !important;
+  font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: -0.03em !important;
+  line-height: 1.15 !important; color: #1f2329 !important; text-align: center !important; white-space: nowrap !important;
+}
+:root[data-theme="dark"] #bottomNav .nav-btn > .bn-lbl { color: #e5e7eb !important; }
+#bottomNav .nav-btn.active { color: #111827 !important; }
+#bottomNav .nav-btn.active > .bn-lbl { color: #111827 !important; font-weight: 800 !important; }
+:root[data-theme="dark"] #bottomNav .nav-btn.active,
+:root[data-theme="dark"] #bottomNav .nav-btn.active > .bn-lbl { color: #FFFFFF !important; }
+
+/* 3번째 키덜트존 — 별도 박스 없이 아이콘 색 + 극연한 원형 틴트로만 강조 */
+#bottomNav .nav-btn[data-nav="gal"] .bn-ico {
+  background: var(--r2-accent-soft) !important;
+  color: var(--r2-accent) !important;
+}
+#bottomNav .nav-btn[data-nav="gal"].active .bn-ico { background: var(--r2-accent-soft) !important; color: var(--r2-accent) !important; }
+#bottomNav .nav-btn[data-nav="gal"] > .bn-lbl { font-weight: 700 !important; }
+#bottomNav .nav-btn[data-nav="gal"].active > .bn-lbl { font-weight: 800 !important; }
+#bottomNav .nav-btn:active .bn-ico { transform: scale(0.92); }
+#bottomNav .nav-btn:focus-visible { outline: 2px solid var(--r2-accent) !important; outline-offset: -2px !important; }
+#bottomNav .nav-btn[data-nav="collex"] { display: none !important; }
+#bottomNav.kd-nav-kb { opacity: 0 !important; pointer-events: none !important; }
+html.gal-write #bottomNav, html.gal-detail #bottomNav,
+html[data-gal-view="detail"] #bottomNav, html[data-gal-view="write"] #bottomNav { display: none !important; }
+
+/* ⑨ 하단바가 본문 마지막 줄을 가리지 않게 — safe-area 포함 넉넉히 */
+.wrap { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)) !important; }
+.kdcal.open { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* ⑨-b 홈 키덜트 트렌드 도구 1줄 (모드별 전환) */
+.kd-trend { margin: 14px 0 4px; }
+.kd-trend-c {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 13px 14px; border-radius: 16px; text-decoration: none; color: var(--kd-ink);
+  background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--kd-line);
+}
+.kd-trend-c.fem { background: linear-gradient(180deg, #FFF7FA, #FCEFF3); box-shadow: inset 0 0 0 0.5px #F6DDE6; }
+.kd-trend-c.male { background: linear-gradient(180deg, #F8FAFF, #EEF3FD); box-shadow: inset 0 0 0 0.5px #DCE6F8; }
+:root[data-mode="female"] .kd-trend-c.male { display: none; }
+:root:not([data-mode="female"]) .kd-trend-c.fem { display: none; }
+.kd-trend-k { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; color: var(--r2-accent); }
+.kd-trend-c b { font-size: 14.5px; font-weight: 850; letter-spacing: -0.04em; }
+.kd-trend-d { font-size: 11.5px; font-weight: 600; color: var(--kd-sub); }
+html.map-mode .kdfaq, html.cal-mode .kdfaq, html.gal-mode .kdfaq,
+html.map-mode .kd-editorial, html.cal-mode .kd-editorial, html.gal-mode .kd-editorial { display: none !important; }
+html.map-mode .kd-trend, html.cal-mode .kd-trend, html.gal-mode .kd-trend,
+.wrap.kd-fc-view .kd-trend, html[data-gal-view="detail"] .kd-trend, html[data-gal-view="write"] .kd-trend { display: none !important; }
+
+/* ⑩ 쫀득한 마이크로 모션 — GPU transform/opacity만, prefers-reduced-motion 존중 */
+@keyframes kdR2Fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.kd-seg-wrap { animation: kdR2Fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .kd-seg-wrap { animation: none !important; }
+  #bottomNav .nav-ind, #bottomNav .nav-btn, #bottomNav .nav-btn .bn-ico, .kd-seg-ind { transition: none !important; }
+  #bottomNav .nav-btn.active .bn-ico { transform: none; }
+}
+@media (max-width: 360px) {
+  #bottomNav { padding: 4px !important; height: 58px !important; }
+  #bottomNav .nav-btn > .bn-lbl { font-size: 9.2px !important; }
+}
+
+
+/* ⑪ 지도 탭 — 2026-12-31 3라운드: 상하좌우 16px 대칭 기준선·상단 여백 정리 (IMG_5853) */
+html.map-mode .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+#kdMap.open { padding-bottom: 0 !important; }
+#kdMap .kdmap-head { padding: 12px 0 12px !important; align-items: flex-start !important; }
+#kdMap .kdmap-title { font-size: 19px; letter-spacing: -0.035em; }
+#kdMap .kdmap-sub { margin-top: 3px; font-size: 11.5px; line-height: 1.4; }
+#kdMap .kdmap-report { height: 36px; padding: 0 14px; border-radius: 12px; }
+#kdMap .kdmap-filters {
+  margin-left: -16px !important; margin-right: -16px !important;
+  padding-left: 16px !important; padding-right: 16px !important;
+  padding-top: 0 !important; padding-bottom: 10px !important;
+  scroll-padding-left: 16px; scroll-padding-right: 16px;
+}
+#kdMap .kdmap-stage { margin-top: 0; }
+#kdMap .kdmap-meta { padding: 10px 0 0 !important; }
+#kdMap .kdmap-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
+#kdMap .kdmap-rep, #kdMap .kdmap-owner {
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; height: 38px; margin: 0; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--text);
+  font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.02em;
+  white-space: nowrap; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transform: none;
+}
+#kdMap .kdmap-owner { background: var(--surface-2); color: var(--muted); font-weight: 700; }
+#kdMap .kdmap-rep .ar, #kdMap .kdmap-owner .ar { color: var(--r2-accent); font-weight: 800; margin-left: 1px; }
+#kdMap .kdmap-rep:active, #kdMap .kdmap-owner:active { transform: scale(0.98); }
+#kdMap .kdmap-detail { margin-top: 10px; }
+#kdMap .kdmy { margin-top: 10px; }
+
+/* ⑪-b 지도 탭 — 2026-12-31 4라운드: 지도 아래~테마별 성지 동선·매장 카드 상하 여백 시원하게 (IMG_5860) */
+#kdMap .kdmap-links { margin: 14px 0 0; }        /* 지도 안내문 ↔ 제보·등록 14px */
+#kdMap .kdmap-detail { margin-top: 12px; }
+#kdMap .kdmy { margin-top: 16px; }              /* 제보·등록 ↔ 나만의 동선 16px */
+#kdMap .kdroute {
+  margin: 28px 0 0;                             /* 나만의 동선 ↔ 테마별 동선 섹션 28px */
+  padding-top: 20px;                            /* + 1px 구분선 + 20px */
+  border-top: 1px solid var(--line);
+}
+#kdMap .kdroute-head { padding: 0 0 5.5px; }
+#kdMap .kdroute-themes { padding-top: 6px; padding-bottom: 8px; }   /* 제목↔테마 칩 14px · 테마 칩↔코스 칩 12px */
+#kdMap .kdroute-theme { height: 34px; padding: 0 14px; font-size: 12px; }
+#kdMap .kdroute-chips { padding-top: 4px; padding-bottom: 6px; }
+#kdMap .kdroute-chip, #kdMap .kdroute-sep { height: 36px; }
+#kdMap .kdroute-chip { padding: 0 14px; font-size: 12.5px; }
+#kdMap .kdroute-chip small { font-size: 11px; }
+#kdMap .kdroute-bar { margin-top: 12px; }
+#kdMap .kdroute-hint { margin-top: 12px; }
+#kdMap .kdroute-list { margin-top: 16px; }
+#kdMap .kdm-list { gap: 15px; margin-top: 16px; }   /* 코스 칩↔첫 매장 카드 22px(칩 줄 하단 6px 포함) · 카드끼리 15px */
+@media (max-width: 380px) {
+  #kdMap .kdroute-theme { padding: 0 12px; font-size: 11.5px; }
+  #kdMap .kdroute-chip { padding: 0 12px; font-size: 12px; }
+}
+
+/* ⑫ 오늘의 캡슐 — 헤더 캡슐 버튼 + 바텀시트 모달 (2026-12-31 3라운드) */
+#capHeadBtn { width: 36px; min-width: 36px; height: 36px; border-radius: 999px; padding: 0; color: var(--kd-ink); }
+#capHeadBtn .ic { display: inline-flex; align-items: center; justify-content: center; }
+#capHeadBtn svg { display: block; width: 20px; height: 20px; stroke-width: 1.65; }
+#capHeadBtn .cap-ico-fill { fill: #2451D1; fill-opacity: 0.16; }
+:root[data-mode="female"] #capHeadBtn .cap-ico-fill { fill: #E0568A; fill-opacity: 0.18; }
+:root[data-theme="dark"] #capHeadBtn .cap-ico-fill { fill: #7FA3FF; fill-opacity: 0.22; }
+:root[data-theme="dark"][data-mode="female"] #capHeadBtn .cap-ico-fill { fill: #FF8FB5; fill-opacity: 0.24; }
+#capHeadBtn:active { transform: scale(0.94); }
+@media (max-width: 404px) {
+  .topbar .head-actions { gap: 5px !important; }
+  .topbar .head-actions #femToggle.fem-switch { width: 82px; }
+}
+@media (max-width: 360px) {
+  .topbar .head-actions { gap: 4px !important; }
+  .topbar .head-actions #femToggle.fem-switch { width: 76px; }
+}
+.modal-bg.cap-bg { z-index: 96; }
+#capSheet .cap-modal { position: relative; display: block; width: 100%; max-width: 440px; max-height: 90dvh; padding: 0; border-radius: 26px 26px 0 0; background: var(--surface); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); }
+#capSheet .kd-cap-sec { margin: 0 !important; padding: 22px 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important; border-radius: 26px 26px 0 0 !important; }
+#capSheet .kd-cap-head { padding-right: 44px; padding-left: 2px; }
+#capSheet .kd-cap-head h2 { font-size: 17px; }
+.cap-sheet-x { position: absolute; top: 12px; right: 12px; z-index: 5; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.cap-sheet-x:active { transform: scale(0.94); }
