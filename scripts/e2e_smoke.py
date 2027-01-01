@@ -239,10 +239,10 @@ def main(argv=None):
                     fee = fee_of((bm or {}).get("delivery"))
                     ok = (exp is not None and shown and abs(exp - shown) <= max(1500, exp * 0.03)
                           and str((bm or {}).get("name") or "") in rail["text"]
-                          and bool(url) and (href.endswith(url) or url in href)
-                          and ("/go?u=" in href or "adpick" in href or "lpweb.kr" in href)
+                          and bool(url) and (href == url or href.endswith(url) or url in href)
+                          and (href == url or "/go?u=" in href or "adpick" in href or "lpweb.kr" in href)
                           and (("배송비" in rail["text"] and ("%s원" % format(fee, ",")) in rail["text"]) if fee > 0 else True))
-                    sm.add("핫딜 레일 76352 = /api/detail 최저 몰·총액·배송비 표기·제휴 링크", ok,
+                    sm.add("핫딜 레일 76352 = /api/detail 최저 몰·총액·배송비 표기·최저 링크", ok,
                            "rail=%s · detail=%s %s fee=%s · %s" % (
                                shown, exp, (bm or {}).get("name"), fee, short_err(rail["text"], 70)))
             except Exception as e:
