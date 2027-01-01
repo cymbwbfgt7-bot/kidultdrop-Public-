@@ -442,9 +442,11 @@ def anchor_ok(item, allowlist):
     title = str(item.get("title") or "")
     text = " ".join([title, str(item.get("brand") or ""), _seller_of(item)])
     if r.get("type") == "regex":
-        for kw in r.get("require_keyword") or []:
-            if kw.lower() not in text.lower():
-                return False
+        # require_keyword는 '이 중 하나라도'(OR) — 레고=레고|LEGO, 건프라=건담/건프라/반다이/GUNDAM.
+        # (2027-01-01 이전에는 전부 포함(AND)으로 판정해 레고가 게이트에서 전멸하던 버그 수정)
+        kws = r.get("require_keyword") or []
+        if kws and not any(kw.lower() in text.lower() for kw in kws):
+            return False
         return re.search(r.get("pattern") or "$^", title, re.I) is not None
     for kw in r.get("keywords") or []:
         if kw.lower() in text.lower():

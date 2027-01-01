@@ -8,6 +8,8 @@
   · 남·여 각 10선 · 오늘의 핫딜 상위 1~5위와 중복 0
   · 모든 항목이 fail-closed 게이트 통과(허용 판매처·앵커·블랙리스트·가격대·리뷰/평점·썸네일 쿼리·제휴링크)
   · 여성 1위 치이카와 · 2위 산리오(라부부/치이카와 제외)
+  · 남성 1위 무조건 레고 · 상위 4위(모바일 첫 2줄) 안에 레고 최소 2종 · 상위 4위 PC주변기기 0종
+  · 남성 상위 10선에 레고 최소 2종 · PC주변기기/모니터받침대 최대 2종(전부 5위 이하)
   · 다양성 상한(IP·브랜드·판매처·카테고리) 준수
   · 2일차부터 매일 최소 3개 이상 교체
   · 남성 상위 10선에 3개 이상 카테고리
@@ -62,8 +64,29 @@ def run_sim(days=5, start="2027-01-01", keep=False):
             cats = sorted(set(x.get("cat") for x in arr))
             if mode == "male" and len(cats) < 3:
                 problems.append("male: 카테고리 %d종 < 3" % len(cats))
+            if mode == "male":
+                top4 = arr[:4]
+                lego10 = sum(1 for x in arr if x.get("cat") == "lego")
+                lego4 = sum(1 for x in top4 if x.get("cat") == "lego")
+                pc4 = sum(1 for x in top4 if rp.is_pc_periph(x))
+                pc10 = sum(1 for x in arr if rp.is_pc_periph(x))
+                if not arr or arr[0].get("cat") != "lego":
+                    problems.append("male: 1위가 레고가 아님")
+                if lego4 < 2:
+                    problems.append("male: 상위 4위 레고 %d종 < 2" % lego4)
+                if lego10 < 2:
+                    problems.append("male: 상위 10선 레고 %d종 < 2" % lego10)
+                if pc4:
+                    problems.append("male: 상위 4위 PC주변기기 %d종 > 0" % pc4)
+                if pc10 > 2:
+                    problems.append("male: 상위 10선 PC주변기기 %d종 > 2" % pc10)
+                for i, x in enumerate(top4[1:], 2):
+                    cat = str(x.get("cat") or "")
+                    if cat != "lego" and cat not in rp.MALE_CORE_CATS:
+                        problems.append("male: %d위가 키덜트 핵심이 아님 (%s)" % (i, str(x.get("title"))[:20]))
             ips = sorted(set(x.get("ip") for x in arr))
-            line.append("%s %d선(%d교체·%dcat·%dIP)" % (mode, len(arr), changed, len(cats), len(ips)))
+            nlego = sum(1 for x in arr if x.get("cat") == "lego")
+            line.append("%s %d선(%d교체·%dcat·%dIP·레고%d)" % (mode, len(arr), changed, len(cats), len(ips), nlego))
             prev[mode] = ids
         status = "PASS" if not problems else "FAIL"
         if problems:

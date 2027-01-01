@@ -2,16 +2,16 @@
   "history": {
     "male": {
       "2027-01-01": [
-        "nc-stonhill-monitor-stand-ms01-400-8",
-        "nc-genex-titan-wh6",
-        "pop-m-redbean-a1-banana-peach",
+        "nc-lego-76924-amg-g63-sl63",
+        "nc-lego-75375-millennium-falcon",
         "nc-joytron-switch2-duocon2-pro-controller",
         "affextra-7",
+        "pop-m-redbean-a1-banana-peach",
         "nc-banpresto-chainsawman-dengji-pochita",
         "affextra-5",
         "nc-charmingpo-eevee-heroes-pack",
         "pop-m-thinkway-tcf301-stellar",
-        "pop-m-logitech-alto-k98m"
+        "nc-megahouse-vakit-giraroga-commander"
       ]
     },
     "female": {
@@ -129,8 +129,23 @@
       "date": "2027-01-01",
       "price": 35000,
       "in_stock": true
+    },
+    "nc-lego-76924-amg-g63-sl63": {
+      "date": "2027-01-01",
+      "price": 58020,
+      "in_stock": true
+    },
+    "nc-lego-75375-millennium-falcon": {
+      "date": "2027-01-01",
+      "price": 99520,
+      "in_stock": true
+    },
+    "nc-megahouse-vakit-giraroga-commander": {
+      "date": "2027-01-01",
+      "price": 64000,
+      "in_stock": true
     }
   },
-  "updated_at": "2027-01-01T13:54:43+09:00",
+  "updated_at": "2027-01-01T14:32:23+09:00",
   "last_date": "2027-01-01"
 }
