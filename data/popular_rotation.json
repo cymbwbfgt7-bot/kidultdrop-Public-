@@ -1,7 +1,7 @@
 {
   "schema": "kidultdrop-popular-rotation/1",
   "date": "2027-01-01",
-  "generated_at": "2027-01-01T13:29:52+09:00",
+  "generated_at": "2027-01-01T13:54:43+09:00",
   "weights": {
     "deal": 25.0,
     "trust": 20.0,
@@ -34,6 +34,7 @@
       "ip": "stonhill",
       "anchor": "decor",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 1,
       "score": 94.6,
       "parts": {
@@ -67,6 +68,7 @@
       "ip": "genex",
       "anchor": "pc",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 2,
       "score": 88.6,
       "parts": {
@@ -100,6 +102,7 @@
       "ip": "redbean",
       "anchor": "pc",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 3,
       "score": 85.0,
       "parts": {
@@ -133,6 +136,7 @@
       "ip": "nintendo",
       "anchor": "game",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 4,
       "score": 83.3,
       "parts": {
@@ -166,6 +170,7 @@
       "ip": "onepiece",
       "anchor": "card",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 5,
       "score": 80.7,
       "parts": {
@@ -199,6 +204,7 @@
       "ip": "chainsawman",
       "anchor": "figure",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 6,
       "score": 77.6,
       "parts": {
@@ -232,6 +238,7 @@
       "ip": "chainsawman",
       "anchor": "figure",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 7,
       "score": 67.2,
       "parts": {
@@ -265,6 +272,7 @@
       "ip": "pokemon",
       "anchor": "card",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 8,
       "score": 66.9,
       "parts": {
@@ -298,6 +306,7 @@
       "ip": "thinkway",
       "anchor": "pc",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 9,
       "score": 66.4,
       "parts": {
@@ -331,6 +340,7 @@
       "ip": "logitech",
       "anchor": "pc",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 10,
       "score": 61.7,
       "parts": {
@@ -366,6 +376,7 @@
       "ip": "chiikawa",
       "anchor": "chiikawa",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 1,
       "score": 77.1,
       "parts": {
@@ -399,6 +410,7 @@
       "ip": "sanrio",
       "anchor": "sanrio",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 2,
       "score": 93.7,
       "parts": {
@@ -432,6 +444,7 @@
       "ip": "sanrio",
       "anchor": "sanrio",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 3,
       "score": 86.0,
       "parts": {
@@ -465,6 +478,7 @@
       "ip": "labubu",
       "anchor": "popmart",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 4,
       "score": 70.9,
       "parts": {
@@ -498,6 +512,7 @@
       "ip": "sanrio",
       "anchor": "sanrio",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 5,
       "score": 77.4,
       "parts": {
@@ -531,6 +546,7 @@
       "ip": "labubu",
       "anchor": "popmart",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 6,
       "score": 67.5,
       "parts": {
@@ -564,6 +580,7 @@
       "ip": "crybaby",
       "anchor": "popmart",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 7,
       "score": 64.1,
       "parts": {
@@ -597,6 +614,7 @@
       "ip": "chiikawa",
       "anchor": "chiikawa",
       "official": false,
+      "last_shown": "2027-01-01",
       "rank": 8,
       "score": 63.5,
       "parts": {
@@ -630,6 +648,7 @@
       "ip": "labubu",
       "anchor": "popmart",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 9,
       "score": 63.5,
       "parts": {
@@ -663,6 +682,7 @@
       "ip": "skullpanda",
       "anchor": "popmart",
       "official": true,
+      "last_shown": "2027-01-01",
       "rank": 10,
       "score": 59.4,
       "parts": {
