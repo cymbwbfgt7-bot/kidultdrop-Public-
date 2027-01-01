@@ -400,7 +400,8 @@ def main(argv=None):
         # 7) 키덜트존(#gallery)
         run_scenario(pg, sm, "키덜트존 #gallery 390px", "/?mode=m&gal=1", 8000, shot_name="07-gallery", errs=page_errs)
 
-        # 8) 남성 인기순 회전 카드 가격 ↔ /api/detail 계약 (76352·76924·75375·71866)
+        # 8) 남성 인기순 회전 카드 가격 ↔ /api/detail 계약 — 그날 실제 노출된 레고 카드에서 품번을 추출해 대조
+        #    (고정 4품번 존재를 요구하면 인기순 자동 회전으로 빠진 날 실패하므로 회전 비의존)
         if not args.skip_contract:
             try:
                 pg.goto(sm.url("/?mode=m"), wait_until="domcontentloaded", timeout=60000)
@@ -408,18 +409,32 @@ def main(argv=None):
                 cards = pg.evaluate("""() => [...document.querySelectorAll('.card[data-item-id]')].slice(0, 12).map(c => ({
                   id: c.getAttribute('data-item-id'), text: c.innerText.replace(/\\n/g, ' | ').slice(0, 180)
                 }))""")
-                checked = 0
-                for sku in ("76924", "75375", "76352", "71866"):
-                    hit = next((c for c in cards if sku in (c.get("text") or "")), None)
-                    if not hit:
+                picked = []
+                for c in cards:
+                    text = c.get("text") or ""
+                    if not re.search(r"레고|[Ll][Ee][Gg][Oo]", text):
                         continue
-                    checked += 1
+                    m = re.search(r"\((\d{4,6})\)", text) or re.search(r"(?:^|[^0-9])(\d{5,6})(?:[^0-9]|$)", text)
+                    if not m:
+                        continue
+                    sku = m.group(1)
+                    if len(sku) == 4 and 1900 <= int(sku) <= 2100:
+                        continue
+                    if sku in [p[0] for p in picked]:
+                        continue
+                    picked.append((sku, c))
+                    if len(picked) >= 4:
+                        break
+                checked = 0
+                for sku, hit in picked:
                     mm = re.search(r"([\d,]+)원", hit["text"])
                     shown = int(mm.group(1).replace(",", "")) if mm else 0
                     exp = detail_min_total(sku)
                     ok = exp is not None and shown and abs(exp - shown) <= max(1500, exp * 0.03)
+                    checked += 1
                     sm.add("인기순 카드 표시가 ↔ /api/detail 최저 (%s)" % sku, ok, "card=%s · detail=%s" % (shown, exp))
-                sm.add("인기순 대표 레고 카드 확인", checked >= 2, "확인 %d종 (76924·75375·76352·71866)" % checked)
+                sm.add("인기순 레고 카드 확인", checked >= 1,
+                       "검증 %d종 (%s)" % (checked, "·".join(s for s, _ in picked) or "없음"))
             except Exception as e:
                 sm.add("인기순 카드 가격 계약 대조", False, short_err(e))
 
