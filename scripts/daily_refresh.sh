@@ -37,9 +37,15 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S KST')] $*" | tee -a "$LOG"; }
 run() {
   if [ "$DRY" = "1" ]; then log "DRY-RUN $*"; return 0; fi
   log "\$ $*"
+  local before=$(wc -l < "$LOG" 2>/dev/null || echo 0)
   bash -c "$*" >>"$LOG" 2>&1
   local rc=$?
   log "  → exit $rc"
+  if [ "$rc" != "0" ]; then
+    log "---- 실패 출력 tail ----"
+    tail -n +$((before + 1)) "$LOG" | tail -25
+    log "---- 끝 ----"
+  fi
   return $rc
 }
 
@@ -65,9 +71,13 @@ run "python3 scripts/rotate_popular.py" || { log "FAIL: 인기순 회전 실패 
 run "python3 scripts/rotate_popular.py --check" || { log "FAIL: 인기순 회전 게이트 — 배포 금지"; exit 1; }
 
 # 2) 실측 데이터 수집 (실패해도 기존 값을 유지하고 계속)
+#    --ci(GitHub Actions)에서는 11분 걸리는 price_hubs 실측 재수집을 건너뜁니다(로컬·수동 루틴 담당).
+#    대신 최저가 인기순 신규 후보 수집(discover)·회전·정적 빌드·전체 게이트는 그대로 돕니다.
 DATA_RC=0
 if [ "${SKIP_NETWORK:-0}" = "1" ]; then
   log "SKIP_NETWORK=1 — 외부 수집을 건너뜁니다"
+elif [ "$CI" = "1" ]; then
+  log "CI 모드 — price_hubs 실측 재수집은 건너뜁니다(기존 data/price_hubs.json 사용)"
 else
   run "python3 scripts/seo/fetch_price_hubs.py" || DATA_RC=2
   if [ "$DATA_RC" = "0" ]; then
