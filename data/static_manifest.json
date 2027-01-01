@@ -1,7 +1,7 @@
 {
   "schema": "kidultdrop-static-manifest/1",
   "generator": "scripts/build_static.py",
-  "generated_at": "2027-01-01T13:54:43+09:00",
+  "generated_at": "2027-01-02T05:52:45+09:00",
   "site": "https://kidultdrop.com",
   "counts": {
     "stores": 1027,
@@ -20,33 +20,33 @@
     "indexable_pages": 117,
     "stores_updated_at": "2026-12-31",
     "calendar_updated": "2026-12-27",
-    "price_hubs_fetched_at": "2026-12-31",
-    "price_hubs_window": "2026-12-31 12:36~12:52 KST"
+    "price_hubs_fetched_at": "2027-01-02",
+    "price_hubs_window": "2027-01-02 05:46 KST 실시간 호출"
   },
   "inputs": {
     "data/stores.json": "ec8f9d31efd713b8f7127df423d0f99a2471d27099291daef38769f1e40ad3d5",
     "data/calendar.json": "452cc23b4d211ab5b831138ae466695ad67ed8942978b98969b34094f3a0f665",
-    "data/price_hubs.json": "00be4fd95cefb1323c2bd78532da7ed0a5c7f06ddf3f4e5a2d35f11fe2a5fe7f",
-    "sitemap.xml": "5c2e50a7ab7a464c9af1954f203fcb9b3e888c0eeb747aeaa551fd3327e6e724",
+    "data/price_hubs.json": "3b04bfb69f1dfd4da69711aea910c1c12f93982eb88f77ccc7730d6aaf734172",
+    "sitemap.xml": "2e2264de417f0cba6614133264f2058555132a25d146b9d8980edcab86b7a6ba",
     "scripts/seo/index_policy.json": "a24246f19a3879e8939a4b491038575d0c67ee4b3810888f3e6d02be720e323e",
     "data/index_policy_report.json": "6c8cf51a777b80ed9cc08110f025df5bf58d454dd1bdd033e793459ac6993fed"
   },
   "outputs": {
     "report/2027-01/index.html": {
-      "sha256": "d0a048c337fe496ad3fd1f857ce7057db0a0ae56d5e02e61761b191aeb5fac32",
-      "bytes": 22891
+      "sha256": "a59230e4cb8c5c140c62961542180a72249c0a8de44c29e88c85dd1aaffa76b9",
+      "bytes": 23911
     },
     "llms.txt": {
-      "sha256": "e21a63856484701fb768177a71db2e05076c75c991e49602dcd186f697c399b4",
-      "bytes": 30960
+      "sha256": "ad2e71b5c1c092256ba1a334f55f9fdb7ccbe8b52f13d45d56be4cca6ea5c4d6",
+      "bytes": 31187
     },
     "llms-full.txt": {
-      "sha256": "4b1730ace7c3dcd2ec658ef38b6a12f2be6f00c536ace2ccec6ecffec94e2f8f",
-      "bytes": 48714
+      "sha256": "fad605c657c4acb131a0365a3b5a37ed7ccbc3fad0a83006417962aecd8f1637",
+      "bytes": 48758
     },
     "data/ai-summary.json": {
-      "sha256": "10619fbe805ec3f89a1cb79ff97c3665a4241aadf7544db2a4d4e1767a500c22",
-      "bytes": 49489
+      "sha256": "44f3ebdd153ac6dfcf2f6fbb62f479df3bcde754a98edee46e6e17ef75e2a834",
+      "bytes": 50026
     },
     "openapi.json": {
       "sha256": "bc0ba8410cf813b8912c39932ad742b6a3ecdffbd76b515bbf74c5ef9b2b360a",

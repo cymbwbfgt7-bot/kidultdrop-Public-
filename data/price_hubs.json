@@ -1,6 +1,6 @@
 {
- "fetched_at": "2026-12-31",
- "measured_window": "2026-12-31 12:36~12:52 KST",
+ "fetched_at": "2027-01-02",
+ "measured_window": "2027-01-02 05:46 KST 실시간 호출",
  "source": "https://kidultdrop.com /api/search · /api/detail · /api/used 실시간 호출",
  "currency": "KRW",
  "hubs": {
@@ -20,7 +20,7 @@
      "low_price": 32440,
      "low_fee": 3000,
      "low_delivery": "3,000원",
-     "mall_count": 10,
+     "mall_count": 9,
      "top_malls": [
       {
        "name": "G마켓",
@@ -30,24 +30,24 @@
        "total": 35440
       },
       {
+       "name": "옥션",
+       "price": 33970,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 36970
+      },
+      {
        "name": "CJ온스타일",
        "price": 33160,
        "fee": 4000,
        "delivery": "4,000원",
        "total": 37160
-      },
-      {
-       "name": "쥬니토이",
-       "price": 34900,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 37900
       }
      ],
      "used": {
       "q": "레고 77243",
-      "n": 51,
-      "api_count": 51,
+      "n": 50,
+      "api_count": 50,
       "by": {
        "bunjang": {
         "n": 10,
@@ -58,11 +58,11 @@
         "median": 27000
        },
        "joongna": {
-        "n": 16,
+        "n": 15,
         "median": 30000
        }
       },
-      "median": 27500,
+      "median": 27750,
       "min": 6000,
       "max": 280000
      }
@@ -74,13 +74,13 @@
      "group": "스피드챔피언",
      "orig": 37300,
      "search_now": 33160,
-     "offer_count_search": 93,
+     "offer_count_search": 90,
      "low_total": 37160,
      "low_mall": "CJ온스타일",
      "low_price": 33160,
      "low_fee": 4000,
      "low_delivery": "4,000원",
-     "mall_count": 10,
+     "mall_count": 9,
      "top_malls": [
       {
        "name": "CJ온스타일",
@@ -91,17 +91,17 @@
       },
       {
        "name": "옥션",
-       "price": 34680,
+       "price": 34320,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 37680
+       "total": 37320
       },
       {
        "name": "G마켓",
-       "price": 34690,
+       "price": 34320,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 37690
+       "total": 37320
       }
      ],
      "used": {
@@ -110,20 +110,20 @@
       "api_count": 25,
       "by": {
        "bunjang": {
-        "n": 6,
-        "median": 47000
+        "n": 5,
+        "median": 52000
        },
        "daangn": {
-        "n": 10,
-        "median": 33500
+        "n": 12,
+        "median": 31000
        },
        "joongna": {
-        "n": 9,
+        "n": 8,
         "median": 35000
        }
       },
-      "median": 37000,
-      "min": 20000,
+      "median": 35000,
+      "min": 19000,
       "max": 128000
      }
     },
@@ -133,48 +133,48 @@
      "name": "레고 닥터 둠 흉상 (76345)",
      "group": "마블",
      "orig": 77900,
-     "search_now": 70230,
-     "offer_count_search": 40,
-     "low_total": 70230,
+     "search_now": 69440,
+     "offer_count_search": 39,
+     "low_total": 69440,
      "low_mall": "G마켓",
-     "low_price": 70230,
+     "low_price": 69440,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
        "name": "G마켓",
-       "price": 70230,
+       "price": 69440,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 70230
+       "total": 69440
       },
       {
-       "name": "CJ온스타일",
-       "price": 71220,
+       "name": "롯데홈쇼핑",
+       "price": 71000,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 71220
+       "total": 71000
       },
       {
        "name": "옥션",
-       "price": 74850,
+       "price": 72330,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 74850
+       "total": 72330
       }
      ],
      "used": {
       "q": "레고 76345",
-      "n": 9,
-      "api_count": 9,
+      "n": 10,
+      "api_count": 10,
       "by": {
        "bunjang": {
         "n": 3,
         "median": 73900
        },
        "daangn": {
-        "n": 4,
+        "n": 5,
         "median": 30000
        },
        "joongna": {
@@ -182,8 +182,8 @@
         "median": 50000
        }
       },
-      "median": 45000,
-      "min": 25000,
+      "median": 37500,
+      "min": 23000,
       "max": 74900
      }
     },
@@ -192,36 +192,36 @@
      "sku": "136863585",
      "name": "레고 장고 펫의 스타쉽 (75433)",
      "group": "스타워즈",
-     "orig": 90770,
-     "search_now": 90770,
+     "orig": 87710,
+     "search_now": 87710,
      "offer_count_search": 24,
-     "low_total": 90780,
-     "low_mall": "G마켓",
-     "low_price": 90780,
+     "low_total": 87720,
+     "low_mall": "옥션",
+     "low_price": 87720,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 3,
      "top_malls": [
       {
-       "name": "G마켓",
-       "price": 90780,
+       "name": "옥션",
+       "price": 87720,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 90780
+       "total": 87720
       },
       {
-       "name": "옥션",
-       "price": 90780,
+       "name": "G마켓",
+       "price": 87720,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 90780
+       "total": 87720
       },
       {
        "name": "11번가",
-       "price": 90770,
+       "price": 87710,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 94270
+       "total": 91210
       }
      ],
      "used": {
@@ -253,35 +253,35 @@
      "name": "레고 보바 펫™ (75455)",
      "group": "스타워즈",
      "orig": 259900,
-     "search_now": 220900,
+     "search_now": 217890,
      "offer_count_search": 15,
-     "low_total": 224400,
-     "low_mall": "11번가",
-     "low_price": 220900,
-     "low_fee": 3500,
-     "low_delivery": "3,500원",
+     "low_total": 220900,
+     "low_mall": "롯데ON",
+     "low_price": 217900,
+     "low_fee": 3000,
+     "low_delivery": "3,000원",
      "mall_count": 7,
      "top_malls": [
       {
-       "name": "11번가",
-       "price": 220900,
-       "fee": 3500,
-       "delivery": "3,500원",
-       "total": 224400
+       "name": "롯데ON",
+       "price": 217900,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 220900
       },
       {
-       "name": "롯데ON",
-       "price": 227680,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 227680
+       "name": "11번가",
+       "price": 217890,
+       "fee": 3500,
+       "delivery": "3,500원",
+       "total": 221390
       },
       {
        "name": "G마켓",
-       "price": 229180,
+       "price": 221450,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 232180
+       "total": 224450
       }
      ],
      "used": {
@@ -312,36 +312,22 @@
      "sku": "137490661",
      "name": "레고 Ford Bronco SUV (42213)",
      "group": "테크닉",
-     "orig": 92870,
-     "search_now": 92870,
-     "offer_count_search": 30,
-     "low_total": 92870,
-     "low_mall": "11번가",
-     "low_price": 92870,
+     "orig": 36420,
+     "search_now": 36420,
+     "offer_count_search": 32,
+     "low_total": 36420,
+     "low_mall": "G마켓",
+     "low_price": 36420,
      "low_fee": 0,
      "low_delivery": "무료배송",
-     "mall_count": 3,
+     "mall_count": 1,
      "top_malls": [
       {
-       "name": "11번가",
-       "price": 92870,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 92870
-      },
-      {
-       "name": "옥션",
-       "price": 92880,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 92880
-      },
-      {
        "name": "G마켓",
-       "price": 92880,
+       "price": 36420,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 92880
+       "total": 36420
       }
      ],
      "used": {
@@ -374,23 +360,23 @@
      "group": "테크닉",
      "orig": 469920,
      "search_now": 469920,
-     "offer_count_search": 43,
+     "offer_count_search": 45,
      "low_total": 469920,
-     "low_mall": "G마켓",
+     "low_mall": "옥션",
      "low_price": 469920,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
-       "name": "G마켓",
+       "name": "옥션",
        "price": 469920,
        "fee": 0,
        "delivery": "무료배송",
        "total": 469920
       },
       {
-       "name": "옥션",
+       "name": "G마켓",
        "price": 469920,
        "fee": 0,
        "delivery": "무료배송",
@@ -406,23 +392,23 @@
      ],
      "used": {
       "q": "레고 42172",
-      "n": 18,
-      "api_count": 18,
+      "n": 19,
+      "api_count": 19,
       "by": {
        "bunjang": {
         "n": 3,
         "median": 488000
        },
        "daangn": {
-        "n": 8,
-        "median": 465000
+        "n": 9,
+        "median": 450000
        },
        "joongna": {
         "n": 7,
-        "median": 435000
+        "median": 440000
        }
       },
-      "median": 455000,
+      "median": 450000,
       "min": 200000,
       "max": 599900
      }
@@ -432,57 +418,57 @@
      "sku": "101850425",
      "name": "레고 반지의 제왕: 리븐델 (10316)",
      "group": "아이콘",
-     "orig": 649900,
-     "search_now": 512800,
-     "offer_count_search": 78,
-     "low_total": 512800,
-     "low_mall": "우영리테일",
-     "low_price": 512800,
+     "orig": 618650,
+     "search_now": 502800,
+     "offer_count_search": 80,
+     "low_total": 502800,
+     "low_mall": "옥션",
+     "low_price": 502800,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
+      {
+       "name": "옥션",
+       "price": 502800,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 502800
+      },
+      {
+       "name": "G마켓",
+       "price": 502800,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 502800
+      },
       {
        "name": "우영리테일",
        "price": 512800,
        "fee": 0,
        "delivery": "무료배송",
        "total": 512800
-      },
-      {
-       "name": "옥션",
-       "price": 517090,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 517090
-      },
-      {
-       "name": "G마켓",
-       "price": 517090,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 517090
       }
      ],
      "used": {
       "q": "레고 10316",
-      "n": 78,
-      "api_count": 78,
+      "n": 73,
+      "api_count": 73,
       "by": {
        "bunjang": {
         "n": 10,
         "median": 500000
        },
        "daangn": {
-        "n": 46,
-        "median": 470500
+        "n": 41,
+        "median": 479000
        },
        "joongna": {
         "n": 22,
         "median": 465500
        }
       },
-      "median": 471000,
+      "median": 479000,
       "min": 20000,
       "max": 2000000
      }
@@ -492,23 +478,16 @@
      "sku": "148695826",
      "name": "레고 서점: 북누크 (11379)",
      "group": "아이콘",
-     "orig": 175600,
-     "search_now": 175600,
-     "offer_count_search": 15,
-     "low_total": 175600,
-     "low_mall": "오늘의집",
-     "low_price": 175600,
+     "orig": 176300,
+     "search_now": 176300,
+     "offer_count_search": 16,
+     "low_total": 176300,
+     "low_mall": "잡화T마켓",
+     "low_price": 176300,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 7,
      "top_malls": [
-      {
-       "name": "오늘의집",
-       "price": 175600,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 175600
-      },
       {
        "name": "잡화T마켓",
        "price": 176300,
@@ -522,21 +501,20 @@
        "fee": 0,
        "delivery": "무료배송",
        "total": 184620
+      },
+      {
+       "name": "롯데ON",
+       "price": 189540,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 189540
       }
      ],
      "used": {
       "q": "레고 11379",
-      "n": 1,
-      "api_count": 1,
-      "by": {
-       "daangn": {
-        "n": 1,
-        "median": 165000
-       }
-      },
-      "median": 165000,
-      "min": 165000,
-      "max": 165000
+      "n": 0,
+      "api_count": 0,
+      "by": {}
      }
     },
     {
@@ -548,21 +526,21 @@
      "search_now": 1099900,
      "offer_count_search": 4,
      "low_total": 1099900,
-     "low_mall": "롯데백화점",
+     "low_mall": "롯데ON",
      "low_price": 1099900,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 4,
      "top_malls": [
       {
-       "name": "롯데백화점",
+       "name": "롯데ON",
        "price": 1099900,
        "fee": 0,
        "delivery": "무료배송",
        "total": 1099900
       },
       {
-       "name": "롯데ON",
+       "name": "롯데백화점",
        "price": 1099900,
        "fee": 0,
        "delivery": "무료배송",
@@ -596,36 +574,36 @@
      "sku": "148169126",
      "name": "레고 타워 브리지 (21067)",
      "group": "건축",
-     "orig": 577340,
-     "search_now": 440910,
-     "offer_count_search": 13,
-     "low_total": 443910,
-     "low_mall": "11번가",
-     "low_price": 440910,
-     "low_fee": 3000,
-     "low_delivery": "3,000원",
-     "mall_count": 5,
+     "orig": 479645,
+     "search_now": 397410,
+     "offer_count_search": 14,
+     "low_total": 380110,
+     "low_mall": "롯데홈쇼핑",
+     "low_price": 380110,
+     "low_fee": 0,
+     "low_delivery": "무료배송",
+     "mall_count": 6,
      "top_malls": [
       {
+       "name": "롯데홈쇼핑",
+       "price": 380110,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 380110
+      },
+      {
+       "name": "G마켓",
+       "price": 397410,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 397410
+      },
+      {
        "name": "11번가",
-       "price": 440910,
+       "price": 411510,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 443910
-      },
-      {
-       "name": "롯데ON",
-       "price": 449900,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 449900
-      },
-      {
-       "name": "SSG.COM",
-       "price": 449900,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 449900
+       "total": 414510
       }
      ],
      "used": {
@@ -648,58 +626,58 @@
      "sku": "137302610",
      "name": "레고 고잉 메리호 해적선 (75639)",
      "group": "원피스",
-     "orig": 229400,
-     "search_now": 140520,
-     "offer_count_search": 73,
-     "low_total": 140520,
+     "orig": 219400,
+     "search_now": 151410,
+     "offer_count_search": 74,
+     "low_total": 151410,
      "low_mall": "옥션",
-     "low_price": 140520,
+     "low_price": 151410,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
        "name": "옥션",
-       "price": 140520,
+       "price": 151410,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 140520
+       "total": 151410
       },
       {
        "name": "G마켓",
-       "price": 140540,
+       "price": 151420,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 140540
+       "total": 151420
       },
       {
-       "name": "이마트몰",
-       "price": 158410,
+       "name": "GS SHOP",
+       "price": 160550,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 158410
+       "total": 160550
       }
      ],
      "used": {
       "q": "레고 75639",
-      "n": 50,
-      "api_count": 50,
+      "n": 46,
+      "api_count": 46,
       "by": {
        "bunjang": {
-        "n": 9,
-        "median": 160000
+        "n": 8,
+        "median": 167500
        },
        "daangn": {
-        "n": 30,
-        "median": 129500
+        "n": 28,
+        "median": 135000
        },
        "joongna": {
-        "n": 11,
-        "median": 129000
+        "n": 10,
+        "median": 133000
        }
       },
-      "median": 133500,
-      "min": 55000,
+      "median": 140000,
+      "min": 59000,
       "max": 523000
      }
     },
@@ -709,21 +687,28 @@
      "name": "레고 우주 탐사 망원경 (31378)",
      "group": "크리에이터",
      "orig": 49900,
-     "search_now": 42490,
+     "search_now": 42500,
      "offer_count_search": 19,
-     "low_total": 45490,
-     "low_mall": "11번가",
-     "low_price": 42490,
-     "low_fee": 3000,
-     "low_delivery": "3,000원",
+     "low_total": 43980,
+     "low_mall": "G마켓",
+     "low_price": 43980,
+     "low_fee": 0,
+     "low_delivery": "무료배송",
      "mall_count": 5,
      "top_malls": [
       {
-       "name": "11번가",
-       "price": 42490,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 45490
+       "name": "G마켓",
+       "price": 43980,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 43980
+      },
+      {
+       "name": "옥션",
+       "price": 45480,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 45480
       },
       {
        "name": "오늘의집",
@@ -731,26 +716,27 @@
        "fee": 3000,
        "delivery": "3,000원",
        "total": 45500
-      },
-      {
-       "name": "G마켓",
-       "price": 49400,
-       "fee": 3500,
-       "delivery": "3,500원",
-       "total": 52900
       }
      ],
      "used": {
       "q": "레고 31378",
-      "n": 2,
-      "api_count": 2,
+      "n": 5,
+      "api_count": 5,
       "by": {
+       "bunjang": {
+        "n": 1,
+        "median": 38000
+       },
        "daangn": {
-        "n": 2,
-        "median": 36500
+        "n": 3,
+        "median": 35000
+       },
+       "joongna": {
+        "n": 1,
+        "median": 38000
        }
       },
-      "median": 36500,
+      "median": 38000,
       "min": 33000,
       "max": 40000
      }
@@ -765,57 +751,57 @@
      "sku": "142936284",
      "name": "레고 생명의 드래곤(71859)",
      "group": "드래곤",
-     "orig": 103510,
-     "search_now": 103510,
+     "orig": 139900,
+     "search_now": 103200,
      "offer_count_search": 81,
-     "low_total": 103510,
-     "low_mall": "11번가",
-     "low_price": 103510,
+     "low_total": 103200,
+     "low_mall": "옥션",
+     "low_price": 103200,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
-       "name": "11번가",
-       "price": 103510,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 103510
-      },
-      {
        "name": "옥션",
-       "price": 103520,
+       "price": 103200,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 103520
+       "total": 103200
       },
       {
        "name": "G마켓",
-       "price": 103540,
+       "price": 103200,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 103540
+       "total": 103200
+      },
+      {
+       "name": "11번가",
+       "price": 103430,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 103430
       }
      ],
      "used": {
       "q": "레고 71859",
-      "n": 25,
-      "api_count": 25,
+      "n": 22,
+      "api_count": 22,
       "by": {
        "bunjang": {
         "n": 5,
         "median": 55000
        },
        "daangn": {
-        "n": 17,
-        "median": 93000
+        "n": 14,
+        "median": 94000
        },
        "joongna": {
         "n": 3,
         "median": 90000
        }
       },
-      "median": 91900,
+      "median": 93000,
       "min": 8900,
       "max": 140000
      }
@@ -825,54 +811,54 @@
      "sku": "143472586",
      "name": "레고 포커스 드래곤 (71836)",
      "group": "드래곤",
-     "orig": 118420,
-     "search_now": 118420,
-     "offer_count_search": 65,
-     "low_total": 118420,
+     "orig": 117410,
+     "search_now": 117410,
+     "offer_count_search": 62,
+     "low_total": 117410,
      "low_mall": "옥션",
-     "low_price": 118420,
+     "low_price": 117410,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
        "name": "옥션",
-       "price": 118420,
+       "price": 117410,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 118420
+       "total": 117410
       },
       {
        "name": "G마켓",
-       "price": 118430,
+       "price": 117420,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 118430
+       "total": 117420
       },
       {
-       "name": "GS SHOP",
-       "price": 119190,
+       "name": "11번가",
+       "price": 119920,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 119190
+       "total": 119920
       }
      ],
      "used": {
       "q": "레고 71836",
-      "n": 9,
-      "api_count": 9,
+      "n": 7,
+      "api_count": 7,
       "by": {
        "bunjang": {
         "n": 1,
         "median": 110000
        },
        "daangn": {
-        "n": 6,
-        "median": 85000
+        "n": 3,
+        "median": 100000
        },
        "joongna": {
-        "n": 2,
-        "median": 104000
+        "n": 3,
+        "median": 100000
        }
       },
       "median": 100000,
@@ -885,7 +871,7 @@
      "sku": "135992642",
      "name": "레고 가디언 드래곤 (71847)",
      "group": "드래곤",
-     "orig": 151500,
+     "orig": 179800,
      "search_now": 151500,
      "offer_count_search": 38,
      "low_total": 151500,
@@ -919,23 +905,23 @@
      ],
      "used": {
       "q": "레고 71847",
-      "n": 14,
-      "api_count": 14,
+      "n": 13,
+      "api_count": 13,
       "by": {
        "bunjang": {
         "n": 4,
         "median": 75495
        },
        "daangn": {
-        "n": 7,
-        "median": 115000
+        "n": 6,
+        "median": 112000
        },
        "joongna": {
         "n": 3,
         "median": 150000
        }
       },
-      "median": 97500,
+      "median": 80000,
       "min": 45000,
       "max": 160000
      }
@@ -945,50 +931,50 @@
      "sku": "147090057",
      "name": "레고 드래곤 블레이드 전투 (71871)",
      "group": "드래곤",
-     "orig": 110510,
-     "search_now": 110510,
+     "orig": 128800,
+     "search_now": 104630,
      "offer_count_search": 65,
-     "low_total": 110520,
+     "low_total": 104630,
      "low_mall": "옥션",
-     "low_price": 110520,
+     "low_price": 104630,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
        "name": "옥션",
-       "price": 110520,
+       "price": 104630,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 110520
+       "total": 104630
       },
       {
        "name": "G마켓",
-       "price": 110530,
+       "price": 104640,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 110530
+       "total": 104640
       },
       {
        "name": "11번가",
-       "price": 110510,
+       "price": 104630,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 114010
+       "total": 108130
       }
      ],
      "used": {
       "q": "레고 71871",
-      "n": 2,
-      "api_count": 2,
+      "n": 1,
+      "api_count": 1,
       "by": {
        "daangn": {
-        "n": 2,
-        "median": 120000
+        "n": 1,
+        "median": 140000
        }
       },
-      "median": 120000,
-      "min": 100000,
+      "median": 140000,
+      "min": 140000,
       "max": 140000
      }
     },
@@ -997,36 +983,36 @@
      "sku": "147086693",
      "name": "레고 울트라 드래곤 배틀 (71872)",
      "group": "드래곤",
-     "orig": 275930,
-     "search_now": 275930,
-     "offer_count_search": 33,
-     "low_total": 272880,
-     "low_mall": "G마켓",
-     "low_price": 272880,
+     "orig": 401210,
+     "search_now": 254920,
+     "offer_count_search": 34,
+     "low_total": 254920,
+     "low_mall": "11번가",
+     "low_price": 254920,
      "low_fee": 0,
      "low_delivery": "무료배송",
-     "mall_count": 8,
+     "mall_count": 7,
      "top_malls": [
       {
-       "name": "G마켓",
-       "price": 272880,
+       "name": "11번가",
+       "price": 254920,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 272880
+       "total": 254920
       },
       {
        "name": "옥션",
-       "price": 272880,
+       "price": 263680,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 272880
+       "total": 263680
       },
       {
-       "name": "11번가",
-       "price": 275930,
+       "name": "G마켓",
+       "price": 263680,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 275930
+       "total": 263680
       }
      ],
      "used": {
@@ -1049,36 +1035,36 @@
      "sku": "142190221",
      "name": "레고 닌자 드래곤 리유의 전투 (71855)",
      "group": "드래곤",
-     "orig": 79340,
-     "search_now": 61500,
-     "offer_count_search": 21,
-     "low_total": 61490,
-     "low_mall": "11번가",
-     "low_price": 61490,
+     "orig": 79330,
+     "search_now": 60280,
+     "offer_count_search": 20,
+     "low_total": 61150,
+     "low_mall": "옥션",
+     "low_price": 61150,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 6,
      "top_malls": [
       {
-       "name": "11번가",
-       "price": 61490,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 61490
-      },
-      {
        "name": "옥션",
-       "price": 63280,
+       "price": 61150,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 63280
+       "total": 61150
       },
       {
-       "name": "쥬니토이",
-       "price": 61900,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 64900
+       "name": "G마켓",
+       "price": 60280,
+       "fee": 3500,
+       "delivery": "3,500원",
+       "total": 63780
+      },
+      {
+       "name": "11번가",
+       "price": 64550,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 64550
       }
      ],
      "used": {
@@ -1093,58 +1079,58 @@
      "sku": "147092433",
      "name": "레고 트윈 타이탄 로봇 (71870)",
      "group": "메카·로봇",
-     "orig": 173730,
-     "search_now": 173730,
-     "offer_count_search": 71,
-     "low_total": 173730,
+     "orig": 198510,
+     "search_now": 171130,
+     "offer_count_search": 74,
+     "low_total": 171140,
      "low_mall": "G마켓",
-     "low_price": 173730,
+     "low_price": 171140,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
        "name": "G마켓",
-       "price": 173730,
+       "price": 171140,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 173730
+       "total": 171140
       },
       {
-       "name": "CJ온스타일",
-       "price": 175990,
+       "name": "옥션",
+       "price": 171140,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 175990
+       "total": 171140
       },
       {
        "name": "11번가",
-       "price": 173720,
+       "price": 171130,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 177220
+       "total": 174630
       }
      ],
      "used": {
       "q": "레고 71870",
-      "n": 5,
-      "api_count": 5,
+      "n": 7,
+      "api_count": 7,
       "by": {
        "bunjang": {
-        "n": 1,
-        "median": 190000
+        "n": 2,
+        "median": 148000
        },
        "daangn": {
-        "n": 3,
-        "median": 178000
+        "n": 4,
+        "median": 169000
        },
        "joongna": {
         "n": 1,
         "median": 175000
        }
       },
-      "median": 178000,
-      "min": 160000,
+      "median": 175000,
+      "min": 106000,
       "max": 190000
      }
     },
@@ -1153,53 +1139,53 @@
      "sku": "136199482",
      "name": "레고 파이어 나이트 로봇 (71846)",
      "group": "메카·로봇",
-     "orig": 127270,
-     "search_now": 127270,
+     "orig": 139525,
+     "search_now": 125630,
      "offer_count_search": 67,
-     "low_total": 129290,
+     "low_total": 125630,
      "low_mall": "G마켓",
-     "low_price": 129290,
+     "low_price": 125630,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
        "name": "G마켓",
-       "price": 129290,
+       "price": 125630,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 129290
+       "total": 125630
       },
       {
        "name": "옥션",
-       "price": 129290,
+       "price": 125630,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 129290
+       "total": 125630
       },
       {
-       "name": "GS SHOP",
-       "price": 133590,
+       "name": "11번가",
+       "price": 132150,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 133590
+       "total": 132150
       }
      ],
      "used": {
       "q": "레고 71846",
-      "n": 11,
-      "api_count": 11,
+      "n": 13,
+      "api_count": 13,
       "by": {
        "bunjang": {
-        "n": 1,
-        "median": 90000
+        "n": 2,
+        "median": 91500
        },
        "daangn": {
         "n": 7,
         "median": 90000
        },
        "joongna": {
-        "n": 3,
+        "n": 4,
         "median": 90000
        }
       },
@@ -1211,51 +1197,51 @@
     {
      "code": "71860",
      "sku": "143472362",
-     "name": "레고 로이드의 타이탄 로봇 (15주년) (71860)",
+     "name": "레고 로이드의 타이탄 로봇_15주년 기념 (71860)",
      "group": "메카·로봇",
-     "orig": 128150,
-     "search_now": 128150,
-     "offer_count_search": 63,
-     "low_total": 128150,
+     "orig": 159700,
+     "search_now": 110440,
+     "offer_count_search": 70,
+     "low_total": 110440,
      "low_mall": "11번가",
-     "low_price": 128150,
+     "low_price": 110440,
      "low_fee": 0,
      "low_delivery": "무료배송",
-     "mall_count": 9,
+     "mall_count": 7,
      "top_malls": [
       {
        "name": "11번가",
-       "price": 128150,
+       "price": 110440,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 128150
-      },
-      {
-       "name": "옥션",
-       "price": 128160,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 128160
+       "total": 110440
       },
       {
        "name": "G마켓",
-       "price": 128160,
+       "price": 118840,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 128160
+       "total": 118840
+      },
+      {
+       "name": "옥션",
+       "price": 123840,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 123840
       }
      ],
      "used": {
       "q": "레고 71860",
-      "n": 13,
-      "api_count": 13,
+      "n": 14,
+      "api_count": 14,
       "by": {
        "bunjang": {
         "n": 2,
         "median": 16500
        },
        "daangn": {
-        "n": 7,
+        "n": 8,
         "median": 120000
        },
        "joongna": {
@@ -1263,7 +1249,7 @@
         "median": 127500
        }
       },
-      "median": 110000,
+      "median": 116000,
       "min": 8000,
       "max": 145000
      }
@@ -1273,29 +1259,29 @@
      "sku": "131576218",
      "name": "레고 쟌의 울트라 합체 로봇 (71834)",
      "group": "메카·로봇",
-     "orig": 40380,
-     "search_now": 40380,
-     "offer_count_search": 60,
-     "low_total": 43380,
+     "orig": 39700,
+     "search_now": 39700,
+     "offer_count_search": 61,
+     "low_total": 42700,
      "low_mall": "옥션",
-     "low_price": 40380,
+     "low_price": 39700,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 2,
      "top_malls": [
       {
        "name": "옥션",
-       "price": 40380,
+       "price": 39700,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 43380
+       "total": 42700
       },
       {
        "name": "G마켓",
-       "price": 40390,
+       "price": 39710,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 43390
+       "total": 42710
       }
      ],
      "used": {
@@ -1326,7 +1312,7 @@
      "sku": "117762639",
      "name": "레고 카이의 엘리멘탈 파이어 로봇 (71808)",
      "group": "메카·로봇",
-     "orig": 41900,
+     "orig": 53670,
      "search_now": 41900,
      "offer_count_search": 39,
      "low_total": 45790,
@@ -1360,23 +1346,23 @@
      ],
      "used": {
       "q": "레고 71808",
-      "n": 19,
-      "api_count": 19,
+      "n": 22,
+      "api_count": 22,
       "by": {
        "bunjang": {
-        "n": 7,
-        "median": 21000
+        "n": 8,
+        "median": 20000
        },
        "daangn": {
-        "n": 6,
+        "n": 7,
         "median": 30000
        },
        "joongna": {
-        "n": 6,
+        "n": 7,
         "median": 20000
        }
       },
-      "median": 21370,
+      "median": 20500,
       "min": 5000,
       "max": 100000
      }
@@ -1405,27 +1391,27 @@
       },
       {
        "name": "G마켓",
-       "price": 52100,
+       "price": 50100,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 55600
+       "total": 53600
       },
       {
-       "name": "SSG.COM",
-       "price": 59900,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 59900
+       "name": "옥션",
+       "price": 52200,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 55200
       }
      ],
      "used": {
       "q": "레고 71831",
-      "n": 5,
-      "api_count": 5,
+      "n": 6,
+      "api_count": 6,
       "by": {
        "bunjang": {
-        "n": 2,
-        "median": 32250
+        "n": 3,
+        "median": 25000
        },
        "daangn": {
         "n": 2,
@@ -1436,7 +1422,7 @@
         "median": 34000
        }
       },
-      "median": 26000,
+      "median": 25500,
       "min": 20000,
       "max": 39500
      }
@@ -1446,29 +1432,29 @@
      "sku": "121771601",
      "name": "레고 드래곤 스톤 사원 (71819)",
      "group": "사원",
-     "orig": 215800,
-     "search_now": 159900,
+     "orig": 154720,
+     "search_now": 154720,
      "offer_count_search": 30,
-     "low_total": 159900,
+     "low_total": 155103,
      "low_mall": "SSG.COM",
-     "low_price": 159900,
+     "low_price": 155103,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
        "name": "SSG.COM",
-       "price": 159900,
+       "price": 155103,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 159900
+       "total": 155103
       },
       {
-       "name": "신세계몰",
-       "price": 159900,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 159900
+       "name": "G마켓",
+       "price": 154720,
+       "fee": 3500,
+       "delivery": "3,500원",
+       "total": 158220
       },
       {
        "name": "이마트몰",
@@ -1506,7 +1492,7 @@
      "sku": "92089274",
      "name": "레고 닌자고 닌자 드래곤 사원 (71759)",
      "group": "사원",
-     "orig": 51740,
+     "orig": 60930,
      "search_now": 51740,
      "offer_count_search": 16,
      "low_total": 55240,
@@ -1532,10 +1518,10 @@
       },
       {
        "name": "옥션",
-       "price": 60260,
+       "price": 58230,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 63760
+       "total": 61730
       }
      ],
      "used": {
@@ -1556,59 +1542,59 @@
     {
      "code": "71867",
      "sku": "147092623",
-     "name": "레고 X-1 닌자 차저 (15주년) (71867)",
+     "name": "레고 X-1 닌자 차저_15주년 기념 (71867)",
      "group": "차량·기타",
-     "orig": 98670,
-     "search_now": 98670,
-     "offer_count_search": 68,
-     "low_total": 98680,
-     "low_mall": "G마켓",
-     "low_price": 98680,
+     "orig": 99920,
+     "search_now": 99920,
+     "offer_count_search": 61,
+     "low_total": 99920,
+     "low_mall": "11번가",
+     "low_price": 99920,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 9,
      "top_malls": [
       {
-       "name": "G마켓",
-       "price": 98680,
+       "name": "11번가",
+       "price": 99920,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 98680
+       "total": 99920
       },
       {
-       "name": "현대Hmall",
-       "price": 103170,
+       "name": "CJ온스타일",
+       "price": 100360,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 103170
+       "total": 100360
       },
       {
-       "name": "옥션",
-       "price": 108600,
+       "name": "신세계몰",
+       "price": 110200,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 108600
+       "total": 110200
       }
      ],
      "used": {
       "q": "레고 71867",
-      "n": 8,
-      "api_count": 8,
+      "n": 9,
+      "api_count": 9,
       "by": {
        "bunjang": {
         "n": 2,
         "median": 94950
        },
        "daangn": {
-        "n": 4,
-        "median": 87450
+        "n": 5,
+        "median": 85000
        },
        "joongna": {
         "n": 2,
         "median": 90450
        }
       },
-      "median": 89950,
+      "median": 88000,
       "min": 80000,
       "max": 99900
      }
@@ -1618,22 +1604,29 @@
      "sku": "147090238",
      "name": "레고 로이드의 드래곤 로봇 배틀 팩 (71862)",
      "group": "차량·기타",
-     "orig": 12870,
-     "search_now": 12870,
-     "offer_count_search": 30,
-     "low_total": 15110,
-     "low_mall": "CJ온스타일",
-     "low_price": 15110,
-     "low_fee": 0,
-     "low_delivery": "무료배송",
-     "mall_count": 9,
+     "orig": 16615,
+     "search_now": 11730,
+     "offer_count_search": 31,
+     "low_total": 14730,
+     "low_mall": "옥션",
+     "low_price": 11730,
+     "low_fee": 3000,
+     "low_delivery": "3,000원",
+     "mall_count": 10,
      "top_malls": [
       {
-       "name": "CJ온스타일",
-       "price": 15110,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 15110
+       "name": "옥션",
+       "price": 11730,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 14730
+      },
+      {
+       "name": "G마켓",
+       "price": 11730,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 14730
       },
       {
        "name": "롯데홈쇼핑",
@@ -1641,13 +1634,6 @@
        "fee": 3000,
        "delivery": "3,000원",
        "total": 16160
-      },
-      {
-       "name": "옥션",
-       "price": 13290,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 16290
       }
      ],
      "used": {
@@ -1670,36 +1656,36 @@
      "sku": "147090169",
      "name": "레고 랜드 바운티 (71869)",
      "group": "차량·기타",
-     "orig": 254000,
-     "search_now": 196310,
+     "orig": 250650,
+     "search_now": 193660,
      "offer_count_search": 18,
-     "low_total": 196310,
+     "low_total": 193660,
      "low_mall": "옥션",
-     "low_price": 196310,
+     "low_price": 193660,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 6,
      "top_malls": [
       {
        "name": "옥션",
-       "price": 196310,
+       "price": 193660,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 196310
+       "total": 193660
       },
       {
        "name": "G마켓",
-       "price": 196640,
+       "price": 193660,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 196640
+       "total": 193660
       },
       {
        "name": "11번가",
-       "price": 200810,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 203810
+       "price": 197900,
+       "fee": 0,
+       "delivery": "무료배송",
+       "total": 197900
       }
      ],
      "used": {
@@ -1724,7 +1710,7 @@
      "sku": "72706866",
      "name": "레고 닌자고 파이어 드래곤 공격 (71753)",
      "group": "구판",
-     "orig": 126300,
+     "orig": 199900,
      "search_now": 126300,
      "offer_count_search": 13,
      "low_total": 126300,
@@ -1744,16 +1730,16 @@
      ],
      "used": {
       "q": "레고 71753",
-      "n": 35,
-      "api_count": 35,
+      "n": 30,
+      "api_count": 30,
       "by": {
        "bunjang": {
         "n": 12,
         "median": 49500
        },
        "daangn": {
-        "n": 14,
-        "median": 40000
+        "n": 9,
+        "median": 30000
        },
        "joongna": {
         "n": 9,
@@ -1770,22 +1756,22 @@
      "sku": "79502899",
      "name": "레고 닌자고 닌자 울트라 콤보 로봇 (71765)",
      "group": "구판",
-     "orig": 247000,
-     "search_now": 247000,
+     "orig": 316990,
+     "search_now": 237000,
      "offer_count_search": 11,
-     "low_total": 247000,
+     "low_total": 237000,
      "low_mall": "옥션",
-     "low_price": 247000,
+     "low_price": 237000,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 3,
      "top_malls": [
       {
        "name": "옥션",
-       "price": 247000,
+       "price": 237000,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 247000
+       "total": 237000
       },
       {
        "name": "어썸 몰",
@@ -1796,23 +1782,23 @@
       },
       {
        "name": "G마켓",
-       "price": 354850,
+       "price": 332890,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 354850
+       "total": 332890
       }
      ],
      "used": {
       "q": "레고 71765",
-      "n": 42,
-      "api_count": 42,
+      "n": 43,
+      "api_count": 43,
       "by": {
        "bunjang": {
         "n": 13,
         "median": 45000
        },
        "daangn": {
-        "n": 16,
+        "n": 17,
         "median": 80000
        },
        "joongna": {
@@ -1820,7 +1806,7 @@
         "median": 40000
        }
       },
-      "median": 62500,
+      "median": 60000,
       "min": 5000,
       "max": 190000
      }
@@ -1830,36 +1816,36 @@
      "sku": "27909180",
      "name": "레고 닌자고 레드 드래곤 퍼스트본 (70653)",
      "group": "구판",
-     "orig": 299000,
-     "search_now": 289900,
+     "orig": 289900,
+     "search_now": 289000,
      "offer_count_search": 3,
-     "low_total": 292900,
-     "low_mall": "어썸 몰",
-     "low_price": 289900,
+     "low_total": 292000,
+     "low_mall": "G마켓",
+     "low_price": 289000,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 3,
      "top_malls": [
+      {
+       "name": "G마켓",
+       "price": 289000,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 292000
+      },
+      {
+       "name": "옥션",
+       "price": 289000,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 292000
+      },
       {
        "name": "어썸 몰",
        "price": 289900,
        "fee": 3000,
        "delivery": "3,000원",
        "total": 292900
-      },
-      {
-       "name": "옥션",
-       "price": 299000,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 302000
-      },
-      {
-       "name": "G마켓",
-       "price": 299000,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 302000
       }
      ],
      "used": {
@@ -1888,7 +1874,7 @@
     {
      "code": "71712",
      "sku": "47999199",
-     "name": "레고 닌자고 최후의 전투: 엠파이어 사원 (71712)",
+     "name": "레고 닌자고 최후의 전투 : 엠파이어 사원 (71712)",
      "group": "구판",
      "orig": 186900,
      "search_now": 186900,
@@ -1909,10 +1895,10 @@
       },
       {
        "name": "옥션",
-       "price": 239000,
+       "price": 229000,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 239000
+       "total": 229000
       }
      ],
      "used": {
@@ -1944,21 +1930,21 @@
      "name": "레고 닌자고 카타나 탱크 4x4 (70675)",
      "group": "구판",
      "orig": 259900,
-     "search_now": 224490,
+     "search_now": 216750,
      "offer_count_search": 3,
-     "low_total": 224490,
+     "low_total": 216750,
      "low_mall": "G마켓",
-     "low_price": 224490,
+     "low_price": 216750,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 3,
      "top_malls": [
       {
        "name": "G마켓",
-       "price": 224490,
+       "price": 216750,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 224490
+       "total": 216750
       },
       {
        "name": "옥션",
@@ -1977,23 +1963,23 @@
      ],
      "used": {
       "q": "레고 70675",
-      "n": 9,
-      "api_count": 9,
+      "n": 10,
+      "api_count": 10,
       "by": {
        "bunjang": {
         "n": 3,
         "median": 30000
        },
        "daangn": {
-        "n": 4,
-        "median": 72500
+        "n": 5,
+        "median": 60000
        },
        "joongna": {
         "n": 2,
         "median": 19000
        }
       },
-      "median": 33000,
+      "median": 36500,
       "min": 6000,
       "max": 266000
      }
@@ -2031,31 +2017,31 @@
       },
       {
        "name": "G마켓",
-       "price": 532850,
+       "price": 504890,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 532850
+       "total": 504890
       }
      ],
      "used": {
       "q": "레고 71774",
-      "n": 36,
-      "api_count": 36,
+      "n": 34,
+      "api_count": 34,
       "by": {
        "bunjang": {
-        "n": 15,
-        "median": 118000
+        "n": 14,
+        "median": 119000
        },
        "daangn": {
-        "n": 11,
-        "median": 250000
+        "n": 10,
+        "median": 267000
        },
        "joongna": {
         "n": 10,
         "median": 16000
        }
       },
-      "median": 109000,
+      "median": 119000,
       "min": 6000,
       "max": 459900
      }
@@ -2065,22 +2051,22 @@
      "sku": "93672411",
      "name": "레고 카이의 골든 드래곤 레이더 (71773)",
      "group": "골든",
-     "orig": 176400,
-     "search_now": 176400,
+     "orig": 220580,
+     "search_now": 170000,
      "offer_count_search": 9,
-     "low_total": 176400,
+     "low_total": 170000,
      "low_mall": "G마켓",
-     "low_price": 176400,
+     "low_price": 170000,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 4,
      "top_malls": [
       {
        "name": "G마켓",
-       "price": 176400,
+       "price": 170000,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 176400
+       "total": 170000
       },
       {
        "name": "옥션",
@@ -2125,7 +2111,7 @@
      "sku": "92090511",
      "name": "레고 쟌의 골든 드래곤 제트 (71770)",
      "group": "골든",
-     "orig": 168000,
+     "orig": 158400,
      "search_now": 126900,
      "offer_count_search": 7,
      "low_total": 129900,
@@ -2143,39 +2129,39 @@
        "total": 129900
       },
       {
-       "name": "옥션",
-       "price": 158400,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 158400
+       "name": "G마켓",
+       "price": 153000,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 156000
       },
       {
-       "name": "G마켓",
-       "price": 158400,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 158400
+       "name": "옥션",
+       "price": 158000,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 161000
       }
      ],
      "used": {
       "q": "레고 71770",
-      "n": 20,
-      "api_count": 20,
+      "n": 22,
+      "api_count": 22,
       "by": {
        "bunjang": {
-        "n": 8,
-        "median": 17250
+        "n": 9,
+        "median": 16000
        },
        "daangn": {
         "n": 4,
         "median": 31500
        },
        "joongna": {
-        "n": 8,
-        "median": 18000
+        "n": 9,
+        "median": 16000
        }
       },
-      "median": 19250,
+      "median": 17250,
       "min": 6000,
       "max": 100000
      }
@@ -2185,29 +2171,29 @@
      "sku": "92089827",
      "name": "레고 닌자고 제이의 골든 드래곤 모터바이크 (71768)",
      "group": "골든",
-     "orig": 85890,
-     "search_now": 85890,
+     "orig": 106000,
+     "search_now": 84880,
      "offer_count_search": 10,
-     "low_total": 81790,
+     "low_total": 84880,
      "low_mall": "11번가",
-     "low_price": 81790,
+     "low_price": 84880,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 4,
      "top_malls": [
       {
        "name": "11번가",
-       "price": 81790,
+       "price": 84880,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 81790
+       "total": 84880
       },
       {
        "name": "G마켓",
-       "price": 87850,
+       "price": 84890,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 87850
+       "total": 84890
       },
       {
        "name": "어썸 몰",
@@ -2219,23 +2205,23 @@
      ],
      "used": {
       "q": "레고 71768",
-      "n": 23,
-      "api_count": 23,
+      "n": 26,
+      "api_count": 26,
       "by": {
        "bunjang": {
-        "n": 8,
-        "median": 17500
+        "n": 9,
+        "median": 16000
        },
        "daangn": {
-        "n": 8,
-        "median": 53500
+        "n": 9,
+        "median": 49000
        },
        "joongna": {
-        "n": 7,
-        "median": 53000
+        "n": 8,
+        "median": 34500
        }
       },
-      "median": 45000,
+      "median": 30000,
       "min": 10000,
       "max": 181000
      }
@@ -2245,7 +2231,7 @@
      "sku": "32953890",
      "name": "레고 닌자고 레거시 골든 드래곤 (70666)",
      "group": "골든",
-     "orig": 80990,
+     "orig": 93880,
      "search_now": 79200,
      "offer_count_search": 4,
      "low_total": 79200,
@@ -2313,23 +2299,16 @@
      "sku": "101690951",
      "name": "대원앤북 먼작귀 치이카와 스티커 미니북",
      "group": "문구",
-     "orig": 3550,
-     "search_now": 3550,
-     "offer_count_search": 120,
+     "orig": 3440,
+     "search_now": 3440,
+     "offer_count_search": 122,
      "low_total": 6300,
-     "low_mall": "SSG.COM",
+     "low_mall": "신세계몰",
      "low_price": 3800,
      "low_fee": 2500,
      "low_delivery": "2,500원",
      "mall_count": 10,
      "top_malls": [
-      {
-       "name": "SSG.COM",
-       "price": 3800,
-       "fee": 2500,
-       "delivery": "2,500원",
-       "total": 6300
-      },
       {
        "name": "신세계몰",
        "price": 3800,
@@ -2343,6 +2322,13 @@
        "fee": 2500,
        "delivery": "2,500원",
        "total": 6300
+      },
+      {
+       "name": "SSG.COM",
+       "price": 3800,
+       "fee": 2500,
+       "delivery": "2,500원",
+       "total": 6300
       }
      ],
      "used": null
@@ -2352,9 +2338,9 @@
      "sku": "116262914",
      "name": "필박스 먼작귀 12색 크레파스",
      "group": "문구",
-     "orig": 2140,
-     "search_now": 2140,
-     "offer_count_search": 34,
+     "orig": 2120,
+     "search_now": 2120,
+     "offer_count_search": 33,
      "low_total": 4950,
      "low_mall": "veryshop",
      "low_price": 2450,
@@ -2370,18 +2356,18 @@
        "total": 4950
       },
       {
-       "name": "11번가",
-       "price": 2140,
+       "name": "옥션",
+       "price": 2120,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 5140
+       "total": 5120
       },
       {
-       "name": "옥션",
-       "price": 2150,
+       "name": "G마켓",
+       "price": 2220,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 5150
+       "total": 5220
       }
      ],
      "used": null
@@ -2395,28 +2381,28 @@
      "search_now": 3810,
      "offer_count_search": 55,
      "low_total": 6900,
-     "low_mall": "덕질메이트",
+     "low_mall": "꽁주점빵",
      "low_price": 3900,
      "low_fee": 3000,
      "low_delivery": "3,000원",
-     "mall_count": 9,
+     "mall_count": 10,
      "top_malls": [
       {
-       "name": "덕질메이트",
+       "name": "꽁주점빵",
        "price": 3900,
        "fee": 3000,
        "delivery": "3,000원",
        "total": 6900
       },
       {
-       "name": "옥션",
+       "name": "G마켓",
        "price": 3810,
        "fee": 3500,
        "delivery": "3,500원",
        "total": 7310
       },
       {
-       "name": "G마켓",
+       "name": "옥션",
        "price": 3810,
        "fee": 3500,
        "delivery": "3,500원",
@@ -2430,29 +2416,29 @@
      "sku": "123060419",
      "name": "필박스 치이카와 자동 연필깎이",
      "group": "문구",
-     "orig": 8370,
-     "search_now": 6300,
-     "offer_count_search": 10,
-     "low_total": 9300,
-     "low_mall": "G마켓",
-     "low_price": 6300,
-     "low_fee": 3000,
-     "low_delivery": "3,000원",
-     "mall_count": 5,
+     "orig": 6510,
+     "search_now": 6510,
+     "offer_count_search": 9,
+     "low_total": 9500,
+     "low_mall": "veryshop",
+     "low_price": 7000,
+     "low_fee": 2500,
+     "low_delivery": "2,500원",
+     "mall_count": 4,
      "top_malls": [
-      {
-       "name": "G마켓",
-       "price": 6300,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 9300
-      },
       {
        "name": "veryshop",
        "price": 7000,
        "fee": 2500,
        "delivery": "2,500원",
        "total": 9500
+      },
+      {
+       "name": "G마켓",
+       "price": 6510,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 9510
       },
       {
        "name": "GS SHOP",
@@ -2469,29 +2455,29 @@
      "sku": "149002957",
      "name": "플라잉웨일즈 먼작귀 2027 미니 캘린더",
      "group": "캘린더",
-     "orig": 4000,
-     "search_now": 4000,
-     "offer_count_search": 89,
-     "low_total": 7000,
-     "low_mall": "옥션",
-     "low_price": 4000,
+     "orig": 4500,
+     "search_now": 4160,
+     "offer_count_search": 93,
+     "low_total": 7250,
+     "low_mall": "롯데ON",
+     "low_price": 4250,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 10,
      "top_malls": [
-      {
-       "name": "옥션",
-       "price": 4000,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 7000
-      },
       {
        "name": "롯데ON",
        "price": 4250,
        "fee": 3000,
        "delivery": "3,000원",
        "total": 7250
+      },
+      {
+       "name": "옥션",
+       "price": 4300,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 7300
       },
       {
        "name": "11번가",
@@ -2508,29 +2494,22 @@
      "sku": "149139223",
      "name": "위드미 2027 먼작귀 데스크캘린더",
      "group": "캘린더",
-     "orig": 7990,
-     "search_now": 7990,
-     "offer_count_search": 54,
-     "low_total": 10990,
+     "orig": 8290,
+     "search_now": 8290,
+     "offer_count_search": 56,
+     "low_total": 11290,
      "low_mall": "11번가",
-     "low_price": 7990,
+     "low_price": 8290,
      "low_fee": 3000,
      "low_delivery": "3,000원",
-     "mall_count": 5,
+     "mall_count": 6,
      "top_malls": [
       {
        "name": "11번가",
-       "price": 7990,
+       "price": 8290,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 10990
-      },
-      {
-       "name": "옥션",
-       "price": 8000,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 11000
+       "total": 11290
       },
       {
        "name": "롯데ON",
@@ -2538,6 +2517,13 @@
        "fee": 3000,
        "delivery": "3,000원",
        "total": 11590
+      },
+      {
+       "name": "G마켓",
+       "price": 9000,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 12000
       }
      ],
      "used": null
@@ -2597,14 +2583,14 @@
        "total": 27110
       },
       {
-       "name": "이마트몰",
+       "name": "신세계몰",
        "price": 27110,
        "fee": 0,
        "delivery": "무료배송",
        "total": 27110
       },
       {
-       "name": "신세계몰",
+       "name": "이마트몰",
        "price": 27110,
        "fee": 0,
        "delivery": "무료배송",
@@ -2657,16 +2643,23 @@
      "sku": "150257094",
      "name": "먼작귀 캐릭터 미니 무드등 피규어 굿즈",
      "group": "피규어·무드등",
-     "orig": 4280,
-     "search_now": 4030,
+     "orig": 4050,
+     "search_now": 4020,
      "offer_count_search": 4,
-     "low_total": 7530,
-     "low_mall": "롯데ON",
-     "low_price": 4030,
+     "low_total": 7520,
+     "low_mall": "11번가",
+     "low_price": 4020,
      "low_fee": 3500,
      "low_delivery": "3,500원",
      "mall_count": 4,
      "top_malls": [
+      {
+       "name": "11번가",
+       "price": 4020,
+       "fee": 3500,
+       "delivery": "3,500원",
+       "total": 7520
+      },
       {
        "name": "롯데ON",
        "price": 4030,
@@ -2675,18 +2668,11 @@
        "total": 7530
       },
       {
-       "name": "11번가",
-       "price": 4110,
+       "name": "G마켓",
+       "price": 4050,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 7610
-      },
-      {
-       "name": "옥션",
-       "price": 4230,
-       "fee": 3500,
-       "delivery": "3,500원",
-       "total": 7730
+       "total": 7550
       }
      ],
      "used": null
@@ -2700,21 +2686,21 @@
      "search_now": 12090,
      "offer_count_search": 3,
      "low_total": 15090,
-     "low_mall": "옥션",
+     "low_mall": "G마켓",
      "low_price": 12090,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 2,
      "top_malls": [
       {
-       "name": "옥션",
+       "name": "G마켓",
        "price": 12090,
        "fee": 3000,
        "delivery": "3,000원",
        "total": 15090
       },
       {
-       "name": "G마켓",
+       "name": "옥션",
        "price": 12090,
        "fee": 3000,
        "delivery": "3,000원",
@@ -2732,21 +2718,21 @@
      "search_now": 30420,
      "offer_count_search": 9,
      "low_total": 30420,
-     "low_mall": "G마켓",
+     "low_mall": "옥션",
      "low_price": 30420,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 5,
      "top_malls": [
       {
-       "name": "G마켓",
+       "name": "옥션",
        "price": 30420,
        "fee": 0,
        "delivery": "무료배송",
        "total": 30420
       },
       {
-       "name": "옥션",
+       "name": "G마켓",
        "price": 30420,
        "fee": 0,
        "delivery": "무료배송",
@@ -2767,22 +2753,29 @@
      "sku": "143977916",
      "name": "반다이 먼작귀 치이카와 다마고치 DX",
      "group": "피규어·무드등",
-     "orig": 71990,
-     "search_now": 71990,
+     "orig": 72000,
+     "search_now": 72000,
      "offer_count_search": 26,
-     "low_total": 75000,
-     "low_mall": "G마켓",
-     "low_price": 75000,
-     "low_fee": 0,
-     "low_delivery": "무료배송",
+     "low_total": 81000,
+     "low_mall": "옥션",
+     "low_price": 72000,
+     "low_fee": 9000,
+     "low_delivery": "9,000원",
      "mall_count": 4,
      "top_malls": [
       {
+       "name": "옥션",
+       "price": 72000,
+       "fee": 9000,
+       "delivery": "9,000원",
+       "total": 81000
+      },
+      {
        "name": "G마켓",
-       "price": 75000,
-       "fee": 0,
-       "delivery": "무료배송",
-       "total": 75000
+       "price": 72000,
+       "fee": 9000,
+       "delivery": "9,000원",
+       "total": 81000
       },
       {
        "name": "롯데ON",
@@ -2790,13 +2783,6 @@
        "fee": 9000,
        "delivery": "9,000원",
        "total": 81000
-      },
-      {
-       "name": "11번가",
-       "price": 71990,
-       "fee": 9800,
-       "delivery": "9,800원",
-       "total": 81790
       }
      ],
      "used": null
@@ -2808,7 +2794,7 @@
      "group": "생활·문구",
      "orig": 5980,
      "search_now": 5980,
-     "offer_count_search": 110,
+     "offer_count_search": 107,
      "low_total": 8980,
      "low_mall": "11번가",
      "low_price": 5980,
@@ -2825,10 +2811,10 @@
       },
       {
        "name": "G마켓",
-       "price": 6060,
+       "price": 6280,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 9560
+       "total": 9780
       },
       {
        "name": "보리보리",
@@ -2847,7 +2833,7 @@
      "group": "생활·문구",
      "orig": 15640,
      "search_now": 15640,
-     "offer_count_search": 92,
+     "offer_count_search": 93,
      "low_total": 18640,
      "low_mall": "롯데ON",
      "low_price": 15640,
@@ -2886,13 +2872,13 @@
      "group": "생활·문구",
      "orig": 10200,
      "search_now": 10200,
-     "offer_count_search": 20,
+     "offer_count_search": 15,
      "low_total": 13200,
      "low_mall": "롯데ON",
      "low_price": 10200,
      "low_fee": 3000,
      "low_delivery": "3,000원",
-     "mall_count": 9,
+     "mall_count": 7,
      "top_malls": [
       {
        "name": "롯데ON",
@@ -2903,17 +2889,17 @@
       },
       {
        "name": "G마켓",
-       "price": 11020,
+       "price": 11390,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 14020
+       "total": 14390
       },
       {
        "name": "11번가",
-       "price": 11080,
+       "price": 11580,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 14080
+       "total": 14580
       }
      ],
      "used": null
@@ -2923,36 +2909,36 @@
      "sku": "148960307",
      "name": "먼작귀 치이카와 퍼퓸드 핸드크림 플로럴 우디 40ml",
      "group": "생활·문구",
-     "orig": 9900,
-     "search_now": 9900,
-     "offer_count_search": 17,
-     "low_total": 12900,
-     "low_mall": "G마켓",
-     "low_price": 9900,
+     "orig": 10890,
+     "search_now": 10890,
+     "offer_count_search": 11,
+     "low_total": 13890,
+     "low_mall": "11번가",
+     "low_price": 10890,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 3,
      "top_malls": [
       {
-       "name": "G마켓",
-       "price": 9900,
+       "name": "11번가",
+       "price": 10890,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 12900
+       "total": 13890
+      },
+      {
+       "name": "G마켓",
+       "price": 10900,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 13900
       },
       {
        "name": "옥션",
-       "price": 9900,
+       "price": 12300,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 12900
-      },
-      {
-       "name": "11번가",
-       "price": 10790,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 13790
+       "total": 15300
       }
      ],
      "used": null
@@ -2964,7 +2950,7 @@
      "group": "생활·문구",
      "orig": 11750,
      "search_now": 11750,
-     "offer_count_search": 96,
+     "offer_count_search": 85,
      "low_total": 11750,
      "low_mall": "11번가",
      "low_price": 11750,
@@ -3000,113 +2986,113 @@
    "used_queries": {
     "치이카와": {
      "q": "치이카와",
-     "n": 125,
-     "api_count": 125,
+     "n": 103,
+     "api_count": 103,
      "by": {
       "bunjang": {
-       "n": 44,
-       "median": 17500
+       "n": 29,
+       "median": 15000
       },
       "daangn": {
-       "n": 47,
-       "median": 22000
+       "n": 39,
+       "median": 20000
       },
       "joongna": {
-       "n": 34,
-       "median": 16750
+       "n": 35,
+       "median": 12000
+      }
+     },
+     "median": 15000,
+     "min": 3000,
+     "max": 1210000
+    },
+    "치이카와 인형": {
+     "q": "치이카와 인형",
+     "n": 95,
+     "api_count": 95,
+     "by": {
+      "bunjang": {
+       "n": 27,
+       "median": 23400
+      },
+      "daangn": {
+       "n": 41,
+       "median": 16000
+      },
+      "joongna": {
+       "n": 27,
+       "median": 25000
       }
      },
      "median": 20000,
      "min": 3000,
-     "max": 340000
+     "max": 150000
     },
-    "치이카와 인형": {
-     "q": "치이카와 인형",
-     "n": 111,
-     "api_count": 111,
+    "치이카와 봉제": {
+     "q": "치이카와 봉제",
+     "n": 113,
+     "api_count": 113,
      "by": {
       "bunjang": {
-       "n": 32,
-       "median": 22500
+       "n": 37,
+       "median": 25000
       },
       "daangn": {
-       "n": 50,
+       "n": 47,
        "median": 25000
       },
       "joongna": {
        "n": 29,
-       "median": 16000
-      }
-     },
-     "median": 22000,
-     "min": 3000,
-     "max": 378000
-    },
-    "치이카와 봉제": {
-     "q": "치이카와 봉제",
-     "n": 118,
-     "api_count": 118,
-     "by": {
-      "bunjang": {
-       "n": 40,
-       "median": 24950
-      },
-      "daangn": {
-       "n": 50,
-       "median": 26000
-      },
-      "joongna": {
-       "n": 28,
        "median": 25000
       }
      },
      "median": 25000,
      "min": 3000,
-     "max": 400000
+     "max": 1500000
     },
     "치이카와 마스코트": {
      "q": "치이카와 마스코트",
-     "n": 123,
-     "api_count": 123,
+     "n": 111,
+     "api_count": 111,
      "by": {
       "bunjang": {
-       "n": 44,
-       "median": 23700
+       "n": 34,
+       "median": 31000
       },
       "daangn": {
-       "n": 43,
-       "median": 35000
+       "n": 46,
+       "median": 30500
       },
       "joongna": {
-       "n": 36,
+       "n": 31,
        "median": 30000
       }
      },
-     "median": 28000,
-     "min": 5000,
-     "max": 1000000
+     "median": 30000,
+     "min": 7000,
+     "max": 270000
     },
     "치이카와 피규어": {
      "q": "치이카와 피규어",
-     "n": 133,
-     "api_count": 133,
+     "n": 345,
+     "api_count": 345,
      "by": {
       "bunjang": {
-       "n": 40,
-       "median": 8555
+       "n": 42,
+       "median": 12000
       },
       "daangn": {
-       "n": 49,
-       "median": 11000
+       "n": 260,
+       "median": 8000
       },
       "joongna": {
-       "n": 44,
+       "n": 43,
        "median": 12000
       }
      },
      "median": 10000,
      "min": 3000,
-     "max": 160000
+     "max": 1200000
     },
     "치이카와 키링": {
      "q": "치이카와 키링",
@@ -3161,32 +3147,32 @@
      "sku": "131960768",
      "name": "산리오캐릭터즈 쿠로미 스푼펫",
      "group": "스푼펫",
-     "orig": 8090,
-     "search_now": 8090,
+     "orig": 7980,
+     "search_now": 7980,
      "offer_count_search": 194,
-     "low_total": 11590,
+     "low_total": 11480,
      "low_mall": "11번가",
-     "low_price": 8090,
+     "low_price": 7980,
      "low_fee": 3500,
      "low_delivery": "3,500원",
      "mall_count": 10,
      "top_malls": [
       {
        "name": "11번가",
-       "price": 8090,
+       "price": 7980,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 11590
-      },
-      {
-       "name": "보리보리",
-       "price": 8100,
-       "fee": 3500,
-       "delivery": "3,500원",
-       "total": 11600
+       "total": 11480
       },
       {
        "name": "롯데ON",
+       "price": 7990,
+       "fee": 3500,
+       "delivery": "3,500원",
+       "total": 11490
+      },
+      {
+       "name": "보리보리",
        "price": 8100,
        "fee": 3500,
        "delivery": "3,500원",
@@ -3225,11 +3211,11 @@
        "total": 11600
       },
       {
-       "name": "이마트몰",
-       "price": 8270,
+       "name": "SSG.COM",
+       "price": 8110,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 11770
+       "total": 11610
       }
      ],
      "used": null
@@ -3241,27 +3227,27 @@
      "group": "스푼펫",
      "orig": 7760,
      "search_now": 7760,
-     "offer_count_search": 121,
+     "offer_count_search": 124,
      "low_total": 11260,
-     "low_mall": "11번가",
+     "low_mall": "롯데ON",
      "low_price": 7760,
      "low_fee": 3500,
      "low_delivery": "3,500원",
      "mall_count": 10,
      "top_malls": [
       {
-       "name": "11번가",
+       "name": "롯데ON",
        "price": 7760,
        "fee": 3500,
        "delivery": "3,500원",
        "total": 11260
       },
       {
-       "name": "롯데ON",
-       "price": 7840,
+       "name": "11번가",
+       "price": 7760,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 11340
+       "total": 11260
       },
       {
        "name": "현대Hmall",
@@ -3296,11 +3282,11 @@
        "total": 11720
       },
       {
-       "name": "이마트몰",
-       "price": 8540,
+       "name": "SSG.COM",
+       "price": 8284,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 12040
+       "total": 11784
       },
       {
        "name": "신세계몰",
@@ -3319,7 +3305,7 @@
      "group": "피규어 키링",
      "orig": 6450,
      "search_now": 6450,
-     "offer_count_search": 134,
+     "offer_count_search": 131,
      "low_total": 9450,
      "low_mall": "11번가",
      "low_price": 6450,
@@ -3342,11 +3328,11 @@
        "total": 9460
       },
       {
-       "name": "옥션",
-       "price": 6770,
+       "name": "G마켓",
+       "price": 7200,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 9770
+       "total": 10200
       }
      ],
      "used": null
@@ -3360,21 +3346,21 @@
      "search_now": 10890,
      "offer_count_search": 5,
      "low_total": 10890,
-     "low_mall": "G마켓",
+     "low_mall": "옥션",
      "low_price": 10890,
      "low_fee": 0,
      "low_delivery": "무료배송",
      "mall_count": 3,
      "top_malls": [
       {
-       "name": "G마켓",
+       "name": "옥션",
        "price": 10890,
        "fee": 0,
        "delivery": "무료배송",
        "total": 10890
       },
       {
-       "name": "옥션",
+       "name": "G마켓",
        "price": 10890,
        "fee": 0,
        "delivery": "무료배송",
@@ -3397,23 +3383,23 @@
      "group": "피규어 키링",
      "orig": 10800,
      "search_now": 9520,
-     "offer_count_search": 20,
-     "low_total": 12620,
-     "low_mall": "G마켓",
-     "low_price": 9620,
+     "offer_count_search": 19,
+     "low_total": 12720,
+     "low_mall": "옥션",
+     "low_price": 9720,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 10,
      "top_malls": [
       {
-       "name": "G마켓",
-       "price": 9620,
+       "name": "옥션",
+       "price": 9720,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 12620
+       "total": 12720
       },
       {
-       "name": "옥션",
+       "name": "G마켓",
        "price": 9720,
        "fee": 3000,
        "delivery": "3,000원",
@@ -3435,28 +3421,28 @@
      "name": "산리오 가방고리 캐릭터 키링 아이돌 헬로키티 쿠로미",
      "group": "키링",
      "orig": 2400,
-     "search_now": 2180,
+     "search_now": 2150,
      "offer_count_search": 3,
-     "low_total": 5180,
+     "low_total": 5150,
      "low_mall": "11번가",
-     "low_price": 2180,
+     "low_price": 2150,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 3,
      "top_malls": [
       {
        "name": "11번가",
-       "price": 2180,
+       "price": 2150,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 5180
+       "total": 5150
       },
       {
        "name": "옥션",
-       "price": 2190,
+       "price": 2170,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 5190
+       "total": 5170
       },
       {
        "name": "G마켓",
@@ -3473,25 +3459,25 @@
      "sku": "132897684",
      "name": "산리오 카툰 아크릴 키링-시나모롤 361756",
      "group": "키링",
-     "orig": 4760,
-     "search_now": 4760,
+     "orig": 4618,
+     "search_now": 4618,
      "offer_count_search": 9,
-     "low_total": 7760,
-     "low_mall": "신세계몰",
-     "low_price": 4760,
+     "low_total": 7618,
+     "low_mall": "SSG.COM",
+     "low_price": 4618,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 4,
      "top_malls": [
       {
-       "name": "신세계몰",
-       "price": 4760,
+       "name": "SSG.COM",
+       "price": 4618,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 7760
+       "total": 7618
       },
       {
-       "name": "SSG.COM",
+       "name": "신세계몰",
        "price": 4760,
        "fee": 3000,
        "delivery": "3,000원",
@@ -3512,25 +3498,25 @@
      "sku": "129701272",
      "name": "산리오 빼꼼 계산기 키링-포차코 100687",
      "group": "키링",
-     "orig": 8180,
-     "search_now": 8180,
+     "orig": 7935,
+     "search_now": 7935,
      "offer_count_search": 10,
-     "low_total": 11180,
-     "low_mall": "신세계몰",
-     "low_price": 8180,
+     "low_total": 10935,
+     "low_mall": "SSG.COM",
+     "low_price": 7935,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 5,
      "top_malls": [
       {
-       "name": "신세계몰",
-       "price": 8180,
+       "name": "SSG.COM",
+       "price": 7935,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 11180
+       "total": 10935
       },
       {
-       "name": "SSG.COM",
+       "name": "신세계몰",
        "price": 8180,
        "fee": 3000,
        "delivery": "3,000원",
@@ -3577,10 +3563,10 @@
       },
       {
        "name": "SSG.COM",
-       "price": 9720,
+       "price": 9429,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 13220
+       "total": 12929
       }
      ],
      "used": null
@@ -3592,7 +3578,7 @@
      "group": "봉제·가방고리",
      "orig": 17350,
      "search_now": 17350,
-     "offer_count_search": 12,
+     "offer_count_search": 9,
      "low_total": 20350,
      "low_mall": "롯데ON",
      "low_price": 17350,
@@ -3608,14 +3594,14 @@
        "total": 20350
       },
       {
-       "name": "신세계몰",
-       "price": 20000,
+       "name": "SSG.COM",
+       "price": 19400,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 23000
+       "total": 22400
       },
       {
-       "name": "이마트몰",
+       "name": "신세계몰",
        "price": 20000,
        "fee": 3000,
        "delivery": "3,000원",
@@ -3648,13 +3634,13 @@
       },
       {
        "name": "SSG.COM",
-       "price": 44000,
+       "price": 42680,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 47000
+       "total": 45680
       },
       {
-       "name": "이마트몰",
+       "name": "신세계몰",
        "price": 44000,
        "fee": 3000,
        "delivery": "3,000원",
@@ -3668,36 +3654,36 @@
      "sku": "119931796",
      "name": "산리오캐릭터즈 헬로키티 50주년 봉제키링 쿠로미",
      "group": "봉제·가방고리",
-     "orig": 8630,
-     "search_now": 8630,
+     "orig": 8340,
+     "search_now": 8340,
      "offer_count_search": 9,
-     "low_total": 11130,
+     "low_total": 10840,
      "low_mall": "11번가",
-     "low_price": 8630,
+     "low_price": 8340,
      "low_fee": 2500,
      "low_delivery": "2,500원",
      "mall_count": 3,
      "top_malls": [
       {
        "name": "11번가",
-       "price": 8630,
+       "price": 8340,
        "fee": 2500,
        "delivery": "2,500원",
-       "total": 11130
+       "total": 10840
       },
       {
        "name": "G마켓",
-       "price": 8640,
+       "price": 8350,
        "fee": 2500,
        "delivery": "2,500원",
-       "total": 11140
+       "total": 10850
       },
       {
        "name": "옥션",
-       "price": 8830,
+       "price": 8730,
        "fee": 2500,
        "delivery": "2,500원",
-       "total": 11330
+       "total": 11230
       }
      ],
      "used": null
@@ -3707,36 +3693,36 @@
      "sku": "115098747",
      "name": "산리오캐릭터즈 시나모롤 키치스쿨룩 봉제인형",
      "group": "봉제·가방고리",
-     "orig": 16020,
-     "search_now": 16020,
-     "offer_count_search": 43,
-     "low_total": 19020,
-     "low_mall": "11번가",
-     "low_price": 16020,
+     "orig": 17340,
+     "search_now": 17340,
+     "offer_count_search": 39,
+     "low_total": 20810,
+     "low_mall": "SSG.COM",
+     "low_price": 17810,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 5,
      "top_malls": [
       {
-       "name": "11번가",
-       "price": 16020,
+       "name": "SSG.COM",
+       "price": 17810,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 19020
-      },
-      {
-       "name": "G마켓",
-       "price": 17800,
-       "fee": 3500,
-       "delivery": "3,500원",
-       "total": 21300
+       "total": 20810
       },
       {
        "name": "옥션",
-       "price": 17800,
+       "price": 17340,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 21300
+       "total": 20840
+      },
+      {
+       "name": "G마켓",
+       "price": 17340,
+       "fee": 3500,
+       "delivery": "3,500원",
+       "total": 20840
       }
      ],
      "used": null
@@ -3746,18 +3732,25 @@
      "sku": "117397607",
      "name": "산리오캐릭터즈 학사모 헬로키티 가방고리 인형",
      "group": "봉제·가방고리",
-     "orig": 6200,
-     "search_now": 6200,
-     "offer_count_search": 23,
-     "low_total": 9200,
+     "orig": 6190,
+     "search_now": 6190,
+     "offer_count_search": 15,
+     "low_total": 9190,
      "low_mall": "11번가",
-     "low_price": 6200,
+     "low_price": 6190,
      "low_fee": 3000,
      "low_delivery": "3,000원",
-     "mall_count": 6,
+     "mall_count": 5,
      "top_malls": [
       {
        "name": "11번가",
+       "price": 6190,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 9190
+      },
+      {
+       "name": "옥션",
        "price": 6200,
        "fee": 3000,
        "delivery": "3,000원",
@@ -3765,17 +3758,10 @@
       },
       {
        "name": "G마켓",
-       "price": 6210,
+       "price": 6200,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 9210
-      },
-      {
-       "name": "옥션",
-       "price": 6410,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 9410
+       "total": 9200
       }
      ],
      "used": null
@@ -3785,22 +3771,22 @@
      "sku": "101619064",
      "name": "산리오캐릭터즈 쿠로미 모찌 눈사람 가방고리",
      "group": "봉제·가방고리",
-     "orig": 8670,
-     "search_now": 8670,
-     "offer_count_search": 15,
-     "low_total": 11670,
+     "orig": 8410,
+     "search_now": 8410,
+     "offer_count_search": 14,
+     "low_total": 11410,
      "low_mall": "SSG.COM",
-     "low_price": 8670,
+     "low_price": 8410,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 7,
      "top_malls": [
       {
        "name": "SSG.COM",
-       "price": 8670,
+       "price": 8410,
        "fee": 3000,
        "delivery": "3,000원",
-       "total": 11670
+       "total": 11410
       },
       {
        "name": "신세계몰",
@@ -3889,35 +3875,35 @@
      "name": "산리오 캐릭터즈 숨바꼭질 치랏토 PVC 파우치 51607779",
      "group": "파우치",
      "orig": 3200,
-     "search_now": 3010,
+     "search_now": 2880,
      "offer_count_search": 17,
-     "low_total": 6010,
-     "low_mall": "롯데ON",
-     "low_price": 3010,
+     "low_total": 5880,
+     "low_mall": "G마켓",
+     "low_price": 2880,
      "low_fee": 3000,
      "low_delivery": "3,000원",
      "mall_count": 8,
      "top_malls": [
+      {
+       "name": "G마켓",
+       "price": 2880,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 5880
+      },
+      {
+       "name": "옥션",
+       "price": 2880,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 5880
+      },
       {
        "name": "롯데ON",
        "price": 3010,
        "fee": 3000,
        "delivery": "3,000원",
        "total": 6010
-      },
-      {
-       "name": "이마트몰",
-       "price": 3020,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 6020
-      },
-      {
-       "name": "SSG.COM",
-       "price": 3020,
-       "fee": 3000,
-       "delivery": "3,000원",
-       "total": 6020
       }
      ],
      "used": null
@@ -3946,10 +3932,10 @@
       },
       {
        "name": "11번가",
-       "price": 7030,
+       "price": 6890,
        "fee": 0,
        "delivery": "무료배송",
-       "total": 7030
+       "total": 6890
       },
       {
        "name": "롯데ON",
@@ -4044,36 +4030,36 @@
      "sku": "106648842",
      "name": "미미월드 쿠로미 리틀미미",
      "group": "가방·리틀미미",
-     "orig": 11090,
-     "search_now": 11090,
-     "offer_count_search": 282,
-     "low_total": 16060,
-     "low_mall": "보리보리",
-     "low_price": 12560,
-     "low_fee": 3500,
-     "low_delivery": "3,500원",
+     "orig": 10770,
+     "search_now": 10770,
+     "offer_count_search": 283,
+     "low_total": 15770,
+     "low_mall": "옥션",
+     "low_price": 10770,
+     "low_fee": 5000,
+     "low_delivery": "5,000원",
      "mall_count": 10,
      "top_malls": [
       {
-       "name": "보리보리",
-       "price": 12560,
-       "fee": 3500,
-       "delivery": "3,500원",
-       "total": 16060
-      },
-      {
        "name": "옥션",
-       "price": 11090,
+       "price": 10770,
        "fee": 5000,
        "delivery": "5,000원",
-       "total": 16090
+       "total": 15770
       },
       {
        "name": "G마켓",
-       "price": 11100,
+       "price": 10780,
        "fee": 5000,
        "delivery": "5,000원",
-       "total": 16100
+       "total": 15780
+      },
+      {
+       "name": "롯데ON",
+       "price": 11870,
+       "fee": 4000,
+       "delivery": "4,000원",
+       "total": 15870
       }
      ],
      "used": null
@@ -4083,9 +4069,9 @@
      "sku": "106648846",
      "name": "미미월드 헬로키티 리틀미미",
      "group": "가방·리틀미미",
-     "orig": 11930,
-     "search_now": 11930,
-     "offer_count_search": 340,
+     "orig": 11610,
+     "search_now": 11610,
+     "offer_count_search": 341,
      "low_total": 15430,
      "low_mall": "옥션",
      "low_price": 11930,
@@ -4108,11 +4094,11 @@
        "total": 15440
       },
       {
-       "name": "11번가",
-       "price": 12140,
-       "fee": 3500,
-       "delivery": "3,500원",
-       "total": 15640
+       "name": "롯데ON",
+       "price": 11610,
+       "fee": 4000,
+       "delivery": "4,000원",
+       "total": 15610
       }
      ],
      "used": null
@@ -4125,20 +4111,13 @@
      "orig": 7020,
      "search_now": 7020,
      "offer_count_search": 158,
-     "low_total": 9790,
-     "low_mall": "G마켓",
-     "low_price": 7290,
-     "low_fee": 2500,
-     "low_delivery": "2,500원",
+     "low_total": 10020,
+     "low_mall": "보리보리",
+     "low_price": 7020,
+     "low_fee": 3000,
+     "low_delivery": "3,000원",
      "mall_count": 9,
      "top_malls": [
-      {
-       "name": "G마켓",
-       "price": 7290,
-       "fee": 2500,
-       "delivery": "2,500원",
-       "total": 9790
-      },
       {
        "name": "보리보리",
        "price": 7020,
@@ -4147,11 +4126,18 @@
        "total": 10020
       },
       {
-       "name": "롯데ON",
-       "price": 7890,
-       "fee": 2500,
-       "delivery": "2,500원",
-       "total": 10390
+       "name": "옥션",
+       "price": 7290,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 10290
+      },
+      {
+       "name": "G마켓",
+       "price": 7290,
+       "fee": 3000,
+       "delivery": "3,000원",
+       "total": 10290
       }
      ],
      "used": null
@@ -4163,13 +4149,13 @@
      "group": "스푼펫 하우스·볼빨간",
      "orig": 35560,
      "search_now": 35560,
-     "offer_count_search": 274,
+     "offer_count_search": 275,
      "low_total": 39490,
      "low_mall": "11번가",
      "low_price": 35990,
      "low_fee": 3500,
      "low_delivery": "3,500원",
-     "mall_count": 10,
+     "mall_count": 9,
      "top_malls": [
       {
        "name": "11번가",
@@ -4200,32 +4186,32 @@
      "sku": "116210555",
      "name": "산리오캐릭터즈 볼빨간 쿠로미",
      "group": "스푼펫 하우스·볼빨간",
-     "orig": 22420,
-     "search_now": 22420,
+     "orig": 21670,
+     "search_now": 21670,
      "offer_count_search": 35,
-     "low_total": 25920,
+     "low_total": 25170,
      "low_mall": "11번가",
-     "low_price": 22420,
+     "low_price": 21670,
      "low_fee": 3500,
      "low_delivery": "3,500원",
      "mall_count": 6,
      "top_malls": [
       {
        "name": "11번가",
-       "price": 22420,
+       "price": 21670,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 25920
+       "total": 25170
       },
       {
        "name": "G마켓",
-       "price": 22430,
+       "price": 21920,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 25930
+       "total": 25420
       },
       {
-       "name": "SSG.COM",
+       "name": "이마트몰",
        "price": 29140,
        "fee": 0,
        "delivery": "무료배송",
@@ -4296,14 +4282,14 @@
        "total": 23600
       },
       {
-       "name": "신세계몰",
-       "price": 21000,
+       "name": "SSG.COM",
+       "price": 20370,
        "fee": 3500,
        "delivery": "3,500원",
-       "total": 24500
+       "total": 23870
       },
       {
-       "name": "SSG.COM",
+       "name": "이마트몰",
        "price": 21000,
        "fee": 3500,
        "delivery": "3,500원",
@@ -4316,55 +4302,55 @@
    "used_queries": {
     "산리오": {
      "q": "산리오",
-     "n": 117,
-     "api_count": 117,
+     "n": 97,
+     "api_count": 97,
      "by": {
       "bunjang": {
-       "n": 34,
-       "median": 15000
+       "n": 22,
+       "median": 9000
       },
       "daangn": {
        "n": 39,
-       "median": 12000
+       "median": 15000
       },
       "joongna": {
-       "n": 44,
-       "median": 9750
+       "n": 36,
+       "median": 22500
       }
      },
-     "median": 10000,
+     "median": 15000,
      "min": 3000,
-     "max": 143000
+     "max": 190000
     },
     "산리오 인형": {
      "q": "산리오 인형",
-     "n": 118,
-     "api_count": 118,
+     "n": 101,
+     "api_count": 101,
      "by": {
       "bunjang": {
-       "n": 39,
-       "median": 32000
+       "n": 26,
+       "median": 26500
       },
       "daangn": {
-       "n": 44,
-       "median": 11500
+       "n": 45,
+       "median": 7000
       },
       "joongna": {
-       "n": 35,
-       "median": 30800
+       "n": 30,
+       "median": 28400
       }
      },
-     "median": 20500,
+     "median": 16000,
      "min": 3000,
-     "max": 300000
+     "max": 190000
     },
     "산리오 가방고리": {
      "q": "산리오 가방고리",
-     "n": 20,
-     "api_count": 20,
+     "n": 19,
+     "api_count": 19,
      "by": {
       "bunjang": {
-       "n": 11,
+       "n": 10,
        "median": 6500
       },
       "daangn": {
@@ -4378,161 +4364,161 @@
      },
      "median": 6500,
      "min": 3000,
-     "max": 80000
+     "max": 13500
     },
     "쿠로미": {
      "q": "쿠로미",
-     "n": 106,
-     "api_count": 106,
+     "n": 83,
+     "api_count": 83,
      "by": {
       "bunjang": {
-       "n": 33,
-       "median": 15000
+       "n": 24,
+       "median": 6940
       },
       "daangn": {
-       "n": 37,
-       "median": 13000
+       "n": 30,
+       "median": 15000
       },
       "joongna": {
-       "n": 36,
-       "median": 19000
+       "n": 29,
+       "median": 15000
       }
      },
-     "median": 15000,
+     "median": 11700,
      "min": 3000,
-     "max": 260000
+     "max": 400000
     },
     "쿠로미 인형": {
      "q": "쿠로미 인형",
-     "n": 95,
-     "api_count": 95,
+     "n": 96,
+     "api_count": 96,
      "by": {
       "bunjang": {
-       "n": 30,
-       "median": 19500
+       "n": 36,
+       "median": 20500
       },
       "daangn": {
-       "n": 46,
+       "n": 41,
        "median": 10000
       },
       "joongna": {
        "n": 19,
-       "median": 15000
+       "median": 22000
       }
      },
-     "median": 11000,
+     "median": 15475,
      "min": 3000,
-     "max": 1500000
+     "max": 1000000
     },
     "시나모롤": {
      "q": "시나모롤",
-     "n": 90,
-     "api_count": 90,
+     "n": 95,
+     "api_count": 95,
+     "by": {
+      "bunjang": {
+       "n": 32,
+       "median": 7575
+      },
+      "daangn": {
+       "n": 36,
+       "median": 23000
+      },
+      "joongna": {
+       "n": 27,
+       "median": 15000
+      }
+     },
+     "median": 15000,
+     "min": 3000,
+     "max": 250000
+    },
+    "시나모롤 인형": {
+     "q": "시나모롤 인형",
+     "n": 96,
+     "api_count": 96,
+     "by": {
+      "bunjang": {
+       "n": 27,
+       "median": 21300
+      },
+      "daangn": {
+       "n": 49,
+       "median": 9000
+      },
+      "joongna": {
+       "n": 20,
+       "median": 15000
+      }
+     },
+     "median": 12500,
+     "min": 3000,
+     "max": 250000
+    },
+    "헬로키티": {
+     "q": "헬로키티",
+     "n": 79,
+     "api_count": 79,
+     "by": {
+      "bunjang": {
+       "n": 16,
+       "median": 12000
+      },
+      "daangn": {
+       "n": 32,
+       "median": 18250
+      },
+      "joongna": {
+       "n": 31,
+       "median": 22000
+      }
+     },
+     "median": 18000,
+     "min": 3000,
+     "max": 670000
+    },
+    "마이멜로디": {
+     "q": "마이멜로디",
+     "n": 93,
+     "api_count": 93,
+     "by": {
+      "bunjang": {
+       "n": 33,
+       "median": 8000
+      },
+      "daangn": {
+       "n": 36,
+       "median": 10000
+      },
+      "joongna": {
+       "n": 24,
+       "median": 10250
+      }
+     },
+     "median": 10000,
+     "min": 3000,
+     "max": 400000
+    },
+    "포차코": {
+     "q": "포차코",
+     "n": 82,
+     "api_count": 82,
      "by": {
       "bunjang": {
        "n": 25,
        "median": 12000
       },
       "daangn": {
-       "n": 33,
-       "median": 15000
-      },
-      "joongna": {
-       "n": 32,
-       "median": 21000
-      }
-     },
-     "median": 16500,
-     "min": 3000,
-     "max": 142000
-    },
-    "시나모롤 인형": {
-     "q": "시나모롤 인형",
-     "n": 97,
-     "api_count": 97,
-     "by": {
-      "bunjang": {
-       "n": 25,
-       "median": 20000
-      },
-      "daangn": {
-       "n": 52,
-       "median": 10500
-      },
-      "joongna": {
-       "n": 20,
-       "median": 16500
-      }
-     },
-     "median": 15000,
-     "min": 3000,
-     "max": 120000
-    },
-    "헬로키티": {
-     "q": "헬로키티",
-     "n": 77,
-     "api_count": 77,
-     "by": {
-      "bunjang": {
        "n": 26,
-       "median": 22000
-      },
-      "daangn": {
-       "n": 24,
-       "median": 20000
+       "median": 11000
       },
       "joongna": {
-       "n": 27,
-       "median": 40000
-      }
-     },
-     "median": 24000,
-     "min": 3000,
-     "max": 620000
-    },
-    "마이멜로디": {
-     "q": "마이멜로디",
-     "n": 86,
-     "api_count": 86,
-     "by": {
-      "bunjang": {
-       "n": 38,
-       "median": 31000
-      },
-      "daangn": {
-       "n": 23,
-       "median": 9900
-      },
-      "joongna": {
-       "n": 25,
-       "median": 10000
+       "n": 31,
+       "median": 9000
       }
      },
      "median": 10000,
      "min": 3000,
-     "max": 410000
-    },
-    "포차코": {
-     "q": "포차코",
-     "n": 78,
-     "api_count": 78,
-     "by": {
-      "bunjang": {
-       "n": 27,
-       "median": 10800
-      },
-      "daangn": {
-       "n": 22,
-       "median": 10000
-      },
-      "joongna": {
-       "n": 29,
-       "median": 10000
-      }
-     },
-     "median": 10000,
-     "min": 3000,
-     "max": 990000
+     "max": 100000
     }
    },
    "gacha": [

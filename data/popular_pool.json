@@ -1,6 +1,6 @@
 {
   "schema": "kidultdrop-popular-pool/1",
-  "updated_at": "2027-01-01T14:32:23+09:00",
+  "updated_at": "2027-01-02T05:52:41+09:00",
   "items": [
     {
       "id": "nc-lego-76352-doomsday-tower",
@@ -163,7 +163,7 @@
       "ip": "nintendo",
       "anchor": "game",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "nc-genex-titan-wh6",
@@ -211,7 +211,7 @@
       "ip": "chainsawman",
       "anchor": "figure",
       "official": false,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "nc-stonhill-monitor-stand-ms01-400-8",
@@ -351,7 +351,8 @@
       "network": "naver",
       "ip": "onepiece",
       "anchor": "figure",
-      "official": true
+      "official": true,
+      "last_shown": "2027-01-02"
     },
     {
       "id": "nc-charmingpo-vstar-universe-pack",
@@ -374,7 +375,8 @@
       "network": "naver",
       "ip": "pokemon",
       "anchor": "card",
-      "official": false
+      "official": false,
+      "last_shown": "2027-01-02"
     },
     {
       "id": "nc-charmingpo-eevee-heroes-pack",
@@ -676,7 +678,8 @@
       "network": "naver",
       "ip": "sanrio",
       "anchor": "sanrio",
-      "official": false
+      "official": false,
+      "last_shown": "2027-01-02"
     },
     {
       "id": "aff-hellokitty-princess-doll-keyring",
@@ -769,7 +772,8 @@
       "network": "naver",
       "ip": "sanrio",
       "anchor": "sanrio",
-      "official": false
+      "official": false,
+      "last_shown": "2027-01-02"
     },
     {
       "id": "aff-crybaby-crying-again",
@@ -793,7 +797,7 @@
       "ip": "crybaby",
       "anchor": "popmart",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "aff-popmart-labubu-play-together",
@@ -839,7 +843,8 @@
       "network": "naver",
       "ip": "sanrio",
       "anchor": "sanrio",
-      "official": false
+      "official": false,
+      "last_shown": "2027-01-02"
     },
     {
       "id": "aff-chiikawa-2027-desk-calendar",
@@ -863,7 +868,7 @@
       "ip": "chiikawa",
       "anchor": "chiikawa",
       "official": false,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "aff-labubu-hello-kitty-doll",
@@ -979,7 +984,7 @@
       "ip": "skullpanda",
       "anchor": "popmart",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "affextra-2",
@@ -1003,7 +1008,7 @@
       "ip": "chiikawa",
       "anchor": "chiikawa",
       "official": false,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "affextra-5",
@@ -1027,7 +1032,7 @@
       "ip": "chainsawman",
       "anchor": "figure",
       "official": false,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "affextra-7",
@@ -1051,7 +1056,7 @@
       "ip": "onepiece",
       "anchor": "card",
       "official": false,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "pop-m-redbean-a1-banana-peach",
@@ -1075,7 +1080,7 @@
       "ip": "redbean",
       "anchor": "pc",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "pop-m-thinkway-tcf301-stellar",
@@ -1099,7 +1104,7 @@
       "ip": "thinkway",
       "anchor": "pc",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "pop-m-logitech-alto-k98m",
@@ -1147,7 +1152,7 @@
       "ip": "labubu",
       "anchor": "popmart",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "pop-f-labubu-secret-password-keyring-nz",
@@ -1171,7 +1176,7 @@
       "ip": "labubu",
       "anchor": "popmart",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "pop-f-labubu-convenience-random-figure",
@@ -1195,7 +1200,7 @@
       "ip": "labubu",
       "anchor": "popmart",
       "official": true,
-      "last_shown": "2027-01-01"
+      "last_shown": "2027-01-02"
     },
     {
       "id": "nc-lego-75375-millennium-falcon",
@@ -1244,7 +1249,8 @@
       "ip": "lego",
       "anchor": "lego",
       "official": true,
-      "goodscode": "2815782746"
+      "goodscode": "2815782746",
+      "last_shown": "2027-01-02"
     },
     {
       "id": "nc-lego-76924-amg-g63-sl63",
@@ -1294,6 +1300,65 @@
       "anchor": "lego",
       "official": true,
       "goodscode": "4606882909"
+    },
+    {
+      "id": "disc-580e0846e666",
+      "mode": "male",
+      "cat": "lego",
+      "anchor": "lego",
+      "title": "레고 테크닉 2022 포드 GT (42154)",
+      "now": 125560,
+      "orig": 125560,
+      "mall": "레고공식몰",
+      "link": "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D2815782746",
+      "thumb": "https://image.enuri.info/webimage_300/17111000000/17111090000/17111093734.jpg",
+      "reviews": 124,
+      "rating": null,
+      "brand": "레고",
+      "ip": "lego",
+      "network": "linkprice",
+      "official": false,
+      "source": "discover",
+      "api_id": "live-101834210",
+      "in_stock": true,
+      "thumb_ok": true,
+      "status": "approved",
+      "discovered_at": "2027-01-02",
+      "last_seen": "2027-01-02",
+      "pending_reason": "",
+      "approved_at": "2027-01-02",
+      "added_at": "2027-01-02",
+      "verified_at": "2027-01-02"
+    },
+    {
+      "id": "disc-decf4c1662f2",
+      "mode": "male",
+      "cat": "lego",
+      "anchor": "lego",
+      "title": "레고 NASA Artemis 우주 발사 시스템 로켓 (42221)",
+      "now": 80170,
+      "orig": 80170,
+      "mall": "레고공식몰",
+      "link": "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4606882909",
+      "thumb": "https://image.enuri.info/webimage_300/29572200000/29572260000/29572268050.jpg",
+      "reviews": 45,
+      "rating": null,
+      "brand": "레고",
+      "ip": "lego",
+      "network": "linkprice",
+      "official": false,
+      "source": "discover",
+      "api_id": "live-143139811",
+      "in_stock": true,
+      "thumb_ok": true,
+      "status": "approved",
+      "discovered_at": "2027-01-02",
+      "last_seen": "2027-01-02",
+      "pending_reason": "",
+      "approved_at": "2027-01-02",
+      "added_at": "2027-01-02",
+      "verified_at": "2027-01-02",
+      "last_shown": "2027-01-02"
     }
   ]
 }

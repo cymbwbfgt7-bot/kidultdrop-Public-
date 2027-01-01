@@ -20,14 +20,14 @@
     "indexable_pages": 117,
     "stores_updated_at": "2026-12-31",
     "calendar_updated": "2026-12-27",
-    "price_hubs_fetched_at": "2026-12-31",
-    "price_hubs_window": "2026-12-31 12:36~12:52 KST"
+    "price_hubs_fetched_at": "2027-01-02",
+    "price_hubs_window": "2027-01-02 05:46 KST 실시간 호출"
   },
   "as_of": {
     "stores": "2026-12-31",
     "calendar": "2026-12-27",
-    "price_hubs": "2026-12-31",
-    "price_hubs_window": "2026-12-31 12:36~12:52 KST",
+    "price_hubs": "2027-01-02",
+    "price_hubs_window": "2027-01-02 05:46 KST 실시간 호출",
     "used_pages": "2026-12-30"
   },
   "priority_links": [
@@ -114,9 +114,9 @@
           "group": "스피드챔피언",
           "low_total": 35440,
           "low_mall": "G마켓",
-          "mall_count": 10,
-          "used_median": 27500,
-          "used_samples": 51,
+          "mall_count": 9,
+          "used_median": 27750,
+          "used_samples": 50,
           "used_by_platform": {
             "bunjang": {
               "n": 10,
@@ -127,7 +127,7 @@
               "median": 27000
             },
             "joongna": {
-              "n": 16,
+              "n": 15,
               "median": 30000
             }
           }
@@ -139,20 +139,20 @@
           "group": "스피드챔피언",
           "low_total": 37160,
           "low_mall": "CJ온스타일",
-          "mall_count": 10,
-          "used_median": 37000,
+          "mall_count": 9,
+          "used_median": 35000,
           "used_samples": 25,
           "used_by_platform": {
             "bunjang": {
-              "n": 6,
-              "median": 47000
+              "n": 5,
+              "median": 52000
             },
             "daangn": {
-              "n": 10,
-              "median": 33500
+              "n": 12,
+              "median": 31000
             },
             "joongna": {
-              "n": 9,
+              "n": 8,
               "median": 35000
             }
           }
@@ -162,18 +162,18 @@
           "sku": "148479540",
           "name": "레고 닥터 둠 흉상 (76345)",
           "group": "마블",
-          "low_total": 70230,
+          "low_total": 69440,
           "low_mall": "G마켓",
           "mall_count": 9,
-          "used_median": 45000,
-          "used_samples": 9,
+          "used_median": 37500,
+          "used_samples": 10,
           "used_by_platform": {
             "bunjang": {
               "n": 3,
               "median": 73900
             },
             "daangn": {
-              "n": 4,
+              "n": 5,
               "median": 30000
             },
             "joongna": {
@@ -187,8 +187,8 @@
           "sku": "136863585",
           "name": "레고 장고 펫의 스타쉽 (75433)",
           "group": "스타워즈",
-          "low_total": 90780,
-          "low_mall": "G마켓",
+          "low_total": 87720,
+          "low_mall": "옥션",
           "mall_count": 3,
           "used_median": 80000,
           "used_samples": 11,
@@ -212,8 +212,8 @@
           "sku": "148102493",
           "name": "레고 보바 펫™ (75455)",
           "group": "스타워즈",
-          "low_total": 224400,
-          "low_mall": "11번가",
+          "low_total": 220900,
+          "low_mall": "롯데ON",
           "mall_count": 7,
           "used_median": 155000,
           "used_samples": 5,
@@ -237,9 +237,9 @@
           "sku": "137490661",
           "name": "레고 Ford Bronco SUV (42213)",
           "group": "테크닉",
-          "low_total": 92870,
-          "low_mall": "11번가",
-          "mall_count": 3,
+          "low_total": 36420,
+          "low_mall": "G마켓",
+          "mall_count": 1,
           "used_median": 50000,
           "used_samples": 9,
           "used_by_platform": {
@@ -263,22 +263,22 @@
           "name": "레고 McLaren P1 (42172)",
           "group": "테크닉",
           "low_total": 469920,
-          "low_mall": "G마켓",
+          "low_mall": "옥션",
           "mall_count": 9,
-          "used_median": 455000,
-          "used_samples": 18,
+          "used_median": 450000,
+          "used_samples": 19,
           "used_by_platform": {
             "bunjang": {
               "n": 3,
               "median": 488000
             },
             "daangn": {
-              "n": 8,
-              "median": 465000
+              "n": 9,
+              "median": 450000
             },
             "joongna": {
               "n": 7,
-              "median": 435000
+              "median": 440000
             }
           }
         },
@@ -287,19 +287,19 @@
           "sku": "101850425",
           "name": "레고 반지의 제왕: 리븐델 (10316)",
           "group": "아이콘",
-          "low_total": 512800,
-          "low_mall": "우영리테일",
+          "low_total": 502800,
+          "low_mall": "옥션",
           "mall_count": 9,
-          "used_median": 471000,
-          "used_samples": 78,
+          "used_median": 479000,
+          "used_samples": 73,
           "used_by_platform": {
             "bunjang": {
               "n": 10,
               "median": 500000
             },
             "daangn": {
-              "n": 46,
-              "median": 470500
+              "n": 41,
+              "median": 479000
             },
             "joongna": {
               "n": 22,
@@ -312,17 +312,12 @@
           "sku": "148695826",
           "name": "레고 서점: 북누크 (11379)",
           "group": "아이콘",
-          "low_total": 175600,
-          "low_mall": "오늘의집",
+          "low_total": 176300,
+          "low_mall": "잡화T마켓",
           "mall_count": 7,
-          "used_median": 165000,
-          "used_samples": 1,
-          "used_by_platform": {
-            "daangn": {
-              "n": 1,
-              "median": 165000
-            }
-          }
+          "used_median": null,
+          "used_samples": 0,
+          "used_by_platform": {}
         },
         {
           "code": "21065",
@@ -330,7 +325,7 @@
           "name": "레고 사그라다 파밀리아 (21065)",
           "group": "건축",
           "low_total": 1099900,
-          "low_mall": "롯데백화점",
+          "low_mall": "롯데ON",
           "mall_count": 4,
           "used_median": 1000000,
           "used_samples": 2,
@@ -346,9 +341,9 @@
           "sku": "148169126",
           "name": "레고 타워 브리지 (21067)",
           "group": "건축",
-          "low_total": 443910,
-          "low_mall": "11번가",
-          "mall_count": 5,
+          "low_total": 380110,
+          "low_mall": "롯데홈쇼핑",
+          "mall_count": 6,
           "used_median": 320000,
           "used_samples": 1,
           "used_by_platform": {
@@ -363,23 +358,23 @@
           "sku": "137302610",
           "name": "레고 고잉 메리호 해적선 (75639)",
           "group": "원피스",
-          "low_total": 140520,
+          "low_total": 151410,
           "low_mall": "옥션",
           "mall_count": 9,
-          "used_median": 133500,
-          "used_samples": 50,
+          "used_median": 140000,
+          "used_samples": 46,
           "used_by_platform": {
             "bunjang": {
-              "n": 9,
-              "median": 160000
+              "n": 8,
+              "median": 167500
             },
             "daangn": {
-              "n": 30,
-              "median": 129500
+              "n": 28,
+              "median": 135000
             },
             "joongna": {
-              "n": 11,
-              "median": 129000
+              "n": 10,
+              "median": 133000
             }
           }
         },
@@ -388,15 +383,23 @@
           "sku": "149248791",
           "name": "레고 우주 탐사 망원경 (31378)",
           "group": "크리에이터",
-          "low_total": 45490,
-          "low_mall": "11번가",
+          "low_total": 43980,
+          "low_mall": "G마켓",
           "mall_count": 5,
-          "used_median": 36500,
-          "used_samples": 2,
+          "used_median": 38000,
+          "used_samples": 5,
           "used_by_platform": {
+            "bunjang": {
+              "n": 1,
+              "median": 38000
+            },
             "daangn": {
-              "n": 2,
-              "median": 36500
+              "n": 3,
+              "median": 35000
+            },
+            "joongna": {
+              "n": 1,
+              "median": 38000
             }
           }
         }
@@ -405,7 +408,7 @@
     "lego-ninjago": {
       "path": "/price/lego-ninjago/",
       "items_count": 27,
-      "min_total": 15110,
+      "min_total": 14730,
       "max_total": 459890,
       "items": [
         {
@@ -413,19 +416,19 @@
           "sku": "142936284",
           "name": "레고 생명의 드래곤(71859)",
           "group": "드래곤",
-          "low_total": 103510,
-          "low_mall": "11번가",
+          "low_total": 103200,
+          "low_mall": "옥션",
           "mall_count": 9,
-          "used_median": 91900,
-          "used_samples": 25,
+          "used_median": 93000,
+          "used_samples": 22,
           "used_by_platform": {
             "bunjang": {
               "n": 5,
               "median": 55000
             },
             "daangn": {
-              "n": 17,
-              "median": 93000
+              "n": 14,
+              "median": 94000
             },
             "joongna": {
               "n": 3,
@@ -438,23 +441,23 @@
           "sku": "143472586",
           "name": "레고 포커스 드래곤 (71836)",
           "group": "드래곤",
-          "low_total": 118420,
+          "low_total": 117410,
           "low_mall": "옥션",
           "mall_count": 9,
           "used_median": 100000,
-          "used_samples": 9,
+          "used_samples": 7,
           "used_by_platform": {
             "bunjang": {
               "n": 1,
               "median": 110000
             },
             "daangn": {
-              "n": 6,
-              "median": 85000
+              "n": 3,
+              "median": 100000
             },
             "joongna": {
-              "n": 2,
-              "median": 104000
+              "n": 3,
+              "median": 100000
             }
           }
         },
@@ -466,16 +469,16 @@
           "low_total": 151500,
           "low_mall": "G마켓",
           "mall_count": 9,
-          "used_median": 97500,
-          "used_samples": 14,
+          "used_median": 80000,
+          "used_samples": 13,
           "used_by_platform": {
             "bunjang": {
               "n": 4,
               "median": 75495
             },
             "daangn": {
-              "n": 7,
-              "median": 115000
+              "n": 6,
+              "median": 112000
             },
             "joongna": {
               "n": 3,
@@ -488,15 +491,15 @@
           "sku": "147090057",
           "name": "레고 드래곤 블레이드 전투 (71871)",
           "group": "드래곤",
-          "low_total": 110520,
+          "low_total": 104630,
           "low_mall": "옥션",
           "mall_count": 9,
-          "used_median": 120000,
-          "used_samples": 2,
+          "used_median": 140000,
+          "used_samples": 1,
           "used_by_platform": {
             "daangn": {
-              "n": 2,
-              "median": 120000
+              "n": 1,
+              "median": 140000
             }
           }
         },
@@ -505,9 +508,9 @@
           "sku": "147086693",
           "name": "레고 울트라 드래곤 배틀 (71872)",
           "group": "드래곤",
-          "low_total": 272880,
-          "low_mall": "G마켓",
-          "mall_count": 8,
+          "low_total": 254920,
+          "low_mall": "11번가",
+          "mall_count": 7,
           "used_median": 330000,
           "used_samples": 1,
           "used_by_platform": {
@@ -522,8 +525,8 @@
           "sku": "142190221",
           "name": "레고 닌자 드래곤 리유의 전투 (71855)",
           "group": "드래곤",
-          "low_total": 61490,
-          "low_mall": "11번가",
+          "low_total": 61150,
+          "low_mall": "옥션",
           "mall_count": 6,
           "used_median": null,
           "used_samples": 0,
@@ -534,19 +537,19 @@
           "sku": "147092433",
           "name": "레고 트윈 타이탄 로봇 (71870)",
           "group": "메카·로봇",
-          "low_total": 173730,
+          "low_total": 171140,
           "low_mall": "G마켓",
           "mall_count": 9,
-          "used_median": 178000,
-          "used_samples": 5,
+          "used_median": 175000,
+          "used_samples": 7,
           "used_by_platform": {
             "bunjang": {
-              "n": 1,
-              "median": 190000
+              "n": 2,
+              "median": 148000
             },
             "daangn": {
-              "n": 3,
-              "median": 178000
+              "n": 4,
+              "median": 169000
             },
             "joongna": {
               "n": 1,
@@ -559,22 +562,22 @@
           "sku": "136199482",
           "name": "레고 파이어 나이트 로봇 (71846)",
           "group": "메카·로봇",
-          "low_total": 129290,
+          "low_total": 125630,
           "low_mall": "G마켓",
           "mall_count": 9,
           "used_median": 90000,
-          "used_samples": 11,
+          "used_samples": 13,
           "used_by_platform": {
             "bunjang": {
-              "n": 1,
-              "median": 90000
+              "n": 2,
+              "median": 91500
             },
             "daangn": {
               "n": 7,
               "median": 90000
             },
             "joongna": {
-              "n": 3,
+              "n": 4,
               "median": 90000
             }
           }
@@ -582,20 +585,20 @@
         {
           "code": "71860",
           "sku": "143472362",
-          "name": "레고 로이드의 타이탄 로봇 (15주년) (71860)",
+          "name": "레고 로이드의 타이탄 로봇_15주년 기념 (71860)",
           "group": "메카·로봇",
-          "low_total": 128150,
+          "low_total": 110440,
           "low_mall": "11번가",
-          "mall_count": 9,
-          "used_median": 110000,
-          "used_samples": 13,
+          "mall_count": 7,
+          "used_median": 116000,
+          "used_samples": 14,
           "used_by_platform": {
             "bunjang": {
               "n": 2,
               "median": 16500
             },
             "daangn": {
-              "n": 7,
+              "n": 8,
               "median": 120000
             },
             "joongna": {
@@ -609,7 +612,7 @@
           "sku": "131576218",
           "name": "레고 쟌의 울트라 합체 로봇 (71834)",
           "group": "메카·로봇",
-          "low_total": 43380,
+          "low_total": 42700,
           "low_mall": "옥션",
           "mall_count": 2,
           "used_median": 68000,
@@ -637,19 +640,19 @@
           "low_total": 45790,
           "low_mall": "11번가",
           "mall_count": 4,
-          "used_median": 21370,
-          "used_samples": 19,
+          "used_median": 20500,
+          "used_samples": 22,
           "used_by_platform": {
             "bunjang": {
-              "n": 7,
-              "median": 21000
+              "n": 8,
+              "median": 20000
             },
             "daangn": {
-              "n": 6,
+              "n": 7,
               "median": 30000
             },
             "joongna": {
-              "n": 6,
+              "n": 7,
               "median": 20000
             }
           }
@@ -662,12 +665,12 @@
           "low_total": 52400,
           "low_mall": "11번가",
           "mall_count": 6,
-          "used_median": 26000,
-          "used_samples": 5,
+          "used_median": 25500,
+          "used_samples": 6,
           "used_by_platform": {
             "bunjang": {
-              "n": 2,
-              "median": 32250
+              "n": 3,
+              "median": 25000
             },
             "daangn": {
               "n": 2,
@@ -684,7 +687,7 @@
           "sku": "121771601",
           "name": "레고 드래곤 스톤 사원 (71819)",
           "group": "사원",
-          "low_total": 159900,
+          "low_total": 155103,
           "low_mall": "SSG.COM",
           "mall_count": 9,
           "used_median": 73000,
@@ -724,21 +727,21 @@
         {
           "code": "71867",
           "sku": "147092623",
-          "name": "레고 X-1 닌자 차저 (15주년) (71867)",
+          "name": "레고 X-1 닌자 차저_15주년 기념 (71867)",
           "group": "차량·기타",
-          "low_total": 98680,
-          "low_mall": "G마켓",
+          "low_total": 99920,
+          "low_mall": "11번가",
           "mall_count": 9,
-          "used_median": 89950,
-          "used_samples": 8,
+          "used_median": 88000,
+          "used_samples": 9,
           "used_by_platform": {
             "bunjang": {
               "n": 2,
               "median": 94950
             },
             "daangn": {
-              "n": 4,
-              "median": 87450
+              "n": 5,
+              "median": 85000
             },
             "joongna": {
               "n": 2,
@@ -751,9 +754,9 @@
           "sku": "147090238",
           "name": "레고 로이드의 드래곤 로봇 배틀 팩 (71862)",
           "group": "차량·기타",
-          "low_total": 15110,
-          "low_mall": "CJ온스타일",
-          "mall_count": 9,
+          "low_total": 14730,
+          "low_mall": "옥션",
+          "mall_count": 10,
           "used_median": 30000,
           "used_samples": 1,
           "used_by_platform": {
@@ -768,7 +771,7 @@
           "sku": "147090169",
           "name": "레고 랜드 바운티 (71869)",
           "group": "차량·기타",
-          "low_total": 196310,
+          "low_total": 193660,
           "low_mall": "옥션",
           "mall_count": 6,
           "used_median": 170000,
@@ -789,15 +792,15 @@
           "low_mall": "G마켓",
           "mall_count": 1,
           "used_median": 50000,
-          "used_samples": 35,
+          "used_samples": 30,
           "used_by_platform": {
             "bunjang": {
               "n": 12,
               "median": 49500
             },
             "daangn": {
-              "n": 14,
-              "median": 40000
+              "n": 9,
+              "median": 30000
             },
             "joongna": {
               "n": 9,
@@ -810,18 +813,18 @@
           "sku": "79502899",
           "name": "레고 닌자고 닌자 울트라 콤보 로봇 (71765)",
           "group": "구판",
-          "low_total": 247000,
+          "low_total": 237000,
           "low_mall": "옥션",
           "mall_count": 3,
-          "used_median": 62500,
-          "used_samples": 42,
+          "used_median": 60000,
+          "used_samples": 43,
           "used_by_platform": {
             "bunjang": {
               "n": 13,
               "median": 45000
             },
             "daangn": {
-              "n": 16,
+              "n": 17,
               "median": 80000
             },
             "joongna": {
@@ -835,8 +838,8 @@
           "sku": "27909180",
           "name": "레고 닌자고 레드 드래곤 퍼스트본 (70653)",
           "group": "구판",
-          "low_total": 292900,
-          "low_mall": "어썸 몰",
+          "low_total": 292000,
+          "low_mall": "G마켓",
           "mall_count": 3,
           "used_median": 76320,
           "used_samples": 15,
@@ -858,7 +861,7 @@
         {
           "code": "71712",
           "sku": "47999199",
-          "name": "레고 닌자고 최후의 전투: 엠파이어 사원 (71712)",
+          "name": "레고 닌자고 최후의 전투 : 엠파이어 사원 (71712)",
           "group": "구판",
           "low_total": 189900,
           "low_mall": "어썸 몰",
@@ -885,19 +888,19 @@
           "sku": "37150800",
           "name": "레고 닌자고 카타나 탱크 4x4 (70675)",
           "group": "구판",
-          "low_total": 224490,
+          "low_total": 216750,
           "low_mall": "G마켓",
           "mall_count": 3,
-          "used_median": 33000,
-          "used_samples": 9,
+          "used_median": 36500,
+          "used_samples": 10,
           "used_by_platform": {
             "bunjang": {
               "n": 3,
               "median": 30000
             },
             "daangn": {
-              "n": 4,
-              "median": 72500
+              "n": 5,
+              "median": 60000
             },
             "joongna": {
               "n": 2,
@@ -913,16 +916,16 @@
           "low_total": 459890,
           "low_mall": "11번가",
           "mall_count": 3,
-          "used_median": 109000,
-          "used_samples": 36,
+          "used_median": 119000,
+          "used_samples": 34,
           "used_by_platform": {
             "bunjang": {
-              "n": 15,
-              "median": 118000
+              "n": 14,
+              "median": 119000
             },
             "daangn": {
-              "n": 11,
-              "median": 250000
+              "n": 10,
+              "median": 267000
             },
             "joongna": {
               "n": 10,
@@ -935,7 +938,7 @@
           "sku": "93672411",
           "name": "레고 카이의 골든 드래곤 레이더 (71773)",
           "group": "골든",
-          "low_total": 176400,
+          "low_total": 170000,
           "low_mall": "G마켓",
           "mall_count": 4,
           "used_median": 62500,
@@ -963,20 +966,20 @@
           "low_total": 129900,
           "low_mall": "어썸 몰",
           "mall_count": 3,
-          "used_median": 19250,
-          "used_samples": 20,
+          "used_median": 17250,
+          "used_samples": 22,
           "used_by_platform": {
             "bunjang": {
-              "n": 8,
-              "median": 17250
+              "n": 9,
+              "median": 16000
             },
             "daangn": {
               "n": 4,
               "median": 31500
             },
             "joongna": {
-              "n": 8,
-              "median": 18000
+              "n": 9,
+              "median": 16000
             }
           }
         },
@@ -985,23 +988,23 @@
           "sku": "92089827",
           "name": "레고 닌자고 제이의 골든 드래곤 모터바이크 (71768)",
           "group": "골든",
-          "low_total": 81790,
+          "low_total": 84880,
           "low_mall": "11번가",
           "mall_count": 4,
-          "used_median": 45000,
-          "used_samples": 23,
+          "used_median": 30000,
+          "used_samples": 26,
           "used_by_platform": {
             "bunjang": {
-              "n": 8,
-              "median": 17500
+              "n": 9,
+              "median": 16000
             },
             "daangn": {
-              "n": 8,
-              "median": 53500
+              "n": 9,
+              "median": 49000
             },
             "joongna": {
-              "n": 7,
-              "median": 53000
+              "n": 8,
+              "median": 34500
             }
           }
         },
@@ -1036,7 +1039,7 @@
       "path": "/price/chiikawa/",
       "items_count": 18,
       "min_total": 4950,
-      "max_total": 75000,
+      "max_total": 81000,
       "items": [
         {
           "code": null,
@@ -1044,7 +1047,7 @@
           "name": "대원앤북 먼작귀 치이카와 스티커 미니북",
           "group": "문구",
           "low_total": 6300,
-          "low_mall": "SSG.COM",
+          "low_mall": "신세계몰",
           "mall_count": 10,
           "used_median": null,
           "used_samples": null,
@@ -1068,8 +1071,8 @@
           "name": "필레오 먼작귀 미니 커터칼",
           "group": "문구",
           "low_total": 6900,
-          "low_mall": "덕질메이트",
-          "mall_count": 9,
+          "low_mall": "꽁주점빵",
+          "mall_count": 10,
           "used_median": null,
           "used_samples": null,
           "used_by_platform": null
@@ -1079,9 +1082,9 @@
           "sku": "123060419",
           "name": "필박스 치이카와 자동 연필깎이",
           "group": "문구",
-          "low_total": 9300,
-          "low_mall": "G마켓",
-          "mall_count": 5,
+          "low_total": 9500,
+          "low_mall": "veryshop",
+          "mall_count": 4,
           "used_median": null,
           "used_samples": null,
           "used_by_platform": null
@@ -1091,8 +1094,8 @@
           "sku": "149002957",
           "name": "플라잉웨일즈 먼작귀 2027 미니 캘린더",
           "group": "캘린더",
-          "low_total": 7000,
-          "low_mall": "옥션",
+          "low_total": 7250,
+          "low_mall": "롯데ON",
           "mall_count": 10,
           "used_median": null,
           "used_samples": null,
@@ -1103,9 +1106,9 @@
           "sku": "149139223",
           "name": "위드미 2027 먼작귀 데스크캘린더",
           "group": "캘린더",
-          "low_total": 10990,
+          "low_total": 11290,
           "low_mall": "11번가",
-          "mall_count": 5,
+          "mall_count": 6,
           "used_median": null,
           "used_samples": null,
           "used_by_platform": null
@@ -1151,8 +1154,8 @@
           "sku": "150257094",
           "name": "먼작귀 캐릭터 미니 무드등 피규어 굿즈",
           "group": "피규어·무드등",
-          "low_total": 7530,
-          "low_mall": "롯데ON",
+          "low_total": 7520,
+          "low_mall": "11번가",
           "mall_count": 4,
           "used_median": null,
           "used_samples": null,
@@ -1164,7 +1167,7 @@
           "name": "주영이앤씨 LED 먼작귀 시크릿 무드등 치이카와",
           "group": "피규어·무드등",
           "low_total": 15090,
-          "low_mall": "옥션",
+          "low_mall": "G마켓",
           "mall_count": 2,
           "used_median": null,
           "used_samples": null,
@@ -1176,7 +1179,7 @@
           "name": "주영이앤씨 LED 먼작귀 시크릿 무드등 우사기",
           "group": "피규어·무드등",
           "low_total": 30420,
-          "low_mall": "G마켓",
+          "low_mall": "옥션",
           "mall_count": 5,
           "used_median": null,
           "used_samples": null,
@@ -1187,8 +1190,8 @@
           "sku": "143977916",
           "name": "반다이 먼작귀 치이카와 다마고치 DX",
           "group": "피규어·무드등",
-          "low_total": 75000,
-          "low_mall": "G마켓",
+          "low_total": 81000,
+          "low_mall": "옥션",
           "mall_count": 4,
           "used_median": null,
           "used_samples": null,
@@ -1225,7 +1228,7 @@
           "group": "생활·문구",
           "low_total": 13200,
           "low_mall": "롯데ON",
-          "mall_count": 9,
+          "mall_count": 7,
           "used_median": null,
           "used_samples": null,
           "used_by_platform": null
@@ -1235,8 +1238,8 @@
           "sku": "148960307",
           "name": "먼작귀 치이카와 퍼퓸드 핸드크림 플로럴 우디 40ml",
           "group": "생활·문구",
-          "low_total": 12900,
-          "low_mall": "G마켓",
+          "low_total": 13890,
+          "low_mall": "11번가",
           "mall_count": 3,
           "used_median": null,
           "used_samples": null,
@@ -1259,7 +1262,7 @@
     "sanrio": {
       "path": "/price/sanrio/",
       "items_count": 30,
-      "min_total": 5180,
+      "min_total": 5150,
       "max_total": 41710,
       "items": [
         {
@@ -1267,7 +1270,7 @@
           "sku": "131960768",
           "name": "산리오캐릭터즈 쿠로미 스푼펫",
           "group": "스푼펫",
-          "low_total": 11590,
+          "low_total": 11480,
           "low_mall": "11번가",
           "mall_count": 10,
           "used_median": null,
@@ -1292,7 +1295,7 @@
           "name": "산리오캐릭터즈 마이멜로디 스푼펫",
           "group": "스푼펫",
           "low_total": 11260,
-          "low_mall": "11번가",
+          "low_mall": "롯데ON",
           "mall_count": 10,
           "used_median": null,
           "used_samples": null,
@@ -1328,7 +1331,7 @@
           "name": "산리오캐릭터즈 마이멜로디 피규어 키링",
           "group": "피규어 키링",
           "low_total": 10890,
-          "low_mall": "G마켓",
+          "low_mall": "옥션",
           "mall_count": 3,
           "used_median": null,
           "used_samples": null,
@@ -1339,8 +1342,8 @@
           "sku": "108576180",
           "name": "키즈키즈 산리오 피크닉 입체 피규어 키링 H369904",
           "group": "피규어 키링",
-          "low_total": 12620,
-          "low_mall": "G마켓",
+          "low_total": 12720,
+          "low_mall": "옥션",
           "mall_count": 10,
           "used_median": null,
           "used_samples": null,
@@ -1351,7 +1354,7 @@
           "sku": "106105289",
           "name": "산리오 가방고리 캐릭터 키링 아이돌 헬로키티 쿠로미",
           "group": "키링",
-          "low_total": 5180,
+          "low_total": 5150,
           "low_mall": "11번가",
           "mall_count": 3,
           "used_median": null,
@@ -1363,8 +1366,8 @@
           "sku": "132897684",
           "name": "산리오 카툰 아크릴 키링-시나모롤 361756",
           "group": "키링",
-          "low_total": 7760,
-          "low_mall": "신세계몰",
+          "low_total": 7618,
+          "low_mall": "SSG.COM",
           "mall_count": 4,
           "used_median": null,
           "used_samples": null,
@@ -1375,8 +1378,8 @@
           "sku": "129701272",
           "name": "산리오 빼꼼 계산기 키링-포차코 100687",
           "group": "키링",
-          "low_total": 11180,
-          "low_mall": "신세계몰",
+          "low_total": 10935,
+          "low_mall": "SSG.COM",
           "mall_count": 5,
           "used_median": null,
           "used_samples": null,
@@ -1423,7 +1426,7 @@
           "sku": "119931796",
           "name": "산리오캐릭터즈 헬로키티 50주년 봉제키링 쿠로미",
           "group": "봉제·가방고리",
-          "low_total": 11130,
+          "low_total": 10840,
           "low_mall": "11번가",
           "mall_count": 3,
           "used_median": null,
@@ -1435,8 +1438,8 @@
           "sku": "115098747",
           "name": "산리오캐릭터즈 시나모롤 키치스쿨룩 봉제인형",
           "group": "봉제·가방고리",
-          "low_total": 19020,
-          "low_mall": "11번가",
+          "low_total": 20810,
+          "low_mall": "SSG.COM",
           "mall_count": 5,
           "used_median": null,
           "used_samples": null,
@@ -1447,9 +1450,9 @@
           "sku": "117397607",
           "name": "산리오캐릭터즈 학사모 헬로키티 가방고리 인형",
           "group": "봉제·가방고리",
-          "low_total": 9200,
+          "low_total": 9190,
           "low_mall": "11번가",
-          "mall_count": 6,
+          "mall_count": 5,
           "used_median": null,
           "used_samples": null,
           "used_by_platform": null
@@ -1459,7 +1462,7 @@
           "sku": "101619064",
           "name": "산리오캐릭터즈 쿠로미 모찌 눈사람 가방고리",
           "group": "봉제·가방고리",
-          "low_total": 11670,
+          "low_total": 11410,
           "low_mall": "SSG.COM",
           "mall_count": 7,
           "used_median": null,
@@ -1495,8 +1498,8 @@
           "sku": "148057208",
           "name": "산리오 캐릭터즈 숨바꼭질 치랏토 PVC 파우치 51607779",
           "group": "파우치",
-          "low_total": 6010,
-          "low_mall": "롯데ON",
+          "low_total": 5880,
+          "low_mall": "G마켓",
           "mall_count": 8,
           "used_median": null,
           "used_samples": null,
@@ -1543,8 +1546,8 @@
           "sku": "106648842",
           "name": "미미월드 쿠로미 리틀미미",
           "group": "가방·리틀미미",
-          "low_total": 16060,
-          "low_mall": "보리보리",
+          "low_total": 15770,
+          "low_mall": "옥션",
           "mall_count": 10,
           "used_median": null,
           "used_samples": null,
@@ -1567,8 +1570,8 @@
           "sku": "87493231",
           "name": "산리오 쿠로미 가방",
           "group": "가방·리틀미미",
-          "low_total": 9790,
-          "low_mall": "G마켓",
+          "low_total": 10020,
+          "low_mall": "보리보리",
           "mall_count": 9,
           "used_median": null,
           "used_samples": null,
@@ -1581,7 +1584,7 @@
           "group": "스푼펫 하우스·볼빨간",
           "low_total": 39490,
           "low_mall": "11번가",
-          "mall_count": 10,
+          "mall_count": 9,
           "used_median": null,
           "used_samples": null,
           "used_by_platform": null
@@ -1591,7 +1594,7 @@
           "sku": "116210555",
           "name": "산리오캐릭터즈 볼빨간 쿠로미",
           "group": "스푼펫 하우스·볼빨간",
-          "low_total": 25920,
+          "low_total": 25170,
           "low_mall": "11번가",
           "mall_count": 6,
           "used_median": null,
@@ -1629,20 +1632,38 @@
     {
       "name": "레고 쟌의 울트라 합체 로봇 (71834)",
       "hub": "lego-ninjago",
-      "new_total": 43380,
+      "new_total": 42700,
       "used_median": 68000,
       "used_samples": 38,
-      "saved": 24620,
-      "pct_cheaper": 36.2
+      "saved": 25300,
+      "pct_cheaper": 37.2
+    },
+    {
+      "name": "레고 Ford Bronco SUV (42213)",
+      "hub": "lego",
+      "new_total": 36420,
+      "used_median": 50000,
+      "used_samples": 9,
+      "saved": 13580,
+      "pct_cheaper": 27.2
+    },
+    {
+      "name": "레고 로이드의 타이탄 로봇_15주년 기념 (71860)",
+      "hub": "lego-ninjago",
+      "new_total": 110440,
+      "used_median": 116000,
+      "used_samples": 14,
+      "saved": 5560,
+      "pct_cheaper": 4.8
     },
     {
       "name": "레고 트윈 타이탄 로봇 (71870)",
       "hub": "lego-ninjago",
-      "new_total": 173730,
-      "used_median": 178000,
-      "used_samples": 5,
-      "saved": 4270,
-      "pct_cheaper": 2.4
+      "new_total": 171140,
+      "used_median": 175000,
+      "used_samples": 7,
+      "saved": 3860,
+      "pct_cheaper": 2.2
     }
   ],
   "used_medians": [

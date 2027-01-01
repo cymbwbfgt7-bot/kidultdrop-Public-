@@ -496,6 +496,37 @@ def make_lego(hub):
 
     zero_names = "·".join(it["code"] for it in zero)
 
+    def used_n_med(it):
+        """중고 표본 (n, median). 0건이거나 median 키가 없으면 median 은 None — KeyError 방지."""
+        u = (it or {}).get("used") or {}
+        n = int(u.get("n") or 0)
+        m = u.get("median")
+        return n, (m if (n > 0 and isinstance(m, (int, float))) else None)
+
+    def used_ref(it):
+        """문장용 중고 표본 요약 — 표본이 없거나 중앙값이 없으면 '집계 없음'으로 표시."""
+        n, m = used_n_med(it)
+        if m is None:
+            return "0건(집계 없음)" if n == 0 else "%d건(중앙값 없음)" % n
+        return "%d건(%s)" % (n, won(m))
+
+    n_10316, m_10316 = used_n_med(it_10316)
+    if m_10316 is not None and n_10316 >= 3:
+        used10316_txt = (
+            "10316 리븐델은 중고 %d건·중앙값 %s으로 표본이 충분해 신품 %s과 %s원 차이를 비교할 수 있습니다."
+            % (n_10316, won(m_10316), won(it_10316["low_total"]), "{:,}".format(it_10316["low_total"] - m_10316))
+        )
+    else:
+        used10316_txt = (
+            "10316 리븐델은 중고 표본이 %s이라 중고 중앙값을 시세로 쓰지 않았습니다."
+            % ("없" if n_10316 == 0 else "%d건" % n_10316)
+        )
+    used_small_txt = (
+        "반면 21065 사그라다 파밀리아는 중고 %s, 21067 타워 브리지는 %s, 11379 서점: 북누크는 %s뿐이라 표에 참고값으로만 적었습니다."
+        % (used_ref(it_21065), used_ref(it_21067), used_ref(it_11379))
+    )
+
+
     art = f"""
 <p class="intro">2026-12-31 낮 실측 기준으로 레고 13종을 <b>배송비 포함 최저가</b> 순으로 정리했습니다. 가장 싼 세트는 77243 오라클 레드불 RB20 F1 <b>{won(low['low_total'])}</b>({low['low_mall']}, {won(low['low_price'])}+배송비 {won(low['low_fee'])})이고, 가장 비싼 세트는 21065 사그라다 파밀리아 <b>{won(high['low_total'])}</b>({high['low_mall']}, 무료배송)입니다.</p>
 <p>정가는 실시간 검색에 표시된 정가를, 신품 최저가는 판매처별 상품가에 기본 배송비를 더한 총액을 썼습니다. 중고는 당근마켓·중고나라·번개장터에서 세트 번호로 검색되는 매물의 중앙값입니다.</p>
@@ -512,7 +543,7 @@ def make_lego(hub):
 <p>반대로 {zero_names} 네 세트는 실시간 판매가가 정가와 같습니다. 이 가운데 42172 McLaren P1은 {won(by['42172']['low_total'])}, 75433 장고 펫의 스타쉽은 {won(by['75433']['low_total'])}입니다.</p>
 
 <h2>단종·고가 세트는 표본부터 봅니다</h2>
-<p>판매처가 10곳 안팎으로 얇아지고 중고 표본이 1~2건뿐인 세트는 중고 중앙값을 시세로 쓰지 않았습니다. 10316 리븐델은 중고 {it_10316['used']['n']}건·중앙값 {won(it_10316['used']['median'])}으로 표본이 충분해 신품 {won(it_10316['low_total'])}과 {it_10316['low_total']-it_10316['used']['median']:,}원 차이를 비교할 수 있습니다. 반면 21065 사그라다 파밀리아는 중고 {it_21065['used']['n']}건({won(it_21065['used']['median'])}), 21067 타워 브리지는 {it_21067['used']['n']}건({won(it_21067['used']['median'])}), 11379 서점: 북누크는 {it_11379['used']['n']}건({won(it_11379['used']['median'])})뿐이라 표에 참고값으로만 적었습니다.</p>
+<p>판매처가 10곳 안팎으로 얇아지고 중고 표본이 1~2건뿐인 세트는 중고 중앙값을 시세로 쓰지 않았습니다. {used10316_txt} {used_small_txt}</p>
 <p>10316은 정가 {won(it_10316['orig'])}에서 {pct(it_10316):.1f}% 내려 {won(it_10316['low_total'])}({it_10316['low_mall']})이고, 21065는 정가 {won(it_21065['orig'])}에서 {pct(it_21065):.1f}% 내려 {won(it_21065['low_total'])}({it_21065['low_mall']})입니다. 고가 세트일수록 판매처 수가 4~9곳으로 적어 한 곳이 빠지면 최저가가 몇만 원씩 뛰니, 결제 직전 판매처 수를 다시 보세요.</p>
 
 <h2>호환 블록과 미니피규어 누락, 박스 상태</h2>

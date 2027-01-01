@@ -204,16 +204,22 @@ def main(argv=None):
         import popular_common as pc
         rot = pc.load_json(pc.ROTATION_FILE, {}) or {}
         hd = pc.load_hotdeals(ROOT)
+        # 대표 품번 고정 대표 제목 픽스처 — 인기순 회전은 매일 바뀌므로 그날 상위에서 빠져도
+        # kdAffSkuOf 추출 로직 자체는 매일 검증한다(오늘 데이터에 실제 제목이 있으면 그것도 함께 검증).
+        rep_titles = json.load(open(os.path.join(FIXTURES, "rep_sku_titles.json"), encoding="utf-8"))
         miss_sku = []
+        n_live, n_fix = 0, 0
         for sku in REP_SKUS:
             ok = False
-            # 실제 제목(인기순·핫딜 + 71866 실시간 검색 카드 제목)으로 JS kdAffSkuOf 실행
+            # 실제 제목(오늘 인기순·핫딜) → 고정 대표 제목 픽스처 순으로 JS kdAffSkuOf 실행
             cand_titles = []
             for d in (rot.get("male") or []) + (rot.get("female") or []) + hd["male"] + hd["female"]:
                 if d and sku in str(d.get("title") or ""):
                     cand_titles.append({"title": d.get("title"), "cat": d.get("cat") or "lego"})
-            if sku == "71866":
-                cand_titles.append({"title": "레고 닌자고 캐릭터_15주년 기념 (71866)", "cat": "lego"})
+            n_live += len(cand_titles)
+            for t in (rep_titles.get(sku) or []):
+                n_fix += 1
+                cand_titles.append({"title": t, "cat": "lego"})
             for ct in cand_titles:
                 got = str(ctx.eval("kdAffSkuOf(%s)" % json.dumps(ct, ensure_ascii=False)))
                 if got == sku:
@@ -225,7 +231,8 @@ def main(argv=None):
             if not ok and not any(m.startswith(sku + "→") for m in miss_sku):
                 miss_sku.append(sku)
         c.add("② 인기순·핫딜 레고 카드 → 품번 추출(kdAffSkuOf) 4/4", len(miss_sku) == 0,
-              "오추출: " + ",".join(miss_sku) if miss_sku else "76352·76924·75375·71866")
+              ("오추출: " + ",".join(miss_sku)) if miss_sku else
+              "76352·76924·75375·71866 (오늘 인기순·핫딜 제목 %d건 + 고정 대표 제목 %d건)" % (n_live, n_fix))
         wiring = all(k in rest for k in (
             "function kdReconcileAffCards", "function kdAffVerifySku", '"/api/detail?sku="',
             "kdAffVGet(ad)", "kdAffVGet(d)", "affVerified", "kdReconcileAffCards(visibleItems"))

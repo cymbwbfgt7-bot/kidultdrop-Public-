@@ -12,6 +12,18 @@
         "nc-charmingpo-eevee-heroes-pack",
         "pop-m-thinkway-tcf301-stellar",
         "nc-megahouse-vakit-giraroga-commander"
+      ],
+      "2027-01-02": [
+        "nc-lego-42154-ford-gt-2022",
+        "disc-decf4c1662f2",
+        "nc-charmingpo-vstar-universe-pack",
+        "nc-joytron-switch2-duocon2-pro-controller",
+        "pop-m-redbean-a1-banana-peach",
+        "nc-megahouse-lookup-doflamingo",
+        "pop-m-thinkway-tcf301-stellar",
+        "affextra-7",
+        "nc-banpresto-chainsawman-dengji-pochita",
+        "affextra-5"
       ]
     },
     "female": {
@@ -26,6 +38,18 @@
         "aff-chiikawa-2027-desk-calendar",
         "pop-f-labubu-convenience-random-figure",
         "aff-skullpanda-mlp-plush"
+      ],
+      "2027-01-02": [
+        "affextra-2",
+        "aff-sanrio-gold-heart-keyring",
+        "aff-sanrio-keyring-doll-monotone",
+        "pop-f-labubu-x-sanrio-keyring",
+        "aff-sanrio-keycap-keyring-led",
+        "pop-f-labubu-secret-password-keyring-nz",
+        "pop-f-labubu-convenience-random-figure",
+        "aff-chiikawa-2027-desk-calendar",
+        "aff-skullpanda-mlp-plush",
+        "aff-crybaby-crying-again"
       ]
     }
   },
@@ -41,27 +65,27 @@
       "in_stock": true
     },
     "pop-m-redbean-a1-banana-peach": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 99000,
       "in_stock": true
     },
     "nc-joytron-switch2-duocon2-pro-controller": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 32800,
       "in_stock": true
     },
     "affextra-7": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 11700,
       "in_stock": true
     },
     "nc-banpresto-chainsawman-dengji-pochita": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 23000,
       "in_stock": true
     },
     "affextra-5": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 82000,
       "in_stock": true
     },
@@ -71,7 +95,7 @@
       "in_stock": true
     },
     "pop-m-thinkway-tcf301-stellar": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 109900,
       "in_stock": true
     },
@@ -81,7 +105,7 @@
       "in_stock": true
     },
     "affextra-2": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 13800,
       "in_stock": true
     },
@@ -96,7 +120,7 @@
       "in_stock": true
     },
     "pop-f-labubu-x-sanrio-keyring": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 39000,
       "in_stock": true
     },
@@ -106,27 +130,27 @@
       "in_stock": true
     },
     "pop-f-labubu-secret-password-keyring-nz": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 17000,
       "in_stock": true
     },
     "aff-crybaby-crying-again": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 16000,
       "in_stock": true
     },
     "aff-chiikawa-2027-desk-calendar": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 9000,
       "in_stock": true
     },
     "pop-f-labubu-convenience-random-figure": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 16000,
       "in_stock": true
     },
     "aff-skullpanda-mlp-plush": {
-      "date": "2027-01-01",
+      "date": "2027-01-02",
       "price": 35000,
       "in_stock": true
     },
@@ -144,8 +168,43 @@
       "date": "2027-01-01",
       "price": 64000,
       "in_stock": true
+    },
+    "nc-lego-42154-ford-gt-2022": {
+      "date": "2027-01-02",
+      "price": 141910,
+      "in_stock": true
+    },
+    "disc-decf4c1662f2": {
+      "date": "2027-01-02",
+      "price": 80170,
+      "in_stock": true
+    },
+    "nc-charmingpo-vstar-universe-pack": {
+      "date": "2027-01-02",
+      "price": 16000,
+      "in_stock": true
+    },
+    "nc-megahouse-lookup-doflamingo": {
+      "date": "2027-01-02",
+      "price": 44000,
+      "in_stock": true
+    },
+    "aff-sanrio-gold-heart-keyring": {
+      "date": "2027-01-02",
+      "price": 5800,
+      "in_stock": true
+    },
+    "aff-sanrio-keyring-doll-monotone": {
+      "date": "2027-01-02",
+      "price": 6500,
+      "in_stock": true
+    },
+    "aff-sanrio-keycap-keyring-led": {
+      "date": "2027-01-02",
+      "price": 7200,
+      "in_stock": true
     }
   },
-  "updated_at": "2027-01-01T14:32:23+09:00",
-  "last_date": "2027-01-01"
+  "updated_at": "2027-01-02T05:52:41+09:00",
+  "last_date": "2027-01-02"
 }
