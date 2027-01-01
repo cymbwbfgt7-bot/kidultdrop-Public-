@@ -32,13 +32,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Python dependencies (if any)
+      - name: Install Python dependencies
         run: |
           python3 -m pip install --upgrade pip
+          python3 -m pip install quickjs
           if [ -f requirements.txt ]; then
             python3 -m pip install -r requirements.txt
-          else
-            echo "requirements.txt 없음 — 표준 라이브러리만 사용"
           fi
 
       - name: Daily refresh — collect → rotate → build → gates (fail-closed)
