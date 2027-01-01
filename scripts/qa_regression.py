@@ -33,7 +33,7 @@ if HERE not in sys.path:
 LIVE = "https://kidultdrop.com"
 FIXTURES = os.path.join(HERE, "tests", "fixtures")
 REP_SKUS = ("76352", "76924", "75375", "71866")
-EXPECT_TOTAL = {"76352": 154710, "76924": 54170, "75375": 88650, "71866": 46660}
+EXPECT_TOTAL = {"76352": 159900, "76924": 54170, "75375": 88650, "71866": 46660}
 
 
 def read(rel):
@@ -252,20 +252,19 @@ def main(argv=None):
                     bad.append("%s rotation now=%s < %s" % (s, d.get("now"), EXPECT_TOTAL[s]))
         c.add("② 큐레이션 제휴가가 실제 최저가보다 낮게 적힌 카드 0건", len(bad) == 0, "; ".join(bad)[:100] or "0건")
 
-        # 2027-01-02: 핫딜 레일 76352 — 큐레이션 항목이 실판매처 최저(11번가 151,210+배송비 3,500=154,710)와
-        # 같은 가격·같은 몰·같은 제휴 링크(/go?u=...)·배송비 표기인지(레일·그리드·모달 통일 회귀).
+        # 2027-01-02: 핫딜 레일 76352 — 큐레이션 항목이 실판매처 최저(쥬니토이 159,900원 무료배송)와
+        # 같은 가격·같은 몰·같은 링크·배송비 표기인지(레일·그리드·모달 통일 회귀).
         fx52 = json.load(open(os.path.join(FIXTURES, "detail_76352.json"), encoding="utf-8"))
         best52 = min(fx52["malls"], key=lambda m: m["price"] + fee_of(m.get("delivery")))
         total52 = best52["price"] + fee_of(best52.get("delivery"))
         rail52 = [d for d in hd["male"] if "76352" in str(d.get("title") or "")]
         d52 = rail52[0] if rail52 else {}
         link52 = str(d52.get("link") or "")
-        link52_q = urllib.parse.unquote(link52[len("/go?u="):]) if link52.startswith("/go?u=") else ""
         rail52_ok = (bool(d52) and int(d52.get("now") or 0) == total52
                      and str(d52.get("mall") or "") == best52["name"]
-                     and link52.startswith("/go?u=") and "11st.co.kr/products/9698370192" in link52_q
+                     and link52 == str(best52.get("url") or "")
                      and fee_of(d52.get("delivery")) == fee_of(best52.get("delivery")))
-        c.add("② 핫딜 레일 76352 = 실판매처 최저(11번가 154,710원) · 같은 몰 · 배송비 표기 · /go 제휴 링크",
+        c.add("② 핫딜 레일 76352 = 실판매처 최저(159,900원) · 같은 몰 · 같은 링크 · 배송비 표기",
               rail52_ok,
               "now=%s mall=%s delivery=%s link=%s · 최저=%s %s" % (
                   d52.get("now"), d52.get("mall"), d52.get("delivery"), link52[:64], total52, best52["name"]))

@@ -215,7 +215,7 @@ def build_block(src):
         '<section class="kd-hotstatic" id="kdHotStatic" aria-labelledby="kdHotStaticTitle">',
         '  <div class="khs-label">오늘의 핫딜 · 가격표</div>',
         '  <h2 id="kdHotStaticTitle">남성·여성 키덜트 오늘의 핫딜 TOP 5와 지역·카테고리 최저가</h2>',
-        '  <p class="khs-intro">2027-01-01(금) 기준, 판매처에서 직접 확인한 가격입니다. 배송비·쿠폰·카드 혜택에 따라 결제 금액이 달라질 수 있고 품절은 실시간 반영되지 않으니 결제 전 판매처에서 확인하세요.</p>',
+        '  <p class="khs-intro">2027-01-02(토) 기준, 판매처에서 직접 확인한 가격입니다. 배송비·쿠폰·카드 혜택에 따라 결제 금액이 달라질 수 있고 품절은 실시간 반영되지 않으니 결제 전 판매처에서 확인하세요.</p>',
         '  <h3>남성 키덜트 오늘의 핫딜 TOP 5</h3>',
         '  <table class="khs-tbl">',
         colgroup,

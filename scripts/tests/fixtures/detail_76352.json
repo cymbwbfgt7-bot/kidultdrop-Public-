@@ -2,34 +2,39 @@
  "sku": "76352",
  "catalogSku": "148695602",
  "name": "레고 어벤져스: 둠스데이 뉴 어벤져스 타워 (76352) [일반구매]",
- "lowest": 151210,
+ "lowest": 159890,
  "offerCount": 5,
- "updatedAt": "2027-01-01T14:36:32.842Z",
+ "updatedAt": "2027-01-01T23:10:52.824Z",
  "malls": [
   {
    "name": "11번가",
-   "price": 151210,
-   "delivery": "3,500원"
+   "price": 159890,
+   "delivery": "3,500원",
+   "url": "/go?u=https%3A%2F%2Fwww.11st.co.kr%2Fproducts%2F9698370192"
   },
   {
    "name": "쥬니토이",
    "price": 159900,
-   "delivery": "무료배송"
-  },
-  {
-   "name": "G마켓",
-   "price": 161360,
-   "delivery": "무료배송"
+   "delivery": "무료배송",
+   "url": "https://smartstore.naver.com/inflow/ep/gw?url=%2Finflow%2Fep%2Fenuri%2Fproducts%2F13833195948"
   },
   {
    "name": "옥션",
    "price": 161360,
-   "delivery": "무료배송"
+   "delivery": "무료배송",
+   "url": "https://lpweb.kr/click.php?m=auction&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitempage3.auction.co.kr%2FDetailView.aspx%3Fitemno%3DF683915458"
+  },
+  {
+   "name": "G마켓",
+   "price": 161360,
+   "delivery": "무료배송",
+   "url": "https://lpweb.kr/click.php?m=gmarket&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fitem.gmarket.co.kr%2FItem%3Fgoodscode%3D4876183680"
   },
   {
    "name": "롯데ON",
    "price": 169900,
-   "delivery": "무료배송"
+   "delivery": "무료배송",
+   "url": "https://lpweb.kr/click.php?m=lotteon&a=A100711201&l=9999&l_cd1=3&l_cd2=0&tu=https%3A%2F%2Fwww.lotteon.com%2Fp%2Fproduct%2FLM5702018063347%3FsitmNo%3DLM5702018063347_001"
   }
  ]
 }
