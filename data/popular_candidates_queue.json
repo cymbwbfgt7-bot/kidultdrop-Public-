@@ -25,8 +25,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d872c3409cd3",
@@ -52,8 +53,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-99062b8d4b5d",
@@ -79,8 +81,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-75b2827d26af",
@@ -106,8 +109,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7bcca0ae4067",
@@ -133,8 +137,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4cca86e2dd64",
@@ -160,8 +165,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-51995a4c2de7",
@@ -187,8 +193,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2c2363728118",
@@ -214,8 +221,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-457ffc1a5540",
@@ -241,8 +249,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d363afc358fa",
@@ -268,8 +277,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d3f8882c5deb",
@@ -295,8 +305,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bf601283ebfa",
@@ -322,8 +333,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a327de0df865",
@@ -349,8 +361,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3c077b770e4e",
@@ -376,8 +389,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9172d6756c77",
@@ -403,8 +417,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-73201bc498cd",
@@ -430,8 +445,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b2b3c9155e60",
@@ -457,8 +473,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cb3065fbcf54",
@@ -484,8 +501,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "쿠팡",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-193483a1c88c",
@@ -511,8 +529,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-00466b8fc1e3",
@@ -538,8 +557,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-322948e36c23",
@@ -565,8 +585,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-580e0846e666",
@@ -592,8 +613,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-88ea0172f89c",
@@ -619,8 +641,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5bd9c977f49a",
@@ -646,8 +669,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6d352473d3a3",
@@ -673,8 +697,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-728969da13bd",
@@ -700,8 +725,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9a9f0f714847",
@@ -727,8 +753,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-846df410c025",
@@ -754,8 +781,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-eb5a7007fd06",
@@ -781,8 +809,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3087c91e7166",
@@ -808,8 +837,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a8a666114498",
@@ -835,8 +865,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-de4b521266f8",
@@ -862,8 +893,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-298e4d72ea20",
@@ -889,8 +921,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-32579fad02e6",
@@ -916,8 +949,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "쿠팡",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cf3ee23d6b41",
@@ -943,8 +977,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "쿠팡",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-decf4c1662f2",
@@ -970,8 +1005,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "쿠팡",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f7b7d56b53b1",
@@ -997,8 +1033,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7a35394ad3d8",
@@ -1024,8 +1061,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-489f4261ee78",
@@ -1051,8 +1089,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c42966b9426b",
@@ -1078,8 +1117,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-69e7862f67a7",
@@ -1105,8 +1145,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cd9d3e295507",
@@ -1133,7 +1174,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_detail": "anchor=lego",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ecdef2e853f2",
@@ -1160,7 +1202,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_detail": "anchor=lego",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7f895857b582",
@@ -1187,7 +1230,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_detail": "anchor=lego",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-794d8db1c332",
@@ -1213,8 +1257,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d5c9dade85d3",
@@ -1240,8 +1285,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8391e317b84d",
@@ -1267,8 +1313,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cc452506589d",
@@ -1294,8 +1341,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-db9debe105f4",
@@ -1321,8 +1369,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a52078b50462",
@@ -1348,8 +1397,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2b092dd07dac",
@@ -1375,8 +1425,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cbd660e67c2f",
@@ -1402,8 +1453,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c20b63be51c5",
@@ -1430,7 +1482,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1099900 cat=lego"
+      "pending_detail": "now=1099900 cat=lego",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e1830c456d76",
@@ -1456,8 +1509,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-222145a11918",
@@ -1483,8 +1537,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ba390e925860",
@@ -1510,8 +1565,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8e61e63cabe9",
@@ -1537,8 +1593,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a585cd47e4e5",
@@ -1564,8 +1621,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3435d777a5ea",
@@ -1591,8 +1649,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8f7c4ac18a05",
@@ -1618,8 +1677,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9f89a3f8c20a",
@@ -1645,8 +1705,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "쿠팡",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-175d5c0b17a3",
@@ -1672,8 +1733,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7ec883fc0979",
@@ -1699,8 +1761,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6057bfc434a4",
@@ -1726,8 +1789,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e17d04a406b4",
@@ -1753,8 +1817,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a81540fd7a1d",
@@ -1780,8 +1845,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2e9b9efe80d9",
@@ -1807,8 +1873,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b6597c86a256",
@@ -1834,8 +1901,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-108fe8b4e419",
@@ -1861,8 +1929,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-885d15519e3f",
@@ -1889,7 +1958,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_detail": "anchor=lego",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-928116d3778f",
@@ -1916,7 +1986,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_detail": "anchor=lego",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-87dd9b54ea2d",
@@ -1942,8 +2013,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5ad89f559119",
@@ -1969,8 +2041,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a3e78d00595b",
@@ -1996,8 +2069,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cbab0323c58d",
@@ -2023,8 +2097,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b5fb5c1fccbf",
@@ -2050,8 +2125,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c166d89e7157",
@@ -2077,8 +2153,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-47b98f7d7089",
@@ -2104,8 +2181,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-48a90614a5ee",
@@ -2131,8 +2209,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-076d8f9ae3d9",
@@ -2158,8 +2237,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=lego"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ffcaebc6a80b",
@@ -2185,8 +2265,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-02d1db27c950",
@@ -2212,8 +2293,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-45cfafe0f816",
@@ -2239,8 +2321,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9246bf0e62d2",
@@ -2266,8 +2349,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f3bcb439fced",
@@ -2293,8 +2377,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0f195db2ee80",
@@ -2320,8 +2405,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2f6b52e84633",
@@ -2348,7 +2434,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-65ef356c94fb",
@@ -2374,8 +2461,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8d37482903cd",
@@ -2402,7 +2490,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=922800 cat=figure"
+      "pending_detail": "now=922800 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-23f6511f90b7",
@@ -2428,8 +2517,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5ca3d834d516",
@@ -2456,7 +2546,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d5a8b92fa78a",
@@ -2482,8 +2573,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0bf94f2eca54",
@@ -2509,8 +2601,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b07d56429fee",
@@ -2537,7 +2630,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a85b85c77a9b",
@@ -2563,8 +2657,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ad9396ea9589",
@@ -2590,8 +2685,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-10be9bc8997d",
@@ -2617,8 +2713,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ffb9d94f86b2",
@@ -2645,7 +2742,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7d487a3b1cfe",
@@ -2672,7 +2770,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8e6df9029e45",
@@ -2698,8 +2797,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8b9fedc70f10",
@@ -2726,7 +2826,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=500700 cat=figure"
+      "pending_detail": "now=500700 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-00f6b6ad30a2",
@@ -2752,8 +2853,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5552698f7902",
@@ -2779,8 +2881,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6e2ac67d4e7e",
@@ -2806,8 +2909,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-491c93f0333a",
@@ -2833,8 +2937,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6fad3c19e387",
@@ -2860,8 +2965,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-47aeb16f99ad",
@@ -2887,8 +2993,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fce1438159fa",
@@ -2915,7 +3022,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "blacklist",
-      "pending_detail": "호환·카피·가품"
+      "pending_detail": "호환·카피·가품",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fe241d7feef7",
@@ -2941,8 +3049,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0203c0a3a0f9",
@@ -2968,8 +3077,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0029c8aecacf",
@@ -2995,8 +3105,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7f633f8490d8",
@@ -3022,8 +3133,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d5709ab6b8ec",
@@ -3049,8 +3161,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-72d30b0e81ff",
@@ -3076,8 +3189,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-74895f7609df",
@@ -3103,8 +3217,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5d65e276cab9",
@@ -3130,8 +3245,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7c6eca395cfc",
@@ -3157,8 +3273,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6673abbee1aa",
@@ -3184,8 +3301,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4f0f8e45a8bd",
@@ -3211,8 +3329,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6deb55135b57",
@@ -3238,8 +3357,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cf981496b3cc",
@@ -3265,8 +3385,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9615c4fcf49e",
@@ -3292,8 +3413,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a8eeee5aab77",
@@ -3319,8 +3441,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4559110aeec2",
@@ -3346,8 +3469,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8addaf0910d9",
@@ -3373,8 +3497,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-be047a9790bf",
@@ -3400,8 +3525,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a7182ec2a883",
@@ -3428,7 +3554,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1827361db836",
@@ -3455,7 +3582,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b89370ca707d",
@@ -3481,8 +3609,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3a039bc40f63",
@@ -3508,8 +3637,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6a283ac25579",
@@ -3535,8 +3665,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a655564f81e4",
@@ -3562,8 +3693,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fb2fdf9b28b2",
@@ -3590,7 +3722,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1fb4b5a83d74",
@@ -3616,8 +3749,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1ffc1777c140",
@@ -3643,8 +3777,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-02a7a7793d1e",
@@ -3671,7 +3806,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7a28a5e7e6c2",
@@ -3697,8 +3833,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-05517666ba46",
@@ -3724,8 +3861,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어방",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-50a10926c4c9",
@@ -3752,7 +3890,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fd1dcf925b7f",
@@ -3779,7 +3918,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e7b114b4bc3b",
@@ -3806,7 +3946,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-494f3faa7351",
@@ -3833,7 +3974,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-45191d20da4e",
@@ -3860,7 +4002,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ef89e7e0dd2f",
@@ -3887,7 +4030,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d14e4390ccbd",
@@ -3914,7 +4058,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8d58a13970a2",
@@ -3941,7 +4086,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-56ea6d199ce7",
@@ -3968,7 +4114,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6edc7cb60728",
@@ -3995,7 +4142,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1a665c44be43",
@@ -4022,7 +4170,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0373fda0e2db",
@@ -4049,7 +4198,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-13380c0b4717",
@@ -4076,7 +4226,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-925a2b101a82",
@@ -4103,7 +4254,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0d17fea5c41c",
@@ -4130,7 +4282,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ca3ede5acc4f",
@@ -4157,7 +4310,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8a8ed725386d",
@@ -4184,7 +4338,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-57738f4354ce",
@@ -4211,7 +4366,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7f32e52e8899",
@@ -4238,7 +4394,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3a228ffd1315",
@@ -4265,7 +4422,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6e348cd58b99",
@@ -4292,7 +4450,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bc74f1d858c4",
@@ -4319,7 +4478,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-621a9e9b8b6a",
@@ -4345,8 +4505,9 @@
       "status": "pending",
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
-      "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_reason": "unverified_seller",
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e03a3d2c9505",
@@ -4373,7 +4534,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c1fb0c91c523",
@@ -4400,7 +4562,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4a0f41b991bb",
@@ -4427,7 +4590,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6d40ad38ac49",
@@ -4454,7 +4618,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-42766895d2e9",
@@ -4481,7 +4646,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-36d15710803b",
@@ -4508,7 +4674,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ba123857118d",
@@ -4535,7 +4702,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7d2f04ae76ee",
@@ -4562,7 +4730,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0a7e2c735eb1",
@@ -4589,7 +4758,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-010b39884125",
@@ -4616,7 +4786,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-04a0e0e388f8",
@@ -4643,7 +4814,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-968da073121b",
@@ -4670,7 +4842,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5da35de6e4fd",
@@ -4697,7 +4870,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-935c08c6e470",
@@ -4724,7 +4898,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f670e128d179",
@@ -4751,7 +4926,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b2f1aa534563",
@@ -4778,7 +4954,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-518a64ebd385",
@@ -4805,7 +4982,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ab8871b8b3ee",
@@ -4832,7 +5010,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3df60e594ea8",
@@ -4859,7 +5038,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5ec01b95c640",
@@ -4886,7 +5066,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2480d91ad28b",
@@ -4913,7 +5094,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5b3e0137bd1c",
@@ -4940,7 +5122,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d7fb36a4a401",
@@ -4967,7 +5150,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-43920cf15254",
@@ -4994,7 +5178,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ee967c3d74a3",
@@ -5021,7 +5206,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-71c6a6ccbfc6",
@@ -5048,7 +5234,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-deae6e52da6b",
@@ -5075,7 +5262,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-93e549100630",
@@ -5102,7 +5290,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e19719483f85",
@@ -5129,7 +5318,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-aec3e6a7094c",
@@ -5156,7 +5346,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dc29fc44ba38",
@@ -5183,7 +5374,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-705d6857350c",
@@ -5210,7 +5402,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5d83bf949d7a",
@@ -5237,7 +5430,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d068045e6df7",
@@ -5264,7 +5458,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b732f7a17ecb",
@@ -5291,7 +5486,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7fe0a467c028",
@@ -5318,7 +5514,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5e5e38f82a66",
@@ -5345,7 +5542,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-820c5533dde2",
@@ -5372,7 +5570,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b26aab82d7a8",
@@ -5399,7 +5598,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e1a331bd9343",
@@ -5426,7 +5626,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-eafd8316fd39",
@@ -5453,7 +5654,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9d8fa3c22b3e",
@@ -5480,7 +5682,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1bbaa8c0b5c7",
@@ -5507,7 +5710,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5e24a76c2b86",
@@ -5534,7 +5738,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5ab13a45a535",
@@ -5561,7 +5766,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5542bfd1e926",
@@ -5588,7 +5794,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4b664c9faed5",
@@ -5615,7 +5822,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b36a42904c1c",
@@ -5642,7 +5850,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fc96a0ed1ebb",
@@ -5669,7 +5878,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-920f36e5296d",
@@ -5696,7 +5906,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-03cbcdbc4e67",
@@ -5723,7 +5934,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1aa3741b3aa0",
@@ -5750,7 +5962,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-766ba83ffc29",
@@ -5777,7 +5990,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2388b621ca19",
@@ -5804,7 +6018,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-288042103c2f",
@@ -5831,7 +6046,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-72be3e23c370",
@@ -5858,7 +6074,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-91662e6758c2",
@@ -5885,7 +6102,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d64fc21fd061",
@@ -5912,7 +6130,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-920b99a33395",
@@ -5939,7 +6158,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6e01dbfa72eb",
@@ -5966,7 +6186,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dcafa5d578ae",
@@ -5993,7 +6214,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-11c69299a385",
@@ -6020,7 +6242,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f91256323806",
@@ -6047,7 +6270,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6abe12b82bf2",
@@ -6074,7 +6298,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-eda02fa01285",
@@ -6101,7 +6326,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bfa9f57ba3ef",
@@ -6128,7 +6354,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2c22cd142610",
@@ -6155,7 +6382,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3d2c569cedeb",
@@ -6182,7 +6410,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dfd18401611d",
@@ -6209,7 +6438,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-067c4c0340ff",
@@ -6236,7 +6466,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7cf2a23bf7e7",
@@ -6263,7 +6494,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d8bb2a040f81",
@@ -6290,7 +6522,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5da0263d343f",
@@ -6317,7 +6550,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d582989d2d16",
@@ -6344,7 +6578,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-34aa63141f14",
@@ -6371,7 +6606,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1366390 cat=game"
+      "pending_detail": "now=1366390 cat=game",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8a0c8b92d516",
@@ -6398,7 +6634,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-da18dd5a4937",
@@ -6425,7 +6662,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-85d40dabd963",
@@ -6452,7 +6690,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3504d5752a15",
@@ -6479,7 +6718,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6cca034a9a09",
@@ -6506,7 +6746,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-abcfb131a218",
@@ -6533,7 +6774,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dd027fa8814a",
@@ -6560,7 +6802,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7c391d312c57",
@@ -6587,7 +6830,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d51fad1f6064",
@@ -6614,7 +6858,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9f3e6d0c50ea",
@@ -6641,7 +6886,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ff5c57433466",
@@ -6668,7 +6914,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1022aef88d7e",
@@ -6695,7 +6942,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4801dd71f374",
@@ -6722,7 +6970,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-649c2f01517a",
@@ -6749,7 +6998,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a6ef78107ae8",
@@ -6776,7 +7026,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4a42691d2da8",
@@ -6803,7 +7054,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4e41284e7493",
@@ -6830,7 +7082,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c27bd3039a2c",
@@ -6857,7 +7110,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8857d57b8d3a",
@@ -6884,7 +7138,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6ca8126104ba",
@@ -6911,7 +7166,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ff8f5cf14ae6",
@@ -6938,7 +7194,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-977483d4728a",
@@ -6965,7 +7222,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b58979907ff4",
@@ -6992,7 +7250,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e2dc0b55ca5d",
@@ -7019,7 +7278,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-09aa4370c8ff",
@@ -7046,7 +7306,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ff08f1a2923e",
@@ -7073,7 +7334,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f52aa64017c8",
@@ -7100,7 +7362,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-50ab735742e4",
@@ -7127,7 +7390,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4f48cbfe2af5",
@@ -7154,7 +7418,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-56e234629408",
@@ -7181,7 +7446,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-613f9600d23c",
@@ -7208,7 +7474,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d93683456967",
@@ -7235,7 +7502,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7fbdf8d14bd8",
@@ -7262,7 +7530,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ba02d8d12010",
@@ -7289,7 +7558,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1b8bc7e8f904",
@@ -7316,7 +7586,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-58fc0c8b7e31",
@@ -7343,7 +7614,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0bb8ec9f4943",
@@ -7370,7 +7642,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-eda56f023a19",
@@ -7397,7 +7670,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a74a8f0fd240",
@@ -7424,7 +7698,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5368489ec1fd",
@@ -7451,7 +7726,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3f8774d56bdd",
@@ -7478,7 +7754,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-33ce6f92732b",
@@ -7505,7 +7782,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-aa849443431e",
@@ -7532,7 +7810,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5e6b79ae6faa",
@@ -7559,7 +7838,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c42ba951e527",
@@ -7586,7 +7866,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bdc7c91d338d",
@@ -7613,7 +7894,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-050a55182cb0",
@@ -7640,7 +7922,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d5707bd25986",
@@ -7667,7 +7950,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-afe2dc1fc362",
@@ -7694,7 +7978,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b7189b583fa4",
@@ -7721,7 +8006,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-67be118d5620",
@@ -7748,7 +8034,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-66196b2e1fa6",
@@ -7775,7 +8062,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-80b805b11d98",
@@ -7802,7 +8090,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-72eba541dc06",
@@ -7829,7 +8118,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ba6ee9ea4bf0",
@@ -7856,7 +8146,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-606fbdc186da",
@@ -7883,7 +8174,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b9dccb903d5c",
@@ -7910,7 +8202,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-848eb4cf5c12",
@@ -7937,7 +8230,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-525187250181",
@@ -7964,7 +8258,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9c00c7e50cad",
@@ -7991,7 +8286,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-65c32bd32814",
@@ -8018,7 +8314,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-27cbc72dca29",
@@ -8045,7 +8342,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-13d15fc3f0ff",
@@ -8072,7 +8370,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b5815db71206",
@@ -8099,7 +8398,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ba0bf8ec0547",
@@ -8126,7 +8426,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-49ca9e61cb21",
@@ -8153,7 +8454,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7c073998b6a9",
@@ -8180,7 +8482,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-adabfa5398ed",
@@ -8207,7 +8510,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-822350c8d50b",
@@ -8234,7 +8538,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-52076cb91f34",
@@ -8261,7 +8566,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-11c55dc76975",
@@ -8288,7 +8594,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-236d51d663b7",
@@ -8315,7 +8622,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-372a89fadbfa",
@@ -8342,7 +8650,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-871a250df998",
@@ -8369,7 +8678,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-91ed21a69999",
@@ -8396,7 +8706,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1e38c994284f",
@@ -8423,7 +8734,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-65de767ee8de",
@@ -8450,7 +8762,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6e34cefa3171",
@@ -8477,7 +8790,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5272f887f598",
@@ -8504,7 +8818,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-af6117de5004",
@@ -8531,7 +8846,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ef919f64f032",
@@ -8558,7 +8874,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-680cbf2584f6",
@@ -8585,7 +8902,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fb9b6050189e",
@@ -8612,7 +8930,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a10fa9300b82",
@@ -8639,7 +8958,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-96203af97ced",
@@ -8666,7 +8986,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6b75f88ae892",
@@ -8693,7 +9014,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2eccf79967e5",
@@ -8720,7 +9042,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a917ff10ab40",
@@ -8747,7 +9070,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-09518d2e50a8",
@@ -8774,7 +9098,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-094d84115467",
@@ -8801,7 +9126,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e5a6a21a05eb",
@@ -8828,7 +9154,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a61c572b547f",
@@ -8855,7 +9182,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-635301dc37d4",
@@ -8882,7 +9210,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5be083b9af99",
@@ -8909,7 +9238,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9db2f5b950c9",
@@ -8936,7 +9266,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c520871e0389",
@@ -8963,7 +9294,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-604228616abf",
@@ -8990,7 +9322,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-857059150fab",
@@ -9017,7 +9350,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5e919ef998b3",
@@ -9044,7 +9378,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "피규어팜"
+      "pending_detail": "피규어팜",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d64ff09f958d",
@@ -9071,7 +9406,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-82a8beb561cd",
@@ -9098,7 +9434,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1500 cat=figure"
+      "pending_detail": "now=1500 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b70fdb4234ef",
@@ -9125,7 +9462,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-350592f79fc7",
@@ -9152,7 +9490,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4550bddec651",
@@ -9179,7 +9518,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6d2a9440ac70",
@@ -9206,7 +9546,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a199fb222388",
@@ -9233,7 +9574,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-83ffab2c41f3",
@@ -9260,7 +9602,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-18d88ed460e1",
@@ -9287,7 +9630,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=800 cat=figure"
+      "pending_detail": "now=800 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6b564f41ea52",
@@ -9314,7 +9658,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6dda88bacb8d",
@@ -9341,7 +9686,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-be5a429d8432",
@@ -9368,7 +9714,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1500 cat=figure"
+      "pending_detail": "now=1500 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d3b81a023a37",
@@ -9395,7 +9742,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-792a828658d4",
@@ -9422,7 +9770,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1000 cat=figure"
+      "pending_detail": "now=1000 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-76f9927454cb",
@@ -9449,7 +9798,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gundam"
+      "pending_detail": "anchor=gundam",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a824bff70184",
@@ -9476,7 +9826,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-278e31f8da9a",
@@ -9503,7 +9854,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dc33cceda410",
@@ -9530,7 +9882,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bc70cbee7269",
@@ -9557,7 +9910,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0f2da97b38e9",
@@ -9584,7 +9938,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-48fb1f9765d6",
@@ -9611,7 +9966,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e552e11f4636",
@@ -9638,7 +9994,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e0d13dea0923",
@@ -9665,7 +10022,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-94639b4d0b80",
@@ -9692,7 +10050,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5be718707b2b",
@@ -9719,7 +10078,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2343cf81b6bf",
@@ -9746,7 +10106,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9ebdf11f862f",
@@ -9773,7 +10134,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1ddae0730c3f",
@@ -9800,7 +10162,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2a5e51d7e98d",
@@ -9827,7 +10190,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c203c62b959e",
@@ -9854,7 +10218,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b0786a9056f6",
@@ -9881,7 +10246,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a587c4cf08b0",
@@ -9908,7 +10274,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-50fd37f7bced",
@@ -9935,7 +10302,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9f6a0f3ef25a",
@@ -9962,7 +10330,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5bb8da1c70d1",
@@ -9989,7 +10358,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-aa07237b1ba0",
@@ -10016,7 +10386,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-592716fe2758",
@@ -10043,7 +10414,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cee73e36dd6d",
@@ -10070,7 +10442,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0db0f5de8f1e",
@@ -10097,7 +10470,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-67985e4645fe",
@@ -10124,7 +10498,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-90ab87a684ac",
@@ -10151,7 +10526,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bb3a491b2664",
@@ -10178,7 +10554,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6f62a15525a1",
@@ -10205,7 +10582,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1bbdaa7bd092",
@@ -10232,7 +10610,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-704482e7f4a7",
@@ -10259,7 +10638,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-43428ec3cdcd",
@@ -10286,7 +10666,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "blacklist",
-      "pending_detail": "유아·잡화·오매칭"
+      "pending_detail": "유아·잡화·오매칭",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-439bdb9fcba8",
@@ -10313,7 +10694,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3cd30fc88d75",
@@ -10340,7 +10722,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dfd749f8bcb3",
@@ -10367,7 +10750,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9a5e0aa1dfcf",
@@ -10394,7 +10778,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-96093df9d38b",
@@ -10421,7 +10806,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7ca9933a58d2",
@@ -10448,7 +10834,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fa5beb0de4d3",
@@ -10475,7 +10862,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-313053c7bb6b",
@@ -10502,7 +10890,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1d5263a05570",
@@ -10529,7 +10918,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-82295886b578",
@@ -10556,7 +10946,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-46efe3d3dd1d",
@@ -10583,7 +10974,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6b87de0e40c8",
@@ -10610,7 +11002,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ee5c3f80c3eb",
@@ -10637,7 +11030,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0044e64734c1",
@@ -10664,7 +11058,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-57c357c59133",
@@ -10691,7 +11086,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8694432427a4",
@@ -10718,7 +11114,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ca928b6ab1ad",
@@ -10745,7 +11142,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e2e4ed296b0f",
@@ -10772,7 +11170,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5aef72037bef",
@@ -10799,7 +11198,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b796cb288afd",
@@ -10826,7 +11226,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bdeffd77e2e1",
@@ -10853,7 +11254,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dfd0ffa5b718",
@@ -10880,7 +11282,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e0840d93bd57",
@@ -10907,7 +11310,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2aab8f077a8e",
@@ -10934,7 +11338,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e03f1f905be9",
@@ -10961,7 +11366,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-60af92bdb1ec",
@@ -10988,7 +11394,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-91d7df17aa97",
@@ -11015,7 +11422,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-410c7e95982f",
@@ -11042,7 +11450,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5ef00e6099d6",
@@ -11069,7 +11478,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-02b654bd6008",
@@ -11096,7 +11506,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8e7c750c2ef4",
@@ -11123,7 +11534,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "토이랜드"
+      "pending_detail": "토이랜드",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a2b4bcdb7bc5",
@@ -11150,7 +11562,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "토이랜드"
+      "pending_detail": "토이랜드",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-619e739ca670",
@@ -11177,7 +11590,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "토이랜드"
+      "pending_detail": "토이랜드",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d72a96460523",
@@ -11204,7 +11618,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c237b60358cc",
@@ -11231,7 +11646,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b9679ded8a2c",
@@ -11258,7 +11674,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fa08a9b14a0e",
@@ -11285,7 +11702,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0fc89cafa8df",
@@ -11312,7 +11730,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d5b13406f455",
@@ -11339,7 +11758,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9557cfe7aa15",
@@ -11366,7 +11786,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d1537ea45ca7",
@@ -11393,7 +11814,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d642a78f13fb",
@@ -11420,7 +11842,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-29ce86648153",
@@ -11447,7 +11870,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a7ad6437f9ce",
@@ -11474,7 +11898,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "토이랜드"
+      "pending_detail": "토이랜드",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ff22d9369dc6",
@@ -11501,7 +11926,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-826f4b9ba9ea",
@@ -11528,7 +11954,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f8f1c710a4d1",
@@ -11555,7 +11982,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "명품인형토탈샵"
+      "pending_detail": "명품인형토탈샵",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a502fbc483eb",
@@ -11582,7 +12010,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-eab74b3b94c2",
@@ -11609,7 +12038,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f899a6ca5cf3",
@@ -11636,7 +12066,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2fb2561473f2",
@@ -11663,7 +12094,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ba4396fa79ba",
@@ -11690,7 +12122,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bc722fb18115",
@@ -11717,7 +12150,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-75936405f7f4",
@@ -11744,7 +12178,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-54dd567a6bb4",
@@ -11771,7 +12206,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7eab05bc993f",
@@ -11798,7 +12234,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3d0e570706d1",
@@ -11825,7 +12262,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-91c06f9c5089",
@@ -11852,7 +12290,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-151f97341aa8",
@@ -11879,7 +12318,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dfac05e7b625",
@@ -11906,7 +12346,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d9a7155ad24c",
@@ -11933,7 +12374,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5b26f74a340a",
@@ -11960,7 +12402,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1a5bdb8a2cc6",
@@ -11987,7 +12430,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-aa7df53c384f",
@@ -12014,7 +12458,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4e0edf61bee4",
@@ -12041,7 +12486,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f300048900a4",
@@ -12068,7 +12514,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fc760ec1a9e4",
@@ -12095,7 +12542,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c602726dc931",
@@ -12122,7 +12570,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3fde14ff9633",
@@ -12149,7 +12598,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6e787e46ba34",
@@ -12176,7 +12626,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1120 cat=figure"
+      "pending_detail": "now=1120 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1d09d06be1cc",
@@ -12203,7 +12654,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8745eac7a0ed",
@@ -12230,7 +12682,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-11dfc6386e44",
@@ -12257,7 +12710,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8417f412c6d4",
@@ -12284,7 +12738,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-727d93038478",
@@ -12311,7 +12766,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5ef3461a9f48",
@@ -12338,7 +12794,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-40c069fc8b77",
@@ -12365,7 +12822,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-22ee36396fa0",
@@ -12392,7 +12850,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-33c3de8d818e",
@@ -12419,7 +12878,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d7081f095850",
@@ -12446,7 +12906,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-355514b0db4c",
@@ -12473,7 +12934,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b7339017ed4a",
@@ -12500,7 +12962,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fec790988348",
@@ -12527,7 +12990,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e089d9b50195",
@@ -12554,7 +13018,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-26c58bc7ca25",
@@ -12581,7 +13046,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6b940ebe3170",
@@ -12608,7 +13074,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-abbc64136bbb",
@@ -12635,7 +13102,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "blacklist",
-      "pending_detail": "유아·잡화·오매칭"
+      "pending_detail": "유아·잡화·오매칭",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-eac44281f56b",
@@ -12662,7 +13130,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-55dc5f870712",
@@ -12689,7 +13158,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a9b6e86c0afd",
@@ -12716,7 +13186,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6ee33d5b2a50",
@@ -12743,7 +13214,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9bf81739187d",
@@ -12770,7 +13242,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-59249a91057a",
@@ -12797,7 +13270,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-00575c0e7777",
@@ -12824,7 +13298,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e96803bf881a",
@@ -12851,7 +13326,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-167c116c3bfe",
@@ -12878,7 +13354,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e0ccfcbc18a6",
@@ -12905,7 +13382,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7a93d37f67db",
@@ -12932,7 +13410,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b15e1f7e3d39",
@@ -12959,7 +13438,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b1e4a5b18b55",
@@ -12986,7 +13466,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-217f727b92ea",
@@ -13013,7 +13494,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-05d510d9d443",
@@ -13040,7 +13522,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-37272b8cc9f8",
@@ -13067,7 +13550,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7f14ba6a5bc5",
@@ -13094,7 +13578,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3391a7d5e87b",
@@ -13121,7 +13606,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a2dc007e4fa6",
@@ -13148,7 +13634,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-823d774f66a7",
@@ -13175,7 +13662,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f7033623e8ee",
@@ -13202,7 +13690,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-dc1a2acb8467",
@@ -13229,7 +13718,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1990 cat=figure"
+      "pending_detail": "now=1990 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cfef63ca2d63",
@@ -13256,7 +13746,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f5db551e9b35",
@@ -13283,7 +13774,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f08eb0a91bb5",
@@ -13310,7 +13802,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "blacklist",
-      "pending_detail": "유아·잡화·오매칭"
+      "pending_detail": "유아·잡화·오매칭",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e0e1dd980820",
@@ -13337,7 +13830,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-be626e4f8b82",
@@ -13364,7 +13858,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1f2016dddd7b",
@@ -13391,7 +13886,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9fe989b2df15",
@@ -13418,7 +13914,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-68d0e0bca576",
@@ -13445,7 +13942,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-032106e9441d",
@@ -13472,7 +13970,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-db4935d76edc",
@@ -13499,7 +13998,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-85d84e071faf",
@@ -13526,7 +14026,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e8a60df4901d",
@@ -13553,7 +14054,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f0c0f675e08e",
@@ -13580,7 +14082,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4d2e8a24ea43",
@@ -13607,7 +14110,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ebf58002324b",
@@ -13634,7 +14138,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-92b8aa53071a",
@@ -13661,7 +14166,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-41ebbed2c236",
@@ -13688,7 +14194,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5b54ccd76785",
@@ -13715,7 +14222,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d9be41219213",
@@ -13742,7 +14250,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-cdfd7cb5e982",
@@ -13769,7 +14278,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8eb5134d305b",
@@ -13796,7 +14306,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-777e958abade",
@@ -13823,7 +14334,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bc2c58ef225b",
@@ -13850,7 +14362,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-04306fd2d8a6",
@@ -13877,7 +14390,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-72edd3c6ac34",
@@ -13904,7 +14418,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f1b5acda7f26",
@@ -13931,7 +14446,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b03fe4780e7c",
@@ -13958,7 +14474,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5f024053576b",
@@ -13985,7 +14502,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-67e2e6fa4100",
@@ -14012,7 +14530,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4fdf0ecbeceb",
@@ -14039,7 +14558,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-588965ed5a4d",
@@ -14066,7 +14586,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-653382370dee",
@@ -14093,7 +14614,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c14d35765c07",
@@ -14120,7 +14642,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-199fe77a4625",
@@ -14147,7 +14670,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6e2f095392cd",
@@ -14174,7 +14698,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-219113183933",
@@ -14201,7 +14726,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-065ca87a1be5",
@@ -14228,7 +14754,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d30363c131d7",
@@ -14255,7 +14782,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-57fba719e4ac",
@@ -14282,7 +14810,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-29056253c27a",
@@ -14309,7 +14838,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c9484bbf7224",
@@ -14336,7 +14866,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-411031c0f995",
@@ -14363,7 +14894,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-2903310af712",
@@ -14390,7 +14922,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d3e23bbb5747",
@@ -14417,7 +14950,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5bd72566e97a",
@@ -14444,7 +14978,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-aef68bcf7fe6",
@@ -14471,7 +15006,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-896a9d438f7d",
@@ -14498,7 +15034,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a854a976ec3d",
@@ -14525,7 +15062,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-054aa878194f",
@@ -14552,7 +15090,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=7284430 cat=figure"
+      "pending_detail": "now=7284430 cat=figure",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c104f790539c",
@@ -14579,7 +15118,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-18ce73a4419f",
@@ -14606,7 +15146,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5e936afdf0e9",
@@ -14633,7 +15174,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4fdf708f07af",
@@ -14660,7 +15202,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor="
+      "pending_detail": "anchor=",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4b859f462c94",
@@ -14687,7 +15230,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-14f9b64a1e55",
@@ -14714,7 +15258,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-520e337ad584",
@@ -14741,7 +15286,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0d0ca4d11fd0",
@@ -14768,7 +15314,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7143c9809f06",
@@ -14795,7 +15342,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-245440c159a0",
@@ -14822,7 +15370,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-912e609780cb",
@@ -14849,7 +15398,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1efe5a5e6733",
@@ -14876,7 +15426,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1b20d0b64a7a",
@@ -14903,7 +15454,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-07d440206ecc",
@@ -14930,7 +15482,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8bc0fc012c2c",
@@ -14957,7 +15510,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-561ca646ec4e",
@@ -14984,7 +15538,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7ca05c3cd73b",
@@ -15011,7 +15566,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fc3bb3942efa",
@@ -15038,7 +15594,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3425998ea0fb",
@@ -15065,7 +15622,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-69782ff9e61e",
@@ -15092,7 +15650,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a3c54abd3016",
@@ -15119,7 +15678,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0d472ed75d48",
@@ -15146,7 +15706,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c0063cc616ea",
@@ -15173,7 +15734,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7a919555903e",
@@ -15200,7 +15762,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-15d9c1d132b8",
@@ -15227,7 +15790,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-80513267f5da",
@@ -15254,7 +15818,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-92fd204e2c34",
@@ -15281,7 +15846,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-21560ef469cc",
@@ -15308,7 +15874,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ced96b52fdfd",
@@ -15335,7 +15902,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-93b3594d8b87",
@@ -15362,7 +15930,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-efae9a0fe784",
@@ -15389,7 +15958,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a1869df1aaed",
@@ -15416,7 +15986,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3c12dcf08245",
@@ -15443,7 +16014,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fbb997c5b122",
@@ -15470,7 +16042,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-159e59fe0b0e",
@@ -15497,7 +16070,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e97afbcfa72c",
@@ -15524,7 +16098,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a78112db49f1",
@@ -15551,7 +16126,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a5289fb386d2",
@@ -15578,7 +16154,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7354beabbb3c",
@@ -15605,7 +16182,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fbfd0c113d63",
@@ -15632,7 +16210,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-09a2a25eb409",
@@ -15659,7 +16238,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=796500 cat=doll"
+      "pending_detail": "now=796500 cat=doll",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1623cdd35bd5",
@@ -15686,7 +16266,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a71f12052228",
@@ -15713,7 +16294,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0cd7ae7416f5",
@@ -15740,7 +16322,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-55edbdac30f7",
@@ -15767,7 +16350,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-f4fda03878ab",
@@ -15794,7 +16378,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c21fe8556f3c",
@@ -15821,7 +16406,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1a2c7facc562",
@@ -15848,7 +16434,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-22565990c55a",
@@ -15875,7 +16462,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c8f507304650",
@@ -15902,7 +16490,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-076bf643192f",
@@ -15929,7 +16518,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-1ca8c768b54e",
@@ -15956,7 +16546,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-73a9871112ee",
@@ -15983,7 +16574,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5251c55fea8b",
@@ -16010,7 +16602,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=424420 cat=doll"
+      "pending_detail": "now=424420 cat=doll",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-92e40b88cfd6",
@@ -16037,7 +16630,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "(판매처 없음)"
+      "pending_detail": "(판매처 없음)",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-daa984333baa",
@@ -16064,7 +16658,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-49482e2dcf35",
@@ -16091,7 +16686,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=1400 cat=gacha"
+      "pending_detail": "now=1400 cat=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-425e3729d3fc",
@@ -16118,7 +16714,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-17ad9d4b00fe",
@@ -16145,7 +16742,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-eff9ebd84b97",
@@ -16172,7 +16770,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-792d3b130cf0",
@@ -16199,7 +16798,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-01601840f8b4",
@@ -16226,7 +16826,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-62a274f1e270",
@@ -16253,7 +16854,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a5c2a10bca40",
@@ -16280,7 +16882,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-852dfd1ac3cc",
@@ -16307,7 +16910,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-610a0e76a2fc",
@@ -16334,7 +16938,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-d2b5edfef796",
@@ -16361,7 +16966,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-43196f257bd1",
@@ -16388,7 +16994,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-e824843aa4fe",
@@ -16415,7 +17022,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c1806946c6b9",
@@ -16442,7 +17050,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6d91ea5d90bd",
@@ -16469,7 +17078,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-c40ac4873e17",
@@ -16496,7 +17106,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-9013bdfd0549",
@@ -16523,7 +17134,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-061fd2d6546f",
@@ -16550,7 +17162,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-16180bb090c0",
@@ -16577,7 +17190,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-0af000789f57",
@@ -16604,7 +17218,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bf544cb5c3d9",
@@ -16631,7 +17246,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-93797ef970b8",
@@ -16658,7 +17274,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=388000 cat=gacha"
+      "pending_detail": "now=388000 cat=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-65d52b9f4901",
@@ -16685,7 +17302,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-7a7f9d11bef6",
@@ -16712,7 +17330,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=179400 cat=gacha"
+      "pending_detail": "now=179400 cat=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-326c4770bdc6",
@@ -16739,7 +17358,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-b449a8a46642",
@@ -16766,7 +17386,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-07582520068c",
@@ -16793,7 +17414,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a01881189fd3",
@@ -16820,7 +17442,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-3acc3aa153d4",
@@ -16847,7 +17470,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-839c112c1567",
@@ -16874,7 +17498,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-ec55c1c150e1",
@@ -16901,7 +17526,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=230000 cat=gacha"
+      "pending_detail": "now=230000 cat=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-994af19157d0",
@@ -16928,7 +17554,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=255000 cat=gacha"
+      "pending_detail": "now=255000 cat=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-76ab0bd9054c",
@@ -16955,7 +17582,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "price_outlier",
-      "pending_detail": "now=175000 cat=gacha"
+      "pending_detail": "now=175000 cat=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-bf08219235c8",
@@ -16982,7 +17610,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-6b8dd1367a63",
@@ -17009,7 +17638,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-75b73680ca7c",
@@ -17036,7 +17666,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "missing_anchor",
-      "pending_detail": "anchor=gacha"
+      "pending_detail": "anchor=gacha",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-4faed67c87ee",
@@ -17063,7 +17694,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-20c9431bd3b8",
@@ -17090,7 +17722,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-808cf4e4a961",
@@ -17117,7 +17750,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-fcc9fae80cc7",
@@ -17144,7 +17778,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-5f23fc13da1c",
@@ -17171,7 +17806,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-8cf0d0abaf90",
@@ -17198,7 +17834,8 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     },
     {
       "id": "disc-a09a9a671439",
@@ -17225,12 +17862,15 @@
       "discovered_at": "2027-01-01",
       "last_seen": "2027-01-01",
       "pending_reason": "unverified_seller",
-      "pending_detail": "건담몰"
+      "pending_detail": "건담몰",
+      "rejudged_at": "2027-01-01"
     }
   ],
-  "updated_at": "2027-01-01T13:54:43+09:00",
+  "updated_at": "2027-01-01T23:53:01+09:00",
   "counts": {
     "total": 638,
-    "pending": 638
-  }
+    "pending": 638,
+    "approved": 0
+  },
+  "last_rejudged_at": "2027-01-01T23:53:01+09:00"
 }

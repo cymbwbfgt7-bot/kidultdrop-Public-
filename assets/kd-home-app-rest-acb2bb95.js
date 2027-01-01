@@ -802,16 +802,21 @@ function kdAffiliateDropItems() {
     for (var i = 0; i < list.length; i++) {
       var ad = list[i];
       if (!ad || !ad.id || !ad.title || !(Number(ad.now) > 0)) continue;
+      // 2027-01-02 버그2: /api/detail 로 확인한 실제 판매처 목록(__kdV)이 있으면 그 최저 총액·최저 몰을 씁니다.
+      var av = (typeof kdAffVGet === "function") ? kdAffVGet(ad) : null;
+      var aNow = av ? av.total : Number(ad.now);
+      var aMall = av ? av.mall : (ad.mall || "네이버");
+      var aUrl = av ? av.url : ad.link;
       out.push({
         id: ad.id, cat: ad.cat, sub: "",
-        catLabel: "제휴 · " + (ad.mall || "네이버"),
-        title: ad.title, now: Number(ad.now), orig: Number(ad.orig) || Number(ad.now),
-        low: Number(ad.now), high: Number(ad.orig) || Number(ad.now), avg: Number(ad.orig) || Number(ad.now),
+        catLabel: "제휴 · " + aMall,
+        title: ad.title, now: aNow, orig: Number(ad.orig) || Number(ad.now),
+        low: av ? Math.min(av.low, aNow) : Number(ad.now), high: Math.max(Number(ad.orig) || Number(ad.now), aNow), avg: av ? Math.round((Math.min(av.low, aNow) + Math.max(Number(ad.orig) || aNow, aNow)) / 2) : (Number(ad.orig) || Number(ad.now)),
         hot: false, badges: [],
-        thumbUrl: ad.thumb || "", release: ad.mall || "", summary: "네이버 쇼핑 커넥트 제휴 상품",
-        specs: [["판매처", ad.mall || "네이버"], ["가격", fmt(Number(ad.now)) + "원"]],
-        malls: [{ name: ad.mall || "네이버", price: Number(ad.now), url: ad.link, delivery: "무료배송" }],
-        url: ad.link, source: ad.mall || "네이버",
+        thumbUrl: ad.thumb || "", release: aMall, summary: av ? ("제휴 · " + aMall) : "네이버 쇼핑 커넥트 제휴 상품",
+        specs: [["판매처", aMall], ["가격", fmt(aNow) + "원"]],
+        malls: av ? av.malls : [{ name: ad.mall || "네이버", price: Number(ad.now), url: ad.link, delivery: "무료배송" }],
+        url: aUrl, source: aMall, affDrop: !av, affVerified: !!av,
         reviews: Number(ad.reviews) > 0 ? Number(ad.reviews) : undefined
       });
     }
@@ -908,7 +913,7 @@ function dropBuyTarget(it) {
   const item = it || {};
   // '오늘의 핫딜' 고정 제휴 카드는 발급받은 제휴 링크가 정답입니다.
   // (자동 매칭이 같은 이름의 다른 상품을 잡아 다른 몰로 보내던 문제 — 2026-12-10)
-  if (item.affDrop && Array.isArray(item.malls) && item.malls[0] && item.malls[0].url) {
+  if (item.affDrop && !item.affVerified && Array.isArray(item.malls) && item.malls[0] && item.malls[0].url) {
     const m0 = item.malls[0];
     return { url: m0.url, mall: m0.name || "네이버", naver: /naver\.me|naver\.com/i.test(String(m0.url)), total: Number(item.now) || 0 };
   }
@@ -3573,16 +3578,18 @@ function kdAffiliateDropItem(id) {
   for (const list of lists) {
     const d = list.find(x => x && String(x.id) === key);
     if (!d) continue;
-    const now = Number(d.now) || 0;
+    const av = (typeof kdAffVGet === "function") ? kdAffVGet(d) : null;
+    const now = av ? Number(av.total) || 0 : Number(d.now) || 0;
     const orig = Number(d.orig) || 0;
-    const mall = d.mall || ("네이버 쇼핑커넥트");
+    const mall = av ? (av.mall || d.mall || "네이버") : (d.mall || "네이버 쇼핑커넥트");
+    const buyUrl = av ? (av.url || d.link || "") : (d.link || "");
     return {
-      id: String(d.id), cat: d.cat || "", catLabel: (typeof CHIP_LABEL === "object" && CHIP_LABEL[d.cat]) || "",
+      id: String(d.id), cat: d.cat || "", catLabel: av ? ("제휴 · " + mall) : ((typeof CHIP_LABEL === "object" && CHIP_LABEL[d.cat]) || ""),
       brand: d.brand || "", title: d.title || "", now: now, orig: orig,
-      low: now, high: orig > now ? orig : now, avg: now, affDrop: true,
-      thumbUrl: kdDropThumb(d.thumb), img: kdDropThumb(d.thumb), url: d.link || "", sourceUrl: d.link || "",
-      badges: ["제휴"], summary: "", specs: [], history: [],
-      malls: [{ name: mall, price: now, url: d.link || "", delivery: "무료배송" }]
+      low: av ? Math.min(Number(av.low) || now, now) : now, high: Math.max(orig, now), avg: av ? Math.round((Math.min(Number(av.low) || now, now) + Math.max(orig, now)) / 2) : now, affDrop: !av, affVerified: !!av,
+      thumbUrl: kdDropThumb(d.thumb), img: kdDropThumb(d.thumb), url: buyUrl, sourceUrl: buyUrl,
+      badges: ["제휴"], summary: av ? ("제휴 · " + mall) : "", specs: [], history: [],
+      malls: av ? av.malls : [{ name: mall, price: now, url: d.link || "", delivery: "무료배송" }]
     };
   }
   return null;
@@ -3735,7 +3742,7 @@ function makePriceBandBox(it, deal) {
   return `<div class="price-band">
     <div class="price-band-head"><span>${head}</span><span>${count ? `${count}곳` : ""}</span></div>
     <div class="price-band-main"><strong>${fmt(median)}</strong><span>중앙값</span>${diffHtml}</div>
-    ${low && high && high > low ? `<div class="price-band-range">실제 가격대(상품가) ${fmt(low)} ~ ${fmt(high)}</div>` : ""}
+    ${low && high && high > low ? `<div class="price-band-range">실제 가격대(배송비 포함) ${fmt(low)} ~ ${fmt(high)}</div>` : ""}
     ${excluded > 0 ? `<div class="price-band-note">단종·웃돈 매물 ${excluded}곳은 기준가 계산에서 제외했습니다.</div>` : ""}
   </div>`;
 }
@@ -4867,6 +4874,22 @@ window.openDetail = function (id) {
     </div>
   `;
   document.getElementById("detailModal").classList.add("open");
+  // 2027-01-02 버그2: 핫딜·인기순 제휴 상품(비실시간)도 /api/detail 실제 판매처 최저 총액으로 맞춥니다.
+  if (!isLive) {
+    try {
+      var affSku = kdAffSkuOf(it);
+      if (affSku && !it.affVerified) {
+        kdAffVerifySku(affSku, function (v) {
+          if (!v) return;
+          var cur = null;
+          try { cur = findItem(window.__kdDetailId); } catch (eC) { cur = null; }
+          if (!cur || String(cur.id) !== String(it.id)) return;
+          if (!cur.affVerified) kdAffApplyV(cur, v);
+          try { renderDetailMalls(v.malls, cur); } catch (eRM) {}
+        });
+      }
+    } catch (eAffV) {}
+  }
   // 제휴 몰이 0건인 개인몰·시세 상품에만 보이는 한 줄 출구.
   // (실시간 상품은 판매처 목록을 받은 뒤 renderDetailMalls/renderDetailSingleSeller가 판단합니다 — 깜박임 방지)
   try { if (!isLive || (Array.isArray(it.malls) && it.malls.length)) kdRenderDetailAffExit(it, getMallList(it)); } catch (eAff0) {}
@@ -5608,7 +5631,7 @@ function cardHtml(it, idx) {
   const buy = dropBuyTarget(it);
   const buySearch = !!(buy && buy.search) || kdIsSearchUrl(buy && buy.url);
   const buyMall = buy.naver ? "네이버" : (buy.mall || (buySearch ? "쿠팡 검색" : "최저가"));
-  const hasGo = /^https?:/i.test(buy.url || "");
+  const hasGo = /^(?:https?:\/\/|\/go\?)/i.test(buy.url || "");
   // 2026-12-18 UI v2 (네이버 플러스 스토어 레퍼런스): 카드 정보를 3단으로 정리합니다.
   //   ① 상품명(2줄) ② 할인율 + 판매가 ③ 판매처·배송 한 줄
   //   사진 위에는 찜 버튼 하나만 남기고, '17%' 알약·'비교' 칩·'정가보다 O원 쌈'·'오늘 최저'는 걷어냅니다.
@@ -6557,6 +6580,7 @@ function render() {
   if (!skelOnly) kdPrefetchThumbs(visibleItems, 10);
   // 판매처 URL이 없는 실시간 상품은 접수받은 판매처 목록으로 바꿔 둡니다(카드 CTA·가격 포함).
   if (!skelOnly) kdPrefetchSellerMalls(visibleItems, 10);
+  if (!skelOnly) { try { kdReconcileAffCards(visibleItems, 8); } catch (eAffRec) {} }
   if (!skelOnly && !filtered.length && !liveBusy && KD_PENDING === 0 && activeCat !== "fav" && activeCat !== "hot" && activeCat !== "all" && !q && window.kdReportEmpty) {
     try { window.kdReportEmpty(activeCat, activeSub); } catch (eEmp) {}
   }
@@ -10684,6 +10708,147 @@ function kdOpenSkuSoon(sku) {
   }, 250);
 }
 
+// ── 2027-01-02 버그2: 제휴·인기순 카드 가격을 /api/detail 실판매처 최저 총액으로 통일 ─────────
+// '오늘의 핫딜' 제휴 카드(kdAffiliateDropItems)와 인기순 회전 카드(kdPopRotItem)는 발급 당시
+// 한 몰의 가격(예: 76352 G마켓 161,360 · 76924 레고공식몰 58,020)을 그대로 '최저가'처럼 보여 줘
+// /api/detail 의 실제 판매처 최저 총액(76352 11번가 151,210+3,500=154,710 · 76924 G마켓 51,170+3,000=54,170)
+// 과 어긋났습니다. 레고 품번이 있는 카드는 /api/detail 로 실제 판매처 목록을 받아 최저 총액·최저 몰·
+// 제휴 링크를 그 값으로 맞춥니다(그리드·인기순·상세 모달이 같은 값).
+var KD_AFF_V_CACHE = {};    // sku -> { malls, total, mall, url, low, high, count } | { fail: 1, at }
+var KD_AFF_V_SOURCES = {};  // sku -> { busy, waiters: [] }
+var KD_AFF_V_CALLS = 0;
+var KD_AFF_V_CAP = 12;
+
+function kdAffSkuOf(it) {
+  if (!it) return "";
+  var s = String(it.sku || "").replace(/[^0-9]/g, "");
+  if (/^\d{4,6}$/.test(s)) return s;
+  var t = String(it.title || "");
+  if (it.cat !== "lego" && !/레고|lego/i.test(t)) return "";
+  var m = t.match(/\((\d{4,6})\)/) || t.match(/(?:^|[^0-9])(\d{5,6})(?:[^0-9]|$)/);
+  if (!m && it.cat === "lego") m = t.match(/(?:^|[^0-9])(\d{4})(?:[^0-9]|$)/);
+  if (!m) return "";
+  var n = m[1];
+  if (n.length === 4 && Number(n) >= 1900 && Number(n) <= 2100) return "";
+  return n;
+}
+function kdAffVGet(d) {
+  var v = d && d.__kdV;
+  return (v && Array.isArray(v.malls) && v.malls.length) ? v : null;
+}
+function kdAffVerifiedFromMalls(malls) {
+  var list = mallSortByTotal(filterOutlierMalls(malls));
+  var priced = list.filter(function (m) { return m && Number(m.price) > 0; });
+  if (!priced.length) return null;
+  var best = priced[0];
+  var bestTotal = (Number(best.price) || 0) + mallFee(best.delivery, best.name);
+  var totals = priced.map(function (m) { return (Number(m.price) || 0) + mallFee(m.delivery, m.name); });
+  return {
+    malls: list, total: bestTotal, mall: String(best.name || ""), url: String(best.url || ""),
+    low: Math.min.apply(null, totals), high: Math.max.apply(null, totals), count: priced.length
+  };
+}
+function kdAffRelSources(sku) {
+  var out = [];
+  function scan(arr) {
+    if (!Array.isArray(arr)) return;
+    for (var i = 0; i < arr.length; i++) {
+      var d = arr[i];
+      if (d && kdAffSkuOf(d) === sku) out.push(d);
+    }
+  }
+  try { scan(typeof NAVER_CONNECT_DROPS !== "undefined" ? NAVER_CONNECT_DROPS : []); } catch (e1) {}
+  try { scan(typeof FEM_HOT_AFFILIATE !== "undefined" ? FEM_HOT_AFFILIATE : []); } catch (e2) {}
+  try { var j = window.__kdPopRot; if (j) { scan(j.male); scan(j.female); } } catch (e3) {}
+  return out;
+}
+function kdAffApplyV(it, v) {
+  if (!it || !v) return false;
+  var before = Number(it.now) || 0;
+  it.malls = v.malls;
+  it.now = v.total;
+  it.low = Math.min(Number(v.low) || v.total, v.total);
+  it.high = Math.max(Number(it.orig) || v.total, v.total);
+  it.avg = Math.round((it.low + it.high) / 2);
+  if (it.catLabel === undefined || /^제휴|^$/.test(String(it.catLabel))) it.catLabel = "제휴 · " + v.mall;
+  it.affDrop = false;
+  it.affVerified = true;
+  it.release = v.mall;
+  it.url = v.url;
+  it.sourceUrl = v.url;
+  it.summary = "제휴 · " + v.mall;
+  try { kdPinSet(it, it.now); } catch (eP) {}
+  return before !== it.now;
+}
+function kdAffRefreshCards(sku, v) {
+  try {
+    var list = Array.isArray(window.__kdFiltered) ? window.__kdFiltered : [];
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (!it || !it.id) continue;
+      if (kdAffSkuOf(it) !== sku) continue;
+      kdAffApplyV(it, v);
+      var el = document.querySelector('#list .prod-card[data-item-id="' + String(it.id).replace(/"/g, '\\"') + '"]');
+      if (el) { try { el.outerHTML = cardHtml(it, i); } catch (eC) {} }
+    }
+  } catch (e) {}
+}
+function kdAffVerifySku(sku, cb) {
+  sku = String(sku || "");
+  if (!sku) { if (cb) cb(null); return; }
+  var hit = KD_AFF_V_CACHE[sku];
+  if (hit && hit.malls) { if (cb) cb(hit); return; }
+  if (hit && hit.fail) { if (cb) cb(null); return; }
+  var st = KD_AFF_V_SOURCES[sku] || (KD_AFF_V_SOURCES[sku] = { busy: false, waiters: [] });
+  if (cb) st.waiters.push(cb);
+  if (st.busy) return;
+  if (KD_AFF_V_CALLS >= KD_AFF_V_CAP) { st.waiters = []; if (cb) cb(null); return; }
+  st.busy = true; KD_AFF_V_CALLS += 1;
+  var done = function (v) {
+    st.busy = false;
+    if (v) {
+      KD_AFF_V_CACHE[sku] = v;
+      var srcs = kdAffRelSources(sku);
+      for (var i = 0; i < srcs.length; i++) srcs[i].__kdV = v;
+      try { kdAffRefreshCards(sku, v); } catch (eR) {}
+    } else {
+      KD_AFF_V_CACHE[sku] = { fail: 1, at: Date.now() };
+    }
+    var ws = st.waiters.slice(); st.waiters = [];
+    for (var j = 0; j < ws.length; j++) { try { ws[j](v || null); } catch (eW) {} }
+  };
+  try {
+    if (typeof fetch !== "function") { done(null); return; }
+    fetch("/api/detail?sku=" + encodeURIComponent(sku), { headers: { Accept: "application/json" } })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.malls) || !d.malls.length) { done(null); return; }
+        done(kdAffVerifiedFromMalls(d.malls));
+      })
+      .catch(function () { done(null); });
+  } catch (eF) { done(null); }
+}
+function kdReconcileAffCards(items, max) {
+  try {
+    if (!Array.isArray(items) || !items.length) return;
+    var n = 0, cap = Number(max) || 8;
+    for (var i = 0; i < items.length && n < cap; i++) {
+      var it = items[i];
+      if (!it || !it.id) continue;
+      if (String(it.id).indexOf("live-") === 0) continue; // 실시간 상품은 kdPrefetchSellerMalls 가 처리
+      if (it.affVerified) continue;
+      if (!(it.affDrop || it.popRot)) continue;
+      var sku = kdAffSkuOf(it);
+      if (!sku) continue;
+      var hit = KD_AFF_V_CACHE[sku];
+      if (hit && hit.malls) { kdAffApplyV(it, hit); continue; }
+      if (hit && hit.fail) continue;
+      n += 1;
+      kdAffVerifySku(sku, null);
+    }
+  } catch (e) {}
+}
+
 // 카테고리 공유 링크(?cat=pc&sub=모니터)로 바로 열 수 있습니다.
 (function bootCategory() {
   let c = "";
@@ -10759,18 +10924,23 @@ function kdPopRotKey(t) {
 }
 function kdPopRotItem(d) {
   if (!d || !d.id) return null;
-  var now = Number(d.now) || 0, orig = Number(d.orig) || 0;
-  var mall = d.mall || "네이버";
+  // 2027-01-02 버그2: /api/detail 로 확인한 실제 판매처 목록(__kdV)이 있으면 카드·모달이 그 최저 총액을 씁니다.
+  var v = (typeof kdAffVGet === "function") ? kdAffVGet(d) : null;
+  var now = v ? (Number(v.total) || 0) : (Number(d.now) || 0), orig = Number(d.orig) || 0;
+  var mall = v ? (v.mall || d.mall || "네이버") : (d.mall || "네이버");
+  var buyUrl = v ? (v.url || d.link || "") : (d.link || "");
   var thumb = kdDropThumb(d.thumb || d.thumbUrl || "");
+  var lowV = v ? Math.min(Number(v.low) || now, now) : now;
+  var highV = Math.max(orig, now);
   return {
     id: String(d.id), cat: d.cat || "", sub: "",
     catLabel: "제휴 · " + mall, brand: d.brand || "", title: d.title || "",
-    now: now, orig: orig > now ? orig : now, low: now, high: orig > now ? orig : now, avg: orig > now ? orig : now,
-    hot: false, affDrop: true, popRot: true, badges: [],
-    thumbUrl: thumb, img: thumb, url: d.link || "", sourceUrl: d.link || "",
+    now: now, orig: orig > now ? orig : now, low: lowV, high: highV, avg: v ? Math.round((lowV + highV) / 2) : (orig > now ? orig : now),
+    hot: false, affDrop: !v, affVerified: !!v, popRot: true, badges: [],
+    thumbUrl: thumb, img: thumb, url: buyUrl, sourceUrl: buyUrl,
     release: mall, summary: d.reviews ? ("리뷰 " + d.reviews + " · 평점 " + (d.rating || "-")) : mall,
     specs: [["판매처", mall], ["가격", fmt(now) + "원"]], history: [],
-    malls: [{ name: mall, price: now, url: d.link || "", delivery: "무료배송" }],
+    malls: v ? v.malls : [{ name: mall, price: now, url: d.link || "", delivery: "무료배송" }],
     reviews: Number(d.reviews) || undefined
   };
 }

@@ -1,0 +1,35 @@
+{
+ "sku": "76352",
+ "catalogSku": "148695602",
+ "name": "레고 어벤져스: 둠스데이 뉴 어벤져스 타워 (76352) [일반구매]",
+ "lowest": 151210,
+ "offerCount": 5,
+ "updatedAt": "2027-01-01T14:36:32.842Z",
+ "malls": [
+  {
+   "name": "11번가",
+   "price": 151210,
+   "delivery": "3,500원"
+  },
+  {
+   "name": "쥬니토이",
+   "price": 159900,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "G마켓",
+   "price": 161360,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "옥션",
+   "price": 161360,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "롯데ON",
+   "price": 169900,
+   "delivery": "무료배송"
+  }
+ ]
+}

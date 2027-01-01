@@ -1,0 +1,55 @@
+{
+ "sku": "75375",
+ "catalogSku": "120630972",
+ "name": "레고 밀레니엄 팔콘™ (75375) [일반구매]",
+ "lowest": 88650,
+ "offerCount": 9,
+ "updatedAt": "2027-01-01T14:13:27.597Z",
+ "malls": [
+  {
+   "name": "옥션",
+   "price": 88650,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "G마켓",
+   "price": 88660,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "쥬니토이",
+   "price": 93390,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "11번가",
+   "price": 99110,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "이마트몰",
+   "price": 99500,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "현대Hmall",
+   "price": 104300,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "신세계라이브쇼핑",
+   "price": 108000,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "홈&쇼핑",
+   "price": 108000,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "쇼핑엔티",
+   "price": 110610,
+   "delivery": "무료배송"
+  }
+ ]
+}

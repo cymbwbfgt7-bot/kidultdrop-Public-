@@ -9,7 +9,7 @@
 #   3) SSOT 정적 자산               : scripts/build_static.py (허브 금액·llms·ai-summary·report·manifest)
 #                                   + scripts/seo/build_rss.py (RSS 2.0 rss.xml) + update_home_static_deals.py (홈 정적 핫딜표)
 #   4) 배포 차단 게이트             : rotate_popular --check · audit_integrity · check_js_syntax · build_static --check
-#                                   · update_home_static_deals --check · build_rss --check · qa_verify.py
+#                                   · update_home_static_deals --check · build_rss --check · qa_verify.py · qa_regression.py
 #   5) (선택) IndexNow              : 바뀐 URL 을 네이버·빙에 알림
 #
 # 사용:
@@ -102,6 +102,7 @@ run "python3 scripts/seo/build_rss.py --check" || { log "FAIL: rss.xml 정합성
 run "python3 scripts/rotate_popular.py --check" || { log "FAIL: 인기순 회전 게이트 — 배포 금지"; exit 1; }
 run "python3 scripts/seo/audit_integrity.py" || { log "FAIL: 무결성 감사 — 배포 금지"; exit 1; }
 run "python3 scripts/qa_verify.py" || { log "FAIL: QA 회귀 검증 — 배포 금지"; exit 1; }
+run "python3 scripts/qa_regression.py" || { log "FAIL: 버그 3건 영구 회귀 테스트 — 배포 금지"; exit 1; }
 
 # 5) IndexNow (실패해도 게이트 결과에는 영향 없음)
 if [ "${SKIP_NETWORK:-0}" != "1" ] && [ "$CI" != "1" ] && [ -n "${INDEXNOW_KEY:-}" -o -n "$(ls "$ROOT" 2>/dev/null | grep -E '^[0-9a-f]{32}\.txt$' | head -1)" ]; then

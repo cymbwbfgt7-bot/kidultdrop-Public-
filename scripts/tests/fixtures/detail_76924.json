@@ -1,0 +1,55 @@
+{
+ "sku": "76924",
+ "catalogSku": "124853184",
+ "name": "레고 Mercedes-AMG G 63 & Mercedes-AMG SL 63 (76924) [일반구매]",
+ "lowest": 51170,
+ "offerCount": 9,
+ "updatedAt": "2027-01-01T14:36:36.162Z",
+ "malls": [
+  {
+   "name": "G마켓",
+   "price": 51170,
+   "delivery": "3,000원"
+  },
+  {
+   "name": "옥션",
+   "price": 51170,
+   "delivery": "3,000원"
+  },
+  {
+   "name": "11번가",
+   "price": 54210,
+   "delivery": "3,500원"
+  },
+  {
+   "name": "신세계몰",
+   "price": 56940,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "이마트몰",
+   "price": 58700,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "SSG.COM",
+   "price": 58700,
+   "delivery": "무료배송"
+  },
+  {
+   "name": "주식회사 그린데이",
+   "price": 60000,
+   "delivery": "3,000원"
+  },
+  {
+   "name": "롯데홈쇼핑",
+   "price": 69310,
+   "delivery": "3,500원"
+  },
+  {
+   "name": "롯데ON",
+   "price": 71130,
+   "delivery": "3,500원"
+  }
+ ]
+}
