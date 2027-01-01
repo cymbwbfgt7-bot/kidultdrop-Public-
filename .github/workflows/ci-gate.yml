@@ -1,0 +1,121 @@
+name: ci-gate
+
+# 키덜트드롭 배포 전 자동 게이트 (fail-closed) — 2027-01-02 신설
+#   push(pull_request) 시 아래 검수를 순서대로 돌리고, 하나라도 exit 1 이면 workflow 가 실패합니다.
+#   · JS 문법 · SSOT(정적 자산) 정합성 · 홈 정적 핫딜표 · RSS · 무결성 감사(11/11)
+#   · 인기순 회전 규칙(남성 1위 레고 · 상위 4위 레고≥2 · PC주변기기 0)
+#   · QA 회귀 검증(로컬 87) · 버그 3건 영구 회귀(11)
+#   · 390px 모바일 E2E 스모크(콘솔 에러 0 · pageerror 0 · 깨진 이미지 0 · 가로 넘침 0)
+on:
+  push:
+    branches: [main, beta-1231-ux-monetize]
+  pull_request:
+    branches: [main, beta-1231-ux-monetize]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: 사전 검수 게이트 (fail-closed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install quickjs
+          if [ -f requirements.txt ]; then python3 -m pip install -r requirements.txt; fi
+
+      - name: 1) JS 문법 (0 오류)
+        run: python3 scripts/check_js_syntax.py
+
+      - name: 2) SSOT 정적 자산 정합성 (build_static --check)
+        run: python3 scripts/build_static.py --check
+
+      - name: 3) 홈 정적 핫딜표 정합성 (update_home_static_deals --check)
+        run: python3 scripts/seo/update_home_static_deals.py --check
+
+      - name: 4) RSS 정합성 (build_rss --check)
+        run: python3 scripts/seo/build_rss.py --check
+
+      - name: 5) 무결성 감사 (audit_integrity 11/11)
+        run: python3 scripts/seo/audit_integrity.py
+
+      - name: 6) 인기순 회전 규칙 (rotate_popular --check · 회전 파일 날짜 기준)
+        run: |
+          set -euo pipefail
+          D=$(python3 -c "import json;print(json.load(open('data/popular_rotation.json',encoding='utf-8')).get('date',''))")
+          echo "rotation date=$D"
+          python3 scripts/rotate_popular.py --check --date "$D"
+
+      - name: 7) QA 회귀 검증 (qa_verify 로컬)
+        run: python3 scripts/qa_verify.py
+
+      - name: 8) 버그 3건 영구 회귀 테스트 (qa_regression)
+        run: python3 scripts/qa_regression.py
+
+  e2e-390:
+    name: 390px 모바일 E2E 스모크
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright + Chromium
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+
+      - name: Wait for live deploy (main push only · 최대 5분)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import re, time, urllib.request
+          want = re.search(r'src="(/assets/kd-home-app-rest-[^"]+\.js)"', open('index.html', encoding='utf-8').read()).group(1)
+          print("expect asset:", want)
+          for i in range(30):
+              try:
+                  html = urllib.request.urlopen(urllib.request.Request("https://kidultdrop.com/", headers={"User-Agent": "Mozilla/5.0"}), timeout=20).read().decode("utf-8", "replace")
+                  if want in html:
+                      print("live deployed:", want)
+                      break
+              except Exception as e:
+                  print("wait:", str(e)[:80])
+              time.sleep(10)
+          else:
+              print("deploy wait timeout — 현재 라이브 기준으로 스모크를 진행합니다")
+          PY
+
+      - name: 390px E2E smoke (홈·인기순 남/여·레고 그리드·모달·지도·계산기·#gallery)
+        run: python3 scripts/e2e_smoke.py --base https://kidultdrop.com --shots e2e-390
+
+      - name: Upload 390px screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-390-shots
+          path: e2e-390
+          if-no-files-found: ignore
+          retention-days: 7
