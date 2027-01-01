@@ -1,7 +1,7 @@
 {
   "schema": "kidultdrop-static-manifest/1",
   "generator": "scripts/build_static.py",
-  "generated_at": "2027-01-02T05:52:45+09:00",
+  "generated_at": "2027-01-02T06:07:49+09:00",
   "site": "https://kidultdrop.com",
   "counts": {
     "stores": 1027,
