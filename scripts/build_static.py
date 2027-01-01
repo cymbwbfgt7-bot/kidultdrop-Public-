@@ -532,28 +532,39 @@ def build_report(counts: dict) -> str:
         f"평균이 아니라 <b>중앙값</b>입니다. 표본이 3건 미만인 품목은 중앙값이 흔들려 비교표에서 뺐습니다."
     )
 
-    # 2027-01-01: 390px 모바일에서 표가 1px도 잘리지 않게 4열로 다듬습니다.
-    #   (제품 / 신품 최저 / 중고 중앙 / 차이 — 판매처·표본 수는 숫자 아래 작은 줄로)
+    # 2027-01-01 리디자인: 판매처·판매처 수·중고 표본은 제품 칸 이름 아래 한 줄 메타로 옮기고,
+    #   숫자 칸(신품 최저·중고 중앙·차이)은 금액만 한 줄로 둡니다(390px 3줄 구김 방지).
     hub_name = {"lego": "레고", "lego-ninjago": "레고 닌자고", "chiikawa": "치이카와", "sanrio": "산리오"}
+
+    def meta_line(r: dict) -> str:
+        parts = [esc(hub_name.get(r["hub"], r["hub"]))]
+        if r.get("mall"):
+            parts.append(esc(r["mall"]) + (f" {r['mall_count']}곳" if r.get("mall_count") else ""))
+        parts.append(f"중고 {r['n']}건")
+        return " · ".join(parts)
+
     tr_all = []
     for r in all_sorted:
         diff_txt = ("-" if r["diff"] < 0 else "+") + won_num(abs(r["diff"])) + "원"
-        style = ' style="color:#0a7d32;font-weight:800"' if r["diff"] < 0 else ""
+        dcls = " neg" if r["diff"] < 0 else ""
         tr_all.append(
-            f"<tr><td><b>{esc(r['name'])}</b><small>{esc(hub_name.get(r['hub'], r['hub']))}</small></td>"
-            f"<td class=\"num\">{won(r['new'])}<small>최저 {esc(r['mall'] or '-')} · {r['mall_count'] or '-'}곳</small></td>"
-            f"<td class=\"num\">{won(r['used'])}<small>{r['n']}건 표본</small></td>"
-            f"<td class=\"num\"{style}>{diff_txt}</td></tr>"
+            f"<tr><td class=\"prod\"><b>{esc(r['name'])}</b><span class=\"meta\">{meta_line(r)}</span></td>"
+            f"<td class=\"num\">{won(r['new'])}</td>"
+            f"<td class=\"num\">{won(r['used'])}</td>"
+            f"<td class=\"num diff{dcls}\">{diff_txt}</td></tr>"
         )
     tr_rev = []
     for r in rev:
+        pct = abs(r["pct"])
+        pct_txt = (f"{pct:.0f}" if pct >= 10 else f"{pct:.1f}") + "%"
         tr_rev.append(
-            f"<tr><td><b>{esc(r['name'])}</b></td><td class=\"num\">{won(r['new'])}</td>"
-            f"<td class=\"num\">{won(r['used'])}<small>{r['n']}건 표본</small></td>"
-            f"<td class=\"num\" style=\"color:#0a7d32;font-weight:800\">{won(-r['diff'])}<small>{abs(r['pct'])}% 저렴</small></td></tr>"
+            f"<tr><td class=\"prod\"><b>{esc(r['name'])}</b><span class=\"meta\">{meta_line(r)}</span></td>"
+            f"<td class=\"num\">{won(r['new'])}</td>"
+            f"<td class=\"num\">{won(r['used'])}</td>"
+            f"<td class=\"num diff neg\">{won(-r['diff'])}<span class=\"pct\">{pct_txt}</span></td></tr>"
         )
     if not tr_rev:
-        tr_rev.append('<tr><td colspan="4">이번 실측에서는 신품이 중고보다 싼 품목이 없었습니다.</td></tr>')
+        tr_rev.append('<tr><td colspan="4">이번 실측에서 신품이 중고보다 싼 품목이 없었습니다.</td></tr>')
     tr_ln = "".join(
         f"<tr><td>{esc(reg)}</td><td class=\"num\">{n}곳</td></tr>" for reg, n in sorted(ln, key=lambda x: -x[1])
     )
@@ -577,7 +588,7 @@ def build_report(counts: dict) -> str:
         "@graph": [
             {
                 "@type": "Article",
-                "headline": "신품 최저가가 중고 3사 중앙값보다 싼 키덜트 제품은 무엇일까? — 2027년 1월 실측 시세 리포트",
+                "headline": "키덜트 신품·중고 가격 비교 (2027년 1월 실측 시세 리포트)",
                 "description": lead,
                 "datePublished": "2027-01-01",
                 "dateModified": "2027-01-01",
@@ -610,13 +621,13 @@ def build_report(counts: dict) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>신품 최저가가 중고 3사 중앙값보다 싼 키덜트 제품은? — 2027년 1월 실측 시세 리포트 | 키덜트드롭</title>
+<title>키덜트 신품·중고 가격 비교 (2027년 1월 실측) | 키덜트드롭</title>
 <meta name="description" content="{esc(lead)}">
 <link rel="canonical" href="{SITE}/report/2027-01/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="키덜트드롭">
-<meta property="og:title" content="신품 최저가가 중고보다 싼 키덜트 제품은? — 2027년 1월 실측 시세 리포트">
+<meta property="og:title" content="키덜트 신품·중고 가격 비교 (2027년 1월 실측)">
 <meta property="og:description" content="{esc(lead)}">
 <meta property="og:url" content="{SITE}/report/2027-01/">
 <meta property="og:image" content="{SITE}/img/og-default.png">
@@ -625,78 +636,83 @@ def build_report(counts: dict) -> str:
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(",", ":"))}</script>
 <style>
-:root{{--ink:#17181b;--mid:#505866;--sub:#7b8490;--line:#e9e3d9;--cream:#fbf8f2;--paper:#fffdf9;--accent:#ff5a1f;--soft:#f6f2ea}}
+:root{{--ink:#191f28;--mid:#4e5968;--sub:#8b95a1;--line:#eceef0;--head:#f6f7f9;--green:#0a7d32}}
 *{{box-sizing:border-box}}html{{-webkit-text-size-adjust:100%}}
-body{{margin:0;background:var(--cream);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em;line-height:1.68}}
-.wrap{{max-width:820px;margin:0 auto;padding:0 18px 64px}}
-header.top{{display:flex;align-items:center;justify-content:space-between;min-height:58px;border-bottom:1px solid var(--line)}}
-.brand{{font-weight:900;font-size:19px;letter-spacing:-.045em;text-decoration:none;color:var(--ink)}}.brand span{{color:#f04452}}
-.back{{font-size:12px;font-weight:750;color:var(--mid);border:1px solid var(--line);background:var(--paper);padding:7px 11px;border-radius:999px;text-decoration:none}}
-.hero{{padding:22px 0 6px}}.sticker{{display:inline-block;padding:4px 9px;border-radius:999px;background:#d9f36b;border:1.2px solid var(--ink);font-size:10.5px;font-weight:900;transform:rotate(-1.2deg)}}
-h1{{margin:12px 0 8px;font-size:27px;line-height:1.24;letter-spacing:-.055em;font-weight:900;word-break:keep-all}}
-.lead{{margin:0 0 12px;font-size:14px;line-height:1.72;font-weight:650;color:var(--ink);word-break:keep-all}}
-.meta{{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;font-weight:700;color:var(--sub);margin-bottom:8px}}
-.meta b{{color:var(--ink)}}
-h2{{margin:30px 0 10px;font-size:19px;font-weight:900;letter-spacing:-.045em;word-break:keep-all}}
-h3{{margin:20px 0 6px;font-size:15px;font-weight:850;letter-spacing:-.03em}}
-p{{margin:0 0 12px;font-size:13.5px;color:var(--mid);word-break:keep-all}}
-.tblwrap{{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:10px 0 6px;-webkit-overflow-scrolling:touch}}
-/* 2027-01-01: 390px에서 표가 가로로 잘리지 않도록 고정 레이아웃 + 열 너비 비율(colgroup)로 맞춥니다. */
-table{{border-collapse:collapse;width:100%;table-layout:fixed;font-size:12px}}
-th,td{{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:break-word}}
-th{{background:var(--soft);font-size:11px;font-weight:800;color:var(--mid);line-height:1.35}}
+body{{margin:0;background:#fff;color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.02em;line-height:1.65}}
+.wrap{{max-width:760px;margin:0 auto;padding:0 18px 64px}}
+header.top{{display:flex;align-items:center;justify-content:space-between;min-height:56px;border-bottom:1px solid var(--line)}}
+.brand{{font-weight:800;font-size:18px;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}}.brand span{{color:#f04452}}
+.back{{font-size:12px;font-weight:600;color:var(--mid);border:1px solid var(--line);background:#fff;padding:6px 11px;border-radius:999px;text-decoration:none}}
+.hero{{padding:24px 0 4px}}
+.kicker{{display:inline-block;font-size:12px;font-weight:600;color:var(--sub)}}
+h1{{margin:6px 0 10px;font-size:26px;line-height:1.3;letter-spacing:-.02em;font-weight:800;word-break:keep-all}}
+.lead{{margin:0 0 10px;font-size:14px;line-height:1.7;font-weight:500;color:var(--mid);word-break:keep-all}}
+.meta{{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:500;color:var(--sub);margin-bottom:8px}}
+.meta b{{color:var(--ink);font-weight:600}}
+h2{{margin:34px 0 10px;font-size:18px;font-weight:700;letter-spacing:-.02em;word-break:keep-all}}
+p{{margin:0 0 12px;font-size:14px;color:var(--mid);word-break:keep-all}}
+.tblwrap{{overflow-x:auto;margin:10px 0 8px;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}}
+table{{border-collapse:collapse;width:100%;table-layout:fixed;font-size:13px}}
+th,td{{padding:11px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;word-break:keep-all}}
+th{{background:var(--head);font-size:12px;font-weight:600;color:var(--mid);line-height:1.3}}
+th:first-child,td:first-child{{padding-left:2px}}
+th:last-child,td:last-child{{padding-right:2px}}
 th.num,td.num{{text-align:right}}
-td.num{{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}}
-td small{{display:block;margin-top:1px;color:var(--sub);font-size:10.5px;font-weight:600;line-height:1.35;white-space:normal}}
+td.num{{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}}
+td.prod b{{display:block;font-weight:600;line-height:1.4;color:var(--ink)}}
+td.prod .meta{{display:block;margin:3px 0 0;font-size:11.5px;font-weight:400;color:var(--sub);line-height:1.4}}
+td.diff{{color:var(--ink);font-weight:600}}
+td.diff.neg{{color:var(--green);font-weight:700}}
+td.diff .pct{{margin-left:4px;font-size:11.5px;font-weight:600;color:var(--green)}}
 tr:last-child td{{border-bottom:0}}
-.cap{{font-size:11px;color:var(--sub);line-height:1.6;margin:4px 0 0}}
-.faq details{{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:11px 14px;margin:0 0 8px}}
-.faq summary{{font-size:13px;font-weight:800;cursor:pointer}}
-.faq .a{{margin:8px 0 0;font-size:12.5px}}
-.linkrow{{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}}
-.linkrow a{{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:11.5px;font-weight:750;color:var(--mid);text-decoration:none}}
-.review{{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--sub);margin:18px 0 0;font-weight:650}}
-.note{{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 14px;margin:14px 0 0}}
-.note b{{font-size:12px;font-weight:850;color:var(--ink)}}.note p{{margin:4px 0 0;font-size:12px}}
-.pfoot{{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:11px;color:var(--sub);line-height:1.7}}
-.pfoot a{{color:var(--mid);text-decoration:none;font-weight:700}}
-@media(max-width:480px){{h1{{font-size:23px}}.wrap{{padding:0 15px 48px}}table{{font-size:11px}}th,td{{padding:7px 5px}}th{{font-size:10px}}td small{{font-size:9.5px}}}}
-@media(max-width:380px){{table{{font-size:10.5px}}th,td{{padding:6px 4px}}}}
+.cap{{font-size:12px;color:var(--sub);line-height:1.55;margin:0 0 4px}}
+.faq details{{border-bottom:1px solid var(--line);padding:12px 0}}
+.faq details:first-child{{border-top:1px solid var(--line)}}
+.faq summary{{font-size:14px;font-weight:600;cursor:pointer}}
+.faq .a{{margin:8px 0 0;font-size:13px;color:var(--mid)}}
+.linkrow{{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}}
+.linkrow a{{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;font-weight:600;color:var(--mid);text-decoration:none}}
+.review{{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--sub);margin:20px 0 0}}
+.note{{border-top:1px solid var(--line);padding:14px 0 0;margin:18px 0 0}}
+.note b{{font-size:12.5px;font-weight:600;color:var(--ink)}}.note p{{margin:4px 0 0;font-size:12px;color:var(--sub)}}
+.pfoot{{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--sub);line-height:1.7}}
+.pfoot a{{color:var(--mid);text-decoration:none;font-weight:500}}
+@media(max-width:480px){{h1{{font-size:22px}}.wrap{{padding:0 16px 48px}}table{{font-size:12px}}th,td{{padding:10px 4px}}th{{font-size:11px}}td.num{{font-size:11.5px}}td.prod b{{font-size:12px}}td.prod .meta{{font-size:10px}}td.diff .pct{{margin-left:3px;font-size:10.5px}}}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top"><a class="brand" href="/">KIDULT<span>DROP</span></a><a class="back" href="/">최저가 검색 →</a></header>
 <section class="hero">
-<span class="sticker">2027년 1월 · 실측 시세 리포트 #1</span>
-<h1>신품 최저가가 중고 3사 중앙값보다 싼 키덜트 제품은 무엇일까?</h1>
+<span class="kicker">2027년 1월 실측 시세 리포트</span>
+<h1>키덜트 신품·중고 가격 비교</h1>
 <p class="lead">{esc(lead)}</p>
-<div class="meta"><span class="t">시세 리포트</span><span>·</span><span style="white-space:nowrap">실측 <b>{esc(window)}</b></span><span>·</span><span>품목 <b>{len(rows)}개</b></span><span>·</span><span>키덜트드롭 편집</span></div>
+<div class="meta"><span>실측 <b>{esc(window)}</b></span><span>·</span><span>품목 <b>{len(rows)}개</b></span><span>·</span><span>키덜트드롭 편집</span></div>
 </section>
 <p>{para}</p>
 <p>비교 대상은 레고·레고 닌자고·치이카와·산리오 최저가 허브에서 가격과 중고 표본이 함께 확인된 품목입니다. 같은 날 수집한 중고 3사 데이터와 나란히 놓아, 지금 신품을 사는 게 나은지 중고를 보는 게 나은지 한눈에 가늠할 수 있게 했습니다.</p>
 
-<h2>신품이 중고보다 싼 역전 품목</h2>
+<h2>신품이 중고보다 싼 제품</h2>
 <div class="tblwrap"><table>
-<colgroup><col style="width:40%"><col style="width:19%"><col style="width:19%"><col style="width:22%"></colgroup>
+<colgroup><col style="width:42%"><col style="width:18%"><col style="width:17%"><col style="width:23%"></colgroup>
 <thead><tr><th>제품</th><th class="num">신품 최저</th><th class="num">중고 중앙</th><th class="num">차이</th></tr></thead>
 <tbody>{''.join(tr_rev)}</tbody></table></div>
-<p class="cap">신품 최저는 상품가에 기본 배송비를 더한 배송비 포함 총액, 중고 중앙은 당근마켓·중고나라·번개장터 공개 매물의 중앙값입니다(표본 3건 미만 제외). 차이는 신품이 중고보다 얼마나 싼지를, 작은 글씨는 그 비율을 뜻합니다. 중고는 구성 누락·변색 여부에 따라 실제 거래가가 달라질 수 있습니다.</p>
+<p class="cap">신품 최저는 배송비 포함 총액, 중고 중앙은 당근마켓·중고나라·번개장터 공개 매물의 중앙값입니다(표본 3건 미만 제외).</p>
 
-<h2>신품 최저가 vs 중고 3사 중앙값 — 전체 비교표</h2>
+<h2>전체 가격 비교</h2>
 <div class="tblwrap"><table>
-<colgroup><col style="width:40%"><col style="width:19%"><col style="width:19%"><col style="width:22%"></colgroup>
+<colgroup><col style="width:43%"><col style="width:20%"><col style="width:18%"><col style="width:19%"></colgroup>
 <thead><tr><th>제품</th><th class="num">신품 최저</th><th class="num">중고 중앙</th><th class="num">차이</th></tr></thead>
 <tbody>{''.join(tr_all)}</tbody></table></div>
-<p class="cap">신품 최저는 상품가에 기본 배송비를 더한 총액이고, 숫자 아래는 최저가 판매처와 그 가격을 확인한 판매처 수입니다. 중고 중앙은 당근마켓·중고나라·번개장터 중앙값이고 숫자 아래는 표본 수입니다. 차이는 신품 최저에서 중고 중앙을 뺀 값으로, 음수(초록)면 신품이 더 쌉니다. 쿠폰·카드 할인은 반영하지 않았고, 가격은 {esc(measured)} 확인 시점 기준이므로 결제 전 판매처 페이지에서 다시 확인하세요.</p>
+<p class="cap">차이는 신품 최저에서 중고 중앙을 뺀 값으로, 음수(초록)면 신품이 더 쌉니다. 쿠폰·카드 할인은 반영하지 않았고 {esc(measured)} 확인 시점 기준입니다.</p>
 
-<h2>심야 가챠샵 요약 — 밤 10시 이후에도 여는 곳</h2>
-<p>영업시간이 등록된 매장 가운데 밤 10시 이후까지 영업하는 곳은 전국 <b>{ln_total}곳</b>입니다. 그중 24시간 영업 표기는 7곳이며, 지역별로는 서울과 경기에 가장 많이 몰려 있습니다.</p>
+<h2>심야 가챠샵</h2>
+<p>영업시간이 등록된 매장 가운데 밤 10시 이후까지 여는 곳은 전국 <b>{ln_total}곳</b>입니다. 그중 24시간 영업 표기는 7곳이며, 지역별로는 서울과 경기에 가장 많이 몰려 있습니다.</p>
 <div class="tblwrap"><table>
-<colgroup><col style="width:58%"><col style="width:42%"></colgroup>
+<colgroup><col style="width:64%"><col style="width:36%"></colgroup>
 <thead><tr><th>지역</th><th class="num">심야 영업</th></tr></thead>
 <tbody>{tr_ln}<tr><td><b>전국 합계</b></td><td class="num"><b>{ln_total}곳</b></td></tr></tbody></table></div>
-<p class="cap">밤 10시에 정확히 닫는 매장은 제외하고 22:30 이후까지 여는 곳만 넣었습니다. 영업시간은 바뀔 수 있어 방문 전 전화로 확인하세요.</p>
+<p class="cap">밤 10시에 정확히 닫는 매장은 빼고 22:30 이후까지 여는 곳만 넣었습니다.</p>
 
 <h2>자주 묻는 질문</h2>
 <div class="faq">{faq_html}</div>

@@ -1,7 +1,7 @@
 {
   "schema": "kidultdrop-static-manifest/1",
   "generator": "scripts/build_static.py",
-  "generated_at": "2027-01-01T02:47:26+09:00",
+  "generated_at": "2027-01-01T11:40:32+09:00",
   "site": "https://kidultdrop.com",
   "counts": {
     "stores": 1027,
@@ -33,16 +33,16 @@
   },
   "outputs": {
     "report/2027-01/index.html": {
-      "sha256": "cd6a07a56873a0d87d3d2242e7635d48ad70fa18f0d317750d9fdc466beda1cb",
-      "bytes": 24056
+      "sha256": "d0a048c337fe496ad3fd1f857ce7057db0a0ae56d5e02e61761b191aeb5fac32",
+      "bytes": 22891
     },
     "llms.txt": {
-      "sha256": "839cf10495748076fe648e473f6f6c3603ed2de707873fb89669cb3ec9503a7e",
-      "bytes": 31011
+      "sha256": "313d577abfc1e0035c068e3f29c9d952f76d2f8c61593bd2b6e00cc4fb6724a8",
+      "bytes": 30958
     },
     "llms-full.txt": {
-      "sha256": "b0d41008fe6d7cb708c12349d615ba9ae504b37dc9440656aefa6cd6d215d2db",
-      "bytes": 37273
+      "sha256": "3b0ab7b85bddb08cc43ceb4e5c25c60c2f1d4769f2952afe0f38329c3878c12d",
+      "bytes": 37167
     },
     "data/ai-summary.json": {
       "sha256": "0087db060f0d93e0696c22854a5043dfb18ec1709810f624b06cadcd89c98fac",
