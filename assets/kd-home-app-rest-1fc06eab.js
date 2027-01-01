@@ -3592,7 +3592,7 @@ function findItem(id) {
   // NEW_REF_EXTRA(중고→신품 참고 후보)도 상세로 열 수 있게 같은 목록에 넣습니다.
   let extra = [];
   try { extra = NEW_REF_EXTRA || []; } catch (e) {}
-  return ITEMS.find(x => x.id === key) || LIVE_ITEMS.find(x => x.id === key) || extra.find(x => x && x.id === key) || getMetaItem(key) || kdAffiliateDropItem(key);
+  return ITEMS.find(x => x.id === key) || LIVE_ITEMS.find(x => x.id === key) || extra.find(x => x && x.id === key) || getMetaItem(key) || kdAffiliateDropItem(key) || kdPopRotFind(key);
 }
 
 // ── 보기 전환 로딩(스켈레톤) ─────────────────────────────────────
@@ -6357,6 +6357,11 @@ function render() {
   }
   window._lastBaseCount = filtered.length;
   window._lastHotCount = hotCnt;
+  // 2027-01-01: 매일 자동 회전 '최저가 인기순' 상위 10선 (data/popular_rotation.json) — 홈 최저가 탭 인기순 상단.
+  // 오늘의 핫딜과 중복 0 · 검증된 제휴 상품만 · 남/여 각 10선. 로테이션 파일이 없으면 기존 동작 그대로.
+  if (!q && !usedMode && !window.__kdMapMode && !window.__kdCalMode && (activeCat === "hot" || activeCat === "all") && (sortMode === "default" || sortMode === "pop") && (!activeSub || activeSub === "전체") && (!activeSub3 || activeSub3 === "전체")) {
+    try { filtered = kdApplyPopularRotation(filtered); } catch (ePopRot) {}
+  }
   // 검색어가 제휴 matchKeywords와 정확히 맞으면 목록 위에 '제휴 최저가'를 띄웁니다.
   try { window.__kdFiltered = filtered; if (activeCat !== "fav") kdRenderAffStrip(q); } catch (eAS) {}
   const metaEl = document.getElementById("listMetaText");
@@ -10735,3 +10740,103 @@ function kdOpenSkuSoon(sku) {
   loadHomeMix();
 })();
 try { kdMaybePrefetchUsed(1000); } catch (ePF0) {}
+
+
+// ── 2027-01-01 최저가 인기순 자동 회전 (data/popular_rotation.json) ────────────
+// 매일 05:30 KST rotate_popular.py(허용 판매처·품번/시리즈 앵커·리뷰/평점·썸네일·제휴링크 fail-closed)가
+// 남/여 상위 10선을 다시 고릅니다. 이 스크립트는 그 결과를 홈 '최저가' 인기순 첫 화면 상단에 적용만 합니다.
+// 오늘의 핫딜(NAVER_CONNECT_DROPS · FEM_HOT_AFFILIATE 상위 5)과 겹치는 상품은 넣지 않습니다.
+function kdPopRotList() {
+  try {
+    var j = window.__kdPopRot;
+    if (!j) return [];
+    var arr = FEMALE_MODE ? j.female : j.male;
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+function kdPopRotKey(t) {
+  return String(t == null ? "" : t).toLowerCase().replace(/\[[^\]]*\]/g, " ").replace(/[\s\-_.,·:;'"()\[\]{}\/\\+~!?@#$%^&*=|<>]/g, "");
+}
+function kdPopRotItem(d) {
+  if (!d || !d.id) return null;
+  var now = Number(d.now) || 0, orig = Number(d.orig) || 0;
+  var mall = d.mall || "네이버";
+  var thumb = kdDropThumb(d.thumb || d.thumbUrl || "");
+  return {
+    id: String(d.id), cat: d.cat || "", sub: "",
+    catLabel: "제휴 · " + mall, brand: d.brand || "", title: d.title || "",
+    now: now, orig: orig > now ? orig : now, low: now, high: orig > now ? orig : now, avg: orig > now ? orig : now,
+    hot: false, affDrop: true, popRot: true, badges: [],
+    thumbUrl: thumb, img: thumb, url: d.link || "", sourceUrl: d.link || "",
+    release: mall, summary: d.reviews ? ("리뷰 " + d.reviews + " · 평점 " + (d.rating || "-")) : mall,
+    specs: [["판매처", mall], ["가격", fmt(now) + "원"]], history: [],
+    malls: [{ name: mall, price: now, url: d.link || "", delivery: "무료배송" }],
+    reviews: Number(d.reviews) || undefined
+  };
+}
+function kdPopRotFind(id) {
+  var key = String(id || "");
+  if (!key) return null;
+  var lists = [];
+  try { var j = window.__kdPopRot; if (j) { lists.push(j.male || []); lists.push(j.female || []); } } catch (e) {}
+  for (var li = 0; li < lists.length; li++) {
+    var arr = lists[li];
+    for (var i = 0; i < arr.length; i++) if (arr[i] && String(arr[i].id) === key) return kdPopRotItem(arr[i]);
+  }
+  return null;
+}
+function kdApplyPopularRotation(list) {
+  try {
+    if (!Array.isArray(list) || !list.length) return list;
+    var arr = kdPopRotList();
+    if (!arr.length) return list;
+    var hdIds = {}, hdKeys = {};
+    try {
+      var drops = (typeof kdHomeHotDealList === "function") ? kdHomeHotDealList() : [];
+      for (var di = 0; di < drops.length; di++) {
+        if (!drops[di]) continue;
+        hdIds[String(drops[di].id)] = 1;
+        hdKeys[kdPopRotKey(drops[di].title)] = 1;
+      }
+    } catch (eHD) {}
+    var rotIds = {}, rotKeys = {}, head = [];
+    for (var i = 0; i < arr.length; i++) {
+      var d = arr[i];
+      if (!d || !d.id) continue;
+      var dk = kdPopRotKey(d.title);
+      if (hdIds[String(d.id)] || hdKeys[dk]) continue;
+      if (rotIds[String(d.id)] || rotKeys[dk]) continue;
+      var it = kdPopRotItem(d);
+      if (!it) continue;
+      rotIds[String(d.id)] = 1;
+      rotKeys[dk] = 1;
+      head.push(it);
+    }
+    if (!head.length) return list;
+    var rest = [];
+    for (var j = 0; j < list.length; j++) {
+      var x = list[j];
+      if (!x) continue;
+      if (rotIds[String(x.id)]) continue;
+      if (rotKeys[kdPopRotKey(x.title)]) continue;
+      rest.push(x);
+    }
+    return head.concat(rest);
+  } catch (e) { return list; }
+}
+(function kdLoadPopularRotation() {
+  try {
+    if (typeof fetch !== "function") return;
+    var kst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
+    fetch("/data/popular_rotation.json?d=" + kst, { cache: "no-store" })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !Array.isArray(j.male) || !Array.isArray(j.female)) return;
+        window.__kdPopRot = j;
+        try { kdHomePin = { key: "", ids: [] }; } catch (e0) {}
+        try { window.__kdFilteredCache = null; } catch (e1) {}
+        try { render(); } catch (e2) {}
+      })
+      .catch(function () {});
+  } catch (e) {}
+})();

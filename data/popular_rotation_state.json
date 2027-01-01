@@ -1,0 +1,136 @@
+{
+  "history": {
+    "male": {
+      "2027-01-01": [
+        "nc-stonhill-monitor-stand-ms01-400-8",
+        "nc-genex-titan-wh6",
+        "pop-m-redbean-a1-banana-peach",
+        "nc-joytron-switch2-duocon2-pro-controller",
+        "affextra-7",
+        "nc-banpresto-chainsawman-dengji-pochita",
+        "affextra-5",
+        "nc-charmingpo-eevee-heroes-pack",
+        "pop-m-thinkway-tcf301-stellar",
+        "pop-m-logitech-alto-k98m"
+      ]
+    },
+    "female": {
+      "2027-01-01": [
+        "affextra-2",
+        "aff-sanrio-mymelody-kuromi-limited-keyring",
+        "aff-hellokitty-wood-tanning-keyring",
+        "pop-f-labubu-x-sanrio-keyring",
+        "aff-hellokitty-princess-doll-keyring",
+        "pop-f-labubu-secret-password-keyring-nz",
+        "aff-crybaby-crying-again",
+        "aff-chiikawa-2027-desk-calendar",
+        "pop-f-labubu-convenience-random-figure",
+        "aff-skullpanda-mlp-plush"
+      ]
+    }
+  },
+  "last_checked": {
+    "nc-stonhill-monitor-stand-ms01-400-8": {
+      "date": "2027-01-01",
+      "price": 13400,
+      "in_stock": true
+    },
+    "nc-genex-titan-wh6": {
+      "date": "2027-01-01",
+      "price": 34000,
+      "in_stock": true
+    },
+    "pop-m-redbean-a1-banana-peach": {
+      "date": "2027-01-01",
+      "price": 99000,
+      "in_stock": true
+    },
+    "nc-joytron-switch2-duocon2-pro-controller": {
+      "date": "2027-01-01",
+      "price": 32800,
+      "in_stock": true
+    },
+    "affextra-7": {
+      "date": "2027-01-01",
+      "price": 11700,
+      "in_stock": true
+    },
+    "nc-banpresto-chainsawman-dengji-pochita": {
+      "date": "2027-01-01",
+      "price": 23000,
+      "in_stock": true
+    },
+    "affextra-5": {
+      "date": "2027-01-01",
+      "price": 82000,
+      "in_stock": true
+    },
+    "nc-charmingpo-eevee-heroes-pack": {
+      "date": "2027-01-01",
+      "price": 8000,
+      "in_stock": true
+    },
+    "pop-m-thinkway-tcf301-stellar": {
+      "date": "2027-01-01",
+      "price": 109900,
+      "in_stock": true
+    },
+    "pop-m-logitech-alto-k98m": {
+      "date": "2027-01-01",
+      "price": 129000,
+      "in_stock": true
+    },
+    "affextra-2": {
+      "date": "2027-01-01",
+      "price": 13800,
+      "in_stock": true
+    },
+    "aff-sanrio-mymelody-kuromi-limited-keyring": {
+      "date": "2027-01-01",
+      "price": 6500,
+      "in_stock": true
+    },
+    "aff-hellokitty-wood-tanning-keyring": {
+      "date": "2027-01-01",
+      "price": 9900,
+      "in_stock": true
+    },
+    "pop-f-labubu-x-sanrio-keyring": {
+      "date": "2027-01-01",
+      "price": 39000,
+      "in_stock": true
+    },
+    "aff-hellokitty-princess-doll-keyring": {
+      "date": "2027-01-01",
+      "price": 14900,
+      "in_stock": true
+    },
+    "pop-f-labubu-secret-password-keyring-nz": {
+      "date": "2027-01-01",
+      "price": 17000,
+      "in_stock": true
+    },
+    "aff-crybaby-crying-again": {
+      "date": "2027-01-01",
+      "price": 16000,
+      "in_stock": true
+    },
+    "aff-chiikawa-2027-desk-calendar": {
+      "date": "2027-01-01",
+      "price": 9000,
+      "in_stock": true
+    },
+    "pop-f-labubu-convenience-random-figure": {
+      "date": "2027-01-01",
+      "price": 16000,
+      "in_stock": true
+    },
+    "aff-skullpanda-mlp-plush": {
+      "date": "2027-01-01",
+      "price": 35000,
+      "in_stock": true
+    }
+  },
+  "updated_at": "2027-01-01T13:29:52+09:00",
+  "last_date": "2027-01-01"
+}
